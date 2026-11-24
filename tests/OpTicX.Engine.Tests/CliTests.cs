@@ -27,13 +27,13 @@ namespace OpTicX.Engine.Tests
             {
                 Tweaks =
                 {
-                    T("b-id", "g1", "toggle", "seguro", "competitivo"),
-                    T("a-id", "g1", "toggle", "competitivo"),
-                    T("c-id", "g2", "toggle", "competitivo"),
-                    T("act-id", "g1", "action", "competitivo"),
+                    T("b-id", "g1", "toggle", "seguro", "competitivo", "extremo"),
+                    T("a-id", "g1", "toggle", "competitivo", "extremo"),
+                    T("c-id", "g2", "toggle", "competitivo", "extremo"),
+                    T("act-id", "g1", "action", "competitivo", "extremo"),
                 }
             };
-            _changes["a-id"] = new FakeChange("a", "0", "0", "1");   // applied
+            _changes["a-id"] = new FakeChange("a", "1", "0", "1");   // not applied; Detect test sets it applied
             _changes["b-id"] = new FakeChange("b", "1", "0", "1");   // not applied
             _changes["c-id"] = new FakeChange("c", "1", "0", "1");
             _changes["act-id"] = new FakeChange("act", "1", "0", "1");
@@ -53,7 +53,12 @@ namespace OpTicX.Engine.Tests
         public void Dispose() { if (Directory.Exists(_dir)) Directory.Delete(_dir, true); }
 
         private static TweakDefinition T(string id, string group, string type, params string[] profiles) =>
-            new TweakDefinition { Id = id, Group = group, Type = type, Profiles = new List<string>(profiles) };
+            new TweakDefinition
+            {
+                Id = id, Group = group, Type = type, Risk = "low", Profiles = new List<string>(profiles),
+                Name = new LocalizedText { Es = "n", En = "n" }, Does = new LocalizedText { Es = "d", En = "d" },
+                Changes = new List<ChangeSpec> { new ChangeSpec { Registry = new RegistrySpec { Path = @"HKCU\x", Name = "v", Kind = "dword", Applied = "0", Default = "1" } } },
+            };
 
         private int Run(out string output, params string[] args)
         {
@@ -75,16 +80,15 @@ namespace OpTicX.Engine.Tests
 
         [Fact] public void ApplyGroup_OneThrows_ContinuesAndReturns1()
         {
-            _changes["b-id"].Exists = true;
-            var ctx = _ctx;
-            ctx.Engine = new TweakEngine(new BackupStore(Path.Combine(_dir, "m2.json"), Path.Combine(_dir, "u2.json")),
-                t => { if (t.Id == "a-id") throw new InvalidOperationException("boom"); return new IChange[] { _changes[t.Id] }; },
+            // b-id is the first matching tweak in the catalog and throws; a-id comes after it.
+            _ctx.Engine = new TweakEngine(new BackupStore(Path.Combine(_dir, "m2.json"), Path.Combine(_dir, "u2.json")),
+                t => { if (t.Id == "b-id") throw new InvalidOperationException("boom"); return new IChange[] { _changes[t.Id] }; },
                 t => true, _log.Add);
             var code = Run(out var output, "--apply-group", "g1", "--profile", "competitivo");
             Assert.Equal(1, code);
-            Assert.Contains("ERROR a-id: boom", output);
-            Assert.Contains(_log, l => l.Contains("a-id") && l.Contains("boom"));
-            Assert.Equal("0", _changes["b-id"].Value);
+            Assert.Contains("ERROR b-id: boom", output);
+            Assert.Contains(_log, l => l.Contains("b-id") && l.Contains("boom"));
+            Assert.Equal("0", _changes["a-id"].Value); // later tweak still applied
         }
 
         [Fact] public void Prepare_RestorePointFails_StillReturns0_AndWritesProfile()
@@ -93,11 +97,13 @@ namespace OpTicX.Engine.Tests
             var code = Run(out _, "--prepare", "--profile", "extremo");
             Assert.Equal(0, code);
             Assert.Equal("OpTicXoptimizer", _restoreCalls[0]);
+            Assert.Contains("fail", _log);
             Assert.Equal("extremo", File.ReadAllText(_ctx.ProfileFile));
         }
 
         [Fact] public void Detect_PrintsIdTabState_Sorted()
         {
+            _changes["a-id"].Value = "0";
             var code = Run(out var output, "--catalog", "x", "--detect");
             Assert.Equal(0, code);
             var nl = Environment.NewLine;
@@ -116,6 +122,57 @@ namespace OpTicX.Engine.Tests
             Assert.Contains("Usage", output);
             Assert.Equal(2, Run(out _));
             Assert.Equal(2, Run(out _, "--apply-group", "g1"));
+        }
+
+        [Fact] public void InvalidCatalog_Returns3_AndAppliesNothing()
+        {
+            _ctx.Catalog.Tweaks[0].Group = null;
+            Assert.Equal(3, Run(out var output, "--apply-group", "g2", "--profile", "seguro"));
+            Assert.Contains("ERROR:", output);
+            Assert.All(_changes.Values, c => Assert.Equal(0, c.Writes));
+        }
+
+        [Fact] public void EmptyCatalog_Returns3()
+        {
+            _ctx.Catalog = new Catalog.Catalog();
+            Assert.Equal(3, Run(out _, "--detect"));
+        }
+
+        [Theory]
+        [InlineData("--apply-group", "g1", "--profile", "nope")]
+        [InlineData("--prepare", "--profile", "nope")]
+        [InlineData("--prepare")]
+        [InlineData("--apply-group", "--profile", "seguro")]
+        [InlineData("--prepare", "--profile", "--detect")]
+        public void BadArgs_Return2(params string[] args)
+        {
+            Assert.Equal(2, Run(out _, args));
+            Assert.All(_changes.Values, c => Assert.Equal(0, c.Writes));
+            Assert.Empty(_restoreCalls);
+        }
+
+        [Fact] public void ApplyGroup_UnknownGroup_Returns2()
+        {
+            Assert.Equal(2, Run(out var output, "--apply-group", "zzz", "--profile", "seguro"));
+            Assert.Contains("ERROR: unknown group zzz", output);
+        }
+
+        [Fact] public void Detect_OneThrows_PrintsErrorContinuesReturns1()
+        {
+            _ctx.Engine = new TweakEngine(new BackupStore(Path.Combine(_dir, "m2.json"), Path.Combine(_dir, "u2.json")),
+                t => { if (t.Id == "a-id") throw new InvalidOperationException("boom"); return new IChange[] { _changes[t.Id] }; },
+                t => true, _log.Add);
+            Assert.Equal(1, Run(out var output, "--detect"));
+            Assert.Contains("a-id\tERROR: boom", output);
+            Assert.Contains("b-id\tNotApplied", output);
+        }
+
+        [Fact] public void Prepare_ProfileFileUnwritable_Returns1()
+        {
+            File.WriteAllText(Path.Combine(_dir, "blocker"), "x");
+            _ctx.ProfileFile = Path.Combine(_dir, "blocker", "profile.txt");
+            Assert.Equal(1, Run(out var output, "--prepare", "--profile", "seguro"));
+            Assert.Contains("ERROR:", output);
         }
 
         [Fact] public void FileLog_PrefixesTimestampAndCreatesFolder()

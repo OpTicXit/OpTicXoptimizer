@@ -39,32 +39,79 @@ namespace OpTicX.Engine.Engine
     {
         const string Usage = "Usage: --prepare --profile <p> | --apply-group <group> --profile <p> | --detect | --revert-all   [--catalog <dir>]";
 
-        public static int Run(string[] args, CliContext ctx, TextWriter output)
+        // Pure argument check (no catalog, no WMI): true when the command line is well formed.
+        public static bool ValidateArgs(string[] args)
         {
             var a = Strip(args);
-            string profile = Value(a, "--profile");
-            if (a.Count == 0) return Fail(output);
+            if (a.Count == 0) return false;
+            var profile = Value(a, "--profile");
+            var profileOk = profile != null && CatalogValidator.KnownProfiles.Contains(profile);
+            switch (a[0])
+            {
+                case "--prepare": return profileOk;
+                case "--apply-group": return profileOk && Value(a, "--apply-group") != null;
+                case "--detect":
+                case "--revert-all": return true;
+                default: return false;
+            }
+        }
+
+        public static int Run(string[] args, CliContext ctx, TextWriter output)
+        {
+            if (!ValidateArgs(args)) return Fail(output);
+            var a = Strip(args);
+            var profile = Value(a, "--profile");
+
+            var errors = ctx.Catalog == null || ctx.Catalog.Tweaks.Count == 0
+                ? new[] { "catalog is empty or missing" }
+                : CatalogValidator.Validate(ctx.Catalog).ToArray();
+            if (errors.Length > 0)
+            {
+                foreach (var e in errors) Report(ctx, output, "ERROR: " + e);
+                return 3;
+            }
+
             switch (a[0])
             {
                 case "--prepare":
-                    if (profile == null) return Fail(output);
                     ctx.CreateRestorePoint("OpTicXoptimizer", m => ctx.Log?.Invoke(m));
-                    Directory.CreateDirectory(Path.GetDirectoryName(ctx.ProfileFile));
-                    File.WriteAllText(ctx.ProfileFile, profile);
+                    try
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(ctx.ProfileFile));
+                        File.WriteAllText(ctx.ProfileFile, profile);
+                    }
+                    catch (Exception e) { Report(ctx, output, "ERROR: " + e.Message); return 1; }
                     return 0;
                 case "--apply-group":
                     var group = Value(a, "--apply-group");
-                    if (group == null || profile == null) return Fail(output);
+                    if (!ctx.Catalog.Tweaks.Any(t => t.Group == group))
+                    {
+                        Report(ctx, output, "ERROR: unknown group " + group);
+                        return 2;
+                    }
                     return ForEach(ctx, output, t => t.Group == group && t.Profiles != null && t.Profiles.Contains(profile), ctx.Engine.Apply);
                 case "--revert-all":
                     return ForEach(ctx, output, t => true, ctx.Engine.Revert);
-                case "--detect":
+                default: // --detect
+                    var rc = 0;
                     foreach (var t in Toggles(ctx).OrderBy(t => t.Id, StringComparer.Ordinal))
-                        output.WriteLine(t.Id + "\t" + ctx.Engine.Detect(t));
-                    return 0;
-                default:
-                    return Fail(output);
+                    {
+                        try { output.WriteLine(t.Id + "	" + ctx.Engine.Detect(t)); }
+                        catch (Exception e)
+                        {
+                            rc = 1;
+                            output.WriteLine(t.Id + "	ERROR: " + e.Message);
+                            try { ctx.Log?.Invoke("error | " + t.Id + " | " + e.Message); } catch { }
+                        }
+                    }
+                    return rc;
             }
+        }
+
+        static void Report(CliContext ctx, TextWriter output, string line)
+        {
+            output.WriteLine(line);
+            try { ctx.Log?.Invoke(line); } catch { }
         }
 
         static System.Collections.Generic.IEnumerable<TweakDefinition> Toggles(CliContext ctx) =>
@@ -101,7 +148,7 @@ namespace OpTicX.Engine.Engine
         static string Value(System.Collections.Generic.List<string> a, string name)
         {
             var i = a.IndexOf(name);
-            return i >= 0 && i + 1 < a.Count ? a[i + 1] : null;
+            return i >= 0 && i + 1 < a.Count && !a[i + 1].StartsWith("--") ? a[i + 1] : null;
         }
 
         static int Fail(TextWriter output) { output.WriteLine(Usage); return 2; }

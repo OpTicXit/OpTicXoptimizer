@@ -6,7 +6,7 @@ namespace OpTicX.Engine.Catalog
 {
     public static class CatalogValidator
     {
-        static readonly string[] KnownProfiles = { "seguro", "competitivo", "extremo" };
+        public static readonly string[] KnownProfiles = { "seguro", "competitivo", "extremo" };
         static readonly string[] RegistryKinds = { "dword", "qword", "string" };
 
         static bool Blank(string s) => string.IsNullOrWhiteSpace(s);
