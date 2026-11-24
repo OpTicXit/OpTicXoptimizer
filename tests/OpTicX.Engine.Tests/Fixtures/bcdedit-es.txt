@@ -1,0 +1,12 @@
+﻿Cargador de arranque de Windows
+-------------------------------
+identificador           {current}
+device                  partition=C:
+path                    \WINDOWS\system32\winload.efi
+description             Windows 11
+locale                  es-ES
+osdevice                partition=C:
+systemroot              \WINDOWS
+nx                      OptIn
+bootmenupolicy          Standard
+disabledynamictick      Sí
