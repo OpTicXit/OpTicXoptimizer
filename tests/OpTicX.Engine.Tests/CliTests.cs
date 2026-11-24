@@ -212,6 +212,35 @@ namespace OpTicX.Engine.Tests
             Assert.False(File.Exists(_ctx.ProfileFile));
         }
 
+        [Fact] public void FileLog_ReplacesNewlinesWithSpaces()
+        {
+            var path = Path.Combine(_dir, "logs4", "log.txt");
+            new FileLog(path).Write("error | t | line1\r\nline2\nline3\r");
+            var text = File.ReadAllText(path);
+            Assert.EndsWith("| error | t | line1  line2 line3 " + Environment.NewLine, text);
+            Assert.Single(text.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries));
+        }
+
+        [Theory]
+        [InlineData("--detect", "--catalog")]
+        [InlineData("--detect", "--catalog", "--revert-all")]
+        [InlineData("--catalog")]
+        public void CatalogWithoutValue_Returns2(params string[] args)
+        {
+            Assert.False(Cli.ValidateArgs(args));
+            Assert.Equal(2, Run(out var output, args));
+            Assert.Contains("Usage", output);
+        }
+
+        [Fact] public void Usage_DocumentsExitCodes()
+        {
+            Run(out var output, "--nope");
+            Assert.Contains("0 ok", output);
+            Assert.Contains("1 some tweaks failed", output);
+            Assert.Contains("2 usage error", output);
+            Assert.Contains("3 invalid catalog or unexpected error", output);
+        }
+
         [Fact] public void FileLog_UsesEnsureDir()
         {
             var seen = new List<string>();

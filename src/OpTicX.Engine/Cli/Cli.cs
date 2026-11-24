@@ -39,11 +39,14 @@ namespace OpTicX.Engine.Engine
 
     public static class Cli
     {
-        const string Usage = "Usage: --prepare --profile <p> | --apply-group <group> --profile <p> | --detect | --revert-all   [--catalog <dir>]";
+        const string Usage = "Usage: --prepare --profile <p> | --apply-group <group> --profile <p> | --detect | --revert-all   [--catalog <dir>]" + "\r\n"
+            + "Exit codes: 0 ok, 1 some tweaks failed, 2 usage error, 3 invalid catalog or unexpected error";
 
         // Pure argument check (no catalog, no WMI): true when the command line is well formed.
         public static bool ValidateArgs(string[] args)
         {
+            var c = Array.IndexOf(args, "--catalog");
+            if (c >= 0 && (c + 1 >= args.Length || args[c + 1].StartsWith("--"))) return false;
             var a = Strip(args);
             if (a.Count == 0) return false;
             var profile = Value(a, "--profile");

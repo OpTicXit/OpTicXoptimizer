@@ -13,10 +13,12 @@ namespace OpTicX.Engine.Engine
         public FileLog(string path, Action<string> ensureDir = null)
         { _path = path; _ensureDir = ensureDir ?? (d => Directory.CreateDirectory(d)); }
 
+        // One line per entry: CR/LF inside the message (e.g. from tool output) become spaces.
         public void Write(string line)
         {
             _ensureDir(Path.GetDirectoryName(_path));
-            File.AppendAllText(_path, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " | " + line + Environment.NewLine);
+            File.AppendAllText(_path, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " | "
+                + line.Replace('\r', ' ').Replace('\n', ' ') + Environment.NewLine);
         }
     }
 }

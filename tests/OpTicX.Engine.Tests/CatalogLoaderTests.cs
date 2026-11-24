@@ -5,6 +5,26 @@ using Xunit;
 public class CatalogLoaderTests
 {
     [Fact]
+    public void ParseError_NamesTheFile()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "opticx-cat-" + System.Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            File.WriteAllText(Path.Combine(dir, "a-good.yml"), "id: ok\n");
+            var bad = Path.Combine(dir, "b-bad.yml");
+            File.WriteAllText(bad, "id: x\nchanges: [ { registry: \n");
+            var ex = Assert.Throws<InvalidDataException>(() => CatalogLoader.LoadFromDirectory(dir));
+            Assert.StartsWith(bad + ": ", ex.Message);
+            Assert.NotNull(ex.InnerException);
+
+            File.WriteAllText(bad, "id: x\nunknown-field: 1\n");
+            Assert.StartsWith(bad + ": ", Assert.Throws<InvalidDataException>(() => CatalogLoader.LoadFromDirectory(dir)).Message);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
     public void LoadsAllFields()
     {
         var cat = CatalogLoader.LoadFromDirectory(Path.Combine(Directory.GetCurrentDirectory(), "Fixtures", "catalog-basic"));
