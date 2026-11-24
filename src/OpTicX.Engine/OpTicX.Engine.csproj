@@ -2,6 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
     <LangVersion>latest</LangVersion>
+    <Prefer32Bit>false</Prefer32Bit>
     <RootNamespace>OpTicX.Engine</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
