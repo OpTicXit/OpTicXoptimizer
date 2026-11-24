@@ -1,0 +1,14 @@
+id: network-throttling-off
+group: network
+category: network
+profiles: [seguro, competitivo, extremo]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar el límite de red de Windows", en: "Remove the Windows network throttle" }
+does:     { es: "Quita el límite que Windows pone al tráfico de red mientras hay audio o vídeo reproduciéndose, para que los juegos en línea no se vean frenados.", en: "Removes the limit Windows puts on network traffic while audio or video is playing, so online games are not held back." }
+tradeoff: { es: "Puede aumentar un poco el uso de CPU mientras reproduces multimedia.", en: "It can slightly increase CPU use while you play media." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', name: NetworkThrottlingIndex, kind: dword, applied: '4294967295', default: '10' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service"]
