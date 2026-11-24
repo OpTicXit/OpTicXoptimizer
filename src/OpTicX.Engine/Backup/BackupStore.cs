@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
+using System.Threading;
 using OpTicX.Engine.Changes;
+using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.Engine.Backup
 {
@@ -27,34 +29,67 @@ namespace OpTicX.Engine.Backup
         private static readonly DataContractJsonSerializer Serializer =
             new DataContractJsonSerializer(typeof(Document), new DataContractJsonSerializerSettings { UseSimpleDictionaryFormat = true });
 
+        public const string MachineMutexName = @"Global\OpTicXoptimizer-backup";
+        public const string UserMutexName = @"Local\OpTicXoptimizer-backup-user";
+
         public string MachineFile { get; }
         public string UserFile { get; }
+        public TimeSpan LockTimeout { get; set; } = TimeSpan.FromSeconds(30);
+        private readonly Action<string> _ensureMachineDir;
 
-        public BackupStore(string machineFile, string userFile) { MachineFile = machineFile; UserFile = userFile; }
+        // ensureMachineDir: called with the machine file's folder before every machine-file access (null = nothing).
+        public BackupStore(string machineFile, string userFile, Action<string> ensureMachineDir = null)
+        { MachineFile = machineFile; UserFile = userFile; _ensureMachineDir = ensureMachineDir; }
 
         public static BackupStore CreateDefault() => new BackupStore(
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer", "backup-machine.json"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpTicXoptimizer", "backup-user.json"));
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpTicXoptimizer", "backup-user.json"),
+            SecureDataDirectory.Ensure);
 
-        public bool TryGet(Scope scope, string key, out string value) => Load(PathOf(scope)).TryGetValue(key, out value);
-
-        public void SaveIfAbsent(Scope scope, string key, string value)
+        public bool TryGet(Scope scope, string key, out string value)
         {
-            var path = PathOf(scope);
+            string v = null;
+            var found = Locked(scope, path => Load(path).TryGetValue(key, out v));
+            value = v;
+            return found;
+        }
+
+        public void SaveIfAbsent(Scope scope, string key, string value) => Locked(scope, path =>
+        {
             var entries = Load(path);
-            if (entries.ContainsKey(key)) return;
+            if (entries.ContainsKey(key)) return false;
             entries[key] = value;
             Save(path, entries);
-        }
+            return true;
+        });
 
-        public void Remove(Scope scope, string key)
+        public void Remove(Scope scope, string key) => Locked(scope, path =>
         {
-            var path = PathOf(scope);
             var entries = Load(path);
-            if (entries.Remove(key)) Save(path, entries);
-        }
+            if (!entries.Remove(key)) return false;
+            Save(path, entries);
+            return true;
+        });
 
-        private string PathOf(Scope scope) => scope == Scope.Machine ? MachineFile : UserFile;
+        // Each load-modify-save runs under a named mutex so two engine processes never lose each other's entries.
+        private bool Locked(Scope scope, Func<string, bool> body)
+        {
+            var name = scope == Scope.Machine ? MachineMutexName : UserMutexName;
+            using (var m = new Mutex(false, name))
+            {
+                bool owned;
+                try { owned = m.WaitOne(LockTimeout); }
+                catch (AbandonedMutexException) { owned = true; } // holder died; the file itself is replaced atomically
+                if (!owned) throw new TimeoutException("Another OpTicXoptimizer process holds the backup lock " + name + " for more than " + LockTimeout.TotalSeconds + " s; try again.");
+                try
+                {
+                    var path = scope == Scope.Machine ? MachineFile : UserFile;
+                    if (scope == Scope.Machine) _ensureMachineDir?.Invoke(Path.GetDirectoryName(path));
+                    return body(path);
+                }
+                finally { m.ReleaseMutex(); }
+            }
+        }
 
         private static Dictionary<string, string> Load(string path)
         {

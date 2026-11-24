@@ -16,11 +16,12 @@ namespace OpTicX.Engine.Engine
         public Func<string, Action<string>, bool> CreateRestorePoint;
         public string ProfileFile;
         public Action<string> Log; // optional
+        public Action<string> EnsureDataDir; // prepares the profile file's folder; null = Directory.CreateDirectory
 
         public static CliContext CreateDefault(string catalogDir)
         {
             var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer");
-            var log = new FileLog(Path.Combine(dir, "log.txt")).Write;
+            var log = new FileLog(Path.Combine(dir, "log.txt"), SecureDataDirectory.Ensure).Write;
             var factory = new ChangeFactory(new WindowsRegistry(), new ProcessRunner(), new ComTaskScheduler());
             var sys = SystemInfo.Detect();
             return new CliContext
@@ -31,6 +32,7 @@ namespace OpTicX.Engine.Engine
                 CreateRestorePoint = RestorePoint.TryCreate,
                 ProfileFile = Path.Combine(dir, "profile.txt"),
                 Log = log,
+                EnsureDataDir = SecureDataDirectory.Ensure,
             };
         }
     }
@@ -77,7 +79,7 @@ namespace OpTicX.Engine.Engine
                     ctx.CreateRestorePoint("OpTicXoptimizer", m => ctx.Log?.Invoke(m));
                     try
                     {
-                        Directory.CreateDirectory(Path.GetDirectoryName(ctx.ProfileFile));
+                        (ctx.EnsureDataDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(ctx.ProfileFile));
                         File.WriteAllText(ctx.ProfileFile, profile);
                     }
                     catch (Exception e) { Report(ctx, output, "ERROR: " + e.Message); return 1; }

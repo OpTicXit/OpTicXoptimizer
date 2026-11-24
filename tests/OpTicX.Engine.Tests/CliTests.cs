@@ -198,6 +198,29 @@ namespace OpTicX.Engine.Tests
             Assert.Contains("ERROR:", output);
         }
 
+        [Fact] public void Prepare_EnsuresProfileFolder_AndFailsWhenUnsafe()
+        {
+            var seen = new List<string>();
+            _ctx.EnsureDataDir = d => { seen.Add(d); Directory.CreateDirectory(d); };
+            Assert.Equal(0, Run(out _, "--prepare", "--profile", "seguro"));
+            Assert.Equal(new[] { Path.GetDirectoryName(_ctx.ProfileFile) }, seen);
+
+            File.Delete(_ctx.ProfileFile);
+            _ctx.EnsureDataDir = d => throw new UnauthorizedAccessException("unsafe folder");
+            Assert.Equal(1, Run(out var output, "--prepare", "--profile", "seguro"));
+            Assert.Contains("ERROR: unsafe folder", output);
+            Assert.False(File.Exists(_ctx.ProfileFile));
+        }
+
+        [Fact] public void FileLog_UsesEnsureDir()
+        {
+            var seen = new List<string>();
+            var path = Path.Combine(_dir, "logs2", "log.txt");
+            new FileLog(path, d => { seen.Add(d); Directory.CreateDirectory(d); }).Write("x");
+            Assert.Equal(new[] { Path.Combine(_dir, "logs2") }, seen);
+            Assert.Throws<UnauthorizedAccessException>(() => new FileLog(Path.Combine(_dir, "logs3", "log.txt"), d => throw new UnauthorizedAccessException("no")).Write("x"));
+        }
+
         [Fact] public void FileLog_PrefixesTimestampAndCreatesFolder()
         {
             var path = Path.Combine(_dir, "logs", "log.txt");

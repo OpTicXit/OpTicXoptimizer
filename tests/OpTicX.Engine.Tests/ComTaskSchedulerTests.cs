@@ -11,5 +11,8 @@ namespace OpTicX.Engine.Tests
 
         [Fact] public void MissingTask_ReturnsNull()
         { Assert.Null(new ComTaskScheduler().IsEnabled(@"\OpTicX\DoesNotExist")); }
+
+        [Fact] public void MissingNestedFolder_ReturnsNull()
+        { Assert.Null(new ComTaskScheduler().IsEnabled(@"\OpTicX\Missing\Deeper\Task")); }
     }
 }

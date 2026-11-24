@@ -1,3 +1,6 @@
+using System;
+using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 using OpTicX.Engine.SystemAccess;
 using Xunit;
@@ -9,6 +12,22 @@ namespace OpTicX.Engine.Tests
         [DllImport("kernel32.dll")] static extern uint GetOEMCP();
 
         [Fact] public void OutputEncoding_IsOemCodePage() => Assert.Equal((int)GetOEMCP(), ProcessRunner.OutputEncoding.CodePage);
+
+        [Fact] public void ResolveExe_BareName_UsesSystemDirectory() =>
+            Assert.Equal(Path.Combine(Environment.SystemDirectory, "bcdedit.exe"), ProcessRunner.ResolveExe("bcdedit.exe"));
+
+        [Theory] [InlineData(@"C:\Tools\x.exe")] [InlineData(@"sub\x.exe")]
+        public void ResolveExe_WithDirectory_Unchanged(string exe) => Assert.Equal(exe, ProcessRunner.ResolveExe(exe));
+
+        [Fact] public void DefaultTimeout_Is120s() => Assert.Equal(120000, ProcessRunner.DefaultTimeoutMs);
+
+        [Fact] public void Run_Timeout_KillsAndThrows()
+        {
+            var sw = Stopwatch.StartNew();
+            var ex = Assert.Throws<TimeoutException>(() => new ProcessRunner(300).Run("ping.exe", "-n 30 127.0.0.1"));
+            Assert.Contains("ping.exe -n 30 127.0.0.1", ex.Message);
+            Assert.True(sw.ElapsedMilliseconds < 10000, "Run did not return promptly after the timeout");
+        }
 
         [Fact] public void Run_Echo_ReturnsOutput()
         {

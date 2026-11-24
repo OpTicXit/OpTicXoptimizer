@@ -105,6 +105,63 @@ namespace OpTicX.Engine.Tests
         }
 
         [Fact]
+        public void EnsureMachineDir_CalledForMachineFileOnly()
+        {
+            var calls = new System.Collections.Generic.List<string>();
+            var s = new BackupStore(M, U, calls.Add);
+            s.SaveIfAbsent(Scope.User, "k", "1");
+            s.TryGet(Scope.User, "k", out _);
+            s.Remove(Scope.User, "k");
+            Assert.Empty(calls);
+            s.SaveIfAbsent(Scope.Machine, "k", "1");
+            s.TryGet(Scope.Machine, "k", out _);
+            s.Remove(Scope.Machine, "k");
+            Assert.Equal(new[] { Path.GetDirectoryName(M), Path.GetDirectoryName(M), Path.GetDirectoryName(M) }, calls);
+        }
+
+        [Fact]
+        public void EnsureMachineDir_Throws_NothingWritten()
+        {
+            var s = new BackupStore(M, U, d => throw new UnauthorizedAccessException("unsafe"));
+            Assert.Throws<UnauthorizedAccessException>(() => s.SaveIfAbsent(Scope.Machine, "k", "1"));
+            Assert.False(File.Exists(M));
+        }
+
+        [Theory]
+        [InlineData(Scope.User, BackupStore.UserMutexName)]
+        [InlineData(Scope.Machine, BackupStore.MachineMutexName)]
+        public void LockHeldByOtherProcess_TimesOutClearly(Scope scope, string mutexName)
+        {
+            Assert.Equal(scope == Scope.User ? @"Local\OpTicXoptimizer-backup-user" : @"Global\OpTicXoptimizer-backup", mutexName);
+            using (var acquired = new System.Threading.ManualResetEventSlim())
+            using (var release = new System.Threading.ManualResetEventSlim())
+            {
+                var holder = new System.Threading.Thread(() =>
+                {
+                    using (var m = new System.Threading.Mutex(false, mutexName))
+                    {
+                        m.WaitOne();
+                        acquired.Set();
+                        release.Wait();
+                        m.ReleaseMutex();
+                    }
+                });
+                holder.Start();
+                acquired.Wait();
+                try
+                {
+                    var s = New(); s.LockTimeout = TimeSpan.FromMilliseconds(100);
+                    var ex = Assert.Throws<TimeoutException>(() => s.SaveIfAbsent(scope, "k", "1"));
+                    Assert.Contains(mutexName, ex.Message);
+                    Assert.False(File.Exists(scope == Scope.User ? U : M));
+                }
+                finally { release.Set(); holder.Join(); }
+                New().SaveIfAbsent(scope, "k", "1"); // works once released
+                Assert.True(New().TryGet(scope, "k", out _));
+            }
+        }
+
+        [Fact]
         public void CreateDefault_UsesDocumentedPaths()
         {
             var s = BackupStore.CreateDefault();

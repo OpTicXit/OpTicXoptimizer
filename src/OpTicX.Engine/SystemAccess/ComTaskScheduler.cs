@@ -39,6 +39,7 @@ namespace OpTicX.Engine.SystemAccess
                 return folder.GetTask(name);
             }
             catch (FileNotFoundException) { return null; }
+            catch (DirectoryNotFoundException) { return null; }
             catch (COMException e) when (e.HResult == NotFound || e.HResult == PathNotFound) { return null; }
             finally
             {

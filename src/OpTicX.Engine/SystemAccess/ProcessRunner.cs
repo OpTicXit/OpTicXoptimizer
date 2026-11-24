@@ -1,4 +1,6 @@
+using System;
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -6,14 +8,23 @@ namespace OpTicX.Engine.SystemAccess
 {
     public class ProcessRunner : ICommandRunner
     {
+        public const int DefaultTimeoutMs = 120000;
+        readonly int _timeoutMs;
+
+        public ProcessRunner(int timeoutMs = DefaultTimeoutMs) { _timeoutMs = timeoutMs; }
+
         [DllImport("kernel32.dll")] static extern uint GetOEMCP();
 
         // Console tools write OEM bytes to redirected pipes.
         public static Encoding OutputEncoding { get { return Encoding.GetEncoding((int)GetOEMCP()); } }
 
+        // A bare name runs from System32, never from the working directory or PATH.
+        public static string ResolveExe(string exe) =>
+            string.IsNullOrEmpty(Path.GetDirectoryName(exe)) ? Path.Combine(Environment.SystemDirectory, exe) : exe;
+
         public CommandResult Run(string exe, string args)
         {
-            var psi = new ProcessStartInfo(exe, args)
+            var psi = new ProcessStartInfo(ResolveExe(exe), args)
             {
                 UseShellExecute = false, CreateNoWindow = true,
                 RedirectStandardOutput = true, RedirectStandardError = true,
@@ -21,13 +32,18 @@ namespace OpTicX.Engine.SystemAccess
             };
             using (var p = new Process { StartInfo = psi })
             {
-                var sb = new System.Text.StringBuilder();
+                var sb = new StringBuilder();
                 var gate = new object();
                 p.OutputDataReceived += (s, e) => { if (e.Data != null) lock (gate) sb.AppendLine(e.Data); };
                 p.ErrorDataReceived += (s, e) => { if (e.Data != null) lock (gate) sb.AppendLine(e.Data); };
                 p.Start();
                 p.BeginOutputReadLine(); p.BeginErrorReadLine();
-                p.WaitForExit();
+                if (!p.WaitForExit(_timeoutMs))
+                {
+                    try { p.Kill(); } catch (InvalidOperationException) { } catch (System.ComponentModel.Win32Exception) { }
+                    throw new TimeoutException("Command timed out after " + _timeoutMs + " ms and was killed: " + exe + " " + args);
+                }
+                p.WaitForExit(); // flush the async output handlers
                 lock (gate) return new CommandResult { ExitCode = p.ExitCode, Output = sb.ToString().TrimEnd() };
             }
         }

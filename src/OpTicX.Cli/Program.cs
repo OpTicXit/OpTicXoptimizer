@@ -23,7 +23,7 @@ namespace OpTicX.Cli
                 Console.Out.WriteLine("ERROR: " + e.Message);
                 try
                 {
-                    new FileLog(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer", "log.txt"))
+                    new FileLog(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer", "log.txt"), OpTicX.Engine.SystemAccess.SecureDataDirectory.Ensure)
                         .Write("error | " + e.Message);
                 }
                 catch { }
