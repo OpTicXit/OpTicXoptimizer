@@ -46,6 +46,7 @@ namespace OpTicX.Engine.Engine
         {
             foreach (var c in _resolve(t))
             {
+                if (!c.TargetExists()) continue;
                 var current = c.ReadCurrent();
                 if (current == c.AppliedValue)
                 {
@@ -60,6 +61,7 @@ namespace OpTicX.Engine.Engine
         {
             foreach (var c in _resolve(t))
             {
+                if (!c.TargetExists()) continue;
                 Write("restore-defaults", t, c, c.ReadCurrent(), c.DefaultValue);
                 _backup.Remove(c.Scope, c.Key);
             }

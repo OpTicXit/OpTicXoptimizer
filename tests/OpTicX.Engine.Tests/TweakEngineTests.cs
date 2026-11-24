@@ -102,6 +102,24 @@ namespace OpTicX.Engine.Tests
             Assert.False(_backup.TryGet(Scope.Machine, "a", out _));
         }
 
+        [Fact] public void Revert_SkipsMissingTarget_StillRevertsOthers()
+        {
+            var missing = new FakeChange("m", "0", "0", "1") { Exists = false };
+            var ok = new FakeChange("a", "0", "0", "1");
+            Engine(missing, ok).Revert(_t);
+            Assert.Equal(0, missing.Writes);
+            Assert.Equal("1", ok.Value);
+        }
+
+        [Fact] public void RestoreDefaults_SkipsMissingTarget_StillRestoresOthers()
+        {
+            var missing = new FakeChange("m", "7", "0", "1") { Exists = false };
+            var ok = new FakeChange("a", "7", "0", "1");
+            Engine(missing, ok).RestoreDefaults(_t);
+            Assert.Equal(0, missing.Writes);
+            Assert.Equal("1", ok.Value);
+        }
+
         [Fact] public void Apply_Incompatible_DoesNothing()
         {
             _compatible = false;
