@@ -103,6 +103,14 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("/setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 100", Args()[0]);
         }
 
+        [Theory] [InlineData("AC")] [InlineData("both")] [InlineData(null)]
+        public void Setting_BadMode_Throws(string mode)
+        {
+            Assert.Throws<ArgumentException>(() => Setting(mode).Write("1"));
+            Assert.Throws<ArgumentException>(() => Setting(mode).ReadCurrent());
+            Assert.Empty(_run.Calls);
+        }
+
         [Fact] public void Setting_Failure_Throws()
         {
             Set("/setactive SCHEME_CURRENT", "denied", 5);

@@ -57,7 +57,7 @@ namespace OpTicX.Engine.Tests
             {
                 Id = id, Group = group, Type = type, Risk = "low", Profiles = new List<string>(profiles),
                 Name = new LocalizedText { Es = "n", En = "n" }, Does = new LocalizedText { Es = "d", En = "d" },
-                Changes = new List<ChangeSpec> { new ChangeSpec { Registry = new RegistrySpec { Path = @"HKCU\x", Name = "v", Kind = "dword", Applied = "0", Default = "1" } } },
+                Changes = new List<ChangeSpec> { new ChangeSpec { Registry = new RegistrySpec { Path = @"HKCU\x", Name = id, Kind = "dword", Applied = "0", Default = "1" } } },
             };
 
         private int Run(out string output, params string[] args)

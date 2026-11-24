@@ -68,4 +68,100 @@ public class CatalogValidatorTests
     [Fact] public void BadRegistryKind() => ExpectBroken("bad registry kind", t => t.Changes[0].Registry.Kind = "binary");
 
     [Fact] public void MissingGroup() => ExpectBroken("missing group", t => t.Group = "");
+
+    static ChangeSpec Svc(string name = "Spooler", string applied = "disabled", string def = "auto") =>
+        new ChangeSpec { Service = new ServiceSpec { Name = name, Applied = applied, Default = def } };
+    static ChangeSpec Bcd(string element = "disabledynamictick", string applied = "yes", string def = "<absent>") =>
+        new ChangeSpec { Bcd = new BcdSpec { Element = element, Applied = applied, Default = def } };
+    static ChangeSpec Scheme(string applied = "high-performance", string def = "balanced") =>
+        new ChangeSpec { PowerScheme = new PowerSchemeSpec { Applied = applied, Default = def } };
+    static ChangeSpec Setting(string mode = "ac", string applied = "100", string def = "5", string sub = "SUB_PROCESSOR", string set = "PROCTHROTTLEMIN") =>
+        new ChangeSpec { PowerSetting = new PowerSettingSpec { Subgroup = sub, Setting = set, Mode = mode, Applied = applied, Default = def } };
+    static Action<TweakDefinition> With(ChangeSpec c) => t => t.Changes = new List<ChangeSpec> { c };
+    static void ExpectOk(Action<TweakDefinition> change) { var t = Valid(); change(t); Assert.Empty(Run(t)); }
+
+    [Theory]
+    [InlineData("dword", "4294967295")] [InlineData("dword", "<absent>")] [InlineData("qword", "18446744073709551615")] [InlineData("string", " any text ")]
+    public void RegistryValue_Accepted(string kind, string v) =>
+        ExpectOk(t => { var r = t.Changes[0].Registry; r.Kind = kind; r.Applied = v; r.Default = v; });
+
+    [Theory]
+    [InlineData("dword", "0x10")] [InlineData("dword", "010")] [InlineData("dword", "+1")] [InlineData("dword", " 1")] [InlineData("dword", "-1")]
+    [InlineData("dword", "4294967296")] [InlineData("dword", "abc")] [InlineData("qword", "18446744073709551616")] [InlineData("qword", "1.0")]
+    public void RegistryValue_NotCanonicalDecimal(string kind, string v)
+    {
+        ExpectBroken("canonical decimal", t => { t.Changes[0].Registry.Kind = kind; t.Changes[0].Registry.Applied = v; });
+        ExpectBroken("canonical decimal", t => { t.Changes[0].Registry.Kind = kind; t.Changes[0].Registry.Default = v; });
+    }
+
+    [Fact] public void RegistryNameRequired() => ExpectBroken("missing registry name", t => t.Changes[0].Registry.Name = "");
+
+    [Fact] public void ServiceValid() => ExpectOk(With(Svc()));
+    [Theory] [InlineData("disabled", "Auto")] [InlineData("off", "auto")] [InlineData("demand", "manual")]
+    public void ServiceBadState(string applied, string def) => ExpectBroken("bad service start type", With(Svc(applied: applied, def: def)));
+    [Theory] [InlineData("Spool er")] [InlineData("a\"b")] [InlineData("a&b")] [InlineData("")]
+    public void ServiceBadName(string name) => ExpectBroken("bad token", With(Svc(name)));
+
+    [Fact] public void TaskValid() => ExpectOk(With(new ChangeSpec { Task = new TaskSpec { Path = @"\Microsoft\X", Applied = "disabled", Default = "enabled" } }));
+    [Fact] public void TaskBadState() => ExpectBroken("bad task state", With(new ChangeSpec { Task = new TaskSpec { Path = @"\X", Applied = "off", Default = "enabled" } }));
+
+    [Fact] public void BcdValid() => ExpectOk(With(Bcd()));
+    [Theory] [InlineData("Yes")] [InlineData(" yes")] [InlineData("yes ")]
+    public void BcdBadValue(string v) => ExpectBroken("bad bcd value", With(Bcd(applied: v)));
+    [Theory] [InlineData("disable dynamictick")] [InlineData("x;y")]
+    public void BcdBadElement(string e) => ExpectBroken("bad token", With(Bcd(e)));
+
+    [Theory] [InlineData("high-performance")] [InlineData("power-saver")] [InlineData("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c")]
+    public void SchemeValid(string v) => ExpectOk(With(Scheme(v)));
+    [Theory] [InlineData("turbo")] [InlineData("<absent>")] [InlineData("8c5e7fda-e8bf-4a96-9a85")] [InlineData("{8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c}")]
+    public void SchemeBad(string v) => ExpectBroken("bad power scheme", With(Scheme(v)));
+
+    [Fact] public void SettingValid() => ExpectOk(With(Setting()));
+    [Theory] [InlineData("AC")] [InlineData("both")] [InlineData(null)]
+    public void SettingBadMode(string mode) => ExpectBroken("bad power mode", With(Setting(mode)));
+    [Theory] [InlineData("0x64")] [InlineData("<absent>")] [InlineData("05")]
+    public void SettingBadValue(string v) => ExpectBroken("canonical decimal", With(Setting(applied: v)));
+    [Fact] public void SettingBadSubgroup() => ExpectBroken("bad token", With(Setting(sub: "SUB PROCESSOR")));
+    [Fact] public void SettingBadSetting() => ExpectBroken("bad token", With(Setting(set: "A|B")));
+
+    [Fact] public void UnknownRisk() => ExpectBroken("unknown risk", t => { t.Risk = "extreme"; t.Tradeoff = new LocalizedText { Es = "x", En = "x" }; });
+    [Fact] public void UnknownType() => ExpectBroken("unknown type", t => t.Type = "button");
+    [Fact] public void UnknownCondition() => ExpectBroken("unknown condition 'desktop'", t => t.Conditions = new List<string> { "laptop-warn", "desktop" });
+    [Fact] public void KnownConditions() => ExpectOk(t => t.Conditions = new List<string> { "desktop-only", "laptop-warn", "nvidia", "amd", "intel" });
+
+    [Fact] public void DuplicateChangeKey_AcrossTweaks()
+    {
+        var a = Valid("a"); var b = Valid("b");
+        b.Changes[0].Registry.Path = @"HKCU\software\x"; // same value, different case
+        Assert.Contains(Run(a, b), e => e.StartsWith("b:") && e.Contains("change key") && e.Contains("'a'"));
+    }
+
+    [Fact] public void DuplicateChangeKey_PowerSetting()
+    {
+        var a = Valid("a"); With(Setting())(a);
+        var b = Valid("b"); With(Setting(applied: "50"))(b);
+        Assert.Contains(Run(a, b), e => e.StartsWith("b:") && e.Contains("change key"));
+    }
+
+    [Fact] public void DistinctKeys_NoError()
+    {
+        var a = Valid("a"); var b = Valid("b"); b.Changes[0].Registry.Name = "other";
+        var c = Valid("c"); With(Setting("ac"))(c);
+        var d = Valid("d"); With(Setting("dc"))(d);
+        Assert.Empty(Run(a, b, c, d));
+    }
+
+    [Fact] public void PowerSchemeAndSettingInSameProfile_Rejected()
+    {
+        var a = Valid("a"); With(Scheme())(a);
+        var b = Valid("b"); With(Setting())(b);
+        Assert.Contains(Run(a, b), e => e.StartsWith("b:") && e.Contains("power-scheme"));
+    }
+
+    [Fact] public void PowerSchemeAndSettingInDifferentProfiles_Ok()
+    {
+        var a = Valid("a"); With(Scheme())(a); a.Profiles = new List<string> { "extremo" };
+        var b = Valid("b"); With(Setting())(b); b.Profiles = new List<string>();
+        Assert.Empty(Run(a, b));
+    }
 }

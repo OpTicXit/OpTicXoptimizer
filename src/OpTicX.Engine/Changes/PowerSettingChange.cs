@@ -28,14 +28,23 @@ namespace OpTicX.Engine.Changes
             return r.Output ?? "";
         }
 
-        bool IsAc { get { return string.Equals(_spec.Mode, "ac", StringComparison.OrdinalIgnoreCase); } }
+        bool IsAc
+        {
+            get
+            {
+                if (_spec.Mode == "ac") return true;
+                if (_spec.Mode == "dc") return false;
+                throw new ArgumentException("Unknown power setting mode: " + _spec.Mode);
+            }
+        }
 
         public string ReadCurrent()
         {
+            var ac = IsAc;
             // Range settings list min/max/increment as 0x values before the AC and DC indexes.
             var hex = HexRx.Matches(Powercfg("/query SCHEME_CURRENT " + _spec.Subgroup + " " + _spec.Setting)).Cast<Match>().ToArray();
             if (hex.Length < 2) throw new InvalidOperationException("No AC/DC index in powercfg output");
-            var m = hex[hex.Length - (IsAc ? 2 : 1)].Value;
+            var m = hex[hex.Length - (ac ? 2 : 1)].Value;
             return uint.Parse(m.Substring(2), NumberStyles.HexNumber, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture);
         }
 

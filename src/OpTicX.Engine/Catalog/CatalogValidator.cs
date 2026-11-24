@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace OpTicX.Engine.Catalog
 {
@@ -8,13 +10,33 @@ namespace OpTicX.Engine.Catalog
     {
         public static readonly string[] KnownProfiles = { "seguro", "competitivo", "extremo" };
         static readonly string[] RegistryKinds = { "dword", "qword", "string" };
+        static readonly string[] Risks = { "low", "medium", "high" };
+        static readonly string[] Types = { "toggle", "action" };
+        static readonly string[] Conditions = { "desktop-only", "laptop-warn", "nvidia", "amd", "intel" };
+        static readonly string[] ServiceStates = { "disabled", "manual", "auto", "delayed-auto", "boot", "system" };
+        static readonly string[] TaskStates = { "enabled", "disabled" };
+        static readonly string[] SchemeAliases = { "balanced", "high-performance", "power-saver" };
+        static readonly string[] PowerModes = { "ac", "dc" };
+        const string Absent = "<absent>";
+        // Tokens concatenated into command lines (sc, bcdedit, powercfg).
+        static readonly Regex Token = new Regex("^[A-Za-z0-9_.{}-]+$");
+        static readonly Regex Guid = new Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$");
 
         static bool Blank(string s) => string.IsNullOrWhiteSpace(s);
+        static bool IsToken(string s) => s != null && Token.IsMatch(s);
+
+        // Only values the engine reads back identically (R1: invariant decimal) can ever be detected as applied.
+        static bool CanonicalUInt(string v) =>
+            v != null && uint.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out var u) && u.ToString(CultureInfo.InvariantCulture) == v;
+        static bool CanonicalULong(string v) =>
+            v != null && ulong.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out var u) && u.ToString(CultureInfo.InvariantCulture) == v;
 
         public static IReadOnlyList<string> Validate(Catalog catalog)
         {
             var errors = new List<string>();
             var seen = new HashSet<string>();
+            // Change key -> id of the first tweak that uses it. Case-insensitive: the registry is.
+            var keyOwner = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (var t in catalog.Tweaks)
             {
                 var id = t.Id;
@@ -22,6 +44,9 @@ namespace OpTicX.Engine.Catalog
 
                 if (!seen.Add(id)) err("duplicate id");
                 if (Blank(t.Group)) err("missing group");
+                if (!Risks.Contains(t.Risk)) err("unknown risk '" + t.Risk + "'");
+                if (!Types.Contains(t.Type)) err("unknown type '" + t.Type + "'");
+                foreach (var c in (t.Conditions ?? new List<string>()).Where(c => !Conditions.Contains(c))) err("unknown condition '" + c + "'");
 
                 if (Blank(t.Name?.Es) || Blank(t.Name?.En) || Blank(t.Does?.Es) || Blank(t.Does?.En)) err("missing text");
                 if (t.Risk != "low" && (Blank(t.Tradeoff?.Es) || Blank(t.Tradeoff?.En))) err("missing tradeoff");
@@ -36,27 +61,85 @@ namespace OpTicX.Engine.Catalog
                 var changes = t.Changes ?? new List<ChangeSpec>();
                 if (t.Type == "toggle" && changes.Count == 0) err("toggle has no changes");
 
+                var tweakKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var c in changes)
                 {
                     var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting }.Where(x => x != null).ToList();
                     if (specs.Count != 1) { err("change must have exactly one change type"); continue; }
 
-                    string applied, def;
-                    if (c.Registry != null) { applied = c.Registry.Applied; def = c.Registry.Default; }
-                    else if (c.Service != null) { applied = c.Service.Applied; def = c.Service.Default; }
-                    else if (c.Task != null) { applied = c.Task.Applied; def = c.Task.Default; }
-                    else if (c.Bcd != null) { applied = c.Bcd.Applied; def = c.Bcd.Default; }
-                    else if (c.PowerScheme != null) { applied = c.PowerScheme.Applied; def = c.PowerScheme.Default; }
-                    else { applied = c.PowerSetting.Applied; def = c.PowerSetting.Default; }
-                    if (string.IsNullOrEmpty(applied) || string.IsNullOrEmpty(def)) err("change missing applied/default");
-
+                    string applied, def, key;
+                    Func<string, bool> valueOk;
+                    string valueError;
                     if (c.Registry != null)
                     {
-                        var path = c.Registry.Path ?? "";
+                        var r = c.Registry;
+                        applied = r.Applied; def = r.Default; key = "registry:" + r.Path + "\\" + r.Name;
+                        var path = r.Path ?? "";
                         if (!path.StartsWith(@"HKLM\") && !path.StartsWith(@"HKCU\")) err("bad registry hive");
-                        if (!RegistryKinds.Contains(c.Registry.Kind)) err("bad registry kind");
+                        if (!RegistryKinds.Contains(r.Kind)) err("bad registry kind");
+                        if (Blank(r.Name)) err("missing registry name");
+                        valueOk = r.Kind == "dword" ? v => v == Absent || CanonicalUInt(v)
+                            : r.Kind == "qword" ? v => v == Absent || CanonicalULong(v)
+                            : (Func<string, bool>)(v => true);
+                        valueError = "registry value is not <absent> or a canonical decimal";
+                    }
+                    else if (c.Service != null)
+                    {
+                        applied = c.Service.Applied; def = c.Service.Default; key = "service:" + c.Service.Name;
+                        if (!IsToken(c.Service.Name)) err("bad token in service name '" + c.Service.Name + "'");
+                        valueOk = v => ServiceStates.Contains(v);
+                        valueError = "bad service start type";
+                    }
+                    else if (c.Task != null)
+                    {
+                        applied = c.Task.Applied; def = c.Task.Default; key = "task:" + c.Task.Path;
+                        valueOk = v => TaskStates.Contains(v);
+                        valueError = "bad task state";
+                    }
+                    else if (c.Bcd != null)
+                    {
+                        applied = c.Bcd.Applied; def = c.Bcd.Default; key = "bcd:" + c.Bcd.Element;
+                        if (!IsToken(c.Bcd.Element)) err("bad token in bcd element '" + c.Bcd.Element + "'");
+                        valueOk = v => v == Absent || (v != null && v == v.Trim() && v == v.ToLowerInvariant());
+                        valueError = "bad bcd value (must be <absent> or lowercase without surrounding spaces)";
+                    }
+                    else if (c.PowerScheme != null)
+                    {
+                        applied = c.PowerScheme.Applied; def = c.PowerScheme.Default; key = "power-scheme";
+                        valueOk = v => SchemeAliases.Contains(v) || (v != null && Guid.IsMatch(v));
+                        valueError = "bad power scheme (alias or GUID)";
+                    }
+                    else
+                    {
+                        var s = c.PowerSetting;
+                        applied = s.Applied; def = s.Default; key = "power-setting:" + s.Subgroup + ":" + s.Setting + ":" + s.Mode;
+                        if (!PowerModes.Contains(s.Mode)) err("bad power mode '" + s.Mode + "' (ac or dc)");
+                        if (!IsToken(s.Subgroup)) err("bad token in power subgroup '" + s.Subgroup + "'");
+                        if (!IsToken(s.Setting)) err("bad token in power setting '" + s.Setting + "'");
+                        valueOk = CanonicalUInt;
+                        valueError = "power setting value is not a canonical decimal";
+                    }
+
+                    if (string.IsNullOrEmpty(applied) || string.IsNullOrEmpty(def)) err("change missing applied/default");
+                    else if (!valueOk(applied) || !valueOk(def)) err(valueError + " (applied '" + applied + "', default '" + def + "')");
+
+                    if (tweakKeys.Add(key))
+                    {
+                        if (keyOwner.TryGetValue(key, out var owner) && owner != id) err("change key '" + key + "' is also used by tweak '" + owner + "'");
+                        else keyOwner[key] = id;
                     }
                 }
+            }
+
+            // Ruling: power-setting backups are keyed without the scheme, so a profile must not also switch the scheme.
+            var reported = new HashSet<string>();
+            foreach (var p in KnownProfiles)
+            {
+                var inProfile = catalog.Tweaks.Where(t => t.Profiles != null && t.Profiles.Contains(p)).ToList();
+                var schemeTweak = inProfile.FirstOrDefault(t => (t.Changes ?? new List<ChangeSpec>()).Any(c => c.PowerScheme != null));
+                if (schemeTweak == null) continue;
+                foreach (var t in inProfile.Where(t => (t.Changes ?? new List<ChangeSpec>()).Any(c => c.PowerSetting != null) && reported.Add(t.Id)))
+                    errors.Add(t.Id + ": power-setting change in profile '" + p + "' together with power-scheme change of tweak '" + schemeTweak.Id + "'");
             }
             return errors;
         }
