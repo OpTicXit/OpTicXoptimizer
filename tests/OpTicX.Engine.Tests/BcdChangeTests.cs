@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Text;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Changes;
@@ -30,6 +31,12 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("yes", Bcd().ReadCurrent());
             Assert.Equal("/enum {current}", _run.Calls[0].Value);
             Assert.Equal("bcdedit.exe", _run.Calls[0].Key);
+        }
+        [Fact] public void Read_Cp850Decoded_Spanish_Yes()
+        {
+            var enc = Encoding.GetEncoding(850);
+            Output(enc.GetString(enc.GetBytes("disabledynamictick      S").Concat(new byte[] { 0xA1 }).ToArray()));
+            Assert.Equal("yes", Bcd().ReadCurrent());
         }
         [Fact] public void Read_English_Yes() { Output(Fixture("bcdedit-en.txt")); Assert.Equal("yes", Bcd().ReadCurrent()); }
         [Fact] public void Read_Missing_Absent() { Output(Fixture("bcdedit-en.txt")); Assert.Equal("<absent>", Bcd("useplatformtick").ReadCurrent()); }
