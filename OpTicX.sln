@@ -11,6 +11,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpTicX.Engine.Tests", "tests\OpTicX.Engine.Tests\OpTicX.Engine.Tests.csproj", "{375E2779-8083-4C93-87E7-347B3CECBC36}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpTicX.Cli", "src\OpTicX.Cli\OpTicX.Cli.csproj", "{779B2F4A-2F64-46E7-9173-D644204EDA05}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -45,6 +47,18 @@ Global
 		{375E2779-8083-4C93-87E7-347B3CECBC36}.Release|x64.Build.0 = Release|Any CPU
 		{375E2779-8083-4C93-87E7-347B3CECBC36}.Release|x86.ActiveCfg = Release|Any CPU
 		{375E2779-8083-4C93-87E7-347B3CECBC36}.Release|x86.Build.0 = Release|Any CPU
+		{779B2F4A-2F64-46E7-9173-D644204EDA05}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{779B2F4A-2F64-46E7-9173-D644204EDA05}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{779B2F4A-2F64-46E7-9173-D644204EDA05}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{779B2F4A-2F64-46E7-9173-D644204EDA05}.Debug|x64.Build.0 = Debug|Any CPU
+		{779B2F4A-2F64-46E7-9173-D644204EDA05}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{779B2F4A-2F64-46E7-9173-D644204EDA05}.Debug|x86.Build.0 = Debug|Any CPU
+		{779B2F4A-2F64-46E7-9173-D644204EDA05}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{779B2F4A-2F64-46E7-9173-D644204EDA05}.Release|Any CPU.Build.0 = Release|Any CPU
+		{779B2F4A-2F64-46E7-9173-D644204EDA05}.Release|x64.ActiveCfg = Release|Any CPU
+		{779B2F4A-2F64-46E7-9173-D644204EDA05}.Release|x64.Build.0 = Release|Any CPU
+		{779B2F4A-2F64-46E7-9173-D644204EDA05}.Release|x86.ActiveCfg = Release|Any CPU
+		{779B2F4A-2F64-46E7-9173-D644204EDA05}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -52,5 +66,6 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{34054CF9-E4FD-45F9-883F-5737688A3DF5} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{375E2779-8083-4C93-87E7-347B3CECBC36} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{779B2F4A-2F64-46E7-9173-D644204EDA05} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal
