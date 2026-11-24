@@ -106,5 +106,74 @@ namespace OpTicX.Engine.Tests
                 Assert.Contains("administrator", e.Message);
             }
         }
+
+        // Files planted before the folder was secured keep their attacker owner: they must never be read.
+        string Planted(string name, string text = "{}")
+        {
+            Directory.CreateDirectory(_dir);
+            var p = Path.Combine(_dir, name);
+            File.WriteAllText(p, text);
+            return p;
+        }
+
+        [Fact] public void Quarantine_UntrustedFile_Elevated_MovesItAside()
+        {
+            var p = Planted("backup-machine.json", "{\"evil\":1}");
+            SecureDataDirectory.QuarantineUntrusted(_dir, elevated: true, isTrusted: _ => false);
+            Assert.False(File.Exists(p));
+            var moved = Directory.GetFiles(_dir, "backup-machine.json", SearchOption.AllDirectories).Single();
+            Assert.StartsWith("untrusted-", Path.GetFileName(Path.GetDirectoryName(moved)));
+            Assert.Equal("{\"evil\":1}", File.ReadAllText(moved));
+        }
+
+        [Fact] public void Quarantine_UntrustedFile_NotElevated_ThrowsAndLeavesIt()
+        {
+            var p = Planted("log.txt");
+            var ex = Assert.Throws<UnauthorizedAccessException>(() => SecureDataDirectory.QuarantineUntrusted(_dir, elevated: false, isTrusted: _ => false));
+            Assert.Contains("log.txt", ex.Message);
+            Assert.True(File.Exists(p));
+        }
+
+        [Fact] public void Quarantine_TrustedFile_StaysInPlace()
+        {
+            var p = Planted("backup-machine.json");
+            SecureDataDirectory.QuarantineUntrusted(_dir, elevated: true, isTrusted: _ => true);
+            Assert.True(File.Exists(p));
+            Assert.Empty(Directory.GetDirectories(_dir));
+        }
+
+        [Fact] public void Quarantine_SkipsEarlierQuarantineFolders()
+        {
+            Directory.CreateDirectory(Path.Combine(_dir, "untrusted-20260101000000"));
+            SecureDataDirectory.QuarantineUntrusted(_dir, elevated: true, isTrusted: _ => false);
+            Assert.Equal(new[] { "untrusted-20260101000000" }, Directory.GetDirectories(_dir).Select(Path.GetFileName));
+        }
+
+        [Fact] public void Quarantine_Junction_IsUntrustedEvenIfAclLooksFine()
+        {
+            var target = Path.Combine(Path.GetTempPath(), "opticx-target-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(target);
+            File.WriteAllText(Path.Combine(target, "keep.txt"), "x");
+            try
+            {
+                Directory.CreateDirectory(_dir);
+                var link = Path.Combine(_dir, "backup-machine.json.tmp");
+                var r = new ProcessRunner().Run("cmd.exe", "/c mklink /J \"" + link + "\" \"" + target + "\"");
+                Assert.Equal(0, r.ExitCode);
+
+                SecureDataDirectory.QuarantineUntrusted(_dir, elevated: true, isTrusted: _ => true);
+
+                Assert.False(Directory.Exists(link));
+                Assert.True(File.Exists(Path.Combine(target, "keep.txt"))); // the link moved, the target was not touched
+            }
+            finally
+            {
+                // A junction must be removed on its own (non-recursive) before the folder can be deleted.
+                foreach (var q in Directory.Exists(_dir) ? Directory.GetDirectories(_dir) : new string[0])
+                    foreach (var sub in Directory.GetDirectories(q))
+                        if ((File.GetAttributes(sub) & FileAttributes.ReparsePoint) != 0) Directory.Delete(sub);
+                Directory.Delete(target, true);
+            }
+        }
     }
 }

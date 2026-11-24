@@ -278,6 +278,11 @@ Cada uno se documenta con fuentes oficiales y queda con `evidence: pending` hast
 
 - **Idiomas en AME:** la documentación de AME no menciona traducciones en `playbook.conf`. Salvo que la prueba demuestre lo contrario, se generan **dos playbooks** (`OpTicXoptimizer-ES.apbx` y `OpTicXoptimizer-EN.apbx`) desde el mismo catálogo. La app sí es bilingüe dentro de un solo `.exe`.
 - **Defender:** que un playbook sin `DefenderToggled` puede instalar la app y ejecutar el motor sin que Defender lo bloquee. Se prueba en una VM con Windows 10 y Windows 11.
+- **Carpeta segura `%ProgramData%\OpTicXoptimizer` (prueba con permisos de administrador, en VM):**
+  - se crea con propietario Administradores;
+  - se reinicia una carpeta preexistente con permisos por defecto;
+  - los archivos y enlaces plantados por un usuario sin permisos se mueven a `untrusted-<fecha>` y no se leen nunca;
+  - los archivos que crea el propio motor quedan con propietario Administradores (política por defecto de Windows), así que no se mueven.
 - **Ejecutables en AME:** resuelto (ver 5.5). Queda probar en la VM que `runas: currentUserElevated` aplica los cambios de `HKCU` al usuario correcto.
 
 ## 7. Lo que se deja al constructor
