@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Changes;
 using OpTicX.Engine.SystemAccess;
+using OpTicX.Engine.Tests.Fakes;
 using Xunit;
 
 public class ChangeFactoryTests
@@ -18,6 +20,30 @@ public class ChangeFactoryTests
         Assert.Equal(2, changes.Count);
         Assert.IsType<RegistryChange>(changes[0]);
         Assert.IsType<ServiceChange>(changes[1]);
+    }
+
+    class NullScheduler : ITaskScheduler
+    {
+        public bool? IsEnabled(string path) { return null; }
+        public void SetEnabled(string path, bool enabled) { }
+    }
+
+    public static IEnumerable<object[]> AllSpecs()
+    {
+        yield return new object[] { new ChangeSpec { Registry = new RegistrySpec { Path = @"HKCU\X", Name = "n" } }, typeof(RegistryChange) };
+        yield return new object[] { new ChangeSpec { Service = new ServiceSpec { Name = "s" } }, typeof(ServiceChange) };
+        yield return new object[] { new ChangeSpec { Task = new TaskSpec { Path = @"\T" } }, typeof(TaskChange) };
+        yield return new object[] { new ChangeSpec { Bcd = new BcdSpec { Element = "x" } }, typeof(BcdChange) };
+        yield return new object[] { new ChangeSpec { PowerScheme = new PowerSchemeSpec { Applied = "balanced", Default = "balanced" } }, typeof(PowerSchemeChange) };
+        yield return new object[] { new ChangeSpec { PowerSetting = new PowerSettingSpec { Subgroup = "a", Setting = "b", Mode = "ac" } }, typeof(PowerSettingChange) };
+    }
+
+    [Theory, MemberData(nameof(AllSpecs))]
+    public void EachSpecKind_MapsToConcreteType(ChangeSpec spec, Type expected)
+    {
+        var f = new ChangeFactory(new FakeRegistry(), new FakeCommandRunner(), new NullScheduler());
+        var changes = f.Create(new TweakDefinition { Id = "x", Changes = new List<ChangeSpec> { spec } });
+        Assert.IsType(expected, Assert.Single(changes));
     }
 
     [Fact]

@@ -9,22 +9,23 @@ namespace OpTicX.Engine.Engine
     {
         public static bool IsCompatible(TweakDefinition t, SystemInfo s)
         {
-            if (t.Windows != null)
-            {
-                if (t.Windows.Min.HasValue && s.Build < t.Windows.Min.Value) return false;
-                if (t.Windows.Max.HasValue && s.Build > t.Windows.Max.Value) return false;
-            }
             var ok = true;
-            // Evaluate every condition so an unknown one always throws.
+            // Validate every condition before the build check so an unknown one always throws.
             foreach (var c in t.Conditions ?? Enumerable.Empty<string>())
             {
                 switch (c)
                 {
                     case "desktop-only": if (s.IsLaptop) ok = false; break;
                     case "laptop-warn": break;
-                    case "nvidia": case "amd": case "intel": if (!s.GpuVendors.Contains(c)) ok = false; break;
+                    case "nvidia": case "amd": case "intel":
+                        if (!s.GpuVendors.Contains(c, StringComparer.OrdinalIgnoreCase)) ok = false; break;
                     default: throw new ArgumentException("Unknown condition '" + c + "' in tweak " + t.Id);
                 }
+            }
+            if (t.Windows != null)
+            {
+                if (t.Windows.Min.HasValue && s.Build < t.Windows.Min.Value) return false;
+                if (t.Windows.Max.HasValue && s.Build > t.Windows.Max.Value) return false;
             }
             return ok;
         }

@@ -38,6 +38,12 @@ public class CompatibilityTests
     [Fact] public void UnknownCondition_Throws() =>
         Assert.Throws<ArgumentException>(() => Compatibility.IsCompatible(Tweak(null, null, "nvdia"), Sys()));
 
+    [Fact] public void UnknownCondition_WithOutOfRangeBuild_StillThrows() =>
+        Assert.Throws<ArgumentException>(() => Compatibility.IsCompatible(Tweak(30000, null, "nvdia"), Sys(19045)));
+
+    [Fact] public void Vendor_MatchIsCaseInsensitive() =>
+        Assert.True(Compatibility.IsCompatible(Tweak(null, null, "nvidia"), Sys(gpus: "NVIDIA")));
+
     [Fact] public void Detect_ReadsBuild() => Assert.True(SystemInfo.Detect().Build > 0);
 
     [Theory]
