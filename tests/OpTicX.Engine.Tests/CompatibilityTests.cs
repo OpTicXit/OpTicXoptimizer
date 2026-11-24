@@ -1,0 +1,49 @@
+using System;
+using System.Collections.Generic;
+using OpTicX.Engine.Catalog;
+using OpTicX.Engine.Engine;
+using OpTicX.Engine.SystemAccess;
+using Xunit;
+
+public class CompatibilityTests
+{
+    static TweakDefinition Tweak(int? min = null, int? max = null, params string[] conditions) => new TweakDefinition
+    {
+        Id = "t",
+        Windows = new BuildRange { Min = min, Max = max },
+        Conditions = new List<string>(conditions)
+    };
+
+    static SystemInfo Sys(int build = 22631, bool laptop = false, params string[] gpus) =>
+        new SystemInfo(build, laptop, new List<string>(gpus));
+
+    [Fact] public void BuildBelowMin_Incompatible() => Assert.False(Compatibility.IsCompatible(Tweak(22631), Sys(19045)));
+    [Fact] public void BuildAboveMax_Incompatible() => Assert.False(Compatibility.IsCompatible(Tweak(null, 22631), Sys(26100)));
+    [Fact] public void BuildInRange_Compatible() => Assert.True(Compatibility.IsCompatible(Tweak(19045, 26100), Sys(22631)));
+    [Fact] public void NullWindows_Compatible() => Assert.True(Compatibility.IsCompatible(new TweakDefinition(), Sys()));
+    [Fact] public void DesktopOnly_OnLaptop_Incompatible() => Assert.False(Compatibility.IsCompatible(Tweak(null, null, "desktop-only"), Sys(laptop: true)));
+    [Fact] public void DesktopOnly_OnDesktop_Compatible() => Assert.True(Compatibility.IsCompatible(Tweak(null, null, "desktop-only"), Sys()));
+    [Fact] public void Nvidia_WithoutNvidia_Incompatible() => Assert.False(Compatibility.IsCompatible(Tweak(null, null, "nvidia"), Sys(gpus: "amd")));
+    [Fact] public void Nvidia_WithNvidia_Compatible() => Assert.True(Compatibility.IsCompatible(Tweak(null, null, "nvidia"), Sys(gpus: new[] { "intel", "nvidia" })));
+
+    [Fact]
+    public void LaptopWarn_StillCompatible_AndNeedsWarning()
+    {
+        var t = Tweak(null, null, "laptop-warn");
+        Assert.True(Compatibility.IsCompatible(t, Sys(laptop: true)));
+        Assert.True(Compatibility.NeedsLaptopWarning(t, Sys(laptop: true)));
+        Assert.False(Compatibility.NeedsLaptopWarning(t, Sys()));
+    }
+
+    [Fact] public void UnknownCondition_Throws() =>
+        Assert.Throws<ArgumentException>(() => Compatibility.IsCompatible(Tweak(null, null, "nvdia"), Sys()));
+
+    [Fact] public void Detect_ReadsBuild() => Assert.True(SystemInfo.Detect().Build > 0);
+
+    [Theory]
+    [InlineData("NVIDIA GeForce RTX 4070", "nvidia")]
+    [InlineData("AMD Radeon RX 7800", "amd")]
+    [InlineData("Radeon Graphics", "amd")]
+    [InlineData("Intel(R) UHD Graphics", "intel")]
+    public void VendorOf_Matches(string name, string vendor) => Assert.Equal(vendor, SystemInfo.VendorOf(name));
+}
