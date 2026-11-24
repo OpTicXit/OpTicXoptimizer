@@ -1,0 +1,115 @@
+<div align="center">
+
+# ⚡ OpTicXoptimizer
+
+**Optimización de Windows para gaming, transparente y 100 % reversible.**
+
+Cada cambio explica qué hace y qué pierdes. Cada cambio se puede deshacer al valor que tenías.
+Nada que te deje el PC inseguro sin avisarte.
+
+![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)
+![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?logo=dotnet&logoColor=white)
+![AME Wizard](https://img.shields.io/badge/instalaci%C3%B3n-AME%20Wizard-ff6b35)
+![Estado](https://img.shields.io/badge/estado-en%20desarrollo-yellow)
+![Tests](https://img.shields.io/badge/tests-270%20pasando-brightgreen)
+![Idiomas](https://img.shields.io/badge/idiomas-ES%20%7C%20EN-blue)
+
+**Español** · [English](README.en.md)
+
+</div>
+
+---
+
+## ¿Qué es?
+
+OpTicXoptimizer tiene dos partes:
+
+1. **Un playbook para AME Wizard**, como los de AtlasOS o ReviOS. Aplica uno de tres perfiles: **Seguro**, **Competitivo** o **Extremo**.
+2. **OpTicXoptimizer menu**, una app que queda instalada. Muestra el **catálogo completo** de optimizaciones, **detecta cuáles están aplicadas** y te deja activar o revertir cada una cuando quieras.
+
+## Por qué es diferente
+
+| | Packs de tweaks típicos | OpTicXoptimizer |
+|---|---|---|
+| Explica cada cambio | Rara vez | ✅ Qué hace y qué pierdes, en español e inglés |
+| Revertir | A un valor "por defecto" inventado, o nada | ✅ Al **valor exacto que tenías antes** |
+| Detecta lo aplicado | ❌ | ✅ Estado real de cada función |
+| Seguridad (Defender, mitigaciones, VBS) | Se desactiva sin avisar | ✅ Nunca sin tu permiso explícito |
+| Pedir apagar el antivirus para instalar | Habitual | ✅ No hace falta |
+| Cambios irreversibles (borrar componentes) | Frecuentes | ✅ Ninguno |
+
+## Perfiles
+
+| Perfil | Para quién | Qué incluye |
+|---|---|---|
+| 🟢 **Seguro** | Todo el mundo | Ajustes que no te quitan nada: Game DVR, MMCSS, límite de red, HAGS, plan de energía… |
+| 🟡 **Competitivo** | Jugadores que quieren más | Seguro + servicios que un PC de gaming no usa, ahorro de energía de USB/CPU/red… |
+| 🔴 **Extremo** | Quien acepta el riesgo | Competitivo + mitigaciones de CPU y aislamiento del núcleo, con aviso específico |
+
+Antes de aplicar ves **la lista de cambios agrupada, con sus avisos**, y puedes desmarcar lo que no quieras.
+Defender y Windows Update **nunca** están en ningún perfil.
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+    A[catalog/*.yml<br/>una función por archivo] --> B[Validador]
+    B --> C[Motor]
+    C -->|guarda el valor original| D[(Copias de seguridad)]
+    C --> E[Registro · Servicios · Tareas<br/>bcdedit · Energía]
+    F[Playbook AME] -->|OpTicX.Cli| C
+    G[OpTicXoptimizer menu] --> C
+```
+
+- **Catálogo:** cada optimización es un archivo YAML con sus textos ES/EN, nivel de riesgo, valor aplicado, **valor de fábrica de Windows** y fuentes.
+- **Motor:** detecta, aplica y revierte. Antes de cambiar nada guarda el valor que había, y nunca escribe sin haberlo guardado primero.
+- **Seguridad del propio programa:** solo llama a ejecutables de `System32` con ruta completa, protege su carpeta de datos contra usuarios sin permisos y valida el catálogo antes de tocar nada.
+
+## Estado del proyecto
+
+- [x] Diseño y análisis de packs existentes
+- [x] **Motor** (detectar / aplicar / revertir, copias de seguridad, línea de comandos)
+- [ ] App **OpTicXoptimizer menu** (WPF, español/inglés)
+- [ ] **Playbook** de AME Wizard (ES y EN) + pruebas en máquina virtual
+- [ ] **Catálogo completo** con valores medidos
+- [ ] Web de presentación
+
+## Compilar y probar
+
+Requisitos: Windows 10/11, [.NET SDK](https://dotnet.microsoft.com/download) 8 o superior (para compilar) y .NET Framework 4.8 (viene con Windows).
+
+```powershell
+dotnet build OpTicX.sln
+dotnet test tests/OpTicX.Engine.Tests
+```
+
+Las pruebas **no modifican tu sistema**: usan dobles en memoria y carpetas temporales.
+
+> ⚠️ `OpTicX.Cli.exe` pide permisos de administrador y **sí cambia el sistema**. Pruébalo solo en una máquina virtual.
+
+```powershell
+OpTicX.Cli.exe --catalog .\catalog --detect
+OpTicX.Cli.exe --catalog .\catalog --prepare --profile competitivo
+OpTicX.Cli.exe --catalog .\catalog --apply-group network --profile competitivo
+OpTicX.Cli.exe --catalog .\catalog --revert-all
+```
+
+Códigos de salida: `0` todo bien · `1` alguna función falló · `2` error de uso · `3` catálogo inválido o error inesperado.
+
+## Estructura
+
+```
+catalog/                 una optimización por archivo YAML
+src/OpTicX.Engine/       motor: catálogo, cambios, copias, compatibilidad, CLI
+src/OpTicX.Cli/          ejecutable que llama el playbook
+tests/                   pruebas automáticas (xUnit)
+docs/                    diseño y plan de construcción
+```
+
+## Aviso
+
+OpTicXoptimizer modifica la configuración de Windows. Crea un punto de restauración y guarda tus valores originales antes de cada cambio, pero úsalo bajo tu responsabilidad y, mientras esté en desarrollo, **solo en máquinas de prueba**.
+
+## Licencia
+
+Por definir. Hasta entonces, todos los derechos reservados.
