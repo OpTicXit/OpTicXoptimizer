@@ -1,0 +1,9 @@
+﻿GUID del esquema de energía: 381b4222-f694-41f0-9685-ff5bb260df2e  (Equilibrado)
+  GUID del subgrupo: 54533251-82be-4824-96c1-47b60b740d00  (Administración de energía del procesador)
+    GUID de configuración de energía: 893dee8e-2bef-41e0-89c6-b55d0929964c  (Estado mínimo del procesador)
+      Valor mínimo posible: 0x00000000
+      Valor máximo posible: 0x00000064
+      Incremento posible: 0x00000001
+      Unidades posibles: %
+    Índice de configuración de CA actual: 0x00000005
+    Índice de configuración de CC actual: 0x00000032

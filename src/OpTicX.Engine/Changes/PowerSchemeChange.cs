@@ -1,0 +1,58 @@
+using System;
+using System.Globalization;
+using System.Text.RegularExpressions;
+using OpTicX.Engine.Catalog;
+using OpTicX.Engine.SystemAccess;
+
+namespace OpTicX.Engine.Changes
+{
+    public class PowerSchemeChange : IChange
+    {
+        static readonly Regex GuidRx = new Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
+        readonly PowerSchemeSpec _spec;
+        readonly ICommandRunner _runner;
+
+        public PowerSchemeChange(PowerSchemeSpec spec, ICommandRunner runner) { _spec = spec; _runner = runner; }
+
+        public string Key { get { return "power-scheme"; } }
+        public Scope Scope { get { return Scope.Machine; } }
+        public string AppliedValue { get { return Resolve(_spec.Applied); } }
+        public string DefaultValue { get { return Resolve(_spec.Default); } }
+        public bool TargetExists() { return true; }
+
+        static string Resolve(string v)
+        {
+            switch ((v ?? "").Trim().ToLowerInvariant())
+            {
+                case "balanced": return "381b4222-f694-41f0-9685-ff5bb260df2e";
+                case "high-performance": return "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c";
+                case "power-saver": return "a1841308-3541-4fab-bc81-f71556f20b4a";
+            }
+            var m = GuidRx.Match(v ?? "");
+            if (m.Success && m.Length == v.Trim().Length) return m.Value.ToLowerInvariant();
+            throw new ArgumentException("Unknown power scheme: " + v);
+        }
+
+        string Powercfg(string args)
+        {
+            var r = _runner.Run("powercfg.exe", args);
+            if (r.ExitCode != 0) throw new InvalidOperationException("powercfg " + args + " failed (" + r.ExitCode + "): " + r.Output);
+            return r.Output ?? "";
+        }
+
+        public string ReadCurrent()
+        {
+            var m = GuidRx.Match(Powercfg("/getactivescheme"));
+            if (!m.Success) throw new InvalidOperationException("No scheme GUID in powercfg output");
+            return m.Value.ToLowerInvariant();
+        }
+
+        public void Write(string value)
+        {
+            var guid = Resolve(value);
+            if (!Powercfg("/list").ToLowerInvariant().Contains(guid))
+                Powercfg("/duplicatescheme " + guid + " " + guid);
+            Powercfg("/setactive " + guid);
+        }
+    }
+}

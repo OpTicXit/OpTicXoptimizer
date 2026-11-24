@@ -1,0 +1,112 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text;
+using OpTicX.Engine.Catalog;
+using OpTicX.Engine.Changes;
+using OpTicX.Engine.SystemAccess;
+using OpTicX.Engine.Tests.Fakes;
+using Xunit;
+
+namespace OpTicX.Engine.Tests
+{
+    public class PowerChangeTests
+    {
+        const string High = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c";
+        readonly FakeCommandRunner _run = new FakeCommandRunner();
+
+        PowerSchemeChange Scheme(string applied = "high-performance", string def = "balanced") =>
+            new PowerSchemeChange(new PowerSchemeSpec { Applied = applied, Default = def }, _run);
+
+        PowerSettingChange Setting(string mode) => new PowerSettingChange(new PowerSettingSpec
+            { Subgroup = "SUB_PROCESSOR", Setting = "PROCTHROTTLEMIN", Mode = mode, Applied = "100", Default = "5" }, _run);
+
+        static string Fixture(string name) =>
+            File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Fixtures", name), Encoding.UTF8);
+
+        void Set(string args, string output, int exit = 0) { _run.Results["powercfg.exe " + args] = new CommandResult { ExitCode = exit, Output = output }; }
+        string[] Args() => _run.Calls.Select(c => c.Value).ToArray();
+
+        [Fact] public void Scheme_Read_ParsesGuid_Spanish()
+        {
+            Set("/getactivescheme", Fixture("powercfg-getactive-spanish.txt"));
+            Assert.Equal(High, Scheme().ReadCurrent());
+        }
+
+        [Fact] public void Scheme_Read_ParsesRealCapture()
+        {
+            Set("/getactivescheme", Fixture("powercfg-getactive-es.txt"));
+            Assert.Equal("381b4222-f694-41f0-9685-ff5bb260df2e", Scheme().ReadCurrent());
+        }
+
+        [Fact] public void Scheme_Alias_ResolvesHighPerformance()
+        {
+            var s = Scheme();
+            Assert.Equal(High, s.AppliedValue);
+            Assert.Equal("381b4222-f694-41f0-9685-ff5bb260df2e", s.DefaultValue);
+            Assert.Equal("a1841308-3541-4fab-bc81-f71556f20b4a", Scheme("power-saver").AppliedValue);
+            Assert.Equal(High, Scheme("8C5E7FDA-E8BF-4A96-9A85-A6E23A8C635C").AppliedValue);
+            Assert.Equal("power-scheme", s.Key);
+            Assert.Equal(Scope.Machine, s.Scope);
+            Assert.Throws<ArgumentException>(() => Scheme("turbo").AppliedValue);
+        }
+
+        [Fact] public void Scheme_Write_MissingScheme_DuplicatesFirst()
+        {
+            Set("/list", Fixture("powercfg-list-es.txt"));
+            Scheme().Write(High.ToUpperInvariant());
+            Assert.Equal(new[] { "/list", "/duplicatescheme " + High + " " + High, "/setactive " + High }, Args());
+        }
+
+        [Fact] public void Scheme_Write_ExistingScheme_OnlySetActive()
+        {
+            Set("/list", Fixture("powercfg-list-es.txt"));
+            Scheme().Write("381b4222-f694-41f0-9685-ff5bb260df2e");
+            Assert.Equal(new[] { "/list", "/setactive 381b4222-f694-41f0-9685-ff5bb260df2e" }, Args());
+        }
+
+        [Fact] public void Scheme_Failure_Throws()
+        {
+            Set("/getactivescheme", "boom", 1);
+            var ex = Assert.Throws<InvalidOperationException>(() => Scheme().ReadCurrent());
+            Assert.Contains("boom", ex.Message);
+        }
+
+        [Fact] public void Setting_Key_And_Scope()
+        {
+            Assert.Equal("power-setting:SUB_PROCESSOR:PROCTHROTTLEMIN:ac", Setting("ac").Key);
+            Assert.Equal(Scope.Machine, Setting("ac").Scope);
+        }
+
+        [Fact] public void Setting_Read_Ac_TakesSecondToLast()
+        {
+            Set("/query SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN", Fixture("powercfg-query-range-es.txt"));
+            Assert.Equal("5", Setting("ac").ReadCurrent());
+            Assert.Equal("50", Setting("dc").ReadCurrent());
+        }
+
+        [Fact] public void Setting_Read_RealIndexCapture()
+        {
+            Set("/query SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN", Fixture("powercfg-query-es.txt"));
+            Assert.Equal("2", Setting("dc").ReadCurrent());
+        }
+
+        [Fact] public void Setting_Write_Dc_UsesSetDcValueIndex_ThenSetActive()
+        {
+            Setting("dc").Write("50");
+            Assert.Equal(new[] { "/setdcvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 50", "/setactive SCHEME_CURRENT" }, Args());
+        }
+
+        [Fact] public void Setting_Write_Ac_UsesSetAcValueIndex()
+        {
+            Setting("ac").Write("100");
+            Assert.Equal("/setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 100", Args()[0]);
+        }
+
+        [Fact] public void Setting_Failure_Throws()
+        {
+            Set("/setactive SCHEME_CURRENT", "denied", 5);
+            Assert.Throws<InvalidOperationException>(() => Setting("ac").Write("1"));
+        }
+    }
+}
