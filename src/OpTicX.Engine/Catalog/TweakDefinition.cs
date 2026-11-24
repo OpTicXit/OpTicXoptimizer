@@ -1,0 +1,51 @@
+﻿using System.Collections.Generic;
+
+namespace OpTicX.Engine.Catalog
+{
+    public class LocalizedText { public string Es { get; set; } public string En { get; set; } }
+    public class BuildRange { public int? Min { get; set; } public int? Max { get; set; } }
+    public class Evidence { public string Status { get; set; } public string Notes { get; set; } }
+
+    // dword|qword|string
+    public class RegistrySpec { public string Path { get; set; } public string Name { get; set; } public string Kind { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    // disabled|manual|auto|delayed-auto|boot|system
+    public class ServiceSpec { public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    // enabled|disabled
+    public class TaskSpec { public string Path { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    public class BcdSpec { public string Element { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    // balanced|high-performance|power-saver or GUID
+    public class PowerSchemeSpec { public string Applied { get; set; } public string Default { get; set; } }
+    // Mode: ac|dc
+    public class PowerSettingSpec { public string Subgroup { get; set; } public string Setting { get; set; } public string Mode { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+
+    // Exactly one member is non-null.
+    public class ChangeSpec
+    {
+        public RegistrySpec Registry { get; set; }
+        public ServiceSpec Service { get; set; }
+        public TaskSpec Task { get; set; }
+        public BcdSpec Bcd { get; set; }
+        public PowerSchemeSpec PowerScheme { get; set; }
+        public PowerSettingSpec PowerSetting { get; set; }
+    }
+
+    public class TweakDefinition
+    {
+        public string Id { get; set; }
+        public string Group { get; set; }
+        public string Category { get; set; }
+        public List<string> Profiles { get; set; }
+        public string Risk { get; set; }
+        public BuildRange Windows { get; set; }
+        public List<string> Conditions { get; set; }
+        public LocalizedText Name { get; set; }
+        public LocalizedText Does { get; set; }
+        public LocalizedText Tradeoff { get; set; }
+        public string Type { get; set; }
+        public List<ChangeSpec> Changes { get; set; }
+        public Evidence Evidence { get; set; }
+        public List<string> Sources { get; set; }
+    }
+
+    public class Catalog { public List<TweakDefinition> Tweaks { get; set; } = new List<TweakDefinition>(); }
+}
