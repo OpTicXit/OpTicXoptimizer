@@ -91,6 +91,29 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("0", _changes["a-id"].Value); // later tweak still applied
         }
 
+        [Fact] public void ApplyGroup_Incompatible_PrintsAndLogsSkip()
+        {
+            _ctx.Engine = new TweakEngine(new BackupStore(Path.Combine(_dir, "m2.json"), Path.Combine(_dir, "u2.json")),
+                t => new IChange[] { _changes[t.Id] }, t => t.Id != "b-id", _log.Add, () => false);
+            Assert.Equal(0, Run(out var output, "--apply-group", "g1", "--profile", "competitivo"));
+            Assert.Contains("skip | b-id | not compatible", output);
+            Assert.Contains("skip | b-id | not compatible", _log);
+            Assert.Equal(0, _changes["b-id"].Writes);
+            Assert.Equal("0", _changes["a-id"].Value);
+        }
+
+        [Fact] public void ApplyGroup_UserScopeAsSystem_ReportsErrorForThatTweak()
+        {
+            _changes["b-id"].Scope = Scope.User;
+            _ctx.Engine = new TweakEngine(new BackupStore(Path.Combine(_dir, "m2.json"), Path.Combine(_dir, "u2.json")),
+                t => new IChange[] { _changes[t.Id] }, t => true, _log.Add, () => true);
+            Assert.Equal(1, Run(out var output, "--apply-group", "g1", "--profile", "competitivo"));
+            Assert.Contains("ERROR b-id:", output);
+            Assert.Contains("SYSTEM profile", output);
+            Assert.Equal(0, _changes["b-id"].Writes);
+            Assert.Equal("0", _changes["a-id"].Value); // machine-scope tweak still applied
+        }
+
         [Fact] public void Prepare_RestorePointFails_StillReturns0_AndWritesProfile()
         {
             _restoreOk = false;

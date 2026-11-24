@@ -23,6 +23,16 @@ namespace OpTicX.Engine.SystemAccess
                 return k == null ? null : k.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
         }
 
+        public RegistryValueKind? GetValueKind(string fullPath, string name)
+        {
+            string s;
+            using (var k = Open(fullPath, false, false, out s))
+            {
+                if (k == null || Array.IndexOf(k.GetValueNames(), name) < 0) return null;
+                return k.GetValueKind(name);
+            }
+        }
+
         public void SetValue(string fullPath, string name, object value, RegistryValueKind kind)
         {
             string s;

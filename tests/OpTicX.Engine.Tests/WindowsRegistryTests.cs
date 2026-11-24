@@ -29,6 +29,17 @@ namespace OpTicX.Engine.Tests
             r.DeleteValue(Root, "Probe"); // missing value must not throw
         }
 
+        [Fact] public void GetValueKind_ReturnsKind_OrNullWhenMissing()
+        {
+            var r = new WindowsRegistry();
+            Assert.Null(r.GetValueKind(Root, "Probe"));            // key missing
+            r.SetValue(Root, "Probe", 5, RegistryValueKind.DWord);
+            Assert.Equal(RegistryValueKind.DWord, r.GetValueKind(Root, "Probe"));
+            Assert.Null(r.GetValueKind(Root, "Other"));            // value missing
+            r.SetValue(Root, "Text", "%TEMP%", RegistryValueKind.ExpandString);
+            Assert.Equal(RegistryValueKind.ExpandString, r.GetValueKind(Root, "Text"));
+        }
+
         [Fact] public void Uses64BitView()
         {
             new WindowsRegistry().SetValue(Root, "Probe", 5, RegistryValueKind.DWord);

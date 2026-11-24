@@ -23,9 +23,26 @@ namespace OpTicX.Engine.Changes
         {
             var v = _reg.GetValue(_spec.Path, _spec.Name);
             if (v == null) return Values.Absent;
+            var kind = _reg.GetValueKind(_spec.Path, _spec.Name);
+            if (kind != ExpectedKind)
+                throw new InvalidOperationException("unexpected registry type " + kind + " for " + Key + " (catalog kind " + _spec.Kind + ")");
             if (v is int) return unchecked((uint)(int)v).ToString(CultureInfo.InvariantCulture);
             if (v is long) return unchecked((ulong)(long)v).ToString(CultureInfo.InvariantCulture);
             return Convert.ToString(v, CultureInfo.InvariantCulture);
+        }
+
+        RegistryValueKind ExpectedKind
+        {
+            get
+            {
+                switch (_spec.Kind)
+                {
+                    case "dword": return RegistryValueKind.DWord;
+                    case "qword": return RegistryValueKind.QWord;
+                    case "string": return RegistryValueKind.String;
+                    default: throw new ArgumentException("Unknown registry kind: " + _spec.Kind);
+                }
+            }
         }
 
         public void Write(string value)

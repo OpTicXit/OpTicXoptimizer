@@ -89,7 +89,8 @@ namespace OpTicX.Engine.Engine
                         Report(ctx, output, "ERROR: unknown group " + group);
                         return 2;
                     }
-                    return ForEach(ctx, output, t => t.Group == group && t.Profiles != null && t.Profiles.Contains(profile), ctx.Engine.Apply);
+                    return ForEach(ctx, output, t => t.Group == group && t.Profiles != null && t.Profiles.Contains(profile),
+                        t => { if (!ctx.Engine.Apply(t)) output.WriteLine("skip | " + t.Id + " | not compatible"); });
                 case "--revert-all":
                     return ForEach(ctx, output, t => true, ctx.Engine.Revert);
                 default: // --detect

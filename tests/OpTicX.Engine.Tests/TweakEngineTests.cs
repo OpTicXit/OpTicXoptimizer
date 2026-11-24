@@ -18,6 +18,7 @@ namespace OpTicX.Engine.Tests
         private readonly List<string> _log = new List<string>();
         private readonly TweakDefinition _t = new TweakDefinition { Id = "t1" };
         private bool _compatible = true;
+        private bool _system;
 
         public TweakEngineTests()
         { _backup = new BackupStore(Path.Combine(_dir, "m.json"), Path.Combine(_dir, "u.json")); }
@@ -25,7 +26,7 @@ namespace OpTicX.Engine.Tests
         public void Dispose() { if (Directory.Exists(_dir)) Directory.Delete(_dir, true); }
 
         private TweakEngine Engine(params FakeChange[] changes) =>
-            new TweakEngine(_backup, t => changes, t => _compatible, _log.Add);
+            new TweakEngine(_backup, t => changes, t => _compatible, _log.Add, () => _system);
 
         [Fact] public void Detect_AllApplied_IsApplied() =>
             Assert.Equal(TweakState.Applied, Engine(new FakeChange("a", "0", "0", "1"), new FakeChange("b", "0", "0", "1")).Detect(_t));
@@ -124,9 +125,55 @@ namespace OpTicX.Engine.Tests
         {
             _compatible = false;
             var c = new FakeChange("a", "7", "0", "1");
-            Engine(c).Apply(_t);
+            Assert.False(Engine(c).Apply(_t));
             Assert.Equal("7", c.Value);
+            Assert.Equal(0, c.Writes);
+            Assert.Equal("skip | t1 | not compatible", Assert.Single(_log));
+        }
+
+        [Fact] public void Apply_Compatible_ReturnsTrue() => Assert.True(Engine(new FakeChange("a", "7", "0", "1")).Apply(_t));
+
+        [Fact] public void RestoreDefaults_AlreadyDefault_NoWriteNoLog()
+        {
+            var c = new FakeChange("a", "1", "0", "1");
+            Engine(c).RestoreDefaults(_t);
+            Assert.Equal(0, c.Writes);
             Assert.Empty(_log);
+        }
+
+        [Fact] public void Revert_BackupEqualsCurrent_NoWriteNoLog()
+        {
+            // Saved original equals the applied value (e.g. hand-edited backup): nothing to write.
+            var c = new FakeChange("a", "0", "0", "1");
+            _backup.SaveIfAbsent(Scope.Machine, "a", "0");
+            Engine(c).Revert(_t);
+            Assert.Equal(0, c.Writes);
+            Assert.Empty(_log);
+            Assert.False(_backup.TryGet(Scope.Machine, "a", out _));
+        }
+
+        [Fact] public void RunningAsSystem_UserScopeChange_Refused()
+        {
+            _system = true;
+            var user = new FakeChange("u", "7", "0", "1") { Scope = Scope.User };
+            var machine = new FakeChange("m", "7", "0", "1");
+            var e = Engine(machine, user);
+            foreach (var act in new Action<TweakDefinition>[] { x => e.Apply(x), e.Revert, e.RestoreDefaults })
+            {
+                var ex = Assert.Throws<InvalidOperationException>(() => act(_t));
+                Assert.Contains("HKCU would target the SYSTEM profile", ex.Message);
+            }
+            Assert.Equal(0, user.Writes);
+            Assert.Equal(0, machine.Writes);
+            Assert.Empty(_log);
+        }
+
+        [Fact] public void RunningAsSystem_MachineOnly_Allowed()
+        {
+            _system = true;
+            var c = new FakeChange("m", "7", "0", "1");
+            Engine(c).Apply(_t);
+            Assert.Equal("0", c.Value);
         }
 
         [Fact] public void Apply_Logs_EachWrite()

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Principal;
 using OpTicX.Engine.Backup;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Changes;
@@ -15,10 +16,15 @@ namespace OpTicX.Engine.Engine
         private readonly Func<TweakDefinition, IReadOnlyList<IChange>> _resolve;
         private readonly Func<TweakDefinition, bool> _isCompatible;
         private readonly Action<string> _log;
+        private readonly Func<bool> _runningAsSystem;
 
+        // runningAsSystem: null = WindowsIdentity.GetCurrent().IsSystem.
         public TweakEngine(BackupStore backup, Func<TweakDefinition, IReadOnlyList<IChange>> resolveChanges,
-            Func<TweakDefinition, bool> isCompatible, Action<string> log)
-        { _backup = backup; _resolve = resolveChanges; _isCompatible = isCompatible; _log = log; }
+            Func<TweakDefinition, bool> isCompatible, Action<string> log, Func<bool> runningAsSystem = null)
+        {
+            _backup = backup; _resolve = resolveChanges; _isCompatible = isCompatible; _log = log;
+            _runningAsSystem = runningAsSystem ?? (() => { using (var id = WindowsIdentity.GetCurrent()) return id.IsSystem; });
+        }
 
         public TweakState Detect(TweakDefinition t)
         {
@@ -30,21 +36,27 @@ namespace OpTicX.Engine.Engine
         }
 
         // Per change: read current -> save backup -> write. Errors propagate; nothing after a failure is written.
-        public void Apply(TweakDefinition t)
+        // Returns false (and logs a skip) when the tweak is not compatible.
+        public bool Apply(TweakDefinition t)
         {
-            if (Detect(t) == TweakState.NotCompatible) return;
-            foreach (var c in _resolve(t))
+            if (Detect(t) == TweakState.NotCompatible)
+            {
+                _log("skip | " + t.Id + " | not compatible");
+                return false;
+            }
+            foreach (var c in Changes(t))
             {
                 var current = c.ReadCurrent();
                 if (current == c.AppliedValue) continue;
                 _backup.SaveIfAbsent(c.Scope, c.Key, current);
                 Write("apply", t, c, current, c.AppliedValue);
             }
+            return true;
         }
 
         public void Revert(TweakDefinition t)
         {
-            foreach (var c in _resolve(t))
+            foreach (var c in Changes(t))
             {
                 if (!c.TargetExists()) continue;
                 var current = c.ReadCurrent();
@@ -59,7 +71,7 @@ namespace OpTicX.Engine.Engine
 
         public void RestoreDefaults(TweakDefinition t)
         {
-            foreach (var c in _resolve(t))
+            foreach (var c in Changes(t))
             {
                 if (!c.TargetExists()) continue;
                 Write("restore-defaults", t, c, c.ReadCurrent(), c.DefaultValue);
@@ -67,8 +79,18 @@ namespace OpTicX.Engine.Engine
             }
         }
 
+        // Changes to write, refusing HKCU ones under LocalSystem (HKCU would be the SYSTEM profile, not the user's).
+        private IReadOnlyList<IChange> Changes(TweakDefinition t)
+        {
+            var changes = _resolve(t);
+            if (changes.Any(c => c.Scope == Scope.User) && _runningAsSystem())
+                throw new InvalidOperationException("tweak " + t.Id + " changes HKCU, and HKCU would target the SYSTEM profile; run as the logged-in user");
+            return changes;
+        }
+
         private void Write(string action, TweakDefinition t, IChange c, string before, string after)
         {
+            if (before == after) return;
             c.Write(after);
             _log($"{action} | {t.Id} | {c.Key} | {before} -> {after}");
         }

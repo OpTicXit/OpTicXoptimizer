@@ -65,6 +65,35 @@ namespace OpTicX.Engine.Tests
             new RegistryChange(Spec(), f).Write(Values.Absent);
             Assert.Null(f.GetValue(P, "GameDVR_Enabled"));
         }
+        [Theory]
+        [InlineData("dword", RegistryValueKind.String)]
+        [InlineData("dword", RegistryValueKind.QWord)]
+        [InlineData("qword", RegistryValueKind.DWord)]
+        [InlineData("string", RegistryValueKind.ExpandString)]
+        [InlineData("string", RegistryValueKind.DWord)]
+        public void ReadCurrent_KindMismatch_Throws(string specKind, RegistryValueKind actual)
+        {
+            var f = new FakeRegistry(); f.SetValue(P, "GameDVR_Enabled", actual == RegistryValueKind.DWord ? (object)1 : "1", actual);
+            var ex = Assert.Throws<System.InvalidOperationException>(() => new RegistryChange(Spec(specKind), f).ReadCurrent());
+            Assert.Contains("unexpected registry type", ex.Message);
+        }
+
+        [Fact] public void Apply_KindMismatch_FailsBeforeBackupAndWrite()
+        {
+            var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opticx-rk-" + System.Guid.NewGuid().ToString("N"));
+            var backup = new OpTicX.Engine.Backup.BackupStore(System.IO.Path.Combine(dir, "m.json"), System.IO.Path.Combine(dir, "u.json"));
+            var f = new FakeRegistry(); f.SetValue(P, "GameDVR_Enabled", "1", RegistryValueKind.String);
+            var change = new RegistryChange(Spec(), f);
+            var log = new System.Collections.Generic.List<string>();
+            var engine = new OpTicX.Engine.Engine.TweakEngine(backup, t => new IChange[] { change }, t => true, log.Add, () => false);
+            var tweak = new TweakDefinition { Id = "t" };
+            Assert.Throws<System.InvalidOperationException>(() => engine.Apply(tweak));
+            Assert.False(backup.TryGet(Scope.User, change.Key, out _));
+            Assert.False(System.IO.File.Exists(backup.UserFile));
+            Assert.Equal("1", f.GetValue(P, "GameDVR_Enabled"));
+            Assert.Empty(log);
+        }
+
         [Fact] public void Scope_HKCU_IsUser() => Assert.Equal(Scope.User, new RegistryChange(Spec(), new FakeRegistry()).Scope);
         [Fact] public void Scope_HKLM_IsMachine() =>
             Assert.Equal(Scope.Machine, new RegistryChange(Spec(path: @"HKLM\SOFTWARE\X"), new FakeRegistry()).Scope);

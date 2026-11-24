@@ -13,6 +13,9 @@ namespace OpTicX.Engine.Tests.Fakes
         public object GetValue(string fullPath, string name)
         { object v; return Values.TryGetValue(K(fullPath, name), out v) ? v : null; }
 
+        public RegistryValueKind? GetValueKind(string fullPath, string name)
+        { RegistryValueKind k; return Kinds.TryGetValue(K(fullPath, name), out k) ? k : (RegistryValueKind?)null; }
+
         public void SetValue(string fullPath, string name, object value, RegistryValueKind kind)
         { Values[K(fullPath, name)] = value; Kinds[K(fullPath, name)] = kind; }
 
