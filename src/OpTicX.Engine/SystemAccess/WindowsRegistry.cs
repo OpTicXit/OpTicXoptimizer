@@ -28,7 +28,7 @@ namespace OpTicX.Engine.SystemAccess
             string s;
             using (var k = Open(fullPath, false, false, out s))
             {
-                if (k == null || Array.IndexOf(k.GetValueNames(), name) < 0) return null;
+                if (k == null || k.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames) == null) return null; // names are case-insensitive
                 return k.GetValueKind(name);
             }
         }

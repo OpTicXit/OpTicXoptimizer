@@ -36,6 +36,7 @@ namespace OpTicX.Engine.Tests
             r.SetValue(Root, "Probe", 5, RegistryValueKind.DWord);
             Assert.Equal(RegistryValueKind.DWord, r.GetValueKind(Root, "Probe"));
             Assert.Null(r.GetValueKind(Root, "Other"));            // value missing
+            Assert.Equal(RegistryValueKind.DWord, r.GetValueKind(Root, "PROBE")); // names are case-insensitive
             r.SetValue(Root, "Text", "%TEMP%", RegistryValueKind.ExpandString);
             Assert.Equal(RegistryValueKind.ExpandString, r.GetValueKind(Root, "Text"));
         }
