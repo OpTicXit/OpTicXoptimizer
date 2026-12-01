@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.Win32;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.SystemAccess;
 
@@ -38,13 +39,26 @@ namespace OpTicX.Engine.Changes
         IEnumerable<IChange> ExpandDevice(DeviceSpec d)
         {
             var rel = new List<string>();
-            foreach (var dev in _reg.GetSubKeyNames(EnumRoot + d.Enumerator))
-                foreach (var inst in _reg.GetSubKeyNames(EnumRoot + d.Enumerator + "\\" + dev))
-                {
-                    var path = d.Enumerator + "\\" + dev + "\\" + inst;
-                    var svc = _reg.GetValue(EnumRoot + path, "Service") as string;
-                    if (svc != null && d.Services.Any(s => string.Equals(s, svc, StringComparison.OrdinalIgnoreCase))) rel.Add(path);
-                }
+            var want = d.Kind == "binary" ? RegistryValueKind.Binary : RegistryValueKind.DWord;
+            try
+            {
+                foreach (var dev in _reg.GetSubKeyNames(EnumRoot + d.Enumerator))
+                    foreach (var inst in _reg.GetSubKeyNames(EnumRoot + d.Enumerator + "\\" + dev))
+                    {
+                        var path = d.Enumerator + "\\" + dev + "\\" + inst;
+                        try
+                        {
+                            var svc = _reg.GetValue(EnumRoot + path, "Service") as string;
+                            if (svc == null || !d.Services.Any(s => string.Equals(s, svc, StringComparison.OrdinalIgnoreCase))) continue;
+                            // Odd instances (wrong value type) are left out so one cannot break Detect for the rest.
+                            var target = EnumRoot + path + "\\" + d.Subkey;
+                            if (_reg.GetValue(target, d.Name) != null && _reg.GetValueKind(target, d.Name) != want) continue;
+                            rel.Add(path);
+                        }
+                        catch (Exception e) when (e is System.Security.SecurityException || e is UnauthorizedAccessException || e is System.IO.IOException) { }
+                    }
+            }
+            catch (Exception e) when (e is System.Security.SecurityException || e is UnauthorizedAccessException || e is System.IO.IOException) { }
             rel.Sort(StringComparer.OrdinalIgnoreCase);
             return rel.Select(p => new DeviceChange(d, p, EnumRoot + p, _reg));
         }

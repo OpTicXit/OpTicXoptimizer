@@ -9,10 +9,12 @@ namespace OpTicX.Engine.Tests.Fakes
         public readonly Dictionary<string, object> Values = new Dictionary<string, object>();
         public readonly Dictionary<string, RegistryValueKind> Kinds = new Dictionary<string, RegistryValueKind>();
         public readonly HashSet<string> Keys = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+        public readonly HashSet<string> Denied = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+        void Check(string path) { if (Denied.Contains(path)) throw new System.UnauthorizedAccessException(path); }
         public static string K(string path, string name) { return path + "|" + name; }
 
         public object GetValue(string fullPath, string name)
-        { object v; return Values.TryGetValue(K(fullPath, name), out v) ? v : null; }
+        { Check(fullPath); object v; return Values.TryGetValue(K(fullPath, name), out v) ? v : null; }
 
         public RegistryValueKind? GetValueKind(string fullPath, string name)
         { RegistryValueKind k; return Kinds.TryGetValue(K(fullPath, name), out k) ? k : (RegistryValueKind?)null; }
@@ -22,6 +24,7 @@ namespace OpTicX.Engine.Tests.Fakes
 
         public IReadOnlyList<string> GetSubKeyNames(string fullPath)
         {
+            Check(fullPath);
             var prefix = fullPath + "\\";
             var paths = new List<string>(Keys);
             foreach (var k in Values.Keys) paths.Add(k.Substring(0, k.IndexOf('|')));

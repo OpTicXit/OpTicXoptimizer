@@ -107,4 +107,49 @@ public class DeviceChangeTests : IDisposable
         _reg.SetValue(p, "EnhancedPowerManagementEnabled", new byte[] { 0xAB, 0x01 }, RegistryValueKind.Binary);
         Assert.Equal("ab01", c.ReadCurrent());
     }
+
+    [Fact] public void Expand_SkipsInstanceWithWrongKind_OthersStillChange()
+    {
+        Setup();
+        var pa = Enum + A + @"\Device Parameters"; var pc = Enum + C + @"\Device Parameters";
+        _reg.SetValue(pa, "EnhancedPowerManagementEnabled", "x", RegistryValueKind.String);
+        _reg.SetValue(pc, "EnhancedPowerManagementEnabled", 1, RegistryValueKind.DWord);
+        var e = Engine(); var t = Tweak();
+        Assert.Single(Factory().Create(t));
+        Assert.Equal(TweakState.NotApplied, e.Detect(t));
+        Assert.True(e.Apply(t));
+        Assert.Equal(0, _reg.GetValue(pc, "EnhancedPowerManagementEnabled"));
+        Assert.Equal("x", _reg.GetValue(pa, "EnhancedPowerManagementEnabled"));
+    }
+
+    [Fact] public void Expand_SkipsUnreadableInstance()
+    {
+        Setup();
+        _reg.Denied.Add(Enum + A);
+        Assert.Equal(new[] { C }, Factory().Create(Tweak()).Select(c => c.Key.Substring(7, C.Length)).ToArray());
+        _reg.Denied.Add(Enum + "USB");
+        Assert.Empty(Factory().Create(Tweak()));
+    }
+
+    [Fact] public void Write_Failure_MessageNamesInstanceKey()
+    {
+        var reg = new LockedRegistry();
+        reg.Setup(Enum + A, "HidUsb");
+        var c = new ChangeFactory(reg, null, null).Create(Tweak()).Single();
+        reg.Lock = true;
+        var ex = Assert.Throws<InvalidOperationException>(() => c.Write("0"));
+        Assert.Contains(c.Key, ex.Message);
+        Assert.IsType<UnauthorizedAccessException>(ex.InnerException);
+    }
+
+    class LockedRegistry : OpTicX.Engine.SystemAccess.IRegistry
+    {
+        readonly FakeRegistry _f = new FakeRegistry(); public bool Lock;
+        public void Setup(string path, string svc) { _f.SetValue(path, "Service", svc, RegistryValueKind.String); }
+        public object GetValue(string p, string n) { return _f.GetValue(p, n); }
+        public RegistryValueKind? GetValueKind(string p, string n) { return _f.GetValueKind(p, n); }
+        public void SetValue(string p, string n, object v, RegistryValueKind k) { if (Lock) throw new UnauthorizedAccessException("locked"); _f.SetValue(p, n, v, k); }
+        public System.Collections.Generic.IReadOnlyList<string> GetSubKeyNames(string p) { return _f.GetSubKeyNames(p); }
+        public void DeleteValue(string p, string n) { _f.DeleteValue(p, n); }
+    }
 }

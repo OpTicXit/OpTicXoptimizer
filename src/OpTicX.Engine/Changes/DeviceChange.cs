@@ -38,6 +38,12 @@ namespace OpTicX.Engine.Changes
 
         public void Write(string value)
         {
+            try { WriteCore(value); }
+            catch (Exception e) when (!(e is ArgumentException)) { throw new InvalidOperationException("failed to write " + Key + ": " + e.Message, e); }
+        }
+
+        void WriteCore(string value)
+        {
             if (value == Values.Absent) { _reg.DeleteValue(_path, _spec.Name); return; }
             if (Binary)
             {
