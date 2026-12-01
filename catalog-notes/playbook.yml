@@ -25,16 +25,16 @@ profiles:
     en: "Competitive: also removes services, apps and power saving you don't need for gaming."
     name: { es: "Competitivo", en: "Competitive" }
   extremo:
-    es: "Extremo: además quita protecciones del procesador y del núcleo que cuestan FPS. Úsalo con cuidado."
-    en: "Extreme: also removes processor and kernel protections that cost FPS. Use it with care."
+    es: "Extremo: además quita protecciones del procesador y del núcleo que pueden costar rendimiento. Úsalo con cuidado."
+    en: "Extreme: also removes processor and kernel protections that can cost performance. Use it with care."
     name: { es: "Extremo", en: "Extreme" }
   torneo:
-    es: "Torneo: sin antivirus ni actualizaciones automáticas. ¿Necesitas la Tienda, Game Pass o actualizar Windows? Elige este."
-    en: "Tournament: no antivirus or automatic updates. Need the Store, Game Pass or Windows updates? Pick this one."
+    es: "Torneo: sin antivirus, y Windows solo se actualiza cuando lo haces a mano. ¿Necesitas la Tienda, Game Pass o actualizar Windows? Elige este."
+    en: "Tournament: no antivirus, and Windows only updates when you do it by hand. Need the Store, Game Pass or Windows updates? Pick this one."
     name: { es: "Torneo", en: "Tournament" }
   hardcore:
-    es: "Hardcore: quita todo lo posible, aunque rompa cosas. ¿No necesitas la Tienda, Game Pass ni actualizar Windows? Este. La Tienda y Game Pass pueden fallar, y muchos cambios piden reiniciar."
-    en: "Hardcore: removes everything it can, even if things break. No need for the Store, Game Pass or Windows updates? This one. The Store and Game Pass may fail, and many changes need a restart."
+    es: "Hardcore: quita todo lo posible, aunque rompa cosas: la Tienda y Game Pass pueden fallar, Windows no se actualiza y muchos cambios piden reiniciar. ¿No necesitas nada de eso? Elige este."
+    en: "Hardcore: removes everything it can, even if things break: the Store and Game Pass may fail, Windows won't update and many changes need a restart. Need none of that? Pick this one."
     name: { es: "Hardcore", en: "Hardcore" }
 
 pages:
@@ -43,13 +43,13 @@ pages:
   extremo:
     description: { es: "Extremo: protecciones del procesador y del núcleo", en: "Extreme: processor and kernel protections" }
     top-line:
-      es: "Esto quita protecciones frente a ataques avanzados (Spectre, Meltdown, drivers maliciosos) a cambio de rendimiento. Se deshace desde la app, pero necesita reiniciar."
-      en: "This removes protection against advanced attacks (Spectre, Meltdown, malicious drivers) in exchange for performance. You can undo it in the app, but it needs a restart."
+      es: "Esto quita protecciones frente a ataques avanzados (Spectre, Meltdown, drivers maliciosos) a cambio de rendimiento. Algunos anticheats (como Vanguard o FACEIT) exigen VBS/HVCI: si juegas a esos, desmarca el aislamiento del núcleo. Se deshace desde la app, pero necesita reiniciar."
+      en: "This removes protection against advanced attacks (Spectre, Meltdown, malicious drivers) in exchange for performance. Some anticheats (such as Vanguard or FACEIT) require VBS/HVCI: if you play those, untick core isolation. You can undo it in the app, but it needs a restart."
   torneo:
     description: { es: "Torneo: antivirus, avisos de seguridad y actualizaciones", en: "Tournament: antivirus, security prompts and updates" }
     top-line:
-      es: "Si quieres Defender desactivado, apaga a mano la Protección contra alteraciones: Seguridad de Windows → Protección antivirus y contra amenazas → Administrar la configuración. Si no, Defender se salta y todo lo demás se aplica igual."
-      en: "If you want Defender off, turn off Tamper Protection by hand: Windows Security → Virus & threat protection → Manage settings. If you don't, Defender is skipped and everything else still applies."
+      es: "Si quieres Defender desactivado, apaga a mano la Protección contra alteraciones: Seguridad de Windows → Protección antivirus y contra amenazas → Administrar la configuración. Si no, Defender se salta y todo lo demás se aplica igual. Sin Defender, ten otro antivirus o no uses este PC para banca ni descargas."
+      en: "If you want Defender off, turn off Tamper Protection by hand: Windows Security → Virus & threat protection → Manage settings. If you don't, Defender is skipped and everything else still applies. Without Defender, have another antivirus or don't use this PC for banking or downloads."
     bottom-line: { es: "Abrir la configuración de Seguridad de Windows", en: "Open Windows Security settings" }
     link: "windowsdefender://threatsettings"
   hardcore:
@@ -71,7 +71,7 @@ groups:
     text: { es: "Grabación en segundo plano (Game DVR): no podrás guardar clips con Win+Alt+G", en: "Background recording (Game DVR): no saving clips with Win+Alt+G" }
   network:
     page: review
-    text: { es: "Límite de red de Windows: quitarlo puede bajar un poco el retardo en línea", en: "Windows network throttle: removing it may lower online lag a little" }
+    text: { es: "Límite de red multimedia: Windows deja de frenar la red mientras suena audio o vídeo (no pierdes nada)", en: "Multimedia network throttle: Windows stops slowing the network while audio or video plays (you lose nothing)" }
   services-print:
     page: review
     text: { es: "Servicios de impresión: no podrás imprimir", en: "Print services: you won't be able to print" }

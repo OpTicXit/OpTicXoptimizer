@@ -91,10 +91,16 @@ Las pruebas **no modifican tu sistema**: usan dobles en memoria y carpetas tempo
 
 ```powershell
 OpTicX.Cli.exe --catalog .\catalog --detect
+OpTicX.Cli.exe --begin
 OpTicX.Cli.exe --catalog .\catalog --prepare --profile competitivo
 OpTicX.Cli.exe --catalog .\catalog --apply-group network --profile competitivo
+OpTicX.Cli.exe --finish
 OpTicX.Cli.exe --catalog .\catalog --revert-all
 ```
+
+- `--install` copia la app a `C:\Program Files\OpTicXoptimizer` y la registra en Aplicaciones instaladas (lo usa el playbook).
+- `--begin` y `--finish` abren y cierran una sesión del playbook. `--prepare` guarda en ella el perfil elegido.
+- `--apply-group` sin un `--prepare` del mismo perfil en la sesión no cambia nada: escribe `skip` y sale con `0`.
 
 Códigos de salida: `0` todo bien · `1` alguna función falló · `2` error de uso · `3` catálogo inválido o error inesperado.
 

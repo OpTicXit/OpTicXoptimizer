@@ -91,10 +91,16 @@ The tests **do not modify your system**: they use in-memory fakes and temporary 
 
 ```powershell
 OpTicX.Cli.exe --catalog .\catalog --detect
+OpTicX.Cli.exe --begin
 OpTicX.Cli.exe --catalog .\catalog --prepare --profile competitivo
 OpTicX.Cli.exe --catalog .\catalog --apply-group network --profile competitivo
+OpTicX.Cli.exe --finish
 OpTicX.Cli.exe --catalog .\catalog --revert-all
 ```
+
+- `--install` copies the app to `C:\Program Files\OpTicXoptimizer` and registers it in Installed apps (used by the playbook).
+- `--begin` and `--finish` open and close a playbook session. `--prepare` stores the chosen profile in it.
+- `--apply-group` without a `--prepare` of the same profile in the session changes nothing: it prints `skip` and exits with `0`.
 
 Exit codes: `0` ok · `1` some functions failed · `2` usage error · `3` invalid catalog or unexpected error.
 
