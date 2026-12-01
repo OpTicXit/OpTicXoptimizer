@@ -89,7 +89,7 @@ groups:
     text: { es: "Programación de GPU por hardware (HAGS): con drivers antiguos puede dar tirones", en: "Hardware GPU scheduling (HAGS): may stutter with older drivers" }
   power-plan:
     page: review
-    text: { es: "Plan de alto rendimiento: más consumo; en portátiles, menos batería", en: "High performance plan: higher power use; less battery on laptops" }
+    text: { es: "Plan OpTicX Alto rendimiento: más consumo y temperatura; en portátiles, menos batería", en: "OpTicX High performance plan: more power use and heat; less battery on laptops" }
   background-apps:
     page: review
     text: { es: "Apps en segundo plano: algunas apps no avisan mientras están cerradas", en: "Background apps: some apps won't notify you while closed" }
@@ -110,16 +110,16 @@ groups:
     text: { es: "Telemetría completa: no pierdes ninguna función", en: "Full telemetry: you lose no features" }
   cpu-power:
     page: review
-    text: { es: "Ahorro de energía de la CPU: más consumo y temperatura en reposo", en: "CPU power saving: higher idle power use and temperature" }
+    text: { es: "Ahorro de energía de la CPU: más consumo y temperatura en reposo (solo con el plan OpTicX)", en: "CPU power saving: higher idle power use and temperature (OpTicX plan only)" }
   usb-pcie-power:
     page: review
-    text: { es: "Ahorro de energía USB y PCIe: más consumo", en: "USB and PCIe power saving: higher power use" }
+    text: { es: "Ahorro de energía USB y PCIe: más consumo (solo con el plan OpTicX)", en: "USB and PCIe power saving: higher power use (OpTicX plan only)" }
   network-power:
     page: review
-    text: { es: "Ahorro de energía de red: más consumo", en: "Network power saving: higher power use" }
+    text: { es: "Ahorro de energía de red: más consumo y sin despertar el PC por red", en: "Network power saving: higher power use and no wake over the network" }
   cpu-boost:
     page: review
-    text: { es: "Impulso del procesador: más consumo y temperatura", en: "Processor boost: higher power use and temperature" }
+    text: { es: "Impulso del procesador: más consumo y temperatura (solo con el plan OpTicX)", en: "Processor boost: higher power use and temperature (OpTicX plan only)" }
   foreground-priority:
     page: review
     text: { es: "Prioridad del programa activo: las tareas de fondo van algo más lentas", en: "Active program priority: background tasks run somewhat slower" }
@@ -143,7 +143,7 @@ groups:
     text: { es: "Copilot, Chat, Cortana y búsqueda web: los pierdes, y los resultados de Bing en Inicio", en: "Copilot, Chat, Cortana and web search: you lose them and Bing results in Start" }
   apps-preinstalled:
     page: review
-    text: { es: "Apps preinstaladas (Clipchamp, Noticias, Tiempo...): se reinstalan desde la Tienda", en: "Preinstalled apps (Clipchamp, News, Weather...): reinstall them from the Store" }
+    text: { es: "Apps preinstaladas (incl. Teams, también el de trabajo o clase): se reinstalan desde la Tienda", en: "Preinstalled apps (incl. Teams, also for work or school): reinstall them from the Store" }
 
 # Status line shown while AME runs the engine; {0} = profile name.
 status:

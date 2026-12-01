@@ -5,7 +5,7 @@ profiles: [seguro, competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "Más prioridad para los juegos (MMCSS)", en: "Higher priority for games (MMCSS)" }
-does:     { es: "Da más prioridad de CPU, GPU y disco a los juegos en el programador multimedia de Windows.", en: "Gives games more CPU, GPU and disk priority in the Windows multimedia scheduler." }
+does:     { es: "Da más prioridad de CPU y de disco a los juegos en el programador multimedia de Windows.", en: "Gives games more CPU and disk priority in the Windows multimedia scheduler." }
 tradeoff: { es: "No pierdes nada visible.", en: "You lose nothing visible." }
 type: toggle
 changes:

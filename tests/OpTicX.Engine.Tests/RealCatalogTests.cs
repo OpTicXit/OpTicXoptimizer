@@ -35,44 +35,44 @@ namespace OpTicX.Engine.Tests
             Assert.Contains("print-spooler-off", ids);
         }
 
-        // Profile sheets docs/perfiles/1-seguro.md and 2-competitivo.md: id -> (group, first profile).
-        static readonly Dictionary<string, (string Group, string First)> Sheet = new Dictionary<string, (string, string)>
+        // Profile sheets docs/perfiles/1-seguro.md and 2-competitivo.md: id -> (group, first profile, risk).
+        static readonly Dictionary<string, (string Group, string First, string Risk)> Sheet = new Dictionary<string, (string, string, string)>
         {
-            ["gamedvr-off"] = ("gaming-capture", "seguro"),
-            ["fso-off"] = ("fso", "seguro"),
-            ["mpo-off"] = ("mpo", "seguro"),
-            ["mmcss-games"] = ("mmcss-games", "seguro"),
-            ["network-throttling-off"] = ("network", "seguro"),
-            ["system-responsiveness"] = ("system-responsiveness", "seguro"),
-            ["hags-on"] = ("hags", "seguro"),
-            ["opticx-power-plan"] = ("power-plan", "seguro"),
-            ["background-apps-off"] = ("background-apps", "seguro"),
-            ["telemetry-basic"] = ("telemetry-basic", "seguro"),
-            ["ads-suggestions-off"] = ("ads", "seguro"),
-            ["print-spooler-off"] = ("services-print", "competitivo"),
-            ["services-unused-off"] = ("services-unused", "competitivo"),
-            ["diagtrack-off"] = ("telemetry-full", "competitivo"),
-            ["cpu-parking-off"] = ("cpu-power", "competitivo"),
-            ["usb-pcie-power-off"] = ("usb-pcie-power", "competitivo"),
-            ["nic-power-off"] = ("network-power", "competitivo"),
-            ["cpu-boost-epp"] = ("cpu-boost", "competitivo"),
-            ["win32-priority"] = ("foreground-priority", "competitivo"),
-            ["global-timer-resolution"] = ("timer-resolution", "competitivo"),
-            ["power-hidden-visible"] = ("power-hidden", "competitivo"),
-            ["hibernation-off"] = ("hibernation", "competitivo"),
-            ["mouse-accel-off"] = ("mouse-accel", "competitivo"),
-            ["ntfs-last-access-off"] = ("ntfs-last-access", "competitivo"),
-            ["copilot-cortana-off"] = ("copilot-cortana", "competitivo"),
-            ["appx-clipchamp"] = ("apps-preinstalled", "competitivo"),
-            ["appx-news"] = ("apps-preinstalled", "competitivo"),
-            ["appx-weather"] = ("apps-preinstalled", "competitivo"),
-            ["appx-solitaire"] = ("apps-preinstalled", "competitivo"),
-            ["appx-tips"] = ("apps-preinstalled", "competitivo"),
-            ["appx-feedback"] = ("apps-preinstalled", "competitivo"),
-            ["appx-maps"] = ("apps-preinstalled", "competitivo"),
-            ["appx-todo"] = ("apps-preinstalled", "competitivo"),
-            ["appx-teams"] = ("apps-preinstalled", "competitivo"),
-            ["appx-family"] = ("apps-preinstalled", "competitivo"),
+            ["gamedvr-off"] = ("gaming-capture", "seguro", "low"),
+            ["fso-off"] = ("fso", "seguro", "low"),
+            ["mpo-off"] = ("mpo", "seguro", "low"),
+            ["mmcss-games"] = ("mmcss-games", "seguro", "low"),
+            ["network-throttling-off"] = ("network", "seguro", "low"),
+            ["system-responsiveness"] = ("system-responsiveness", "seguro", "low"),
+            ["hags-on"] = ("hags", "seguro", "low"),
+            ["opticx-power-plan"] = ("power-plan", "seguro", "low"),
+            ["background-apps-off"] = ("background-apps", "seguro", "low"),
+            ["telemetry-basic"] = ("telemetry-basic", "seguro", "low"),
+            ["ads-suggestions-off"] = ("ads", "seguro", "low"),
+            ["print-spooler-off"] = ("services-print", "competitivo", "low"),
+            ["services-unused-off"] = ("services-unused", "competitivo", "low"),
+            ["diagtrack-off"] = ("telemetry-full", "competitivo", "low"),
+            ["cpu-parking-off"] = ("cpu-power", "competitivo", "medium"),
+            ["usb-pcie-power-off"] = ("usb-pcie-power", "competitivo", "low"),
+            ["nic-power-off"] = ("network-power", "competitivo", "low"),
+            ["cpu-boost-epp"] = ("cpu-boost", "competitivo", "low"),
+            ["win32-priority"] = ("foreground-priority", "competitivo", "low"),
+            ["global-timer-resolution"] = ("timer-resolution", "competitivo", "low"),
+            ["power-hidden-visible"] = ("power-hidden", "competitivo", "low"),
+            ["hibernation-off"] = ("hibernation", "competitivo", "low"),
+            ["mouse-accel-off"] = ("mouse-accel", "competitivo", "low"),
+            ["ntfs-last-access-off"] = ("ntfs-last-access", "competitivo", "low"),
+            ["copilot-cortana-off"] = ("copilot-cortana", "competitivo", "low"),
+            ["appx-clipchamp"] = ("apps-preinstalled", "competitivo", "low"),
+            ["appx-news"] = ("apps-preinstalled", "competitivo", "low"),
+            ["appx-weather"] = ("apps-preinstalled", "competitivo", "low"),
+            ["appx-solitaire"] = ("apps-preinstalled", "competitivo", "low"),
+            ["appx-tips"] = ("apps-preinstalled", "competitivo", "low"),
+            ["appx-feedback"] = ("apps-preinstalled", "competitivo", "low"),
+            ["appx-maps"] = ("apps-preinstalled", "competitivo", "low"),
+            ["appx-todo"] = ("apps-preinstalled", "competitivo", "low"),
+            ["appx-teams"] = ("apps-preinstalled", "competitivo", "low"),
+            ["appx-family"] = ("apps-preinstalled", "competitivo", "low"),
         };
 
         [Fact]
@@ -84,6 +84,7 @@ namespace OpTicX.Engine.Tests
                 Assert.True(byId.TryGetValue(kv.Key, out var t), "missing " + kv.Key);
                 Assert.Equal(kv.Value.Group, t.Group);
                 Assert.Equal(kv.Value.First, CatalogValidator.KnownProfiles.First(t.Profiles.Contains));
+                Assert.True(kv.Value.Risk == t.Risk, kv.Key + ": risk " + t.Risk + ", sheet says " + kv.Value.Risk);
             }
         }
 

@@ -7,7 +7,7 @@ windows: { min: 19045 }
 conditions: [laptop-warn]
 name:     { es: "Desactivar la hibernación", en: "Turn off hibernation" }
 does:     { es: "Desactiva la hibernación, lo que puede liberar los varios GB de disco que ocupa el archivo de hibernación.", en: "Turns off hibernation, which can free the several GB of disk the hibernation file takes up." }
-tradeoff: { es: "No podrás hibernar el PC y se desactiva el inicio rápido.", en: "You won't be able to hibernate the PC, and fast startup is turned off." }
+tradeoff: { es: "No podrás hibernar el PC y se desactiva el inicio rápido. En portátiles, con la batería crítica el PC no podrá hibernar y puedes perder el trabajo sin guardar. Puede hacer falta reiniciar.", en: "You won't be able to hibernate the PC, and fast startup is turned off. On laptops, the PC can't hibernate when the battery is critical, so you may lose unsaved work. It may need a restart." }
 type: toggle
 changes:
   - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', name: HibernateEnabled, kind: dword, applied: '0', default: '1' }

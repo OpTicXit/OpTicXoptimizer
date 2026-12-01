@@ -5,7 +5,7 @@ profiles: [seguro, competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "Telemetría al mínimo", en: "Minimum telemetry" }
-does:     { es: "Reduce los datos de diagnóstico que Windows envía a Microsoft al mínimo que permite tu edición de Windows.", en: "Reduces the diagnostic data Windows sends to Microsoft to the minimum your Windows edition allows." }
+does:     { es: "Reduce los datos de diagnóstico que Windows envía a Microsoft al nivel obligatorio (el mínimo en Home y Pro).", en: "Reduces the diagnostic data Windows sends to Microsoft to the required level (the minimum on Home and Pro)." }
 tradeoff: { es: "No pierdes ninguna función.", en: "You lose no features." }
 type: toggle
 changes:

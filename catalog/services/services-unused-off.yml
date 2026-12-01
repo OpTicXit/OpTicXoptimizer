@@ -6,7 +6,7 @@ risk: low
 windows: { min: 19045 }
 name:     { es: "Desactivar servicios que no se usan para jugar", en: "Turn off services not used for gaming" }
 does:     { es: "Desactiva los servicios de Fax, Mapas, el modo demo de tienda, los mensajes WAP y el informe de errores de Windows.", en: "Turns off the Fax, Maps, store demo mode, WAP push message and Windows Error Reporting services." }
-tradeoff: { es: "No podrás usar el fax ni los mapas sin conexión, y Windows deja de enviar informes de error a Microsoft.", en: "You can't use fax or offline maps, and Windows stops sending error reports to Microsoft." }
+tradeoff: { es: "No podrás usar el fax ni los mapas sin conexión, y Windows deja de enviar informes de error a Microsoft. Si tu PC lo gestiona tu trabajo o centro de estudios (MDM, Intune), esa gestión puede fallar.", en: "You can't use fax or offline maps, and Windows stops sending error reports to Microsoft. If your work or school manages this PC (MDM, Intune), that management may fail." }
 type: toggle
 changes:
   - service: { name: Fax, applied: disabled, default: manual }
