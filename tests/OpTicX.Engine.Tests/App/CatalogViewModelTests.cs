@@ -177,4 +177,17 @@ public class CatalogViewModelTests : IDisposable
         c.ProfileFilter = null;
         Assert.Equal(2, Ids(c).Count);
     }
+
+    [Fact]
+    public void Catalog_ProfileOptions_FromKnownProfilesPlusAll()
+    {
+        var c = Cat(Def("a", "A", "A"));
+        Assert.Equal(new string[] { null }.Concat(CatalogValidator.KnownProfiles).ToList(), c.ProfileOptions.Select(o => o.Id).ToList());
+        c.SelectedProfile = c.ProfileOptions.First(o => o.Id == "torneo");
+        Assert.Equal("torneo", c.ProfileFilter);
+        c.ProfileFilter = "hardcore";
+        Assert.Equal("hardcore", c.SelectedProfile.Id);
+        c.ProfileFilter = null;
+        Assert.Null(c.SelectedProfile.Id);
+    }
 }

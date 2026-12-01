@@ -103,14 +103,20 @@
                 <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterApplied}" CommandParameter="{x:Static vm:CatalogFilter.Applied}" AutomationProperties.Name="{DynamicResource Cat.FilterApplied}"/>
                 <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterHighRisk}" CommandParameter="{x:Static vm:CatalogFilter.HighRisk}" AutomationProperties.Name="{DynamicResource Cat.FilterHighRisk}"/>
             </StackPanel>
-            <ComboBox x:Name="ProfileBox" Width="170" Margin="0,0,12,6" SelectedIndex="0" SelectionChanged="OnProfileChanged"
+            <ComboBox Width="170" Margin="0,0,12,6" ItemsSource="{Binding ProfileOptions}" SelectedItem="{Binding SelectedProfile}"
                       AutomationProperties.Name="{DynamicResource Cat.Profile}">
-                <ComboBoxItem Content="{DynamicResource Cat.ProfileAll}"/>
-                <ComboBoxItem Tag="seguro" Content="{DynamicResource Profile.seguro}"/>
-                <ComboBoxItem Tag="competitivo" Content="{DynamicResource Profile.competitivo}"/>
-                <ComboBoxItem Tag="extremo" Content="{DynamicResource Profile.extremo}"/>
-                <ComboBoxItem Tag="torneo" Content="{DynamicResource Profile.torneo}"/>
-                <ComboBoxItem Tag="hardcore" Content="{DynamicResource Profile.hardcore}"/>
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock>
+                            <TextBlock.Text>
+                                <MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}">
+                                    <Binding Path="LabelKey"/>
+                                    <Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                                </MultiBinding>
+                            </TextBlock.Text>
+                        </TextBlock>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
             </ComboBox>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                 <Button Style="{StaticResource LangButton}" Content="ES" CommandParameter="es" Margin="0,0,4,0" AutomationProperties.Name="Español"/>

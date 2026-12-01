@@ -5,11 +5,19 @@ using System.Linq;
 using System.Windows.Data;
 using System.Windows.Input;
 using OpTicX.App.Infrastructure;
+using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Engine;
 
 namespace OpTicX.App.ViewModels
 {
     public enum CatalogFilter { All, Applied, HighRisk }
+
+    // Id null = all profiles; LabelKey is a string-resource key the view resolves per language.
+    public class ProfileOption
+    {
+        public string Id { get; set; }
+        public string LabelKey { get; set; }
+    }
 
     public class CatalogViewModel : ObservableObject
     {
@@ -21,6 +29,8 @@ namespace OpTicX.App.ViewModels
         public CatalogViewModel(CliContext ctx, Localizer loc, OperationRunner runner)
         {
             Localizer = loc;
+            ProfileOptions = new[] { new ProfileOption { LabelKey = "Cat.ProfileAll" } }
+                .Concat(CatalogValidator.KnownProfiles.Select(p => new ProfileOption { Id = p, LabelKey = "Profile." + p })).ToList();
             Rows = new ObservableCollection<TweakRowViewModel>(ctx.Catalog.Tweaks.Select(t => new TweakRowViewModel(t, ctx, loc, runner)));
             view = new ListCollectionView(Rows) { Filter = Matches };
             view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(TweakRowViewModel.Category)));
@@ -37,6 +47,12 @@ namespace OpTicX.App.ViewModels
         public Localizer Localizer { get; }
         public ObservableCollection<TweakRowViewModel> Rows { get; }
         public ICollectionView View => view;
+        public System.Collections.Generic.IReadOnlyList<ProfileOption> ProfileOptions { get; }
+        public ProfileOption SelectedProfile
+        {
+            get => ProfileOptions.First(o => o.Id == profileFilter);
+            set => ProfileFilter = value?.Id;
+        }
         public ICommand RefreshAll { get; }
         public ICommand SetFilter { get; }
         public ICommand SetLanguage { get; }
@@ -44,7 +60,7 @@ namespace OpTicX.App.ViewModels
         public string Search { get => search; set { if (Set(ref search, value ?? "")) view.Refresh(); } }
         public CatalogFilter Filter { get => filter; set { if (Set(ref filter, value)) view.Refresh(); } }
         // Profile id, or null for all profiles.
-        public string ProfileFilter { get => profileFilter; set { if (Set(ref profileFilter, value)) view.Refresh(); } }
+        public string ProfileFilter { get => profileFilter; set { if (Set(ref profileFilter, value)) { Raise(nameof(SelectedProfile)); view.Refresh(); } } }
 
         bool Matches(object o)
         {
