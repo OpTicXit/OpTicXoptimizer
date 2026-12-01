@@ -72,4 +72,25 @@ public class MainViewModelTests
         vm.Navigate.Execute(Page.Catalog);
         Assert.Equal(Page.Home, vm.CurrentPage);
     }
+
+    [Fact]
+    public void Navigate_drivers_builds_drivers_page()
+    {
+        var ctx = Ctx(Valid());
+        ctx.DriverStore = new OpTicX.Engine.Drivers.DriverStoreReader(new OpTicX.Engine.Tests.Fakes.FakeRegistry());
+        ctx.DriverNotes = OpTicX.Engine.Drivers.DriverNotes.From(null);
+        ctx.DriverCleaner = new OpTicX.Engine.Drivers.DriverCleaner(new OpTicX.Engine.Tests.Fakes.FakeCommandRunner(),
+            Path.Combine(Path.GetTempPath(), "opticx-main-" + Path.GetRandomFileName()), (n, l) => true, null);
+        var vm = new MainViewModel(() => ctx, Loc());
+        vm.Navigate.Execute(Page.Drivers);
+        Assert.IsType<DriversViewModel>(vm.CurrentContent);
+    }
+
+    [Fact]
+    public void Navigate_drivers_without_engine_pieces_has_no_content()
+    {
+        var vm = new MainViewModel(() => Ctx(Valid()), Loc());
+        vm.Navigate.Execute(Page.Drivers);
+        Assert.Null(vm.CurrentContent);
+    }
 }

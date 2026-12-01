@@ -4,6 +4,7 @@ using System.Linq;
 using OpTicX.Engine.Backup;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Changes;
+using OpTicX.Engine.Drivers;
 using OpTicX.Engine.Install;
 using OpTicX.Engine.Power;
 using OpTicX.Engine.SystemAccess;
@@ -21,6 +22,9 @@ namespace OpTicX.Engine.Engine
         public Action<string> Log; // optional
         public IPowerSettingsReader PowerSettings;
         public PowerNotes PowerNotes;
+        public DriverStoreReader DriverStore;
+        public DriverNotes DriverNotes;
+        public DriverCleaner DriverCleaner;
         public IRegistry Registry; // same instances the ChangeFactory uses, for standalone power changes
         public ICommandRunner Commands;
         public Action<string> EnsureDataDir; // prepares the profile file's folder; null = Directory.CreateDirectory
@@ -38,6 +42,7 @@ namespace OpTicX.Engine.Engine
             var commands = new ProcessRunner();
             var factory = new ChangeFactory(registry, commands, new ComTaskScheduler());
             var sys = SystemInfo.Detect();
+            var notesDir = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(catalogDir.TrimEnd('\\', '/'))), "catalog-notes");
             return new CliContext
             {
                 Catalog = CatalogLoader.LoadFromDirectory(catalogDir),

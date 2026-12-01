@@ -7,7 +7,7 @@ using OpTicX.Engine.Engine;
 
 namespace OpTicX.App.ViewModels
 {
-    public enum Page { Home, Catalog, Profiles, Power, Mouse, Settings }
+    public enum Page { Home, Catalog, Profiles, Power, Drivers, Mouse, Settings }
 
     public class MainViewModel : ObservableObject
     {
@@ -16,6 +16,7 @@ namespace OpTicX.App.ViewModels
         HomeViewModel home;
         ProfilesViewModel profiles;
         PowerViewModel power;
+        DriversViewModel drivers;
         MouseTestViewModel mouse;
         readonly OperationRunner runner = new OperationRunner();
         readonly Func<string, bool> confirm;
@@ -61,6 +62,8 @@ namespace OpTicX.App.ViewModels
             : currentPage == Page.Profiles && IsLoaded ? profiles ?? (profiles = new ProfilesViewModel(Catalog.Rows, Context, runner, Localizer))
             : currentPage == Page.Mouse && IsLoaded ? mouse ?? (mouse = new MouseTestViewModel(Localizer, s => Context?.Log?.Invoke(s)))
             : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer))
+            : currentPage == Page.Drivers && IsLoaded && Context.DriverStore != null && Context.DriverNotes != null && Context.DriverCleaner != null
+                ? drivers ?? (drivers = new DriversViewModel(Context.DriverStore, Context.DriverNotes, Context.DriverCleaner, runner, Localizer, confirm))
             : null;
     }
 }
