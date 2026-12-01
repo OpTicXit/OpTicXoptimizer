@@ -1,7 +1,7 @@
 id: print-spooler-off
 group: services-print
 category: services
-profiles: [competitivo, extremo]
+profiles: [competitivo, extremo, torneo, hardcore]
 risk: medium
 windows: { min: 19045 }
 name:     { es: "Desactivar el servicio de impresión", en: "Turn off the print service" }

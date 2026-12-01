@@ -55,6 +55,33 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("7", saved);
         }
 
+        [Fact] public void HasOriginals_AfterApply_True()
+        {
+            var e = Engine(new FakeChange("a", "7", "0", "1"));
+            e.Apply(_t);
+            Assert.True(e.HasOriginals(_t));
+        }
+
+        [Fact] public void HasOriginals_Untouched_False() =>
+            Assert.False(Engine(new FakeChange("a", "7", "0", "1")).HasOriginals(_t));
+
+        [Fact] public void HasOriginals_AfterRevert_False()
+        {
+            var e = Engine(new FakeChange("a", "7", "0", "1"));
+            e.Apply(_t); e.Revert(_t);
+            Assert.False(e.HasOriginals(_t));
+        }
+
+        [Fact] public void HasOriginals_WindowsReverted_TrueAndNotApplied()
+        {
+            var c = new FakeChange("a", "7", "0", "1");
+            var e = Engine(c);
+            e.Apply(_t);
+            c.Value = "7";
+            Assert.Equal(TweakState.NotApplied, e.Detect(_t));
+            Assert.True(e.HasOriginals(_t));
+        }
+
         [Fact] public void Apply_ThenRevert_RestoresOriginal()
         {
             var c = new FakeChange("a", "7", "0", "1");

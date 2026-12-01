@@ -9,7 +9,7 @@ public class CatalogValidatorTests
     static TweakDefinition Valid(string id = "t1") => new TweakDefinition
     {
         Id = id, Group = "g", Category = "c", Risk = "low", Type = "toggle",
-        Profiles = new List<string> { "seguro", "competitivo", "extremo" },
+        Profiles = new List<string> { "seguro", "competitivo", "extremo", "torneo", "hardcore" },
         Name = new LocalizedText { Es = "n", En = "n" },
         Does = new LocalizedText { Es = "d", En = "d" },
         Tradeoff = new LocalizedText(),
@@ -45,6 +45,18 @@ public class CatalogValidatorTests
 
     [Fact] public void SeguroWithoutOthersNotCumulative() => ExpectBroken("profiles not cumulative", t => t.Profiles = new List<string> { "seguro" });
     [Fact] public void CompetitivoWithoutExtremoNotCumulative() => ExpectBroken("profiles not cumulative", t => t.Profiles = new List<string> { "competitivo" });
+
+    [Fact] public void ExtremoWithoutTorneoNotCumulative() => ExpectBroken("profiles not cumulative", t => t.Profiles = new List<string> { "extremo" });
+    [Fact] public void TorneoWithoutHardcoreNotCumulative() => ExpectBroken("profiles not cumulative", t => t.Profiles = new List<string> { "torneo" });
+
+    static void HighRisk(TweakDefinition t, params string[] profiles)
+    {
+        t.Risk = "high";
+        t.Tradeoff = new LocalizedText { Es = "x", En = "x" };
+        t.Profiles = new List<string>(profiles);
+    }
+    [Fact] public void HardcoreOnly_HighRisk_Ok() { var t = Valid(); HighRisk(t, "hardcore"); Assert.Empty(Run(t)); }
+    [Fact] public void TorneoAndHardcore_HighRisk_Ok() { var t = Valid(); HighRisk(t, "torneo", "hardcore"); Assert.Empty(Run(t)); }
 
     [Fact]
     public void HighRiskOutsideExtremo() => ExpectBroken("high risk outside extremo", t =>
@@ -160,7 +172,7 @@ public class CatalogValidatorTests
 
     [Fact] public void PowerSchemeAndSettingInDifferentProfiles_Ok()
     {
-        var a = Valid("a"); With(Scheme())(a); a.Profiles = new List<string> { "extremo" };
+        var a = Valid("a"); With(Scheme())(a); a.Profiles = new List<string> { "extremo", "torneo", "hardcore" };
         var b = Valid("b"); With(Setting())(b); b.Profiles = new List<string>();
         Assert.Empty(Run(a, b));
     }

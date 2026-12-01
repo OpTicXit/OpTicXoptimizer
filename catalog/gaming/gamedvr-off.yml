@@ -1,7 +1,7 @@
 id: gamedvr-off
 group: gaming-capture
 category: gaming
-profiles: [seguro, competitivo, extremo]
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "Desactivar la grabación en segundo plano (Game DVR)", en: "Turn off background recording (Game DVR)" }

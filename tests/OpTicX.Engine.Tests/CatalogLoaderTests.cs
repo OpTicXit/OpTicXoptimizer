@@ -25,13 +25,30 @@ public class CatalogLoaderTests
     }
 
     [Fact]
+    public void OptIn_DefaultsFalse() =>
+        Assert.False(CatalogLoader.LoadFromDirectory(Path.Combine(Directory.GetCurrentDirectory(), "Fixtures", "catalog-basic")).Tweaks[0].OptIn);
+
+    [Fact]
+    public void OptIn_LoadsTrue()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "opticx-cat-" + System.Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            File.WriteAllText(Path.Combine(dir, "a.yml"), "id: ok\nopt-in: true\n");
+            Assert.True(CatalogLoader.LoadFromDirectory(dir).Tweaks[0].OptIn);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
     public void LoadsAllFields()
     {
         var cat = CatalogLoader.LoadFromDirectory(Path.Combine(Directory.GetCurrentDirectory(), "Fixtures", "catalog-basic"));
         Assert.Single(cat.Tweaks);
         var t = cat.Tweaks[0];
         Assert.Equal("gamedvr-off", t.Id);
-        Assert.Equal(new[] { "seguro", "competitivo", "extremo" }, t.Profiles);
+        Assert.Equal(new[] { "seguro", "competitivo", "extremo", "torneo", "hardcore" }, t.Profiles);
         Assert.Equal(19045, t.Windows.Min);
         Assert.Null(t.Windows.Max);
         Assert.Equal("Desactivar Game DVR", t.Name.Es);

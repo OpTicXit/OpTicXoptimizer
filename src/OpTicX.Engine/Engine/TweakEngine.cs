@@ -35,6 +35,9 @@ namespace OpTicX.Engine.Engine
             return applied == changes.Count ? TweakState.Applied : applied == 0 ? TweakState.NotApplied : TweakState.Partial;
         }
 
+        // True when a saved original exists for any change of t. Reads no system state beyond resolveChanges.
+        public bool HasOriginals(TweakDefinition t) => _resolve(t).Any(c => _backup.TryGet(c.Scope, c.Key, out _));
+
         // Per change: read current -> save backup -> write. Errors propagate; nothing after a failure is written.
         // Returns false (and logs a skip) when the tweak is not compatible.
         public bool Apply(TweakDefinition t)

@@ -8,7 +8,7 @@ namespace OpTicX.Engine.Catalog
 {
     public static class CatalogValidator
     {
-        public static readonly string[] KnownProfiles = { "seguro", "competitivo", "extremo" };
+        public static readonly string[] KnownProfiles = { "seguro", "competitivo", "extremo", "torneo", "hardcore" };
         static readonly string[] RegistryKinds = { "dword", "qword", "string" };
         static readonly string[] Risks = { "low", "medium", "high" };
         static readonly string[] Types = { "toggle", "action" };
@@ -53,9 +53,8 @@ namespace OpTicX.Engine.Catalog
 
                 var profiles = t.Profiles ?? new List<string>();
                 foreach (var p in profiles.Where(p => !KnownProfiles.Contains(p))) err("unknown profile '" + p + "'");
-                if ((profiles.Contains("seguro") && !(profiles.Contains("competitivo") && profiles.Contains("extremo")))
-                    || (profiles.Contains("competitivo") && !profiles.Contains("extremo")))
-                    err("profiles not cumulative");
+                var first = Array.FindIndex(KnownProfiles, profiles.Contains);
+                if (first >= 0 && KnownProfiles.Skip(first).Any(p => !profiles.Contains(p))) err("profiles not cumulative");
                 if (t.Risk == "high" && (profiles.Contains("seguro") || profiles.Contains("competitivo"))) err("high risk outside extremo");
 
                 var changes = t.Changes ?? new List<ChangeSpec>();

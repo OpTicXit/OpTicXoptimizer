@@ -27,10 +27,10 @@ namespace OpTicX.Engine.Tests
             {
                 Tweaks =
                 {
-                    T("b-id", "g1", "toggle", "seguro", "competitivo", "extremo"),
-                    T("a-id", "g1", "toggle", "competitivo", "extremo"),
-                    T("c-id", "g2", "toggle", "competitivo", "extremo"),
-                    T("act-id", "g1", "action", "competitivo", "extremo"),
+                    T("b-id", "g1", "toggle", "seguro", "competitivo", "extremo", "torneo", "hardcore"),
+                    T("a-id", "g1", "toggle", "competitivo", "extremo", "torneo", "hardcore"),
+                    T("c-id", "g2", "toggle", "competitivo", "extremo", "torneo", "hardcore"),
+                    T("act-id", "g1", "action", "competitivo", "extremo", "torneo", "hardcore"),
                 }
             };
             _changes["a-id"] = new FakeChange("a", "1", "0", "1");   // not applied; Detect test sets it applied

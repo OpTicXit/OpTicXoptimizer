@@ -36,6 +36,8 @@ namespace OpTicX.Engine.Catalog
         public string Category { get; set; }
         public List<string> Profiles { get; set; }
         public string Risk { get; set; }
+        // In the profile but unchecked in the review (spec 5.4).
+        public bool OptIn { get; set; }
         public BuildRange Windows { get; set; }
         public List<string> Conditions { get; set; }
         public LocalizedText Name { get; set; }
