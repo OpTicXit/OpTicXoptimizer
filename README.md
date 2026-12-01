@@ -49,7 +49,7 @@ OpTicXoptimizer tiene dos partes:
 | ☠️ **Hardcore** | Benchmarks, LAN, offline | Torneo + UAC y Windows Update desactivados por completo. La Tienda y Game Pass pueden dejar de funcionar |
 
 Antes de aplicar ves **la lista de cambios agrupada, con sus avisos**, y puedes desmarcar lo que no quieras.
-Defender y Windows Update solo se tocan en **Torneo** y **Hardcore**, con aviso propio, y todo se puede revertir desde la app.
+Defender solo se desactiva en **Torneo** y **Hardcore**; **Extremo** solo le añade exclusiones para las carpetas de juegos. Windows Update pasa a manual en Torneo y se desactiva en Hardcore, y con cualquier perfil puedes pausarlo desde la app. Cada uno tiene su aviso y todo se puede revertir desde la app.
 
 ## Cómo funciona
 
