@@ -40,5 +40,14 @@ namespace OpTicX.Engine.Tests.Fakes
 
         public void DeleteValue(string fullPath, string name)
         { Values.Remove(K(fullPath, name)); Kinds.Remove(K(fullPath, name)); }
+
+        public void DeleteKey(string fullPath)
+        {
+            System.Func<string, bool> under = p => string.Equals(p, fullPath, System.StringComparison.OrdinalIgnoreCase)
+                || p.StartsWith(fullPath + "\\", System.StringComparison.OrdinalIgnoreCase);
+            foreach (var k in new List<string>(Values.Keys))
+                if (under(k.Substring(0, k.IndexOf('|')))) { Values.Remove(k); Kinds.Remove(k); }
+            Keys.RemoveWhere(p => under(p));
+        }
     }
 }

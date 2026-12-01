@@ -5,15 +5,26 @@ namespace OpTicX.Engine.SystemAccess
 {
     public class WindowsRegistry : IRegistry
     {
-        static RegistryKey Open(string fullPath, bool write, bool create, out string sub)
+        static RegistryKey Base(string fullPath, out string sub)
         {
             RegistryHive hive;
             if (fullPath.StartsWith("HKLM\\", StringComparison.Ordinal)) hive = RegistryHive.LocalMachine;
             else if (fullPath.StartsWith("HKCU\\", StringComparison.Ordinal)) hive = RegistryHive.CurrentUser;
             else throw new ArgumentException("Path must start with HKLM or HKCU followed by a backslash: " + fullPath);
             sub = fullPath.Substring(5);
-            using (var b = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64))
+            return RegistryKey.OpenBaseKey(hive, RegistryView.Registry64);
+        }
+
+        static RegistryKey Open(string fullPath, bool write, bool create, out string sub)
+        {
+            using (var b = Base(fullPath, out sub))
                 return create ? b.CreateSubKey(sub) : b.OpenSubKey(sub, write);
+        }
+
+        public void DeleteKey(string fullPath)
+        {
+            string sub;
+            using (var b = Base(fullPath, out sub)) b.DeleteSubKeyTree(sub, false);
         }
 
         public object GetValue(string fullPath, string name)

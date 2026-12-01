@@ -160,5 +160,6 @@ public class DeviceChangeTests : IDisposable
         public void SetValue(string p, string n, object v, RegistryValueKind k) { if (Lock) throw new UnauthorizedAccessException("locked"); _f.SetValue(p, n, v, k); }
         public System.Collections.Generic.IReadOnlyList<string> GetSubKeyNames(string p) { return _f.GetSubKeyNames(p); }
         public void DeleteValue(string p, string n) { _f.DeleteValue(p, n); }
+        public void DeleteKey(string p) { _f.DeleteKey(p); }
     }
 }

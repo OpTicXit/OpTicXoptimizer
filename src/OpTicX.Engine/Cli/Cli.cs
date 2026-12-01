@@ -4,6 +4,7 @@ using System.Linq;
 using OpTicX.Engine.Backup;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Changes;
+using OpTicX.Engine.Install;
 using OpTicX.Engine.Power;
 using OpTicX.Engine.SystemAccess;
 
@@ -23,6 +24,7 @@ namespace OpTicX.Engine.Engine
         public IRegistry Registry; // same instances the ChangeFactory uses, for standalone power changes
         public ICommandRunner Commands;
         public Action<string> EnsureDataDir; // prepares the profile file's folder; null = Directory.CreateDirectory
+        public Installer Installer;
 
         public static CliContext CreateDefault(string catalogDir)
         {
@@ -46,13 +48,14 @@ namespace OpTicX.Engine.Engine
                 Registry = registry,
                 Commands = commands,
                 EnsureDataDir = SecureDataDirectory.Ensure,
+                Installer = Installer.CreateDefault(),
             };
         }
     }
 
     public static class Cli
     {
-        const string Usage = "Usage: --begin | --prepare --profile <p> | --apply-group <group> --profile <p> | --finish | --detect | --revert-all   [--catalog <dir>]" + "\r\n"
+        const string Usage = "Usage: --install | --begin | --prepare --profile <p> | --apply-group <group> --profile <p> | --finish | --detect | --revert-all   [--catalog <dir>]" + "\r\n"
             + "Exit codes: 0 ok, 1 some tweaks failed, 2 usage error, 3 invalid catalog or unexpected error";
 
         // Pure argument check (no catalog, no WMI): true when the command line is well formed.
@@ -68,6 +71,7 @@ namespace OpTicX.Engine.Engine
             {
                 case "--prepare": return profileOk;
                 case "--apply-group": return profileOk && Value(a, "--apply-group") != null;
+                case "--install":
                 case "--begin":
                 case "--finish":
                 case "--detect":
@@ -93,6 +97,10 @@ namespace OpTicX.Engine.Engine
 
             switch (a[0])
             {
+                case "--install":
+                    try { ctx.Installer.Install(AppDomain.CurrentDomain.BaseDirectory); }
+                    catch (Exception e) { Report(ctx, output, "ERROR: " + e.Message); return 1; }
+                    return 0;
                 case "--begin":
                 case "--finish":
                     try { if (File.Exists(ctx.SessionFile)) File.Delete(ctx.SessionFile); }

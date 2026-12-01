@@ -295,6 +295,16 @@ namespace OpTicX.Engine.Tests
             Assert.Contains("Usage", output);
         }
 
+        [Fact] public void Install_ReportsFailureWithExit1()
+        {
+            var file = Path.Combine(_dir, "not-a-dir");
+            File.WriteAllText(file, "x");
+            _ctx.Installer = new OpTicX.Engine.Install.Installer(new FakeRegistry(), new FakeShortcuts(), file, _dir, d => { });
+            Assert.True(Cli.ValidateArgs(new[] { "--install" }));
+            Assert.Equal(1, Run(out var output, "--install"));
+            Assert.Contains("ERROR:", output);
+        }
+
         [Fact] public void Usage_DocumentsExitCodes()
         {
             Run(out var output, "--nope");
