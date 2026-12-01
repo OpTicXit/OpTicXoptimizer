@@ -9,8 +9,10 @@ namespace OpTicX.App.Views
 {
     public partial class MouseTestView : UserControl
     {
-        readonly DispatcherTimer timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) }; // 4 refreshes per second
+        readonly DispatcherTimer timer = new DispatcherTimer(DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(250) }; // 4 refreshes per second
         RawMouseHook hook;
+        MouseTestViewModel running; // the VM we started: DataContext may already be another page's by the time Unloaded fires
+        Window owner;
 
         public MouseTestView()
         {
@@ -24,9 +26,19 @@ namespace OpTicX.App.Views
         void Start_Click(object sender, RoutedEventArgs e)
         {
             var vm = Vm; var window = Window.GetWindow(this);
-            if (vm == null || window == null || hook != null) return;
-            try { hook = new RawMouseHook(window, vm.OnEvent); }
-            catch (InvalidOperationException) { return; }
+            if (vm == null || hook != null) return;
+            try
+            {
+                if (window == null) throw new InvalidOperationException("no window");
+                hook = new RawMouseHook(window, vm.OnEvent);
+            }
+            catch (InvalidOperationException ex)
+            {
+                vm.Error = (TryFindResource("Mouse.Error") as string ?? "Could not start measuring the mouse.") + " " + ex.Message;
+                return;
+            }
+            running = vm; owner = window;
+            owner.Closed += OnOwnerClosed;
             vm.Start.Execute(null);
             timer.Start();
         }
@@ -37,8 +49,12 @@ namespace OpTicX.App.Views
         {
             timer.Stop();
             hook?.Dispose(); hook = null;
-            var vm = Vm;
+            if (owner != null) owner.Closed -= OnOwnerClosed;
+            owner = null;
+            var vm = running; running = null;
             if (vm != null) { vm.Stop.Execute(null); vm.Refresh(); }
         }
+
+        void OnOwnerClosed(object sender, EventArgs e) => StopMeasuring();
     }
 }

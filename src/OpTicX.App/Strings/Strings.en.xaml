@@ -100,4 +100,5 @@
     <sys:String x:Key="Mouse.Tip2">If you can, keep one 8000 Hz device per USB controller.</sys:String>
     <sys:String x:Key="Mouse.Tip3">For wireless, keep the receiver close to the mouse using the maker's extension cable.</sys:String>
     <sys:String x:Key="Mouse.Tip4">If a game stutters at 8000 Hz, try 4000 or 2000 Hz. Some engines can't handle 8000.</sys:String>
+    <sys:String x:Key="Mouse.Error">Could not start measuring the mouse.</sys:String>
 </ResourceDictionary>

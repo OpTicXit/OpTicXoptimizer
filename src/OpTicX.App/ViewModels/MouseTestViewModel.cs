@@ -15,13 +15,18 @@ namespace OpTicX.App.ViewModels
         public MouseTestViewModel(Localizer loc)
         {
             this.loc = loc;
-            Start = new RelayCommand(_ => { Stats.Reset(); IsRunning = true; Refresh(); }, _ => !IsRunning);
+            Start = new RelayCommand(_ => { Error = null; Stats.Reset(); IsRunning = true; Refresh(); }, _ => !IsRunning);
             Stop = new RelayCommand(_ => IsRunning = false, _ => IsRunning);
         }
 
         public PollingStats Stats { get; } = new PollingStats();
         public ICommand Start { get; }
         public ICommand Stop { get; }
+
+        string error;
+        // Set by the view when the Raw Input hook cannot be created; cleared on the next Start.
+        public string Error { get => error; set { if (Set(ref error, value)) Raise(nameof(HasError)); } }
+        public bool HasError => !string.IsNullOrEmpty(error);
 
         public bool IsRunning
         {

@@ -42,7 +42,12 @@ namespace OpTicX.App.Mouse
             source = HwndSource.FromHwnd(new WindowInteropHelper(window).Handle);
             if (source == null) { Marshal.FreeHGlobal(buffer); throw new InvalidOperationException("window has no handle"); }
             source.AddHook(WndProc);
-            if (!Register(RIDEV_INPUTSINK, source.Handle)) { source.RemoveHook(WndProc); Marshal.FreeHGlobal(buffer); throw new InvalidOperationException("RegisterRawInputDevices failed"); }
+            if (!Register(RIDEV_INPUTSINK, source.Handle))
+            {
+                var code = Marshal.GetLastWin32Error();
+                source.RemoveHook(WndProc); Marshal.FreeHGlobal(buffer);
+                throw new InvalidOperationException("RegisterRawInputDevices failed (Win32 error " + code + ")");
+            }
         }
 
         static bool Register(uint flags, IntPtr target) =>

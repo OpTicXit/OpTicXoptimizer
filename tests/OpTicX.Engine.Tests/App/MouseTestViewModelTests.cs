@@ -53,6 +53,28 @@ public class MouseTestViewModelTests
     }
 
     [Fact]
+    public void Start_AfterStopFromPreviousSession_ResetsStats()
+    {
+        var vm = Make("en");
+        Run(vm, 1000);
+        vm.Stop.Execute(null);
+        vm.Start.Execute(null);
+        Assert.Equal(0, vm.Stats.Samples);
+        Assert.Equal(0, vm.Stats.PeakHz);
+    }
+
+    [Fact]
+    public void Error_SetAndCleared()
+    {
+        var vm = Make("en");
+        vm.Error = "boom";
+        Assert.True(vm.HasError);
+        vm.Start.Execute(null);
+        Assert.Null(vm.Error);
+        Assert.False(vm.HasError);
+    }
+
+    [Fact]
     public void Refresh_RaisesTexts()
     {
         var vm = Make("en");
