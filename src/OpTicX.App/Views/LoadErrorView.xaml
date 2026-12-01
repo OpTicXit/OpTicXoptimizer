@@ -1,0 +1,14 @@
+<UserControl x:Class="OpTicX.App.Views.LoadErrorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Text="{DynamicResource Load.Title}" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource WarnBrush}" Margin="0,0,0,12"/>
+        <Border Style="{StaticResource Card}">
+            <ItemsControl ItemsSource="{Binding LoadErrors}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate><TextBlock Text="{Binding}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2"/></DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,50 @@
+using System.Globalization;
+using System.IO;
+using OpTicX.App.Infrastructure;
+using OpTicX.Engine.Catalog;
+using Xunit;
+
+public class LocalizerTests
+{
+    static string TempFile() => Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName(), "language.txt");
+
+    [Fact]
+    public void Localizer_DefaultsToSpanishForEsCulture() =>
+        Assert.Equal("es", new Localizer(TempFile(), new CultureInfo("es-CO")).Language);
+
+    [Fact]
+    public void Localizer_DefaultsToEnglishOtherwise() =>
+        Assert.Equal("en", new Localizer(TempFile(), new CultureInfo("fr-FR")).Language);
+
+    [Fact]
+    public void Localizer_PersistsChoice()
+    {
+        var file = TempFile();
+        try
+        {
+            new Localizer(file, new CultureInfo("es-ES")).Language = "en";
+            Assert.Equal("en", new Localizer(file, new CultureInfo("es-ES")).Language);
+        }
+        finally { Directory.Delete(Path.GetDirectoryName(file), true); }
+    }
+
+    [Fact]
+    public void Localizer_RaisesLanguageChanged()
+    {
+        var file = TempFile();
+        var l = new Localizer(file, new CultureInfo("es-ES"));
+        var n = 0;
+        l.LanguageChanged += (s, e) => n++;
+        l.Language = "en";
+        l.Language = "en";
+        Assert.Equal(1, n);
+        Directory.Delete(Path.GetDirectoryName(file), true);
+    }
+
+    [Fact]
+    public void Localizer_Pick_FallsBackToOtherLanguage()
+    {
+        var l = new Localizer(TempFile(), new CultureInfo("es-ES"));
+        Assert.Equal("x", l.Pick(new LocalizedText { Es = null, En = "x" }));
+    }
+}
