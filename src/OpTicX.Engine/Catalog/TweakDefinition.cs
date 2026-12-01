@@ -24,6 +24,11 @@ namespace OpTicX.Engine.Catalog
     // One change per Control\Power\PowerSettings\<subgroup>\<setting> key; applied must be "visible".
     public class PowerAttributesSpec { public string Applied { get; set; } }
 
+    // present|absent; applied absent removes the app for the current user.
+    public class AppxSpec { public string Package { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    // present|absent; applied present adds the path to Defender exclusions.
+    public class DefenderExclusionSpec { public string Path { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+
     // Exactly one member is non-null.
     public class ChangeSpec
     {
@@ -35,6 +40,8 @@ namespace OpTicX.Engine.Catalog
         public PowerSettingSpec PowerSetting { get; set; }
         public DeviceSpec Device { get; set; }
         public PowerAttributesSpec PowerAttributes { get; set; }
+        public AppxSpec Appx { get; set; }
+        public DefenderExclusionSpec DefenderExclusion { get; set; }
     }
 
     public class TweakDefinition

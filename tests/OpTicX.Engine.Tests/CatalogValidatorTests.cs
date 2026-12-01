@@ -65,6 +65,21 @@ public class CatalogValidatorTests
         t.Tradeoff = new LocalizedText { Es = "x", En = "x" };
     });
 
+    static void WithChange(TweakDefinition t, ChangeSpec c) { t.Changes = new List<ChangeSpec> { c }; }
+
+    [Fact]
+    public void Validator_AppxAndExclusionSpecs()
+    {
+        var ok = Valid(); WithChange(ok, new ChangeSpec { Appx = new AppxSpec { Package = "Microsoft.XboxApp", Applied = "absent", Default = "present" } });
+        Assert.Empty(Run(ok));
+        var ok2 = Valid("t2"); WithChange(ok2, new ChangeSpec { DefenderExclusion = new DefenderExclusionSpec { Path = @"C:\Games", Applied = "present", Default = "absent" } });
+        Assert.Empty(Run(ok2));
+        ExpectBroken("appx value", t => WithChange(t, new ChangeSpec { Appx = new AppxSpec { Package = "X.Y", Applied = "removed", Default = "present" } }));
+        ExpectBroken("bad appx package", t => WithChange(t, new ChangeSpec { Appx = new AppxSpec { Package = "a';rm x", Applied = "absent", Default = "present" } }));
+        ExpectBroken("defender-exclusion value", t => WithChange(t, new ChangeSpec { DefenderExclusion = new DefenderExclusionSpec { Path = @"C:\Games", Applied = "yes", Default = "absent" } }));
+        ExpectBroken("bad defender exclusion path", t => WithChange(t, new ChangeSpec { DefenderExclusion = new DefenderExclusionSpec { Path = "C:\a'b", Applied = "present", Default = "absent" } }));
+    }
+
     [Fact] public void ToggleWithoutChanges() => ExpectBroken("no changes", t => t.Changes = new List<ChangeSpec>());
 
     [Fact] public void ChangeWithZeroTypes() => ExpectBroken("exactly one change type", t => t.Changes = new List<ChangeSpec> { new ChangeSpec() });

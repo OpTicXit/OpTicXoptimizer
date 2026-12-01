@@ -27,6 +27,8 @@ namespace OpTicX.Engine.Changes
                 else if (c.Bcd != null) list.Add(new BcdChange(c.Bcd, _runner));
                 else if (c.PowerScheme != null) list.Add(new PowerSchemeChange(c.PowerScheme, _runner));
                 else if (c.PowerSetting != null) list.Add(new PowerSettingChange(c.PowerSetting, _runner));
+                else if (c.Appx != null) list.Add(new AppxChange(c.Appx, _runner));
+                else if (c.DefenderExclusion != null) list.Add(new DefenderExclusionChange(c.DefenderExclusion, _runner));
                 else if (c.Device != null) list.AddRange(ExpandDevice(c.Device));
                 else if (c.PowerAttributes != null) list.AddRange(ExpandPowerAttributes());
                 else throw new InvalidOperationException("ChangeSpec in tweak " + t.Id + " has no spec set");

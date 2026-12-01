@@ -64,7 +64,7 @@ namespace OpTicX.Engine.Catalog
                 var tweakKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var c in changes)
                 {
-                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device, c.PowerAttributes }.Where(x => x != null).ToList();
+                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device, c.PowerAttributes, c.Appx, c.DefenderExclusion }.Where(x => x != null).ToList();
                     if (specs.Count != 1) { err("change must have exactly one change type"); continue; }
 
                     string applied, def, key;
@@ -108,6 +108,20 @@ namespace OpTicX.Engine.Catalog
                         applied = c.PowerScheme.Applied; def = c.PowerScheme.Default; key = "power-scheme";
                         valueOk = v => SchemeAliases.Contains(v) || (v != null && Guid.IsMatch(v));
                         valueError = "bad power scheme (alias or GUID)";
+                    }
+                    else if (c.Appx != null)
+                    {
+                        applied = c.Appx.Applied; def = c.Appx.Default; key = "appx:" + c.Appx.Package;
+                        if (c.Appx.Package == null || !Changes.AppxChange.Name.IsMatch(c.Appx.Package)) err("bad appx package '" + c.Appx.Package + "'");
+                        valueOk = v => v == "present" || v == "absent";
+                        valueError = "appx value must be present or absent";
+                    }
+                    else if (c.DefenderExclusion != null)
+                    {
+                        applied = c.DefenderExclusion.Applied; def = c.DefenderExclusion.Default; key = "defender-exclusion:" + (c.DefenderExclusion.Path ?? "").ToLowerInvariant();
+                        if (c.DefenderExclusion.Path == null || !Changes.DefenderExclusionChange.PathRule.IsMatch(c.DefenderExclusion.Path)) err("bad defender exclusion path '" + c.DefenderExclusion.Path + "'");
+                        valueOk = v => v == "present" || v == "absent";
+                        valueError = "defender-exclusion value must be present or absent";
                     }
                     else if (c.PowerAttributes != null)
                     {
