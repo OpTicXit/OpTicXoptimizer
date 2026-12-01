@@ -50,7 +50,7 @@
                 <DataTrigger Binding="{Binding Status}" Value="Partial"><Setter Property="Text" Value="{DynamicResource Status.Partial}"/></DataTrigger>
                 <DataTrigger Binding="{Binding Status}" Value="NotApplied"><Setter Property="Text" Value="{DynamicResource Status.NotApplied}"/><Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/></DataTrigger>
                 <DataTrigger Binding="{Binding Status}" Value="RevertedByWindows"><Setter Property="Text" Value="{DynamicResource Status.RevertedByWindows}"/><Setter Property="Foreground" Value="{StaticResource WarnBrush}"/></DataTrigger>
-                <DataTrigger Binding="{Binding Status}" Value="NotCompatible"><Setter Property="Text" Value="{DynamicResource Status.NotCompatible}"/><Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="NotCompatible"><Setter Property="Text" Value="{Binding NotCompatibleText}"/><Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/></DataTrigger>
                 <DataTrigger Binding="{Binding Status}" Value="Error"><Setter Property="Text" Value="{DynamicResource Status.Error}"/><Setter Property="Foreground" Value="{StaticResource WarnBrush}"/></DataTrigger>
             </Style.Triggers>
         </Style>

@@ -33,6 +33,8 @@
     <sys:String x:Key="Status.RevertedByWindows">Revertida por Windows</sys:String>
     <sys:String x:Key="Status.NotCompatible">No compatible</sys:String>
     <sys:String x:Key="Status.Error">Error</sys:String>
+    <sys:String x:Key="Catalog.HighRiskConfirm" xml:space="preserve">{0}&#10;&#10;Qué pierdes: {1}&#10;&#10;¿Aplicarlo?</sys:String>
+    <sys:String x:Key="Catalog.SkippedTamper">Se omite: apaga a mano la Protección contra alteraciones para aplicarlo</sys:String>
     <sys:String x:Key="Cat.Does">Qué hace</sys:String>
     <sys:String x:Key="Cat.Tradeoff">Qué pierdes</sys:String>
     <sys:String x:Key="Cat.RevertOriginal">Revertir a tu valor original</sys:String>

@@ -18,9 +18,11 @@ namespace OpTicX.App.ViewModels
         RowStatus status;
         string errorMessage;
         bool isExpanded;
+        readonly Func<string, bool> confirm;
 
-        public TweakRowViewModel(TweakDefinition tweak, CliContext ctx, Localizer loc, OperationRunner runner)
+        public TweakRowViewModel(TweakDefinition tweak, CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm = null)
         {
+            this.confirm = confirm;
             Tweak = tweak; this.ctx = ctx; this.loc = loc; this.runner = runner;
             var toggle = new RelayCommand(async _ => await ToggleAsync(), _ => CanAct && !runner.IsBusy);
             var revert = new RelayCommand(async _ => await RunAsync(() => ctx.Engine.Revert(tweak)), _ => CanAct && !runner.IsBusy);
@@ -28,7 +30,7 @@ namespace OpTicX.App.ViewModels
             Toggle = toggle; Revert = revert; RestoreDefaults = restore;
             runner.PropertyChanged += (s, e) => { toggle.RaiseCanExecuteChanged(); revert.RaiseCanExecuteChanged(); restore.RaiseCanExecuteChanged(); };
             OpenSource = new RelayCommand(_ => OpenFirstSource(), _ => tweak.Sources != null && tweak.Sources.Count > 0);
-            loc.LanguageChanged += (s, e) => { Raise(nameof(Name)); Raise(nameof(Does)); Raise(nameof(Tradeoff)); };
+            loc.LanguageChanged += (s, e) => { Raise(nameof(Name)); Raise(nameof(Does)); Raise(nameof(Tradeoff)); Raise(nameof(NotCompatibleText)); };
             Refresh();
         }
 
@@ -40,6 +42,8 @@ namespace OpTicX.App.ViewModels
         // Raw id (low|medium|high); the view maps it to a localized label.
         public string Risk => Tweak.Risk;
         public bool IsAction => Tweak.Type == "action";
+        // Tamper Protection can't be switched off by script, so those functions are skipped, not "incompatible".
+        public string NotCompatibleText => loc.Text(Tweak.Conditions != null && Tweak.Conditions.Contains("tamper-off") ? "Catalog.SkippedTamper" : "Status.NotCompatible");
         public bool HasTradeoff => !string.IsNullOrEmpty(Tradeoff);
 
         public RowStatus Status { get => status; private set { if (Set(ref status, value)) { Raise(nameof(IsOn)); } } }
@@ -79,7 +83,17 @@ namespace OpTicX.App.ViewModels
         }
 
         // Actions always run; only toggles revert when on.
-        public Task ToggleAsync() => RunAsync(() => { if (IsOn && !IsAction) ctx.Engine.Revert(Tweak); else ctx.Engine.Apply(Tweak); });
+        public Task ToggleAsync()
+        {
+            var revert = IsOn && !IsAction;
+            if (!revert && CanAct && Tweak.Risk == "high" && confirm != null
+                && !confirm(string.Format(loc.Text("Catalog.HighRiskConfirm"), Name, Tradeoff)))
+            {
+                Raise(nameof(IsOn)); // flips the switch back
+                return Task.CompletedTask;
+            }
+            return RunAsync(() => { if (revert) ctx.Engine.Revert(Tweak); else ctx.Engine.Apply(Tweak); });
+        }
 
         public Task RestoreDefaultsAsync() => RunAsync(() => ctx.Engine.RestoreDefaults(Tweak));
 

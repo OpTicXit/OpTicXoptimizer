@@ -18,9 +18,11 @@ namespace OpTicX.App.ViewModels
         PowerViewModel power;
         MouseTestViewModel mouse;
         readonly OperationRunner runner = new OperationRunner();
+        readonly Func<string, bool> confirm;
 
-        public MainViewModel(Func<CliContext> loadContext, Localizer localizer)
+        public MainViewModel(Func<CliContext> loadContext, Localizer localizer, Func<string, bool> confirm = null)
         {
+            this.confirm = confirm;
             Localizer = localizer;
             Settings = new SettingsViewModel(localizer, s => Context?.Log?.Invoke(s));
             var errors = new List<string>();
@@ -50,7 +52,7 @@ namespace OpTicX.App.ViewModels
         }
 
         // Catalog, Home and Profiles are built on first visit (they read system state) and share the catalog rows.
-        CatalogViewModel Catalog => catalog ?? (catalog = new CatalogViewModel(Context, Localizer, runner));
+        CatalogViewModel Catalog => catalog ?? (catalog = new CatalogViewModel(Context, Localizer, runner, confirm));
 
         public object CurrentContent =>
             currentPage == Page.Settings ? Settings

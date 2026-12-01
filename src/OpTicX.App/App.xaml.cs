@@ -28,7 +28,9 @@ namespace OpTicX.App
             ApplyLanguage(localizer.Language);
             localizer.LanguageChanged += (s, a) => ApplyLanguage(localizer.Language);
             if (e.Args.Contains("--uninstall")) { RunUninstall(); Shutdown(); return; }
-            vm = new MainViewModel(() => CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")), localizer);
+            localizer.Resource = k => TryFindResource(k) as string;
+            vm = new MainViewModel(() => CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")), localizer,
+                msg => MessageBox.Show(msg, "OpTicXoptimizer", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes);
             new MainWindow { DataContext = vm }.Show();
         }
 

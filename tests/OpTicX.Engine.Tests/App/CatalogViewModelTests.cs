@@ -66,6 +66,72 @@ public class CatalogViewModelTests : IDisposable
     CatalogViewModel Cat(params TweakDefinition[] defs) => new CatalogViewModel(Ctx(defs), loc, runner);
     static List<string> Ids(CatalogViewModel c) => c.View.Cast<TweakRowViewModel>().Select(r => r.Tweak.Id).ToList();
 
+    TweakRowViewModel ConfirmRow(TweakDefinition d, List<string> asked, bool answer)
+    {
+        loc.Resource = k => k == "Catalog.HighRiskConfirm" ? "{0}|{1}" : k;
+        return new TweakRowViewModel(d, Ctx(d), loc, runner, m => { asked.Add(m); return answer; });
+    }
+
+    [Fact]
+    public async Task HighRiskToggle_AsksAndCancelKeepsOff()
+    {
+        var asked = new List<string>();
+        var r = ConfirmRow(Def("a", "A", "A", risk: "high"), asked, false);
+        var raised = new List<string>();
+        r.PropertyChanged += (s, e) => raised.Add(e.PropertyName);
+        await r.ToggleAsync();
+        Assert.Equal(new[] { "A|t" }, asked);
+        Assert.Equal(0, fakes["a"].Writes);
+        Assert.False(r.IsOn);
+        Assert.Contains(nameof(TweakRowViewModel.IsOn), raised);
+    }
+
+    [Fact]
+    public async Task HighRiskToggle_ConfirmApplies()
+    {
+        var asked = new List<string>();
+        var r = ConfirmRow(Def("a", "A", "A", risk: "high"), asked, true);
+        await r.ToggleAsync();
+        Assert.Single(asked);
+        Assert.True(r.IsOn);
+    }
+
+    [Fact]
+    public async Task LowRiskToggle_NoPrompt()
+    {
+        var asked = new List<string>();
+        var r = ConfirmRow(Def("a", "A", "A"), asked, false);
+        await r.ToggleAsync();
+        Assert.Empty(asked);
+        Assert.True(r.IsOn);
+    }
+
+    [Fact]
+    public async Task RevertHighRisk_NoPrompt()
+    {
+        var asked = new List<string>();
+        var d = Def("a", "A", "A", risk: "high");
+        var r = ConfirmRow(d, asked, true);
+        await r.ToggleAsync();
+        asked.Clear();
+        await r.ToggleAsync();
+        Assert.Empty(asked);
+        Assert.False(r.IsOn);
+    }
+
+    [Fact]
+    public void TamperSkipped_ShowsSkippedLabel()
+    {
+        loc.Resource = k => k;
+        var d = Def("a", "A", "A");
+        d.Conditions = new List<string> { "tamper-off" };
+        compatible["a"] = false;
+        Assert.Equal("Catalog.SkippedTamper", Row(d).NotCompatibleText);
+        var o = Def("b", "B", "B");
+        compatible["b"] = false;
+        Assert.Equal("Status.NotCompatible", Row(o).NotCompatibleText);
+    }
+
     [Fact] public void Row_Untouched_NotApplied() => Assert.Equal(RowStatus.NotApplied, Row(Def("a", "A", "A")).Status);
 
     [Fact]

@@ -26,12 +26,12 @@ namespace OpTicX.App.ViewModels
         CatalogFilter filter;
         string profileFilter;
 
-        public CatalogViewModel(CliContext ctx, Localizer loc, OperationRunner runner)
+        public CatalogViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm = null)
         {
             Localizer = loc;
             ProfileOptions = new[] { new ProfileOption { LabelKey = "Cat.ProfileAll" } }
                 .Concat(CatalogValidator.KnownProfiles.Select(p => new ProfileOption { Id = p, LabelKey = "Profile." + p })).ToList();
-            Rows = new ObservableCollection<TweakRowViewModel>(ctx.Catalog.Tweaks.Select(t => new TweakRowViewModel(t, ctx, loc, runner)));
+            Rows = new ObservableCollection<TweakRowViewModel>(ctx.Catalog.Tweaks.Select(t => new TweakRowViewModel(t, ctx, loc, runner, confirm)));
             view = new ListCollectionView(Rows) { Filter = Matches };
             view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(TweakRowViewModel.Category)));
             view.SortDescriptions.Add(new SortDescription(nameof(TweakRowViewModel.Category), ListSortDirection.Ascending));
