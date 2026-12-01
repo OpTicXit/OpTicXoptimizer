@@ -14,6 +14,7 @@
     <Reference Include="PresentationFramework" />
     <ProjectReference Include="..\..\src\OpTicX.Engine\OpTicX.Engine.csproj" />
     <ProjectReference Include="..\..\src\OpTicX.App\OpTicX.App.csproj" />
+    <ProjectReference Include="..\..\tools\OpTicX.Build\OpTicX.Build.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />

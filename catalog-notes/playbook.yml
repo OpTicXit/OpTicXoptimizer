@@ -1,0 +1,82 @@
+# Every visible text of the AME Wizard playbook, ES/EN. Read by tools/OpTicX.Build (PlaybookText).
+# Page descriptions: 85 characters or fewer (AME recommendation; checked by a test).
+unique-id: 632b2f26-05a0-47a2-8eb5-60ef1ee33225
+username: OpTicX
+title:             { es: "OpTicXoptimizer", en: "OpTicXoptimizer" }
+short-description: { es: "Optimizador de Windows para jugar, con cinco perfiles reversibles", en: "Windows gaming optimizer with five reversible profiles" }
+description:
+  es: "Aplica el perfil de optimización para juegos que elijas e instala la app OpTicXoptimizer menu, desde la que puedes revisar y deshacer cada cambio."
+  en: "Applies the gaming optimization profile you choose and installs the OpTicXoptimizer menu app, where you can review and undo every change."
+details:
+  es: "Antes de cambiar un ajuste, OpTicXoptimizer guarda su valor original. Lo que desmarques sigue disponible en la app, y al desinstalarla puedes revertirlo todo. Nunca se salta la Protección contra alteraciones de Defender."
+  en: "Before changing a setting, OpTicXoptimizer saves its original value. Anything you untick stays available in the app, and uninstalling it lets you revert everything. It never bypasses Defender's Tamper Protection."
+
+profile-page:
+  description: { es: "Elige un perfil. Cada uno incluye todo lo del anterior.", en: "Pick a profile. Each one includes everything in the one before." }
+
+# Radio option text (name + one line) and the bare name used in status texts.
+profiles:
+  seguro:
+    es: "Seguro: ajustes de juego que no te quitan nada. Vale para cualquier PC, también portátiles."
+    en: "Safe: gaming tweaks that take nothing away. Fine for any PC, laptops included."
+    name: { es: "Seguro", en: "Safe" }
+  competitivo:
+    es: "Competitivo: además quita servicios, apps y ahorros de energía que no sirven para jugar."
+    en: "Competitive: also removes services, apps and power saving you don't need for gaming."
+    name: { es: "Competitivo", en: "Competitive" }
+  extremo:
+    es: "Extremo: además quita protecciones del procesador y del núcleo que cuestan FPS. Úsalo con cuidado."
+    en: "Extreme: also removes processor and kernel protections that cost FPS. Use it with care."
+    name: { es: "Extremo", en: "Extreme" }
+  torneo:
+    es: "Torneo: sin antivirus ni actualizaciones automáticas. ¿Necesitas la Tienda, Game Pass o actualizar Windows? Elige este."
+    en: "Tournament: no antivirus or automatic updates. Need the Store, Game Pass or Windows updates? Pick this one."
+    name: { es: "Torneo", en: "Tournament" }
+  hardcore:
+    es: "Hardcore: quita todo lo posible, aunque rompa cosas. ¿No necesitas la Tienda, Game Pass ni actualizar Windows? Este. La Tienda y Game Pass pueden fallar, y muchos cambios piden reiniciar."
+    en: "Hardcore: removes everything it can, even if things break. No need for the Store, Game Pass or Windows updates? This one. The Store and Game Pass may fail, and many changes need a restart."
+    name: { es: "Hardcore", en: "Hardcore" }
+
+pages:
+  review:
+    description: { es: "Desmarca lo que no quieras. Podrás cambiarlo después desde la app.", en: "Untick anything you don't want. You can change it later in the app." }
+  extremo:
+    description: { es: "Extremo: protecciones del procesador y del núcleo", en: "Extreme: processor and kernel protections" }
+    top-line:
+      es: "Esto quita protecciones frente a ataques avanzados (Spectre, Meltdown, drivers maliciosos) a cambio de rendimiento. Se deshace desde la app, pero necesita reiniciar."
+      en: "This removes protection against advanced attacks (Spectre, Meltdown, malicious drivers) in exchange for performance. You can undo it in the app, but it needs a restart."
+  torneo:
+    description: { es: "Torneo: antivirus, avisos de seguridad y actualizaciones", en: "Tournament: antivirus, security prompts and updates" }
+    top-line:
+      es: "Si quieres Defender desactivado, apaga a mano la Protección contra alteraciones: Seguridad de Windows → Protección antivirus y contra amenazas → Administrar la configuración. Si no, Defender se salta y todo lo demás se aplica igual."
+      en: "If you want Defender off, turn off Tamper Protection by hand: Windows Security → Virus & threat protection → Manage settings. If you don't, Defender is skipped and everything else still applies."
+    bottom-line: { es: "Abrir la configuración de Seguridad de Windows", en: "Open Windows Security settings" }
+    link: "windowsdefender://threatsettings"
+  hardcore:
+    description: { es: "Hardcore: lo que rompe funciones o no da rendimiento", en: "Hardcore: things that break features or add no speed" }
+    top-line:
+      es: "La Tienda y Game Pass pueden dejar de funcionar, y Windows ya no se actualizará. Todo se deshace desde la app, pero muchos cambios necesitan reiniciar."
+      en: "The Store and Game Pass may stop working, and Windows will no longer update. You can undo it all in the app, but many changes need a restart."
+  hardcore-confirm:
+    description: { es: "¿Seguro que quieres aplicar Hardcore?", en: "Are you sure you want to apply Hardcore?" }
+    top-line:
+      es: "Hardcore no es para el día a día. Si no marcas la casilla, se instala la app pero no se aplica ningún ajuste."
+      en: "Hardcore is not for everyday use. If you leave the box unticked, the app is installed but no setting is applied."
+    option: { es: "Sí, entiendo lo que pierdo y quiero aplicar Hardcore", en: "Yes, I understand what I lose and want to apply Hardcore" }
+
+# One checkbox per group: short warning shown in the review or warning page.
+groups:
+  gaming-capture:
+    page: review
+    text: { es: "Grabación en segundo plano (Game DVR): no podrás guardar clips con Win+Alt+G", en: "Background recording (Game DVR): no saving clips with Win+Alt+G" }
+  network:
+    page: review
+    text: { es: "Límite de red de Windows: quitarlo puede bajar un poco el retardo en línea", en: "Windows network throttle: removing it may lower online lag a little" }
+  services-print:
+    page: review
+    text: { es: "Servicios de impresión: no podrás imprimir", en: "Print services: you won't be able to print" }
+
+# Status line shown while AME runs the engine; {0} = profile name.
+status:
+  install: { es: "Instalando OpTicXoptimizer", en: "Installing OpTicXoptimizer" }
+  apply:   { es: "Aplicando el perfil {0}", en: "Applying the {0} profile" }

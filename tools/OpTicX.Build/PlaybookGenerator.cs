@@ -1,0 +1,154 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Xml.Linq;
+using OpTicX.Engine.Catalog;
+
+namespace OpTicX.Build
+{
+    public class GeneratedPlaybook { public string Conf { get; set; } public string MainYml { get; set; } }
+
+    // Builds playbook.conf and Configuration/main.yml for one language from the catalog (spec 5.5).
+    public static class PlaybookGenerator
+    {
+        public const int MaxOptionsPerPage = 6;
+        const string Exe = "OpTicX.Cli.exe";
+        static readonly string[] Ladder = CatalogValidator.KnownProfiles;
+        static readonly string[] Prefixes = { "seg", "comp", "ext", "tor", "hc" }; // index-aligned with Ladder
+        static readonly string[] WarningPages = { "extremo", "torneo", "hardcore" };
+        static readonly string[] PageKeys = { "review", "extremo", "torneo", "hardcore", "hardcore-confirm" };
+        static readonly string[] Builds = { "19045", "22631", "26100", "26200", "26300" };
+
+        // review accepts any profile; warning pages rank as the profile of the same name.
+        static int Rank(string pageOrProfile) => pageOrProfile == "review" ? 0 : Array.IndexOf(Ladder, pageOrProfile);
+
+        static List<IGrouping<string, TweakDefinition>> ToggleGroups(Catalog catalog) =>
+            catalog.Tweaks.Where(t => t.Type == "toggle").GroupBy(t => t.Group).OrderBy(g => g.Key, StringComparer.Ordinal).ToList();
+
+        static bool HasProfile(IEnumerable<TweakDefinition> group, string profile) => group.Any(t => t.Profiles?.Contains(profile) == true);
+
+        public static IReadOnlyList<string> Validate(Catalog catalog, PlaybookText text)
+        {
+            var errors = new List<string>();
+            void Need(string what, LocalizedText t)
+            {
+                if (string.IsNullOrWhiteSpace(t?.Es) || string.IsNullOrWhiteSpace(t?.En)) errors.Add(what + ": empty ES/EN text");
+            }
+
+            var groupTexts = text.Groups ?? new Dictionary<string, GroupText>();
+            var groups = ToggleGroups(catalog);
+            foreach (var g in groups)
+            {
+                if (!groupTexts.TryGetValue(g.Key ?? "", out var gt) || gt == null) { errors.Add("group '" + g.Key + "' has no entry in groups"); continue; }
+                if (g.Select(t => t.OptIn).Distinct().Count() > 1) errors.Add("group '" + g.Key + "' mixes opt-in and checked tweaks");
+                if (Rank(gt.Page) < 0) { errors.Add("group '" + g.Key + "' has unknown page '" + gt.Page + "'"); continue; }
+                foreach (var t in g.Where(t => (t.Profiles ?? new List<string>()).Any(p => Rank(p) < Rank(gt.Page))))
+                    errors.Add("group '" + g.Key + "' on page '" + gt.Page + "' has '" + t.Id + "' from an earlier profile");
+                if (gt.Page == "review")
+                    foreach (var t in g.Where(t => t.Risk == "high"))
+                        errors.Add("'" + t.Id + "' has risk high but its group '" + g.Key + "' is on the review page");
+            }
+            foreach (var unused in groupTexts.Keys.Except(groups.Select(g => g.Key)))
+                errors.Add("groups entry '" + unused + "' is not used by any toggle");
+            foreach (var kv in groupTexts) Need("groups." + kv.Key, kv.Value?.Text);
+
+            foreach (var p in Ladder)
+            {
+                if (text.Profiles == null || !text.Profiles.TryGetValue(p, out var pt) || pt == null) { errors.Add("profile '" + p + "' has no text"); continue; }
+                Need("profiles." + p, pt);
+                Need("profiles." + p + ".name", pt.Name);
+            }
+
+            if (!Guid.TryParse(text.UniqueId, out _)) errors.Add("unique-id is not a GUID");
+            if (string.IsNullOrWhiteSpace(text.Username)) errors.Add("username is empty");
+            Need("title", text.Title);
+            Need("short-description", text.ShortDescription);
+            Need("description", text.Description);
+            Need("details", text.Details);
+            Need("profile-page.description", text.ProfilePage?.Description);
+            foreach (var k in PageKeys)
+            {
+                if (text.Pages == null || !text.Pages.TryGetValue(k, out var page) || page == null) { errors.Add("pages." + k + " is missing"); continue; }
+                Need("pages." + k + ".description", page.Description);
+            }
+            if (text.Pages != null && text.Pages.TryGetValue("hardcore-confirm", out var confirm) && confirm != null) Need("pages.hardcore-confirm.option", confirm.Option);
+            Need("status.install", text.Status?.Install);
+            Need("status.apply", text.Status?.Apply);
+            return errors;
+        }
+
+        // Call Validate first: missing texts here throw.
+        public static GeneratedPlaybook Generate(Catalog catalog, PlaybookText text, string lang, string version)
+        {
+            string G(LocalizedText t) => PlaybookText.Get(t, lang);
+            XElement Box(string name, string label, bool isChecked) =>
+                new XElement("CheckboxOption", new XAttribute("IsChecked", isChecked ? "true" : "false"), new XElement("Text", label), new XElement("Name", name));
+            XElement Page(PageText pt, string profile, IEnumerable<XElement> boxes) =>
+                new XElement("CheckboxPage", new XAttribute("DependsOn", "profile-" + profile), new XAttribute("Description", G(pt.Description)),
+                    pt.TopLine == null ? null : new XElement("TopLine", new XAttribute("Text", G(pt.TopLine))),
+                    new XElement("Options", boxes),
+                    pt.BottomLine == null ? null : new XElement("BottomLine", new XAttribute("Text", G(pt.BottomLine)), pt.Link == null ? null : new XAttribute("Link", pt.Link)));
+
+            var groups = ToggleGroups(catalog);
+            var pages = new XElement("FeaturePages",
+                new XElement("RadioPage", new XAttribute("DefaultOption", "profile-seguro"), new XAttribute("Description", G(text.ProfilePage.Description)),
+                    new XElement("Options", Ladder.Select(p => new XElement("RadioOption", new XElement("Text", G(text.Profiles[p])), new XElement("Name", "profile-" + p))))));
+            for (var i = 0; i < Ladder.Length; i++)
+            {
+                var p = Ladder[i];
+                foreach (var kind in new[] { "review" }.Concat(WarningPages.Where(k => Rank(k) <= i)))
+                {
+                    var inPage = groups.Where(g => text.Groups[g.Key].Page == kind && HasProfile(g, p)).ToList();
+                    for (var s = 0; s < inPage.Count; s += MaxOptionsPerPage)
+                        pages.Add(Page(text.Pages[kind], p, inPage.Skip(s).Take(MaxOptionsPerPage)
+                            .Select(g => Box(Prefixes[i] + "-" + g.Key, G(text.Groups[g.Key].Text), !g.First().OptIn))));
+                }
+                if (p == "hardcore")
+                {
+                    var confirm = text.Pages["hardcore-confirm"];
+                    pages.Add(Page(confirm, p, new[] { Box("hc-confirm", G(confirm.Option), false) }));
+                }
+            }
+
+            var doc = new XDocument(new XDeclaration("1.0", "utf-8", null), new XElement("Playbook",
+                new XElement("Name", "OpTicXoptimizer"),
+                new XElement("Username", text.Username),
+                new XElement("Title", G(text.Title)),
+                new XElement("ShortDescription", G(text.ShortDescription)),
+                new XElement("Description", G(text.Description)),
+                new XElement("Details", G(text.Details)),
+                new XElement("Version", version),
+                new XElement("UniqueId", text.UniqueId),
+                new XElement("SupportedBuilds", Builds.Select(b => new XElement("string", b))),
+                new XElement("Requirements", new XElement("Requirement", "NoPendingUpdates"), new XElement("Requirement", "PluggedIn")),
+                pages));
+
+            // Single-quoted YAML scalars: only the quote itself needs escaping (doubled).
+            string Q(string s) => "'" + s.Replace("'", "''") + "'";
+            string Opt(string option) => option == null ? "" : ", option: " + Q(option);
+            string Run(string args, string option = null, string exitCodes = null) =>
+                "!run: {exe: " + Q(Exe) + ", args: " + Q(args) + ", runas: currentUserElevated, exeDir: true" + Opt(option)
+                + (exitCodes == null ? "" : ", handleExitCodes: " + exitCodes) + "}";
+            string Status(string status, string option = null) => "!writeStatus: {status: " + Q(status) + Opt(option) + "}";
+            // Hardcore only runs after the extra confirmation.
+            string Gate(string p) => p == "hardcore" ? "hc-confirm" : "profile-" + p;
+
+            var actions = new List<string> { Status(G(text.Status.Install)), Run("--install", exitCodes: "{'!0': halt}"), Run("--begin") };
+            actions.AddRange(Ladder.Select(p => Run("--prepare --profile " + p, Gate(p))));
+            for (var i = 0; i < Ladder.Length; i++)
+            {
+                var p = Ladder[i];
+                var inProfile = groups.Where(g => HasProfile(g, p)).ToList();
+                if (inProfile.Count == 0) continue;
+                actions.Add(Status(G(text.Status.Apply).Replace("{0}", G(text.Profiles[p].Name)), Gate(p)));
+                actions.AddRange(inProfile.Select(g => Run("--apply-group " + g.Key + " --profile " + p, Prefixes[i] + "-" + g.Key, "{'1': log}")));
+            }
+            actions.Add(Run("--finish"));
+
+            var yml = new StringBuilder("title: " + Q(G(text.Title)) + "\nactions:\n");
+            foreach (var a in actions) yml.Append("  - ").Append(a).Append('\n');
+            return new GeneratedPlaybook { Conf = doc.Declaration + "\r\n" + doc, MainYml = yml.ToString() };
+        }
+    }
+}
