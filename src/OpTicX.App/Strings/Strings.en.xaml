@@ -70,4 +70,8 @@
     <sys:String x:Key="Rev.NoRestorePoint">The restore point could not be created.</sys:String>
     <sys:String x:Key="Rev.Errors">Errors</sys:String>
     <sys:String x:Key="Rev.Item">Include in the change</sys:String>
+    <sys:String x:Key="Lang.Es">Español</sys:String>
+    <sys:String x:Key="Lang.En">English</sys:String>
+    <sys:String x:Key="Lang.EsShort">ES</sys:String>
+    <sys:String x:Key="Lang.EnShort">EN</sys:String>
 </ResourceDictionary>

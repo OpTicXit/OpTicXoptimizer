@@ -24,20 +24,20 @@
         <UniformGrid Columns="3" Margin="0,12,0,0">
             <Border Style="{StaticResource Card}" Margin="0,0,6,0">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource CounterNumber}" Text="{Binding AppliedCount}" Foreground="{StaticResource AccentBrush}"/>
-                    <TextBlock Text="{DynamicResource Home.Applied}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock Style="{StaticResource CounterNumber}" Text="{Binding AppliedCount}" AutomationProperties.Name="{Binding AppliedCount}" AutomationProperties.LabeledBy="{Binding ElementName=LblAppliedCount}" Foreground="{StaticResource AccentBrush}"/>
+                    <TextBlock x:Name="LblAppliedCount" Text="{DynamicResource Home.Applied}" Foreground="{StaticResource TextSecondaryBrush}"/>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" Margin="6,0">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource CounterNumber}" Text="{Binding NotAppliedCount}" Foreground="{StaticResource TextSecondaryBrush}"/>
-                    <TextBlock Text="{DynamicResource Home.NotApplied}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock Style="{StaticResource CounterNumber}" Text="{Binding NotAppliedCount}" AutomationProperties.Name="{Binding NotAppliedCount}" AutomationProperties.LabeledBy="{Binding ElementName=LblNotAppliedCount}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="LblNotAppliedCount" Text="{DynamicResource Home.NotApplied}" Foreground="{StaticResource TextSecondaryBrush}"/>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" Margin="6,0,0,0">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource CounterNumber}" Text="{Binding RevertedByWindowsCount}" Foreground="{StaticResource WarnBrush}"/>
-                    <TextBlock Text="{DynamicResource Home.Reverted}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock Style="{StaticResource CounterNumber}" Text="{Binding RevertedByWindowsCount}" AutomationProperties.Name="{Binding RevertedByWindowsCount}" AutomationProperties.LabeledBy="{Binding ElementName=LblRevertedByWindowsCount}" Foreground="{StaticResource WarnBrush}"/>
+                    <TextBlock x:Name="LblRevertedByWindowsCount" Text="{DynamicResource Home.Reverted}" Foreground="{StaticResource TextSecondaryBrush}"/>
                 </StackPanel>
             </Border>
         </UniformGrid>

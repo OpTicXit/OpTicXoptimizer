@@ -7,10 +7,10 @@
             <StackPanel>
                 <TextBlock Text="{DynamicResource Settings.Language}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
                 <StackPanel Orientation="Horizontal">
-                    <Button Content="Español" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
-                            Command="{Binding SetLanguage}" CommandParameter="es" AutomationProperties.Name="Español"/>
-                    <Button Content="English" Style="{StaticResource SecondaryButton}"
-                            Command="{Binding SetLanguage}" CommandParameter="en" AutomationProperties.Name="English"/>
+                    <Button Content="{DynamicResource Lang.Es}" Style="{StaticResource LangButton}" Margin="0,0,8,0"
+                            CommandParameter="es" AutomationProperties.Name="{DynamicResource Lang.Es}"/>
+                    <Button Content="{DynamicResource Lang.En}" Style="{StaticResource LangButton}"
+                            CommandParameter="en" AutomationProperties.Name="{DynamicResource Lang.En}"/>
                 </StackPanel>
                 <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Margin="0,16,0,0">
                     <Run Text="{DynamicResource Settings.Version}"/> <Run Text="{Binding Version, Mode=OneWay}"/>
