@@ -148,4 +148,5 @@
     <sys:String x:Key="Drivers.NoRestorePoint">No se pudo crear el punto de restauración.</sys:String>
     <sys:String x:Key="Drivers.RestoreOk">Driver restaurado.</sys:String>
     <sys:String x:Key="Drivers.RestoreFailed">No se pudo restaurar el driver.</sys:String>
+    <sys:String x:Key="Drivers.Loading">Cargando drivers…</sys:String>
 </ResourceDictionary>

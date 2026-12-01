@@ -25,7 +25,7 @@ Nada que te deje el PC inseguro sin avisarte.
 OpTicXoptimizer tiene dos partes:
 
 1. **Un playbook para AME Wizard**, como los de AtlasOS o ReviOS. Aplica uno de cinco perfiles: **Seguro**, **Competitivo**, **Extremo**, **Torneo** o **Hardcore**.
-2. **OpTicXoptimizer menu**, una app que queda instalada. Muestra el **catálogo completo** de optimizaciones, **detecta cuáles están aplicadas** y te deja activar o revertir cada una cuando quieras.
+2. **OpTicXoptimizer menu**, una app que queda instalada. Muestra el **catálogo completo** de optimizaciones, **detecta cuáles están aplicadas** y te deja activar o revertir cada una cuando quieras. Incluye pantallas para la **energía avanzada**, el **probador de ratón** y los **drivers** (ver y borrar los viejos que ningún dispositivo usa, con copia de seguridad).
 
 ## Por qué es diferente
 

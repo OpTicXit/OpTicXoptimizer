@@ -11,6 +11,7 @@
         <DataTemplate DataType="{x:Type vm:CatalogViewModel}"><views:CatalogView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ProfilesViewModel}"><views:ProfilesView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:PowerViewModel}"><views:PowerView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DriversViewModel}"><views:DriversView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:MouseTestViewModel}"><views:MouseTestView/></DataTemplate>
         <!-- Active entry: accent background. -->
         <Style x:Key="NavRow" TargetType="Button" BasedOn="{StaticResource MenuRow}">
@@ -44,6 +45,8 @@
                     AutomationProperties.Name="{DynamicResource Nav.Profiles}"/>
             <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Power}" Content="{DynamicResource Nav.Power}"
                     AutomationProperties.Name="{DynamicResource Nav.Power}"/>
+            <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Drivers}" Content="{DynamicResource Nav.Drivers}"
+                    AutomationProperties.Name="{DynamicResource Nav.Drivers}"/>
             <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Mouse}" Content="{DynamicResource Nav.Mouse}"
                     AutomationProperties.Name="{DynamicResource Nav.Mouse}"/>
             <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Settings}" Content="{DynamicResource Nav.Settings}"

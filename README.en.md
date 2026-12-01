@@ -25,7 +25,7 @@ Nothing leaves your PC less secure without warning you.
 OpTicXoptimizer has two parts:
 
 1. **An AME Wizard playbook**, like AtlasOS or ReviOS. It applies one of five profiles: **Safe**, **Competitive**, **Extreme**, **Tournament** or **Hardcore**.
-2. **OpTicXoptimizer menu**, an app that stays installed. It shows the **full catalog** of optimizations, **detects which ones are applied** and lets you apply or revert each one at any time.
+2. **OpTicXoptimizer menu**, an app that stays installed. It shows the **full catalog** of optimizations, **detects which ones are applied** and lets you apply or revert each one at any time. It also has screens for **advanced power settings**, the **mouse tester** and **drivers** (see them and delete old ones no device uses, with a backup).
 
 ## Why it is different
 

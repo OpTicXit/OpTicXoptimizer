@@ -164,3 +164,21 @@ Objetivo: anotar el `AcDefault` de los 8 ajustes de `power-notes.yml` en máquin
    - Esperado: la fila deja de estar omitida y se puede activar.
 4. En una VM con otro antivirus instalado (Defender desactivado por él), abre el catálogo.
    - Esperado: las exclusiones de Defender salen como no compatibles, sin error; "Revertir" no da error y "Revertir todo" al desinstalar tampoco.
+
+## 15. Drivers
+
+1. Abre "Drivers" en el menú lateral.
+   - Esperado: se ve "Cargando drivers…" y después la lista agrupada por tipo, con el número de drivers. Anota cuánto tarda en cargar en el Athlon (4 GB).
+2. Busca una versión vieja de un driver (de una familia con dos o más versiones instaladas).
+   - Esperado: sale con estado "Versión vieja" y casilla para marcarla; los drivers "En uso" y "De Windows" no tienen casilla. Al pulsar una fila se despliegan el resumen y las columnas Gaming, Portátil y PC viejo con Ventajas y Desventajas.
+3. Marca una versión vieja y pulsa "Borrar marcados (1)".
+   - Esperado: pide confirmación, crea un punto de restauración, guarda la copia y borra el driver. La copia aparece en "Copias" con nombre, versión, tamaño y fecha.
+4. En "Copias", pulsa "Restaurar" en esa copia.
+   - Esperado: "Driver restaurado." y el driver vuelve a la lista.
+5. Pulsa "Borrar copia".
+   - Esperado: pide confirmación, la copia desaparece de la lista y de disco.
+6. Comprobaciones pendientes en el PC real (spec de drivers, §6):
+   - Formato binario de `Version` (fecha y versión) en Windows 10 22H2 y 11. Si no coincide, hay que mostrar los valores del dispositivo (`DriverVersion`/`DriverDate`) y "desconocida" en paquetes sin uso.
+   - `pnputil /delete-driver` sin `/force` se niega con paquetes en uso, incluidos los de tipo Extensión.
+   - Exportar y luego `/add-driver` deja el paquete igual que estaba (mismo `oemN.inf` o uno nuevo: se acepta cualquiera de los dos).
+   - Tiempo de carga de la pantalla en el Athlon.

@@ -284,6 +284,7 @@ Se van a aplicar 32 cambios. Desmarca los que no quieras.
   - valores enchufado y con batería, valor por defecto, Restablecer, y mostrar u ocultar cada ajuste;
   - antes de cada cambio se guarda el original, como en el resto del motor.
 - **Probador de ratón** *(revisión 30/11)*: mide los Hz reales que llegan a Windows (Raw Input) y su variación mientras el usuario mueve el ratón. Muestra los consejos físicos para 8000 Hz.
+- **Drivers** *(revisión 01/12; detalle en `docs/specs/2026-12-01-opticx-drivers-design.md`)*: lista los drivers del PC con ventajas y desventajas, y permite borrar los viejos sin uso, con copia previa y restauración.
 - **Idioma:** español / inglés, elegible en la app. Por defecto, el idioma de Windows.
 - **Requiere administrador** (manifiesto `requireAdministrator`).
 - **Registro de cambios:** cada aplicar/revertir queda en `%ProgramData%\OpTicXoptimizer\log.txt`, en texto legible.
