@@ -34,7 +34,8 @@ namespace OpTicX.App.Views
             }
             catch (InvalidOperationException ex)
             {
-                vm.Error = (TryFindResource("Mouse.Error") as string ?? "Could not start measuring the mouse.") + " " + ex.Message;
+                System.Diagnostics.Trace.WriteLine("RawMouseHook: " + ex.Message); // technical detail is English-only: trace, not UI
+                vm.Error = TryFindResource("Mouse.Error") as string ?? "";
                 return;
             }
             running = vm; owner = window;

@@ -104,3 +104,43 @@ Sin tocar el ratón:
    - Esperado: ninguna fila cambia de estado.
 3. En la revisión de un perfil, pulsa Aplicar y, mientras trabaja, intenta pulsar "Cancelar".
    - Esperado: "Cancelar" está desactivado hasta que termina.
+
+## 11. Energía avanzada
+
+1. Abre "Energía" en el menú lateral.
+   - Esperado: aparecen ajustes ocultos de Windows con su nombre y su descripción, agrupados y plegados. Cada fila tiene "Enchufado", "Batería", "Restablecer enchufado", "Restablecer batería" y "Ocultar de nuevo" o "Mostrar".
+2. Busca "USB" y cambia "Suspensión selectiva USB" en "Enchufado". En una consola ejecuta `powercfg /q` (o `powercfg /q SCHEME_CURRENT SUB_USB`).
+   - Esperado: el valor de CA de ese ajuste coincide con el elegido; la fila no se pliega ni se recarga.
+3. Pulsa "Restablecer enchufado" en esa fila y vuelve a comprobar con `powercfg /q`.
+   - Esperado: el valor vuelve al por defecto mostrado en la fila.
+4. Pulsa "Ocultar de nuevo" en un ajuste que estaba visible en Opciones de energía (Panel de control, Cambiar la configuración del plan, Cambiar la configuración avanzada de energía) y comprueba que desaparece de allí. Luego pulsa "Mostrar" y comprueba que vuelve.
+5. Cambia varios ajustes y pulsa "Restaurar todo".
+   - Esperado: todo queda como antes de empezar (compruébalo con `powercfg /q` y en Opciones de energía).
+6. En Ajustes, "Abrir registro".
+   - Esperado: hay líneas `set | power-screen | …` de los cambios hechos.
+7. Marca y desmarca "Mostrar ocultos" y "Solo los que usa OpTicX"; pulsa "Actualizar".
+   - Esperado: la lista se filtra y recarga sin errores; si algún ajuste no se puede leer, aparece "Algunos ajustes no se pudieron leer:" y el resto sigue usable.
+8. Solo con teclado: Tab recorre búsqueda, casillas, botones y luego cada fila en orden; Espacio y Enter activan los botones.
+
+## 12. Probador de ratón
+
+1. Abre "Ratón" y pulsa "Empezar a medir"; mueve el ratón sobre "Mueve el ratón por aquí".
+   - Esperado: "Frecuencia", "Pico" y "Variación" se actualizan; "Empezar a medir" queda desactivado y "Parar" activado.
+2. Con un ratón de 1000 Hz marca ~1000 Hz; con uno de 4000 u 8000 Hz marca cerca de su valor.
+3. Deja de mover el ratón unos segundos.
+   - Esperado: las cifras no se hunden.
+4. Pulsa "Parar", cambia de página y vuelve.
+   - Esperado: la medición se detiene y no sigue leyendo al salir de la página.
+5. Si no se puede empezar, aparece "No se pudo empezar a medir el ratón." sin texto técnico en inglés.
+
+Nota: dentro de una VM el ratón suele informar de coordenadas absolutas, así que los Hz de allí no reflejan el hardware real. La comprobación de verdad necesita un PC físico con un ratón de 1000 Hz y otro de 4000/8000 Hz. En la VM solo se verifica que la página abre, mide algo y para.
+
+## 13. Valores de fábrica de Energía (para el plan 4)
+
+Objetivo: anotar el `AcDefault` de los 8 ajustes de `power-notes.yml` en máquinas distintas.
+
+1. Repite en una VM (o equipo) con Intel, otra con AMD y un procesador híbrido (P/E cores). En cada una, con el plan "Equilibrado" activo, abre "Energía" y anota el texto "Por defecto" de enchufado de cada uno de los 8 ajustes.
+   - Esperado: valores coherentes con el plan base o "Por defecto: desconocido"; nunca un valor inventado.
+2. Plan personalizado: en Opciones de energía duplica "Alto rendimiento", actívalo y abre "Energía".
+   - Esperado: los valores por defecto salen de la base de Alto rendimiento o "Por defecto: desconocido", nunca los de Equilibrado. Esto comprueba la correspondencia de PERSONALITY: 0 es ahorro de energía, 1 alto rendimiento, 2 equilibrado.
+3. Devuelve el plan original y borra el duplicado.
