@@ -1,0 +1,104 @@
+using System;
+using System.Diagnostics;
+using System.Threading.Tasks;
+using System.Windows.Input;
+using OpTicX.App.Infrastructure;
+using OpTicX.Engine.Catalog;
+using OpTicX.Engine.Engine;
+
+namespace OpTicX.App.ViewModels
+{
+    public enum RowStatus { Applied, NotApplied, Partial, RevertedByWindows, NotCompatible, Error }
+
+    public class TweakRowViewModel : ObservableObject
+    {
+        readonly CliContext ctx;
+        readonly Localizer loc;
+        readonly OperationRunner runner;
+        RowStatus status;
+        string errorMessage;
+        bool isExpanded;
+
+        public TweakRowViewModel(TweakDefinition tweak, CliContext ctx, Localizer loc, OperationRunner runner)
+        {
+            Tweak = tweak; this.ctx = ctx; this.loc = loc; this.runner = runner;
+            Toggle = new RelayCommand(async _ => await ToggleAsync(), _ => CanAct);
+            Revert = new RelayCommand(async _ => await RunAsync(() => ctx.Engine.Revert(tweak)), _ => CanAct);
+            RestoreDefaults = new RelayCommand(async _ => await RestoreDefaultsAsync(), _ => CanAct);
+            OpenSource = new RelayCommand(_ => OpenFirstSource(), _ => tweak.Sources != null && tweak.Sources.Count > 0);
+            loc.LanguageChanged += (s, e) => { Raise(nameof(Name)); Raise(nameof(Does)); Raise(nameof(Tradeoff)); };
+            Refresh();
+        }
+
+        public TweakDefinition Tweak { get; }
+        public string Name => loc.Pick(Tweak.Name);
+        public string Does => loc.Pick(Tweak.Does);
+        public string Tradeoff => Tweak.Tradeoff == null ? "" : loc.Pick(Tweak.Tradeoff);
+        public string Category => Tweak.Category;
+        // Raw id (low|medium|high); the view maps it to a localized label.
+        public string Risk => Tweak.Risk;
+        public bool IsAction => Tweak.Type == "action";
+        public bool HasTradeoff => !string.IsNullOrEmpty(Tradeoff);
+
+        public RowStatus Status { get => status; private set { if (Set(ref status, value)) { Raise(nameof(IsOn)); } } }
+        public string ErrorMessage { get => errorMessage; private set => Set(ref errorMessage, value); }
+        public string IncompatibleReason { get; private set; }
+        public bool IsOn => status == RowStatus.Applied || status == RowStatus.Partial;
+        public bool IsExpanded { get => isExpanded; set => Set(ref isExpanded, value); }
+
+        public ICommand Toggle { get; }
+        public ICommand Revert { get; }
+        public ICommand RestoreDefaults { get; }
+        public ICommand OpenSource { get; }
+
+        bool CanAct => status != RowStatus.NotCompatible;
+
+        public void Refresh()
+        {
+            var state = ctx.Engine.Detect(Tweak);
+            ErrorMessage = null;
+            IncompatibleReason = state == TweakState.NotCompatible ? Reason() : null;
+            Raise(nameof(IncompatibleReason));
+            Status = state == TweakState.NotCompatible ? RowStatus.NotCompatible
+                : (state == TweakState.NotApplied || state == TweakState.Partial) && ctx.Engine.HasOriginals(Tweak) ? RowStatus.RevertedByWindows
+                : state == TweakState.Applied ? RowStatus.Applied
+                : state == TweakState.Partial ? RowStatus.Partial : RowStatus.NotApplied;
+        }
+
+        public Task ToggleAsync() => RunAsync(() => { if (IsOn) ctx.Engine.Revert(Tweak); else ctx.Engine.Apply(Tweak); });
+
+        public Task RestoreDefaultsAsync() => RunAsync(() => ctx.Engine.RestoreDefaults(Tweak));
+
+        // Runs through the shared runner, then re-reads the state; a failure only marks this row.
+        async Task RunAsync(Action work)
+        {
+            if (!CanAct) return;
+            try
+            {
+                await runner.RunAsync(work);
+                Refresh();
+            }
+            catch (Exception e)
+            {
+                ctx.Log?.Invoke("error | " + Tweak.Id + " | " + e.Message);
+                ErrorMessage = e.Message;
+                Status = RowStatus.Error;
+                Raise(nameof(IsOn)); // resets a switch the user already flipped
+            }
+        }
+
+        string Reason()
+        {
+            var w = Tweak.Windows;
+            if (w != null && (w.Min != null || w.Max != null)) return "Windows build " + w.Min + "-" + w.Max;
+            return Tweak.Conditions != null ? string.Join(", ", Tweak.Conditions) : "";
+        }
+
+        void OpenFirstSource()
+        {
+            // Only web links from the catalog; anything else is ignored.
+            if (Uri.TryCreate(Tweak.Sources[0], UriKind.Absolute, out var u) && (u.Scheme == Uri.UriSchemeHttps || u.Scheme == Uri.UriSchemeHttp))
+                Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true });
+        }
+    }
+}

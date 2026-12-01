@@ -10,6 +10,8 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.*" />
   </ItemGroup>
   <ItemGroup>
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationFramework" />
     <ProjectReference Include="..\..\src\OpTicX.Engine\OpTicX.Engine.csproj" />
     <ProjectReference Include="..\..\src\OpTicX.App\OpTicX.App.csproj" />
   </ItemGroup>

@@ -1,0 +1,59 @@
+using System;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Linq;
+using System.Windows.Data;
+using System.Windows.Input;
+using OpTicX.App.Infrastructure;
+using OpTicX.Engine.Engine;
+
+namespace OpTicX.App.ViewModels
+{
+    public enum CatalogFilter { All, Applied, HighRisk }
+
+    public class CatalogViewModel : ObservableObject
+    {
+        readonly ListCollectionView view;
+        string search = "";
+        CatalogFilter filter;
+        string profileFilter;
+
+        public CatalogViewModel(CliContext ctx, Localizer loc, OperationRunner runner)
+        {
+            Localizer = loc;
+            Rows = new ObservableCollection<TweakRowViewModel>(ctx.Catalog.Tweaks.Select(t => new TweakRowViewModel(t, ctx, loc, runner)));
+            view = new ListCollectionView(Rows) { Filter = Matches };
+            view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(TweakRowViewModel.Category)));
+            view.SortDescriptions.Add(new SortDescription(nameof(TweakRowViewModel.Category), ListSortDirection.Ascending));
+            view.SortDescriptions.Add(new SortDescription(nameof(TweakRowViewModel.Name), ListSortDirection.Ascending));
+            foreach (var r in Rows)
+                r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status) && filter == CatalogFilter.Applied) view.Refresh(); };
+            loc.LanguageChanged += (s, e) => view.Refresh();
+            RefreshAll = new RelayCommand(_ => { foreach (var r in Rows) r.Refresh(); view.Refresh(); });
+            SetFilter = new RelayCommand(f => Filter = (CatalogFilter)f);
+            SetLanguage = new RelayCommand(l => loc.Language = (string)l);
+        }
+
+        public Localizer Localizer { get; }
+        public ObservableCollection<TweakRowViewModel> Rows { get; }
+        public ICollectionView View => view;
+        public ICommand RefreshAll { get; }
+        public ICommand SetFilter { get; }
+        public ICommand SetLanguage { get; }
+
+        public string Search { get => search; set { if (Set(ref search, value ?? "")) view.Refresh(); } }
+        public CatalogFilter Filter { get => filter; set { if (Set(ref filter, value)) view.Refresh(); } }
+        // Profile id, or null for all profiles.
+        public string ProfileFilter { get => profileFilter; set { if (Set(ref profileFilter, value)) view.Refresh(); } }
+
+        bool Matches(object o)
+        {
+            var r = (TweakRowViewModel)o;
+            if (search.Length > 0 && r.Name.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0
+                && r.Does.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0) return false;
+            if (filter == CatalogFilter.Applied && !r.IsOn) return false;
+            if (filter == CatalogFilter.HighRisk && r.Risk != "high") return false;
+            return profileFilter == null || (r.Tweak.Profiles != null && r.Tweak.Profiles.Contains(profileFilter));
+        }
+    }
+}

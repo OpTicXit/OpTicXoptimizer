@@ -17,6 +17,6 @@ namespace OpTicX.Engine.Tests.Fakes
 
         public bool TargetExists() => Exists;
         public string ReadCurrent() => Value;
-        public void Write(string value) { Value = value; Writes++; }
+        public virtual void Write(string value) { Value = value; Writes++; }
     }
 }
