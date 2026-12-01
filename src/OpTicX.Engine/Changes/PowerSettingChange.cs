@@ -67,6 +67,8 @@ namespace OpTicX.Engine.Changes
             if (Opticx) PowerSchemeChange.EnsureOpticx(_runner);
             Powercfg("/set" + (IsAc ? "ac" : "dc") + "valueindex " + Target + " " + _spec.Subgroup + " " + _spec.Setting + " " + value);
             if (!Opticx) Powercfg("/setactive SCHEME_CURRENT");
+            // Re-apply only when OpTicX is already the active plan; never switch the user's own plan.
+            else if (PowerSchemeChange.ActiveGuid(_runner) == PowerSchemeChange.OpticxGuid) Powercfg("/setactive " + PowerSchemeChange.OpticxGuid);
         }
     }
 }

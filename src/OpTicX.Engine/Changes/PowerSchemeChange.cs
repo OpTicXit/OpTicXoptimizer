@@ -57,12 +57,14 @@ namespace OpTicX.Engine.Changes
             PowercfgOk(runner, "/changename " + OpticxGuid + " \"OpTicX Alto rendimiento\"");
         }
 
-        public string ReadCurrent()
+        public static string ActiveGuid(ICommandRunner runner)
         {
-            var m = GuidRx.Match(Powercfg("/getactivescheme"));
+            var m = GuidRx.Match(PowercfgOk(runner, "/getactivescheme"));
             if (!m.Success) throw new InvalidOperationException("No scheme GUID in powercfg output");
             return m.Value.ToLowerInvariant();
         }
+
+        public string ReadCurrent() { return ActiveGuid(_runner); }
 
         public void Write(string value)
         {

@@ -262,7 +262,7 @@ public class PowerViewModelTests : IDisposable
     }
 
     [Fact]
-    public void CatalogPowerSettingChange_AndScreenChange_SameKey()
+    public void CatalogOpticxSetting_IsValid_AndScreenKeepsActiveSchemeKey()
     {
         Func<string, string, IReadOnlyList<string>> validate = (sub, set) => CatalogValidator.Validate(new Catalog
         {

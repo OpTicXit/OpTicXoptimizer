@@ -140,6 +140,7 @@ namespace OpTicX.Engine.Tests
 
         [Fact] public void PowerSetting_OpticxScheme_WritesByGuid()
         {
+            Set("/getactivescheme", "GUID: " + Bal);
             var s = OptSetting();
             Assert.Equal("power-setting:opticx:" + Sub + ":" + Min + ":ac", s.Key);
             s.Write("100");
@@ -152,5 +153,20 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("5", OptSetting().ReadCurrent());
             Assert.DoesNotContain(Args(), a => a.StartsWith("/duplicatescheme"));
         }
-}
+
+        [Fact] public void PowerSetting_Opticx_ReappliesWhenActive()
+        {
+            Set("/getactivescheme", "GUID: " + Opt + " (OpTicX)");
+            OptSetting().Write("100");
+            var a = Args();
+            Assert.True(Array.IndexOf(a, "/setactive " + Opt) > Array.IndexOf(a, "/setacvalueindex " + Opt + " " + Sub + " " + Min + " 100"));
+        }
+
+        [Fact] public void PowerSetting_Opticx_NeverActivatesOtherPlan()
+        {
+            Set("/getactivescheme", "GUID: " + Bal + " (Balanced)");
+            OptSetting().Write("100");
+            Assert.DoesNotContain(Args(), a => a.StartsWith("/setactive"));
+        }
+    }
 }
