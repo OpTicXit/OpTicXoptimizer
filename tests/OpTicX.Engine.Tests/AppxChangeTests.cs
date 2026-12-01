@@ -61,7 +61,8 @@ namespace OpTicX.Engine.Tests
             Assert.Contains("boom", Assert.Throws<InvalidOperationException>(() => Make().Write("absent")).Message);
         }
 
-        [Fact] public void Appx_RejectsBadPackageName() =>
-            Assert.Throws<ArgumentException>(() => Make("a';rm x"));
+        [Theory]
+        [InlineData("a';rm x")] [InlineData("Microsoft.BingNews\n")]
+        public void Appx_RejectsBadPackageName(string p) => Assert.Throws<ArgumentException>(() => Make(p));
     }
 }
