@@ -10,14 +10,6 @@ namespace OpTicX.App.ViewModels
 {
     public class HomeViewModel : ObservableObject
     {
-        // Mirrors Profile.* in the string files (view-models stay free of WPF resources).
-        static readonly Dictionary<string, string[]> Names = new Dictionary<string, string[]>
-        {
-            ["seguro"] = new[] { "Seguro", "Safe" }, ["competitivo"] = new[] { "Competitivo", "Competitive" },
-            ["extremo"] = new[] { "Extremo", "Extreme" }, ["torneo"] = new[] { "Torneo", "Tournament" },
-            ["hardcore"] = new[] { "Hardcore", "Hardcore" },
-        };
-
         readonly IReadOnlyList<TweakRowViewModel> rows;
         readonly string profileFile;
         readonly Localizer loc;
@@ -45,7 +37,7 @@ namespace OpTicX.App.ViewModels
             {
                 var es = loc.Language == "es";
                 if (profileId == null) return es ? "Ninguno" : "None";
-                var name = Names.TryGetValue(profileId, out var n) ? n[es ? 0 : 1] : profileId;
+                var name = ProfileNames.Label(profileId, loc.Language);
                 return customized ? name + (es ? " (personalizado)" : " (customized)") : name;
             }
         }

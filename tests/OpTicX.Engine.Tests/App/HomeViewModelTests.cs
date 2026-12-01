@@ -63,4 +63,8 @@ public class HomeViewModelTests : AppRowsFixture
     [Fact]
     public void Home_Label_Torneo_EN() =>
         Assert.Equal("Tournament", Home(Rows(Def("a", "torneo", optIn: true)), "torneo").ProfileLabel);
+
+    [Fact]
+    public void ProfileNames_IdsEqualKnownProfiles() =>
+        Assert.Equal(CatalogValidator.KnownProfiles.ToList(), ProfileNames.Ids.ToList());
 }
