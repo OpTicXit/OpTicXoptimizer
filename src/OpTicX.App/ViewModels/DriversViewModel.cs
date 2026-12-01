@@ -92,27 +92,31 @@ namespace OpTicX.App.ViewModels
         async Task ReloadAsync()
         {
             if (runner.IsBusy) return;
-            IReadOnlyList<DriverEntry> entries = null;
-            IReadOnlyDictionary<Guid, string> classNames = null;
+            List<Func<DriverRowViewModel>> made = null;
             IReadOnlyList<DriverBackup> backups = null;
             IsLoading = true;
             try
             {
+                // Reading and the notes lookup (regex per row) run in the background; only the view models are made here.
                 await runner.RunAsync(() =>
                 {
-                    entries = DriverClassifier.Classify(reader.ReadPackages(), reader.ReadDevices());
-                    classNames = reader.ReadClassNames();
+                    var classNames = reader.ReadClassNames();
+                    var entries = DriverClassifier.Classify(reader.ReadPackages(), reader.ReadDevices(), new HashSet<Guid>(classNames.Keys));
+                    made = new List<Func<DriverRowViewModel>>();
+                    foreach (var e in entries)
+                    {
+                        var key = DriverTypeKey.For(e.ClassGuid, e.Name);
+                        string winName;
+                        classNames.TryGetValue(e.ClassGuid, out winName);
+                        var match = notes.Find(e.Provider, key);
+                        var classNote = notes.ClassNote(key);
+                        var vendorNote = notes.VendorNote(e.Provider);
+                        made.Add(() => new DriverRowViewModel(e, match, classNote, vendorNote, winName, loc, OnMarkedChanged));
+                    }
                     backups = cleaner.ListBackups();
                 });
-                if (entries == null) throw new InvalidOperationException("driver read did not run");
-                var rows = new List<DriverRowViewModel>();
-                foreach (var e in entries)
-                {
-                    var key = DriverTypeKey.For(e.ClassGuid, e.Name);
-                    string winName = null;
-                    if (classNames != null) classNames.TryGetValue(e.ClassGuid, out winName);
-                    rows.Add(new DriverRowViewModel(e, notes.Find(e.Provider, key), notes.ClassNote(key), winName, loc, OnMarkedChanged));
-                }
+                if (made == null) throw new InvalidOperationException("driver read did not run");
+                var rows = made.Select(f => f()).ToList();
                 var backupRows = (backups ?? new DriverBackup[0]).OrderByDescending(b => b.BackupDate).Select(b => new DriverBackupRowViewModel(b, loc)).ToList();
                 items.Clear();
                 foreach (var r in rows) items.Add(r);
@@ -138,6 +142,7 @@ namespace OpTicX.App.ViewModels
             var entries = marked.Select(r => r.Entry).ToList();
             DriverRemovalResult result = null;
             string error = null;
+            ProgressText = loc.Text("Drivers.CreatingRestorePoint"); // the restore point comes first and can take a while
             try
             {
                 await runner.RunAsync(() => result = cleaner.Remove(entries, g => { string n; return names.TryGetValue(g, out n) ? n : null; }, ShowProgress));
@@ -163,7 +168,8 @@ namespace OpTicX.App.ViewModels
             lines.Add(string.Format(loc.Text("Drivers.Result.Removed"), r.Items.Count(i => i.Value == DriverRemoval.Removed)));
             foreach (var i in r.Items.Where(i => i.Value != DriverRemoval.Removed))
                 lines.Add(i.Key.Name + ": " + loc.Text("Drivers.Result." + i.Value));
-            if (!r.RestorePointCreated) lines.Add(loc.Text("Drivers.NoRestorePoint"));
+            // The cleaner only tries a restore point when some entry is valid.
+            if (!r.RestorePointCreated && r.Items.Any(i => i.Value != DriverRemoval.Invalid)) lines.Add(loc.Text("Drivers.NoRestorePoint"));
             return string.Join("\r\n", lines);
         }
 

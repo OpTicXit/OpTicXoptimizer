@@ -23,6 +23,11 @@
                 <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
             </Style.Triggers>
         </Style>
+        <Style x:Key="OptionalMuted" TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+            <Style.Triggers>
+                <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="ErrorCard" TargetType="Border" BasedOn="{StaticResource Card}">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding LoadError}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
@@ -117,6 +122,7 @@
                                 </Expander.Header>
                                 <StackPanel Margin="0,8,0,0">
                                     <TextBlock TextWrapping="Wrap" Text="{Binding Summary}"/>
+                                    <TextBlock Style="{StaticResource OptionalMuted}" Margin="0,4,0,0" Text="{Binding BrandSummary}"/>
                                     <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="{Binding NotesLevelText}"/>
                                     <Grid Margin="0,8,0,0">
                                         <Grid.ColumnDefinitions>

@@ -128,6 +128,7 @@
     <sys:String x:Key="Drivers.CannotTellUse">Windows doesn't show whether this kind of driver is in use, so it can't be removed.</sys:String>
     <sys:String x:Key="Drivers.UnknownVersion">unknown</sys:String>
     <sys:String x:Key="Drivers.GeneralNotes">General notes for this type</sys:String>
+    <sys:String x:Key="Drivers.AboutBrand">About {0}</sys:String>
     <sys:String x:Key="Drivers.OtherGroup">Other</sys:String>
     <sys:String x:Key="Drivers.Gaming">Gaming</sys:String>
     <sys:String x:Key="Drivers.Laptop">Laptop</sys:String>
@@ -144,7 +145,9 @@
     <sys:String x:Key="Drivers.Result.ExportFailed">The backup failed, so it wasn't removed</sys:String>
     <sys:String x:Key="Drivers.Result.DeleteFailed">Windows didn't remove it (it may be in use)</sys:String>
     <sys:String x:Key="Drivers.Result.Invalid">Can't be removed</sys:String>
+    <sys:String x:Key="Drivers.Result.BackupExists">A backup of this driver already exists; delete it before removing the driver again</sys:String>
     <sys:String x:Key="Drivers.Progress">Removing {0} of {1}…</sys:String>
+    <sys:String x:Key="Drivers.CreatingRestorePoint">Creating a restore point…</sys:String>
     <sys:String x:Key="Drivers.NoRestorePoint">The restore point couldn't be created.</sys:String>
     <sys:String x:Key="Drivers.RestoreOk">Driver restored.</sys:String>
     <sys:String x:Key="Drivers.RestoreFailed">The driver couldn't be restored.</sys:String>

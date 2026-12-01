@@ -53,6 +53,7 @@ public class DriversViewModelTests : IDisposable
         ["Drivers.OtherGroup"] = "Otros", ["Drivers.ConfirmDelete"] = "Se van a borrar estos drivers.", ["Drivers.ConfirmDeleteBackup"] = "La copia se borrará",
         ["Drivers.UnusedWarning"] = "Puede ser de un dispositivo que conectas a veces.", ["Drivers.Status.OldVersion"] = "Versión vieja",
         ["Drivers.Status.InUse"] = "En uso", ["Drivers.RestoreOk"] = "Driver restaurado.", ["Drivers.NoRestorePoint"] = "Sin punto",
+        ["Drivers.AboutBrand"] = "Sobre {0}", ["Drivers.CreatingRestorePoint"] = "Creando punto de restauración…",
     };
 
     static LocalizedText T(string es, string en) => new LocalizedText { Es = es, En = en };
@@ -71,7 +72,7 @@ public class DriversViewModelTests : IDisposable
         loc.Resource = k => Es.TryGetValue(k, out var v) ? v : k;
         notes = DriverNotes.From(new DriverNotesData
         {
-            Vendors = new Dictionary<string, DriverVendor> { ["amd"] = new DriverVendor { Aliases = new List<string> { "AMD" } } },
+            Vendors = new Dictionary<string, DriverVendor> { ["amd"] = new DriverVendor { Aliases = new List<string> { "AMD" }, Note = Note("AMD", "Ventaja marca") } },
             Classes = new Dictionary<string, DriverNote> { [Display] = new DriverNote { Name = T("Tarjeta gráfica", "Graphics card"), Summary = T("s", "s") } },
             VendorClasses = new Dictionary<string, DriverNote> { ["amd|" + Display] = Note("AMD gráfica", "Ventaja AMD") },
         });
@@ -81,6 +82,7 @@ public class DriversViewModelTests : IDisposable
         Pkg("amdfendr.inf_amd64_new", "oem2.inf", "AMD", 2);
         Pkg("amdfendr.inf_amd64_old", "oem1.inf", "AMD", 1);
         Device("0000", "AMD Radeon", "AMD", "oem2.inf");
+        Set(Cl + Display, "Class", "Display"); // Windows lists the class, so its packages can be marked
     }
 
     public void Dispose() { try { Directory.Delete(dir, true); } catch (IOException) { } }
@@ -250,6 +252,7 @@ public class DriversViewModelTests : IDisposable
         reg.Values.Clear(); // a re-read would now find nothing
         loc.Language = "en";
         Assert.Contains("GroupName", changed);
+        Assert.Contains("BrandSummary", changed);
         Assert.Equal(2, Visible(v).Count);
         Assert.Equal("Graphics card", dev.GroupName);
         Assert.Equal("Ventaja AMD en", dev.GamingPros);
@@ -265,6 +268,47 @@ public class DriversViewModelTests : IDisposable
         Assert.Equal("boom", v.LoadError);
         v.Reload.Execute(null);
         Assert.Equal("", v.LoadError);
+    }
+
+    [Fact] public void Brand_summary_shows_when_brand_note_is_not_the_chosen_note()
+    {
+        Set(Cl + "{11111111-2222-3333-4444-555555555555}\\0000", "DriverDesc", "AMD Thing");
+        Set(Cl + "{11111111-2222-3333-4444-555555555555}\\0000", "ProviderName", "AMD");
+        Set(Cl + "{11111111-2222-3333-4444-555555555555}\\0000", "InfPath", "oem7.inf");
+        Device("0001", "Acme GPU", "Acme", "oem9.inf");
+        var rows = Visible(Vm());
+        Assert.Equal("Sobre AMD: resumen AMD", rows.Single(r => r.Name == "AMD Radeon").BrandSummary); // brand + type note chosen
+        var vendorOnly = rows.Single(r => r.Name == "AMD Thing"); // no type note: the brand note is the chosen one
+        Assert.Equal("resumen AMD", vendorOnly.Summary);
+        Assert.Equal("", vendorOnly.BrandSummary);
+        Assert.Equal("", rows.Single(r => r.Name == "Acme GPU").BrandSummary);
+    }
+
+    [Fact] public void Package_of_a_class_windows_does_not_list_is_not_markable()
+    {
+        reg.Values.Remove(FakeRegistry.K(Cl + Display, "Class"));
+        Assert.DoesNotContain(Visible(Vm()), r => r.CanMark);
+    }
+
+    [Fact] public void Delete_shows_restore_point_text_first()
+    {
+        var v = MarkOld(t => true);
+        var texts = new List<string>();
+        v.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(DriversViewModel.ProgressText)) texts.Add(v.ProgressText); };
+        v.DeleteMarked.Execute(null);
+        Assert.Equal("Creando punto de restauración…", texts.First());
+        Assert.Equal("", v.ProgressText);
+    }
+
+    [Fact] public void All_invalid_delete_does_not_report_missing_restore_point()
+    {
+        Pkg("bad id", "oem3.inf", "AMD", 1); // the id fails the cleaner's pattern
+        var v = Vm(t => true);
+        Visible(v).Single(r => r.Entry.PackageId == "bad id").IsMarked = true;
+        v.DeleteMarked.Execute(null);
+        Assert.Equal(0, restorePoints);
+        Assert.Contains("Drivers.Result.Invalid", v.Summary);
+        Assert.DoesNotContain("Sin punto", v.Summary);
     }
 
     [Fact] public void Failed_reload_after_delete_keeps_delete_summary()

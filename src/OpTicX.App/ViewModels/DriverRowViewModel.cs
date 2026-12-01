@@ -10,14 +10,14 @@ namespace OpTicX.App.ViewModels
     {
         readonly Localizer loc;
         readonly DriverNoteMatch match;
-        readonly DriverNote classNote;
+        readonly DriverNote classNote, vendorNote;
         readonly string windowsClassName;
         readonly Action markedChanged;
         bool isMarked, isExpanded;
 
-        public DriverRowViewModel(DriverEntry entry, DriverNoteMatch match, DriverNote classNote, string windowsClassName, Localizer loc, Action markedChanged)
+        public DriverRowViewModel(DriverEntry entry, DriverNoteMatch match, DriverNote classNote, DriverNote vendorNote, string windowsClassName, Localizer loc, Action markedChanged)
         {
-            Entry = entry; this.match = match; this.classNote = classNote; this.windowsClassName = windowsClassName; this.loc = loc; this.markedChanged = markedChanged;
+            Entry = entry; this.match = match; this.classNote = classNote; this.vendorNote = vendorNote; this.windowsClassName = windowsClassName; this.loc = loc; this.markedChanged = markedChanged;
         }
 
         public DriverEntry Entry { get; }
@@ -25,7 +25,7 @@ namespace OpTicX.App.ViewModels
         // Called by DriversViewModel for the current rows only.
         public void OnLanguageChanged()
         {
-            foreach (var n in new[] { nameof(VersionText), nameof(StatusText), nameof(GroupName), nameof(NotesLevelText), nameof(Summary), nameof(GamingPros),
+            foreach (var n in new[] { nameof(VersionText), nameof(StatusText), nameof(GroupName), nameof(NotesLevelText), nameof(Summary), nameof(BrandSummary), nameof(GamingPros),
                 nameof(GamingCons), nameof(LaptopPros), nameof(LaptopCons), nameof(OldPcPros), nameof(OldPcCons), nameof(WarningText) }) Raise(n);
         }
 
@@ -55,6 +55,11 @@ namespace OpTicX.App.ViewModels
             match.Level == DriverNoteLevel.Class || match.Level == DriverNoteLevel.Generic ? loc.Text("Drivers.GeneralNotes") : "";
 
         public string Summary => P(match.Note.Summary);
+
+        // The brand's note, one line, when the type note was chosen over it.
+        public string BrandSummary =>
+            vendorNote == null || vendorNote.Summary == null || match.Level == DriverNoteLevel.Vendor ? ""
+            : string.Format(loc.Text("Drivers.AboutBrand"), P(vendorNote.Name)) + ": " + P(vendorNote.Summary);
         public string GamingPros => P(match.Note.Gaming?.Pros);
         public string GamingCons => P(match.Note.Gaming?.Cons);
         public string LaptopPros => P(match.Note.Laptop?.Pros);
