@@ -8,7 +8,7 @@ namespace OpTicX.Engine.Changes
     // Preinstalled app, current user only (never -AllUsers, never the provisioned copy).
     public class AppxChange : IChange
     {
-        public static readonly Regex Name = new Regex("^[A-Za-z0-9.]+$");
+        public static readonly Regex Name = new Regex(@"\A[A-Za-z0-9.]+\z");
         const int NoCopyExit = 3;
         readonly AppxSpec _spec;
         readonly ICommandRunner _runner;

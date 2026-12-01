@@ -7,8 +7,8 @@ namespace OpTicX.Engine.Changes
 {
     public class DefenderExclusionChange : IChange
     {
-        // Absolute (drive or UNC), none of the characters that could leave the single-quoted PowerShell string.
-        public static readonly Regex PathRule = new Regex(@"^(?:[A-Za-z]:\\|\\\\)[^'""`;$\r\n]+$");
+        // Whitelist: drive-letter absolute path of ASCII letters, digits, space and \ - _ . ( ) only, so no quote variant (U+2018..U+201B included) can reach the script.
+        public static readonly Regex PathRule = new Regex(@"\A[A-Za-z]:\\[A-Za-z0-9 \\_.()-]+\z");
         readonly DefenderExclusionSpec _spec;
         readonly ICommandRunner _runner;
 

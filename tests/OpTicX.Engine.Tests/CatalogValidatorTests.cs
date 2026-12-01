@@ -77,7 +77,7 @@ public class CatalogValidatorTests
         ExpectBroken("appx value", t => WithChange(t, new ChangeSpec { Appx = new AppxSpec { Package = "X.Y", Applied = "removed", Default = "present" } }));
         ExpectBroken("bad appx package", t => WithChange(t, new ChangeSpec { Appx = new AppxSpec { Package = "a';rm x", Applied = "absent", Default = "present" } }));
         ExpectBroken("defender-exclusion value", t => WithChange(t, new ChangeSpec { DefenderExclusion = new DefenderExclusionSpec { Path = @"C:\Games", Applied = "yes", Default = "absent" } }));
-        ExpectBroken("bad defender exclusion path", t => WithChange(t, new ChangeSpec { DefenderExclusion = new DefenderExclusionSpec { Path = "C:\a'b", Applied = "present", Default = "absent" } }));
+        ExpectBroken("bad defender exclusion path", t => WithChange(t, new ChangeSpec { DefenderExclusion = new DefenderExclusionSpec { Path = @"C:\a'b", Applied = "present", Default = "absent" } }));
     }
 
     [Fact] public void ToggleWithoutChanges() => ExpectBroken("no changes", t => t.Changes = new List<ChangeSpec>());
