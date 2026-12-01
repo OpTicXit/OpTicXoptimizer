@@ -18,6 +18,7 @@ namespace OpTicX.Engine.Tests
         private readonly List<string> _log = new List<string>();
         private readonly List<string> _restoreCalls = new List<string>();
         private bool _restoreOk = true;
+        private readonly FakeCommandRunner _cmd = new FakeCommandRunner();
         private readonly CliContext _ctx;
 
         public CliTests()
@@ -47,6 +48,8 @@ namespace OpTicX.Engine.Tests
                 CreateRestorePoint = (d, log) => { _restoreCalls.Add(d); if (!_restoreOk) log("fail"); return _restoreOk; },
                 ProfileFile = Path.Combine(_dir, "sub", "profile.txt"),
                 Log = _log.Add,
+                SessionFile = Path.Combine(_dir, "session", "playbook-session.txt"),
+                Commands = _cmd, Registry = new FakeRegistry(),
             };
         }
 
@@ -70,6 +73,7 @@ namespace OpTicX.Engine.Tests
 
         [Fact] public void ApplyGroup_OnlyAppliesMatchingGroupAndProfile()
         {
+            SetSession("seguro");
             var code = Run(out _, "--apply-group", "g1", "--profile", "seguro");
             Assert.Equal(0, code);
             Assert.Equal("0", _changes["b-id"].Value);
@@ -80,6 +84,7 @@ namespace OpTicX.Engine.Tests
 
         [Fact] public void ApplyGroup_OneThrows_ContinuesAndReturns1()
         {
+            SetSession("competitivo");
             // b-id is the first matching tweak in the catalog and throws; a-id comes after it.
             _ctx.Engine = new TweakEngine(new BackupStore(Path.Combine(_dir, "m2.json"), Path.Combine(_dir, "u2.json")),
                 t => { if (t.Id == "b-id") throw new InvalidOperationException("boom"); return new IChange[] { _changes[t.Id] }; },
@@ -93,6 +98,7 @@ namespace OpTicX.Engine.Tests
 
         [Fact] public void ApplyGroup_Incompatible_PrintsAndLogsSkip()
         {
+            SetSession("competitivo");
             _ctx.Engine = new TweakEngine(new BackupStore(Path.Combine(_dir, "m2.json"), Path.Combine(_dir, "u2.json")),
                 t => new IChange[] { _changes[t.Id] }, t => t.Id != "b-id", _log.Add, () => false);
             Assert.Equal(0, Run(out var output, "--apply-group", "g1", "--profile", "competitivo"));
@@ -104,6 +110,7 @@ namespace OpTicX.Engine.Tests
 
         [Fact] public void ApplyGroup_UserScopeAsSystem_ReportsErrorForThatTweak()
         {
+            SetSession("competitivo");
             _changes["b-id"].Scope = Scope.User;
             _ctx.Engine = new TweakEngine(new BackupStore(Path.Combine(_dir, "m2.json"), Path.Combine(_dir, "u2.json")),
                 t => new IChange[] { _changes[t.Id] }, t => true, _log.Add, () => true);
@@ -137,6 +144,60 @@ namespace OpTicX.Engine.Tests
         {
             Assert.Equal(0, Run(out _, "--revert-all"));
             Assert.Equal("1", _changes["a-id"].Value);
+        }
+
+        private void SetSession(string profile)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_ctx.SessionFile));
+            File.WriteAllText(_ctx.SessionFile, profile);
+        }
+
+        [Fact] public void ApplyGroup_SkipsWhenProfileNotPrepared()
+        {
+            Assert.Equal(0, Run(out var output, "--apply-group", "g2", "--profile", "competitivo"));
+            Assert.Contains("skip | group g2 | profile competitivo not prepared", output);
+            Assert.Equal(0, _changes["c-id"].Writes);
+            SetSession("competitivo");
+            Assert.Equal(0, Run(out output, "--apply-group", "g1", "--profile", "seguro"));
+            Assert.Contains("skip | group g1 | profile seguro not prepared", output);
+            Assert.Equal(0, _changes["b-id"].Writes);
+        }
+
+        [Fact] public void ApplyGroup_AppliesAfterPrepareSameProfile()
+        {
+            Assert.Equal(0, Run(out _, "--prepare", "--profile", "seguro"));
+            Assert.Equal(0, Run(out _, "--apply-group", "g1", "--profile", "seguro"));
+            Assert.Equal("0", _changes["b-id"].Value);
+        }
+
+        [Fact] public void Begin_ClearsStaleSession()
+        {
+            SetSession("hardcore");
+            Assert.Equal(0, Run(out _, "--begin"));
+            Assert.Equal(0, Run(out var output, "--apply-group", "g1", "--profile", "hardcore"));
+            Assert.Contains("not prepared", output);
+            Assert.Equal(0, _changes["a-id"].Writes);
+        }
+
+        [Fact] public void Finish_DeletesSession()
+        {
+            SetSession("seguro");
+            Assert.Equal(0, Run(out _, "--finish"));
+            Assert.False(File.Exists(_ctx.SessionFile));
+        }
+
+        [Fact] public void RevertAll_AlsoRevertsPowerScreenBackups()
+        {
+            const string sub = "54533251-82be-4824-96c1-47b60b740d00", set = "893dee8e-2bef-41e0-89c6-b55d0929964c";
+            var change = new PowerSettingChange(new PowerSettingSpec { Subgroup = sub, Setting = set, Mode = "ac" }, _cmd);
+            _cmd.Default = new CommandResult { ExitCode = 0, Output = "0x00000007 0x00000007" };
+            _ctx.Engine.SetValue(change, "100", "test");
+            Assert.Single(_ctx.Engine.SavedKeys(Scope.Machine, "power-setting:"));
+            _cmd.Default = new CommandResult { ExitCode = 0, Output = "0x00000064 0x00000064" }; // now at 100
+            _cmd.Calls.Clear();
+            Assert.Equal(0, Run(out _, "--revert-all"));
+            Assert.Contains(_cmd.Calls, c => c.Value == "/setacvalueindex SCHEME_CURRENT " + sub + " " + set + " 7");
+            Assert.Empty(_ctx.Engine.SavedKeys(Scope.Machine, "power-setting:"));
         }
 
         [Fact] public void UnknownArgs_Returns2()
@@ -176,6 +237,7 @@ namespace OpTicX.Engine.Tests
 
         [Fact] public void ApplyGroup_UnknownGroup_Returns2()
         {
+            SetSession("seguro");
             Assert.Equal(2, Run(out var output, "--apply-group", "zzz", "--profile", "seguro"));
             Assert.Contains("ERROR: unknown group zzz", output);
         }
@@ -200,10 +262,11 @@ namespace OpTicX.Engine.Tests
 
         [Fact] public void Prepare_EnsuresProfileFolder_AndFailsWhenUnsafe()
         {
+            _ctx.SessionFile = Path.Combine(Path.GetDirectoryName(_ctx.ProfileFile), "playbook-session.txt");
             var seen = new List<string>();
             _ctx.EnsureDataDir = d => { seen.Add(d); Directory.CreateDirectory(d); };
             Assert.Equal(0, Run(out _, "--prepare", "--profile", "seguro"));
-            Assert.Equal(new[] { Path.GetDirectoryName(_ctx.ProfileFile) }, seen);
+            Assert.Equal(Path.GetDirectoryName(_ctx.ProfileFile), seen[0]);
 
             File.Delete(_ctx.ProfileFile);
             _ctx.EnsureDataDir = d => throw new UnauthorizedAccessException("unsafe folder");

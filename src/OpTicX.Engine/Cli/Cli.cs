@@ -16,6 +16,7 @@ namespace OpTicX.Engine.Engine
         public SystemInfo System;
         public Func<string, Action<string>, bool> CreateRestorePoint;
         public string ProfileFile;
+        public string SessionFile; // profile prepared by the playbook run in progress
         public Action<string> Log; // optional
         public IPowerSettingsReader PowerSettings;
         public PowerNotes PowerNotes;
@@ -38,6 +39,7 @@ namespace OpTicX.Engine.Engine
                 Engine = new TweakEngine(BackupStore.CreateDefault(), factory.Create, t => Compatibility.IsCompatible(t, sys), log),
                 CreateRestorePoint = RestorePoint.TryCreate,
                 ProfileFile = Path.Combine(dir, "profile.txt"),
+                SessionFile = Path.Combine(dir, "playbook-session.txt"),
                 Log = log,
                 PowerSettings = new PowrProfReader(),
                 PowerNotes = PowerNotes.Load(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(catalogDir.TrimEnd('\\', '/'))), "catalog-notes", "power-notes.yml")),
@@ -50,7 +52,7 @@ namespace OpTicX.Engine.Engine
 
     public static class Cli
     {
-        const string Usage = "Usage: --prepare --profile <p> | --apply-group <group> --profile <p> | --detect | --revert-all   [--catalog <dir>]" + "\r\n"
+        const string Usage = "Usage: --begin | --prepare --profile <p> | --apply-group <group> --profile <p> | --finish | --detect | --revert-all   [--catalog <dir>]" + "\r\n"
             + "Exit codes: 0 ok, 1 some tweaks failed, 2 usage error, 3 invalid catalog or unexpected error";
 
         // Pure argument check (no catalog, no WMI): true when the command line is well formed.
@@ -66,6 +68,8 @@ namespace OpTicX.Engine.Engine
             {
                 case "--prepare": return profileOk;
                 case "--apply-group": return profileOk && Value(a, "--apply-group") != null;
+                case "--begin":
+                case "--finish":
                 case "--detect":
                 case "--revert-all": return true;
                 default: return false;
@@ -89,17 +93,31 @@ namespace OpTicX.Engine.Engine
 
             switch (a[0])
             {
+                case "--begin":
+                case "--finish":
+                    try { if (File.Exists(ctx.SessionFile)) File.Delete(ctx.SessionFile); }
+                    catch (Exception e) { Report(ctx, output, "ERROR: " + e.Message); return 1; }
+                    return 0;
                 case "--prepare":
                     ctx.CreateRestorePoint("OpTicXoptimizer", m => ctx.Log?.Invoke(m));
                     try
                     {
                         (ctx.EnsureDataDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(ctx.ProfileFile));
                         File.WriteAllText(ctx.ProfileFile, profile);
+                        (ctx.EnsureDataDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(ctx.SessionFile));
+                        File.WriteAllText(ctx.SessionFile, profile);
                     }
                     catch (Exception e) { Report(ctx, output, "ERROR: " + e.Message); return 1; }
                     return 0;
                 case "--apply-group":
                     var group = Value(a, "--apply-group");
+                    string session = null;
+                    try { if (File.Exists(ctx.SessionFile)) session = File.ReadAllText(ctx.SessionFile).Trim(); } catch { }
+                    if (session != profile)
+                    {
+                        Report(ctx, output, "skip | group " + group + " | profile " + profile + " not prepared");
+                        return 0;
+                    }
                     if (!ctx.Catalog.Tweaks.Any(t => t.Group == group))
                     {
                         Report(ctx, output, "ERROR: unknown group " + group);
@@ -108,7 +126,17 @@ namespace OpTicX.Engine.Engine
                     return ForEach(ctx, output, t => t.Group == group && t.Profiles != null && t.Profiles.Contains(profile),
                         t => { if (!ctx.Engine.Apply(t)) output.WriteLine("skip | " + t.Id + " | not compatible"); });
                 case "--revert-all":
-                    return ForEach(ctx, output, t => true, ctx.Engine.Revert);
+                    var revertRc = ForEach(ctx, output, t => true, ctx.Engine.Revert);
+                    foreach (var key in PowerBackupKeys.Saved(ctx.Engine))
+                    {
+                        try
+                        {
+                            var change = PowerBackupKeys.ChangeFor(key, ctx.Commands, ctx.Registry);
+                            if (change != null) ctx.Engine.RevertValue(change, "revert-all");
+                        }
+                        catch (Exception e) { revertRc++; Report(ctx, output, "ERROR " + key + ": " + e.Message); }
+                    }
+                    return revertRc;
                 default: // --detect
                     var rc = 0;
                     foreach (var t in Toggles(ctx).OrderBy(t => t.Id, StringComparer.Ordinal))

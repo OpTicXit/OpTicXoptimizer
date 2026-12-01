@@ -125,8 +125,9 @@ namespace OpTicX.App.ViewModels
             PendingRestoreCount = count;
         }
 
-        IEnumerable<string> SavedPowerKeys() =>
-            ctx.Engine.SavedKeys(Scope.Machine, "power-setting:").Concat(ctx.Engine.SavedKeys(Scope.Machine, "power-attr:")).ToList();
+        IEnumerable<string> SavedPowerKeys() => PowerBackupKeys.Saved(ctx.Engine);
+
+        IChange ChangeFor(string key) => PowerBackupKeys.ChangeFor(key, ctx.Commands, ctx.Registry);
 
         async Task RestoreAllAsync()
         {
@@ -148,18 +149,6 @@ namespace OpTicX.App.ViewModels
             catch (Exception e) { failures.Add(e.Message); }
             foreach (var f in failures) ctx.Log?.Invoke("error | power restore | " + f);
             await ReloadAsync(failures);
-        }
-
-        // Only well-formed keys with GUID parts become changes (the parts end up in powercfg arguments).
-        IChange ChangeFor(string key)
-        {
-            var p = key.Split(':');
-            Guid g;
-            if (p.Length == 4 && p[0] == "power-setting" && Guid.TryParse(p[1], out g) && Guid.TryParse(p[2], out g) && (p[3] == "ac" || p[3] == "dc"))
-                return new PowerSettingChange(new PowerSettingSpec { Subgroup = p[1], Setting = p[2], Mode = p[3] }, ctx.Commands);
-            if (p.Length == 3 && p[0] == "power-attr" && Guid.TryParse(p[1], out g) && Guid.TryParse(p[2], out g))
-                return new PowerAttributeChange(p[1], p[2], ctx.Registry);
-            return null;
         }
     }
 }
