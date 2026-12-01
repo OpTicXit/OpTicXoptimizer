@@ -5,7 +5,7 @@ profiles: [extremo, torneo, hardcore]
 risk: medium
 windows: { min: 19045 }
 name:     { es: "Excluir las carpetas de juegos del análisis de Defender", en: "Exclude game folders from Defender scans" }
-does:     { es: "Defender sigue activo, pero deja de analizar las carpetas de Steam, Epic Games, EA, Ubisoft, Battle.net y Xbox (XboxGames). Puede reducir los tirones al cargar y al compilar shaders. Solo cubre las carpetas de instalación por defecto en el disco C.", en: "Defender stays on, but stops scanning the Steam, Epic Games, EA, Ubisoft, Battle.net and Xbox (XboxGames) folders. It can reduce stutter while loading and compiling shaders. It only covers the default install folders on drive C." }
+does:     { es: "Defender sigue activo, pero deja de analizar las carpetas de Steam, Epic Games, EA, Ubisoft, Battle.net y Xbox (XboxGames). Puede reducir los tirones al cargar y al compilar shaders. Solo cubre las carpetas de instalación por defecto en el disco C. En Battle.net solo excluye la carpeta del lanzador: sus juegos se instalan en carpetas propias, que siguen analizándose.", en: "Defender stays on, but stops scanning the Steam, Epic Games, EA, Ubisoft, Battle.net and Xbox (XboxGames) folders. It can reduce stutter while loading and compiling shaders. It only covers the default install folders on drive C. For Battle.net it only excludes the launcher folder: its games install to their own folders, which are still scanned." }
 tradeoff: { es: "Un malware escondido en esas carpetas no se detectaría al leerlo ni al ejecutarlo.", en: "Malware hidden in those folders would not be detected when it is read or run." }
 type: toggle
 changes:

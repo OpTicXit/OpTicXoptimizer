@@ -167,7 +167,7 @@ groups:
     text: { es: "Defender en tiempo real: sin antivirus (se omite si la Protección contra alteraciones sigue encendida)", en: "Defender real-time protection: no antivirus (skipped while Tamper Protection is on)" }
   smartscreen:
     page: torneo
-    text: { es: "SmartScreen: sin avisos al abrir programas descargados ni en webs de phishing", en: "SmartScreen: no warnings when opening downloaded programs or on phishing websites" }
+    text: { es: "SmartScreen: sin avisos al abrir programas descargados (Edge mantiene los suyos)", en: "SmartScreen: no warnings when opening downloaded programs (Edge keeps its own)" }
   uac-silent:
     page: torneo
     text: { es: "UAC sin avisos: cualquier programa obtiene permisos de administrador sin preguntar", en: "UAC without prompts: any program gets administrator rights without asking" }

@@ -5,12 +5,11 @@ profiles: [torneo, hardcore]
 risk: high
 windows: { min: 19045 }
 name:     { es: "Desactivar SmartScreen", en: "Turn off SmartScreen" }
-does:     { es: "Desactiva SmartScreen al abrir archivos descargados desde el Explorador y en las webs que cargan las apps de la Tienda. También pide a Edge que lo apague, aunque Edge solo respeta esa directiva en PCs gestionados por una empresa o centro de estudios.", en: "Turns off SmartScreen when opening downloaded files from File Explorer and for web content loaded by Store apps. It also asks Edge to turn it off, although Edge only honors that policy on PCs managed by a company or school." }
-tradeoff: { es: "Ya no avisa al abrir un programa descargado desconocido ni de webs de phishing.", en: "You no longer get a warning when opening an unknown downloaded program or a phishing website." }
+does:     { es: "Desactiva SmartScreen al abrir archivos descargados desde el Explorador y en las webs que cargan las apps de la Tienda. No toca Edge, que mantiene sus propios avisos.", en: "Turns off SmartScreen when opening downloaded files from File Explorer and for web content loaded by Store apps. It leaves Edge alone, which keeps its own warnings." }
+tradeoff: { es: "Ya no avisa al abrir un programa descargado desconocido, ni de webs de phishing dentro de las apps de la Tienda. Edge sigue avisando de webs de phishing y descargas peligrosas.", en: "You no longer get a warning when opening an unknown downloaded program, or about phishing websites inside Store apps. Edge still warns about phishing websites and dangerous downloads." }
 type: toggle
 changes:
   - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', name: EnableSmartScreen, kind: dword, applied: '0', default: '<absent>' }
-  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: SmartScreenEnabled, kind: dword, applied: '0', default: '<absent>' }
   - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\AppHost', name: EnableWebContentEvaluation, kind: dword, applied: '0', default: '<absent>' }
 evidence: { status: pending, notes: "valor por defecto de EnableWebContentEvaluation por verificar en el PC de prueba (en algunas instalaciones existe con 1); la app guarda el valor real antes de aplicar" }
-sources: ["https://learn.microsoft.com/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/available-settings", "https://learn.microsoft.com/deployedge/microsoft-edge-policies/smartscreenenabled"]
+sources: ["https://learn.microsoft.com/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/available-settings"]

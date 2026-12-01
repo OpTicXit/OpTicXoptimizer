@@ -143,6 +143,28 @@ namespace OpTicX.Engine.Tests
         }
 
         [Fact]
+        public void RealCatalog_UsbDevicePowerCoversHidAndHubs()
+        {
+            var devices = Load().Tweaks.Single(t => t.Id == "usb-device-power-off").Changes.Select(c => c.Device).ToList();
+            // HidUsb stores SelectiveSuspendEnabled as REG_BINARY; a dword change would skip those instances.
+            var ss = Assert.Single(devices, d => d.Name == "SelectiveSuspendEnabled");
+            Assert.Equal("binary", ss.Kind);
+            Assert.Equal("00", ss.Applied);
+            // USBHUB3 is KMDF: the "allow the computer to turn off this device" box lives in Device Parameters\WDF.
+            var wdf = Assert.Single(devices, d => d.Name == "IdleInWorkingState");
+            Assert.Equal(@"Device Parameters\WDF", wdf.Subkey);
+            Assert.Equal(new[] { "USBHUB3" }, wdf.Services);
+            Assert.Equal("0", wdf.Applied);
+        }
+
+        [Fact]
+        public void RealCatalog_SmartScreenLeavesEdgeAlone()
+        {
+            var t = Load().Tweaks.Single(x => x.Id == "smartscreen-off");
+            Assert.DoesNotContain(t.Changes, c => c.Registry != null && c.Registry.Path.IndexOf(@"\Edge", StringComparison.OrdinalIgnoreCase) >= 0);
+        }
+
+        [Fact]
         public void RealCatalog_HighRiskOnWarningPages()
         {
             var text = LoadText();
