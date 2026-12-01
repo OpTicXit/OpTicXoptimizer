@@ -13,13 +13,14 @@ namespace OpTicX.Engine.Tests
     public class PowerChangeTests
     {
         const string High = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c";
+        const string Sub = "54533251-82be-4824-96c1-47b60b740d00", Min = "893dee8e-2bef-41e0-89c6-b55d0929964c";
         readonly FakeCommandRunner _run = new FakeCommandRunner();
 
         PowerSchemeChange Scheme(string applied = "high-performance", string def = "balanced") =>
             new PowerSchemeChange(new PowerSchemeSpec { Applied = applied, Default = def }, _run);
 
         PowerSettingChange Setting(string mode) => new PowerSettingChange(new PowerSettingSpec
-            { Subgroup = "SUB_PROCESSOR", Setting = "PROCTHROTTLEMIN", Mode = mode, Applied = "100", Default = "5" }, _run);
+            { Subgroup = Sub, Setting = Min, Mode = mode, Applied = "100", Default = "5" }, _run);
 
         static string Fixture(string name) =>
             File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Fixtures", name), Encoding.UTF8);
@@ -74,33 +75,33 @@ namespace OpTicX.Engine.Tests
 
         [Fact] public void Setting_Key_And_Scope()
         {
-            Assert.Equal("power-setting:SUB_PROCESSOR:PROCTHROTTLEMIN:ac", Setting("ac").Key);
+            Assert.Equal("power-setting:" + Sub + ":" + Min + ":ac", Setting("ac").Key);
             Assert.Equal(Scope.Machine, Setting("ac").Scope);
         }
 
         [Fact] public void Setting_Read_Ac_TakesSecondToLast()
         {
-            Set("/query SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN", Fixture("powercfg-query-range-es.txt"));
+            Set("/query SCHEME_CURRENT " + Sub + " " + Min, Fixture("powercfg-query-range-es.txt"));
             Assert.Equal("5", Setting("ac").ReadCurrent());
             Assert.Equal("50", Setting("dc").ReadCurrent());
         }
 
         [Fact] public void Setting_Read_RealIndexCapture()
         {
-            Set("/query SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN", Fixture("powercfg-query-es.txt"));
+            Set("/query SCHEME_CURRENT " + Sub + " " + Min, Fixture("powercfg-query-es.txt"));
             Assert.Equal("2", Setting("dc").ReadCurrent());
         }
 
         [Fact] public void Setting_Write_Dc_UsesSetDcValueIndex_ThenSetActive()
         {
             Setting("dc").Write("50");
-            Assert.Equal(new[] { "/setdcvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 50", "/setactive SCHEME_CURRENT" }, Args());
+            Assert.Equal(new[] { "/setdcvalueindex SCHEME_CURRENT " + Sub + " " + Min + " 50", "/setactive SCHEME_CURRENT" }, Args());
         }
 
         [Fact] public void Setting_Write_Ac_UsesSetAcValueIndex()
         {
             Setting("ac").Write("100");
-            Assert.Equal("/setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 100", Args()[0]);
+            Assert.Equal("/setacvalueindex SCHEME_CURRENT " + Sub + " " + Min + " 100", Args()[0]);
         }
 
         [Theory] [InlineData("AC")] [InlineData("both")] [InlineData(null)]

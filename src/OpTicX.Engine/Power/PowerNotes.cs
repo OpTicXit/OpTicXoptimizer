@@ -10,7 +10,7 @@ namespace OpTicX.Engine.Power
     public class PowerNote
     {
         public LocalizedText Text { get; set; }
-        public string Recommended { get; set; }
+        public LocalizedText Recommended { get; set; }
         public string Risk { get; set; } // low|medium|high
     }
 

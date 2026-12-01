@@ -86,6 +86,21 @@
                 </ItemsControl>
             </StackPanel>
         </Border>
+        <!-- "Restaurar todo" asks first: it also reverts power changes a profile made. -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12,8" Background="{StaticResource WarnBackgroundBrush}"
+                Visibility="{Binding ShowRestoreConfirm, Converter={StaticResource B2V}}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource WarnText}"><Run Text="{DynamicResource Power.RestoreConfirm1}"/><Run Text=" "/><Run Text="{Binding PendingRestoreCount, Mode=OneWay}"/><Run Text=" "/><Run Text="{DynamicResource Power.RestoreConfirm2}"/></TextBlock>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Style="{StaticResource AccentButton}" Margin="0,0,8,0" Content="{DynamicResource Power.RestoreConfirm}" Command="{Binding ConfirmRestore}"
+                            AutomationProperties.Name="{DynamicResource Power.RestoreConfirm}"/>
+                    <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Power.RestoreCancel}" Command="{Binding CancelRestore}"
+                            AutomationProperties.Name="{DynamicResource Power.RestoreCancel}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Power.NothingToRestore}"
+                   Visibility="{Binding NothingToRestore, Converter={StaticResource B2V}}"/>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
             <ItemsControl ItemsSource="{Binding Rows}" IsTabStop="False">
                 <ItemsControl.GroupStyle>
@@ -131,6 +146,7 @@
                                 <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                     <TextBlock Text="{Binding NoteText}" TextWrapping="Wrap" Foreground="{StaticResource AccentBrush}"/>
+                                    <TextBlock Text="{Binding RecommendedText}" Margin="8,0,0,0" Foreground="{StaticResource TextSecondaryBrush}"/>
                                     <TextBlock Style="{StaticResource RiskText}"/>
                                 </StackPanel>
                                 <WrapPanel Margin="0,8,0,0">

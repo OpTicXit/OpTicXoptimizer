@@ -3,47 +3,63 @@
   text:
     es: Mantiene todos los núcleos del procesador activos para que el juego no espere a que despierten. Pierdes algo de ahorro, más consumo en reposo.
     en: Keeps every CPU core awake so the game never waits for cores to wake up. You lose some savings, with higher idle power use.
-  recommended: 100 %
+  recommended:
+    es: 100 %
+    en: 100 %
   risk: low
 be337238-0d82-4146-a960-4f3749d470c7: # PERFBOOSTMODE
   text:
     es: Hace que el procesador suba a su frecuencia máxima más rápido y más a menudo. Pierdes margen térmico, más temperatura.
     en: Makes the CPU reach its top clock faster and more often. You lose thermal headroom, so it runs hotter.
-  recommended: Agresivo
+  recommended:
+    es: Agresivo
+    en: Aggressive
   risk: medium
 36687f9e-e3a5-4dbf-b1dc-15eb381c6863: # PERFEPP
   text:
     es: Le dice al procesador que priorice el rendimiento sobre el ahorro de energía. Pierdes eficiencia, más consumo.
     en: Tells the CPU to favor performance over saving power. You lose efficiency, with higher power use.
-  recommended: 0 (máximo rendimiento)
+  recommended:
+    es: 0 (máximo rendimiento)
+    en: 0 (maximum performance)
   risk: low
 48e6b7a6-50f5-4782-a5d4-53bb8f07e226: # USB selective suspend
   text:
     es: Evita que Windows duerma los puertos USB, así el ratón y el teclado no tardan en responder. Pierdes algo de ahorro, más consumo.
     en: Stops Windows from putting USB ports to sleep, so your mouse and keyboard never lag when waking. You lose some savings, with higher power use.
-  recommended: Deshabilitado
+  recommended:
+    es: Deshabilitado
+    en: Disabled
   risk: low
 0853a681-27c8-4100-a2fd-82013e970683: # USB hub selective suspend timeout
   text:
     es: Los concentradores USB no se suspenden nunca por inactividad. Pierdes algo de ahorro, más consumo.
     en: USB hubs are never suspended when idle. You lose some savings, with higher power use.
-  recommended: 0 (nunca)
+  recommended:
+    es: 0 (nunca)
+    en: 0 (never)
   risk: low
 d4e98f31-5ffe-4ce1-be31-1b38b384c009: # USB 3 link power management
   text:
     es: Mantiene los enlaces USB 3 siempre activos, lo que ayuda con ratones de 8000 Hz. Pierdes algo de ahorro, más consumo.
     en: Keeps USB 3 links always active, which helps with 8000 Hz mice. You lose some savings, with higher power use.
-  recommended: Desactivado
+  recommended:
+    es: Desactivado
+    en: Off
   risk: low
 ee12f906-d277-404b-b6da-e5fa1a576df5: # PCIe link state power management (ASPM)
   text:
     es: Evita que los enlaces PCIe (tarjeta gráfica, SSD) entren en ahorro y luego tarden en despertar. Pierdes algo de ahorro, más consumo.
     en: Stops PCIe links (graphics card, SSD) from entering power saving and then being slow to wake. You lose some savings, with higher power use.
-  recommended: Desactivado
+  recommended:
+    es: Desactivado
+    en: Off
   risk: low
 5d76a2ca-e8c0-402f-a133-2158492d58ad: # IDLEDISABLE
   text:
     es: Impide que el procesador entre en estados de reposo, para la máxima respuesta posible. Pierdes mucho, con mucha más temperatura y consumo siempre.
     en: Prevents the CPU from entering idle states, for the fastest possible response. You lose a lot, with much higher temperature and power use all the time.
-  recommended: Sí, desmarcado por defecto
+  recommended:
+    es: Sí, desmarcado por defecto
+    en: Yes, unchecked by default
   risk: high

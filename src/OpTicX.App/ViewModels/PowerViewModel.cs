@@ -23,7 +23,10 @@ namespace OpTicX.App.ViewModels
         readonly Localizer loc;
         readonly ObservableCollection<PowerSettingRowViewModel> items = new ObservableCollection<PowerSettingRowViewModel>();
         readonly ListCollectionView view;
+        readonly RelayCommand confirmRestore;
         string search = "";
+        int pendingRestoreCount;
+        bool nothingToRestore;
         bool showHidden = true, onlyOpTicX;
         IReadOnlyList<string> errors = new string[0];
 
@@ -35,10 +38,25 @@ namespace OpTicX.App.ViewModels
             view.SortDescriptions.Add(new SortDescription(nameof(PowerSettingRowViewModel.Subgroup), ListSortDirection.Ascending));
             view.SortDescriptions.Add(new SortDescription(nameof(PowerSettingRowViewModel.Name), ListSortDirection.Ascending));
             var reload = new RelayCommand(_ => { var __ = ReloadAsync(null); }, _ => !runner.IsBusy);
-            var restore = new RelayCommand(_ => { var __ = RestoreAllAsync(); }, _ => !runner.IsBusy);
+            var restore = new RelayCommand(_ => { var __ = AskRestoreAllAsync(); }, _ => !runner.IsBusy);
+            confirmRestore = new RelayCommand(_ => { PendingRestoreCount = 0; var __ = RestoreAllAsync(); }, _ => pendingRestoreCount > 0 && !runner.IsBusy);
             Reload = reload; RestoreAll = restore;
-            runner.PropertyChanged += (s, e) => { reload.RaiseCanExecuteChanged(); restore.RaiseCanExecuteChanged(); };
-            var started = ReloadAsync(null);
+            CancelRestore = new RelayCommand(_ => PendingRestoreCount = 0);
+            // Only the current rows hear about these, so rows dropped by a reload can be collected.
+            runner.PropertyChanged += (s, e) =>
+            {
+                reload.RaiseCanExecuteChanged(); restore.RaiseCanExecuteChanged(); confirmRestore.RaiseCanExecuteChanged();
+                foreach (var r in items) r.OnRunnerBusyChanged();
+            };
+            loc.LanguageChanged += (s, e) => { foreach (var r in items) r.OnLanguageChanged(); };
+            if (!runner.IsBusy) { var started = ReloadAsync(null); }
+            else
+            {
+                // The page was opened while another operation ran: load once, as soon as the runner is free.
+                PropertyChangedEventHandler loadWhenIdle = null;
+                loadWhenIdle = (s, e) => { if (runner.IsBusy) return; runner.PropertyChanged -= loadWhenIdle; var __ = ReloadAsync(null); };
+                runner.PropertyChanged += loadWhenIdle;
+            }
         }
 
         public ICollectionView Rows => view;
@@ -46,6 +64,16 @@ namespace OpTicX.App.ViewModels
         public bool HasErrors => errors.Count > 0;
         public ICommand Reload { get; }
         public ICommand RestoreAll { get; }
+        public ICommand ConfirmRestore => confirmRestore;
+        public ICommand CancelRestore { get; }
+        // Saved power originals "Restaurar todo" would revert; > 0 shows the confirmation.
+        public int PendingRestoreCount
+        {
+            get => pendingRestoreCount;
+            private set { if (Set(ref pendingRestoreCount, value)) { Raise(nameof(ShowRestoreConfirm)); confirmRestore.RaiseCanExecuteChanged(); } }
+        }
+        public bool ShowRestoreConfirm => pendingRestoreCount > 0;
+        public bool NothingToRestore { get => nothingToRestore; private set => Set(ref nothingToRestore, value); }
 
         public string Search { get => search; set { if (Set(ref search, value ?? "")) view.Refresh(); } }
         public bool ShowHidden { get => showHidden; set { if (Set(ref showHidden, value)) view.Refresh(); } }
@@ -81,6 +109,25 @@ namespace OpTicX.App.ViewModels
             Errors = all;
         }
 
+        // First step of "Restaurar todo": count what would be reverted (it includes changes a profile made) and ask.
+        async Task AskRestoreAllAsync()
+        {
+            if (runner.IsBusy) return;
+            var count = 0;
+            try { await runner.RunAsync(() => { count = SavedPowerKeys().Count(k => ChangeFor(k) != null); }); }
+            catch (Exception e)
+            {
+                ctx.Log?.Invoke("error | power restore | " + e.Message);
+                Errors = Errors.Concat(new[] { e.Message }).ToList();
+                return;
+            }
+            NothingToRestore = count == 0;
+            PendingRestoreCount = count;
+        }
+
+        IEnumerable<string> SavedPowerKeys() =>
+            ctx.Engine.SavedKeys(Scope.Machine, "power-setting:").Concat(ctx.Engine.SavedKeys(Scope.Machine, "power-attr:")).ToList();
+
         async Task RestoreAllAsync()
         {
             if (runner.IsBusy) return;
@@ -89,8 +136,7 @@ namespace OpTicX.App.ViewModels
             {
                 await runner.RunAsync(() =>
                 {
-                    var keys = ctx.Engine.SavedKeys(Scope.Machine, "power-setting:").Concat(ctx.Engine.SavedKeys(Scope.Machine, "power-attr:")).ToList();
-                    foreach (var key in keys)
+                    foreach (var key in SavedPowerKeys())
                     {
                         var change = ChangeFor(key);
                         if (change == null) continue;

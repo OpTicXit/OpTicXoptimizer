@@ -26,7 +26,8 @@ namespace OpTicX.Engine.Tests
                 Assert.True(notes.TryGet(g, out var n), g);
                 Assert.False(string.IsNullOrWhiteSpace(n.Text.Es));
                 Assert.False(string.IsNullOrWhiteSpace(n.Text.En));
-                Assert.False(string.IsNullOrWhiteSpace(n.Recommended));
+                Assert.False(string.IsNullOrWhiteSpace(n.Recommended.Es), g);
+                Assert.False(string.IsNullOrWhiteSpace(n.Recommended.En), g);
                 Assert.Contains(n.Risk, new[] { "low", "medium", "high" });
             }
             Assert.True(notes.TryGet("5d76a2ca-e8c0-402f-a133-2158492d58ad", out var idle)); Assert.Equal("high", idle.Risk);

@@ -24,6 +24,7 @@ namespace OpTicX.Engine.Catalog
 
         static bool Blank(string s) => string.IsNullOrWhiteSpace(s);
         static bool IsToken(string s) => s != null && Token.IsMatch(s);
+        static bool IsLowerGuid(string s) => s != null && Guid.IsMatch(s) && s == s.ToLowerInvariant();
 
         // Only values the engine reads back identically (R1: invariant decimal) can ever be detected as applied.
         static bool CanonicalUInt(string v) =>
@@ -132,8 +133,9 @@ namespace OpTicX.Engine.Catalog
                         var s = c.PowerSetting;
                         applied = s.Applied; def = s.Default; key = "power-setting:" + s.Subgroup + ":" + s.Setting + ":" + s.Mode;
                         if (!PowerModes.Contains(s.Mode)) err("bad power mode '" + s.Mode + "' (ac or dc)");
-                        if (!IsToken(s.Subgroup)) err("bad token in power subgroup '" + s.Subgroup + "'");
-                        if (!IsToken(s.Setting)) err("bad token in power setting '" + s.Setting + "'");
+                        // Canonical form only: backup keys are case-sensitive and the power screen keys by lowercase GUID.
+                        if (!IsLowerGuid(s.Subgroup)) err("power subgroup must be a lowercase GUID, got '" + s.Subgroup + "'");
+                        if (!IsLowerGuid(s.Setting)) err("power setting must be a lowercase GUID, got '" + s.Setting + "'");
                         valueOk = CanonicalUInt;
                         valueError = "power setting value is not a canonical decimal";
                     }

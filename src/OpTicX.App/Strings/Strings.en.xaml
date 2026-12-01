@@ -79,6 +79,11 @@
     <sys:String x:Key="Power.ShowHidden">Show hidden</sys:String>
     <sys:String x:Key="Power.OnlyOpTicX">Only the ones OpTicX uses</sys:String>
     <sys:String x:Key="Power.RestoreAll">Restore all</sys:String>
+    <sys:String x:Key="Power.RestoreConfirm1">About to restore</sys:String>
+    <sys:String x:Key="Power.RestoreConfirm2">power settings, including the ones a profile changed.</sys:String>
+    <sys:String x:Key="Power.RestoreConfirm">Restore</sys:String>
+    <sys:String x:Key="Power.RestoreCancel">Cancel</sys:String>
+    <sys:String x:Key="Power.NothingToRestore">There are no power settings to restore.</sys:String>
     <sys:String x:Key="Power.ReadErrors">Some settings could not be read:</sys:String>
     <sys:String x:Key="Power.Ac">Plugged in</sys:String>
     <sys:String x:Key="Power.Dc">Battery</sys:String>

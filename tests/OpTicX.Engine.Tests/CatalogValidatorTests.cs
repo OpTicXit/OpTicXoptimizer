@@ -87,7 +87,7 @@ public class CatalogValidatorTests
         new ChangeSpec { Bcd = new BcdSpec { Element = element, Applied = applied, Default = def } };
     static ChangeSpec Scheme(string applied = "high-performance", string def = "balanced") =>
         new ChangeSpec { PowerScheme = new PowerSchemeSpec { Applied = applied, Default = def } };
-    static ChangeSpec Setting(string mode = "ac", string applied = "100", string def = "5", string sub = "SUB_PROCESSOR", string set = "PROCTHROTTLEMIN") =>
+    static ChangeSpec Setting(string mode = "ac", string applied = "100", string def = "5", string sub = "54533251-82be-4824-96c1-47b60b740d00", string set = "893dee8e-2bef-41e0-89c6-b55d0929964c") =>
         new ChangeSpec { PowerSetting = new PowerSettingSpec { Subgroup = sub, Setting = set, Mode = mode, Applied = applied, Default = def } };
     static Action<TweakDefinition> With(ChangeSpec c) => t => t.Changes = new List<ChangeSpec> { c };
     static void ExpectOk(Action<TweakDefinition> change) { var t = Valid(); change(t); Assert.Empty(Run(t)); }
@@ -133,8 +133,15 @@ public class CatalogValidatorTests
     public void SettingBadMode(string mode) => ExpectBroken("bad power mode", With(Setting(mode)));
     [Theory] [InlineData("0x64")] [InlineData("<absent>")] [InlineData("05")]
     public void SettingBadValue(string v) => ExpectBroken("canonical decimal", With(Setting(applied: v)));
-    [Fact] public void SettingBadSubgroup() => ExpectBroken("bad token", With(Setting(sub: "SUB PROCESSOR")));
-    [Fact] public void SettingBadSetting() => ExpectBroken("bad token", With(Setting(set: "A|B")));
+    [Fact] public void SettingBadSubgroup() => ExpectBroken("lowercase GUID", With(Setting(sub: "SUB PROCESSOR")));
+    [Fact] public void SettingBadSetting() => ExpectBroken("lowercase GUID", With(Setting(set: "A|B")));
+    // Backup keys are case-sensitive and the power screen uses lowercase GUIDs: aliases or uppercase would save a second original.
+    [Theory]
+    [InlineData("SUB_PROCESSOR", "893dee8e-2bef-41e0-89c6-b55d0929964c")]
+    [InlineData("54533251-82be-4824-96c1-47b60b740d00", "PROCTHROTTLEMIN")]
+    [InlineData("54533251-82BE-4824-96C1-47B60B740D00", "893dee8e-2bef-41e0-89c6-b55d0929964c")]
+    [InlineData("54533251-82be-4824-96c1-47b60b740d00", "893DEE8E-2BEF-41E0-89C6-B55D0929964C")]
+    public void PowerSetting_AliasOrUppercase_Rejected(string sub, string set) => ExpectBroken("lowercase GUID", With(Setting(sub: sub, set: set)));
 
     [Fact] public void UnknownRisk() => ExpectBroken("unknown risk", t => { t.Risk = "extreme"; t.Tradeoff = new LocalizedText { Es = "x", En = "x" }; });
     [Fact] public void UnknownType() => ExpectBroken("unknown type", t => t.Type = "button");

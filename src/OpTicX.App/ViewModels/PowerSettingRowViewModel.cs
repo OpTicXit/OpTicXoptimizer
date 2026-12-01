@@ -26,6 +26,7 @@ namespace OpTicX.App.ViewModels
         readonly Localizer loc;
         readonly PowerNote note;
         readonly Action hiddenChanged;
+        readonly RelayCommand resetAc, resetDc, toggle;
         string errorMessage;
         uint ac, dc;
         bool hidden;
@@ -35,12 +36,16 @@ namespace OpTicX.App.ViewModels
         {
             Info = info; this.note = note; this.ctx = ctx; this.runner = runner; this.loc = loc; this.hiddenChanged = hiddenChanged;
             ac = info.Ac; dc = info.Dc; hidden = info.Hidden;
-            var resetAc = new RelayCommand(_ => Reset("ac", Info.AcDefault), _ => Info.AcDefault.HasValue && !runner.IsBusy);
-            var resetDc = new RelayCommand(_ => Reset("dc", Info.DcDefault), _ => Info.DcDefault.HasValue && !runner.IsBusy);
-            var toggle = new RelayCommand(_ => { var __ = ToggleAsync(); }, _ => !runner.IsBusy);
-            ResetAc = resetAc; ResetDc = resetDc; ToggleHidden = toggle;
-            runner.PropertyChanged += (s, e) => { resetAc.RaiseCanExecuteChanged(); resetDc.RaiseCanExecuteChanged(); toggle.RaiseCanExecuteChanged(); };
-            loc.LanguageChanged += (s, e) => { Raise(nameof(NoteText)); Raise(nameof(AcDefaultText)); Raise(nameof(DcDefaultText)); };
+            resetAc = new RelayCommand(_ => Reset("ac", Info.AcDefault), _ => Info.AcDefault.HasValue && !runner.IsBusy);
+            resetDc = new RelayCommand(_ => Reset("dc", Info.DcDefault), _ => Info.DcDefault.HasValue && !runner.IsBusy);
+            toggle = new RelayCommand(_ => { var __ = ToggleAsync(); }, _ => !runner.IsBusy);
+        }
+
+        // Called by PowerViewModel for the current rows only (rows do not subscribe to the long-lived runner/localizer).
+        public void OnRunnerBusyChanged() { resetAc.RaiseCanExecuteChanged(); resetDc.RaiseCanExecuteChanged(); toggle.RaiseCanExecuteChanged(); }
+        public void OnLanguageChanged()
+        {
+            foreach (var n in new[] { nameof(NoteText), nameof(RecommendedText), nameof(AcDefaultText), nameof(DcDefaultText) }) Raise(n);
         }
 
         public PowerSettingInfo Info { get; }
@@ -49,6 +54,7 @@ namespace OpTicX.App.ViewModels
         public string Subgroup => string.IsNullOrEmpty(Info.SubgroupName) ? Info.SubgroupGuid : Info.SubgroupName;
         public bool HasNote => note != null;
         public string NoteText => loc.Pick(note != null ? note.Text : NoNote);
+        public string RecommendedText => note?.Recommended == null ? "" : (loc.Language == "es" ? "Recomendado: " : "Recommended: ") + loc.Pick(note.Recommended);
         // Raw id (low|medium|high) or null; the view maps it to a localized label.
         public string Risk => note?.Risk;
         public IReadOnlyList<PowerOption> Options => Info.Options;
@@ -62,9 +68,9 @@ namespace OpTicX.App.ViewModels
         public uint Ac { get => ac; set { if (value != ac) { var _ = Change("ac", value); } else Raise(nameof(Ac)); } }
         public uint Dc { get => dc; set { if (value != dc) { var _ = Change("dc", value); } else Raise(nameof(Dc)); } }
 
-        public ICommand ResetAc { get; }
-        public ICommand ResetDc { get; }
-        public ICommand ToggleHidden { get; }
+        public ICommand ResetAc => resetAc;
+        public ICommand ResetDc => resetDc;
+        public ICommand ToggleHidden => toggle;
 
         public string ErrorMessage { get => errorMessage; private set { if (Set(ref errorMessage, value)) Raise(nameof(HasError)); } }
         public bool HasError => errorMessage != null;

@@ -167,6 +167,16 @@ namespace OpTicX.Engine.Tests
             Assert.Empty(_log);
         }
 
+        [Fact] public void Revert_NoBackup_ChangedValue_DoesNotWrite()
+        {
+            // No saved original and the value is not the applied one: someone else set it, leave it.
+            var c = new FakeChange("a", "5", "0", "1");
+            Engine(c).Revert(_t);
+            Assert.Equal("5", c.Value);
+            Assert.Equal(0, c.Writes);
+            Assert.Empty(_log);
+        }
+
         [Fact] public void Revert_BackupEqualsCurrent_NoWriteNoLog()
         {
             // Saved original equals the applied value (e.g. hand-edited backup): nothing to write.

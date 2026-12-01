@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using OpTicX.App.Infrastructure;
 using OpTicX.App.ViewModels;
 using OpTicX.Engine.Backup;
+using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Changes;
 using OpTicX.Engine.Engine;
 using OpTicX.Engine.Power;
@@ -43,7 +44,7 @@ public class PowerViewModelTests : IDisposable
         backup = new BackupStore(Path.Combine(dir, "m.json"), Path.Combine(dir, "u.json"));
         loc = new Localizer(Path.Combine(dir, "language.txt"), new CultureInfo("en-US"));
         notesFile = Path.Combine(dir, "notes.yaml");
-        File.WriteAllText(notesFile, SetUsb + ":\n  text:\n    es: nota es\n    en: note en\n  recommended: \"0\"\n  risk: low\n");
+        File.WriteAllText(notesFile, SetUsb + ":\n  text:\n    es: nota es\n    en: note en\n  recommended:\n    es: Deshabilitado\n    en: Disabled\n  risk: low\n");
         reader.Items.Add(new PowerSettingInfo
         {
             SubgroupGuid = SubUsb, SubgroupName = "USB", SettingGuid = SetUsb, Name = "USB selective suspend", Description = "Turns off idle ports",
@@ -66,14 +67,14 @@ public class PowerViewModelTests : IDisposable
 
     public void Dispose() { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
 
-    PowerViewModel Vm()
+    PowerViewModel Vm(OperationRunner r = null)
     {
         var ctx = new CliContext
         {
             Engine = new TweakEngine(backup, t => new IChange[0], t => true, log.Add, () => false),
             Registry = reg, Commands = cmd, Log = log.Add,
         };
-        return new PowerViewModel(reader, PowerNotes.Load(notesFile), ctx, runner, loc);
+        return new PowerViewModel(reader, PowerNotes.Load(notesFile), ctx, r ?? runner, loc);
     }
 
     static List<PowerSettingRowViewModel> Visible(PowerViewModel v) => v.Rows.Cast<PowerSettingRowViewModel>().ToList();
@@ -168,6 +169,7 @@ public class PowerViewModelTests : IDisposable
         backup.SaveIfAbsent(Scope.Machine, "power-setting:garbage;calc:x:ac", "1");
         cmd.Default = new CommandResult { ExitCode = 0, Output = "0x00000001 0x00000001" };
         v.RestoreAll.Execute(null);
+        v.ConfirmRestore.Execute(null);
         Assert.Contains(cmd.Calls, c => c.Value == "/setdcvalueindex SCHEME_CURRENT " + SubCpu + " " + SetMin + " 33");
         Assert.DoesNotContain(cmd.Calls, c => c.Value.Contains("garbage"));
         Assert.False(backup.TryGet(Scope.Machine, "power-setting:" + SubCpu + ":" + SetMin + ":dc", out _));
@@ -205,9 +207,13 @@ public class PowerViewModelTests : IDisposable
         Assert.Equal("low", row.Risk);
         loc.Language = "es";
         Assert.Equal("nota es", row.NoteText);
+        Assert.Equal("Recomendado: Deshabilitado", row.RecommendedText);
         var none = Find(v, SetMin);
         Assert.False(none.HasNote);
         Assert.Contains("responsabilidad", none.NoteText);
+        Assert.Equal("", none.RecommendedText);
+        loc.Language = "en";
+        Assert.Equal("Recommended: Disabled", row.RecommendedText);
     }
 
     [Fact]
@@ -253,5 +259,113 @@ public class PowerViewModelTests : IDisposable
         Assert.Empty(cmd.Calls);
         Assert.True(row.HasError);
         Assert.Equal(50u, row.Ac);
+    }
+
+    [Fact]
+    public void CatalogPowerSettingChange_AndScreenChange_SameKey()
+    {
+        Func<string, string, IReadOnlyList<string>> validate = (sub, set) => CatalogValidator.Validate(new Catalog
+        {
+            Tweaks = new List<TweakDefinition>
+            {
+                new TweakDefinition
+                {
+                    Id = "t", Group = "g", Category = "c", Risk = "low", Type = "toggle", Profiles = new List<string>(),
+                    Name = new LocalizedText { Es = "n", En = "n" }, Does = new LocalizedText { Es = "d", En = "d" }, Tradeoff = new LocalizedText(),
+                    Changes = new List<ChangeSpec> { new ChangeSpec { PowerSetting = new PowerSettingSpec { Subgroup = sub, Setting = set, Mode = "ac", Applied = "100", Default = "5" } } },
+                },
+            },
+        });
+        Assert.Empty(validate(SubCpu, SetMin));
+        // The same setting spelled any other way is not a valid catalog entry, so it cannot save a second original.
+        Assert.NotEmpty(validate(SubCpu.ToUpperInvariant(), SetMin));
+        Assert.NotEmpty(validate("SUB_PROCESSOR", "PROCTHROTTLEMIN"));
+
+        var catalogKey = new PowerSettingChange(new PowerSettingSpec { Subgroup = SubCpu, Setting = SetMin, Mode = "ac" }, cmd).Key;
+        var v = Vm();
+        cmd.Default = new CommandResult { ExitCode = 0, Output = "0x00000000 0x00000001 0x00000001" };
+        Find(v, SetMin).Ac = 100;
+        Assert.Equal(new[] { catalogKey }, backup.Keys(Scope.Machine, "power-setting:"));
+    }
+
+    [Fact]
+    public async Task FirstLoadWhileBusy_LoadsWhenRunnerIdle()
+    {
+        var gate = new TaskCompletionSource<bool>();
+        var slow = new OperationRunner(a => { a(); return gate.Task; });
+        var busy = slow.RunAsync(() => { });
+        var v = Vm(slow);
+        Assert.Equal(0, reader.Reads);
+        Assert.Empty(Visible(v));
+        gate.SetResult(true);
+        await busy;
+        Assert.Equal(1, reader.Reads);
+        Assert.Equal(3, Visible(v).Count);
+        var __ = slow.RunAsync(() => { }); // later idle transitions do not reload again
+        Assert.Equal(1, reader.Reads);
+    }
+
+    [Fact]
+    public void RestoreAll_AsksConfirmation_ThenRestores()
+    {
+        var v = Vm();
+        cmd.Default = new CommandResult { ExitCode = 0, Output = "0x00000001 0x00000001" };
+        v.RestoreAll.Execute(null);
+        Assert.True(v.NothingToRestore);
+        Assert.False(v.ShowRestoreConfirm);
+
+        backup.SaveIfAbsent(Scope.Machine, "power-setting:" + SubCpu + ":" + SetMin + ":dc", "33");
+        backup.SaveIfAbsent(Scope.Machine, "power-attr:" + SubCpu + ":" + SetBoost, "1");
+        backup.SaveIfAbsent(Scope.Machine, "power-setting:garbage;calc:x:ac", "1");
+        v.RestoreAll.Execute(null);
+        Assert.Empty(cmd.Calls);
+        Assert.False(v.NothingToRestore);
+        Assert.True(v.ShowRestoreConfirm);
+        Assert.Equal(2, v.PendingRestoreCount);
+
+        v.ConfirmRestore.Execute(null);
+        Assert.Contains(cmd.Calls, c => c.Value == "/setdcvalueindex SCHEME_CURRENT " + SubCpu + " " + SetMin + " 33");
+        Assert.False(backup.TryGet(Scope.Machine, "power-setting:" + SubCpu + ":" + SetMin + ":dc", out _));
+        Assert.False(v.ShowRestoreConfirm);
+        Assert.Equal(0, v.PendingRestoreCount);
+    }
+
+    [Fact]
+    public void RestoreAll_Cancel_DoesNothing()
+    {
+        var v = Vm();
+        backup.SaveIfAbsent(Scope.Machine, "power-setting:" + SubCpu + ":" + SetMin + ":dc", "33");
+        v.RestoreAll.Execute(null);
+        Assert.True(v.ShowRestoreConfirm);
+        v.CancelRestore.Execute(null);
+        Assert.False(v.ShowRestoreConfirm);
+        v.ConfirmRestore.Execute(null); // nothing pending any more
+        Assert.Empty(cmd.Calls);
+        Assert.True(backup.TryGet(Scope.Machine, "power-setting:" + SubCpu + ":" + SetMin + ":dc", out _));
+    }
+
+    [Fact]
+    public void Reload_OldRowsNoLongerNotified_NewRowsAre()
+    {
+        var v = Vm();
+        var old = Find(v, SetUsb);
+        int oldEvents = 0, newCanExecute = 0;
+        old.PropertyChanged += (s, e) => oldEvents++;
+        old.ResetAc.CanExecuteChanged += (s, e) => oldEvents++;
+        v.Reload.Execute(null);
+        oldEvents = 0; // the old rows still belonged to the page while the reload ran
+        var row = Find(v, SetUsb);
+        Assert.NotSame(old, row);
+        var names = new List<string>();
+        row.PropertyChanged += (s, e) => names.Add(e.PropertyName);
+        row.ResetAc.CanExecuteChanged += (s, e) => newCanExecute++;
+
+        loc.Language = "es";
+        Assert.Contains(nameof(PowerSettingRowViewModel.NoteText), names);
+        Assert.Contains(nameof(PowerSettingRowViewModel.RecommendedText), names);
+        cmd.Default = new CommandResult { ExitCode = 0, Output = "0x00000000 0x00000001 0x00000001" };
+        Find(v, SetMin).Ac = 100; // runner goes busy and idle
+        Assert.True(newCanExecute > 0);
+        Assert.Equal(0, oldEvents);
     }
 }

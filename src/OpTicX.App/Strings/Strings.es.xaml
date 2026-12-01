@@ -79,6 +79,11 @@
     <sys:String x:Key="Power.ShowHidden">Mostrar ocultos</sys:String>
     <sys:String x:Key="Power.OnlyOpTicX">Solo los que usa OpTicX</sys:String>
     <sys:String x:Key="Power.RestoreAll">Restaurar todo</sys:String>
+    <sys:String x:Key="Power.RestoreConfirm1">Se van a restaurar</sys:String>
+    <sys:String x:Key="Power.RestoreConfirm2">ajustes de energía, también los que cambió un perfil.</sys:String>
+    <sys:String x:Key="Power.RestoreConfirm">Restaurar</sys:String>
+    <sys:String x:Key="Power.RestoreCancel">Cancelar</sys:String>
+    <sys:String x:Key="Power.NothingToRestore">No hay ajustes de energía que restaurar.</sys:String>
     <sys:String x:Key="Power.ReadErrors">Algunos ajustes no se pudieron leer:</sys:String>
     <sys:String x:Key="Power.Ac">Enchufado</sys:String>
     <sys:String x:Key="Power.Dc">Batería</sys:String>
