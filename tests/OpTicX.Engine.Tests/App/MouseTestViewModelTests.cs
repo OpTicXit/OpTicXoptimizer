@@ -85,4 +85,16 @@ public class MouseTestViewModelTests
         vm.Refresh();
         Assert.Contains("HzText", raised); Assert.Contains("JitterText", raised); Assert.Contains("Verdict", raised);
     }
+
+    [Fact]
+    public void ReportError_SetsLocalizedErrorAndLogsDetail()
+    {
+        var lines = new System.Collections.Generic.List<string>();
+        var loc = new Localizer(Path.Combine(Path.GetTempPath(), "opticx-mtvm-" + System.Guid.NewGuid().ToString("N") + ".txt"), new CultureInfo("es-ES"));
+        var vm = new MouseTestViewModel(loc, lines.Add);
+        vm.ReportError("No se pudo empezar a medir el ratón.", "RegisterRawInputDevices failed (Win32 error 5)");
+        Assert.Equal("No se pudo empezar a medir el ratón.", vm.Error);
+        Assert.True(vm.HasError);
+        Assert.Equal(new[] { "error | mouse-test | RegisterRawInputDevices failed (Win32 error 5)" }, lines);
+    }
 }

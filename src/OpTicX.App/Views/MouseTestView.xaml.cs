@@ -34,8 +34,7 @@ namespace OpTicX.App.Views
             }
             catch (InvalidOperationException ex)
             {
-                System.Diagnostics.Trace.WriteLine("RawMouseHook: " + ex.Message); // technical detail is English-only: trace, not UI
-                vm.Error = TryFindResource("Mouse.Error") as string ?? "";
+                vm.ReportError(TryFindResource("Mouse.Error") as string ?? "", ex.Message);
                 return;
             }
             running = vm; owner = window;

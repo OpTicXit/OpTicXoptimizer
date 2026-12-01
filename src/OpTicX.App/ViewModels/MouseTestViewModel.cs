@@ -10,11 +10,12 @@ namespace OpTicX.App.ViewModels
     public class MouseTestViewModel : ObservableObject
     {
         readonly Localizer loc;
+        readonly Action<string> log;
         bool running;
 
-        public MouseTestViewModel(Localizer loc)
+        public MouseTestViewModel(Localizer loc, Action<string> log = null)
         {
-            this.loc = loc;
+            this.loc = loc; this.log = log;
             Start = new RelayCommand(_ => { Error = null; Stats.Reset(); IsRunning = true; Refresh(); }, _ => !IsRunning);
             Stop = new RelayCommand(_ => IsRunning = false, _ => IsRunning);
         }
@@ -26,6 +27,8 @@ namespace OpTicX.App.ViewModels
         string error;
         // Set by the view when the Raw Input hook cannot be created; cleared on the next Start.
         public string Error { get => error; set { if (Set(ref error, value)) Raise(nameof(HasError)); } }
+        // Localized text for the UI; the technical (English) detail only goes to the app log.
+        public void ReportError(string localizedMessage, string detail) { Error = localizedMessage; log?.Invoke("error | mouse-test | " + detail); }
         public bool HasError => !string.IsNullOrEmpty(error);
 
         public bool IsRunning
