@@ -35,8 +35,10 @@ namespace OpTicX.App.ViewModels
             var all = rows.ToList();
             var members = new HashSet<TweakRowViewModel>(ProfileMath.Members(all, profile));
             bool Warn(TweakRowViewModel r) => ctx.System != null && Compatibility.NeedsLaptopWarning(r.Tweak, ctx.System);
+            // Only what OpTicX saved an original for is reverted; an unreadable tweak is left out.
+            bool Saved(TweakRowViewModel r) { try { return ctx.Engine.HasOriginals(r.Tweak); } catch { return false; } }
             items = members.Where(r => r.Status != RowStatus.Applied).Select(r => new ReviewItemViewModel(r, false, Warn(r), loc))
-                .Concat(all.Where(r => r.Tweak.Type == "toggle" && !members.Contains(r) && (r.Status == RowStatus.Applied || r.Status == RowStatus.Partial))
+                .Concat(all.Where(r => r.Tweak.Type == "toggle" && !members.Contains(r) && (r.Status == RowStatus.Applied || r.Status == RowStatus.Partial) && Saved(r))
                     .Select(r => new ReviewItemViewModel(r, true, Warn(r), loc))).ToList();
             ToApplyCount = items.Count(i => !i.IsRevert);
             ToRevertCount = items.Count(i => i.IsRevert);
@@ -90,7 +92,7 @@ namespace OpTicX.App.ViewModels
                 {
                     try
                     {
-                        if (i.IsRevert) { ctx.Engine.Revert(i.Row.Tweak); res.Reverted++; }
+                        if (i.IsRevert) { ctx.Engine.RevertSaved(i.Row.Tweak); res.Reverted++; }
                         else if (ctx.Engine.Apply(i.Row.Tweak)) res.Applied++;
                     }
                     catch (Exception e)

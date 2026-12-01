@@ -15,22 +15,65 @@ namespace OpTicX.Engine.Tests
             new AppxChange(new AppxSpec { Package = pkg, Applied = "absent", Default = "present" }, _run);
         string Script() => _run.Calls.Last().Value;
 
-        [Fact] public void Appx_ReadAbsentWhenNoOutput()
+        const string CurrentUser = "-NoProfile -NonInteractive -Command \"Get-AppxPackage | Select -Expand Name\"";
+        const string AllUsers = "-NoProfile -NonInteractive -Command \"Get-AppxPackage -AllUsers | Select -Expand Name\"";
+        void List(string args, string output) => _run.Results["powershell.exe " + args] = new CommandResult { ExitCode = 0, Output = output };
+
+        [Fact] public void Appx_ReadAbsentWhenNotListed()
         {
             var c = Make();
             Assert.Equal("absent", c.ReadCurrent());
             Assert.Equal("powershell.exe", _run.Calls[0].Key);
-            Assert.StartsWith("-NoProfile -NonInteractive -Command ", Script());
-            Assert.Contains("Get-AppxPackage -Name 'Microsoft.XboxApp'", Script());
+            Assert.Equal(CurrentUser, Script());
             Assert.Equal("appx:Microsoft.XboxApp", c.Key);
             Assert.Equal(Scope.User, c.Scope);
-            Assert.True(c.TargetExists());
         }
 
-        [Fact] public void Appx_ReadPresentWhenOutput()
+        [Fact] public void Appx_ReadPresentWhenListed()
         {
-            _run.Default = new CommandResult { ExitCode = 0, Output = "Microsoft.XboxApp_1.0_x64__abc\r\n" };
+            List(CurrentUser, "Microsoft.Other\r\nmicrosoft.xboxapp\r\n");
             Assert.Equal("present", Make().ReadCurrent());
+        }
+
+        [Fact] public void Appx_TargetExists_CurrentUserCopy_NoAllUsersCall()
+        {
+            List(CurrentUser, "Microsoft.XboxApp\r\n");
+            Assert.True(Make().TargetExists());
+            Assert.DoesNotContain(_run.Calls, x => x.Value == AllUsers);
+        }
+
+        [Fact] public void Appx_TargetExists_OtherUserCopy()
+        {
+            List(AllUsers, "Microsoft.XboxApp\r\n");
+            Assert.True(Make().TargetExists());
+        }
+
+        // No copy left for any user: the row is not compatible and Revert skips it.
+        [Fact] public void Appx_TargetExists_FalseWithoutAnyCopy()
+        {
+            Assert.False(Make().TargetExists());
+            Assert.Contains(_run.Calls, x => x.Value == AllUsers);
+        }
+
+        [Fact] public void Appx_ManyDetects_OnePowerShellListing()
+        {
+            List(CurrentUser, "A.One\r\nB.Two\r\n");
+            var pkgs = new[] { "A.One", "B.Two", "C.Three", "D.Four" };
+            foreach (var p in pkgs) Make(p).ReadCurrent();
+            Assert.Single(_run.Calls);
+            foreach (var p in pkgs.Take(2)) Assert.True(Make(p).TargetExists());
+            Assert.Single(_run.Calls);
+        }
+
+        [Fact] public void Appx_WriteDropsCachedListing()
+        {
+            List(CurrentUser, "Microsoft.XboxApp\r\n");
+            var c = Make();
+            Assert.Equal("present", c.ReadCurrent());
+            c.Write("absent");
+            List(CurrentUser, "");
+            Assert.Equal("absent", c.ReadCurrent());
+            Assert.Equal(2, _run.Calls.Count(x => x.Value == CurrentUser));
         }
 
         [Fact] public void Appx_RemoveUsesCurrentUserOnly()

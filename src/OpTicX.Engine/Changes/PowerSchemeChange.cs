@@ -10,7 +10,7 @@ namespace OpTicX.Engine.Changes
     {
         static readonly Regex GuidRx = new Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
         public const string OpticxGuid = "5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b1";
-        const string HighGuid = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c", BalancedGuid = "381b4222-f694-41f0-9685-ff5bb260df2e";
+        public const string HighGuid = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c", BalancedGuid = "381b4222-f694-41f0-9685-ff5bb260df2e";
         readonly PowerSchemeSpec _spec;
         readonly ICommandRunner _runner;
 

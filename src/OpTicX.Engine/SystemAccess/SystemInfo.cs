@@ -11,10 +11,15 @@ namespace OpTicX.Engine.SystemAccess
         public bool IsLaptop { get; private set; }
         public List<string> GpuVendors { get; private set; }
 
-        public bool TamperProtectionOn { get; private set; }
+        // Read on every check, so Detect and "Refresh" see Tamper Protection switched off by hand.
+        public bool TamperProtectionOn => _tamperOn();
+        readonly Func<bool> _tamperOn;
 
         public SystemInfo(int build, bool isLaptop, List<string> gpuVendors, bool tamperProtectionOn = true)
-        { Build = build; IsLaptop = isLaptop; GpuVendors = gpuVendors; TamperProtectionOn = tamperProtectionOn; }
+            : this(build, isLaptop, gpuVendors, () => tamperProtectionOn) { }
+
+        public SystemInfo(int build, bool isLaptop, List<string> gpuVendors, Func<bool> tamperProtectionOn)
+        { Build = build; IsLaptop = isLaptop; GpuVendors = gpuVendors; _tamperOn = tamperProtectionOn; }
 
         // 4 or 0 = off; any other value, or unreadable, = on (the safe assumption).
         public static bool ReadTamperOn(IRegistry reg)
@@ -46,7 +51,8 @@ namespace OpTicX.Engine.SystemAccess
                     var v = VendorOf(o["Name"] as string);
                     if (v != null && !vendors.Contains(v)) vendors.Add(v);
                 }
-            return new SystemInfo(build, laptop, vendors, ReadTamperOn(new WindowsRegistry()));
+            var reg = new WindowsRegistry();
+            return new SystemInfo(build, laptop, vendors, () => ReadTamperOn(reg));
         }
 
         public static string VendorOf(string gpuName)

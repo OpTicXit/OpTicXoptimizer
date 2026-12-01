@@ -26,6 +26,17 @@ public class CompatibilityTests
         Assert.True(Compatibility.IsCompatible(t, new SystemInfo(22631, false, new List<string>(), false)));
     }
 
+    // Detect and "Refresh" see Tamper Protection switched off by hand without restarting the app.
+    [Fact] public void TamperOff_ReadOnEveryCheck()
+    {
+        var t = Tweak(null, null, "tamper-off");
+        var on = true;
+        var s = new SystemInfo(22631, false, new List<string>(), () => on);
+        Assert.False(Compatibility.IsCompatible(t, s));
+        on = false;
+        Assert.True(Compatibility.IsCompatible(t, s));
+    }
+
     [Fact] public void TamperOff_UnreadableMeansOn()
     {
         const string P = @"HKLM\SOFTWARE\Microsoft\Windows Defender\Features";

@@ -5,7 +5,7 @@ using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.Engine.Changes
 {
-    // Preinstalled app, current user only (never -AllUsers, never the provisioned copy).
+    // Preinstalled app: removed for the current user only (never -AllUsers, never the provisioned copy); -AllUsers is only read.
     public class AppxChange : IChange
     {
         public static readonly Regex Name = new Regex(@"\A[A-Za-z0-9.]+\z");
@@ -23,19 +23,32 @@ namespace OpTicX.Engine.Changes
         public Scope Scope { get { return Scope.User; } }
         public string AppliedValue { get { return _spec.Applied; } }
         public string DefaultValue { get { return _spec.Default; } }
-        // A missing package reads as absent, so it already counts as applied.
-        public bool TargetExists() { return true; }
-
-        CommandResult Ps(string script) { return _runner.Run("powershell.exe", "-NoProfile -NonInteractive -Command \"" + script + "\""); }
-
-        public string ReadCurrent()
+        // False when no user has a copy left (nothing to restore): the row is not compatible and Revert skips it.
+        public bool TargetExists()
         {
-            var r = Ps("Get-AppxPackage -Name '" + _spec.Package + "' | Select -First 1 -Expand PackageFullName");
-            if (r.ExitCode != 0) throw new InvalidOperationException("Get-AppxPackage failed (" + r.ExitCode + "): " + r.Output);
-            return string.IsNullOrWhiteSpace(r.Output) ? "absent" : "present";
+            return Listed(CurrentUserScript) || Listed("Get-AppxPackage -AllUsers | Select -Expand Name");
         }
 
+        const string CurrentUserScript = "Get-AppxPackage | Select -Expand Name";
+
+        bool Listed(string script)
+        {
+            var r = PowerShellCache.Listing(_runner, script);
+            if (r.ExitCode != 0) throw new InvalidOperationException("Get-AppxPackage failed (" + r.ExitCode + "): " + r.Output);
+            return PowerShellCache.Lines(r.Output).Contains(_spec.Package);
+        }
+
+        CommandResult Ps(string script) { return PowerShellCache.Run(_runner, script); }
+
+        public string ReadCurrent() { return Listed(CurrentUserScript) ? "present" : "absent"; }
+
         public void Write(string value)
+        {
+            try { WriteCore(value); }
+            finally { PowerShellCache.Clear(_runner); }
+        }
+
+        void WriteCore(string value)
         {
             CommandResult r;
             switch (value)

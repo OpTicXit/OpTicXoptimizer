@@ -124,6 +124,19 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("1", c.Value);
         }
 
+        // Bulk reverts (--revert-all, profile change) touch only what OpTicX saved an original for.
+        [Fact] public void RevertSaved_SkipsAppliedChangeWithoutOriginal()
+        {
+            var mine = new FakeChange("a", "7", "0", "1");
+            var preexisting = new FakeChange("b", "0", "0", "1");
+            var e = Engine(mine, preexisting);
+            e.Apply(_t);
+            e.RevertSaved(_t);
+            Assert.Equal("7", mine.Value);
+            Assert.Equal("0", preexisting.Value);
+            Assert.Equal(0, preexisting.Writes);
+        }
+
         [Fact] public void Apply_Twice_KeepsFirstOriginal()
         {
             var c = new FakeChange("a", "7", "0", "1");

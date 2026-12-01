@@ -54,9 +54,17 @@ namespace OpTicX.Engine.Changes
         public string ReadCurrent()
         {
             var ac = IsAc;
-            if (Opticx && !PowerSchemeChange.OpticxExists(_runner)) return _spec.Default;
+            var query = " " + _spec.Subgroup + " " + _spec.Setting;
+            string output;
+            if (Opticx && !PowerSchemeChange.OpticxExists(_runner))
+            {
+                // Read-only: the value the plan would start with once copied (High performance, else Balanced).
+                var r = _runner.Run("powercfg.exe", "/query " + PowerSchemeChange.HighGuid + query);
+                output = r.ExitCode == 0 ? r.Output ?? "" : Powercfg("/query " + PowerSchemeChange.BalancedGuid + query);
+            }
+            else output = Powercfg("/query " + Target + query);
             // Range settings list min/max/increment as 0x values before the AC and DC indexes.
-            var hex = HexRx.Matches(Powercfg("/query " + Target + " " + _spec.Subgroup + " " + _spec.Setting)).Cast<Match>().ToArray();
+            var hex = HexRx.Matches(output).Cast<Match>().ToArray();
             if (hex.Length < 2) throw new InvalidOperationException("No AC/DC index in powercfg output");
             var m = hex[hex.Length - (ac ? 2 : 1)].Value;
             return uint.Parse(m.Substring(2), NumberStyles.HexNumber, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture);
@@ -66,9 +74,14 @@ namespace OpTicX.Engine.Changes
         {
             if (Opticx) PowerSchemeChange.EnsureOpticx(_runner);
             Powercfg("/set" + (IsAc ? "ac" : "dc") + "valueindex " + Target + " " + _spec.Subgroup + " " + _spec.Setting + " " + value);
-            if (!Opticx) Powercfg("/setactive SCHEME_CURRENT");
-            // Re-apply only when OpTicX is already the active plan; never switch the user's own plan.
-            else if (PowerSchemeChange.ActiveGuid(_runner) == PowerSchemeChange.OpticxGuid) Powercfg("/setactive " + PowerSchemeChange.OpticxGuid);
+            // The value is written: a failed re-apply must not throw, or Apply's rollback would drop a valid backup.
+            try
+            {
+                if (!Opticx) Powercfg("/setactive SCHEME_CURRENT");
+                // Re-apply only when OpTicX is already the active plan; never switch the user's own plan.
+                else if (PowerSchemeChange.ActiveGuid(_runner) == PowerSchemeChange.OpticxGuid) Powercfg("/setactive " + PowerSchemeChange.OpticxGuid);
+            }
+            catch (InvalidOperationException) { }
         }
     }
 }

@@ -116,6 +116,7 @@ namespace OpTicX.App.ViewModels
 
         string Reason()
         {
+            if (Tweak.Conditions != null && Tweak.Conditions.Contains("tamper-off")) return ""; // "Se omite" already says why
             var w = Tweak.Windows;
             if (w != null && (w.Min != null || w.Max != null)) return "Windows build " + w.Min + "-" + w.Max;
             return Tweak.Conditions != null ? string.Join(", ", Tweak.Conditions) : "";

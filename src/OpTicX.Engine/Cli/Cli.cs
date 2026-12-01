@@ -133,9 +133,11 @@ namespace OpTicX.Engine.Engine
                         return 2;
                     }
                     return ForEach(ctx, output, t => t.Group == group && t.Profiles != null && t.Profiles.Contains(profile),
-                        t => { if (!ctx.Engine.Apply(t)) output.WriteLine("skip | " + t.Id + " | not compatible"); });
+                        t => { if (!ctx.Engine.Apply(t)) output.WriteLine("skip | " + t.Id + " | not compatible" + TamperNote(ctx, t)); });
                 case "--revert-all":
-                    var revertRc = ForEach(ctx, output, t => true, ctx.Engine.Revert);
+                    var revertRc = 0;
+                    // Power screen values first, so they go back into the plan that was active when they were
+                    // saved, before opticx-power-plan switches the active plan back.
                     foreach (var key in PowerBackupKeys.Saved(ctx.Engine))
                     {
                         try
@@ -145,7 +147,8 @@ namespace OpTicX.Engine.Engine
                         }
                         catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); }
                     }
-                    return revertRc;
+                    // Only functions with a saved original: never touches what OpTicX did not change.
+                    return Math.Max(revertRc, ForEach(ctx, output, t => true, t => { if (ctx.Engine.HasOriginals(t)) ctx.Engine.RevertSaved(t); }));
                 default: // --detect
                     var rc = 0;
                     foreach (var t in Toggles(ctx).OrderBy(t => t.Id, StringComparer.Ordinal))
@@ -178,6 +181,9 @@ namespace OpTicX.Engine.Engine
             try { log?.Invoke(line); } catch { }
             return true;
         }
+
+        static string TamperNote(CliContext ctx, TweakDefinition t) =>
+            t.Conditions != null && t.Conditions.Contains("tamper-off") && ctx.System != null && ctx.System.TamperProtectionOn ? " (tamper protection on)" : "";
 
         static void Report(CliContext ctx, TextWriter output, string line)
         {

@@ -108,6 +108,40 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("0", _changes["a-id"].Value);
         }
 
+        class FailingChange : FakeChange
+        {
+            public FailingChange(string k) : base(k, "1", "0", "1") { }
+            public override void Write(string value) => throw new InvalidOperationException("denied");
+        }
+
+        // Second change of a multi-change tweak fails: the first stays written with its backup.
+        [Fact] public void ApplyGroup_SecondChangeFails_FirstKeptPartialRc1()
+        {
+            SetSession("seguro");
+            var first = new FakeChange("b1", "1", "0", "1");
+            var backup = new BackupStore(Path.Combine(_dir, "m3.json"), Path.Combine(_dir, "u3.json"));
+            _ctx.Engine = new TweakEngine(backup, t => new IChange[] { first, new FailingChange("b2") }, t => true, _log.Add, () => false);
+            Assert.Equal(1, Run(out var output, "--apply-group", "g1", "--profile", "seguro"));
+            Assert.Contains("ERROR b-id: denied", output);
+            Assert.Equal("0", first.Value);
+            Assert.True(backup.TryGet(Scope.Machine, "b1", out var saved));
+            Assert.Equal("1", saved);
+            Assert.False(backup.TryGet(Scope.Machine, "b2", out _));
+            Assert.Equal(TweakState.Partial, _ctx.Engine.Detect(_ctx.Catalog.Tweaks[0]));
+        }
+
+        [Fact] public void ApplyGroup_TamperOn_SaysWhy()
+        {
+            SetSession("competitivo");
+            _ctx.Catalog.Tweaks[0].Conditions = new List<string> { "tamper-off" }; // b-id
+            _ctx.System = new SystemInfo(26100, false, new List<string>(), true);
+            _ctx.Engine = new TweakEngine(new BackupStore(Path.Combine(_dir, "m2.json"), Path.Combine(_dir, "u2.json")),
+                t => new IChange[] { _changes[t.Id] }, t => Compatibility.IsCompatible(t, _ctx.System), _log.Add, () => false);
+            Assert.Equal(0, Run(out var output, "--apply-group", "g1", "--profile", "competitivo"));
+            Assert.Contains("skip | b-id | not compatible (tamper protection on)", output);
+            Assert.Equal(0, _changes["b-id"].Writes);
+        }
+
         [Fact] public void ApplyGroup_UserScopeAsSystem_ReportsErrorForThatTweak()
         {
             SetSession("competitivo");
@@ -142,8 +176,18 @@ namespace OpTicX.Engine.Tests
 
         [Fact] public void RevertAll_RevertsToggles()
         {
+            _ctx.Engine.Apply(_ctx.Catalog.Tweaks[1]); // a-id
+            Assert.Equal("0", _changes["a-id"].Value);
             Assert.Equal(0, Run(out _, "--revert-all"));
             Assert.Equal("1", _changes["a-id"].Value);
+        }
+
+        [Fact] public void RevertAll_LeavesAppliedWithoutBackupAlone()
+        {
+            _changes["c-id"].Value = "0"; // already at the applied value before OpTicX; no saved original
+            Assert.Equal(0, Run(out _, "--revert-all"));
+            Assert.Equal("0", _changes["c-id"].Value);
+            Assert.Equal(0, _changes["c-id"].Writes);
         }
 
         private void SetSession(string profile)
@@ -198,6 +242,34 @@ namespace OpTicX.Engine.Tests
             Assert.Equal(0, Run(out _, "--revert-all"));
             Assert.Contains(_cmd.Calls, c => c.Value == "/setacvalueindex SCHEME_CURRENT " + sub + " " + set + " 7");
             Assert.Empty(_ctx.Engine.SavedKeys(Scope.Machine, "power-setting:"));
+        }
+
+        class OrderChange : FakeChange
+        {
+            readonly Action onWrite;
+            public OrderChange(Action onWrite) : base("a", "1", "0", "1") { this.onWrite = onWrite; }
+            public override void Write(string value) { onWrite(); base.Write(value); }
+        }
+
+        // Power screen values go back into the plan that was active when they were saved, before
+        // opticx-power-plan (a catalog tweak) switches the active plan back.
+        [Fact] public void RevertAll_PowerScreenBackupsBeforeCatalogTweaks()
+        {
+            const string sub = "54533251-82be-4824-96c1-47b60b740d00", set = "893dee8e-2bef-41e0-89c6-b55d0929964c";
+            int? callsAtTweakRevert = null;
+            _changes["a-id"] = new OrderChange(() => callsAtTweakRevert = callsAtTweakRevert ?? _cmd.Calls.Count);
+            _ctx.Engine.Apply(_ctx.Catalog.Tweaks[1]); // a-id, saves its original
+            callsAtTweakRevert = null;
+            var change = new PowerSettingChange(new PowerSettingSpec { Subgroup = sub, Setting = set, Mode = "ac" }, _cmd);
+            _cmd.Default = new CommandResult { ExitCode = 0, Output = "0x00000007 0x00000007" };
+            _ctx.Engine.SetValue(change, "100", "test");
+            _cmd.Default = new CommandResult { ExitCode = 0, Output = "0x00000064 0x00000064" };
+            _cmd.Calls.Clear();
+            Assert.Equal(0, Run(out _, "--revert-all"));
+            var powerIndex = _cmd.Calls.FindIndex(c => c.Value.StartsWith("/setacvalueindex SCHEME_CURRENT " + sub + " " + set + " 7"));
+            Assert.True(powerIndex >= 0);
+            Assert.NotNull(callsAtTweakRevert);
+            Assert.True(powerIndex < callsAtTweakRevert, "power screen value reverted after the catalog tweaks");
         }
 
         [Fact] public void UnknownArgs_Returns2()

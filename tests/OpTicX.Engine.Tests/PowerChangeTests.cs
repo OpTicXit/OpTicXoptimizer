@@ -114,8 +114,26 @@ namespace OpTicX.Engine.Tests
 
         [Fact] public void Setting_Failure_Throws()
         {
-            Set("/setactive SCHEME_CURRENT", "denied", 5);
+            Set("/setacvalueindex SCHEME_CURRENT " + Sub + " " + Min + " 1", "denied", 5);
             Assert.Throws<InvalidOperationException>(() => Setting("ac").Write("1"));
+        }
+
+        // The value is already written: throwing would make Apply's rollback delete a valid backup.
+        [Fact] public void Setting_ReapplyFailure_DoesNotThrow()
+        {
+            Set("/setactive SCHEME_CURRENT", "denied", 5);
+            Setting("ac").Write("1");
+            Assert.Contains("/setacvalueindex SCHEME_CURRENT " + Sub + " " + Min + " 1", Args());
+        }
+
+        [Fact] public void PowerSetting_Opticx_ActiveSchemeOrReapplyFailure_DoesNotThrow()
+        {
+            Set("/getactivescheme", "denied", 5);
+            OptSetting().Write("100");
+            Set("/getactivescheme", "GUID: " + Opt);
+            Set("/setactive " + Opt, "denied", 5);
+            OptSetting().Write("100");
+            Assert.Equal(2, Args().Count(a => a == "/setacvalueindex " + Opt + " " + Sub + " " + Min + " 100"));
         }
     
         const string Opt = "5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b1", Bal = "381b4222-f694-41f0-9685-ff5bb260df2e";
@@ -148,10 +166,20 @@ namespace OpTicX.Engine.Tests
             Assert.DoesNotContain(Args(), a => a.Contains("SCHEME_CURRENT"));
         }
 
-        [Fact] public void PowerSetting_OpticxMissing_ReadsDefaultWithoutCreating()
+        // Missing plan: read from the plan it would be copied from (High performance, else Balanced), read-only.
+        [Fact] public void PowerSetting_OpticxMissing_ReadsSourcePlanWithoutCreating()
         {
-            Assert.Equal("5", OptSetting().ReadCurrent());
-            Assert.DoesNotContain(Args(), a => a.StartsWith("/duplicatescheme"));
+            Set("/query " + High + " " + Sub + " " + Min, "0x00000064 0x00000005");
+            Assert.Equal("100", OptSetting().ReadCurrent());
+            Assert.DoesNotContain(Args(), a => a.StartsWith("/duplicatescheme") || a.StartsWith("/set") || a.StartsWith("/changename"));
+        }
+
+        [Fact] public void PowerSetting_OpticxMissing_NoHighPerformance_ReadsBalanced()
+        {
+            Set("/query " + High + " " + Sub + " " + Min, "no such scheme", 1);
+            Set("/query " + Bal + " " + Sub + " " + Min, "0x00000032 0x00000005");
+            Assert.Equal("50", OptSetting().ReadCurrent());
+            Assert.DoesNotContain(Args(), a => a.StartsWith("/duplicatescheme") || a.StartsWith("/set") || a.StartsWith("/changename"));
         }
 
         [Fact] public void PowerSetting_Opticx_ReappliesWhenActive()

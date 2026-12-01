@@ -15,21 +15,40 @@ namespace OpTicX.Engine.Tests
             new DefenderExclusionChange(new DefenderExclusionSpec { Path = path, Applied = "present", Default = "absent" }, _run);
         string Script() => _run.Calls.Last().Value;
 
+        const string Listing = "-NoProfile -NonInteractive -Command \"if ((Get-Service WinDefend -ErrorAction SilentlyContinue).Status -ne 'Running') { exit 4 }; (Get-MpPreference -ErrorAction Stop).ExclusionPath\"";
+
         [Fact] public void DefenderExclusion_ReadsAndWrites()
         {
             var c = Make();
             Assert.Equal("defender-exclusion:c:\\games\\valorant", c.Key);
             Assert.Equal(Scope.Machine, c.Scope);
-            _run.Default = new CommandResult { ExitCode = 0, Output = "True\r\n" };
+            _run.Default = new CommandResult { ExitCode = 0, Output = "D:\\Other\r\nc:\\games\\valorant\r\n" };
+            Assert.True(c.TargetExists());
             Assert.Equal("present", c.ReadCurrent());
-            Assert.Contains("(Get-MpPreference).ExclusionPath -contains 'C:\\Games\\Valorant'", Script());
-            _run.Default = new CommandResult { ExitCode = 0, Output = "False\r\n" };
-            Assert.Equal("absent", c.ReadCurrent());
+            Assert.Equal(Listing, Script());
+            c.Write("absent");
+            _run.Default = new CommandResult { ExitCode = 0, Output = "D:\\Other\r\n" };
+            Assert.Equal("absent", c.ReadCurrent()); // the Write dropped the cached listing
             c.Write("present");
             Assert.Contains("Add-MpPreference -ExclusionPath 'C:\\Games\\Valorant'", Script());
             c.Write("absent");
             Assert.Contains("Remove-MpPreference -ExclusionPath 'C:\\Games\\Valorant'", Script());
             Assert.All(_run.Calls, x => Assert.Equal("powershell.exe", x.Key));
+        }
+
+        // Third-party antivirus (WinDefend stopped) or Get-MpPreference failing: not compatible, Revert skips it.
+        [Theory] [InlineData(4)] [InlineData(1)]
+        public void DefenderExclusion_TargetMissing_WhenDefenderUnavailable(int exit)
+        {
+            _run.Default = new CommandResult { ExitCode = exit, Output = "0x800106ba" };
+            Assert.False(Make().TargetExists());
+        }
+
+        [Fact] public void DefenderExclusion_ManyReads_OnePowerShell()
+        {
+            foreach (var p in new[] { @"C:\XboxGames", @"C:\Program Files\EA Games", @"C:\Games\Valorant" })
+            { var c = Make(p); c.TargetExists(); c.ReadCurrent(); }
+            Assert.Single(_run.Calls);
         }
 
         [Fact] public void DefenderExclusion_NonZeroExitThrowsWithOutput()

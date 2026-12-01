@@ -132,6 +132,29 @@ public class CatalogViewModelTests : IDisposable
         Assert.Equal("Status.NotCompatible", Row(o).NotCompatibleText);
     }
 
+    // "Se omite" already says why; the reason line must not show the Windows build range.
+    [Fact]
+    public void TamperSkipped_ReasonHasNoBuildText()
+    {
+        var d = Def("a", "A", "A");
+        d.Conditions = new List<string> { "tamper-off" };
+        d.Windows = new BuildRange { Min = 19045 };
+        compatible["a"] = false;
+        Assert.DoesNotContain("build", Row(d).IncompatibleReason ?? "");
+    }
+
+    [Fact]
+    public void RefreshAll_DropsCachedPowerShellListings()
+    {
+        var cmd = new FakeCommandRunner();
+        var ctx = Ctx(Def("a", "A", "A"));
+        ctx.Commands = cmd;
+        PowerShellCache.Listing(cmd, "x");
+        new CatalogViewModel(ctx, loc, runner).RefreshAll.Execute(null);
+        PowerShellCache.Listing(cmd, "x");
+        Assert.Equal(2, cmd.Calls.Count);
+    }
+
     [Fact] public void Row_Untouched_NotApplied() => Assert.Equal(RowStatus.NotApplied, Row(Def("a", "A", "A")).Status);
 
     [Fact]

@@ -87,14 +87,21 @@ namespace OpTicX.Engine.Engine
             _backup.Remove(c.Scope, c.Key);
         }
 
-        public void Revert(TweakDefinition t)
+        // Single function (spec 5.3): a change already at the applied value with no saved original gets the Windows default.
+        public void Revert(TweakDefinition t) => Revert(t, false);
+
+        // Bulk reverts (--revert-all, profile change): only changes with a saved original; never touches what OpTicX did not change.
+        public void RevertSaved(TweakDefinition t) => Revert(t, true);
+
+        private void Revert(TweakDefinition t, bool savedOnly)
         {
             foreach (var c in Changes(t))
             {
-                if (!c.TargetExists()) continue;
+                var hasSaved = _backup.TryGet(c.Scope, c.Key, out var saved);
+                if ((savedOnly && !hasSaved) || !c.TargetExists()) continue;
                 var current = c.ReadCurrent();
                 // A saved original wins even if SetValue changed the value since Apply.
-                if (_backup.TryGet(c.Scope, c.Key, out var saved)) Write("revert", t, c, current, saved);
+                if (hasSaved) Write("revert", t, c, current, saved);
                 else if (current == c.AppliedValue) Write("revert", t, c, current, c.DefaultValue);
                 _backup.Remove(c.Scope, c.Key);
             }

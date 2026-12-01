@@ -22,25 +22,31 @@ namespace OpTicX.Engine.Changes
         public Scope Scope { get { return Scope.Machine; } }
         public string AppliedValue { get { return _spec.Applied; } }
         public string DefaultValue { get { return _spec.Default; } }
-        public bool TargetExists() { return true; }
+        // Exits non-zero when Defender is not running (a third-party antivirus) or Get-MpPreference fails.
+        const string ListingScript = "if ((Get-Service WinDefend -ErrorAction SilentlyContinue).Status -ne 'Running') { exit 4 }; (Get-MpPreference -ErrorAction Stop).ExclusionPath";
+
+        // False without Defender: the row is not compatible and Revert skips it without an error.
+        public bool TargetExists() { return PowerShellCache.Listing(_runner, ListingScript).ExitCode == 0; }
 
         CommandResult Ps(string script)
         {
-            var r = _runner.Run("powershell.exe", "-NoProfile -NonInteractive -Command \"" + script + "\"");
+            var r = PowerShellCache.Run(_runner, script);
             if (r.ExitCode != 0) throw new InvalidOperationException("PowerShell failed (" + r.ExitCode + "): " + r.Output);
             return r;
         }
 
         public string ReadCurrent()
         {
-            var o = Ps("(Get-MpPreference).ExclusionPath -contains '" + _spec.Path + "'").Output;
-            return string.Equals((o ?? "").Trim(), "True", StringComparison.OrdinalIgnoreCase) ? "present" : "absent";
+            var r = PowerShellCache.Listing(_runner, ListingScript);
+            if (r.ExitCode != 0) throw new InvalidOperationException("PowerShell failed (" + r.ExitCode + "): " + r.Output);
+            return PowerShellCache.Lines(r.Output).Contains(_spec.Path) ? "present" : "absent";
         }
 
         public void Write(string value)
         {
             if (value != "present" && value != "absent") throw new ArgumentException("Unknown exclusion value: " + value);
-            Ps((value == "present" ? "Add" : "Remove") + "-MpPreference -ExclusionPath '" + _spec.Path + "'");
+            try { Ps((value == "present" ? "Add" : "Remove") + "-MpPreference -ExclusionPath '" + _spec.Path + "'"); }
+            finally { PowerShellCache.Clear(_runner); }
         }
     }
 }

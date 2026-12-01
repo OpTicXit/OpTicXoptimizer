@@ -85,6 +85,18 @@ public class ReviewViewModelTests : ReviewFixture
     }
 
     [Fact]
+    public void Review_AppliedWithoutOriginal_NotListedForRevert()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("m", "seguro"), Def("pre", "extremo"));
+        fakes["pre"].Value = "0"; // already applied before OpTicX, nothing saved
+        rows[1].Refresh();
+        Assert.Equal(RowStatus.Applied, rows[1].Status);
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc);
+        Assert.Equal(0, r.ToRevertCount);
+        Assert.DoesNotContain(r.Items.Cast<ReviewItemViewModel>(), i => i.Row.Tweak.Id == "pre");
+    }
+
+    [Fact]
     public void Review_Unchecked_NotApplied()
     {
         var r = Review("seguro", Def("a", "seguro"), Def("b", "seguro"));
