@@ -1,6 +1,8 @@
 using System;
+using System.Linq;
 using System.Globalization;
 using System.IO;
+using OpTicX.Engine.Install;
 using System.Windows;
 using OpTicX.App.Infrastructure;
 using OpTicX.App.ViewModels;
@@ -25,8 +27,32 @@ namespace OpTicX.App
             var localizer = new Localizer(settings, CultureInfo.CurrentUICulture);
             ApplyLanguage(localizer.Language);
             localizer.LanguageChanged += (s, a) => ApplyLanguage(localizer.Language);
+            if (e.Args.Contains("--uninstall")) { RunUninstall(); Shutdown(); return; }
             vm = new MainViewModel(() => CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")), localizer);
             new MainWindow { DataContext = vm }.Show();
+        }
+
+        void RunUninstall()
+        {
+            Action<string> log = m => { try { CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")).Log?.Invoke(m); } catch { } };
+            string T(string k) => TryFindResource(k) as string ?? k;
+            UninstallFlow.Run(
+                () =>
+                {
+                    var r = MessageBox.Show(T("Uninstall.Ask"), "OpTicXoptimizer", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+                    return r == MessageBoxResult.Yes ? UninstallChoice.RevertAndUninstall : r == MessageBoxResult.No ? UninstallChoice.UninstallOnly : UninstallChoice.Cancel;
+                },
+                () =>
+                {
+                    try { return Cli.Run(new[] { "--revert-all" }, CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")), TextWriter.Null); }
+                    catch (Exception ex) { log("error | uninstall | " + ex); return 1; }
+                },
+                () =>
+                {
+                    try { Installer.CreateDefault().Uninstall(); }
+                    catch (Exception ex) { log("error | uninstall | " + ex); throw; }
+                },
+                k => MessageBox.Show(T(k), "OpTicXoptimizer", MessageBoxButton.OK, k == "Uninstall.Done" ? MessageBoxImage.Information : MessageBoxImage.Warning));
         }
 
         void ApplyLanguage(string lang) =>
