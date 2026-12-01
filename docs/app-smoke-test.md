@@ -115,12 +115,17 @@ Sin tocar el ratón:
    - Esperado: el valor vuelve al por defecto mostrado en la fila.
 4. Pulsa "Ocultar de nuevo" en un ajuste que estaba visible en Opciones de energía (Panel de control, Cambiar la configuración del plan, Cambiar la configuración avanzada de energía) y comprueba que desaparece de allí. Luego pulsa "Mostrar" y comprueba que vuelve.
 5. Cambia varios ajustes y pulsa "Restaurar todo".
-   - Esperado: todo queda como antes de empezar (compruébalo con `powercfg /q` y en Opciones de energía).
+   - Esperado: no cambia nada todavía; aparece "Se van a restaurar N ajustes de energía, también los que cambió un perfil." con N igual al número de ajustes cambiados, y los botones "Restaurar" y "Cancelar".
+   - Pulsa "Cancelar": el aviso desaparece y los ajustes siguen cambiados.
+   - Vuelve a pulsar "Restaurar todo" y luego "Restaurar": todo queda como antes de empezar (compruébalo con `powercfg /q` y en Opciones de energía).
+   - Pulsa otra vez "Restaurar todo": aparece "No hay ajustes de energía que restaurar." y no se pide confirmación.
 6. En Ajustes, "Abrir registro".
    - Esperado: hay líneas `set | power-screen | …` de los cambios hechos.
 7. Marca y desmarca "Mostrar ocultos" y "Solo los que usa OpTicX"; pulsa "Actualizar".
    - Esperado: la lista se filtra y recarga sin errores; si algún ajuste no se puede leer, aparece "Algunos ajustes no se pudieron leer:" y el resto sigue usable.
 8. Solo con teclado: Tab recorre búsqueda, casillas, botones y luego cada fila en orden; Espacio y Enter activan los botones.
+9. En un portátil con Modern Standby (S0/AOAC; `powercfg /a` lista el estado S0 como disponible), pulsa "Mostrar" en un ajuste oculto y búscalo en Opciones de energía (Cambiar la configuración avanzada de energía).
+   - Esperado: el ajuste aparece allí. Anota el resultado: la especificación pedía `Attributes=2` y la app solo quita el bit 0x1; si en este portátil no aparece, apúntalo para corregirlo.
 
 ## 12. Probador de ratón
 
@@ -132,6 +137,8 @@ Sin tocar el ratón:
 4. Pulsa "Parar", cambia de página y vuelve.
    - Esperado: la medición se detiene y no sigue leyendo al salir de la página.
 5. Si no se puede empezar, aparece "No se pudo empezar a medir el ratón." sin texto técnico en inglés.
+6. En un PC físico con un ratón de 1000 Hz, pulsa "Empezar a medir" y muévelo sin parar unos 15 segundos.
+   - Esperado: "Variación" es pequeña y estable, sin saltos grandes. Es un valor aproximado: se cronometra en el hilo de la interfaz, así que puede subir un poco si la app está ocupada.
 
 Nota: dentro de una VM el ratón suele informar de coordenadas absolutas, así que los Hz de allí no reflejan el hardware real. La comprobación de verdad necesita un PC físico con un ratón de 1000 Hz y otro de 4000/8000 Hz. En la VM solo se verifica que la página abre, mide algo y para.
 
@@ -143,4 +150,6 @@ Objetivo: anotar el `AcDefault` de los 8 ajustes de `power-notes.yml` en máquin
    - Esperado: valores coherentes con el plan base o "Por defecto: desconocido"; nunca un valor inventado.
 2. Plan personalizado: en Opciones de energía duplica "Alto rendimiento", actívalo y abre "Energía".
    - Esperado: los valores por defecto salen de la base de Alto rendimiento o "Por defecto: desconocido", nunca los de Equilibrado. Esto comprueba la correspondencia de PERSONALITY: 0 es ahorro de energía, 1 alto rendimiento, 2 equilibrado.
-3. Devuelve el plan original y borra el duplicado.
+3. Activa "Máximo rendimiento" (Ultimate Performance; si no aparece en Opciones de energía, créalo con `powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61`) y abre "Energía".
+   - Esperado: los valores por defecto son los de ese plan o "Por defecto: desconocido", nunca los de Equilibrado.
+4. Devuelve el plan original y borra los duplicados.
