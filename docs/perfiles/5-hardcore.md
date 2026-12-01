@@ -13,7 +13,7 @@
 
 ## Requisitos y avisos
 
-- Los mismos que el perfil 4: Protección contra alteraciones apagada a mano.
+- Los mismos que el perfil 4: Protección contra alteraciones apagada a mano. Defender se desactiva solo con directivas, sin tocar sus servicios, y se omite si la protección sigue encendida.
 - **Doble confirmación:**
   - en el playbook, una página de aviso propia más otra de "¿Seguro?";
   - en la app, escribir el nombre del perfil para confirmar.
@@ -27,14 +27,15 @@ Origen: **M** = visto en MiniOS · **N** = nuevo (propuesta).
 | Grupo | Qué hace | Qué pierdes | Rendimiento | Riesgo | Origen |
 |---|---|---|---|---|---|
 | UAC completo | `EnableLUA=0`: desaparece UAC. Todo corre como administrador. Requiere reinicio. | **Las apps de la Tienda (app Xbox, Game Pass, Calculadora, Fotos…) pueden negarse a abrir.** Cualquier programa tiene control total del PC. | Ninguno | Muy alto | M |
-| Windows Update desactivado | Desactiva `wuauserv`, `UsoSvc` y `WaaSMedicSvc`. Además fija la pausa hasta 2099, como MiniOS. | Ningún parche ni a mano. **La Tienda y Game Pass pueden fallar al instalar o actualizar juegos.** | Mínimo | Muy alto | M |
+| Windows Update desactivado | Desactiva `wuauserv` y `UsoSvc` y fija la pausa hasta 2099, como MiniOS. `WaaSMedicSvc` está protegido y no se toca: Windows puede reactivarlos (la app lo muestra como "revertido por Windows"). | Ningún parche ni a mano. **La Tienda y Game Pass pueden fallar al instalar o actualizar juegos.** | Mínimo | Muy alto | M |
 | Ocultar Seguridad y Recuperación en Configuración | `SettingsPageVisibility="hide:windowsdefender;recovery"`. | No ves en Configuración que estás desprotegido, ni tienes a mano "Restablecer este PC". | Ninguno | Alto | M |
 
 ### Marcados por defecto (decidido)
 
 - **UAC completo** y **Windows Update desactivado:** marcados. Es lo que define el perfil.
 - **Ocultar Seguridad/Recuperación:** **desmarcado**, con la etiqueta "Rendimiento: ninguno" visible. Quien lo quiera lo marca a sabiendas.
-- **`cdfs`/`udfs` (lectura de CD, DVD y UDF):** quitado del catálogo. Windows ya los trae desactivados por defecto, así que la función no cambiaba nada.
+
+La lectura de CD, DVD y UDF (`cdfs`/`udfs`) se quitó: Windows ya los trae desactivados por defecto, así que no cambiaba nada.
 
 ## Lo que ni siquiera este perfil hace
 

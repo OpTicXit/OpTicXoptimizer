@@ -195,7 +195,7 @@ Cinco perfiles en escalera: cada uno incluye todo lo del anterior. El detalle de
 
 **Defender en Torneo y Hardcore:**
 - Solo se desactiva si el usuario ha apagado **a mano** la Protección contra alteraciones. El playbook y la app lo explican y abren la página correcta de Seguridad de Windows.
-- Con la protección apagada, el motor desactiva los servicios de Defender (`WinDefend`, `WdNisSvc`, `WdFilter`, `WdBoot`, `WdNisDrv`) y pone sus directivas.
+- Con la protección apagada, el motor pone solo directivas (tiempo real, supervisión de comportamiento, análisis de descargas, nube y envío de muestras). Los servicios de Defender no se tocan.
 - Si la protección sigue encendida, el grupo Defender se salta, queda en el log y la app lo muestra. El resto del perfil se aplica.
 - No se usan trucos para saltarse la Protección contra alteraciones.
 - Si Windows lo reactiva tras una actualización, la app lo muestra como "revertido por Windows".
@@ -203,7 +203,7 @@ Cinco perfiles en escalera: cada uno incluye todo lo del anterior. El detalle de
 **Windows Update, por niveles:**
 - **Todos los perfiles:** la app ofrece pausar las actualizaciones con el mecanismo oficial (hasta 5 semanas) y quitar la pausa.
 - **Torneo:** directiva `NoAutoUpdate=1` y `ExcludeWUDriversInQualityUpdate=1`. En Windows Home estas directivas pueden no respetarse, y la app debe avisarlo.
-- **Hardcore:** servicios `wuauserv`, `UsoSvc` y `WaaSMedicSvc` desactivados, y pausa hasta 2099.
+- **Hardcore:** servicios `wuauserv` y `UsoSvc` desactivados, y pausa hasta 2099. `WaaSMedicSvc` está protegido y no se toca, así que Windows puede reactivar los servicios (la app lo muestra como "revertido por Windows").
 
 **Periféricos a 8000 Hz (Torneo):**
 - Los Hz los elige el periférico en el software del fabricante. El perfil solo hace que el PC los aguante sin tirones.

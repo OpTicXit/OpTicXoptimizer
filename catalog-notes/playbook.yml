@@ -110,16 +110,16 @@ groups:
     text: { es: "Telemetría completa: no pierdes ninguna función", en: "Full telemetry: you lose no features" }
   cpu-power:
     page: review
-    text: { es: "Ahorro de energía de la CPU: más consumo y temperatura en reposo (solo con el plan OpTicX); en portátil, más consumo de batería", en: "CPU power saving: higher idle power use and temperature (OpTicX plan only); on a laptop, more battery drain" }
+    text: { es: "Ahorro de energía de la CPU: más consumo y temperatura en reposo (solo con el plan OpTicX); en portátil, solo cambia con el cargador (la batería no se toca)", en: "CPU power saving: higher idle power use and temperature (OpTicX plan only); on a laptop, only plugged-in values change (battery untouched)" }
   usb-pcie-power:
     page: review
-    text: { es: "Ahorro de energía USB y PCIe: más consumo (solo con el plan OpTicX); en portátil, más consumo de batería", en: "USB and PCIe power saving: higher power use (OpTicX plan only); on a laptop, more battery drain" }
+    text: { es: "Ahorro de energía USB y PCIe: más consumo (solo con el plan OpTicX); en portátil, solo cambia con el cargador (la batería no se toca)", en: "USB and PCIe power saving: higher power use (OpTicX plan only); on a laptop, only plugged-in values change (battery untouched)" }
   network-power:
     page: review
     text: { es: "Ahorro de energía de red: más consumo y sin despertar el PC por red; en portátil, más consumo de batería", en: "Network power saving: higher power use and no wake over the network; on a laptop, more battery drain" }
   cpu-boost:
     page: review
-    text: { es: "Preferencia de rendimiento del procesador: más consumo y temperatura (solo con el plan OpTicX); en portátil, más consumo de batería", en: "Processor performance preference: higher power use and temperature (OpTicX plan only); on a laptop, more battery drain" }
+    text: { es: "Preferencia de rendimiento del procesador: más consumo y temperatura (solo con el plan OpTicX); en portátil, solo cambia con el cargador (la batería no se toca)", en: "Processor performance preference: higher power use and temperature (OpTicX plan only); on a laptop, only plugged-in values change (battery untouched)" }
   foreground-priority:
     page: review
     text: { es: "Prioridad del programa activo: las tareas de fondo van algo más lentas", en: "Active program priority: background tasks run somewhat slower" }

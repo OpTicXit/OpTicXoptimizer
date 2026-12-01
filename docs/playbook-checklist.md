@@ -50,6 +50,7 @@ Anota el valor o el resultado real de cada punto; si no coincide, abre una tarea
 - [ ] La pausa de Windows Update hasta 2099 se respeta en Configuración.
 - [ ] Protección contra alteraciones: valor de `TamperProtection` tras apagarla y encenderla a mano.
 - [ ] Tras aplicar Torneo con la Protección contra alteraciones apagada, `Get-MpComputerStatus` muestra la protección en tiempo real desactivada.
+- [ ] Tras quitar una app preinstalada, `Get-AppxPackage -AllUsers -Name <paquete>` sigue listándola (copia en el sistema), así que Revertir puede reinstalarla.
 - [ ] Las apps quitadas con `currentUserElevated` son las del usuario que inició sesión, no las del administrador.
 - [ ] Valores por defecto de `EnableWebContentEvaluation`, `hypervisorlaunchtype` y del inicio rápido (fast shutdown) en una instalación limpia.
 

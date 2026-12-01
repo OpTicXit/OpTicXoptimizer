@@ -19,7 +19,7 @@ Origen: **D** = ya en el diseño · **C** = ya en el catálogo · **M** = visto 
 | Limitación de red multimedia | `NetworkThrottlingIndex=0xFFFFFFFF`: Windows deja de frenar la red mientras suena audio o vídeo. | Nada. | Bajo | D, C, M |
 | Reserva para tareas de fondo | `SystemResponsiveness=10` (por defecto 20): menos CPU reservada para tareas en segundo plano. | El audio o el streaming de fondo puede ir algo peor mientras juegas. | Bajo | D, M |
 | HAGS (programación de GPU por hardware) | La GPU gestiona su propia memoria (`HwSchMode=2`). Solo si la GPU y el driver lo admiten. Requiere reinicio. | En algunos drivers antiguos puede dar tirones; se revierte. | Bajo | D, M |
-| Plan de energía de alto rendimiento | La CPU no baja de frecuencia tan rápido. | Más consumo. **En portátiles, aviso.** | Bajo | D |
+| Plan de energía de alto rendimiento | Activa el plan "OpTicX Alto rendimiento", una copia de Alto rendimiento (o de Equilibrado si falta). La CPU no baja de frecuencia tan rápido. Los ajustes de energía seleccionados de los demás perfiles se escriben en este plan. | Más consumo. **En portátiles, aviso.** | Bajo | D |
 | Apps en segundo plano | Las apps de la Tienda no se ejecutan escondidas. | Algunas apps (Correo, Teams de la Tienda) no avisan si están cerradas. | Bajo | D |
 | Telemetría básica | Telemetría al mínimo que permite la edición (`AllowTelemetry=1` en Home/Pro). | Nada funcional. | Bajo | D, M |
 | Anuncios y sugerencias | `ContentDeliveryManager` completo (todas las `SubscribedContent-*`, apps instaladas en silencio, sugerencias), "experiencias del consumidor", ID de publicidad. | Sugerencias de Inicio y de Configuración, fondos de Spotlight en la pantalla de bloqueo. | Bajo | M, N |

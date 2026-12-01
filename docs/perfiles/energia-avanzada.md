@@ -29,6 +29,8 @@ No se configuran **todos**, a propósito:
 
 #### Ajustes que configuran los perfiles
 
+Seguro activa el plan "OpTicX Alto rendimiento" (copia de Alto rendimiento, o de Equilibrado si falta). Los ajustes de esta tabla se escriben en ese plan, no en el plan del usuario.
+
 | Ajuste (nombre en Windows) | Valor | Perfil | Qué pierdes |
 |---|---|---|---|
 | Estacionamiento de núcleos, mínimo de núcleos (`CPMINCORES`) | 100 % | Competitivo | Más consumo en reposo |
