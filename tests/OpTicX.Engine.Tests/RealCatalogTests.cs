@@ -93,7 +93,6 @@ namespace OpTicX.Engine.Tests
             ["uac-off"] = ("uac-off", "hardcore", "high"),
             ["wu-off"] = ("wu-off", "hardcore", "high"),
             ["settings-hide-security"] = ("settings-pages", "hardcore", "high"),
-            ["cdfs-udfs-off"] = ("optical-fs", "hardcore", "medium"),
         };
 
         static PlaybookText LoadText()
@@ -138,7 +137,7 @@ namespace OpTicX.Engine.Tests
             // id -> opt-in ("Marcados por defecto (decidido)" in 5-hardcore.md).
             var optIn = new Dictionary<string, bool>
             {
-                ["uac-off"] = false, ["wu-off"] = false, ["settings-hide-security"] = true, ["cdfs-udfs-off"] = true,
+                ["uac-off"] = false, ["wu-off"] = false, ["settings-hide-security"] = true,
             };
             foreach (var kv in optIn)
             {
@@ -184,6 +183,9 @@ namespace OpTicX.Engine.Tests
             Assert.True(byId["cpu-idle-off"].OptIn);
             Assert.Contains("desktop-only", byId["cpu-idle-off"].Conditions ?? new List<string>());
             Assert.True(byId["xhci-msi-affinity"].OptIn);
+            // MSI comes from the controller's INF; deleting MSISupported on revert would hurt, so it is never touched.
+            Assert.DoesNotContain(byId["xhci-msi-affinity"].Changes, c => c.Device?.Name == "MSISupported");
+            Assert.False(byId.ContainsKey("cdfs-udfs-off"), "cdfs/udfs are disabled by default: the function changed nothing");
             Assert.Contains("laptop-warn", byId["usb-device-power-off"].Conditions ?? new List<string>());
         }
 

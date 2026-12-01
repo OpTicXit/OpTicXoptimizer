@@ -32,7 +32,6 @@ No se configuran **todos**, a propósito:
 | Ajuste (nombre en Windows) | Valor | Perfil | Qué pierdes |
 |---|---|---|---|
 | Estacionamiento de núcleos, mínimo de núcleos (`CPMINCORES`) | 100 % | Competitivo | Más consumo en reposo |
-| Modo de impulso de rendimiento del procesador (`PERFBOOSTMODE`) | Agresivo | Competitivo | Más temperatura |
 | Preferencia de rendimiento energético (`PERFEPP`) | 0 (máximo rendimiento) | Competitivo | Más consumo |
 | Configuración de suspensión selectiva USB | Deshabilitado | Competitivo | Más consumo |
 | Tiempo de espera de suspensión selectiva del concentrador USB | 0 (nunca) | Competitivo | Más consumo |

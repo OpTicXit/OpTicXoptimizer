@@ -41,7 +41,7 @@ Origen: **M** = visto en MiniOS · **N** = nuevo (propuesta).
 |---|---|---|---|---|
 | Ahorro de energía de cada dispositivo USB | Desmarca "Permitir que el equipo apague este dispositivo" en cada ratón, teclado, mando, receptor inalámbrico y hub USB (`EnhancedPowerManagementEnabled=0`, `SelectiveSuspendEnabled=0`, `AllowIdleIrpInD3=0`). | Más consumo con el PC en reposo. **Aviso en portátiles.** | Bajo | N |
 | Estados de reposo de la CPU | Procesador al 100 % mínimo y sin reposo profundo (`IDLEDISABLE=1` en el plan de energía). Las interrupciones se atienden al instante. | **Más temperatura, ruido y consumo** siempre, aunque no juegues. **Desmarcado por defecto**; en portátiles, no disponible. | Medio | N |
-| Interrupciones del controlador USB | Pone el controlador USB (xHCI) en modo MSI, si no lo está, y lo atiende con un núcleo distinto del 0 (el más cargado). Menos tirones con 8000 Hz. | Nada visible si va bien. Un valor erróneo puede dejar el USB sin funcionar hasta revertir; hay punto de restauración. **Desmarcado por defecto.** | Alto | N |
+| Interrupciones del controlador USB | Atiende el controlador USB (xHCI) con un núcleo distinto del 0 (el más cargado). No toca el modo MSI, que casi todos traen ya activado. Menos tirones con 8000 Hz. | Nada visible si va bien. Un valor erróneo puede dejar el USB sin funcionar hasta revertir; hay punto de restauración. **Desmarcado por defecto.** | Alto | N |
 | Probador de ratón (en la app) | Mide los Hz reales que llegan a Windows y su variación mientras mueves el ratón. Así ves si los 8000 Hz se cumplen de verdad. | Nada. | — | N |
 
 **Consejos que la app muestra** (no se aplican; son físicos):

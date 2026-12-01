@@ -9,7 +9,6 @@ does:     { es: "Da más prioridad de CPU y de disco a los juegos en el programa
 tradeoff: { es: "No pierdes nada visible.", en: "You lose nothing visible." }
 type: toggle
 changes:
-  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games', name: 'GPU Priority', kind: dword, applied: '8', default: '8' }
   - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games', name: Priority, kind: dword, applied: '6', default: '2' }
   - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games', name: 'Scheduling Category', kind: string, applied: High, default: Medium }
   - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games', name: 'SFIO Priority', kind: string, applied: High, default: Normal }

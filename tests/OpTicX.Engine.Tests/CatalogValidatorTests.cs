@@ -34,6 +34,9 @@ public class CatalogValidatorTests
 
     [Fact] public void DuplicateId() => Expect("duplicate id", Valid(), Valid());
 
+    // A change whose applied value is the default never shows as applied on a stock PC: the row stays Partial.
+    [Fact] public void AppliedEqualsDefault() => ExpectBroken("applied equals default", t => t.Changes[0].Registry.Default = "0");
+
     [Fact] public void MissingNameEs() => ExpectBroken("missing text", t => t.Name.Es = "");
     [Fact] public void MissingNameEn() => ExpectBroken("missing text", t => t.Name.En = null);
     [Fact] public void MissingDoesEs() => ExpectBroken("missing text", t => t.Does.Es = " ");
@@ -116,8 +119,11 @@ public class CatalogValidatorTests
 
     [Theory]
     [InlineData("dword", "4294967295")] [InlineData("dword", "<absent>")] [InlineData("qword", "18446744073709551615")] [InlineData("string", " any text ")]
-    public void RegistryValue_Accepted(string kind, string v) =>
-        ExpectOk(t => { var r = t.Changes[0].Registry; r.Kind = kind; r.Applied = v; r.Default = v; });
+    public void RegistryValue_Accepted(string kind, string v)
+    {
+        ExpectOk(t => { var r = t.Changes[0].Registry; r.Kind = kind; r.Applied = v; r.Default = "0"; });
+        ExpectOk(t => { var r = t.Changes[0].Registry; r.Kind = kind; r.Applied = "0"; r.Default = v; });
+    }
 
     [Theory]
     [InlineData("dword", "0x10")] [InlineData("dword", "010")] [InlineData("dword", "+1")] [InlineData("dword", " 1")] [InlineData("dword", "-1")]

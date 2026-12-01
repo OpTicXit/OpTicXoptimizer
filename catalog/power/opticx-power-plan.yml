@@ -6,7 +6,7 @@ risk: low
 windows: { min: 19045 }
 conditions: [laptop-warn]
 name:     { es: "Plan de energía de alto rendimiento de OpTicX", en: "OpTicX high performance power plan" }
-does:     { es: "Activa el plan «OpTicX Alto rendimiento», una copia del plan Alto rendimiento de Windows: el procesador se mantiene a toda velocidad y con sus núcleos despiertos.", en: "Switches to the 'OpTicX High performance' plan, a copy of the Windows High performance plan: the processor stays at full speed with its cores awake." }
+does:     { es: "Activa el plan «OpTicX Alto rendimiento», una copia del plan Alto rendimiento de Windows (o de Equilibrado si tu PC no lo tiene): el procesador se mantiene a toda velocidad y con sus núcleos despiertos.", en: "Switches to the 'OpTicX High performance' plan, a copy of the Windows High performance plan (or of Balanced if your PC doesn't have it): the processor stays at full speed with its cores awake." }
 tradeoff: { es: "Más consumo y temperatura; en portátiles, menos batería.", en: "Higher power use and heat; on laptops, shorter battery life." }
 type: toggle
 changes:

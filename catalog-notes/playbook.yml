@@ -110,16 +110,16 @@ groups:
     text: { es: "Telemetría completa: no pierdes ninguna función", en: "Full telemetry: you lose no features" }
   cpu-power:
     page: review
-    text: { es: "Ahorro de energía de la CPU: más consumo y temperatura en reposo (solo con el plan OpTicX)", en: "CPU power saving: higher idle power use and temperature (OpTicX plan only)" }
+    text: { es: "Ahorro de energía de la CPU: más consumo y temperatura en reposo (solo con el plan OpTicX); en portátil, más consumo de batería", en: "CPU power saving: higher idle power use and temperature (OpTicX plan only); on a laptop, more battery drain" }
   usb-pcie-power:
     page: review
-    text: { es: "Ahorro de energía USB y PCIe: más consumo (solo con el plan OpTicX)", en: "USB and PCIe power saving: higher power use (OpTicX plan only)" }
+    text: { es: "Ahorro de energía USB y PCIe: más consumo (solo con el plan OpTicX); en portátil, más consumo de batería", en: "USB and PCIe power saving: higher power use (OpTicX plan only); on a laptop, more battery drain" }
   network-power:
     page: review
-    text: { es: "Ahorro de energía de red: más consumo y sin despertar el PC por red", en: "Network power saving: higher power use and no wake over the network" }
+    text: { es: "Ahorro de energía de red: más consumo y sin despertar el PC por red; en portátil, más consumo de batería", en: "Network power saving: higher power use and no wake over the network; on a laptop, more battery drain" }
   cpu-boost:
     page: review
-    text: { es: "Impulso del procesador: más consumo y temperatura (solo con el plan OpTicX)", en: "Processor boost: higher power use and temperature (OpTicX plan only)" }
+    text: { es: "Preferencia de rendimiento del procesador: más consumo y temperatura (solo con el plan OpTicX); en portátil, más consumo de batería", en: "Processor performance preference: higher power use and temperature (OpTicX plan only); on a laptop, more battery drain" }
   foreground-priority:
     page: review
     text: { es: "Prioridad del programa activo: las tareas de fondo van algo más lentas", en: "Active program priority: background tasks run somewhat slower" }
@@ -131,7 +131,7 @@ groups:
     text: { es: "Opciones de energía ocultas: no pierdes nada", en: "Hidden power options: you lose nothing" }
   hibernation:
     page: review
-    text: { es: "Hibernación: sin hibernar ni inicio rápido", en: "Hibernation: no hibernate or fast startup" }
+    text: { es: "Hibernación: sin hibernar ni inicio rápido; en portátil, con la batería agotada se pierde lo no guardado", en: "Hibernation: no hibernate or fast startup; on a laptop, unsaved work is lost when the battery runs out" }
   mouse-accel:
     page: review
     text: { es: "Aceleración del ratón: el ratón se siente distinto", en: "Mouse acceleration: the mouse feels different" }
@@ -179,7 +179,7 @@ groups:
     text: { es: "Hipervisor de Windows: sin WSL 2, Docker Desktop, Windows Sandbox ni Hyper-V", en: "Windows hypervisor: no WSL 2, Docker Desktop, Windows Sandbox or Hyper-V" }
   usb-device-power:
     page: review
-    text: { es: "Ahorro de energía de cada dispositivo USB (para 8000 Hz): algo más de consumo en reposo", en: "Power saving on each USB device (for 8000 Hz): slightly higher idle power use" }
+    text: { es: "Ahorro de energía de cada dispositivo USB (para 8000 Hz): algo más de consumo en reposo; en portátil, más consumo de batería", en: "Power saving on each USB device (for 8000 Hz): slightly higher idle power use; on a laptop, more battery drain" }
   cpu-idle:
     page: torneo
     text: { es: "Reposo del procesador (para 8000 Hz): más temperatura, ruido y consumo siempre", en: "Processor idle (for 8000 Hz): higher temperature, noise and power use all the time" }
@@ -195,9 +195,6 @@ groups:
   settings-pages:
     page: hardcore
     text: { es: "Ocultar Seguridad y Recuperación en Configuración (Rendimiento: ninguno)", en: "Hide Security and Recovery in Settings (Performance: none)" }
-  optical-fs:
-    page: hardcore
-    text: { es: "Lectura de CD, DVD y UDF: puede dejar de leer discos y algunas .iso (Rendimiento: ninguno)", en: "CD, DVD and UDF reading: may stop reading discs and some .iso files (Performance: none)" }
 
 # Status line shown while AME runs the engine; {0} = profile name.
 status:

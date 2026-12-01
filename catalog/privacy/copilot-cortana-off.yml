@@ -6,7 +6,7 @@ risk: low
 windows: { min: 19045 }
 name:     { es: "Desactivar Copilot, Chat, Cortana y la búsqueda web", en: "Turn off Copilot, Chat, Cortana and web search" }
 does:     { es: "Aplica las directivas de Windows que desactivan Copilot, el Chat de Teams en la barra de tareas, Cortana y las sugerencias web en la búsqueda de Inicio.", en: "Applies the Windows policies that turn off Copilot, Teams Chat on the taskbar, Cortana and web suggestions in Start search." }
-tradeoff: { es: "Pierdes Copilot, el Chat de Teams en la barra de tareas y los resultados de Bing en Inicio.", en: "You lose Copilot, Teams Chat on the taskbar and Bing results in Start." }
+tradeoff: { es: "Pierdes Copilot, el Chat de Teams en la barra de tareas y los resultados de Bing en Inicio. En Windows 11 24H2 o posterior puede que la app de Copilot siga instalada.", en: "You lose Copilot, Teams Chat on the taskbar and Bing results in Start. On Windows 11 24H2 or later the Copilot app may stay installed." }
 type: toggle
 changes:
   - registry: { path: 'HKCU\Software\Policies\Microsoft\Windows\WindowsCopilot', name: TurnOffWindowsCopilot, kind: dword, applied: '1', default: '<absent>' }
