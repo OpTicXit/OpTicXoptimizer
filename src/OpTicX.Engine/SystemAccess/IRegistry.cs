@@ -10,5 +10,7 @@ namespace OpTicX.Engine.SystemAccess
         RegistryValueKind? GetValueKind(string fullPath, string name);
         void SetValue(string fullPath, string name, object value, RegistryValueKind kind);
         void DeleteValue(string fullPath, string name);
+        // Names of the direct subkeys; empty when the key does not exist.
+        System.Collections.Generic.IReadOnlyList<string> GetSubKeyNames(string fullPath);
     }
 }

@@ -8,6 +8,7 @@ namespace OpTicX.Engine.Tests.Fakes
     {
         public readonly Dictionary<string, object> Values = new Dictionary<string, object>();
         public readonly Dictionary<string, RegistryValueKind> Kinds = new Dictionary<string, RegistryValueKind>();
+        public readonly HashSet<string> Keys = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
         public static string K(string path, string name) { return path + "|" + name; }
 
         public object GetValue(string fullPath, string name)
@@ -18,6 +19,21 @@ namespace OpTicX.Engine.Tests.Fakes
 
         public void SetValue(string fullPath, string name, object value, RegistryValueKind kind)
         { Values[K(fullPath, name)] = value; Kinds[K(fullPath, name)] = kind; }
+
+        public IReadOnlyList<string> GetSubKeyNames(string fullPath)
+        {
+            var prefix = fullPath + "\\";
+            var paths = new List<string>(Keys);
+            foreach (var k in Values.Keys) paths.Add(k.Substring(0, k.IndexOf('|')));
+            var names = new List<string>();
+            foreach (var p in paths)
+            {
+                if (!p.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase)) continue;
+                var n = p.Substring(prefix.Length).Split('\\')[0];
+                if (!names.Exists(x => string.Equals(x, n, System.StringComparison.OrdinalIgnoreCase))) names.Add(n);
+            }
+            return names;
+        }
 
         public void DeleteValue(string fullPath, string name)
         { Values.Remove(K(fullPath, name)); Kinds.Remove(K(fullPath, name)); }

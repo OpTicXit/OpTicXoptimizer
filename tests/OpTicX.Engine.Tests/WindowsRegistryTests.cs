@@ -53,5 +53,8 @@ namespace OpTicX.Engine.Tests
             using (var b = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64))
                 Assert.Null(b.OpenSubKey(@"Software\WOW6432Node\OpTicXTests"));
         }
+
+        [Fact] public void GetSubKeyNames_MissingKey_Empty() =>
+            Assert.Empty(new WindowsRegistry().GetSubKeyNames(@"HKCU\Software\OpTicX-test-" + Guid.NewGuid().ToString("N")));
     }
 }

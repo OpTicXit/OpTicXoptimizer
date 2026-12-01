@@ -111,13 +111,12 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("7", c.Value);
         }
 
-        [Fact] public void Revert_NotApplied_DoesNotWrite()
+        [Fact] public void Revert_ChangedSinceApply_RestoresSavedOriginal()
         {
             var c = new FakeChange("a", "5", "0", "1");
             _backup.SaveIfAbsent(Scope.Machine, "a", "7");
             Engine(c).Revert(_t);
-            Assert.Equal("5", c.Value);
-            Assert.Equal(0, c.Writes);
+            Assert.Equal("7", c.Value);
             Assert.False(_backup.TryGet(Scope.Machine, "a", out _));
         }
 
@@ -216,6 +215,68 @@ namespace OpTicX.Engine.Tests
             var c = new FakeChange("a", "7", "0", "1");
             Assert.Throws<BackupCorruptException>(() => Engine(c).Apply(_t));
             Assert.Equal(0, c.Writes);
+        }
+
+        private TweakDefinition Toggle() => new TweakDefinition { Id = "tg", Type = "toggle" };
+
+        [Fact] public void Detect_ToggleWithNoChanges_NotCompatible() =>
+            Assert.Equal(TweakState.NotCompatible, Engine().Detect(Toggle()));
+
+        [Fact] public void Apply_ToggleWithNoChanges_SkipsAndReturnsFalse()
+        {
+            Assert.False(Engine().Apply(Toggle()));
+            Assert.Contains(_log, l => l.StartsWith("skip | tg"));
+        }
+
+        [Fact] public void SetValue_SavesOriginalOnce_ThenWrites()
+        {
+            var c = new FakeChange("k", "7", "0", "1");
+            var e = Engine();
+            e.SetValue(c, "1", "src");
+            e.SetValue(c, "2", "src");
+            Assert.Equal("2", c.Value);
+            Assert.True(_backup.TryGet(Scope.Machine, "k", out var saved));
+            Assert.Equal("7", saved);
+            Assert.Contains("set | src | k | 7 -> 1", _log);
+        }
+
+        [Fact] public void RevertValue_RestoresOriginal_RemovesBackup()
+        {
+            var c = new FakeChange("k", "7", "0", "1");
+            var e = Engine();
+            e.SetValue(c, "2", "src");
+            Assert.True(e.RevertValue(c, "src"));
+            Assert.Equal("7", c.Value);
+            Assert.False(_backup.TryGet(Scope.Machine, "k", out _));
+            Assert.Contains("revert | src | k | 2 -> 7", _log);
+        }
+
+        [Fact] public void RevertValue_NoBackup_ReturnsFalse_NoWrite()
+        {
+            var c = new FakeChange("k", "7", "0", "1");
+            Assert.False(Engine().RevertValue(c, "src"));
+            Assert.Equal(0, c.Writes);
+        }
+
+        [Fact] public void ResetValue_WritesDefault_RemovesBackup()
+        {
+            var c = new FakeChange("k", "7", "0", "1");
+            var e = Engine();
+            e.SetValue(c, "2", "src");
+            e.ResetValue(c, "9", "src");
+            Assert.Equal("9", c.Value);
+            Assert.False(_backup.TryGet(Scope.Machine, "k", out _));
+            Assert.Contains("restore-defaults | src | k | 2 -> 9", _log);
+        }
+
+        [Fact] public void SetValue_SharesBackupWithTweak()
+        {
+            var c = new FakeChange("k", "7", "0", "1");
+            var e = Engine(c);
+            e.Apply(_t);
+            e.SetValue(c, "5", "src");
+            e.Revert(_t);
+            Assert.Equal("7", c.Value);
         }
     }
 }

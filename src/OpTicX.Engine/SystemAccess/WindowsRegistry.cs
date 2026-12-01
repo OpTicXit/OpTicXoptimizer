@@ -39,6 +39,13 @@ namespace OpTicX.Engine.SystemAccess
             using (var k = Open(fullPath, true, true, out s)) k.SetValue(name, value, kind);
         }
 
+        public System.Collections.Generic.IReadOnlyList<string> GetSubKeyNames(string fullPath)
+        {
+            string s;
+            using (var k = Open(fullPath, false, false, out s))
+                return k == null ? new string[0] : k.GetSubKeyNames();
+        }
+
         public void DeleteValue(string fullPath, string name)
         {
             string s;

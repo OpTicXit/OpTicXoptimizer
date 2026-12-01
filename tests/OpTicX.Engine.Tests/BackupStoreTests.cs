@@ -168,5 +168,15 @@ namespace OpTicX.Engine.Tests
             Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer", "backup-machine.json"), s.MachineFile);
             Assert.Equal(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpTicXoptimizer", "backup-user.json"), s.UserFile);
         }
+
+        [Fact]
+        public void Keys_FiltersByPrefix()
+        {
+            var s = New();
+            s.SaveIfAbsent(Scope.Machine, "device:a", "1");
+            s.SaveIfAbsent(Scope.Machine, "device:b", "1");
+            s.SaveIfAbsent(Scope.Machine, "power-attr:x", "1");
+            Assert.Equal(2, s.Keys(Scope.Machine, "device:").Count);
+        }
     }
 }

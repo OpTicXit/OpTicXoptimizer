@@ -63,6 +63,13 @@ namespace OpTicX.Engine.Backup
             return true;
         });
 
+        public IReadOnlyList<string> Keys(Scope scope, string prefix)
+        {
+            var result = new List<string>();
+            Locked(scope, path => { foreach (var k in Load(path).Keys) if (k.StartsWith(prefix, StringComparison.Ordinal)) result.Add(k); return false; });
+            return result;
+        }
+
         public void Remove(Scope scope, string key) => Locked(scope, path =>
         {
             var entries = Load(path);

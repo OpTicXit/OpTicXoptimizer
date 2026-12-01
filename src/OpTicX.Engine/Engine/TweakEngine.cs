@@ -30,6 +30,7 @@ namespace OpTicX.Engine.Engine
         {
             if (!_isCompatible(t)) return TweakState.NotCompatible;
             var changes = _resolve(t);
+            if (t.Type == "toggle" && changes.Count == 0) return TweakState.NotCompatible;
             if (changes.Any(c => !c.TargetExists())) return TweakState.NotCompatible;
             var applied = changes.Count(c => c.ReadCurrent() == c.AppliedValue);
             return applied == changes.Count ? TweakState.Applied : applied == 0 ? TweakState.NotApplied : TweakState.Partial;
@@ -57,17 +58,39 @@ namespace OpTicX.Engine.Engine
             return true;
         }
 
+        // Single-change API (power settings screen): same backup keys as tweaks, so Revert of a tweak still finds the original.
+        public void SetValue(IChange c, string value, string source)
+        {
+            var current = c.ReadCurrent();
+            if (current == value) return;
+            _backup.SaveIfAbsent(c.Scope, c.Key, current);
+            WriteChange("set", source, c, current, value);
+        }
+
+        // False (nothing written) when no original was saved.
+        public bool RevertValue(IChange c, string source)
+        {
+            if (!_backup.TryGet(c.Scope, c.Key, out var saved)) return false;
+            WriteChange("revert", source, c, c.ReadCurrent(), saved);
+            _backup.Remove(c.Scope, c.Key);
+            return true;
+        }
+
+        public void ResetValue(IChange c, string windowsDefault, string source)
+        {
+            WriteChange("restore-defaults", source, c, c.ReadCurrent(), windowsDefault);
+            _backup.Remove(c.Scope, c.Key);
+        }
+
         public void Revert(TweakDefinition t)
         {
             foreach (var c in Changes(t))
             {
                 if (!c.TargetExists()) continue;
                 var current = c.ReadCurrent();
-                if (current == c.AppliedValue)
-                {
-                    var target = _backup.TryGet(c.Scope, c.Key, out var saved) ? saved : c.DefaultValue;
-                    Write("revert", t, c, current, target);
-                }
+                // A saved original wins even if SetValue changed the value since Apply.
+                if (_backup.TryGet(c.Scope, c.Key, out var saved)) Write("revert", t, c, current, saved);
+                else if (current == c.AppliedValue) Write("revert", t, c, current, c.DefaultValue);
                 _backup.Remove(c.Scope, c.Key);
             }
         }
@@ -91,11 +114,13 @@ namespace OpTicX.Engine.Engine
             return changes;
         }
 
-        private void Write(string action, TweakDefinition t, IChange c, string before, string after)
+        private void Write(string action, TweakDefinition t, IChange c, string before, string after) => WriteChange(action, t.Id, c, before, after);
+
+        private void WriteChange(string action, string source, IChange c, string before, string after)
         {
             if (before == after) return;
             c.Write(after);
-            _log($"{action} | {t.Id} | {c.Key} | {before} -> {after}");
+            _log($"{action} | {source} | {c.Key} | {before} -> {after}");
         }
     }
 }
