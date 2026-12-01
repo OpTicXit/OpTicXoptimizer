@@ -1,0 +1,16 @@
+id: cpu-idle-off
+group: cpu-idle
+category: power
+profiles: [torneo, hardcore]
+risk: medium
+opt-in: true
+windows: { min: 19045 }
+conditions: [desktop-only]
+name:     { es: "Desactivar los estados de reposo del procesador", en: "Turn off processor idle states" }
+does:     { es: "El procesador nunca entra en reposo, así que atiende al instante las interrupciones de un ratón o teclado de alta frecuencia (como 8000 Hz). Los Hz se eligen en el software del propio periférico; esto solo ayuda a que el PC los aguante. Solo cambia el valor con el PC enchufado. Se aplica dentro del plan «OpTicX Alto rendimiento» del perfil Seguro; si desmarcas ese plan, no tiene efecto. Viene desmarcado y no está disponible en portátiles.", en: "The processor never goes idle, so it services interrupts from a high polling rate mouse or keyboard (such as 8000 Hz) right away. The Hz are set in the peripheral's own software; this only helps the PC keep up. It only changes the plugged-in value. It applies inside the 'OpTicX High performance' plan from the Safe profile; if you untick that plan, it has no effect. It comes unticked and is not available on laptops." }
+tradeoff: { es: "Más temperatura, ruido y consumo todo el tiempo, aunque no estés jugando. El Administrador de tareas puede mostrar el procesador siempre ocupado.", en: "Higher temperature, noise and power use all the time, even when you're not gaming. Task Manager may show the processor as always busy." }
+type: toggle
+changes:
+  - power-setting: { scheme: opticx, mode: ac, subgroup: 54533251-82be-4824-96c1-47b60b740d00, setting: 5d76a2ca-e8c0-402f-a133-2158492d58ad, applied: '1', default: '0' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/previous-versions/mt422913(v=vs.85)", "https://learn.microsoft.com/windows-hardware/customize/power-settings/configure-processor-power-management-options"]

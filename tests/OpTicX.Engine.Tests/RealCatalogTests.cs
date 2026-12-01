@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using OpTicX.Build;
 using OpTicX.Engine.Catalog;
 using Xunit;
 
@@ -35,7 +36,7 @@ namespace OpTicX.Engine.Tests
             Assert.Contains("print-spooler-off", ids);
         }
 
-        // Profile sheets docs/perfiles/1-seguro.md and 2-competitivo.md: id -> (group, first profile, risk).
+        // Profile sheets docs/perfiles/1-seguro.md to 4-torneo.md: id -> (group, first profile, risk).
         static readonly Dictionary<string, (string Group, string First, string Risk)> Sheet = new Dictionary<string, (string, string, string)>
         {
             ["gamedvr-off"] = ("gaming-capture", "seguro", "low"),
@@ -73,7 +74,85 @@ namespace OpTicX.Engine.Tests
             ["appx-todo"] = ("apps-preinstalled", "competitivo", "low"),
             ["appx-teams"] = ("apps-preinstalled", "competitivo", "low"),
             ["appx-family"] = ("apps-preinstalled", "competitivo", "low"),
+            // docs/perfiles/3-extremo.md and 4-torneo.md (incl. 8000 Hz peripherals).
+            ["cpu-mitigations-off"] = ("cpu-mitigations", "extremo", "high"),
+            ["vbs-hvci-off"] = ("vbs-hvci", "extremo", "high"),
+            ["defender-game-exclusions"] = ("defender-exclusions", "extremo", "medium"),
+            ["wsearch-off"] = ("search-index", "extremo", "medium"),
+            ["sysmain-off"] = ("sysmain", "extremo", "medium"),
+            ["fast-shutdown"] = ("fast-shutdown", "extremo", "medium"),
+            ["defender-realtime-off"] = ("defender", "torneo", "high"),
+            ["smartscreen-off"] = ("smartscreen", "torneo", "high"),
+            ["uac-no-prompt"] = ("uac-silent", "torneo", "high"),
+            ["wu-manual"] = ("wu-manual", "torneo", "high"),
+            ["hypervisor-off"] = ("hypervisor", "torneo", "medium"),
+            ["usb-device-power-off"] = ("usb-device-power", "torneo", "low"),
+            ["cpu-idle-off"] = ("cpu-idle", "torneo", "medium"),
+            ["xhci-msi-affinity"] = ("usb-interrupts", "torneo", "high"),
         };
+
+        static PlaybookText LoadText()
+        {
+            var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
+            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "OpTicX.sln"))) dir = dir.Parent;
+            Assert.NotNull(dir);
+            return PlaybookText.Load(Path.Combine(dir.FullName, "catalog-notes", "playbook.yml"));
+        }
+
+        static readonly string[] WarningPages = { "extremo", "torneo", "hardcore" };
+
+        [Fact]
+        public void RealCatalog_ExtremeTorneoGroups()
+        {
+            // Task 5 table: group -> playbook page.
+            var pages = new Dictionary<string, string>
+            {
+                ["cpu-mitigations"] = "extremo", ["vbs-hvci"] = "extremo", ["defender-exclusions"] = "extremo",
+                ["search-index"] = "review", ["sysmain"] = "review", ["fast-shutdown"] = "review",
+                ["defender"] = "torneo", ["smartscreen"] = "torneo", ["uac-silent"] = "torneo", ["wu-manual"] = "torneo",
+                ["hypervisor"] = "torneo", ["usb-device-power"] = "review", ["cpu-idle"] = "torneo", ["usb-interrupts"] = "torneo",
+            };
+            var byId = Load().Tweaks.ToDictionary(t => t.Id);
+            var text = LoadText();
+            foreach (var kv in Sheet.Where(s => s.Value.First == "extremo" || s.Value.First == "torneo"))
+            {
+                Assert.True(byId.TryGetValue(kv.Key, out var t), "missing " + kv.Key);
+                Assert.Equal(kv.Value.Group, t.Group);
+                Assert.Equal(kv.Value.First, CatalogValidator.KnownProfiles.First(t.Profiles.Contains));
+                Assert.True(text.Groups.TryGetValue(t.Group, out var g), "no playbook group " + t.Group);
+                Assert.True(pages[t.Group] == g.Page, t.Group + ": page " + g.Page + ", table says " + pages[t.Group]);
+            }
+            Assert.Equal(pages.Count, Sheet.Count(s => s.Value.First == "extremo" || s.Value.First == "torneo"));
+        }
+
+        [Fact]
+        public void RealCatalog_DefenderNeedsTamperOff()
+        {
+            var t = Load().Tweaks.Single(x => x.Id == "defender-realtime-off");
+            Assert.Contains("tamper-off", t.Conditions ?? new List<string>());
+        }
+
+        [Fact]
+        public void RealCatalog_OptInDesktopOnly()
+        {
+            var byId = Load().Tweaks.ToDictionary(t => t.Id);
+            Assert.True(byId["cpu-idle-off"].OptIn);
+            Assert.Contains("desktop-only", byId["cpu-idle-off"].Conditions ?? new List<string>());
+            Assert.True(byId["xhci-msi-affinity"].OptIn);
+            Assert.Contains("laptop-warn", byId["usb-device-power-off"].Conditions ?? new List<string>());
+        }
+
+        [Fact]
+        public void RealCatalog_HighRiskOnWarningPages()
+        {
+            var text = LoadText();
+            foreach (var t in Load().Tweaks.Where(t => t.Risk == "high"))
+            {
+                Assert.True(text.Groups.TryGetValue(t.Group, out var g), "no playbook group " + t.Group);
+                Assert.True(WarningPages.Contains(g.Page), t.Id + ": high risk on page " + g.Page);
+            }
+            Assert.Contains(Load().Tweaks, t => t.Risk == "high");
+        }
 
         [Fact]
         public void RealCatalog_ProfilesMatchSheets()

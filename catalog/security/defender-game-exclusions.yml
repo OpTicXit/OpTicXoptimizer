@@ -1,0 +1,19 @@
+id: defender-game-exclusions
+group: defender-exclusions
+category: security
+profiles: [extremo, torneo, hardcore]
+risk: medium
+windows: { min: 19045 }
+name:     { es: "Excluir las carpetas de juegos del análisis de Defender", en: "Exclude game folders from Defender scans" }
+does:     { es: "Defender sigue activo, pero deja de analizar las carpetas de Steam, Epic Games, EA, Ubisoft, Battle.net y Xbox (XboxGames). Puede reducir los tirones al cargar y al compilar shaders. Solo cubre las carpetas de instalación por defecto en el disco C.", en: "Defender stays on, but stops scanning the Steam, Epic Games, EA, Ubisoft, Battle.net and Xbox (XboxGames) folders. It can reduce stutter while loading and compiling shaders. It only covers the default install folders on drive C." }
+tradeoff: { es: "Un malware escondido en esas carpetas no se detectaría al leerlo ni al ejecutarlo.", en: "Malware hidden in those folders would not be detected when it is read or run." }
+type: toggle
+changes:
+  - defender-exclusion: { path: 'C:\Program Files (x86)\Steam', applied: present, default: absent }
+  - defender-exclusion: { path: 'C:\Program Files\Epic Games', applied: present, default: absent }
+  - defender-exclusion: { path: 'C:\Program Files\EA Games', applied: present, default: absent }
+  - defender-exclusion: { path: 'C:\Program Files (x86)\Ubisoft', applied: present, default: absent }
+  - defender-exclusion: { path: 'C:\Program Files (x86)\Battle.net', applied: present, default: absent }
+  - defender-exclusion: { path: 'C:\XboxGames', applied: present, default: absent }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/defender-endpoint/microsoft-defender-antivirus-exclusions-configure"]

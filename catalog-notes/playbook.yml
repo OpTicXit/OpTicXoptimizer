@@ -144,6 +144,48 @@ groups:
   apps-preinstalled:
     page: review
     text: { es: "Apps preinstaladas (incl. Teams, también el de trabajo o clase): se reinstalan desde la Tienda", en: "Preinstalled apps (incl. Teams, also for work or school): reinstall them from the Store" }
+  cpu-mitigations:
+    page: extremo
+    text: { es: "Mitigaciones de Spectre y Meltdown: menos protección frente a programas que leen memoria ajena", en: "Spectre and Meltdown mitigations: less protection against programs that read other programs' memory" }
+  vbs-hvci:
+    page: extremo
+    text: { es: "Aislamiento del núcleo (VBS/HVCI): sin protección frente a drivers maliciosos; algunos anticheats lo exigen", en: "Core isolation (VBS/HVCI): no protection against malicious drivers; some anticheats require it" }
+  defender-exclusions:
+    page: extremo
+    text: { es: "Exclusiones de Defender: no analiza las carpetas de Steam, Epic, EA, Ubisoft, Battle.net y Xbox", en: "Defender exclusions: no scanning of the Steam, Epic, EA, Ubisoft, Battle.net and Xbox folders" }
+  search-index:
+    page: review
+    text: { es: "Indexación de búsqueda: buscar en Inicio, el Explorador y Outlook es más lento e incompleto", en: "Search indexing: searching in Start, File Explorer and Outlook is slower and less complete" }
+  sysmain:
+    page: review
+    text: { es: "SysMain (Superfetch): en discos duros o con poca RAM, las apps tardan más en abrir", en: "SysMain (Superfetch): on hard drives or with little RAM, apps take longer to open" }
+  fast-shutdown:
+    page: review
+    text: { es: "Cierre rápido al apagar: las apps con trabajo sin guardar se cierran sin preguntar", en: "Fast shutdown: apps with unsaved work are closed without asking" }
+  defender:
+    page: torneo
+    text: { es: "Defender en tiempo real: sin antivirus (se omite si la Protección contra alteraciones sigue encendida)", en: "Defender real-time protection: no antivirus (skipped while Tamper Protection is on)" }
+  smartscreen:
+    page: torneo
+    text: { es: "SmartScreen: sin avisos al abrir programas descargados ni en webs de phishing", en: "SmartScreen: no warnings when opening downloaded programs or on phishing websites" }
+  uac-silent:
+    page: torneo
+    text: { es: "UAC sin avisos: cualquier programa obtiene permisos de administrador sin preguntar", en: "UAC without prompts: any program gets administrator rights without asking" }
+  wu-manual:
+    page: torneo
+    text: { es: "Windows Update a mano: los parches de seguridad no llegan solos (en Home puede no respetarse)", en: "Manual Windows Update: security patches don't arrive by themselves (Home may ignore it)" }
+  hypervisor:
+    page: torneo
+    text: { es: "Hipervisor de Windows: sin WSL 2, Docker Desktop, Windows Sandbox ni Hyper-V", en: "Windows hypervisor: no WSL 2, Docker Desktop, Windows Sandbox or Hyper-V" }
+  usb-device-power:
+    page: review
+    text: { es: "Ahorro de energía de cada dispositivo USB (para 8000 Hz): algo más de consumo en reposo", en: "Power saving on each USB device (for 8000 Hz): slightly higher idle power use" }
+  cpu-idle:
+    page: torneo
+    text: { es: "Reposo del procesador (para 8000 Hz): más temperatura, ruido y consumo siempre", en: "Processor idle (for 8000 Hz): higher temperature, noise and power use all the time" }
+  usb-interrupts:
+    page: torneo
+    text: { es: "Interrupciones del USB (para 8000 Hz): si falla, el USB deja de funcionar hasta revertir", en: "USB interrupts (for 8000 Hz): if it fails, USB stops working until you revert" }
 
 # Status line shown while AME runs the engine; {0} = profile name.
 status:

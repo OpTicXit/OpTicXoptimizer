@@ -1,0 +1,16 @@
+id: fast-shutdown
+group: fast-shutdown
+category: system
+profiles: [extremo, torneo, hardcore]
+risk: medium
+windows: { min: 19045 }
+name:     { es: "Cerrar rápido las apps colgadas al apagar", en: "Close hung apps quickly at shutdown" }
+does:     { es: "Al apagar o cerrar sesión, Windows no se queda esperando a las apps que no responden: las cierra él solo a los 2 segundos.", en: "When you shut down or sign out, Windows doesn't sit waiting for apps that aren't responding: it closes them by itself after 2 seconds." }
+tradeoff: { es: "Al apagar, las apps con trabajo sin guardar se cierran sin preguntar y pierdes ese trabajo.", en: "At shutdown, apps with unsaved work are closed without asking and that work is lost." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Control Panel\Desktop', name: AutoEndTasks, kind: string, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKCU\Control Panel\Desktop', name: HungAppTimeout, kind: string, applied: '1000', default: '<absent>' }
+  - registry: { path: 'HKCU\Control Panel\Desktop', name: WaitToKillAppTimeout, kind: string, applied: '2000', default: '<absent>' }
+evidence: { status: pending, notes: "valor por defecto por verificar en el PC de prueba: en Windows 10/11 estos valores no suelen existir (en el PC de desarrollo no existen); la fuente es documentación de Windows 2000" }
+sources: ["https://learn.microsoft.com/previous-versions/windows/it-pro/windows-2000-server/cc978624(v=technet.10)"]

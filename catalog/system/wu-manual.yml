@@ -1,0 +1,15 @@
+id: wu-manual
+group: wu-manual
+category: system
+profiles: [torneo, hardcore]
+risk: high
+windows: { min: 19045 }
+name:     { es: "Windows Update solo a mano", en: "Windows Update only by hand" }
+does:     { es: "Windows deja de descargar e instalar actualizaciones por su cuenta: actualizas desde Configuración cuando quieras. Además, Windows Update deja de instalar drivers, para que no sustituya tu driver de NVIDIA, AMD o Intel.", en: "Windows stops downloading and installing updates on its own: you update from Settings whenever you want. Windows Update also stops installing drivers, so it doesn't replace your NVIDIA, AMD or Intel driver." }
+tradeoff: { es: "Los parches de seguridad no llegan solos: acuérdate de actualizar. Los drivers los actualizas tú desde la web del fabricante. En Windows Home estas directivas pueden no respetarse.", en: "Security patches don't arrive by themselves: remember to update. You update drivers yourself from the manufacturer's website. On Windows Home these policies may not be honored." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU', name: NoAutoUpdate, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', name: ExcludeWUDriversInQualityUpdate, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/deployment/update/waas-wu-settings"]

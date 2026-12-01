@@ -1,0 +1,15 @@
+id: uac-no-prompt
+group: uac-silent
+category: security
+profiles: [torneo, hardcore]
+risk: high
+windows: { min: 19045 }
+name:     { es: "UAC sin avisos", en: "UAC without prompts" }
+does:     { es: "En cuentas de administrador, los programas que piden permisos de administrador los obtienen sin mostrar el aviso de UAC. UAC sigue activo, así que la Tienda y Game Pass funcionan.", en: "On administrator accounts, programs that ask for administrator rights get them without showing the UAC prompt. UAC stays on, so the Store and Game Pass keep working." }
+tradeoff: { es: "Cualquier programa que pida permisos de administrador los obtiene sin aviso, también un malware.", en: "Any program that asks for administrator rights gets them without a prompt, malware included." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', name: ConsentPromptBehaviorAdmin, kind: dword, applied: '0', default: '5' }
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', name: PromptOnSecureDesktop, kind: dword, applied: '0', default: '1' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/security/application-security/application-control/user-account-control/settings-and-configuration"]

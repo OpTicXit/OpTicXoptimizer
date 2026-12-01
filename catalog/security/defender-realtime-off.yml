@@ -1,0 +1,21 @@
+id: defender-realtime-off
+group: defender
+category: security
+profiles: [torneo, hardcore]
+risk: high
+windows: { min: 19045 }
+conditions: [tamper-off]
+name:     { es: "Desactivar la protección en tiempo real de Microsoft Defender", en: "Turn off Microsoft Defender real-time protection" }
+does:     { es: "Con directivas, apaga la protección en tiempo real de Defender, la supervisión de comportamiento, el análisis de descargas y adjuntos, la protección en la nube y el envío de muestras a Microsoft. Menos uso de CPU y disco, sobre todo al cargar juegos. Solo se aplica si apagaste a mano la Protección contra alteraciones; si sigue encendida, se omite. Necesita reiniciar.", en: "Through policies, turns off Defender real-time protection, behavior monitoring, scanning of downloads and attachments, cloud protection and sample submission to Microsoft. Less CPU and disk use, especially while loading games. It only applies if you turned off Tamper Protection by hand; while it is on, this is skipped. Needs a restart." }
+tradeoff: { es: "No hay antivirus en tiempo real: una descarga maliciosa se ejecuta sin freno. Ten otro antivirus o no uses este PC para banca ni descargas. Se omite si la Protección contra alteraciones sigue encendida, y Windows puede reactivar Defender tras una actualización grande.", en: "There is no real-time antivirus: a malicious download runs unchecked. Have another antivirus or don't use this PC for banking or downloads. It is skipped while Tamper Protection is on, and Windows may turn Defender back on after a major update." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection', name: DisableRealtimeMonitoring, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection', name: DisableBehaviorMonitoring, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection', name: DisableOnAccessProtection, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection', name: DisableScanOnRealtimeEnable, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection', name: DisableIOAVProtection, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Spynet', name: SpynetReporting, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Spynet', name: SubmitSamplesConsent, kind: dword, applied: '2', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-defender", "https://learn.microsoft.com/defender-endpoint/tamper-protection-overview"]

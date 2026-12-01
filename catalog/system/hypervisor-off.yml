@@ -1,0 +1,14 @@
+id: hypervisor-off
+group: hypervisor
+category: system
+profiles: [torneo, hardcore]
+risk: medium
+windows: { min: 19045 }
+name:     { es: "Desactivar el hipervisor de Windows", en: "Turn off the Windows hypervisor" }
+does:     { es: "Impide que el hipervisor de Windows arranque con el sistema. Completa el apagado del aislamiento del núcleo (VBS). Necesita reiniciar.", en: "Stops the Windows hypervisor from starting with the system. It completes turning off core isolation (VBS). Needs a restart." }
+tradeoff: { es: "Dejan de funcionar WSL 2, Docker Desktop, Windows Sandbox, las máquinas virtuales Hyper-V y el modo Hyper-V de emuladores como BlueStacks. Los anticheats que exigen VBS (como Vanguard o FACEIT) pueden no dejarte jugar.", en: "WSL 2, Docker Desktop, Windows Sandbox, Hyper-V virtual machines and the Hyper-V mode of emulators such as BlueStacks stop working. Anticheats that require VBS (such as Vanguard or FACEIT) may not let you play." }
+type: toggle
+changes:
+  - bcd: { element: hypervisorlaunchtype, applied: 'off', default: '<absent>' }
+evidence: { status: pending, notes: "valor por defecto por verificar en el PC de prueba: <absent> es lo que BcdChange lee si hypervisorlaunchtype no aparece en bcdedit /enum {current}; con Hyper-V, WSL 2 o VBS activos suele aparecer como auto; la app guarda el valor real antes de aplicar" }
+sources: ["https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set"]

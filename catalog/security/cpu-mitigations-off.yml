@@ -1,0 +1,15 @@
+id: cpu-mitigations-off
+group: cpu-mitigations
+category: security
+profiles: [extremo, torneo, hardcore]
+risk: high
+windows: { min: 19045 }
+name:     { es: "Quitar las mitigaciones de Spectre y Meltdown", en: "Turn off Spectre and Meltdown mitigations" }
+does:     { es: "Desactiva las protecciones del procesador contra Spectre (variante 2) y Meltdown. La ganancia es notable en Intel antiguos (hasta la 9.ª generación, más o menos) y casi nula en procesadores recientes. Necesita reiniciar.", en: "Turns off the processor protections against Spectre (variant 2) and Meltdown. The gain is noticeable on older Intel CPUs (up to roughly 9th gen) and close to zero on recent processors. Needs a restart." }
+tradeoff: { es: "Un programa malicioso que ya se ejecute en el PC podría leer la memoria de otros programas, por ejemplo contraseñas. Algunos anticheats (como Vanguard o FACEIT) pueden exigir estas protecciones o el aislamiento del núcleo: si juegas a esos, desmárcalo.", en: "A malicious program already running on the PC could read other programs' memory, such as passwords. Some anticheats (such as Vanguard or FACEIT) may require these protections or core isolation: if you play those, untick it." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', name: FeatureSettingsOverride, kind: dword, applied: '3', default: '<absent>' }
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', name: FeatureSettingsOverrideMask, kind: dword, applied: '3', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://support.microsoft.com/help/4073119"]

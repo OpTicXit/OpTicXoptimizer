@@ -1,0 +1,15 @@
+id: vbs-hvci-off
+group: vbs-hvci
+category: security
+profiles: [extremo, torneo, hardcore]
+risk: high
+windows: { min: 19045 }
+name:     { es: "Desactivar el aislamiento del núcleo (VBS) y la integridad de memoria (HVCI)", en: "Turn off core isolation (VBS) and memory integrity (HVCI)" }
+does:     { es: "Apaga la seguridad basada en virtualización que protege el núcleo de Windows, y con ella la integridad de memoria. Microsoft reconoce que puede restar rendimiento en juegos. Necesita reiniciar.", en: "Turns off the virtualization-based security that protects the Windows kernel, and memory integrity with it. Microsoft acknowledges it can cost gaming performance. Needs a restart." }
+tradeoff: { es: "Pierdes la protección frente a drivers maliciosos o vulnerables, y Seguridad de Windows mostrará un aviso. Algunos anticheats (como Vanguard o FACEIT) pueden exigir VBS/HVCI y no dejarte jugar sin ellos: si juegas a esos, desmárcalo.", en: "You lose protection against malicious or vulnerable drivers, and Windows Security will show a warning. Some anticheats (such as Vanguard or FACEIT) may require VBS/HVCI and not let you play without it: if you play those, untick it." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard', name: EnableVirtualizationBasedSecurity, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity', name: Enabled, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "valor por defecto por verificar en el PC de prueba: en muchos Windows 11 nuevos la integridad de memoria viene activada y Enabled existe con 1; la app guarda el valor real antes de aplicar" }
+sources: ["https://learn.microsoft.com/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity"]

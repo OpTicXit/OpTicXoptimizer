@@ -1,0 +1,17 @@
+id: usb-device-power-off
+group: usb-device-power
+category: input
+profiles: [torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+conditions: [laptop-warn]
+name:     { es: "Quitar el ahorro de energía de cada dispositivo USB", en: "Turn off power saving on each USB device" }
+does:     { es: "Desmarca «Permitir que el equipo apague este dispositivo para ahorrar energía» en ratones, teclados, mandos, receptores inalámbricos y concentradores USB. Ayuda a que un ratón o teclado de alta frecuencia (como 8000 Hz) no se duerma ni llegue tarde. Los Hz se eligen en el software del propio periférico; esto solo ayuda a que el PC los aguante. Puede hacer falta reconectar el dispositivo o reiniciar.", en: "Unticks 'Allow the computer to turn off this device to save power' on USB mice, keyboards, controllers, wireless receivers and hubs. It helps a high polling rate mouse or keyboard (such as 8000 Hz) not to doze off or lag behind. The Hz are set in the peripheral's own software; this only helps the PC keep up. You may need to reconnect the device or restart." }
+tradeoff: { es: "Algo más de consumo con el PC en reposo; en portátiles, menos batería.", en: "Slightly higher power use while the PC is idle; on laptops, less battery." }
+type: toggle
+changes:
+  - device: { enumerator: USB, services: [HidUsb, usbhub, USBHUB3], subkey: 'Device Parameters', name: EnhancedPowerManagementEnabled, kind: dword, applied: '0', default: '1' }
+  - device: { enumerator: USB, services: [HidUsb, usbhub, USBHUB3], subkey: 'Device Parameters', name: AllowIdleIrpInD3, kind: dword, applied: '0', default: '1' }
+  - device: { enumerator: USB, services: [HidUsb, usbhub, USBHUB3], subkey: 'Device Parameters', name: SelectiveSuspendEnabled, kind: dword, applied: '0', default: '1' }
+evidence: { status: pending, notes: "valor por defecto por verificar en el PC de prueba: depende del driver (en el PC de desarrollo, HidUsb tiene EnhancedPowerManagementEnabled y AllowIdleIrpInD3 a 1, SelectiveSuspendEnabled como REG_BINARY, que se salta, y USBHUB3 no tiene estos valores); la app guarda el valor real antes de aplicar" }
+sources: ["https://learn.microsoft.com/windows-hardware/drivers/usbcon/usb-selective-suspend", "https://learn.microsoft.com/windows-hardware/drivers/wdf/user-control-of-device-idle-and-wake-behavior"]

@@ -1,0 +1,14 @@
+id: wsearch-off
+group: search-index
+category: services
+profiles: [extremo, torneo, hardcore]
+risk: medium
+windows: { min: 19045 }
+name:     { es: "Desactivar la indexación de búsqueda", en: "Turn off search indexing" }
+does:     { es: "Desactiva el servicio Windows Search: el disco deja de indexar archivos en segundo plano.", en: "Turns off the Windows Search service: the disk stops indexing files in the background." }
+tradeoff: { es: "La búsqueda en Inicio y en el Explorador es más lenta e incompleta, y también la de Outlook.", en: "Search in Start and File Explorer is slower and less complete, and so is Outlook search." }
+type: toggle
+changes:
+  - service: { name: WSearch, applied: disabled, default: delayed-auto }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]
