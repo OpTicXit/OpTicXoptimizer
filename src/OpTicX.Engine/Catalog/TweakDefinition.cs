@@ -21,6 +21,9 @@ namespace OpTicX.Engine.Catalog
     // One change per Enum\<Enumerator>\*\* instance whose Service is in Services. Kind: dword|binary.
     public class DeviceSpec { public string Enumerator { get; set; } public List<string> Services { get; set; } public string Subkey { get; set; } public string Name { get; set; } public string Kind { get; set; } public string Applied { get; set; } public string Default { get; set; } }
 
+    // One change per Control\Power\PowerSettings\<subgroup>\<setting> key; applied must be "visible".
+    public class PowerAttributesSpec { public string Applied { get; set; } }
+
     // Exactly one member is non-null.
     public class ChangeSpec
     {
@@ -31,6 +34,7 @@ namespace OpTicX.Engine.Catalog
         public PowerSchemeSpec PowerScheme { get; set; }
         public PowerSettingSpec PowerSetting { get; set; }
         public DeviceSpec Device { get; set; }
+        public PowerAttributesSpec PowerAttributes { get; set; }
     }
 
     public class TweakDefinition

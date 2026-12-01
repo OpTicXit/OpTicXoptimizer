@@ -177,6 +177,16 @@ public class CatalogValidatorTests
         Assert.Empty(Run(a, b));
     }
 
+    static ChangeSpec PowAttr(string applied = "visible", string def = null) => new ChangeSpec { PowerAttributes = new PowerAttributesSpec { Applied = applied } };
+
+    [Fact] public void PowerAttributes_Visible_HasNoErrors()
+    {
+        var t = Valid(); t.Changes = new List<ChangeSpec> { PowAttr() };
+        Assert.Empty(Run(t));
+    }
+
+    [Fact] public void PowerAttributes_AppliedMustBeVisible() => ExpectBroken("power-attributes", t => t.Changes = new List<ChangeSpec> { PowAttr("hidden") });
+
     static ChangeSpec Dev(string kind = "dword", string applied = "0", string def = "1", string name = "n") => new ChangeSpec { Device = new DeviceSpec {
         Enumerator = "USB", Services = new List<string> { "hidusb" }, Subkey = "Device Parameters", Name = name, Kind = kind, Applied = applied, Default = def } };
 

@@ -28,6 +28,7 @@ namespace OpTicX.Engine.Changes
                 else if (c.PowerScheme != null) list.Add(new PowerSchemeChange(c.PowerScheme, _runner));
                 else if (c.PowerSetting != null) list.Add(new PowerSettingChange(c.PowerSetting, _runner));
                 else if (c.Device != null) list.AddRange(ExpandDevice(c.Device));
+                else if (c.PowerAttributes != null) list.AddRange(ExpandPowerAttributes());
                 else throw new InvalidOperationException("ChangeSpec in tweak " + t.Id + " has no spec set");
             }
             return list;
@@ -43,6 +44,15 @@ namespace OpTicX.Engine.Changes
         {
             try { return _reg.GetSubKeyNames(path); }
             catch (Exception e) when (Unreadable(e)) { return new string[0]; }
+        }
+
+        // Depth 2 only: DefaultPowerSchemeValues / PossibleValues live one level deeper.
+        IEnumerable<IChange> ExpandPowerAttributes()
+        {
+            var root = PowerAttributeChange.Root.TrimEnd('\\');
+            foreach (var g in SafeSubKeys(root).OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+                foreach (var s in SafeSubKeys(root + "\\" + g).OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+                    yield return new PowerAttributeChange(g, s, _reg);
         }
 
         IEnumerable<IChange> ExpandDevice(DeviceSpec d)

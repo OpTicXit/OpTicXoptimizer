@@ -63,7 +63,7 @@ namespace OpTicX.Engine.Catalog
                 var tweakKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var c in changes)
                 {
-                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device }.Where(x => x != null).ToList();
+                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device, c.PowerAttributes }.Where(x => x != null).ToList();
                     if (specs.Count != 1) { err("change must have exactly one change type"); continue; }
 
                     string applied, def, key;
@@ -107,6 +107,13 @@ namespace OpTicX.Engine.Catalog
                         applied = c.PowerScheme.Applied; def = c.PowerScheme.Default; key = "power-scheme";
                         valueOk = v => SchemeAliases.Contains(v) || (v != null && Guid.IsMatch(v));
                         valueError = "bad power scheme (alias or GUID)";
+                    }
+                    else if (c.PowerAttributes != null)
+                    {
+                        applied = c.PowerAttributes.Applied; key = "power-attributes";
+                        def = "visible"; // no default in this spec; only "visible" is valid
+                        valueOk = v => v == "visible";
+                        valueError = "power-attributes applied must be 'visible'";
                     }
                     else if (c.Device != null)
                     {
