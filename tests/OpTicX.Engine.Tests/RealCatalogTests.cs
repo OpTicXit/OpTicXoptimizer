@@ -155,6 +155,7 @@ namespace OpTicX.Engine.Tests
             Assert.Equal(@"Device Parameters\WDF", wdf.Subkey);
             Assert.Equal(new[] { "USBHUB3" }, wdf.Services);
             Assert.Equal("0", wdf.Applied);
+            Assert.Equal("1", wdf.Default); // observed on both hubs; <absent> would make RestoreDefaults delete it
         }
 
         [Fact]
