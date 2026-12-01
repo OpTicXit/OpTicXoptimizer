@@ -85,6 +85,27 @@ namespace OpTicX.Engine.Tests
             Assert.Null(new DriverStoreReader(r).ReadPackages()[0].PublishedName);
         }
 
+        [Theory]
+        [InlineData("oem123456.inf")]
+        [InlineData("oem1.inf\n")]
+        [InlineData("oem١.inf")]
+        public void ReadPackages_rejects_malformed_oem_names(string def)
+        {
+            var r = new FakeRegistry();
+            var p = Pk + "x.inf_amd64_1";
+            Set(r, p, "", def);
+            Set(r, p, "InfName", "x.inf");
+            Assert.Null(new DriverStoreReader(r).ReadPackages()[0].PublishedName);
+        }
+
+        [Fact] public void ReadPackages_accepts_uppercase_oem()
+        {
+            var r = new FakeRegistry();
+            var p = Pk + "x.inf_amd64_1";
+            Set(r, p, "", "OEM12.INF");
+            Assert.Equal("OEM12.INF", new DriverStoreReader(r).ReadPackages()[0].PublishedName);
+        }
+
         [Fact] public void ReadDevices_reads_numbered_subkeys_only()
         {
             var r = new FakeRegistry();

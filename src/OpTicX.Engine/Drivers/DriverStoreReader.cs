@@ -10,7 +10,7 @@ namespace OpTicX.Engine.Drivers
     {
         const string PackagesKey = @"HKLM\SYSTEM\DriverDatabase\DriverPackages";
         const string ClassKey = @"HKLM\SYSTEM\CurrentControlSet\Control\Class";
-        static readonly Regex Oem = new Regex(@"^oem\d+\.inf$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        static readonly Regex Oem = new Regex(@"\Aoem[0-9]{1,5}\.inf\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         static readonly Regex FourDigits = new Regex(@"^\d{4}$");
         readonly IRegistry _reg;
 
