@@ -11,7 +11,14 @@ namespace OpTicX.Engine.Power
         const uint ACCESS_SUBGROUP = 17, ACCESS_INDIVIDUAL_SETTING = 18;
         const uint ERROR_SUCCESS = 0, ERROR_MORE_DATA = 234, ERROR_NO_MORE_ITEMS = 259;
         const uint REG_DWORD = 4;
-        static readonly Guid BalancedPersonality = new Guid("381b4222-f694-41f0-9685-ff5bb260df2e");
+        static readonly Guid PersonalitySubgroup = new Guid("fea3413e-7e05-4911-9a71-700331f1c294");
+        static readonly Guid PersonalitySetting = new Guid("245d8541-3943-4422-b025-13a784f679b7");
+        static readonly Guid[] Personalities =
+        {
+            new Guid("a1841308-3541-4fab-bc81-f71556f20b4a"), // 0 power saver
+            new Guid("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"), // 1 high performance
+            new Guid("381b4222-f694-41f0-9685-ff5bb260df2e"), // 2 balanced
+        };
 
         [DllImport("powrprof.dll")] static extern uint PowerGetActiveScheme(IntPtr UserRootPowerKey, out IntPtr ActivePolicyGuid);
         [DllImport("powrprof.dll")] static extern uint PowerEnumerate(IntPtr RootPowerKey, IntPtr SchemeGuid, IntPtr SubGroupOfPowerSettingsGuid, uint AccessFlags, uint Index, IntPtr Buffer, ref uint BufferSize);
@@ -58,7 +65,7 @@ namespace OpTicX.Engine.Power
             {
                 rc = read(buf, ref size);
                 if (rc != ERROR_SUCCESS) throw Fail(rc);
-                return (Marshal.PtrToStringUni(buf) ?? "").TrimEnd('\0');
+                return (Marshal.PtrToStringUni(buf, (int)(size / 2)) ?? "").TrimEnd('\0');
             }
             finally { Marshal.FreeHGlobal(buf); }
         }
@@ -100,6 +107,7 @@ namespace OpTicX.Engine.Power
                 using (var pins = new Pins())
                 {
                     var sp = pins.Of(scheme);
+                    var personality = ResolvePersonality(pins, sp, errs);
                     List<Guid> subs;
                     try { subs = Enumerate(sp, IntPtr.Zero, ACCESS_SUBGROUP); }
                     catch (Exception e) { errs.Add("enumerate subgroups: " + e.Message); return result; }
@@ -114,7 +122,7 @@ namespace OpTicX.Engine.Power
                         catch (Exception e) { errs.Add("subgroup " + sub + ": " + e.Message); continue; }
                         foreach (var set in settings)
                         {
-                            try { result.Add(ReadSetting(pins, sp, subp, sub, subName, set)); }
+                            try { result.Add(ReadSetting(pins, sp, personality, subp, sub, subName, set, errs)); }
                             catch (Exception e) { errs.Add("setting " + set + ": " + e.Message); }
                         }
                     }
@@ -124,31 +132,46 @@ namespace OpTicX.Engine.Power
             return result;
         }
 
-        static PowerSettingInfo ReadSetting(Pins pins, IntPtr sp, IntPtr subp, Guid sub, string subName, Guid set)
+        // Defaults need a scheme personality. Built-in plans accept their own GUID; custom plans (Ultimate, OEM,
+        // duplicates) need the one named by their PERSONALITY value. IntPtr.Zero = unknown.
+        static IntPtr ResolvePersonality(Pins pins, IntPtr sp, List<string> errs)
+        {
+            var subp = pins.Of(PersonalitySubgroup);
+            var setp = pins.Of(PersonalitySetting);
+            uint v;
+            if (PowerReadACDefaultIndex(IntPtr.Zero, sp, subp, setp, out v) == ERROR_SUCCESS) return sp;
+            var rc = PowerReadACValueIndex(IntPtr.Zero, sp, subp, setp, out v);
+            if (rc == ERROR_SUCCESS && v < Personalities.Length) return pins.Of(Personalities[v]);
+            errs.Add("default values unknown: cannot resolve the active scheme personality");
+            return IntPtr.Zero;
+        }
+
+        static PowerSettingInfo ReadSetting(Pins pins, IntPtr sp, IntPtr personality, IntPtr subp, Guid sub, string subName, Guid set, List<string> errs)
         {
             var setp = pins.Of(set);
             var info = new PowerSettingInfo { SubgroupGuid = sub.ToString(), SubgroupName = subName, SettingGuid = set.ToString() };
-            info.Name = ReadString((IntPtr b, ref uint s) => PowerReadFriendlyName(IntPtr.Zero, IntPtr.Zero, subp, setp, b, ref s));
+            try { info.Name = ReadString((IntPtr b, ref uint s) => PowerReadFriendlyName(IntPtr.Zero, IntPtr.Zero, subp, setp, b, ref s)); }
+            catch (Win32Exception) { info.Name = null; }
+            if (string.IsNullOrEmpty(info.Name)) { info.Name = info.SettingGuid; errs.Add("setting " + set + ": no friendly name, using the GUID"); }
             try { info.Description = ReadString((IntPtr b, ref uint s) => PowerReadDescription(IntPtr.Zero, IntPtr.Zero, subp, setp, b, ref s)); }
             catch (Win32Exception) { info.Description = ""; } // many settings have no description
             info.Hidden = (PowerReadSettingAttributes(subp, setp) & 1) != 0;
             uint v;
             Ok(PowerReadACValueIndex(IntPtr.Zero, sp, subp, setp, out v)); info.Ac = v;
             Ok(PowerReadDCValueIndex(IntPtr.Zero, sp, subp, setp, out v)); info.Dc = v;
-            // Defaults want a scheme personality; try the active scheme, then Balanced.
-            var bal = pins.Of(BalancedPersonality);
-            if (PowerReadACDefaultIndex(IntPtr.Zero, sp, subp, setp, out v) != ERROR_SUCCESS) Ok(PowerReadACDefaultIndex(IntPtr.Zero, bal, subp, setp, out v));
-            info.AcDefault = v;
-            if (PowerReadDCDefaultIndex(IntPtr.Zero, sp, subp, setp, out v) != ERROR_SUCCESS) Ok(PowerReadDCDefaultIndex(IntPtr.Zero, bal, subp, setp, out v));
-            info.DcDefault = v;
+            if (personality != IntPtr.Zero)
+            {
+                if (PowerReadACDefaultIndex(IntPtr.Zero, personality, subp, setp, out v) == ERROR_SUCCESS) info.AcDefault = v;
+                if (PowerReadDCDefaultIndex(IntPtr.Zero, personality, subp, setp, out v) == ERROR_SUCCESS) info.DcDefault = v;
+            }
 
             var options = new List<PowerOption>();
-            for (uint i = 0; ; i++)
+            var buf = Marshal.AllocHGlobal(4);
+            try
             {
-                uint type, size = 4;
-                var buf = Marshal.AllocHGlobal(4);
-                try
+                for (uint i = 0; ; i++)
                 {
+                    uint type, size = 4;
                     if (PowerReadPossibleValue(IntPtr.Zero, subp, setp, out type, i, buf, ref size) != ERROR_SUCCESS || type != REG_DWORD) break;
                     var value = (uint)Marshal.ReadInt32(buf);
                     string name;
@@ -157,14 +180,15 @@ namespace OpTicX.Engine.Power
                     catch (Win32Exception) { name = value.ToString(); }
                     options.Add(new PowerOption { Value = value, Name = name });
                 }
-                finally { Marshal.FreeHGlobal(buf); }
             }
+            finally { Marshal.FreeHGlobal(buf); }
             info.Options = options;
             if (options.Count == 0)
             {
-                Ok(PowerReadValueMin(IntPtr.Zero, subp, setp, out v)); info.Min = v;
-                Ok(PowerReadValueMax(IntPtr.Zero, subp, setp, out v)); info.Max = v;
-                Ok(PowerReadValueIncrement(IntPtr.Zero, subp, setp, out v)); info.Increment = v;
+                // each part is optional: unreadable stays null
+                if (PowerReadValueMin(IntPtr.Zero, subp, setp, out v) == ERROR_SUCCESS) info.Min = v;
+                if (PowerReadValueMax(IntPtr.Zero, subp, setp, out v) == ERROR_SUCCESS) info.Max = v;
+                if (PowerReadValueIncrement(IntPtr.Zero, subp, setp, out v) == ERROR_SUCCESS) info.Increment = v;
                 try { info.Units = ReadString((IntPtr b, ref uint s) => PowerReadValueUnitsSpecifier(IntPtr.Zero, subp, setp, b, ref s)); }
                 catch (Win32Exception) { info.Units = ""; }
             }

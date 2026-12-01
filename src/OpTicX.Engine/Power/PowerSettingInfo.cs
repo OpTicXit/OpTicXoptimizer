@@ -8,7 +8,8 @@ namespace OpTicX.Engine.Power
     {
         public string SubgroupGuid, SubgroupName, SettingGuid, Name, Description;
         public bool Hidden;
-        public uint Ac, Dc, AcDefault, DcDefault;
+        public uint Ac, Dc;
+        public uint? AcDefault, DcDefault; // null = unknown
         public IReadOnlyList<PowerOption> Options = new PowerOption[0]; // empty when the setting is a range
         public uint? Min, Max, Increment;
         public string Units;
