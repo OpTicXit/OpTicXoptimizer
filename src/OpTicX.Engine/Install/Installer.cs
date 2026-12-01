@@ -35,17 +35,24 @@ namespace OpTicX.Engine.Install
             new ShellShortcuts(),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "OpTicXoptimizer"),
             Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms),
-            dir => Process.Start(new ProcessStartInfo("cmd.exe", "/c ping -n 4 127.0.0.1 >nul & rmdir /s /q \"" + dir + "\"")
+            dir => Process.Start(new ProcessStartInfo("cmd.exe", DeleteCommandLine(dir))
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,
-                WindowStyle = ProcessWindowStyle.Hidden,
                 WorkingDirectory = Path.GetTempPath(), // not inside dir, or rmdir cannot remove it
             })?.Dispose());
+
+        // Retries for about two minutes: the app (and its final message box) may keep its exe locked until the user closes it.
+        public static string DeleteCommandLine(string dir)
+        {
+            var q = "\"" + dir + "\"";
+            return "/c for /l %i in (1,1,120) do @if exist " + q + " (rmdir /s /q " + q + " 2>nul & if exist " + q + " ping -n 2 127.0.0.1 >nul)";
+        }
 
         public void Install(string sourceDir)
         {
             var source = Norm(sourceDir);
+            if (!File.Exists(Path.Combine(source, ExeName))) throw new InvalidOperationException(ExeName + " not found in " + source + "; nothing installed.");
             if (!string.Equals(source, Norm(TargetDir), StringComparison.OrdinalIgnoreCase))
             {
                 foreach (var sub in new[] { "catalog", "catalog-notes" })
@@ -60,7 +67,7 @@ namespace OpTicX.Engine.Install
                     File.Copy(f, Path.Combine(TargetDir, Relative(source, f)), true);
             }
 
-            var version = FileVersionInfo.GetVersionInfo(Exe).FileVersion ?? ""; // throws when the exe is missing
+            var version = FileVersionInfo.GetVersionInfo(Exe).FileVersion ?? "";
             _shortcuts.Create(Lnk, Exe, DisplayName);
             _registry.SetValue(UninstallKey, "DisplayName", DisplayName, RegistryValueKind.String);
             _registry.SetValue(UninstallKey, "DisplayVersion", version, RegistryValueKind.String);

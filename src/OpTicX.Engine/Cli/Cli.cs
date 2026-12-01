@@ -26,10 +26,14 @@ namespace OpTicX.Engine.Engine
         public Action<string> EnsureDataDir; // prepares the profile file's folder; null = Directory.CreateDirectory
         public Installer Installer;
 
+        static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer");
+        public static readonly string DefaultSessionFile = Path.Combine(DataDir, "playbook-session.txt");
+        public static readonly string DefaultLogFile = Path.Combine(DataDir, "log.txt");
+
         public static CliContext CreateDefault(string catalogDir)
         {
-            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer");
-            var log = new FileLog(Path.Combine(dir, "log.txt"), SecureDataDirectory.Ensure).Write;
+            var dir = DataDir;
+            var log = new FileLog(DefaultLogFile, SecureDataDirectory.Ensure).Write;
             var registry = new WindowsRegistry();
             var commands = new ProcessRunner();
             var factory = new ChangeFactory(registry, commands, new ComTaskScheduler());
@@ -41,7 +45,7 @@ namespace OpTicX.Engine.Engine
                 Engine = new TweakEngine(BackupStore.CreateDefault(), factory.Create, t => Compatibility.IsCompatible(t, sys), log),
                 CreateRestorePoint = RestorePoint.TryCreate,
                 ProfileFile = Path.Combine(dir, "profile.txt"),
-                SessionFile = Path.Combine(dir, "playbook-session.txt"),
+                SessionFile = DefaultSessionFile,
                 Log = log,
                 PowerSettings = new PowrProfReader(),
                 PowerNotes = PowerNotes.Load(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(catalogDir.TrimEnd('\\', '/'))), "catalog-notes", "power-notes.yml")),
@@ -107,6 +111,9 @@ namespace OpTicX.Engine.Engine
                     catch (Exception e) { Report(ctx, output, "ERROR: " + e.Message); return 1; }
                     return 0;
                 case "--prepare":
+                    // First, so a failing prepare never leaves an earlier profile's session behind.
+                    try { if (File.Exists(ctx.SessionFile)) File.Delete(ctx.SessionFile); }
+                    catch (Exception e) { Report(ctx, output, "ERROR: " + e.Message); return 1; }
                     ctx.CreateRestorePoint("OpTicXoptimizer", m => ctx.Log?.Invoke(m));
                     try
                     {
@@ -119,13 +126,7 @@ namespace OpTicX.Engine.Engine
                     return 0;
                 case "--apply-group":
                     var group = Value(a, "--apply-group");
-                    string session = null;
-                    try { if (File.Exists(ctx.SessionFile)) session = File.ReadAllText(ctx.SessionFile).Trim(); } catch { }
-                    if (session != profile)
-                    {
-                        Report(ctx, output, "skip | group " + group + " | profile " + profile + " not prepared");
-                        return 0;
-                    }
+                    if (SkipsUnprepared(args, ctx.SessionFile, output, ctx.Log)) return 0;
                     if (!ctx.Catalog.Tweaks.Any(t => t.Group == group))
                     {
                         Report(ctx, output, "ERROR: unknown group " + group);
@@ -142,7 +143,7 @@ namespace OpTicX.Engine.Engine
                             var change = PowerBackupKeys.ChangeFor(key, ctx.Commands, ctx.Registry);
                             if (change != null) ctx.Engine.RevertValue(change, "revert-all");
                         }
-                        catch (Exception e) { revertRc++; Report(ctx, output, "ERROR " + key + ": " + e.Message); }
+                        catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); }
                     }
                     return revertRc;
                 default: // --detect
@@ -159,6 +160,23 @@ namespace OpTicX.Engine.Engine
                     }
                     return rc;
             }
+        }
+
+        // True (skip line printed and logged) for a well-formed --apply-group whose profile the session file does not hold.
+        // Needs no catalog or WMI, so the CLI can call it before building its context.
+        public static bool SkipsUnprepared(string[] args, string sessionFile, TextWriter output, Action<string> log)
+        {
+            if (!ValidateArgs(args)) return false;
+            var a = Strip(args);
+            if (a[0] != "--apply-group") return false;
+            var profile = Value(a, "--profile");
+            string session = null;
+            try { if (File.Exists(sessionFile)) session = File.ReadAllText(sessionFile).Trim(); } catch { }
+            if (session == profile) return false;
+            var line = "skip | group " + Value(a, "--apply-group") + " | profile " + profile + " not prepared";
+            output.WriteLine(line);
+            try { log?.Invoke(line); } catch { }
+            return true;
         }
 
         static void Report(CliContext ctx, TextWriter output, string line)

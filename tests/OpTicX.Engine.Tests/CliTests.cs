@@ -260,6 +260,15 @@ namespace OpTicX.Engine.Tests
             Assert.Contains("ERROR:", output);
         }
 
+        [Fact] public void Prepare_Failing_LeavesNoSession()
+        {
+            SetSession("hardcore"); // an earlier prepare in the same run
+            File.WriteAllText(Path.Combine(_dir, "blocker"), "x");
+            _ctx.ProfileFile = Path.Combine(_dir, "blocker", "profile.txt");
+            Assert.Equal(1, Run(out _, "--prepare", "--profile", "seguro"));
+            Assert.False(File.Exists(_ctx.SessionFile));
+        }
+
         [Fact] public void Prepare_EnsuresProfileFolder_AndFailsWhenUnsafe()
         {
             _ctx.SessionFile = Path.Combine(Path.GetDirectoryName(_ctx.ProfileFile), "playbook-session.txt");

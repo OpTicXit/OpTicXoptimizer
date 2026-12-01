@@ -55,11 +55,17 @@ namespace OpTicX.Build
                 CopyDir(appDir, exe);
                 foreach (var f in new[] { "OpTicX.Cli.exe", "OpTicX.Cli.exe.config" })
                     if (File.Exists(Path.Combine(cliDir, f))) File.Copy(Path.Combine(cliDir, f), Path.Combine(exe, f), true);
+                // Ship the repo catalog that was just validated, not the copy in bin/.
+                foreach (var sub in new[] { "catalog", "catalog-notes" })
+                {
+                    if (Directory.Exists(Path.Combine(exe, sub))) Directory.Delete(Path.Combine(exe, sub), true);
+                    CopyDir(Path.Combine(root, sub), Path.Combine(exe, sub));
+                }
                 Console.WriteLine("Carpeta: " + dir);
 
-                if (sevenZip == null) continue;
                 var apbx = Path.Combine(outDir, "OpTicXoptimizer-" + lang.ToUpperInvariant() + ".apbx");
-                if (File.Exists(apbx)) File.Delete(apbx); // 7z would otherwise add to the old archive
+                if (File.Exists(apbx)) File.Delete(apbx); // stale without 7-Zip; with it, 7z would add to the old archive
+                if (sevenZip == null) continue;
                 // -pmalte is AME's public password, not a secret.
                 var psi = new ProcessStartInfo(sevenZip, "a -t7z -pmalte \"" + apbx + "\" .\\*") { WorkingDirectory = dir, UseShellExecute = false };
                 using (var p = Process.Start(psi))

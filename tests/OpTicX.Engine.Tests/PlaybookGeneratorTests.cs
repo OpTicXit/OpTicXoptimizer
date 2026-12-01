@@ -87,6 +87,27 @@ namespace OpTicX.Engine.Tests
         }
 
         [Fact]
+        public void Validate_RejectsGroupNamedConfirm()
+        {
+            var cat = Cat(T("a", "confirm", "seguro"));
+            Assert.Contains(PlaybookGenerator.Validate(cat, Text(("confirm", "review"))), e => e.Contains("'confirm'") && e.Contains("reserved"));
+        }
+
+        [Fact]
+        public void Validate_RequiresTorneoTamperProtectionLines()
+        {
+            var cat = Cat(T("a", "network", "seguro"));
+            var text = Text(("network", "review"));
+            text.Pages["torneo"].TopLine = null;
+            text.Pages["torneo"].BottomLine = null;
+            text.Pages["torneo"].Link = " ";
+            var errors = PlaybookGenerator.Validate(cat, text);
+            Assert.Contains(errors, e => e.Contains("pages.torneo.top-line"));
+            Assert.Contains(errors, e => e.Contains("pages.torneo.bottom-line"));
+            Assert.Contains(errors, e => e.Contains("pages.torneo.link"));
+        }
+
+        [Fact]
         public void Validate_FlagsGroupBelowItsPage()
         {
             var cat = Cat(T("a", "cpu", "competitivo"));
@@ -164,6 +185,15 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("false", (string)confirm.Attribute("IsChecked"));
             Assert.Equal("profile-hardcore", (string)confirm.Parent.Parent.Attribute("DependsOn"));
             Assert.Same(confirm.Parent.Parent, d.Descendants("CheckboxPage").Last());
+        }
+
+        [Fact]
+        public void Generate_HardcorePrepareRunsBeforeOtherPrepares()
+        {
+            var g = PlaybookGenerator.Generate(Cat(T("a", "network", "seguro")), Text(("network", "review")), "es", "1");
+            var prepares = Actions(g.MainYml).Where(a => a.tag == "run").Select(a => S(a.body, "args")).Where(a => a.StartsWith("--prepare")).ToList();
+            Assert.Equal(5, prepares.Count);
+            Assert.Equal("--prepare --profile hardcore", prepares[0]); // the radio's prepare runs later and wins
         }
 
         [Fact]

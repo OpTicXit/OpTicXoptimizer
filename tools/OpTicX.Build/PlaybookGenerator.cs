@@ -40,6 +40,8 @@ namespace OpTicX.Build
             var groups = ToggleGroups(catalog);
             foreach (var g in groups)
             {
+                // Its Hardcore checkbox would be named hc-confirm and satisfy the Hardcore confirmation.
+                if (g.Key == "confirm") errors.Add("group 'confirm' is reserved (hc-confirm is the Hardcore confirmation)");
                 if (!groupTexts.TryGetValue(g.Key ?? "", out var gt) || gt == null) { errors.Add("group '" + g.Key + "' has no entry in groups"); continue; }
                 if (g.Select(t => t.OptIn).Distinct().Count() > 1) errors.Add("group '" + g.Key + "' mixes opt-in and checked tweaks");
                 if (Rank(gt.Page) < 0) { errors.Add("group '" + g.Key + "' has unknown page '" + gt.Page + "'"); continue; }
@@ -73,6 +75,13 @@ namespace OpTicX.Build
                 Need("pages." + k + ".description", page.Description);
             }
             if (text.Pages != null && text.Pages.TryGetValue("hardcore-confirm", out var confirm) && confirm != null) Need("pages.hardcore-confirm.option", confirm.Option);
+            // Spec 5.5: the Torneo page carries the Tamper Protection instructions and its settings link.
+            if (text.Pages != null && text.Pages.TryGetValue("torneo", out var torneo) && torneo != null)
+            {
+                Need("pages.torneo.top-line", torneo.TopLine);
+                Need("pages.torneo.bottom-line", torneo.BottomLine);
+                if (string.IsNullOrWhiteSpace(torneo.Link)) errors.Add("pages.torneo.link is empty");
+            }
             Need("status.install", text.Status?.Install);
             Need("status.apply", text.Status?.Apply);
             return errors;
@@ -135,7 +144,9 @@ namespace OpTicX.Build
             string Gate(string p) => p == "hardcore" ? "hc-confirm" : "profile-" + p;
 
             var actions = new List<string> { Status(G(text.Status.Install)), Run("--install", exitCodes: "{'!0': halt}"), Run("--begin") };
-            actions.AddRange(Ladder.Select(p => Run("--prepare --profile " + p, Gate(p))));
+            // Hardcore first: hc-confirm can stay ticked after the user goes back and picks another profile,
+            // so the radio choice's prepare must run last and overwrite the session.
+            actions.AddRange(Ladder.OrderBy(p => p == "hardcore" ? 0 : 1).Select(p => Run("--prepare --profile " + p, Gate(p))));
             for (var i = 0; i < Ladder.Length; i++)
             {
                 var p = Ladder[i];

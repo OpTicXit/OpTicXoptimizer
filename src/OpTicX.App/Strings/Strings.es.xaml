@@ -107,7 +107,7 @@
     <sys:String x:Key="Mouse.Tip4">Si un juego da tirones a 8000 Hz, prueba 4000 o 2000 Hz. Algunos motores no aguantan 8000.</sys:String>
     <sys:String x:Key="Mouse.Error">No se pudo empezar a medir el ratón.</sys:String>
     <sys:String x:Key="Uninstall.Ask">¿Revertir todos los cambios de OpTicXoptimizer antes de desinstalar? Sí: revertir y desinstalar. No: desinstalar y dejar los cambios. Cancelar: no hacer nada.</sys:String>
-    <sys:String x:Key="Uninstall.RevertFailed">Algunos cambios no se pudieron revertir. El detalle está en %ProgramData%\OpTicXoptimizer\log.txt.</sys:String>
-    <sys:String x:Key="Uninstall.Done">OpTicXoptimizer menu se ha desinstalado. Reinicia el PC para terminar de revertir los cambios que lo necesitan.</sys:String>
+    <sys:String x:Key="Uninstall.RevertFailed">Algunos cambios no se pudieron revertir. El detalle está en C:\ProgramData\OpTicXoptimizer\log.txt.</sys:String>
+    <sys:String x:Key="Uninstall.Done">OpTicXoptimizer menu se ha desinstalado. Si revertiste los cambios, reinicia el PC para terminar.</sys:String>
     <sys:String x:Key="Uninstall.Error">No se pudo desinstalar. El detalle está en el log.</sys:String>
 </ResourceDictionary>

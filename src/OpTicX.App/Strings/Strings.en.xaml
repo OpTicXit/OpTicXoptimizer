@@ -107,7 +107,7 @@
     <sys:String x:Key="Mouse.Tip4">If a game stutters at 8000 Hz, try 4000 or 2000 Hz. Some engines can't handle 8000.</sys:String>
     <sys:String x:Key="Mouse.Error">Could not start measuring the mouse.</sys:String>
     <sys:String x:Key="Uninstall.Ask">Revert all OpTicXoptimizer changes before uninstalling? Yes: revert and uninstall. No: uninstall and keep the changes. Cancel: do nothing.</sys:String>
-    <sys:String x:Key="Uninstall.RevertFailed">Some changes could not be reverted. Details are in %ProgramData%\OpTicXoptimizer\log.txt.</sys:String>
-    <sys:String x:Key="Uninstall.Done">OpTicXoptimizer menu has been uninstalled. Restart the PC to finish reverting the changes that need it.</sys:String>
+    <sys:String x:Key="Uninstall.RevertFailed">Some changes could not be reverted. Details are in C:\ProgramData\OpTicXoptimizer\log.txt.</sys:String>
+    <sys:String x:Key="Uninstall.Done">OpTicXoptimizer menu has been uninstalled. If you reverted the changes, restart the PC to finish.</sys:String>
     <sys:String x:Key="Uninstall.Error">Could not uninstall. Details are in the log.</sys:String>
 </ResourceDictionary>

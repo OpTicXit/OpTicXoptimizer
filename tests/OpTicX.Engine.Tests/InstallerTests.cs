@@ -57,6 +57,23 @@ namespace OpTicX.Engine.Tests
             Assert.True(File.Exists(Path.Combine(_dst, "catalog", "a.yml")));
         }
 
+        [Fact] public void Install_RefusesSourceWithoutApp()
+        {
+            Directory.CreateDirectory(Path.Combine(_dst, "catalog"));
+            File.WriteAllText(Path.Combine(_dst, "catalog", "old.yml"), "o");
+            File.Delete(Path.Combine(_src, "OpTicXoptimizer.exe"));
+            Assert.Throws<InvalidOperationException>(() => _inst.Install(_src));
+            Assert.True(File.Exists(Path.Combine(_dst, "catalog", "old.yml")));
+            Assert.Null(Reg("UninstallString"));
+        }
+
+        [Fact] public void UninstallCommandLine_RetriesQuotedDir()
+        {
+            var cmd = Installer.DeleteCommandLine(@"C:\Program Files\OpTicXoptimizer");
+            Assert.Contains("\"C:\\Program Files\\OpTicXoptimizer\"", cmd);
+            Assert.Contains("(1,1,120)", cmd);
+        }
+
         [Fact] public void Install_KeepsOtherFiles()
         {
             Directory.CreateDirectory(_dst);
