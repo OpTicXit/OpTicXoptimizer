@@ -12,7 +12,7 @@ namespace OpTicX.Engine.Catalog
         static readonly string[] RegistryKinds = { "dword", "qword", "string" };
         static readonly string[] Risks = { "low", "medium", "high" };
         static readonly string[] Types = { "toggle", "action" };
-        static readonly string[] Conditions = { "desktop-only", "laptop-warn", "nvidia", "amd", "intel" };
+        static readonly string[] Conditions = { "desktop-only", "laptop-warn", "tamper-off", "nvidia", "amd", "intel" };
         static readonly string[] ServiceStates = { "disabled", "manual", "auto", "delayed-auto", "boot", "system" };
         static readonly string[] TaskStates = { "enabled", "disabled" };
         static readonly string[] SchemeAliases = { "balanced", "high-performance", "power-saver", "opticx" };
@@ -119,10 +119,13 @@ namespace OpTicX.Engine.Catalog
                     else if (c.Device != null)
                     {
                         var d = c.Device;
-                        applied = d.Applied; def = d.Default; key = "device:" + d.Enumerator + ":" + d.Subkey + "\\" + d.Name;
+                        applied = d.Applied; def = d.Default; key = "device:" + d.Enumerator + ":" + d.ClassGuid + ":" + d.Target + ":" + d.Subkey + "\\" + d.Name;
                         if (!IsToken(d.Enumerator)) err("bad token in device enumerator '" + d.Enumerator + "'");
-                        if (d.Services == null || d.Services.Count == 0 || d.Services.Any(s => !IsToken(s))) err("bad token in device services");
-                        if (Blank(d.Subkey)) err("missing device subkey");
+                        if (Blank(d.ClassGuid))
+                        { if (d.Services == null || d.Services.Count == 0 || d.Services.Any(s => !IsToken(s))) err("bad token in device services (or set class-guid)"); }
+                        else if (!IsToken(d.ClassGuid)) err("bad token in device class-guid");
+                        if (d.Target != null && d.Target != "instance" && d.Target != "driver") err("bad device target '" + d.Target + "' (instance or driver)");
+                        if (Blank(d.Subkey) && d.Target != "driver") err("missing device subkey");
                         if (Blank(d.Name)) err("missing device name");
                         if (d.Kind != "dword" && d.Kind != "binary") err("bad device kind '" + d.Kind + "' (dword or binary)");
                         valueOk = d.Kind == "dword" ? v => v == Absent || CanonicalUInt(v) : (Func<string, bool>)(v => v == Absent || (v != null && v.Length > 0 && v.Length % 2 == 0 && Regex.IsMatch(v, "^[0-9a-f]+$")));

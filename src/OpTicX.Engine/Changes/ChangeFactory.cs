@@ -35,6 +35,7 @@ namespace OpTicX.Engine.Changes
         }
 
         const string EnumRoot = @"HKLM\SYSTEM\CurrentControlSet\Enum\";
+        const string ClassRoot = @"HKLM\SYSTEM\CurrentControlSet\Control\Class\";
 
         // Instances are read at resolve time; a device added later is simply not part of the tweak until the next resolve.
         static bool Unreadable(Exception e) { return e is System.Security.SecurityException || e is UnauthorizedAccessException || e is System.IO.IOException; }
@@ -66,7 +67,7 @@ namespace OpTicX.Engine.Changes
 
         IEnumerable<IChange> ExpandDevice(DeviceSpec d)
         {
-            var rel = new List<string>();
+            var rel = new List<KeyValuePair<string, string>>();
             var want = d.Kind == "binary" ? RegistryValueKind.Binary : RegistryValueKind.DWord;
             foreach (var dev in SafeSubKeys(EnumRoot + d.Enumerator))
                 foreach (var inst in SafeSubKeys(EnumRoot + d.Enumerator + "\\" + dev))
@@ -75,16 +76,25 @@ namespace OpTicX.Engine.Changes
                     try
                     {
                         var svc = _reg.GetValue(EnumRoot + path, "Service") as string;
-                        if (svc == null || !d.Services.Any(s => string.Equals(s, svc, StringComparison.OrdinalIgnoreCase))) continue;
+                        if (d.ClassGuid != null)
+                        { if (!string.Equals(_reg.GetValue(EnumRoot + path, "ClassGUID") as string, d.ClassGuid, StringComparison.OrdinalIgnoreCase)) continue; }
+                        else if (svc == null || !d.Services.Any(s => string.Equals(s, svc, StringComparison.OrdinalIgnoreCase))) continue;
+                        var bas = EnumRoot + path;
+                        if (d.Target == "driver")
+                        {
+                            var drv = _reg.GetValue(bas, "Driver") as string;
+                            if (string.IsNullOrEmpty(drv)) continue;
+                            bas = ClassRoot + drv;
+                        }
                         // Odd instances (wrong value type) are left out so one cannot break Detect for the rest.
-                        var target = EnumRoot + path + "\\" + d.Subkey;
+                        var target = string.IsNullOrEmpty(d.Subkey) ? bas : bas + "\\" + d.Subkey;
                         if (_reg.GetValue(target, d.Name) != null && _reg.GetValueKind(target, d.Name) != want) continue;
-                        rel.Add(path);
+                        rel.Add(new KeyValuePair<string, string>(path, bas));
                     }
                     catch (Exception e) when (Unreadable(e)) { }
                 }
-            rel.Sort(StringComparer.OrdinalIgnoreCase);
-            return rel.Select(p => new DeviceChange(d, p, EnumRoot + p, _reg));
+            rel.Sort((x, y) => StringComparer.OrdinalIgnoreCase.Compare(x.Key, y.Key));
+            return rel.Select(p => new DeviceChange(d, p.Key, p.Value, _reg));
         }
     }
 }

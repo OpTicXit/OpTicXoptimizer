@@ -52,8 +52,10 @@ namespace OpTicX.Engine.Engine
             {
                 var current = c.ReadCurrent();
                 if (current == c.AppliedValue) continue;
+                var hadBackup = _backup.TryGet(c.Scope, c.Key, out _);
                 _backup.SaveIfAbsent(c.Scope, c.Key, current);
-                Write("apply", t, c, current, c.AppliedValue);
+                try { Write("apply", t, c, current, c.AppliedValue); }
+                catch { if (!hadBackup) _backup.Remove(c.Scope, c.Key); throw; }
             }
             return true;
         }

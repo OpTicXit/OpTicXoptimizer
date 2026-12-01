@@ -28,6 +28,29 @@ namespace OpTicX.Engine.Tests
         private TweakEngine Engine(params FakeChange[] changes) =>
             new TweakEngine(_backup, t => changes, t => _compatible, _log.Add, () => _system);
 
+        class ThrowingChange : FakeChange
+        {
+            public ThrowingChange(string key, string value, string applied, string def) : base(key, value, applied, def) { }
+            public override void Write(string value) { throw new InvalidOperationException("denied"); }
+        }
+
+        [Fact] public void Apply_FailedWrite_LeavesNoBackup()
+        {
+            var c = new ThrowingChange("a", "5", "0", "1");
+            Assert.Throws<InvalidOperationException>(() => Engine(c).Apply(_t));
+            Assert.False(_backup.TryGet(c.Scope, c.Key, out _));
+            Assert.False(Engine(c).HasOriginals(_t));
+        }
+
+        [Fact] public void Apply_FailedWrite_KeepsOlderBackup()
+        {
+            var c = new ThrowingChange("a", "5", "0", "1");
+            _backup.SaveIfAbsent(c.Scope, c.Key, "9");
+            Assert.Throws<InvalidOperationException>(() => Engine(c).Apply(_t));
+            Assert.True(_backup.TryGet(c.Scope, c.Key, out var v));
+            Assert.Equal("9", v);
+        }
+
         [Fact] public void Detect_AllApplied_IsApplied() =>
             Assert.Equal(TweakState.Applied, Engine(new FakeChange("a", "0", "0", "1"), new FakeChange("b", "0", "0", "1")).Detect(_t));
 

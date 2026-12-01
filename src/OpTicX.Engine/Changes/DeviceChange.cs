@@ -15,8 +15,9 @@ namespace OpTicX.Engine.Changes
         readonly IRegistry _reg;
         bool Binary { get { return _spec.Kind == "binary"; } }
 
+        // fullInstancePath: the base key (the instance, or the driver class key for target driver).
         public DeviceChange(DeviceSpec spec, string relativeInstancePath, string fullInstancePath, IRegistry registry)
-        { _spec = spec; _relInstance = relativeInstancePath; _path = fullInstancePath + "\\" + spec.Subkey; _reg = registry; }
+        { _spec = spec; _relInstance = relativeInstancePath; _path = string.IsNullOrEmpty(spec.Subkey) ? fullInstancePath : fullInstancePath + "\\" + spec.Subkey; _reg = registry; }
 
         public string Key { get { return "device:" + _relInstance + "\\" + _spec.Subkey + "\\" + _spec.Name; } }
         public Scope Scope { get { return Scope.Machine; } }

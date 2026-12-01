@@ -202,6 +202,14 @@ public class CatalogValidatorTests
         Assert.Empty(Run(t));
     }
 
+    [Fact] public void Validator_DeviceNeedsServicesOrClass()
+    {
+        ExpectBroken("device", t => { var d = Dev(); d.Device.Services = null; t.Changes = new List<ChangeSpec> { d }; });
+        var ok = Valid(); var c = Dev(); c.Device.Services = null; c.Device.ClassGuid = "{4d36e972-e325-11ce-bfc1-08002be10318}"; c.Device.Target = "driver"; c.Device.Subkey = null;
+        ok.Changes = new List<ChangeSpec> { c };
+        Assert.Empty(Run(ok));
+    }
+
     [Fact] public void Device_BadKind() => ExpectBroken("device", t => t.Changes = new List<ChangeSpec> { Dev("string") });
 
     [Fact] public void Device_BadBinaryValue()

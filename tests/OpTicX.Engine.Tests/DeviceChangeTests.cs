@@ -36,6 +36,20 @@ public class DeviceChangeTests : IDisposable
     TweakEngine Engine() => new TweakEngine(new BackupStore(Path.Combine(_dir, "m.json"), Path.Combine(_dir, "u.json")),
         t => Factory().Create(t), t => true, s => { }, () => false);
 
+    [Fact] public void Device_ClassGuidFilter_DriverTarget()
+    {
+        const string Net = "{4d36e972-e325-11ce-bfc1-08002be10318}", P1 = @"PCI\VEN_1\n1", P2 = @"PCI\VEN_2\o2";
+        _reg.SetValue(Enum + P1, "ClassGUID", Net.ToUpperInvariant(), RegistryValueKind.String);
+        _reg.SetValue(Enum + P1, "Driver", Net + @"\0001", RegistryValueKind.String);
+        _reg.SetValue(Enum + P2, "ClassGUID", "{other}", RegistryValueKind.String);
+        _reg.SetValue(Enum + P2, "Driver", @"{other}\0002", RegistryValueKind.String);
+        var t = new TweakDefinition { Id = "d2", Type = "toggle", Changes = new List<ChangeSpec> { new ChangeSpec { Device = new DeviceSpec {
+            Enumerator = "PCI", ClassGuid = Net, Target = "driver", Name = "PnPCapabilities", Kind = "dword", Applied = "24", Default = "<absent>" } } } };
+        Assert.Single(Factory().Create(t));
+        Engine().Apply(t);
+        Assert.Equal(24, _reg.GetValue(@"HKLM\SYSTEM\CurrentControlSet\Control\Class\" + Net + @"\0001", "PnPCapabilities"));
+    }
+
     [Fact] public void Expand_MatchesServicesCaseInsensitive_OneChangePerInstance()
     {
         Setup();

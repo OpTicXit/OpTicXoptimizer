@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Engine;
 using OpTicX.Engine.SystemAccess;
+using Microsoft.Win32;
+using OpTicX.Engine.Tests.Fakes;
 using Xunit;
 
 public class CompatibilityTests
@@ -16,6 +18,29 @@ public class CompatibilityTests
 
     static SystemInfo Sys(int build = 22631, bool laptop = false, params string[] gpus) =>
         new SystemInfo(build, laptop, new List<string>(gpus));
+
+    [Fact] public void Compatibility_TamperOff()
+    {
+        var t = Tweak(null, null, "tamper-off");
+        Assert.False(Compatibility.IsCompatible(t, new SystemInfo(22631, false, new List<string>(), true)));
+        Assert.True(Compatibility.IsCompatible(t, new SystemInfo(22631, false, new List<string>(), false)));
+    }
+
+    [Fact] public void TamperOff_UnreadableMeansOn()
+    {
+        const string P = @"HKLM\SOFTWARE\Microsoft\Windows Defender\Features";
+        var r = new FakeRegistry();
+        Assert.True(SystemInfo.ReadTamperOn(r));                      // absent
+        r.SetValue(P, "TamperProtection", 5, RegistryValueKind.DWord);
+        Assert.True(SystemInfo.ReadTamperOn(r));
+        r.SetValue(P, "TamperProtection", 4, RegistryValueKind.DWord);
+        Assert.False(SystemInfo.ReadTamperOn(r));
+        r.SetValue(P, "TamperProtection", 0, RegistryValueKind.DWord);
+        Assert.False(SystemInfo.ReadTamperOn(r));
+        r.SetValue(P, "TamperProtection", 4, RegistryValueKind.DWord);
+        r.Denied.Add(P);                                              // read fails
+        Assert.True(SystemInfo.ReadTamperOn(r));
+    }
 
     [Fact] public void BuildBelowMin_Incompatible() => Assert.False(Compatibility.IsCompatible(Tweak(22631), Sys(19045)));
     [Fact] public void BuildAboveMax_Incompatible() => Assert.False(Compatibility.IsCompatible(Tweak(null, 22631), Sys(26100)));

@@ -18,8 +18,8 @@ namespace OpTicX.Engine.Catalog
     // Mode: ac|dc
     public class PowerSettingSpec { public string Subgroup { get; set; } public string Setting { get; set; } public string Mode { get; set; } public string Scheme { get; set; } public string Applied { get; set; } public string Default { get; set; } }
 
-    // One change per Enum\<Enumerator>\*\* instance whose Service is in Services. Kind: dword|binary.
-    public class DeviceSpec { public string Enumerator { get; set; } public List<string> Services { get; set; } public string Subkey { get; set; } public string Name { get; set; } public string Kind { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    // One change per Enum\<Enumerator>\*\* instance whose Service is in Services, or (ClassGuid set) whose ClassGUID matches. Target: instance (default) | driver (Control\Class\<Driver>). Kind: dword|binary.
+    public class DeviceSpec { public string Enumerator { get; set; } public List<string> Services { get; set; } public string ClassGuid { get; set; } public string Target { get; set; } public string Subkey { get; set; } public string Name { get; set; } public string Kind { get; set; } public string Applied { get; set; } public string Default { get; set; } }
 
     // One change per Control\Power\PowerSettings\<subgroup>\<setting> key; applied must be "visible".
     public class PowerAttributesSpec { public string Applied { get; set; } }

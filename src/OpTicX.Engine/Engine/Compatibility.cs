@@ -17,6 +17,7 @@ namespace OpTicX.Engine.Engine
                 {
                     case "desktop-only": if (s.IsLaptop) ok = false; break;
                     case "laptop-warn": break;
+                    case "tamper-off": if (s.TamperProtectionOn) ok = false; break;
                     case "nvidia": case "amd": case "intel":
                         if (!s.GpuVendors.Contains(c, StringComparer.OrdinalIgnoreCase)) ok = false; break;
                     default: throw new ArgumentException("Unknown condition '" + c + "' in tweak " + t.Id);
