@@ -41,14 +41,15 @@ namespace OpTicX.App.ViewModels
             ToApplyCount = items.Count(i => !i.IsRevert);
             ToRevertCount = items.Count(i => i.IsRevert);
             foreach (var i in items)
-                i.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(ReviewItemViewModel.IsChecked)) { Raise(nameof(CheckedCount)); Raise(nameof(ApplyText)); } };
+                i.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(ReviewItemViewModel.IsChecked)) { Raise(nameof(CheckedCount)); Raise(nameof(ApplyText)); apply.RaiseCanExecuteChanged(); } };
             if (loc != null) loc.LanguageChanged += (s, e) => { Raise(nameof(ApplyText)); Raise(nameof(ProfileLabel)); Raise(nameof(CountsText)); };
             var view = new ListCollectionView(items);
             view.GroupDescriptions.Add(new PropertyGroupDescription("Row.Category"));
             Items = view;
-            apply = new RelayCommand(async _ => await ApplyAsync(), _ => result == null && !runner.IsBusy);
-            runner.PropertyChanged += (s, e) => apply.RaiseCanExecuteChanged();
-            Cancel = new RelayCommand(_ => Closed?.Invoke(this, EventArgs.Empty));
+            apply = new RelayCommand(async _ => await ApplyAsync(), _ => result == null && !runner.IsBusy && CheckedCount > 0);
+            var cancel = new RelayCommand(_ => Closed?.Invoke(this, EventArgs.Empty), _ => !runner.IsBusy);
+            Cancel = cancel;
+            runner.PropertyChanged += (s, e) => { apply.RaiseCanExecuteChanged(); cancel.RaiseCanExecuteChanged(); };
         }
 
         // Raised by Cancel, which also serves as "close" once the result is shown.
@@ -104,8 +105,9 @@ namespace OpTicX.App.ViewModels
                     File.WriteAllText(ctx.ProfileFile, Profile);
                 }
                 catch (Exception e) { res.Errors.Add("profile: " + e.Message); }
-                foreach (var r in items.Select(i => i.Row)) r.Refresh();
             });
+            // Back on the caller's (UI) thread: row status changes refresh bound views.
+            foreach (var r in items.Select(i => i.Row)) r.Refresh();
             Result = res;
         }
     }

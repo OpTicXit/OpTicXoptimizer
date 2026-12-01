@@ -39,7 +39,8 @@ namespace OpTicX.App.ViewModels
             foreach (var r in Rows)
                 r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status) && filter == CatalogFilter.Applied) view.Refresh(); };
             loc.LanguageChanged += (s, e) => view.Refresh();
-            RefreshAll = new RelayCommand(_ => { foreach (var r in Rows) r.Refresh(); view.Refresh(); });
+            // Re-detects every row; skipped while an operation runs so it never reads mid-write.
+            RefreshAll = new RelayCommand(_ => { if (runner.IsBusy) return; foreach (var r in Rows) r.Refresh(); view.Refresh(); });
             SetFilter = new RelayCommand(f => Filter = (CatalogFilter)f);
             SetLanguage = new RelayCommand(l => loc.Language = (string)l);
         }

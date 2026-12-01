@@ -22,9 +22,11 @@ namespace OpTicX.App.ViewModels
         public TweakRowViewModel(TweakDefinition tweak, CliContext ctx, Localizer loc, OperationRunner runner)
         {
             Tweak = tweak; this.ctx = ctx; this.loc = loc; this.runner = runner;
-            Toggle = new RelayCommand(async _ => await ToggleAsync(), _ => CanAct);
-            Revert = new RelayCommand(async _ => await RunAsync(() => ctx.Engine.Revert(tweak)), _ => CanAct);
-            RestoreDefaults = new RelayCommand(async _ => await RestoreDefaultsAsync(), _ => CanAct);
+            var toggle = new RelayCommand(async _ => await ToggleAsync(), _ => CanAct && !runner.IsBusy);
+            var revert = new RelayCommand(async _ => await RunAsync(() => ctx.Engine.Revert(tweak)), _ => CanAct && !runner.IsBusy);
+            var restore = new RelayCommand(async _ => await RestoreDefaultsAsync(), _ => CanAct && !runner.IsBusy);
+            Toggle = toggle; Revert = revert; RestoreDefaults = restore;
+            runner.PropertyChanged += (s, e) => { toggle.RaiseCanExecuteChanged(); revert.RaiseCanExecuteChanged(); restore.RaiseCanExecuteChanged(); };
             OpenSource = new RelayCommand(_ => OpenFirstSource(), _ => tweak.Sources != null && tweak.Sources.Count > 0);
             loc.LanguageChanged += (s, e) => { Raise(nameof(Name)); Raise(nameof(Does)); Raise(nameof(Tradeoff)); };
             Refresh();
@@ -41,7 +43,8 @@ namespace OpTicX.App.ViewModels
         public bool HasTradeoff => !string.IsNullOrEmpty(Tradeoff);
 
         public RowStatus Status { get => status; private set { if (Set(ref status, value)) { Raise(nameof(IsOn)); } } }
-        public string ErrorMessage { get => errorMessage; private set => Set(ref errorMessage, value); }
+        public string ErrorMessage { get => errorMessage; private set { if (Set(ref errorMessage, value)) Raise(nameof(HasError)); } }
+        public bool HasError => errorMessage != null;
         public string IncompatibleReason { get; private set; }
         public bool IsOn => status == RowStatus.Applied || status == RowStatus.Partial;
         public bool IsExpanded { get => isExpanded; set => Set(ref isExpanded, value); }
@@ -53,38 +56,48 @@ namespace OpTicX.App.ViewModels
 
         bool CanAct => status != RowStatus.NotCompatible;
 
+        // Re-reads the state; a read failure (e.g. a corrupt backup file) marks only this row as Error.
         public void Refresh()
         {
-            var state = ctx.Engine.Detect(Tweak);
-            ErrorMessage = null;
-            IncompatibleReason = state == TweakState.NotCompatible ? Reason() : null;
-            Raise(nameof(IncompatibleReason));
-            Status = state == TweakState.NotCompatible ? RowStatus.NotCompatible
-                : (state == TweakState.NotApplied || state == TweakState.Partial) && ctx.Engine.HasOriginals(Tweak) ? RowStatus.RevertedByWindows
-                : state == TweakState.Applied ? RowStatus.Applied
-                : state == TweakState.Partial ? RowStatus.Partial : RowStatus.NotApplied;
-        }
-
-        public Task ToggleAsync() => RunAsync(() => { if (IsOn) ctx.Engine.Revert(Tweak); else ctx.Engine.Apply(Tweak); });
-
-        public Task RestoreDefaultsAsync() => RunAsync(() => ctx.Engine.RestoreDefaults(Tweak));
-
-        // Runs through the shared runner, then re-reads the state; a failure only marks this row.
-        async Task RunAsync(Action work)
-        {
-            if (!CanAct) return;
             try
             {
-                await runner.RunAsync(work);
-                Refresh();
+                var state = ctx.Engine.Detect(Tweak);
+                ErrorMessage = null;
+                IncompatibleReason = state == TweakState.NotCompatible ? Reason() : null;
+                Raise(nameof(IncompatibleReason));
+                Status = state == TweakState.NotCompatible ? RowStatus.NotCompatible
+                    : (state == TweakState.NotApplied || state == TweakState.Partial) && ctx.Engine.HasOriginals(Tweak) ? RowStatus.RevertedByWindows
+                    : state == TweakState.Applied ? RowStatus.Applied
+                    : state == TweakState.Partial ? RowStatus.Partial : RowStatus.NotApplied;
             }
             catch (Exception e)
             {
                 ctx.Log?.Invoke("error | " + Tweak.Id + " | " + e.Message);
                 ErrorMessage = e.Message;
                 Status = RowStatus.Error;
-                Raise(nameof(IsOn)); // resets a switch the user already flipped
             }
+        }
+
+        // Actions always run; only toggles revert when on.
+        public Task ToggleAsync() => RunAsync(() => { if (IsOn && !IsAction) ctx.Engine.Revert(Tweak); else ctx.Engine.Apply(Tweak); });
+
+        public Task RestoreDefaultsAsync() => RunAsync(() => ctx.Engine.RestoreDefaults(Tweak));
+
+        // Runs through the shared runner, then re-reads the state; a failure only marks this row
+        // and the switch keeps following the detected state.
+        async Task RunAsync(Action work)
+        {
+            if (!CanAct || runner.IsBusy) { Raise(nameof(IsOn)); return; } // resets a switch the user already flipped
+            string error = null;
+            try { await runner.RunAsync(work); }
+            catch (Exception e)
+            {
+                ctx.Log?.Invoke("error | " + Tweak.Id + " | " + e.Message);
+                error = e.Message;
+            }
+            Refresh();
+            if (error != null) ErrorMessage = error;
+            Raise(nameof(IsOn));
         }
 
         string Reason()
@@ -98,7 +111,10 @@ namespace OpTicX.App.ViewModels
         {
             // Only web links from the catalog; anything else is ignored.
             if (Uri.TryCreate(Tweak.Sources[0], UriKind.Absolute, out var u) && (u.Scheme == Uri.UriSchemeHttps || u.Scheme == Uri.UriSchemeHttp))
-                Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true });
+            {
+                try { Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true }); }
+                catch (Exception e) { ctx.Log?.Invoke("error | open source | " + Tweak.Id + " | " + e.Message); }
+            }
         }
     }
 }

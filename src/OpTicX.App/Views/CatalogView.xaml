@@ -67,7 +67,7 @@
             <Setter Property="Margin" Value="0,4,0,0"/>
             <Setter Property="Visibility" Value="Collapsed"/>
             <Style.Triggers>
-                <DataTrigger Binding="{Binding Status}" Value="Error"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                <DataTrigger Binding="{Binding HasError}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
             </Style.Triggers>
         </Style>
         <Style x:Key="ExpandToggle" TargetType="ToggleButton">
@@ -113,6 +113,8 @@
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
+            <Button Style="{StaticResource SecondaryButton}" Margin="0,0,12,6" Content="{DynamicResource Cat.Refresh}" Command="{Binding RefreshAll}"
+                    AutomationProperties.Name="{DynamicResource Cat.Refresh}"/>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                 <Button Style="{StaticResource LangButton}" Content="{DynamicResource Lang.EsShort}" CommandParameter="es" Margin="0,0,4,0" AutomationProperties.Name="{DynamicResource Lang.Es}"/>
                 <Button Style="{StaticResource LangButton}" Content="{DynamicResource Lang.EnShort}" CommandParameter="en" AutomationProperties.Name="{DynamicResource Lang.En}"/>

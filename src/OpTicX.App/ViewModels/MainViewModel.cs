@@ -20,7 +20,7 @@ namespace OpTicX.App.ViewModels
         public MainViewModel(Func<CliContext> loadContext, Localizer localizer)
         {
             Localizer = localizer;
-            Settings = new SettingsViewModel(localizer);
+            Settings = new SettingsViewModel(localizer, s => Context?.Log?.Invoke(s));
             var errors = new List<string>();
             try
             {

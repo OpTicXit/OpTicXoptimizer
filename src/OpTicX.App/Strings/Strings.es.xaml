@@ -10,6 +10,7 @@
     <sys:String x:Key="Settings.Language">Idioma</sys:String>
     <sys:String x:Key="Settings.Version">Versión</sys:String>
     <sys:String x:Key="Settings.OpenLog">Abrir registro</sys:String>
+    <sys:String x:Key="App.UnexpectedError">Ha ocurrido un error inesperado. Se ha guardado en el registro; la app sigue abierta.</sys:String>
     <sys:String x:Key="Cat.Search">Buscar</sys:String>
     <sys:String x:Key="Cat.FilterAll">Todas</sys:String>
     <sys:String x:Key="Cat.FilterApplied">Aplicadas</sys:String>

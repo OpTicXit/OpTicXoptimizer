@@ -143,6 +143,64 @@ public class ReviewViewModelTests : ReviewFixture
     }
 
     [Fact]
+    public async Task Review_RevertItems_Revert_AndCount()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("m", "seguro"), Def("x", "extremo"));
+        await rows[1].ToggleAsync();
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc);
+        r.Apply.Execute(null);
+        Assert.Equal("7", fakes["x"].Value);
+        Assert.Equal(1, r.Result.Reverted);
+        Assert.Equal(1, r.Result.Applied);
+        Assert.Equal(RowStatus.NotApplied, rows[1].Status);
+    }
+
+    [Fact]
+    public void Review_RowsRefreshedAfterWork_NotOnWorker()
+    {
+        var inWork = false;
+        var worker = new OperationRunner(a => { inWork = true; a(); inWork = false; return Task.CompletedTask; });
+        var rows = RowsWithCtx(out var ctx, Def("a", "seguro"));
+        var statusInWork = false;
+        rows[0].PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status) && inWork) statusInWork = true; };
+        var r = new ReviewViewModel("seguro", rows, ctx, worker, loc);
+        r.Apply.Execute(null);
+        Assert.False(statusInWork);
+        Assert.Equal(RowStatus.Applied, rows[0].Status);
+    }
+
+    [Fact]
+    public async Task Review_Cancel_DisabledWhileBusy()
+    {
+        var gate = new TaskCompletionSource<bool>();
+        var busy = new OperationRunner(a => gate.Task);
+        var rows = RowsWithCtx(out var ctx, Def("a", "seguro"));
+        var r = new ReviewViewModel("seguro", rows, ctx, busy, loc);
+        var raised = 0;
+        r.Cancel.CanExecuteChanged += (s, e) => raised++;
+        Assert.True(r.Cancel.CanExecute(null));
+        var running = busy.RunAsync(() => { });
+        Assert.False(r.Cancel.CanExecute(null));
+        Assert.True(raised > 0);
+        gate.SetResult(true);
+        await running;
+        Assert.True(r.Cancel.CanExecute(null));
+    }
+
+    [Fact]
+    public void Review_Apply_DisabledWhenNothingChecked()
+    {
+        var r = Review("seguro", Def("a", "seguro"));
+        var raised = 0;
+        r.Apply.CanExecuteChanged += (s, e) => raised++;
+        Item(r, "a").IsChecked = false;
+        Assert.False(r.Apply.CanExecute(null));
+        Assert.True(raised > 0);
+        r.Apply.Execute(null);
+        Assert.False(File.Exists(ProfilePath));
+    }
+
+    [Fact]
     public void Review_ButtonText_ES()
     {
         var defs = Enumerable.Range(0, 32).Select(i => Def("t" + i, "seguro")).ToArray();

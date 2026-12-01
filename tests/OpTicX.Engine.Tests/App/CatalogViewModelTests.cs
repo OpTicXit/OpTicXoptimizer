@@ -55,7 +55,14 @@ public class CatalogViewModelTests : IDisposable
         Log = log.Add,
     };
 
-    TweakRowViewModel Row(TweakDefinition d) => new TweakRowViewModel(d, Ctx(d), loc, runner);
+    class FlakyChange : FakeChange
+    {
+        public bool Fail;
+        public FlakyChange(string k) : base(k, "7", "0", "1") { }
+        public override void Write(string value) { if (Fail) throw new InvalidOperationException("boom"); base.Write(value); }
+    }
+
+    TweakRowViewModel Row(TweakDefinition d, OperationRunner r = null) => new TweakRowViewModel(d, Ctx(d), loc, r ?? runner);
     CatalogViewModel Cat(params TweakDefinition[] defs) => new CatalogViewModel(Ctx(defs), loc, runner);
     static List<string> Ids(CatalogViewModel c) => c.View.Cast<TweakRowViewModel>().Select(r => r.Tweak.Id).ToList();
 
@@ -107,7 +114,8 @@ public class CatalogViewModelTests : IDisposable
         var bad = Row(Def("a", "A", "A", change: new ThrowingChange("k-a")));
         var other = Row(Def("b", "B", "B"));
         await bad.ToggleAsync();
-        Assert.Equal(RowStatus.Error, bad.Status);
+        Assert.True(bad.HasError);
+        Assert.False(bad.IsOn); // follows the detected state, not applied
         Assert.Contains("boom", bad.ErrorMessage);
         Assert.Contains(log, l => l.Contains("boom"));
         Assert.Equal(RowStatus.NotApplied, other.Status);
@@ -139,6 +147,83 @@ public class CatalogViewModelTests : IDisposable
     }
 
     [Fact] public void Row_ActionType_HasNoSwitch() => Assert.True(Row(Def("a", "A", "A", type: "action")).IsAction);
+
+    [Fact]
+    public async Task Row_Action_AlwaysApplies()
+    {
+        var r = Row(Def("a", "A", "A", type: "action"));
+        await r.ToggleAsync(); await r.ToggleAsync();
+        Assert.Equal("0", fakes["a"].Value);
+    }
+
+    [Fact]
+    public async Task Row_RevertThrows_SwitchStaysOn_NextToggleRetriesRevert()
+    {
+        var change = new FlakyChange("k-a");
+        var r = Row(Def("a", "A", "A", change: change));
+        await r.ToggleAsync();
+        change.Fail = true;
+        await r.ToggleAsync();
+        Assert.True(r.IsOn);
+        Assert.True(r.HasError);
+        Assert.Contains("boom", r.ErrorMessage);
+        change.Fail = false;
+        await r.ToggleAsync();
+        Assert.Equal("7", change.Value);
+        Assert.False(r.IsOn);
+        Assert.False(r.HasError);
+    }
+
+    [Fact]
+    public async Task Row_ClickWhileBusy_Ignored_ReraisesIsOn_NoRefresh()
+    {
+        var gate = new TaskCompletionSource<bool>();
+        var busy = new OperationRunner(a => gate.Task);
+        var r = Row(Def("a", "A", "A"), busy);
+        var running = busy.RunAsync(() => { });
+        Assert.False(r.Toggle.CanExecute(null));
+        var changed = new List<string>();
+        r.PropertyChanged += (s, e) => changed.Add(e.PropertyName);
+        fakes["a"].Value = "0"; // the running op changed the system; the ignored click must not re-read it
+        await r.ToggleAsync();
+        Assert.Contains(nameof(TweakRowViewModel.IsOn), changed);
+        Assert.Equal(RowStatus.NotApplied, r.Status);
+        Assert.Equal(0, fakes["a"].Writes);
+        gate.SetResult(true);
+        await running;
+        Assert.True(r.Toggle.CanExecute(null));
+    }
+
+    [Fact]
+    public void Catalog_CorruptBackup_BuildsWithErrorRows()
+    {
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(backup.MachineFile, "{");
+        var c = Cat(Def("a", "A", "A"), Def("b", "B", "B"));
+        Assert.All(c.Rows, r => Assert.Equal(RowStatus.Error, r.Status));
+        Assert.All(c.Rows, r => Assert.True(r.HasError));
+        Assert.Contains(log, l => l.Contains("error | a"));
+    }
+
+    [Fact]
+    public async Task Catalog_RefreshAll_RereadsState_SkipsWhileBusy()
+    {
+        var c = Cat(Def("a", "A", "A"));
+        var row = c.Rows[0];
+        await row.ToggleAsync();
+        fakes["a"].Value = "7";
+        c.RefreshAll.Execute(null);
+        Assert.Equal(RowStatus.RevertedByWindows, row.Status);
+        var gate = new TaskCompletionSource<bool>();
+        var busy = new OperationRunner(a => gate.Task);
+        var c2 = new CatalogViewModel(Ctx(Def("b", "B", "B")), loc, busy);
+        var running = busy.RunAsync(() => { });
+        fakes["b"].Value = "0";
+        c2.RefreshAll.Execute(null);
+        Assert.Equal(RowStatus.NotApplied, c2.Rows[0].Status);
+        gate.SetResult(true);
+        await running;
+    }
 
     [Fact]
     public void Catalog_Search_FiltersCaseInsensitive()
