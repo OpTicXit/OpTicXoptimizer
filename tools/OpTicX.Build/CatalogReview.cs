@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using OpTicX.Engine.Catalog;
+using OpTicX.Engine.Drivers;
 
 namespace OpTicX.Build
 {
@@ -54,6 +55,35 @@ namespace OpTicX.Build
             sb.Append("\n## Fuentes\n\n");
             foreach (var t in ordered)
                 sb.Append("- `").Append(t.Id).Append("`: ").Append(string.Join(", ", t.Sources ?? new List<string>())).Append('\n');
+            return sb.ToString();
+        }
+
+        static string Line(LocalizedText t) =>
+            string.IsNullOrWhiteSpace(t?.Es) ? "—" : t.Es.Replace("\r\n", " ").Replace('\r', ' ').Replace('\n', ' ');
+
+        static void Note(StringBuilder sb, string key, DriverNote n, string extra = null)
+        {
+            sb.Append("\n#### ").Append(Line(n.Name)).Append(" (`").Append(key).Append("`)\n\n");
+            if (extra != null) sb.Append(extra).Append("\n\n");
+            sb.Append(Line(n.Summary)).Append("\n\n");
+            foreach (var (label, s) in new[] { ("Juegos", n.Gaming), ("Portátil", n.Laptop), ("PC viejo", n.OldPc) })
+                sb.Append("- **").Append(label).Append("** — Ventaja: ").Append(Line(s?.Pros)).Append(" Desventaja: ").Append(Line(s?.Cons)).Append('\n');
+        }
+
+        // Section appended to docs/catalogo-revision.md so the author approves the driver notes too (spec 5.5). ES only.
+        public static string RenderDriverNotes(DriverNotesData data)
+        {
+            var sb = new StringBuilder("\n## Notas de drivers\n\n");
+            sb.Append("De `catalog-notes/driver-notes.yml`. La pantalla de drivers busca la nota de marca + tipo, luego la de marca, luego la del tipo y, si no hay ninguna, la genérica.\n");
+            sb.Append("\n### Tipos\n");
+            foreach (var kv in data.Classes ?? new Dictionary<string, DriverNote>()) Note(sb, kv.Key, kv.Value);
+            sb.Append("\n### Marcas\n");
+            foreach (var kv in data.Vendors ?? new Dictionary<string, DriverVendor>())
+                Note(sb, kv.Key, kv.Value.Note ?? new DriverNote(), "Alias: " + string.Join(", ", kv.Value.Aliases ?? new List<string>()));
+            sb.Append("\n### Marca + tipo\n");
+            foreach (var kv in data.VendorClasses ?? new Dictionary<string, DriverNote>()) Note(sb, kv.Key, kv.Value);
+            sb.Append("\n### Genérica\n");
+            Note(sb, "generic", data.Generic ?? DriverNotes.BuiltInGeneric);
             return sb.ToString();
         }
     }

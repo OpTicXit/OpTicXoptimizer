@@ -146,3 +146,643 @@ Interruptores de la app: ningún perfil los aplica y no aparecen en el playbook.
 - `wu-off`: https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server, https://learn.microsoft.com/windows/deployment/update/waas-wu-settings
 - `bluetooth-off`: https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server
 - `wifi-off`: https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server
+
+## Notas de drivers
+
+De `catalog-notes/driver-notes.yml`. La pantalla de drivers busca la nota de marca + tipo, luego la de marca, luego la del tipo y, si no hay ninguna, la genérica.
+
+### Tipos
+
+#### Tarjeta gráfica (`{4d36e968-e325-11ce-bfc1-08002be10318}`)
+
+Driver de la tarjeta gráfica, integrada o dedicada. Es el driver que más influye en cómo corren los juegos.
+
+- **Juegos** — Ventaja: El driver del fabricante del chip (AMD, NVIDIA o Intel) trae correcciones y ajustes para juegos nuevos. Desventaja: Una versión nueva puede dar fallos en algún juego; si algo empeora al actualizar, vuelve a la anterior.
+- **Portátil** — Ventaja: El driver del fabricante del portátil viene ajustado a su pantalla, su energía y su cambio entre gráficas. Desventaja: Suele ir por detrás del de AMD, NVIDIA o Intel, y el de ellos puede perder ajustes del portátil; depende del equipo.
+- **PC viejo** — Ventaja: Una rama de driver antigua pensada para tu generación de gráfica a veces va más estable que la última. Desventaja: El panel de control y las apps del fabricante ocupan RAM; si el instalador lo permite, instala solo el driver.
+
+#### Audio (`{4d36e96c-e325-11ce-bfc1-08002be10318}`)
+
+Driver de la tarjeta de sonido y otros dispositivos multimedia. Decide cómo suena el equipo y qué ajustes de audio tienes.
+
+- **Juegos** — Ventaja: El driver del fabricante habilita las funciones de audio del equipo, como el ecualizador o el sonido envolvente. Desventaja: Las mejoras de audio y sus apps pueden añadir retraso o crujidos; si los notas, desactívalas.
+- **Portátil** — Ventaja: El driver del fabricante del portátil trae el ajuste de sus altavoces y su micrófono. Desventaja: Algunos instalan apps de audio que arrancan con Windows y gastan batería y RAM.
+- **PC viejo** — Ventaja: El driver de audio de alta definición de Windows funciona bien y no instala apps extra. Desventaja: Con el driver de Windows pierdes el panel del fabricante y sus funciones extra.
+
+#### Red cableada (Ethernet) (`{4d36e972-e325-11ce-bfc1-08002be10318}`)
+
+Driver de la tarjeta de red por cable. Jugar con cable da el ping más estable.
+
+- **Juegos** — Ventaja: El driver del fabricante corrige fallos de conexión y da acceso a los ajustes avanzados de la tarjeta. Desventaja: Funciones de ahorro como Ethernet de bajo consumo pueden causar cortes breves; si los notas, desactívalas.
+- **Portátil** — Ventaja: El ahorro de energía apaga el enlace cuando no hay cable y alarga la batería. Desventaja: Al volver de la suspensión algunos drivers tardan en reconectar; el del fabricante del portátil suele arreglarlo.
+- **PC viejo** — Ventaja: El driver que trae Windows suele bastar y no añade nada en segundo plano. Desventaja: Las suites de red de algunos fabricantes (priorización de tráfico) gastan RAM y CPU que el juego necesita.
+
+#### Wi-Fi (`wifi`)
+
+Driver del adaptador de red inalámbrica. Influye en la estabilidad del ping y en el consumo.
+
+- **Juegos** — Ventaja: El driver reciente del fabricante del chip o del equipo suele corregir caídas y mejorar la estabilidad. Desventaja: El Wi-Fi siempre tiene más ping y más variación que el cable; ningún driver lo iguala.
+- **Portátil** — Ventaja: El ahorro de energía alarga la batería. Desventaja: Puede subir el ping en juegos online; enchufado, pon el adaptador en máximo rendimiento.
+- **PC viejo** — Ventaja: Un driver de Windows Update suele funcionar sin instalar apps del fabricante. Desventaja: Los adaptadores viejos pueden no tener driver nuevo; usa el último que publique el fabricante del equipo.
+
+#### Bluetooth (`{e0cbf06c-cd8b-4647-bb8a-263b43f0f974}`)
+
+Driver del Bluetooth. Lo usan mandos, auriculares y ratones inalámbricos que no tienen receptor propio.
+
+- **Juegos** — Ventaja: El driver del fabricante mejora la compatibilidad con mandos y auriculares y corrige desconexiones. Desventaja: Los auriculares Bluetooth tienen más retraso que los de cable o con receptor propio, sea cual sea el driver.
+- **Portátil** — Ventaja: El driver del fabricante del portátil coordina Bluetooth y Wi-Fi, que suelen compartir chip y antena. Desventaja: Usar Bluetooth y Wi-Fi a la vez en el mismo chip puede empeorar el ping; depende del equipo.
+- **PC viejo** — Ventaja: Si no usas Bluetooth, no te aporta nada. Desventaja: Los adaptadores Bluetooth antiguos pueden llevarse mal con mandos y auriculares nuevos.
+
+#### Sistema y chipset (`{4d36e97d-e325-11ce-bfc1-08002be10318}`)
+
+Drivers de la placa base y del chipset, como buses, energía, temporizadores y controladores internos.
+
+- **Juegos** — Ventaja: Con el driver de chipset del fabricante, Windows reconoce bien cada componente de la placa y su energía. Desventaja: Rara vez dan rendimiento visible en juegos; no esperes más FPS por actualizarlos.
+- **Portátil** — Ventaja: El fabricante del portátil incluye drivers de energía, teclas especiales y sensores que el genérico no tiene. Desventaja: Si los borras o los cambias por genéricos, pueden dejar de ir las teclas de brillo o volumen o el control de ventiladores.
+- **PC viejo** — Ventaja: Mantener los drivers de chipset del fabricante del equipo evita problemas de suspensión y de energía. Desventaja: Los fabricantes dejan de actualizarlos en equipos viejos; el último que publicaron suele ser el correcto.
+
+#### Controladora de discos SATA (`{4d36e96a-e325-11ce-bfc1-08002be10318}`)
+
+Driver de la controladora SATA (AHCI), por donde van los discos duros y los SSD SATA.
+
+- **Juegos** — Ventaja: El driver AHCI estándar de Windows es estable y rinde bien en casi todos los equipos. Desventaja: Cambiar este driver no hace que los juegos carguen mucho más rápido; lo que más influye es el disco.
+- **Portátil** — Ventaja: El driver del fabricante (por ejemplo Intel RST) puede gestionar mejor el ahorro de energía del disco. Desventaja: Si el equipo usa modo RAID o RST, borrar ese driver puede dejar Windows sin arrancar.
+- **PC viejo** — Ventaja: Con un disco duro, el driver estándar de Windows ya saca todo lo que el disco puede dar. Desventaja: En un PC viejo con disco duro, el disco limita mucho más que el driver; un SSD se nota más que cualquier driver.
+
+#### Controladora NVMe o RAID (`{4d36e97b-e325-11ce-bfc1-08002be10318}`)
+
+Driver de controladoras NVMe, RAID y otras de almacenamiento avanzado.
+
+- **Juegos** — Ventaja: El driver NVMe de Windows funciona bien con casi todos los SSD; algunos fabricantes publican el suyo. Desventaja: Borrar el driver de la controladora de tu disco de sistema puede dejar Windows sin arrancar.
+- **Portátil** — Ventaja: Algunos portátiles necesitan el driver RAID o VMD del fabricante para ver el SSD. Desventaja: Si tu portátil usa Intel VMD, ese driver es imprescindible; no lo borres.
+- **PC viejo** — Ventaja: Si el equipo no tiene NVMe ni RAID, estos drivers sobran. Desventaja: Que hoy no esté en uso no garantiza que no haga falta; si dudas, haz una copia antes de borrarlo.
+
+#### Controladora USB (`{36fc9e60-c465-11cf-8056-444553540000}`)
+
+Drivers de las controladoras y los concentradores USB. En Windows 10 y 11 los pone Windows.
+
+- **Juegos** — Ventaja: Los drivers USB de Windows funcionan bien con ratones y teclados de alta frecuencia. Desventaja: La suspensión selectiva USB puede dormir puertos y dar pequeños retrasos al despertar; puedes desactivarla en el plan de energía.
+- **Portátil** — Ventaja: La suspensión selectiva USB ahorra batería cuando no usas los dispositivos. Desventaja: Esa misma suspensión puede hacer que un ratón o un mando tarde en responder.
+- **PC viejo** — Ventaja: No necesitas drivers USB de terceros; Windows trae los suyos para USB 3. Desventaja: Pueden quedar drivers USB 3 de fabricantes de la época de Windows 7 sin uso; son candidatos a limpiar.
+
+#### Ratón y panel táctil (`{4d36e96f-e325-11ce-bfc1-08002be10318}`)
+
+Driver del ratón, el panel táctil y otros dispositivos apuntadores.
+
+- **Juegos** — Ventaja: El driver de Windows ya lee el ratón sin filtros; los de marca añaden botones extra y perfiles. Desventaja: El software del ratón suele quedarse en segundo plano; si el ratón guarda los perfiles, puedes cerrarlo.
+- **Portátil** — Ventaja: El driver del panel táctil del fabricante trae gestos y el rechazo de la palma al escribir. Desventaja: Si borras el driver del panel táctil, puedes perder gestos o la opción de desactivarlo con un ratón conectado.
+- **PC viejo** — Ventaja: El driver de Windows no consume nada extra. Desventaja: Las apps de ratones gaming pueden ocupar bastante RAM, y en un PC con poca RAM se nota.
+
+#### Teclado (`{4d36e96b-e325-11ce-bfc1-08002be10318}`)
+
+Driver del teclado. Windows trae uno que vale para casi todos.
+
+- **Juegos** — Ventaja: El driver de Windows funciona con cualquier teclado; los de marca añaden macros e iluminación. Desventaja: El software de teclados gaming corre en segundo plano y gasta RAM y algo de CPU.
+- **Portátil** — Ventaja: El fabricante del portátil añade sus teclas especiales, como brillo, modo avión o perfiles de energía. Desventaja: Sin esos drivers algunas teclas Fn pueden dejar de funcionar.
+- **PC viejo** — Ventaja: El driver estándar de Windows basta para jugar. Desventaja: Las apps de iluminación y macros restan memoria al juego en un PC con poca RAM.
+
+#### Dispositivos HID (mandos y otros) (`{745a17a0-74d3-11d0-b6fe-00a0c90f57da}`)
+
+Drivers de dispositivos de entrada genéricos, como mandos, botones especiales, pantallas táctiles y sensores de tapa.
+
+- **Juegos** — Ventaja: La mayoría de mandos funcionan con el driver HID de Windows sin instalar nada. Desventaja: Algunos mandos necesitan el driver o la app de su marca para la vibración o los botones extra.
+- **Portátil** — Ventaja: Los portátiles usan drivers HID para teclas especiales, sensores y la pantalla táctil. Desventaja: Borrar un driver HID del fabricante puede desactivar teclas de función o la pantalla táctil.
+- **PC viejo** — Ventaja: Son drivers pequeños; casi no cuestan rendimiento. Desventaja: Limpiar los de dispositivos que ya no conectas ordena la lista, pero no acelera el equipo.
+
+#### Cámara (`{ca3e7ab9-b4c3-4ae6-8251-579ef933890f}`)
+
+Driver de la webcam, integrada o externa.
+
+- **Juegos** — Ventaja: Hace falta si haces streaming o videollamadas mientras juegas. Desventaja: Si no la usas, no aporta nada al rendimiento en juegos.
+- **Portátil** — Ventaja: El driver del fabricante del portátil trae el ajuste de imagen de su cámara y, a veces, Windows Hello. Desventaja: Algunas cámaras traen apps de efectos que gastan CPU y batería.
+- **PC viejo** — Ventaja: El driver genérico de Windows para cámaras USB funciona con la mayoría. Desventaja: Usar la cámara mientras juegas carga la CPU, y en un PC viejo se nota.
+
+#### Escáneres y dispositivos de imagen (`{6bdd1fc6-810f-11d0-bec7-08002be2092f}`)
+
+Drivers de escáneres, impresoras multifunción y algunas cámaras de fotos.
+
+- **Juegos** — Ventaja: No afectan a los juegos. Desventaja: Algunos instalan servicios de escaneo que arrancan con Windows.
+- **Portátil** — Ventaja: Solo hacen falta si conectas un escáner o una multifunción. Desventaja: Los servicios que dejan instalados pueden gastar algo de batería en segundo plano.
+- **PC viejo** — Ventaja: Si ya no tienes ese escáner, su driver es candidato a limpiar. Desventaja: El software del fabricante del escáner suele ser pesado para un PC con poca RAM.
+
+#### Huella y biometría (`{53d29ef7-377c-4d14-864b-eb3a85769359}`)
+
+Driver del lector de huellas u otros sensores biométricos para Windows Hello.
+
+- **Juegos** — Ventaja: No afecta a los juegos. Desventaja: No aporta rendimiento; solo sirve para iniciar sesión.
+- **Portátil** — Ventaja: Permite iniciar sesión con la huella en vez de con la contraseña. Desventaja: Si lo borras, Windows Hello con huella deja de funcionar hasta reinstalarlo.
+- **PC viejo** — Ventaja: Es un driver ligero; no hace falta quitarlo para ganar rendimiento. Desventaja: Los lectores viejos pueden no tener driver para Windows 11 y dejar de funcionar.
+
+#### Batería (`{72631e54-78a4-11d0-bcf7-00aa00b7b32a}`)
+
+Drivers de la batería y de la gestión de energía ACPI. Normalmente los pone Windows.
+
+- **Juegos** — Ventaja: Informan a Windows del estado de la energía para que elija el modo correcto. Desventaja: Enchufado no cambian el rendimiento.
+- **Portátil** — Ventaja: Son imprescindibles para ver el nivel de batería y para que la suspensión funcione bien. Desventaja: No los borres; sin ellos Windows no sabe cuánta batería queda.
+- **PC viejo** — Ventaja: En un sobremesa solo aparecen si hay un SAI (UPS) conectado. Desventaja: Una batería gastada limita el portátil más que cualquier driver; para jugar, mejor enchufado.
+
+#### Monitor (`{4d36e96e-e325-11ce-bfc1-08002be10318}`)
+
+Información del monitor, como las resoluciones y frecuencias que admite. No procesa la imagen.
+
+- **Juegos** — Ventaja: Con el driver genérico de Windows ya puedes elegir las frecuencias de refresco que admite el monitor. Desventaja: Si no aparece la frecuencia alta, revisa el cable y el driver de la gráfica antes que este.
+- **Portátil** — Ventaja: La pantalla interna del portátil funciona con el driver genérico. Desventaja: El perfil de color del fabricante puede no venir con el genérico; depende del equipo.
+- **PC viejo** — Ventaja: No consume recursos; no hace falta tocarlo. Desventaja: Quedan entradas de monitores que ya no conectas; borrarlas no acelera nada.
+
+#### Impresora (`{4d36e979-e325-11ce-bfc1-08002be10318}`)
+
+Drivers de impresoras.
+
+- **Juegos** — Ventaja: No influyen en los juegos. Desventaja: El servicio de impresión y las apps de la impresora siguen en marcha aunque no imprimas.
+- **Portátil** — Ventaja: Windows instala muchas impresoras por su cuenta, sin el paquete completo del fabricante. Desventaja: Los paquetes completos de algunos fabricantes traen apps y servicios que gastan batería.
+- **PC viejo** — Ventaja: Si ya no tienes esa impresora, su driver es candidato a limpiar. Desventaja: Los paquetes de impresora del fabricante suelen ser pesados para un PC con poca RAM.
+
+#### Puertos serie y paralelo (`{4d36e978-e325-11ce-bfc1-08002be10318}`)
+
+Drivers de puertos COM y LPT y de adaptadores USB a serie.
+
+- **Juegos** — Ventaja: No influyen en los juegos. Desventaja: Solo los usan algunos simuladores, placas de desarrollo y equipos antiguos.
+- **Portátil** — Ventaja: Algunos portátiles exponen el módem o el chip de gestión como puerto serie. Desventaja: Borrar el del fabricante puede romper funciones de gestión o del módem.
+- **PC viejo** — Ventaja: Si no usas dispositivos serie, sobran. Desventaja: Los adaptadores USB a serie baratos a veces piden drivers de webs dudosas; usa solo los del fabricante del chip.
+
+#### Sensores (`{5175d334-c371-4806-b3ba-71fd53c9258d}`)
+
+Drivers de sensores como luz ambiente, acelerómetro, giroscopio o ubicación.
+
+- **Juegos** — Ventaja: No influyen en los juegos. Desventaja: El brillo automático puede cambiar el brillo de la pantalla mientras juegas.
+- **Portátil** — Ventaja: Permiten el brillo automático y girar la pantalla en los convertibles. Desventaja: Si los borras, el brillo automático y la rotación dejan de funcionar.
+- **PC viejo** — Ventaja: Son ligeros; no cuestan rendimiento. Desventaja: En un sobremesa casi nunca hacen falta.
+
+#### Firmware (`{f2e7dd72-6468-4e36-b6f1-6488f42c1b52}`)
+
+Paquetes de actualización de firmware (BIOS o UEFI y otros componentes) que llegan por Windows Update o del fabricante.
+
+- **Juegos** — Ventaja: Una BIOS nueva puede mejorar la estabilidad y la compatibilidad con memoria y procesadores. Desventaja: Una actualización de firmware no se deshace fácilmente; volver atrás depende del fabricante.
+- **Portátil** — Ventaja: El fabricante del portátil los usa para corregir fallos de batería, ventiladores y seguridad. Desventaja: Una actualización interrumpida puede dejar el equipo sin arrancar; hazla siempre enchufado.
+- **PC viejo** — Ventaja: En equipos viejos el fabricante ya no publica firmware nuevo; el último disponible suele ser el más estable. Desventaja: Un firmware que no es exactamente de tu modelo puede dejar el equipo inservible.
+
+#### Extensión del fabricante (`{e2f84ce7-8efa-411c-aa69-97454ca4cb57}`)
+
+Paquetes que añaden a otro driver los ajustes del fabricante del equipo, por ejemplo a la gráfica o al audio.
+
+- **Juegos** — Ventaja: Llevan los ajustes del fabricante para ese equipo concreto. Desventaja: Pueden instalar apps del fabricante junto al driver.
+- **Portátil** — Ventaja: En portátiles suelen traer la configuración de energía, audio o pantalla de ese modelo. Desventaja: Si borras una extensión en uso, el dispositivo vuelve al ajuste genérico y puedes perder funciones.
+- **PC viejo** — Ventaja: Son pequeñas y no consumen nada por sí mismas. Desventaja: Las apps que instalan junto al driver sí ocupan RAM.
+
+#### Componente de software (`{5c4c3332-344d-483c-8739-259e934c9cc8}`)
+
+Paquetes que instalan apps o servicios del fabricante ligados a un dispositivo, como paneles de control o servicios de audio.
+
+- **Juegos** — Ventaja: Instalan el panel de control de la gráfica o del audio, donde ajustas el dispositivo. Desventaja: Muchas de esas apps quedan en segundo plano y gastan RAM y CPU.
+- **Portátil** — Ventaja: Traen las utilidades del fabricante para modos de energía, ventiladores y teclas. Desventaja: Sus servicios pueden gastar batería; si no usas la app, valora quitarla.
+- **PC viejo** — Ventaja: Quitar componentes que no usas puede liberar RAM y aligerar el arranque. Desventaja: Windows Update puede volver a instalarlos mientras el dispositivo siga en el equipo.
+
+#### Procesador (`{50127dc3-0f36-415e-a6cc-4cb3be910b65}`)
+
+Driver de gestión de energía del procesador. Normalmente es el de Windows.
+
+- **Juegos** — Ventaja: El driver de Windows reconoce bien los procesadores modernos de AMD e Intel. Desventaja: Cambiarlo no da más rendimiento; lo que decide es el plan de energía.
+- **Portátil** — Ventaja: Gestiona las frecuencias y el reposo del procesador para ahorrar batería. Desventaja: No lo borres; sin él la gestión de energía del procesador empeora.
+- **PC viejo** — Ventaja: En la mayoría de equipos no necesita nada del fabricante. Desventaja: Un procesador muy antiguo puede no estar soportado por Windows 11, aunque el driver funcione.
+
+### Marcas
+
+#### AMD (`amd`)
+
+Alias: AMD, Advanced Micro Devices, ATI Technologies
+
+Fabricante de procesadores Ryzen y Athlon, chipsets y gráficas Radeon. Publica sus drivers en amd.com.
+
+- **Juegos** — Ventaja: Sus drivers de gráfica traen ajustes para juegos nuevos y funciones como Radeon Anti-Lag. Desventaja: El paquete Adrenalin completo instala apps y servicios en segundo plano; puedes elegir la instalación mínima o solo el driver.
+- **Portátil** — Ventaja: El driver del fabricante del portátil incluye el ajuste de energía y pantalla de su procesador AMD. Desventaja: El driver de amd.com a veces no se instala en gráficas de portátil personalizadas por el fabricante; depende del equipo.
+- **PC viejo** — Ventaja: Para gráficas Radeon antiguas, AMD mantiene ramas de driver propias que siguen siendo las correctas. Desventaja: Las Radeon más antiguas ya no reciben drivers nuevos; no fuerces uno moderno que no las admite.
+
+#### Intel (`intel`)
+
+Alias: Intel
+
+Fabricante de procesadores, chipsets, gráficas integradas y Arc, Wi-Fi, Bluetooth y red. Publica drivers en intel.com y con su propio asistente.
+
+- **Juegos** — Ventaja: Sus drivers de red y Wi-Fi se actualizan a menudo y suelen ser estables. Desventaja: Un driver nuevo de gráfica integrada mejora la compatibilidad, pero no la convierte en una dedicada.
+- **Portátil** — Ventaja: Muchos portátiles usan Wi-Fi, Bluetooth y gráficos de Intel que el fabricante del portátil ajusta a su modelo. Desventaja: El driver de intel.com puede quitar ajustes del fabricante del portátil o pedirte usar el de este.
+- **PC viejo** — Ventaja: Para gráficas integradas antiguas Intel mantiene una rama de drivers propia. Desventaja: Las generaciones más antiguas ya no reciben drivers; el último publicado para tu modelo es el que vale.
+
+#### NVIDIA (`nvidia`)
+
+Alias: NVIDIA
+
+Fabricante de gráficas GeForce. Publica drivers Game Ready, pensados para juegos nuevos, y Studio, más conservadores.
+
+- **Juegos** — Ventaja: Los drivers Game Ready traen ajustes para juegos recién salidos y permiten funciones como Reflex y DLSS. Desventaja: La app de NVIDIA y su superposición quedan en segundo plano; si no las usas, instala solo el driver.
+- **Portátil** — Ventaja: En portátiles el driver gestiona el cambio entre la gráfica integrada y la NVIDIA (Optimus). Desventaja: La gráfica NVIDIA puede despertarse con apps que no la necesitan y gastar batería.
+- **PC viejo** — Ventaja: Para GeForce antiguas, el último driver que las admite suele ser el más adecuado. Desventaja: NVIDIA deja de dar soporte a generaciones antiguas, y un driver nuevo puede no instalarse en ellas.
+
+#### Realtek (`realtek`)
+
+Alias: Realtek
+
+Fabricante de chips de audio, red cableada, Wi-Fi, lectores de tarjetas y USB, presentes en muchísimas placas y portátiles.
+
+- **Juegos** — Ventaja: Sus drivers de audio y red, del fabricante del equipo, suelen funcionar sin problemas. Desventaja: Su consola de audio y sus servicios arrancan con Windows, y algunos efectos de audio añaden retraso.
+- **Portátil** — Ventaja: El fabricante del portátil adapta el driver de audio de Realtek a sus altavoces. Desventaja: El driver genérico de Realtek a menudo no se instala en portátiles o pierde ese ajuste.
+- **PC viejo** — Ventaja: Si sus apps te sobran, los drivers que trae Windows para chips Realtek suelen bastar. Desventaja: Realtek publica muchos drivers a través de los fabricantes; búscalos en realtek.com o en la web de tu placa o portátil.
+
+#### MediaTek (`mediatek`)
+
+Alias: MediaTek, Ralink
+
+Fabricante de chips Wi-Fi y Bluetooth (antes también Ralink), comunes en portátiles recientes.
+
+- **Juegos** — Ventaja: Con el driver al día, sus adaptadores recientes son estables para jugar online; depende del modelo. Desventaja: No suele publicar drivers para usuarios; dependes del fabricante del equipo y de Windows Update.
+- **Portátil** — Ventaja: Su Wi-Fi y su Bluetooth comparten chip, y el driver del fabricante del portátil coordina ambos. Desventaja: Algunos modelos dan cortes con el ahorro de energía activo; desactívalo si notas caídas.
+- **PC viejo** — Ventaja: Los chips antiguos de Ralink funcionan con los drivers que trae Windows. Desventaja: Los adaptadores Ralink muy antiguos pueden no tener driver nuevo; usa el último de Windows Update.
+
+#### Qualcomm (Atheros y Killer) (`qualcomm`)
+
+Alias: Qualcomm, Atheros, Killer, Rivet Networks
+
+Fabricante de chips Wi-Fi, Bluetooth y red (antes Atheros). Las primeras tarjetas Killer usaban chips Qualcomm Atheros; las Killer recientes son de Intel.
+
+- **Juegos** — Ventaja: Instalar solo el driver, sin la suite Killer, suele dar una conexión estable. Desventaja: La priorización de tráfico de la suite Killer puede dar cortes o ping irregular; si lo notas, prueba sin ella.
+- **Portátil** — Ventaja: Muchos portátiles gaming llevan Killer, y el driver del fabricante del portátil viene probado con ese modelo. Desventaja: Las apps Killer arrancan con Windows y gastan RAM y batería.
+- **PC viejo** — Ventaja: Los chips Atheros antiguos funcionan con los drivers que trae Windows. Desventaja: Los Atheros más viejos ya no reciben drivers; el último publicado suele ser el que vale.
+
+#### Broadcom (`broadcom`)
+
+Alias: Broadcom
+
+Fabricante de chips Wi-Fi, Bluetooth y red, frecuentes en portátiles antiguos y en Mac con Boot Camp.
+
+- **Juegos** — Ventaja: El driver del fabricante del equipo suele ser el más estable para sus chips. Desventaja: Broadcom apenas publica drivers para usuarios; dependes del fabricante del equipo y de Windows Update.
+- **Portátil** — Ventaja: El driver del fabricante del portátil coordina el Wi-Fi y el Bluetooth del mismo chip. Desventaja: En chips viejos el ahorro de energía puede causar cortes; desactívalo si los notas.
+- **PC viejo** — Ventaja: Windows Update suele tener driver para sus chips más comunes. Desventaja: Muchos chips Broadcom antiguos no tienen driver para Windows 11; depende del modelo.
+
+#### Marvell (Aquantia) (`marvell`)
+
+Alias: Marvell, Aquantia
+
+Fabricante de controladoras de red, incluidas las rápidas de Aquantia, y de algunas controladoras de almacenamiento.
+
+- **Juegos** — Ventaja: El driver de Marvell o del fabricante de la placa da acceso a todos los ajustes de la tarjeta. Desventaja: Una red local más rápida no baja el ping de tus partidas; el ping depende de tu conexión a internet.
+- **Portátil** — Ventaja: Rara vez están dentro de un portátil; suelen ser adaptadores externos o de placas de sobremesa. Desventaja: Si es un adaptador externo, su driver solo hace falta cuando lo conectas.
+- **PC viejo** — Ventaja: Muchas controladoras SATA antiguas de Marvell funcionan con el driver AHCI de Windows. Desventaja: Borrar el driver de la controladora donde está tu disco puede dejarte sin acceso al disco.
+
+#### Synaptics (`synaptics`)
+
+Alias: Synaptics
+
+Fabricante de paneles táctiles, lectores de huellas y chips de audio (antes Conexant).
+
+- **Juegos** — Ventaja: Su driver de panel táctil permite desactivar el panel mientras juegas con ratón. Desventaja: Su servicio sigue en segundo plano aunque juegues con ratón.
+- **Portátil** — Ventaja: El driver del fabricante del portátil trae gestos, rechazo de la palma y ajuste fino del panel. Desventaja: Si lo borras, el panel puede quedar como un ratón básico sin gestos.
+- **PC viejo** — Ventaja: En paneles antiguos, el driver de Synaptics del fabricante del portátil es el que mejor funciona. Desventaja: Las versiones genéricas de Synaptics a menudo no se instalan; usa la del fabricante del portátil.
+
+#### ELAN (`elan`)
+
+Alias: ELAN, ELANTECH
+
+Fabricante de paneles táctiles, pantallas táctiles y lectores de huellas para portátiles.
+
+- **Juegos** — Ventaja: Su driver permite desactivar el panel táctil cuando juegas con ratón. Desventaja: Su app de ajustes queda en segundo plano.
+- **Portátil** — Ventaja: El driver del fabricante del portátil trae gestos y rechazo de la palma. Desventaja: Si lo borras, puedes perder gestos o el panel puede dejar de responder.
+- **PC viejo** — Ventaja: Windows suele reconocer sus paneles con el driver estándar. Desventaja: Con el driver estándar pierdes los ajustes finos del panel.
+
+#### Conexant (`conexant`)
+
+Alias: Conexant
+
+Fabricante de chips de audio para portátiles, ahora parte de Synaptics. Sus drivers llegan por el fabricante del portátil.
+
+- **Juegos** — Ventaja: El driver del fabricante del portátil da el audio completo con el ajuste del equipo. Desventaja: Algunos incluyen paneles y efectos que pueden causar cortes de sonido.
+- **Portátil** — Ventaja: Trae el ajuste de altavoces y micrófono del portátil. Desventaja: Sus apps de audio arrancan con Windows.
+- **PC viejo** — Ventaja: Si da problemas, el driver de audio de alta definición de Windows suele funcionar. Desventaja: Con el driver de Windows puedes perder el ajuste de altavoces y, a veces, el micrófono interno.
+
+#### Cirrus Logic (`cirrus-logic`)
+
+Alias: Cirrus Logic
+
+Fabricante de chips y amplificadores de audio, en portátiles recientes de gama alta y algunos Mac.
+
+- **Juegos** — Ventaja: El driver del fabricante del portátil controla los amplificadores de los altavoces. Desventaja: No influye en el rendimiento en juegos; solo en el sonido.
+- **Portátil** — Ventaja: Protege los altavoces del portátil con un control de potencia ajustado al modelo. Desventaja: Sin el driver correcto los altavoces pueden sonar muy bajo o no sonar.
+- **PC viejo** — Ventaja: En equipos antiguos casi no aparece, y si está, es del fabricante del equipo. Desventaja: No hay una versión genérica útil; depende del fabricante del equipo.
+
+#### VIA (`via`)
+
+Alias: VIA
+
+Fabricante de chipsets antiguos, controladoras USB 3 y chips de audio VIA HD Audio.
+
+- **Juegos** — Ventaja: Su driver de audio trae un panel con ecualizador. Desventaja: Sus drivers apenas se actualizan; los juegos nuevos no dependen de ellos.
+- **Portátil** — Ventaja: Rara vez aparece en portátiles modernos. Desventaja: Si aparece en un portátil, usa el driver del fabricante del portátil.
+- **PC viejo** — Ventaja: En placas antiguas, el driver de VIA de la web del fabricante de la placa es el que funciona. Desventaja: En Windows 10 y 11 el driver USB 3 de Windows sustituye al de VIA, y los paquetes viejos pueden quedar sin uso.
+
+#### ASMedia (`asmedia`)
+
+Alias: ASMedia
+
+Fabricante de controladoras USB y SATA y de puentes PCIe en placas base.
+
+- **Juegos** — Ventaja: Sus controladoras USB funcionan con el driver de Windows en Windows 10 y 11. Desventaja: Si un dispositivo USB da problemas en sus puertos, prueba uno de los puertos del chipset.
+- **Portátil** — Ventaja: Algunos portátiles la usan para puertos USB extra. Desventaja: Sus drivers USB 3 antiguos ya no hacen falta en Windows 10 y 11.
+- **PC viejo** — Ventaja: En Windows 7 sus drivers USB 3 hacían falta; en Windows 10 y 11, no. Desventaja: Pueden quedar paquetes antiguos de ASMedia sin uso; son candidatos a limpiar.
+
+#### Logitech (`logitech`)
+
+Alias: Logitech
+
+Fabricante de ratones, teclados, auriculares, volantes y webcams. Su software es G HUB para gaming y Logi Options+.
+
+- **Juegos** — Ventaja: G HUB ajusta DPI y botones y puede guardar perfiles en la memoria del ratón. Desventaja: G HUB queda en segundo plano y gasta RAM; con el perfil guardado en el ratón, puedes cerrarlo.
+- **Portátil** — Ventaja: Sus receptores inalámbricos funcionan sin software extra. Desventaja: Sus apps arrancan con Windows y gastan batería.
+- **PC viejo** — Ventaja: Sus ratones y teclados funcionan con el driver de Windows sin instalar nada. Desventaja: G HUB es pesado para un PC con poca RAM; úsalo para configurar y después ciérralo.
+
+#### Razer (`razer`)
+
+Alias: Razer
+
+Fabricante de periféricos gaming y de portátiles Blade. Su software es Razer Synapse.
+
+- **Juegos** — Ventaja: Synapse ajusta sensibilidad, botones e iluminación y puede guardar perfiles en el dispositivo. Desventaja: Synapse y sus módulos arrancan con Windows y gastan RAM y CPU.
+- **Portátil** — Ventaja: En los portátiles Razer, Synapse controla los modos de rendimiento y los ventiladores. Desventaja: Si lo quitas en un Razer Blade, pierdes el control de esos modos.
+- **PC viejo** — Ventaja: Sus periféricos funcionan con los drivers de Windows sin Synapse. Desventaja: Synapse es pesado para un PC con poca RAM.
+
+#### Corsair (`corsair`)
+
+Alias: Corsair
+
+Fabricante de periféricos, memoria RAM, fuentes y refrigeración. Su software es iCUE.
+
+- **Juegos** — Ventaja: iCUE controla la iluminación, los ventiladores y los perfiles de los periféricos. Desventaja: iCUE queda en segundo plano y gasta RAM y CPU, más cuantos más dispositivos controla.
+- **Portátil** — Ventaja: Sus periféricos funcionan sin iCUE. Desventaja: iCUE gasta batería si lo dejas abierto.
+- **PC viejo** — Ventaja: Sin iCUE los periféricos siguen funcionando con los ajustes guardados, si el dispositivo tiene memoria. Desventaja: iCUE es pesado para un PC con poca RAM.
+
+#### SteelSeries (`steelseries`)
+
+Alias: SteelSeries
+
+Fabricante de periféricos gaming. Su software es SteelSeries GG, antes Engine.
+
+- **Juegos** — Ventaja: GG ajusta sensibilidad, botones e iluminación y puede guardar perfiles en el dispositivo. Desventaja: GG incluye extras como grabación y audio que gastan recursos si los activas.
+- **Portátil** — Ventaja: Algunos portátiles MSI usan SteelSeries para la iluminación del teclado. Desventaja: Si lo quitas en esos portátiles, pierdes el control de la iluminación.
+- **PC viejo** — Ventaja: Sus periféricos funcionan con los drivers de Windows sin GG. Desventaja: GG ocupa RAM que en un PC viejo hace falta para el juego.
+
+#### HP (`hp`)
+
+Alias: HP, Hewlett-Packard
+
+Fabricante de portátiles, sobremesas e impresoras. Publica drivers en su web de soporte y con HP Support Assistant.
+
+- **Juegos** — Ventaja: En equipos OMEN, sus drivers y OMEN Gaming Hub controlan modos de rendimiento y ventiladores. Desventaja: Sus apps, como Support Assistant u OMEN Gaming Hub, quedan en segundo plano.
+- **Portátil** — Ventaja: Los drivers de HP para tu modelo traen la gestión de energía, las teclas de función y el audio ajustado. Desventaja: HP actualiza poco los modelos viejos, y los drivers más nuevos de AMD, Intel o NVIDIA pueden perder sus ajustes.
+- **PC viejo** — Ventaja: La web de soporte de HP guarda drivers de modelos antiguos. Desventaja: Los paquetes completos de impresora de HP son pesados; si solo imprimes, el driver básico suele bastar.
+
+#### Dell (`dell`)
+
+Alias: Dell
+
+Fabricante de portátiles, sobremesas y monitores, Alienware incluido. Publica drivers en su web de soporte y con SupportAssist.
+
+- **Juegos** — Ventaja: En Alienware, sus drivers y Alienware Command Center controlan modos de rendimiento y ventiladores. Desventaja: SupportAssist y sus servicios quedan en segundo plano.
+- **Portátil** — Ventaja: Los drivers de Dell para tu modelo traen energía, audio y teclas ajustados. Desventaja: Si cambias su driver de audio por el genérico, puedes perder el ajuste de altavoces de Dell.
+- **PC viejo** — Ventaja: Dell mantiene drivers de modelos antiguos en su web de soporte. Desventaja: SupportAssist pesa en un PC con poca RAM; puedes bajar los drivers a mano desde la web de Dell.
+
+#### Lenovo (`lenovo`)
+
+Alias: Lenovo
+
+Fabricante de portátiles y sobremesas como Legion, IdeaPad y ThinkPad. Publica drivers en su web de soporte y con Lenovo Vantage.
+
+- **Juegos** — Ventaja: En equipos Legion, sus drivers y su app controlan modos de rendimiento y ventiladores. Desventaja: Vantage y sus servicios quedan en segundo plano.
+- **Portátil** — Ventaja: Los drivers de Lenovo para tu modelo traen la gestión de energía, la conservación de batería y las teclas Fn. Desventaja: Si borras su driver de energía, pueden dejar de funcionar las teclas Fn y los modos de rendimiento.
+- **PC viejo** — Ventaja: La web de soporte de Lenovo guarda drivers de modelos antiguos. Desventaja: Vantage ocupa RAM; en un PC con poca RAM puedes quedarte solo con los drivers.
+
+#### ASUS (`asus`)
+
+Alias: ASUS, ASUSTeK
+
+Fabricante de placas base, gráficas y portátiles ROG y TUF. Publica drivers en su web de soporte y con Armoury Crate o MyASUS.
+
+- **Juegos** — Ventaja: Armoury Crate controla modos de rendimiento, ventiladores e iluminación. Desventaja: Armoury Crate instala varios servicios que gastan RAM y CPU.
+- **Portátil** — Ventaja: Los drivers de ASUS para tu modelo traen las teclas Fn, la energía y el cambio de gráfica. Desventaja: Si quitas sus drivers de sistema, pueden dejar de funcionar teclas y modos de rendimiento.
+- **PC viejo** — Ventaja: En placas ASUS, los drivers de chipset y audio de la web de tu placa son los correctos. Desventaja: Armoury Crate es pesado para un PC con poca RAM.
+
+#### MSI (`msi`)
+
+Alias: MSI, Micro-Star
+
+Fabricante de placas base, gráficas y portátiles gaming. Publica drivers en su web de soporte y con MSI Center.
+
+- **Juegos** — Ventaja: En sus portátiles, MSI Center controla modos de rendimiento y ventiladores. Desventaja: MSI Center y sus módulos quedan en segundo plano.
+- **Portátil** — Ventaja: Los drivers de MSI para tu modelo traen las teclas Fn, la energía y el cambio de gráfica. Desventaja: Sin sus drivers de sistema puedes perder el control de ventiladores y modos.
+- **PC viejo** — Ventaja: En placas MSI, la web de tu placa tiene los drivers de chipset, audio y red correctos. Desventaja: MSI Center es pesado para un PC con poca RAM.
+
+#### Gigabyte (`gigabyte`)
+
+Alias: Gigabyte
+
+Fabricante de placas base, gráficas y portátiles AORUS. Publica drivers en su web de soporte y con GIGABYTE Control Center.
+
+- **Juegos** — Ventaja: La web de tu placa trae los drivers de chipset, audio y red probados con ella. Desventaja: Control Center instala varias utilidades en segundo plano.
+- **Portátil** — Ventaja: En sus portátiles, sus drivers traen los modos de rendimiento y las teclas Fn. Desventaja: Sin esos drivers puedes perder el control de modos y ventiladores.
+- **PC viejo** — Ventaja: Los drivers de placas antiguas siguen en su web de soporte. Desventaja: Sus utilidades son pesadas para un PC con poca RAM.
+
+#### Acer (`acer`)
+
+Alias: Acer
+
+Fabricante de portátiles y sobremesas como Predator, Nitro y Aspire. Publica drivers en su web de soporte.
+
+- **Juegos** — Ventaja: PredatorSense y NitroSense controlan ventiladores y modos de rendimiento. Desventaja: Esas apps y sus servicios quedan en segundo plano.
+- **Portátil** — Ventaja: Los drivers de Acer para tu modelo traen las teclas Fn, la energía y el audio ajustados. Desventaja: Acer actualiza poco los drivers de modelos viejos.
+- **PC viejo** — Ventaja: Muchos Aspire antiguos funcionan bien con los drivers de Windows Update. Desventaja: Sin los drivers de Acer pueden fallar algunas teclas Fn.
+
+#### Samsung (`samsung`)
+
+Alias: Samsung
+
+Fabricante de SSD, monitores, portátiles y móviles. Para sus SSD publica Samsung Magician y un driver NVMe propio.
+
+- **Juegos** — Ventaja: Samsung Magician muestra el estado del SSD y actualiza su firmware. Desventaja: Su driver NVMe solo admite algunos modelos; en el resto se usa el de Windows.
+- **Portátil** — Ventaja: Sus portátiles traen drivers propios para teclas, energía y pantalla. Desventaja: Samsung actualiza poco los drivers de sus portátiles antiguos.
+- **PC viejo** — Ventaja: Si no conectas un móvil Samsung por cable, sus drivers USB para móviles sobran. Desventaja: Magician ocupa recursos; úsalo para actualizar el firmware y después ciérralo.
+
+#### Western Digital (SanDisk) (`western-digital`)
+
+Alias: Western Digital, SanDisk
+
+Fabricante de discos duros, SSD y memorias (WD y SanDisk). Para sus SSD publica WD Dashboard.
+
+- **Juegos** — Ventaja: WD Dashboard muestra el estado de sus SSD y actualiza su firmware. Desventaja: Sus SSD usan el driver NVMe o AHCI de Windows; no hay driver propio que dé más FPS.
+- **Portátil** — Ventaja: El driver de Windows gestiona bien el ahorro de energía de sus SSD. Desventaja: Algunos discos externos WD instalan drivers que solo usa su software de copia o cifrado.
+- **PC viejo** — Ventaja: Si ya no usas su software de copia o cifrado, esos drivers sobran. Desventaja: Dashboard ocupa RAM; úsalo para actualizar y después ciérralo.
+
+#### Micron (Crucial) (`micron`)
+
+Alias: Micron, Crucial
+
+Fabricante de memoria RAM y SSD con la marca Crucial. Para sus SSD publica Crucial Storage Executive.
+
+- **Juegos** — Ventaja: Storage Executive actualiza el firmware de sus SSD. Desventaja: Sus SSD usan el driver de Windows; no hay driver propio que acelere los juegos.
+- **Portátil** — Ventaja: Sus SSD funcionan con el ahorro de energía de Windows sin drivers extra. Desventaja: Momentum Cache guarda escrituras en RAM; si el portátil se apaga de golpe, puedes perder datos.
+- **PC viejo** — Ventaja: Sus SSD funcionan con el driver de Windows sin instalar nada. Desventaja: Momentum Cache usa parte de la RAM; en un PC con poca RAM no conviene activarlo.
+
+#### Kingston (`kingston`)
+
+Alias: Kingston
+
+Fabricante de memoria RAM, SSD y memorias USB. Para sus SSD publica Kingston SSD Manager.
+
+- **Juegos** — Ventaja: SSD Manager actualiza el firmware de sus SSD. Desventaja: Sus SSD y su RAM usan los drivers de Windows; no hay driver propio que dé rendimiento extra.
+- **Portátil** — Ventaja: Sus SSD no necesitan drivers del fabricante para el ahorro de energía. Desventaja: SSD Manager solo hace falta para actualizar el firmware; no lo dejes abierto.
+- **PC viejo** — Ventaja: Sus productos funcionan sin instalar nada. Desventaja: Si ves un driver de Kingston, suele ser de una utilidad antigua; comprueba si la sigues usando.
+
+#### Microsoft (`microsoft`)
+
+Alias: Microsoft
+
+Drivers que trae Windows o que publica Microsoft, como los de Xbox, Surface y los genéricos. Son la base de casi todos los dispositivos.
+
+- **Juegos** — Ventaja: Los drivers de Windows son estables y funcionan con casi todo, incluidos los mandos de Xbox. Desventaja: Para la gráfica, el adaptador de pantalla básico de Microsoft no sirve para jugar; instala el del fabricante.
+- **Portátil** — Ventaja: En los Surface, Microsoft publica todos los drivers y el firmware por Windows Update. Desventaja: En otros portátiles, los genéricos de Microsoft pueden perder ajustes del fabricante.
+- **PC viejo** — Ventaja: Los genéricos de Windows no traen apps extra y gastan poco. Desventaja: No borres drivers de Microsoft que estén en uso; muchos son la base del sistema.
+
+### Marca + tipo
+
+#### AMD + tarjeta gráfica (`amd|{4d36e968-e325-11ce-bfc1-08002be10318}`)
+
+Drivers Radeon (Adrenalin) para gráficas AMD dedicadas e integradas, incluidas las de Ryzen y Athlon.
+
+- **Juegos** — Ventaja: Adrenalin trae Radeon Anti-Lag, Radeon Super Resolution y ajustes por juego. Desventaja: Una versión nueva puede dar fallos en algún juego; reinstalar la anterior lo deshace.
+- **Portátil** — Ventaja: El driver del fabricante del portátil va ajustado a su pantalla y su energía; el de AMD suele ser más nuevo. Desventaja: Funciones de ahorro como Vari-Bright pueden bajar el brillo o el contraste en batería.
+- **PC viejo** — Ventaja: Las gráficas Vega y Polaris (Athlon, Ryzen y RX antiguos) tienen su propia rama de drivers; usa la que AMD indique para tu modelo. Desventaja: La gráfica integrada usa parte de la RAM del sistema como memoria de vídeo, y con poca RAM el juego y la gráfica compiten por ella.
+
+#### NVIDIA + tarjeta gráfica (`nvidia|{4d36e968-e325-11ce-bfc1-08002be10318}`)
+
+Drivers GeForce (Game Ready o Studio) y, en portátiles, la gestión de la gráfica híbrida (Optimus).
+
+- **Juegos** — Ventaja: Game Ready trae ajustes para juegos recién salidos y permite Reflex y DLSS en los juegos que los admiten. Desventaja: Instalar con la app de NVIDIA añade procesos en segundo plano; puedes instalar solo el driver.
+- **Portátil** — Ventaja: Con Optimus, la gráfica NVIDIA se apaga cuando no juegas y alarga la batería. Desventaja: Si un juego arranca en la integrada rinde mucho menos; asígnale la gráfica NVIDIA en la configuración de gráficos de Windows.
+- **PC viejo** — Ventaja: Para GeForce antiguas, el último driver que las admite suele ser estable y suficiente. Desventaja: Los drivers más nuevos dejan fuera generaciones antiguas; no intentes forzarlos.
+
+#### Intel + tarjeta gráfica (`intel|{4d36e968-e325-11ce-bfc1-08002be10318}`)
+
+Drivers de gráficas Intel integradas (HD, UHD, Iris Xe) y dedicadas Arc.
+
+- **Juegos** — Ventaja: Los drivers recientes mejoran la compatibilidad con juegos, sobre todo en Arc. Desventaja: Con una gráfica integrada, los ajustes del juego pesan más que la versión del driver.
+- **Portátil** — Ventaja: El driver del fabricante del portátil incluye su ajuste de pantalla y el ahorro de energía del panel. Desventaja: Ese ahorro de energía del panel puede cambiar el brillo o el contraste en batería.
+- **PC viejo** — Ventaja: Las gráficas Intel antiguas tienen una rama de drivers propia que sigue siendo la correcta para ellas. Desventaja: La integrada usa parte de la RAM del sistema; con poca RAM, el juego y la gráfica compiten por ella.
+
+#### Intel + Wi-Fi (`intel|wifi`)
+
+Drivers de Wi-Fi Intel (Wireless-AC, Wi-Fi 6, 6E y 7), incluidas las tarjetas Killer recientes.
+
+- **Juegos** — Ventaja: Intel publica drivers de Wi-Fi a menudo y suelen ser estables. Desventaja: Alguna versión puede dar caídas o ping irregular; si empeora al actualizar, vuelve a la anterior.
+- **Portátil** — Ventaja: El ahorro de energía del adaptador alarga la batería. Desventaja: Ese ahorro puede subir el ping en juegos online; enchufado, ponlo en máximo rendimiento.
+- **PC viejo** — Ventaja: Los adaptadores Intel antiguos tienen drivers en Windows Update. Desventaja: Intel retira el soporte de modelos antiguos; para ellos, el último driver publicado es el que vale.
+
+#### Realtek + Wi-Fi (`realtek|wifi`)
+
+Drivers de Wi-Fi Realtek, comunes en portátiles económicos y adaptadores USB.
+
+- **Juegos** — Ventaja: El driver más reciente del fabricante del equipo suele corregir caídas de conexión. Desventaja: Algunos adaptadores dan ping irregular con el ahorro de energía activo; desactívalo si lo notas.
+- **Portátil** — Ventaja: El ahorro de energía alarga la batería. Desventaja: Puede subir el ping en juegos online.
+- **PC viejo** — Ventaja: Windows Update tiene drivers para la mayoría de chips Wi-Fi de Realtek. Desventaja: Busca drivers de adaptadores USB solo en la web del fabricante del adaptador, nunca en webs de descargas.
+
+#### MediaTek + Wi-Fi (`mediatek|wifi`)
+
+Drivers de Wi-Fi MediaTek (antes Ralink), habituales en portátiles recientes con Wi-Fi 6.
+
+- **Juegos** — Ventaja: Con el driver al día son estables para jugar online; depende del modelo. Desventaja: No hay descarga directa de MediaTek para usuarios; dependes del fabricante del equipo y de Windows Update.
+- **Portátil** — Ventaja: El ahorro de energía alarga la batería. Desventaja: Algunos modelos dan caídas al volver de la suspensión; el driver del fabricante del portátil suele arreglarlo.
+- **PC viejo** — Ventaja: Los chips Ralink antiguos funcionan con los drivers que trae Windows. Desventaja: Los Ralink muy antiguos pueden no tener driver para Windows 11.
+
+#### Qualcomm o Killer + Wi-Fi (`qualcomm|wifi`)
+
+Drivers de Wi-Fi Qualcomm Atheros y de las primeras Killer. Las Killer Wi-Fi 6 y posteriores suelen ser chips Intel.
+
+- **Juegos** — Ventaja: Instalar solo el driver, sin la suite Killer, suele dar una conexión estable. Desventaja: La priorización de tráfico de la suite Killer puede dar ping irregular; prueba sin ella si notas cortes.
+- **Portátil** — Ventaja: El ahorro de energía alarga la batería. Desventaja: Puede subir el ping en juegos online, y la suite Killer además gasta RAM y batería.
+- **PC viejo** — Ventaja: Los chips Atheros antiguos tienen drivers en Windows Update. Desventaja: Los Atheros más viejos ya no reciben drivers; el último publicado suele ser el que vale.
+
+#### Broadcom + Wi-Fi (`broadcom|wifi`)
+
+Drivers de Wi-Fi Broadcom, frecuentes en portátiles antiguos y en Mac con Boot Camp.
+
+- **Juegos** — Ventaja: El driver del fabricante del equipo es el más probado para ese modelo. Desventaja: Broadcom no publica drivers para usuarios; dependes del fabricante del equipo y de Windows Update.
+- **Portátil** — Ventaja: El ahorro de energía alarga la batería. Desventaja: Puede subir el ping en juegos online, y en chips viejos también causar caídas.
+- **PC viejo** — Ventaja: Windows Update suele tener driver para los chips más comunes. Desventaja: Muchos chips antiguos no tienen driver para Windows 11; depende del modelo.
+
+#### Realtek + red cableada (`realtek|{4d36e972-e325-11ce-bfc1-08002be10318}`)
+
+Drivers de red Realtek (Gigabit y 2,5 Gigabit), los más comunes en placas y portátiles.
+
+- **Juegos** — Ventaja: El driver de Realtek o del fabricante de la placa corrige fallos y da acceso a los ajustes avanzados. Desventaja: Funciones de ahorro como Green Ethernet pueden causar cortes breves; desactívalas si los notas.
+- **Portátil** — Ventaja: El ahorro de energía apaga el enlace sin cable y alarga la batería. Desventaja: Algunas versiones tardan en reconectar al volver de la suspensión.
+- **PC viejo** — Ventaja: El driver que trae Windows suele bastar. Desventaja: Baja los drivers de Realtek solo de realtek.com o de la web de tu placa o portátil.
+
+#### Intel + red cableada (`intel|{4d36e972-e325-11ce-bfc1-08002be10318}`)
+
+Drivers de tarjetas de red Intel, comunes en placas de gama media y alta.
+
+- **Juegos** — Ventaja: Intel publica drivers de red a menudo, y algunos modelos de 2,5 Gigabit recibieron correcciones de cortes. Desventaja: Ethernet de bajo consumo puede dar cortes breves; desactívalo si los notas.
+- **Portátil** — Ventaja: El ahorro de energía alarga la batería cuando no hay cable. Desventaja: Algunos portátiles necesitan el driver de su fabricante para que funcione el encendido por red.
+- **PC viejo** — Ventaja: Los adaptadores Intel antiguos funcionan con los drivers que trae Windows. Desventaja: Intel retira el soporte de modelos antiguos; para ellos, usa el último driver publicado.
+
+#### Qualcomm o Killer + red cableada (`qualcomm|{4d36e972-e325-11ce-bfc1-08002be10318}`)
+
+Drivers de red cableada Qualcomm Atheros y Killer Ethernet.
+
+- **Juegos** — Ventaja: Instalar solo el driver, sin la suite Killer, suele dar una conexión estable. Desventaja: La priorización de tráfico de Killer puede limitar la velocidad o dar ping irregular; prueba sin ella si lo notas.
+- **Portátil** — Ventaja: El ahorro de energía alarga la batería cuando no hay cable. Desventaja: La suite Killer arranca con Windows y gasta RAM y batería.
+- **PC viejo** — Ventaja: Los chips Atheros antiguos funcionan con los drivers que trae Windows. Desventaja: Los modelos antiguos ya no reciben drivers; el último publicado suele ser el que vale.
+
+#### Realtek + audio (`realtek|{4d36e96c-e325-11ce-bfc1-08002be10318}`)
+
+Drivers de audio Realtek, el chip de sonido más común en placas y portátiles.
+
+- **Juegos** — Ventaja: El driver del fabricante del equipo trae Realtek Audio Console, con ecualizador y detección de conectores. Desventaja: Las mejoras de audio y algunos efectos pueden añadir retraso o crujidos; desactívalos si los notas.
+- **Portátil** — Ventaja: El fabricante del portátil ajusta el driver a sus altavoces y su micrófono. Desventaja: El driver genérico de Realtek a menudo no se instala o pierde ese ajuste; usa el del fabricante del portátil.
+- **PC viejo** — Ventaja: Si no usas el panel, el driver de audio de alta definición de Windows funciona sin apps extra. Desventaja: Con el driver de Windows pierdes el panel de Realtek y algunas funciones de los conectores.
+
+#### Conexant + audio (`conexant|{4d36e96c-e325-11ce-bfc1-08002be10318}`)
+
+Drivers de audio Conexant, ahora de Synaptics, habituales en portátiles de hace unos años.
+
+- **Juegos** — Ventaja: El driver del fabricante del portátil da el audio completo con el ajuste del equipo. Desventaja: Sus paneles y efectos pueden causar cortes; desactiva los efectos si los notas.
+- **Portátil** — Ventaja: Trae el ajuste de altavoces y micrófono del portátil. Desventaja: Sin el driver del fabricante, el micrófono interno o la salida de auriculares pueden fallar.
+- **PC viejo** — Ventaja: Si da problemas, el driver de audio de alta definición de Windows suele funcionar. Desventaja: No hay drivers Conexant genéricos fiables; usa solo los del fabricante del portátil.
+
+#### Cirrus Logic + audio (`cirrus-logic|{4d36e96c-e325-11ce-bfc1-08002be10318}`)
+
+Drivers de audio y amplificadores Cirrus Logic, en portátiles recientes de gama alta y Mac con Boot Camp.
+
+- **Juegos** — Ventaja: El driver del fabricante controla los amplificadores y da el volumen y la calidad previstos. Desventaja: No influye en el rendimiento; solo en el sonido.
+- **Portátil** — Ventaja: Protege los altavoces limitando su potencia según el modelo. Desventaja: Sin el driver correcto los altavoces pueden sonar muy bajo o no sonar.
+- **PC viejo** — Ventaja: Rara vez está en equipos viejos, salvo algunos Mac con Boot Camp. Desventaja: Solo vale el driver del fabricante del equipo, o Boot Camp en un Mac.
+
+#### AMD + chipset (`amd|{4d36e97d-e325-11ce-bfc1-08002be10318}`)
+
+Drivers de chipset AMD para Ryzen y Athlon, incluido el driver de energía del procesador.
+
+- **Juegos** — Ventaja: El paquete de chipset de AMD instala el driver de energía y, en procesadores con 3D V-Cache, el que ayuda a repartir el juego entre núcleos. Desventaja: En la mayoría de equipos no da FPS extra; corrige y ajusta, no acelera.
+- **Portátil** — Ventaja: El fabricante del portátil incluye el driver de energía de AMD ajustado a su modelo. Desventaja: El paquete de amd.com puede no traer los ajustes del fabricante del portátil; depende del equipo.
+- **PC viejo** — Ventaja: El paquete de chipset de AMD sigue admitiendo muchos Athlon y Ryzen antiguos. Desventaja: El paquete instala varios drivers a la vez; borrar uno suelto puede afectar a la suspensión o a la energía.
+
+#### Intel + chipset (`intel|{4d36e97d-e325-11ce-bfc1-08002be10318}`)
+
+Drivers de chipset Intel, como el INF de chipset, Management Engine, Serial IO y la gestión térmica.
+
+- **Juegos** — Ventaja: Con los drivers de Intel, Windows nombra y gestiona bien cada componente de la placa. Desventaja: El INF de chipset no da FPS; actualizarlo solo corrige nombres y compatibilidad.
+- **Portátil** — Ventaja: El fabricante del portátil incluye Management Engine, Serial IO y la gestión térmica ajustados a su modelo. Desventaja: Si borras Serial IO o la gestión térmica, pueden dejar de ir el panel táctil o el control de ventiladores.
+- **PC viejo** — Ventaja: Los drivers de chipset de Intel admiten muchas generaciones antiguas. Desventaja: Un Management Engine antiguo puede tener avisos de seguridad; actualízalo solo con el paquete del fabricante del equipo.
+
+### Genérica
+
+#### Otro dispositivo (`generic`)
+
+Driver de un dispositivo sin notas propias. Antes de borrarlo, mira de qué marca es y si lo sigues usando.
+
+- **Juegos** — Ventaja: Si es de un dispositivo que usas para jugar, mantenlo con la versión del fabricante. Desventaja: Si no sabes qué es, no lo borres sin hacer antes una copia.
+- **Portátil** — Ventaja: En portátiles, muchos dispositivos poco conocidos son del fabricante del equipo y llevan funciones propias. Desventaja: Borrar un driver del fabricante del portátil puede desactivar teclas, sensores o el ahorro de energía.
+- **PC viejo** — Ventaja: Limpiar drivers de dispositivos que ya no tienes ordena el almacén y libera algo de espacio. Desventaja: Limpiar drivers no da más FPS; en un PC viejo lo que más se nota es la RAM y el disco.

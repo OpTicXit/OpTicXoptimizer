@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using OpTicX.Build;
 using OpTicX.Engine.Catalog;
+using OpTicX.Engine.Drivers;
 using Xunit;
 
 namespace OpTicX.Engine.Tests
@@ -60,6 +61,31 @@ namespace OpTicX.Engine.Tests
             Assert.Contains(@"a \| b c d", row);
             // 7 columns -> 8 unescaped separators.
             Assert.Equal(8, row.Where((ch, i) => ch == '|' && (i == 0 || row[i - 1] != '\\')).Count());
+        }
+
+        static DriverNote N(string name)
+        {
+            DriverNoteSide S() => new DriverNoteSide { Pros = L(name + " ventaja"), Cons = L(name + " riesgo") };
+            return new DriverNote { Name = L(name), Summary = L(name + " resumen"), Gaming = S(), Laptop = S(), OldPc = S() };
+        }
+
+        [Fact]
+        public void RenderDriverNotes_lists_every_class_and_vendor()
+        {
+            var data = new DriverNotesData
+            {
+                Classes = new Dictionary<string, DriverNote> { ["{4d36e968-e325-11ce-bfc1-08002be10318}"] = N("Tarjeta gráfica"), ["wifi"] = N("Wi-Fi") },
+                Vendors = new Dictionary<string, DriverVendor> { ["amd"] = new DriverVendor { Aliases = new List<string> { "AMD", "ATI Technologies" }, Note = N("AMD") } },
+                VendorClasses = new Dictionary<string, DriverNote> { ["amd|{4d36e968-e325-11ce-bfc1-08002be10318}"] = N("AMD gráfica") },
+                Generic = N("Otro dispositivo"),
+            };
+            var doc = CatalogReview.RenderDriverNotes(data);
+            Assert.StartsWith("## Notas de drivers", doc.TrimStart('\n'));
+            foreach (var name in new[] { "Tarjeta gráfica", "Wi-Fi", "AMD", "AMD gráfica", "Otro dispositivo" }) Assert.Contains(name, doc);
+            foreach (var text in new[] { "Wi-Fi resumen", "AMD gráfica ventaja", "Otro dispositivo riesgo", "Alias: AMD, ATI Technologies", "`amd|{4d36e968-e325-11ce-bfc1-08002be10318}`" }) Assert.Contains(text, doc);
+            // A missing note side renders as a dash, it does not throw.
+            data.Generic = new DriverNote { Name = L("Vacía") };
+            Assert.Contains("Vacía", CatalogReview.RenderDriverNotes(data));
         }
     }
 }

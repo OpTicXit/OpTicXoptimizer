@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using OpTicX.Engine.Catalog;
+using OpTicX.Engine.Drivers;
 
 namespace OpTicX.Build
 {
@@ -32,7 +33,8 @@ namespace OpTicX.Build
             if (args.Contains("--review"))
             {
                 var review = Path.Combine(root, "docs", "catalogo-revision.md");
-                File.WriteAllText(review, CatalogReview.Render(catalog, text), Utf8);
+                var driverNotes = DriverNotes.Load(Path.Combine(root, "catalog-notes", "driver-notes.yml")).Data;
+                File.WriteAllText(review, CatalogReview.Render(catalog, text) + CatalogReview.RenderDriverNotes(driverNotes), Utf8);
                 Console.WriteLine("Creado: " + review);
                 return 0;
             }

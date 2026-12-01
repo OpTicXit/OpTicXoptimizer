@@ -1,0 +1,1913 @@
+# OpTicX notes for the Drivers screen (spec 5.5). Lookup: vendor + type, then vendor, then type, then generic.
+# Type keys: device setup class GUID in lowercase with braces, or "wifi" (Net class split by name).
+# Rules: short concrete sentences, no invented numbers, say "depende del equipo" when it does,
+# and only point to the device or PC maker (or Windows Update) for downloads.
+classes:
+  '{4d36e968-e325-11ce-bfc1-08002be10318}': # Display
+    name: {es: Tarjeta gráfica, en: Graphics card}
+    summary:
+      es: Driver de la tarjeta gráfica, integrada o dedicada. Es el driver que más influye en cómo corren los juegos.
+      en: Driver for the graphics card, integrated or dedicated. It is the driver with the biggest effect on how games run.
+    gaming:
+      pros:
+        es: El driver del fabricante del chip (AMD, NVIDIA o Intel) trae correcciones y ajustes para juegos nuevos.
+        en: The chip maker's driver (AMD, NVIDIA or Intel) brings fixes and tuning for new games.
+      cons:
+        es: Una versión nueva puede dar fallos en algún juego; si algo empeora al actualizar, vuelve a la anterior.
+        en: A new version can break something in a game; if things get worse after updating, go back to the previous one.
+    laptop:
+      pros:
+        es: El driver del fabricante del portátil viene ajustado a su pantalla, su energía y su cambio entre gráficas.
+        en: The laptop maker's driver is tuned for its screen, its power use and its graphics switching.
+      cons:
+        es: Suele ir por detrás del de AMD, NVIDIA o Intel, y el de ellos puede perder ajustes del portátil; depende del equipo.
+        en: It usually lags behind the AMD, NVIDIA or Intel one, and theirs can lose laptop tuning; it depends on the PC.
+    old-pc:
+      pros:
+        es: Una rama de driver antigua pensada para tu generación de gráfica a veces va más estable que la última.
+        en: An older driver branch made for your graphics generation is sometimes more stable than the latest one.
+      cons:
+        es: El panel de control y las apps del fabricante ocupan RAM; si el instalador lo permite, instala solo el driver.
+        en: The maker's control panel and apps use RAM; if the installer allows it, install only the driver.
+  '{4d36e96c-e325-11ce-bfc1-08002be10318}': # Media
+    name: {es: Audio, en: Audio}
+    summary:
+      es: Driver de la tarjeta de sonido y otros dispositivos multimedia. Decide cómo suena el equipo y qué ajustes de audio tienes.
+      en: Driver for the sound card and other multimedia devices. It decides how the PC sounds and which audio settings you get.
+    gaming:
+      pros:
+        es: El driver del fabricante habilita las funciones de audio del equipo, como el ecualizador o el sonido envolvente.
+        en: The maker's driver enables the PC's audio features, such as the equalizer or surround sound.
+      cons:
+        es: Las mejoras de audio y sus apps pueden añadir retraso o crujidos; si los notas, desactívalas.
+        en: Audio enhancements and their apps can add delay or crackling; if you notice them, turn them off.
+    laptop:
+      pros:
+        es: El driver del fabricante del portátil trae el ajuste de sus altavoces y su micrófono.
+        en: The laptop maker's driver carries the tuning for its speakers and microphone.
+      cons:
+        es: Algunos instalan apps de audio que arrancan con Windows y gastan batería y RAM.
+        en: Some install audio apps that start with Windows and use battery and RAM.
+    old-pc:
+      pros:
+        es: El driver de audio de alta definición de Windows funciona bien y no instala apps extra.
+        en: Windows' High Definition Audio driver works fine and installs no extra apps.
+      cons:
+        es: Con el driver de Windows pierdes el panel del fabricante y sus funciones extra.
+        en: With the Windows driver you lose the maker's panel and its extra features.
+  '{4d36e972-e325-11ce-bfc1-08002be10318}': # Net
+    name: {es: Red cableada (Ethernet), en: Wired network (Ethernet)}
+    summary:
+      es: Driver de la tarjeta de red por cable. Jugar con cable da el ping más estable.
+      en: Driver for the wired network card. Playing over a cable gives the most stable ping.
+    gaming:
+      pros:
+        es: El driver del fabricante corrige fallos de conexión y da acceso a los ajustes avanzados de la tarjeta.
+        en: The maker's driver fixes connection bugs and gives access to the card's advanced settings.
+      cons:
+        es: Funciones de ahorro como Ethernet de bajo consumo pueden causar cortes breves; si los notas, desactívalas.
+        en: Power-saving features such as Energy-Efficient Ethernet can cause short drops; if you notice them, turn them off.
+    laptop:
+      pros:
+        es: El ahorro de energía apaga el enlace cuando no hay cable y alarga la batería.
+        en: Power saving turns the link off when no cable is plugged in and extends the battery.
+      cons:
+        es: Al volver de la suspensión algunos drivers tardan en reconectar; el del fabricante del portátil suele arreglarlo.
+        en: Some drivers are slow to reconnect after sleep; the laptop maker's driver usually fixes it.
+    old-pc:
+      pros:
+        es: El driver que trae Windows suele bastar y no añade nada en segundo plano.
+        en: The driver built into Windows is usually enough and adds nothing in the background.
+      cons:
+        es: Las suites de red de algunos fabricantes (priorización de tráfico) gastan RAM y CPU que el juego necesita.
+        en: Some makers' network suites (traffic prioritization) use RAM and CPU the game needs.
+  wifi:
+    name: {es: Wi-Fi, en: Wi-Fi}
+    summary:
+      es: Driver del adaptador de red inalámbrica. Influye en la estabilidad del ping y en el consumo.
+      en: Driver for the wireless network adapter. It affects ping stability and power use.
+    gaming:
+      pros:
+        es: El driver reciente del fabricante del chip o del equipo suele corregir caídas y mejorar la estabilidad.
+        en: A recent driver from the chip or PC maker usually fixes drops and improves stability.
+      cons:
+        es: El Wi-Fi siempre tiene más ping y más variación que el cable; ningún driver lo iguala.
+        en: Wi-Fi always has higher and less steady ping than a cable; no driver makes up for it.
+    laptop:
+      pros:
+        es: El ahorro de energía alarga la batería.
+        en: Power saving extends the battery.
+      cons:
+        es: Puede subir el ping en juegos online; enchufado, pon el adaptador en máximo rendimiento.
+        en: It can raise ping in online games; when plugged in, set the adapter to maximum performance.
+    old-pc:
+      pros:
+        es: Un driver de Windows Update suele funcionar sin instalar apps del fabricante.
+        en: A driver from Windows Update usually works without installing the maker's apps.
+      cons:
+        es: Los adaptadores viejos pueden no tener driver nuevo; usa el último que publique el fabricante del equipo.
+        en: Old adapters may have no new driver; use the latest one the PC maker published.
+  '{e0cbf06c-cd8b-4647-bb8a-263b43f0f974}': # Bluetooth
+    name: {es: Bluetooth, en: Bluetooth}
+    summary:
+      es: Driver del Bluetooth. Lo usan mandos, auriculares y ratones inalámbricos que no tienen receptor propio.
+      en: Bluetooth driver. Controllers, headsets and wireless mice without their own receiver use it.
+    gaming:
+      pros:
+        es: El driver del fabricante mejora la compatibilidad con mandos y auriculares y corrige desconexiones.
+        en: The maker's driver improves compatibility with controllers and headsets and fixes disconnects.
+      cons:
+        es: Los auriculares Bluetooth tienen más retraso que los de cable o con receptor propio, sea cual sea el driver.
+        en: Bluetooth headsets have more delay than wired ones or ones with their own receiver, whatever the driver.
+    laptop:
+      pros:
+        es: El driver del fabricante del portátil coordina Bluetooth y Wi-Fi, que suelen compartir chip y antena.
+        en: The laptop maker's driver coordinates Bluetooth and Wi-Fi, which often share a chip and antenna.
+      cons:
+        es: Usar Bluetooth y Wi-Fi a la vez en el mismo chip puede empeorar el ping; depende del equipo.
+        en: Using Bluetooth and Wi-Fi at once on the same chip can worsen ping; it depends on the PC.
+    old-pc:
+      pros:
+        es: Si no usas Bluetooth, no te aporta nada.
+        en: If you don't use Bluetooth, it gives you nothing.
+      cons:
+        es: Los adaptadores Bluetooth antiguos pueden llevarse mal con mandos y auriculares nuevos.
+        en: Old Bluetooth adapters can work poorly with new controllers and headsets.
+  '{4d36e97d-e325-11ce-bfc1-08002be10318}': # System
+    name: {es: Sistema y chipset, en: System and chipset}
+    summary:
+      es: Drivers de la placa base y del chipset, como buses, energía, temporizadores y controladores internos.
+      en: Motherboard and chipset drivers, such as buses, power, timers and internal controllers.
+    gaming:
+      pros:
+        es: Con el driver de chipset del fabricante, Windows reconoce bien cada componente de la placa y su energía.
+        en: With the maker's chipset driver, Windows properly recognizes each board component and its power handling.
+      cons:
+        es: Rara vez dan rendimiento visible en juegos; no esperes más FPS por actualizarlos.
+        en: They rarely give visible gaming performance; don't expect more FPS from updating them.
+    laptop:
+      pros:
+        es: El fabricante del portátil incluye drivers de energía, teclas especiales y sensores que el genérico no tiene.
+        en: The laptop maker includes power, special-key and sensor drivers the generic one lacks.
+      cons:
+        es: Si los borras o los cambias por genéricos, pueden dejar de ir las teclas de brillo o volumen o el control de ventiladores.
+        en: If you delete them or swap them for generic ones, brightness or volume keys or fan control can stop working.
+    old-pc:
+      pros:
+        es: Mantener los drivers de chipset del fabricante del equipo evita problemas de suspensión y de energía.
+        en: Keeping the PC maker's chipset drivers avoids sleep and power problems.
+      cons:
+        es: Los fabricantes dejan de actualizarlos en equipos viejos; el último que publicaron suele ser el correcto.
+        en: Makers stop updating them for old PCs; the last one they published is usually the right one.
+  '{4d36e96a-e325-11ce-bfc1-08002be10318}': # HDC
+    name: {es: Controladora de discos SATA, en: SATA disk controller}
+    summary:
+      es: Driver de la controladora SATA (AHCI), por donde van los discos duros y los SSD SATA.
+      en: Driver for the SATA (AHCI) controller that hard drives and SATA SSDs go through.
+    gaming:
+      pros:
+        es: El driver AHCI estándar de Windows es estable y rinde bien en casi todos los equipos.
+        en: Windows' standard AHCI driver is stable and performs well on almost every PC.
+      cons:
+        es: Cambiar este driver no hace que los juegos carguen mucho más rápido; lo que más influye es el disco.
+        en: Changing this driver won't make games load much faster; the drive itself matters most.
+    laptop:
+      pros:
+        es: El driver del fabricante (por ejemplo Intel RST) puede gestionar mejor el ahorro de energía del disco.
+        en: The maker's driver (for example Intel RST) can handle the drive's power saving better.
+      cons:
+        es: Si el equipo usa modo RAID o RST, borrar ese driver puede dejar Windows sin arrancar.
+        en: If the PC uses RAID or RST mode, deleting that driver can leave Windows unable to boot.
+    old-pc:
+      pros:
+        es: Con un disco duro, el driver estándar de Windows ya saca todo lo que el disco puede dar.
+        en: With a hard drive, Windows' standard driver already gets everything the drive can give.
+      cons:
+        es: En un PC viejo con disco duro, el disco limita mucho más que el driver; un SSD se nota más que cualquier driver.
+        en: On an old PC with a hard drive, the drive limits far more than the driver; an SSD makes more difference than any driver.
+  '{4d36e97b-e325-11ce-bfc1-08002be10318}': # SCSIAdapter
+    name: {es: Controladora NVMe o RAID, en: NVMe or RAID controller}
+    summary:
+      es: Driver de controladoras NVMe, RAID y otras de almacenamiento avanzado.
+      en: Driver for NVMe, RAID and other advanced storage controllers.
+    gaming:
+      pros:
+        es: El driver NVMe de Windows funciona bien con casi todos los SSD; algunos fabricantes publican el suyo.
+        en: Windows' NVMe driver works well with almost every SSD; some makers publish their own.
+      cons:
+        es: Borrar el driver de la controladora de tu disco de sistema puede dejar Windows sin arrancar.
+        en: Deleting the driver for your system drive's controller can leave Windows unable to boot.
+    laptop:
+      pros:
+        es: Algunos portátiles necesitan el driver RAID o VMD del fabricante para ver el SSD.
+        en: Some laptops need the maker's RAID or VMD driver to see the SSD.
+      cons:
+        es: Si tu portátil usa Intel VMD, ese driver es imprescindible; no lo borres.
+        en: If your laptop uses Intel VMD, that driver is essential; don't delete it.
+    old-pc:
+      pros:
+        es: Si el equipo no tiene NVMe ni RAID, estos drivers sobran.
+        en: If the PC has no NVMe or RAID, these drivers are not needed.
+      cons:
+        es: Que hoy no esté en uso no garantiza que no haga falta; si dudas, haz una copia antes de borrarlo.
+        en: Not being in use today doesn't mean it is never needed; if in doubt, back it up before deleting it.
+  '{36fc9e60-c465-11cf-8056-444553540000}': # USB
+    name: {es: Controladora USB, en: USB controller}
+    summary:
+      es: Drivers de las controladoras y los concentradores USB. En Windows 10 y 11 los pone Windows.
+      en: Drivers for USB controllers and hubs. On Windows 10 and 11, Windows provides them.
+    gaming:
+      pros:
+        es: Los drivers USB de Windows funcionan bien con ratones y teclados de alta frecuencia.
+        en: Windows' USB drivers work well with high polling rate mice and keyboards.
+      cons:
+        es: La suspensión selectiva USB puede dormir puertos y dar pequeños retrasos al despertar; puedes desactivarla en el plan de energía.
+        en: USB selective suspend can put ports to sleep and add small delays when they wake; you can turn it off in the power plan.
+    laptop:
+      pros:
+        es: La suspensión selectiva USB ahorra batería cuando no usas los dispositivos.
+        en: USB selective suspend saves battery when you aren't using the devices.
+      cons:
+        es: Esa misma suspensión puede hacer que un ratón o un mando tarde en responder.
+        en: That same suspend can make a mouse or controller slow to respond.
+    old-pc:
+      pros:
+        es: No necesitas drivers USB de terceros; Windows trae los suyos para USB 3.
+        en: You don't need third-party USB drivers; Windows has its own for USB 3.
+      cons:
+        es: Pueden quedar drivers USB 3 de fabricantes de la época de Windows 7 sin uso; son candidatos a limpiar.
+        en: USB 3 drivers from makers in the Windows 7 era can be left unused; they are cleanup candidates.
+  '{4d36e96f-e325-11ce-bfc1-08002be10318}': # Mouse
+    name: {es: Ratón y panel táctil, en: Mouse and touchpad}
+    summary:
+      es: Driver del ratón, el panel táctil y otros dispositivos apuntadores.
+      en: Driver for the mouse, touchpad and other pointing devices.
+    gaming:
+      pros:
+        es: El driver de Windows ya lee el ratón sin filtros; los de marca añaden botones extra y perfiles.
+        en: Windows' driver already reads the mouse without filtering; brand drivers add extra buttons and profiles.
+      cons:
+        es: El software del ratón suele quedarse en segundo plano; si el ratón guarda los perfiles, puedes cerrarlo.
+        en: Mouse software usually stays in the background; if the mouse stores its profiles, you can close it.
+    laptop:
+      pros:
+        es: El driver del panel táctil del fabricante trae gestos y el rechazo de la palma al escribir.
+        en: The maker's touchpad driver brings gestures and palm rejection while typing.
+      cons:
+        es: Si borras el driver del panel táctil, puedes perder gestos o la opción de desactivarlo con un ratón conectado.
+        en: If you delete the touchpad driver, you can lose gestures or the option to turn it off when a mouse is connected.
+    old-pc:
+      pros:
+        es: El driver de Windows no consume nada extra.
+        en: Windows' driver uses nothing extra.
+      cons:
+        es: Las apps de ratones gaming pueden ocupar bastante RAM, y en un PC con poca RAM se nota.
+        en: Gaming mouse apps can use a fair amount of RAM, which shows on a PC with little RAM.
+  '{4d36e96b-e325-11ce-bfc1-08002be10318}': # Keyboard
+    name: {es: Teclado, en: Keyboard}
+    summary:
+      es: Driver del teclado. Windows trae uno que vale para casi todos.
+      en: Keyboard driver. Windows has one that works for almost all of them.
+    gaming:
+      pros:
+        es: El driver de Windows funciona con cualquier teclado; los de marca añaden macros e iluminación.
+        en: Windows' driver works with any keyboard; brand drivers add macros and lighting.
+      cons:
+        es: El software de teclados gaming corre en segundo plano y gasta RAM y algo de CPU.
+        en: Gaming keyboard software runs in the background and uses RAM and some CPU.
+    laptop:
+      pros:
+        es: El fabricante del portátil añade sus teclas especiales, como brillo, modo avión o perfiles de energía.
+        en: The laptop maker adds its special keys, such as brightness, airplane mode or power profiles.
+      cons:
+        es: Sin esos drivers algunas teclas Fn pueden dejar de funcionar.
+        en: Without those drivers some Fn keys can stop working.
+    old-pc:
+      pros:
+        es: El driver estándar de Windows basta para jugar.
+        en: Windows' standard driver is enough for gaming.
+      cons:
+        es: Las apps de iluminación y macros restan memoria al juego en un PC con poca RAM.
+        en: Lighting and macro apps take memory away from the game on a PC with little RAM.
+  '{745a17a0-74d3-11d0-b6fe-00a0c90f57da}': # HIDClass
+    name: {es: Dispositivos HID (mandos y otros), en: HID devices (controllers and more)}
+    summary:
+      es: Drivers de dispositivos de entrada genéricos, como mandos, botones especiales, pantallas táctiles y sensores de tapa.
+      en: Drivers for generic input devices, such as controllers, special buttons, touchscreens and lid sensors.
+    gaming:
+      pros:
+        es: La mayoría de mandos funcionan con el driver HID de Windows sin instalar nada.
+        en: Most controllers work with Windows' HID driver without installing anything.
+      cons:
+        es: Algunos mandos necesitan el driver o la app de su marca para la vibración o los botones extra.
+        en: Some controllers need their brand's driver or app for rumble or extra buttons.
+    laptop:
+      pros:
+        es: Los portátiles usan drivers HID para teclas especiales, sensores y la pantalla táctil.
+        en: Laptops use HID drivers for special keys, sensors and the touchscreen.
+      cons:
+        es: Borrar un driver HID del fabricante puede desactivar teclas de función o la pantalla táctil.
+        en: Deleting a maker's HID driver can disable function keys or the touchscreen.
+    old-pc:
+      pros:
+        es: Son drivers pequeños; casi no cuestan rendimiento.
+        en: They are small drivers; they cost almost no performance.
+      cons:
+        es: Limpiar los de dispositivos que ya no conectas ordena la lista, pero no acelera el equipo.
+        en: Cleaning out ones for devices you no longer connect tidies the list, but doesn't speed up the PC.
+  '{ca3e7ab9-b4c3-4ae6-8251-579ef933890f}': # Camera
+    name: {es: Cámara, en: Camera}
+    summary:
+      es: Driver de la webcam, integrada o externa.
+      en: Driver for the webcam, built-in or external.
+    gaming:
+      pros:
+        es: Hace falta si haces streaming o videollamadas mientras juegas.
+        en: You need it if you stream or video call while gaming.
+      cons:
+        es: Si no la usas, no aporta nada al rendimiento en juegos.
+        en: If you don't use it, it adds nothing to gaming performance.
+    laptop:
+      pros:
+        es: El driver del fabricante del portátil trae el ajuste de imagen de su cámara y, a veces, Windows Hello.
+        en: The laptop maker's driver carries its camera's image tuning and, sometimes, Windows Hello.
+      cons:
+        es: Algunas cámaras traen apps de efectos que gastan CPU y batería.
+        en: Some cameras ship effects apps that use CPU and battery.
+    old-pc:
+      pros:
+        es: El driver genérico de Windows para cámaras USB funciona con la mayoría.
+        en: Windows' generic USB camera driver works with most of them.
+      cons:
+        es: Usar la cámara mientras juegas carga la CPU, y en un PC viejo se nota.
+        en: Using the camera while gaming loads the CPU, which shows on an old PC.
+  '{6bdd1fc6-810f-11d0-bec7-08002be2092f}': # Image
+    name: {es: Escáneres y dispositivos de imagen, en: Scanners and imaging devices}
+    summary:
+      es: Drivers de escáneres, impresoras multifunción y algunas cámaras de fotos.
+      en: Drivers for scanners, all-in-one printers and some photo cameras.
+    gaming:
+      pros:
+        es: No afectan a los juegos.
+        en: They don't affect games.
+      cons:
+        es: Algunos instalan servicios de escaneo que arrancan con Windows.
+        en: Some install scanning services that start with Windows.
+    laptop:
+      pros:
+        es: Solo hacen falta si conectas un escáner o una multifunción.
+        en: You only need them if you connect a scanner or an all-in-one printer.
+      cons:
+        es: Los servicios que dejan instalados pueden gastar algo de batería en segundo plano.
+        en: The services they leave installed can use some battery in the background.
+    old-pc:
+      pros:
+        es: Si ya no tienes ese escáner, su driver es candidato a limpiar.
+        en: If you no longer have that scanner, its driver is a cleanup candidate.
+      cons:
+        es: El software del fabricante del escáner suele ser pesado para un PC con poca RAM.
+        en: The scanner maker's software is often heavy for a PC with little RAM.
+  '{53d29ef7-377c-4d14-864b-eb3a85769359}': # Biometric
+    name: {es: Huella y biometría, en: Fingerprint and biometrics}
+    summary:
+      es: Driver del lector de huellas u otros sensores biométricos para Windows Hello.
+      en: Driver for the fingerprint reader or other biometric sensors for Windows Hello.
+    gaming:
+      pros:
+        es: No afecta a los juegos.
+        en: It doesn't affect games.
+      cons:
+        es: No aporta rendimiento; solo sirve para iniciar sesión.
+        en: It adds no performance; it is only for signing in.
+    laptop:
+      pros:
+        es: Permite iniciar sesión con la huella en vez de con la contraseña.
+        en: It lets you sign in with your fingerprint instead of your password.
+      cons:
+        es: Si lo borras, Windows Hello con huella deja de funcionar hasta reinstalarlo.
+        en: If you delete it, Windows Hello fingerprint stops working until you reinstall it.
+    old-pc:
+      pros:
+        es: Es un driver ligero; no hace falta quitarlo para ganar rendimiento.
+        en: It is a light driver; there is no need to remove it to gain performance.
+      cons:
+        es: Los lectores viejos pueden no tener driver para Windows 11 y dejar de funcionar.
+        en: Old readers may have no driver for Windows 11 and stop working.
+  '{72631e54-78a4-11d0-bcf7-00aa00b7b32a}': # Battery
+    name: {es: Batería, en: Battery}
+    summary:
+      es: Drivers de la batería y de la gestión de energía ACPI. Normalmente los pone Windows.
+      en: Drivers for the battery and ACPI power management. Windows normally provides them.
+    gaming:
+      pros:
+        es: Informan a Windows del estado de la energía para que elija el modo correcto.
+        en: They tell Windows the power state so it picks the right mode.
+      cons:
+        es: Enchufado no cambian el rendimiento.
+        en: When plugged in, they don't change performance.
+    laptop:
+      pros:
+        es: Son imprescindibles para ver el nivel de batería y para que la suspensión funcione bien.
+        en: They are essential to see the battery level and for sleep to work properly.
+      cons:
+        es: No los borres; sin ellos Windows no sabe cuánta batería queda.
+        en: Don't delete them; without them Windows can't tell how much battery is left.
+    old-pc:
+      pros:
+        es: En un sobremesa solo aparecen si hay un SAI (UPS) conectado.
+        en: On a desktop they only appear if a UPS is connected.
+      cons:
+        es: Una batería gastada limita el portátil más que cualquier driver; para jugar, mejor enchufado.
+        en: A worn battery limits the laptop more than any driver; for gaming, stay plugged in.
+  '{4d36e96e-e325-11ce-bfc1-08002be10318}': # Monitor
+    name: {es: Monitor, en: Monitor}
+    summary:
+      es: Información del monitor, como las resoluciones y frecuencias que admite. No procesa la imagen.
+      en: Monitor information, such as the resolutions and refresh rates it supports. It doesn't process the image.
+    gaming:
+      pros:
+        es: Con el driver genérico de Windows ya puedes elegir las frecuencias de refresco que admite el monitor.
+        en: With Windows' generic driver you can already pick the refresh rates the monitor supports.
+      cons:
+        es: Si no aparece la frecuencia alta, revisa el cable y el driver de la gráfica antes que este.
+        en: If the high refresh rate doesn't show up, check the cable and the graphics driver before this one.
+    laptop:
+      pros:
+        es: La pantalla interna del portátil funciona con el driver genérico.
+        en: The laptop's built-in screen works with the generic driver.
+      cons:
+        es: El perfil de color del fabricante puede no venir con el genérico; depende del equipo.
+        en: The maker's color profile may not come with the generic one; it depends on the PC.
+    old-pc:
+      pros:
+        es: No consume recursos; no hace falta tocarlo.
+        en: It uses no resources; there is no need to touch it.
+      cons:
+        es: Quedan entradas de monitores que ya no conectas; borrarlas no acelera nada.
+        en: Entries remain for monitors you no longer connect; deleting them speeds up nothing.
+  '{4d36e979-e325-11ce-bfc1-08002be10318}': # Printer
+    name: {es: Impresora, en: Printer}
+    summary:
+      es: Drivers de impresoras.
+      en: Printer drivers.
+    gaming:
+      pros:
+        es: No influyen en los juegos.
+        en: They don't affect games.
+      cons:
+        es: El servicio de impresión y las apps de la impresora siguen en marcha aunque no imprimas.
+        en: The print service and the printer's apps keep running even when you don't print.
+    laptop:
+      pros:
+        es: Windows instala muchas impresoras por su cuenta, sin el paquete completo del fabricante.
+        en: Windows installs many printers on its own, without the maker's full package.
+      cons:
+        es: Los paquetes completos de algunos fabricantes traen apps y servicios que gastan batería.
+        en: Some makers' full packages bring apps and services that use battery.
+    old-pc:
+      pros:
+        es: Si ya no tienes esa impresora, su driver es candidato a limpiar.
+        en: If you no longer have that printer, its driver is a cleanup candidate.
+      cons:
+        es: Los paquetes de impresora del fabricante suelen ser pesados para un PC con poca RAM.
+        en: Printer makers' packages are often heavy for a PC with little RAM.
+  '{4d36e978-e325-11ce-bfc1-08002be10318}': # Ports
+    name: {es: Puertos serie y paralelo, en: Serial and parallel ports}
+    summary:
+      es: Drivers de puertos COM y LPT y de adaptadores USB a serie.
+      en: Drivers for COM and LPT ports and USB-to-serial adapters.
+    gaming:
+      pros:
+        es: No influyen en los juegos.
+        en: They don't affect games.
+      cons:
+        es: Solo los usan algunos simuladores, placas de desarrollo y equipos antiguos.
+        en: Only some simulators, development boards and old equipment use them.
+    laptop:
+      pros:
+        es: Algunos portátiles exponen el módem o el chip de gestión como puerto serie.
+        en: Some laptops expose the modem or the management chip as a serial port.
+      cons:
+        es: Borrar el del fabricante puede romper funciones de gestión o del módem.
+        en: Deleting the maker's one can break management or modem features.
+    old-pc:
+      pros:
+        es: Si no usas dispositivos serie, sobran.
+        en: If you don't use serial devices, they are not needed.
+      cons:
+        es: Los adaptadores USB a serie baratos a veces piden drivers de webs dudosas; usa solo los del fabricante del chip.
+        en: Cheap USB-to-serial adapters sometimes point to shady sites for drivers; use only the chip maker's.
+  '{5175d334-c371-4806-b3ba-71fd53c9258d}': # Sensor
+    name: {es: Sensores, en: Sensors}
+    summary:
+      es: Drivers de sensores como luz ambiente, acelerómetro, giroscopio o ubicación.
+      en: Drivers for sensors such as ambient light, accelerometer, gyroscope or location.
+    gaming:
+      pros:
+        es: No influyen en los juegos.
+        en: They don't affect games.
+      cons:
+        es: El brillo automático puede cambiar el brillo de la pantalla mientras juegas.
+        en: Auto brightness can change the screen brightness while you play.
+    laptop:
+      pros:
+        es: Permiten el brillo automático y girar la pantalla en los convertibles.
+        en: They enable auto brightness and screen rotation on convertibles.
+      cons:
+        es: Si los borras, el brillo automático y la rotación dejan de funcionar.
+        en: If you delete them, auto brightness and rotation stop working.
+    old-pc:
+      pros:
+        es: Son ligeros; no cuestan rendimiento.
+        en: They are light; they cost no performance.
+      cons:
+        es: En un sobremesa casi nunca hacen falta.
+        en: On a desktop they are almost never needed.
+  '{f2e7dd72-6468-4e36-b6f1-6488f42c1b52}': # Firmware
+    name: {es: Firmware, en: Firmware}
+    summary:
+      es: Paquetes de actualización de firmware (BIOS o UEFI y otros componentes) que llegan por Windows Update o del fabricante.
+      en: Firmware update packages (BIOS or UEFI and other components) that come through Windows Update or from the maker.
+    gaming:
+      pros:
+        es: Una BIOS nueva puede mejorar la estabilidad y la compatibilidad con memoria y procesadores.
+        en: A new BIOS can improve stability and compatibility with memory and processors.
+      cons:
+        es: Una actualización de firmware no se deshace fácilmente; volver atrás depende del fabricante.
+        en: A firmware update is not easy to undo; going back depends on the maker.
+    laptop:
+      pros:
+        es: El fabricante del portátil los usa para corregir fallos de batería, ventiladores y seguridad.
+        en: The laptop maker uses them to fix battery, fan and security issues.
+      cons:
+        es: Una actualización interrumpida puede dejar el equipo sin arrancar; hazla siempre enchufado.
+        en: An interrupted update can leave the PC unable to boot; always do it plugged in.
+    old-pc:
+      pros:
+        es: En equipos viejos el fabricante ya no publica firmware nuevo; el último disponible suele ser el más estable.
+        en: Makers no longer publish new firmware for old PCs; the last one available is usually the most stable.
+      cons:
+        es: Un firmware que no es exactamente de tu modelo puede dejar el equipo inservible.
+        en: Firmware that is not exactly for your model can brick the PC.
+  '{e2f84ce7-8efa-411c-aa69-97454ca4cb57}': # Extension
+    name: {es: Extensión del fabricante, en: Maker extension}
+    summary:
+      es: Paquetes que añaden a otro driver los ajustes del fabricante del equipo, por ejemplo a la gráfica o al audio.
+      en: Packages that add the PC maker's settings to another driver, for example graphics or audio.
+    gaming:
+      pros:
+        es: Llevan los ajustes del fabricante para ese equipo concreto.
+        en: They carry the maker's settings for that specific PC.
+      cons:
+        es: Pueden instalar apps del fabricante junto al driver.
+        en: They can install the maker's apps along with the driver.
+    laptop:
+      pros:
+        es: En portátiles suelen traer la configuración de energía, audio o pantalla de ese modelo.
+        en: On laptops they usually carry that model's power, audio or display settings.
+      cons:
+        es: Si borras una extensión en uso, el dispositivo vuelve al ajuste genérico y puedes perder funciones.
+        en: If you delete an extension in use, the device goes back to generic settings and you can lose features.
+    old-pc:
+      pros:
+        es: Son pequeñas y no consumen nada por sí mismas.
+        en: They are small and use nothing by themselves.
+      cons:
+        es: Las apps que instalan junto al driver sí ocupan RAM.
+        en: The apps they install along with the driver do use RAM.
+  '{5c4c3332-344d-483c-8739-259e934c9cc8}': # SoftwareComponent
+    name: {es: Componente de software, en: Software component}
+    summary:
+      es: Paquetes que instalan apps o servicios del fabricante ligados a un dispositivo, como paneles de control o servicios de audio.
+      en: Packages that install maker apps or services tied to a device, such as control panels or audio services.
+    gaming:
+      pros:
+        es: Instalan el panel de control de la gráfica o del audio, donde ajustas el dispositivo.
+        en: They install the graphics or audio control panel, where you adjust the device.
+      cons:
+        es: Muchas de esas apps quedan en segundo plano y gastan RAM y CPU.
+        en: Many of those apps stay in the background and use RAM and CPU.
+    laptop:
+      pros:
+        es: Traen las utilidades del fabricante para modos de energía, ventiladores y teclas.
+        en: They bring the maker's utilities for power modes, fans and keys.
+      cons:
+        es: Sus servicios pueden gastar batería; si no usas la app, valora quitarla.
+        en: Their services can use battery; if you don't use the app, consider removing it.
+    old-pc:
+      pros:
+        es: Quitar componentes que no usas puede liberar RAM y aligerar el arranque.
+        en: Removing components you don't use can free RAM and lighten startup.
+      cons:
+        es: Windows Update puede volver a instalarlos mientras el dispositivo siga en el equipo.
+        en: Windows Update can reinstall them as long as the device is still in the PC.
+  '{50127dc3-0f36-415e-a6cc-4cb3be910b65}': # Processor
+    name: {es: Procesador, en: Processor}
+    summary:
+      es: Driver de gestión de energía del procesador. Normalmente es el de Windows.
+      en: Processor power management driver. It is normally Windows' own.
+    gaming:
+      pros:
+        es: El driver de Windows reconoce bien los procesadores modernos de AMD e Intel.
+        en: Windows' driver properly recognizes modern AMD and Intel processors.
+      cons:
+        es: Cambiarlo no da más rendimiento; lo que decide es el plan de energía.
+        en: Changing it gives no extra performance; the power plan is what decides.
+    laptop:
+      pros:
+        es: Gestiona las frecuencias y el reposo del procesador para ahorrar batería.
+        en: It manages the processor's clocks and idle states to save battery.
+      cons:
+        es: No lo borres; sin él la gestión de energía del procesador empeora.
+        en: Don't delete it; without it the processor's power management gets worse.
+    old-pc:
+      pros:
+        es: En la mayoría de equipos no necesita nada del fabricante.
+        en: On most PCs it needs nothing from the maker.
+      cons:
+        es: Un procesador muy antiguo puede no estar soportado por Windows 11, aunque el driver funcione.
+        en: A very old processor may not be supported by Windows 11, even if the driver works.
+vendors:
+  amd:
+    aliases: [AMD, Advanced Micro Devices, ATI Technologies]
+    note:
+      name: {es: AMD, en: AMD}
+      summary:
+        es: Fabricante de procesadores Ryzen y Athlon, chipsets y gráficas Radeon. Publica sus drivers en amd.com.
+        en: Maker of Ryzen and Athlon processors, chipsets and Radeon graphics. It publishes its drivers on amd.com.
+      gaming:
+        pros:
+          es: Sus drivers de gráfica traen ajustes para juegos nuevos y funciones como Radeon Anti-Lag.
+          en: Its graphics drivers bring tuning for new games and features such as Radeon Anti-Lag.
+        cons:
+          es: El paquete Adrenalin completo instala apps y servicios en segundo plano; puedes elegir la instalación mínima o solo el driver.
+          en: The full Adrenalin package installs background apps and services; you can choose the minimal install or the driver only.
+      laptop:
+        pros:
+          es: El driver del fabricante del portátil incluye el ajuste de energía y pantalla de su procesador AMD.
+          en: The laptop maker's driver includes the power and display tuning for its AMD processor.
+        cons:
+          es: El driver de amd.com a veces no se instala en gráficas de portátil personalizadas por el fabricante; depende del equipo.
+          en: The amd.com driver sometimes won't install on laptop graphics customized by the maker; it depends on the PC.
+      old-pc:
+        pros:
+          es: Para gráficas Radeon antiguas, AMD mantiene ramas de driver propias que siguen siendo las correctas.
+          en: For older Radeon graphics, AMD keeps separate driver branches that are still the right ones.
+        cons:
+          es: Las Radeon más antiguas ya no reciben drivers nuevos; no fuerces uno moderno que no las admite.
+          en: The oldest Radeons no longer get new drivers; don't force a modern one that doesn't support them.
+  intel:
+    aliases: [Intel]
+    note:
+      name: {es: Intel, en: Intel}
+      summary:
+        es: Fabricante de procesadores, chipsets, gráficas integradas y Arc, Wi-Fi, Bluetooth y red. Publica drivers en intel.com y con su propio asistente.
+        en: Maker of processors, chipsets, integrated and Arc graphics, Wi-Fi, Bluetooth and networking. It publishes drivers on intel.com and through its own assistant.
+      gaming:
+        pros:
+          es: Sus drivers de red y Wi-Fi se actualizan a menudo y suelen ser estables.
+          en: Its network and Wi-Fi drivers are updated often and are usually stable.
+        cons:
+          es: Un driver nuevo de gráfica integrada mejora la compatibilidad, pero no la convierte en una dedicada.
+          en: A new integrated graphics driver improves compatibility, but doesn't turn it into a dedicated card.
+      laptop:
+        pros:
+          es: Muchos portátiles usan Wi-Fi, Bluetooth y gráficos de Intel que el fabricante del portátil ajusta a su modelo.
+          en: Many laptops use Intel Wi-Fi, Bluetooth and graphics that the laptop maker tunes for its model.
+        cons:
+          es: El driver de intel.com puede quitar ajustes del fabricante del portátil o pedirte usar el de este.
+          en: The intel.com driver can drop the laptop maker's tuning or ask you to use the maker's one.
+      old-pc:
+        pros:
+          es: Para gráficas integradas antiguas Intel mantiene una rama de drivers propia.
+          en: For older integrated graphics Intel keeps a separate driver branch.
+        cons:
+          es: Las generaciones más antiguas ya no reciben drivers; el último publicado para tu modelo es el que vale.
+          en: The oldest generations no longer get drivers; the last one published for your model is the one to use.
+  nvidia:
+    aliases: [NVIDIA]
+    note:
+      name: {es: NVIDIA, en: NVIDIA}
+      summary:
+        es: Fabricante de gráficas GeForce. Publica drivers Game Ready, pensados para juegos nuevos, y Studio, más conservadores.
+        en: Maker of GeForce graphics. It publishes Game Ready drivers, aimed at new games, and more conservative Studio drivers.
+      gaming:
+        pros:
+          es: Los drivers Game Ready traen ajustes para juegos recién salidos y permiten funciones como Reflex y DLSS.
+          en: Game Ready drivers bring tuning for just-released games and enable features such as Reflex and DLSS.
+        cons:
+          es: La app de NVIDIA y su superposición quedan en segundo plano; si no las usas, instala solo el driver.
+          en: The NVIDIA app and its overlay stay in the background; if you don't use them, install only the driver.
+      laptop:
+        pros:
+          es: En portátiles el driver gestiona el cambio entre la gráfica integrada y la NVIDIA (Optimus).
+          en: On laptops the driver handles switching between the integrated graphics and the NVIDIA one (Optimus).
+        cons:
+          es: La gráfica NVIDIA puede despertarse con apps que no la necesitan y gastar batería.
+          en: The NVIDIA graphics can wake up for apps that don't need it and use battery.
+      old-pc:
+        pros:
+          es: Para GeForce antiguas, el último driver que las admite suele ser el más adecuado.
+          en: For older GeForce cards, the last driver that supports them is usually the best fit.
+        cons:
+          es: NVIDIA deja de dar soporte a generaciones antiguas, y un driver nuevo puede no instalarse en ellas.
+          en: NVIDIA drops support for old generations, and a new driver may not install on them.
+  realtek:
+    aliases: [Realtek]
+    note:
+      name: {es: Realtek, en: Realtek}
+      summary:
+        es: Fabricante de chips de audio, red cableada, Wi-Fi, lectores de tarjetas y USB, presentes en muchísimas placas y portátiles.
+        en: Maker of audio, wired network, Wi-Fi, card reader and USB chips found in a huge number of boards and laptops.
+      gaming:
+        pros:
+          es: Sus drivers de audio y red, del fabricante del equipo, suelen funcionar sin problemas.
+          en: Its audio and network drivers, from the PC maker, usually work without trouble.
+        cons:
+          es: Su consola de audio y sus servicios arrancan con Windows, y algunos efectos de audio añaden retraso.
+          en: Its audio console and services start with Windows, and some audio effects add delay.
+      laptop:
+        pros:
+          es: El fabricante del portátil adapta el driver de audio de Realtek a sus altavoces.
+          en: The laptop maker adapts the Realtek audio driver to its speakers.
+        cons:
+          es: El driver genérico de Realtek a menudo no se instala en portátiles o pierde ese ajuste.
+          en: Realtek's generic driver often won't install on laptops or loses that tuning.
+      old-pc:
+        pros:
+          es: Si sus apps te sobran, los drivers que trae Windows para chips Realtek suelen bastar.
+          en: If you don't need its apps, the drivers Windows has for Realtek chips are usually enough.
+        cons:
+          es: Realtek publica muchos drivers a través de los fabricantes; búscalos en realtek.com o en la web de tu placa o portátil.
+          en: Realtek ships many drivers through PC makers; get them from realtek.com or your board or laptop's site.
+  mediatek:
+    aliases: [MediaTek, Ralink]
+    note:
+      name: {es: MediaTek, en: MediaTek}
+      summary:
+        es: Fabricante de chips Wi-Fi y Bluetooth (antes también Ralink), comunes en portátiles recientes.
+        en: Maker of Wi-Fi and Bluetooth chips (formerly also Ralink), common in recent laptops.
+      gaming:
+        pros:
+          es: Con el driver al día, sus adaptadores recientes son estables para jugar online; depende del modelo.
+          en: With an up-to-date driver, its recent adapters are stable for online gaming; it depends on the model.
+        cons:
+          es: No suele publicar drivers para usuarios; dependes del fabricante del equipo y de Windows Update.
+          en: It rarely publishes drivers for end users; you depend on the PC maker and Windows Update.
+      laptop:
+        pros:
+          es: Su Wi-Fi y su Bluetooth comparten chip, y el driver del fabricante del portátil coordina ambos.
+          en: Its Wi-Fi and Bluetooth share a chip, and the laptop maker's driver coordinates both.
+        cons:
+          es: Algunos modelos dan cortes con el ahorro de energía activo; desactívalo si notas caídas.
+          en: Some models drop out with power saving on; turn it off if you notice drops.
+      old-pc:
+        pros:
+          es: Los chips antiguos de Ralink funcionan con los drivers que trae Windows.
+          en: Old Ralink chips work with the drivers built into Windows.
+        cons:
+          es: Los adaptadores Ralink muy antiguos pueden no tener driver nuevo; usa el último de Windows Update.
+          en: Very old Ralink adapters may have no new driver; use the latest one from Windows Update.
+  qualcomm:
+    aliases: [Qualcomm, Atheros, Killer, Rivet Networks]
+    note:
+      name: {es: Qualcomm (Atheros y Killer), en: Qualcomm (Atheros and Killer)}
+      summary:
+        es: Fabricante de chips Wi-Fi, Bluetooth y red (antes Atheros). Las primeras tarjetas Killer usaban chips Qualcomm Atheros; las Killer recientes son de Intel.
+        en: Maker of Wi-Fi, Bluetooth and network chips (formerly Atheros). Early Killer cards used Qualcomm Atheros chips; recent Killer cards are Intel.
+      gaming:
+        pros:
+          es: Instalar solo el driver, sin la suite Killer, suele dar una conexión estable.
+          en: Installing only the driver, without the Killer suite, usually gives a stable connection.
+        cons:
+          es: La priorización de tráfico de la suite Killer puede dar cortes o ping irregular; si lo notas, prueba sin ella.
+          en: The Killer suite's traffic prioritization can cause drops or uneven ping; if you notice it, try without it.
+      laptop:
+        pros:
+          es: Muchos portátiles gaming llevan Killer, y el driver del fabricante del portátil viene probado con ese modelo.
+          en: Many gaming laptops have Killer, and the laptop maker's driver is tested with that model.
+        cons:
+          es: Las apps Killer arrancan con Windows y gastan RAM y batería.
+          en: The Killer apps start with Windows and use RAM and battery.
+      old-pc:
+        pros:
+          es: Los chips Atheros antiguos funcionan con los drivers que trae Windows.
+          en: Old Atheros chips work with the drivers built into Windows.
+        cons:
+          es: Los Atheros más viejos ya no reciben drivers; el último publicado suele ser el que vale.
+          en: The oldest Atheros chips no longer get drivers; the last one published is usually the one to use.
+  broadcom:
+    aliases: [Broadcom]
+    note:
+      name: {es: Broadcom, en: Broadcom}
+      summary:
+        es: Fabricante de chips Wi-Fi, Bluetooth y red, frecuentes en portátiles antiguos y en Mac con Boot Camp.
+        en: Maker of Wi-Fi, Bluetooth and network chips, common in older laptops and in Macs with Boot Camp.
+      gaming:
+        pros:
+          es: El driver del fabricante del equipo suele ser el más estable para sus chips.
+          en: The PC maker's driver is usually the most stable one for its chips.
+        cons:
+          es: Broadcom apenas publica drivers para usuarios; dependes del fabricante del equipo y de Windows Update.
+          en: Broadcom barely publishes drivers for end users; you depend on the PC maker and Windows Update.
+      laptop:
+        pros:
+          es: El driver del fabricante del portátil coordina el Wi-Fi y el Bluetooth del mismo chip.
+          en: The laptop maker's driver coordinates Wi-Fi and Bluetooth on the same chip.
+        cons:
+          es: En chips viejos el ahorro de energía puede causar cortes; desactívalo si los notas.
+          en: On old chips power saving can cause drops; turn it off if you notice them.
+      old-pc:
+        pros:
+          es: Windows Update suele tener driver para sus chips más comunes.
+          en: Windows Update usually has a driver for its most common chips.
+        cons:
+          es: Muchos chips Broadcom antiguos no tienen driver para Windows 11; depende del modelo.
+          en: Many old Broadcom chips have no Windows 11 driver; it depends on the model.
+  marvell:
+    aliases: [Marvell, Aquantia]
+    note:
+      name: {es: Marvell (Aquantia), en: Marvell (Aquantia)}
+      summary:
+        es: Fabricante de controladoras de red, incluidas las rápidas de Aquantia, y de algunas controladoras de almacenamiento.
+        en: Maker of network controllers, including Aquantia's fast ones, and some storage controllers.
+      gaming:
+        pros:
+          es: El driver de Marvell o del fabricante de la placa da acceso a todos los ajustes de la tarjeta.
+          en: The Marvell or board maker's driver gives access to all the card's settings.
+        cons:
+          es: Una red local más rápida no baja el ping de tus partidas; el ping depende de tu conexión a internet.
+          en: A faster local network won't lower your in-game ping; ping depends on your internet connection.
+      laptop:
+        pros:
+          es: Rara vez están dentro de un portátil; suelen ser adaptadores externos o de placas de sobremesa.
+          en: They are rarely inside a laptop; they are usually external adapters or desktop board parts.
+        cons:
+          es: Si es un adaptador externo, su driver solo hace falta cuando lo conectas.
+          en: If it is an external adapter, its driver is only needed when you plug it in.
+      old-pc:
+        pros:
+          es: Muchas controladoras SATA antiguas de Marvell funcionan con el driver AHCI de Windows.
+          en: Many old Marvell SATA controllers work with Windows' AHCI driver.
+        cons:
+          es: Borrar el driver de la controladora donde está tu disco puede dejarte sin acceso al disco.
+          en: Deleting the driver for the controller your drive is on can cut off access to that drive.
+  synaptics:
+    aliases: [Synaptics]
+    note:
+      name: {es: Synaptics, en: Synaptics}
+      summary:
+        es: Fabricante de paneles táctiles, lectores de huellas y chips de audio (antes Conexant).
+        en: Maker of touchpads, fingerprint readers and audio chips (formerly Conexant).
+      gaming:
+        pros:
+          es: Su driver de panel táctil permite desactivar el panel mientras juegas con ratón.
+          en: Its touchpad driver lets you turn the touchpad off while you game with a mouse.
+        cons:
+          es: Su servicio sigue en segundo plano aunque juegues con ratón.
+          en: Its service stays in the background even when you game with a mouse.
+      laptop:
+        pros:
+          es: El driver del fabricante del portátil trae gestos, rechazo de la palma y ajuste fino del panel.
+          en: The laptop maker's driver brings gestures, palm rejection and fine touchpad tuning.
+        cons:
+          es: Si lo borras, el panel puede quedar como un ratón básico sin gestos.
+          en: If you delete it, the touchpad can end up as a basic mouse without gestures.
+      old-pc:
+        pros:
+          es: En paneles antiguos, el driver de Synaptics del fabricante del portátil es el que mejor funciona.
+          en: On older touchpads, the laptop maker's Synaptics driver is the one that works best.
+        cons:
+          es: Las versiones genéricas de Synaptics a menudo no se instalan; usa la del fabricante del portátil.
+          en: Generic Synaptics versions often won't install; use the laptop maker's one.
+  elan:
+    aliases: [ELAN, ELANTECH]
+    note:
+      name: {es: ELAN, en: ELAN}
+      summary:
+        es: Fabricante de paneles táctiles, pantallas táctiles y lectores de huellas para portátiles.
+        en: Maker of touchpads, touchscreens and fingerprint readers for laptops.
+      gaming:
+        pros:
+          es: Su driver permite desactivar el panel táctil cuando juegas con ratón.
+          en: Its driver lets you turn the touchpad off when you game with a mouse.
+        cons:
+          es: Su app de ajustes queda en segundo plano.
+          en: Its settings app stays in the background.
+      laptop:
+        pros:
+          es: El driver del fabricante del portátil trae gestos y rechazo de la palma.
+          en: The laptop maker's driver brings gestures and palm rejection.
+        cons:
+          es: Si lo borras, puedes perder gestos o el panel puede dejar de responder.
+          en: If you delete it, you can lose gestures or the touchpad can stop responding.
+      old-pc:
+        pros:
+          es: Windows suele reconocer sus paneles con el driver estándar.
+          en: Windows usually recognizes its touchpads with the standard driver.
+        cons:
+          es: Con el driver estándar pierdes los ajustes finos del panel.
+          en: With the standard driver you lose the touchpad's fine settings.
+  conexant:
+    aliases: [Conexant]
+    note:
+      name: {es: Conexant, en: Conexant}
+      summary:
+        es: Fabricante de chips de audio para portátiles, ahora parte de Synaptics. Sus drivers llegan por el fabricante del portátil.
+        en: Maker of laptop audio chips, now part of Synaptics. Its drivers come through the laptop maker.
+      gaming:
+        pros:
+          es: El driver del fabricante del portátil da el audio completo con el ajuste del equipo.
+          en: The laptop maker's driver gives full audio with the PC's tuning.
+        cons:
+          es: Algunos incluyen paneles y efectos que pueden causar cortes de sonido.
+          en: Some include panels and effects that can cause audio dropouts.
+      laptop:
+        pros:
+          es: Trae el ajuste de altavoces y micrófono del portátil.
+          en: It carries the laptop's speaker and microphone tuning.
+        cons:
+          es: Sus apps de audio arrancan con Windows.
+          en: Its audio apps start with Windows.
+      old-pc:
+        pros:
+          es: Si da problemas, el driver de audio de alta definición de Windows suele funcionar.
+          en: If it causes trouble, Windows' High Definition Audio driver usually works.
+        cons:
+          es: Con el driver de Windows puedes perder el ajuste de altavoces y, a veces, el micrófono interno.
+          en: With the Windows driver you can lose the speaker tuning and, sometimes, the built-in microphone.
+  cirrus-logic:
+    aliases: [Cirrus Logic]
+    note:
+      name: {es: Cirrus Logic, en: Cirrus Logic}
+      summary:
+        es: Fabricante de chips y amplificadores de audio, en portátiles recientes de gama alta y algunos Mac.
+        en: Maker of audio chips and amplifiers, in recent high-end laptops and some Macs.
+      gaming:
+        pros:
+          es: El driver del fabricante del portátil controla los amplificadores de los altavoces.
+          en: The laptop maker's driver controls the speaker amplifiers.
+        cons:
+          es: No influye en el rendimiento en juegos; solo en el sonido.
+          en: It doesn't affect gaming performance; only the sound.
+      laptop:
+        pros:
+          es: Protege los altavoces del portátil con un control de potencia ajustado al modelo.
+          en: It protects the laptop's speakers with power control tuned for the model.
+        cons:
+          es: Sin el driver correcto los altavoces pueden sonar muy bajo o no sonar.
+          en: Without the right driver the speakers can be very quiet or silent.
+      old-pc:
+        pros:
+          es: En equipos antiguos casi no aparece, y si está, es del fabricante del equipo.
+          en: It rarely appears on old PCs, and if it does, it comes from the PC maker.
+        cons:
+          es: No hay una versión genérica útil; depende del fabricante del equipo.
+          en: There is no useful generic version; it depends on the PC maker.
+  via:
+    aliases: [VIA]
+    note:
+      name: {es: VIA, en: VIA}
+      summary:
+        es: Fabricante de chipsets antiguos, controladoras USB 3 y chips de audio VIA HD Audio.
+        en: Maker of older chipsets, USB 3 controllers and VIA HD Audio chips.
+      gaming:
+        pros:
+          es: Su driver de audio trae un panel con ecualizador.
+          en: Its audio driver comes with a panel with an equalizer.
+        cons:
+          es: Sus drivers apenas se actualizan; los juegos nuevos no dependen de ellos.
+          en: Its drivers are barely updated; new games don't depend on them.
+      laptop:
+        pros:
+          es: Rara vez aparece en portátiles modernos.
+          en: It rarely appears in modern laptops.
+        cons:
+          es: Si aparece en un portátil, usa el driver del fabricante del portátil.
+          en: If it shows up in a laptop, use the laptop maker's driver.
+      old-pc:
+        pros:
+          es: En placas antiguas, el driver de VIA de la web del fabricante de la placa es el que funciona.
+          en: On old boards, the VIA driver from the board maker's site is the one that works.
+        cons:
+          es: En Windows 10 y 11 el driver USB 3 de Windows sustituye al de VIA, y los paquetes viejos pueden quedar sin uso.
+          en: On Windows 10 and 11 Windows' USB 3 driver replaces VIA's, and old packages can be left unused.
+  asmedia:
+    aliases: [ASMedia]
+    note:
+      name: {es: ASMedia, en: ASMedia}
+      summary:
+        es: Fabricante de controladoras USB y SATA y de puentes PCIe en placas base.
+        en: Maker of USB and SATA controllers and PCIe bridges on motherboards.
+      gaming:
+        pros:
+          es: Sus controladoras USB funcionan con el driver de Windows en Windows 10 y 11.
+          en: Its USB controllers work with Windows' driver on Windows 10 and 11.
+        cons:
+          es: Si un dispositivo USB da problemas en sus puertos, prueba uno de los puertos del chipset.
+          en: If a USB device misbehaves on its ports, try one of the chipset's ports.
+      laptop:
+        pros:
+          es: Algunos portátiles la usan para puertos USB extra.
+          en: Some laptops use it for extra USB ports.
+        cons:
+          es: Sus drivers USB 3 antiguos ya no hacen falta en Windows 10 y 11.
+          en: Its old USB 3 drivers are no longer needed on Windows 10 and 11.
+      old-pc:
+        pros:
+          es: En Windows 7 sus drivers USB 3 hacían falta; en Windows 10 y 11, no.
+          en: On Windows 7 its USB 3 drivers were needed; on Windows 10 and 11, they aren't.
+        cons:
+          es: Pueden quedar paquetes antiguos de ASMedia sin uso; son candidatos a limpiar.
+          en: Old ASMedia packages can be left unused; they are cleanup candidates.
+  logitech:
+    aliases: [Logitech]
+    note:
+      name: {es: Logitech, en: Logitech}
+      summary:
+        es: Fabricante de ratones, teclados, auriculares, volantes y webcams. Su software es G HUB para gaming y Logi Options+.
+        en: Maker of mice, keyboards, headsets, wheels and webcams. Its software is G HUB for gaming and Logi Options+.
+      gaming:
+        pros:
+          es: G HUB ajusta DPI y botones y puede guardar perfiles en la memoria del ratón.
+          en: G HUB sets DPI and buttons and can save profiles to the mouse's memory.
+        cons:
+          es: G HUB queda en segundo plano y gasta RAM; con el perfil guardado en el ratón, puedes cerrarlo.
+          en: G HUB stays in the background and uses RAM; with the profile saved to the mouse, you can close it.
+      laptop:
+        pros:
+          es: Sus receptores inalámbricos funcionan sin software extra.
+          en: Its wireless receivers work without extra software.
+        cons:
+          es: Sus apps arrancan con Windows y gastan batería.
+          en: Its apps start with Windows and use battery.
+      old-pc:
+        pros:
+          es: Sus ratones y teclados funcionan con el driver de Windows sin instalar nada.
+          en: Its mice and keyboards work with Windows' driver without installing anything.
+        cons:
+          es: G HUB es pesado para un PC con poca RAM; úsalo para configurar y después ciérralo.
+          en: G HUB is heavy for a PC with little RAM; use it to set things up and then close it.
+  razer:
+    aliases: [Razer]
+    note:
+      name: {es: Razer, en: Razer}
+      summary:
+        es: Fabricante de periféricos gaming y de portátiles Blade. Su software es Razer Synapse.
+        en: Maker of gaming peripherals and Blade laptops. Its software is Razer Synapse.
+      gaming:
+        pros:
+          es: Synapse ajusta sensibilidad, botones e iluminación y puede guardar perfiles en el dispositivo.
+          en: Synapse sets sensitivity, buttons and lighting and can save profiles to the device.
+        cons:
+          es: Synapse y sus módulos arrancan con Windows y gastan RAM y CPU.
+          en: Synapse and its modules start with Windows and use RAM and CPU.
+      laptop:
+        pros:
+          es: En los portátiles Razer, Synapse controla los modos de rendimiento y los ventiladores.
+          en: On Razer laptops, Synapse controls performance modes and fans.
+        cons:
+          es: Si lo quitas en un Razer Blade, pierdes el control de esos modos.
+          en: If you remove it on a Razer Blade, you lose control of those modes.
+      old-pc:
+        pros:
+          es: Sus periféricos funcionan con los drivers de Windows sin Synapse.
+          en: Its peripherals work with Windows' drivers without Synapse.
+        cons:
+          es: Synapse es pesado para un PC con poca RAM.
+          en: Synapse is heavy for a PC with little RAM.
+  corsair:
+    aliases: [Corsair]
+    note:
+      name: {es: Corsair, en: Corsair}
+      summary:
+        es: Fabricante de periféricos, memoria RAM, fuentes y refrigeración. Su software es iCUE.
+        en: Maker of peripherals, RAM, power supplies and cooling. Its software is iCUE.
+      gaming:
+        pros:
+          es: iCUE controla la iluminación, los ventiladores y los perfiles de los periféricos.
+          en: iCUE controls lighting, fans and peripheral profiles.
+        cons:
+          es: iCUE queda en segundo plano y gasta RAM y CPU, más cuantos más dispositivos controla.
+          en: iCUE stays in the background and uses RAM and CPU, more the more devices it controls.
+      laptop:
+        pros:
+          es: Sus periféricos funcionan sin iCUE.
+          en: Its peripherals work without iCUE.
+        cons:
+          es: iCUE gasta batería si lo dejas abierto.
+          en: iCUE uses battery if you leave it open.
+      old-pc:
+        pros:
+          es: Sin iCUE los periféricos siguen funcionando con los ajustes guardados, si el dispositivo tiene memoria.
+          en: Without iCUE the peripherals keep working with their saved settings, if the device has memory.
+        cons:
+          es: iCUE es pesado para un PC con poca RAM.
+          en: iCUE is heavy for a PC with little RAM.
+  steelseries:
+    aliases: [SteelSeries]
+    note:
+      name: {es: SteelSeries, en: SteelSeries}
+      summary:
+        es: Fabricante de periféricos gaming. Su software es SteelSeries GG, antes Engine.
+        en: Maker of gaming peripherals. Its software is SteelSeries GG, formerly Engine.
+      gaming:
+        pros:
+          es: GG ajusta sensibilidad, botones e iluminación y puede guardar perfiles en el dispositivo.
+          en: GG sets sensitivity, buttons and lighting and can save profiles to the device.
+        cons:
+          es: GG incluye extras como grabación y audio que gastan recursos si los activas.
+          en: GG includes extras such as recording and audio that use resources if you turn them on.
+      laptop:
+        pros:
+          es: Algunos portátiles MSI usan SteelSeries para la iluminación del teclado.
+          en: Some MSI laptops use SteelSeries for keyboard lighting.
+        cons:
+          es: Si lo quitas en esos portátiles, pierdes el control de la iluminación.
+          en: If you remove it on those laptops, you lose lighting control.
+      old-pc:
+        pros:
+          es: Sus periféricos funcionan con los drivers de Windows sin GG.
+          en: Its peripherals work with Windows' drivers without GG.
+        cons:
+          es: GG ocupa RAM que en un PC viejo hace falta para el juego.
+          en: GG takes RAM that an old PC needs for the game.
+  hp:
+    aliases: [HP, Hewlett-Packard]
+    note:
+      name: {es: HP, en: HP}
+      summary:
+        es: Fabricante de portátiles, sobremesas e impresoras. Publica drivers en su web de soporte y con HP Support Assistant.
+        en: Maker of laptops, desktops and printers. It publishes drivers on its support site and through HP Support Assistant.
+      gaming:
+        pros:
+          es: En equipos OMEN, sus drivers y OMEN Gaming Hub controlan modos de rendimiento y ventiladores.
+          en: On OMEN PCs, its drivers and OMEN Gaming Hub control performance modes and fans.
+        cons:
+          es: Sus apps, como Support Assistant u OMEN Gaming Hub, quedan en segundo plano.
+          en: Its apps, such as Support Assistant or OMEN Gaming Hub, stay in the background.
+      laptop:
+        pros:
+          es: Los drivers de HP para tu modelo traen la gestión de energía, las teclas de función y el audio ajustado.
+          en: HP's drivers for your model bring power management, function keys and tuned audio.
+        cons:
+          es: HP actualiza poco los modelos viejos, y los drivers más nuevos de AMD, Intel o NVIDIA pueden perder sus ajustes.
+          en: HP rarely updates old models, and newer AMD, Intel or NVIDIA drivers can lose its tuning.
+      old-pc:
+        pros:
+          es: La web de soporte de HP guarda drivers de modelos antiguos.
+          en: HP's support site keeps drivers for old models.
+        cons:
+          es: Los paquetes completos de impresora de HP son pesados; si solo imprimes, el driver básico suele bastar.
+          en: HP's full printer packages are heavy; if you only print, the basic driver is usually enough.
+  dell:
+    aliases: [Dell]
+    note:
+      name: {es: Dell, en: Dell}
+      summary:
+        es: Fabricante de portátiles, sobremesas y monitores, Alienware incluido. Publica drivers en su web de soporte y con SupportAssist.
+        en: Maker of laptops, desktops and monitors, Alienware included. It publishes drivers on its support site and through SupportAssist.
+      gaming:
+        pros:
+          es: En Alienware, sus drivers y Alienware Command Center controlan modos de rendimiento y ventiladores.
+          en: On Alienware, its drivers and Alienware Command Center control performance modes and fans.
+        cons:
+          es: SupportAssist y sus servicios quedan en segundo plano.
+          en: SupportAssist and its services stay in the background.
+      laptop:
+        pros:
+          es: Los drivers de Dell para tu modelo traen energía, audio y teclas ajustados.
+          en: Dell's drivers for your model bring tuned power, audio and keys.
+        cons:
+          es: Si cambias su driver de audio por el genérico, puedes perder el ajuste de altavoces de Dell.
+          en: If you swap its audio driver for the generic one, you can lose Dell's speaker tuning.
+      old-pc:
+        pros:
+          es: Dell mantiene drivers de modelos antiguos en su web de soporte.
+          en: Dell keeps drivers for old models on its support site.
+        cons:
+          es: SupportAssist pesa en un PC con poca RAM; puedes bajar los drivers a mano desde la web de Dell.
+          en: SupportAssist weighs on a PC with little RAM; you can download the drivers by hand from Dell's site.
+  lenovo:
+    aliases: [Lenovo]
+    note:
+      name: {es: Lenovo, en: Lenovo}
+      summary:
+        es: Fabricante de portátiles y sobremesas como Legion, IdeaPad y ThinkPad. Publica drivers en su web de soporte y con Lenovo Vantage.
+        en: Maker of laptops and desktops such as Legion, IdeaPad and ThinkPad. It publishes drivers on its support site and through Lenovo Vantage.
+      gaming:
+        pros:
+          es: En equipos Legion, sus drivers y su app controlan modos de rendimiento y ventiladores.
+          en: On Legion PCs, its drivers and app control performance modes and fans.
+        cons:
+          es: Vantage y sus servicios quedan en segundo plano.
+          en: Vantage and its services stay in the background.
+      laptop:
+        pros:
+          es: Los drivers de Lenovo para tu modelo traen la gestión de energía, la conservación de batería y las teclas Fn.
+          en: Lenovo's drivers for your model bring power management, battery conservation and the Fn keys.
+        cons:
+          es: Si borras su driver de energía, pueden dejar de funcionar las teclas Fn y los modos de rendimiento.
+          en: If you delete its power driver, the Fn keys and performance modes can stop working.
+      old-pc:
+        pros:
+          es: La web de soporte de Lenovo guarda drivers de modelos antiguos.
+          en: Lenovo's support site keeps drivers for old models.
+        cons:
+          es: Vantage ocupa RAM; en un PC con poca RAM puedes quedarte solo con los drivers.
+          en: Vantage takes RAM; on a PC with little RAM you can keep just the drivers.
+  asus:
+    aliases: [ASUS, ASUSTeK]
+    note:
+      name: {es: ASUS, en: ASUS}
+      summary:
+        es: Fabricante de placas base, gráficas y portátiles ROG y TUF. Publica drivers en su web de soporte y con Armoury Crate o MyASUS.
+        en: Maker of motherboards, graphics cards and ROG and TUF laptops. It publishes drivers on its support site and through Armoury Crate or MyASUS.
+      gaming:
+        pros:
+          es: Armoury Crate controla modos de rendimiento, ventiladores e iluminación.
+          en: Armoury Crate controls performance modes, fans and lighting.
+        cons:
+          es: Armoury Crate instala varios servicios que gastan RAM y CPU.
+          en: Armoury Crate installs several services that use RAM and CPU.
+      laptop:
+        pros:
+          es: Los drivers de ASUS para tu modelo traen las teclas Fn, la energía y el cambio de gráfica.
+          en: ASUS drivers for your model bring the Fn keys, power and graphics switching.
+        cons:
+          es: Si quitas sus drivers de sistema, pueden dejar de funcionar teclas y modos de rendimiento.
+          en: If you remove its system drivers, keys and performance modes can stop working.
+      old-pc:
+        pros:
+          es: En placas ASUS, los drivers de chipset y audio de la web de tu placa son los correctos.
+          en: On ASUS boards, the chipset and audio drivers from your board's page are the right ones.
+        cons:
+          es: Armoury Crate es pesado para un PC con poca RAM.
+          en: Armoury Crate is heavy for a PC with little RAM.
+  msi:
+    aliases: [MSI, Micro-Star]
+    note:
+      name: {es: MSI, en: MSI}
+      summary:
+        es: Fabricante de placas base, gráficas y portátiles gaming. Publica drivers en su web de soporte y con MSI Center.
+        en: Maker of motherboards, graphics cards and gaming laptops. It publishes drivers on its support site and through MSI Center.
+      gaming:
+        pros:
+          es: En sus portátiles, MSI Center controla modos de rendimiento y ventiladores.
+          en: On its laptops, MSI Center controls performance modes and fans.
+        cons:
+          es: MSI Center y sus módulos quedan en segundo plano.
+          en: MSI Center and its modules stay in the background.
+      laptop:
+        pros:
+          es: Los drivers de MSI para tu modelo traen las teclas Fn, la energía y el cambio de gráfica.
+          en: MSI's drivers for your model bring the Fn keys, power and graphics switching.
+        cons:
+          es: Sin sus drivers de sistema puedes perder el control de ventiladores y modos.
+          en: Without its system drivers you can lose control of fans and modes.
+      old-pc:
+        pros:
+          es: En placas MSI, la web de tu placa tiene los drivers de chipset, audio y red correctos.
+          en: On MSI boards, your board's page has the right chipset, audio and network drivers.
+        cons:
+          es: MSI Center es pesado para un PC con poca RAM.
+          en: MSI Center is heavy for a PC with little RAM.
+  gigabyte:
+    aliases: [Gigabyte]
+    note:
+      name: {es: Gigabyte, en: Gigabyte}
+      summary:
+        es: Fabricante de placas base, gráficas y portátiles AORUS. Publica drivers en su web de soporte y con GIGABYTE Control Center.
+        en: Maker of motherboards, graphics cards and AORUS laptops. It publishes drivers on its support site and through GIGABYTE Control Center.
+      gaming:
+        pros:
+          es: La web de tu placa trae los drivers de chipset, audio y red probados con ella.
+          en: Your board's page has the chipset, audio and network drivers tested with it.
+        cons:
+          es: Control Center instala varias utilidades en segundo plano.
+          en: Control Center installs several background utilities.
+      laptop:
+        pros:
+          es: En sus portátiles, sus drivers traen los modos de rendimiento y las teclas Fn.
+          en: On its laptops, its drivers bring performance modes and the Fn keys.
+        cons:
+          es: Sin esos drivers puedes perder el control de modos y ventiladores.
+          en: Without those drivers you can lose control of modes and fans.
+      old-pc:
+        pros:
+          es: Los drivers de placas antiguas siguen en su web de soporte.
+          en: Drivers for old boards are still on its support site.
+        cons:
+          es: Sus utilidades son pesadas para un PC con poca RAM.
+          en: Its utilities are heavy for a PC with little RAM.
+  acer:
+    aliases: [Acer]
+    note:
+      name: {es: Acer, en: Acer}
+      summary:
+        es: Fabricante de portátiles y sobremesas como Predator, Nitro y Aspire. Publica drivers en su web de soporte.
+        en: Maker of laptops and desktops such as Predator, Nitro and Aspire. It publishes drivers on its support site.
+      gaming:
+        pros:
+          es: PredatorSense y NitroSense controlan ventiladores y modos de rendimiento.
+          en: PredatorSense and NitroSense control fans and performance modes.
+        cons:
+          es: Esas apps y sus servicios quedan en segundo plano.
+          en: Those apps and their services stay in the background.
+      laptop:
+        pros:
+          es: Los drivers de Acer para tu modelo traen las teclas Fn, la energía y el audio ajustados.
+          en: Acer's drivers for your model bring tuned Fn keys, power and audio.
+        cons:
+          es: Acer actualiza poco los drivers de modelos viejos.
+          en: Acer rarely updates drivers for old models.
+      old-pc:
+        pros:
+          es: Muchos Aspire antiguos funcionan bien con los drivers de Windows Update.
+          en: Many old Aspire models work well with drivers from Windows Update.
+        cons:
+          es: Sin los drivers de Acer pueden fallar algunas teclas Fn.
+          en: Without Acer's drivers some Fn keys can fail.
+  samsung:
+    aliases: [Samsung]
+    note:
+      name: {es: Samsung, en: Samsung}
+      summary:
+        es: Fabricante de SSD, monitores, portátiles y móviles. Para sus SSD publica Samsung Magician y un driver NVMe propio.
+        en: Maker of SSDs, monitors, laptops and phones. For its SSDs it publishes Samsung Magician and its own NVMe driver.
+      gaming:
+        pros:
+          es: Samsung Magician muestra el estado del SSD y actualiza su firmware.
+          en: Samsung Magician shows the SSD's health and updates its firmware.
+        cons:
+          es: Su driver NVMe solo admite algunos modelos; en el resto se usa el de Windows.
+          en: Its NVMe driver supports only some models; the rest use Windows' driver.
+      laptop:
+        pros:
+          es: Sus portátiles traen drivers propios para teclas, energía y pantalla.
+          en: Its laptops come with their own drivers for keys, power and display.
+        cons:
+          es: Samsung actualiza poco los drivers de sus portátiles antiguos.
+          en: Samsung rarely updates drivers for its old laptops.
+      old-pc:
+        pros:
+          es: Si no conectas un móvil Samsung por cable, sus drivers USB para móviles sobran.
+          en: If you don't connect a Samsung phone by cable, its phone USB drivers are not needed.
+        cons:
+          es: Magician ocupa recursos; úsalo para actualizar el firmware y después ciérralo.
+          en: Magician uses resources; use it to update firmware and then close it.
+  western-digital:
+    aliases: [Western Digital, SanDisk]
+    note:
+      name: {es: Western Digital (SanDisk), en: Western Digital (SanDisk)}
+      summary:
+        es: Fabricante de discos duros, SSD y memorias (WD y SanDisk). Para sus SSD publica WD Dashboard.
+        en: Maker of hard drives, SSDs and flash storage (WD and SanDisk). For its SSDs it publishes WD Dashboard.
+      gaming:
+        pros:
+          es: WD Dashboard muestra el estado de sus SSD y actualiza su firmware.
+          en: WD Dashboard shows its SSDs' health and updates their firmware.
+        cons:
+          es: Sus SSD usan el driver NVMe o AHCI de Windows; no hay driver propio que dé más FPS.
+          en: Its SSDs use Windows' NVMe or AHCI driver; there is no own driver that gives more FPS.
+      laptop:
+        pros:
+          es: El driver de Windows gestiona bien el ahorro de energía de sus SSD.
+          en: Windows' driver handles its SSDs' power saving well.
+        cons:
+          es: Algunos discos externos WD instalan drivers que solo usa su software de copia o cifrado.
+          en: Some external WD drives install drivers that only their backup or encryption software uses.
+      old-pc:
+        pros:
+          es: Si ya no usas su software de copia o cifrado, esos drivers sobran.
+          en: If you no longer use its backup or encryption software, those drivers are not needed.
+        cons:
+          es: Dashboard ocupa RAM; úsalo para actualizar y después ciérralo.
+          en: Dashboard takes RAM; use it to update and then close it.
+  micron:
+    aliases: [Micron, Crucial]
+    note:
+      name: {es: Micron (Crucial), en: Micron (Crucial)}
+      summary:
+        es: Fabricante de memoria RAM y SSD con la marca Crucial. Para sus SSD publica Crucial Storage Executive.
+        en: Maker of RAM and SSDs under the Crucial brand. For its SSDs it publishes Crucial Storage Executive.
+      gaming:
+        pros:
+          es: Storage Executive actualiza el firmware de sus SSD.
+          en: Storage Executive updates its SSDs' firmware.
+        cons:
+          es: Sus SSD usan el driver de Windows; no hay driver propio que acelere los juegos.
+          en: Its SSDs use Windows' driver; there is no own driver that speeds up games.
+      laptop:
+        pros:
+          es: Sus SSD funcionan con el ahorro de energía de Windows sin drivers extra.
+          en: Its SSDs work with Windows' power saving without extra drivers.
+        cons:
+          es: Momentum Cache guarda escrituras en RAM; si el portátil se apaga de golpe, puedes perder datos.
+          en: Momentum Cache holds writes in RAM; if the laptop shuts off suddenly, you can lose data.
+      old-pc:
+        pros:
+          es: Sus SSD funcionan con el driver de Windows sin instalar nada.
+          en: Its SSDs work with Windows' driver without installing anything.
+        cons:
+          es: Momentum Cache usa parte de la RAM; en un PC con poca RAM no conviene activarlo.
+          en: Momentum Cache uses part of the RAM; on a PC with little RAM it's better left off.
+  kingston:
+    aliases: [Kingston]
+    note:
+      name: {es: Kingston, en: Kingston}
+      summary:
+        es: Fabricante de memoria RAM, SSD y memorias USB. Para sus SSD publica Kingston SSD Manager.
+        en: Maker of RAM, SSDs and USB flash drives. For its SSDs it publishes Kingston SSD Manager.
+      gaming:
+        pros:
+          es: SSD Manager actualiza el firmware de sus SSD.
+          en: SSD Manager updates its SSDs' firmware.
+        cons:
+          es: Sus SSD y su RAM usan los drivers de Windows; no hay driver propio que dé rendimiento extra.
+          en: Its SSDs and RAM use Windows' drivers; there is no own driver that adds performance.
+      laptop:
+        pros:
+          es: Sus SSD no necesitan drivers del fabricante para el ahorro de energía.
+          en: Its SSDs need no maker drivers for power saving.
+        cons:
+          es: SSD Manager solo hace falta para actualizar el firmware; no lo dejes abierto.
+          en: SSD Manager is only needed to update firmware; don't leave it open.
+      old-pc:
+        pros:
+          es: Sus productos funcionan sin instalar nada.
+          en: Its products work without installing anything.
+        cons:
+          es: Si ves un driver de Kingston, suele ser de una utilidad antigua; comprueba si la sigues usando.
+          en: If you see a Kingston driver, it usually comes from an old utility; check whether you still use it.
+  microsoft:
+    aliases: [Microsoft]
+    note:
+      name: {es: Microsoft, en: Microsoft}
+      summary:
+        es: Drivers que trae Windows o que publica Microsoft, como los de Xbox, Surface y los genéricos. Son la base de casi todos los dispositivos.
+        en: Drivers built into Windows or published by Microsoft, such as Xbox, Surface and generic ones. They are the base for almost every device.
+      gaming:
+        pros:
+          es: Los drivers de Windows son estables y funcionan con casi todo, incluidos los mandos de Xbox.
+          en: Windows' drivers are stable and work with almost everything, Xbox controllers included.
+        cons:
+          es: Para la gráfica, el adaptador de pantalla básico de Microsoft no sirve para jugar; instala el del fabricante.
+          en: For graphics, Microsoft's Basic Display Adapter is not fit for gaming; install the maker's driver.
+      laptop:
+        pros:
+          es: En los Surface, Microsoft publica todos los drivers y el firmware por Windows Update.
+          en: On Surface devices, Microsoft publishes all drivers and firmware through Windows Update.
+        cons:
+          es: En otros portátiles, los genéricos de Microsoft pueden perder ajustes del fabricante.
+          en: On other laptops, Microsoft's generic drivers can lose the maker's tuning.
+      old-pc:
+        pros:
+          es: Los genéricos de Windows no traen apps extra y gastan poco.
+          en: Windows' generic drivers come with no extra apps and use little.
+        cons:
+          es: No borres drivers de Microsoft que estén en uso; muchos son la base del sistema.
+          en: Don't delete Microsoft drivers that are in use; many are the base of the system.
+vendor-classes:
+  'amd|{4d36e968-e325-11ce-bfc1-08002be10318}':
+    name: {es: AMD + tarjeta gráfica, en: AMD + graphics card}
+    summary:
+      es: Drivers Radeon (Adrenalin) para gráficas AMD dedicadas e integradas, incluidas las de Ryzen y Athlon.
+      en: Radeon (Adrenalin) drivers for AMD dedicated and integrated graphics, including those in Ryzen and Athlon.
+    gaming:
+      pros:
+        es: Adrenalin trae Radeon Anti-Lag, Radeon Super Resolution y ajustes por juego.
+        en: Adrenalin brings Radeon Anti-Lag, Radeon Super Resolution and per-game settings.
+      cons:
+        es: Una versión nueva puede dar fallos en algún juego; reinstalar la anterior lo deshace.
+        en: A new version can break something in a game; reinstalling the previous one undoes it.
+    laptop:
+      pros:
+        es: El driver del fabricante del portátil va ajustado a su pantalla y su energía; el de AMD suele ser más nuevo.
+        en: The laptop maker's driver is tuned for its screen and power; AMD's is usually newer.
+      cons:
+        es: Funciones de ahorro como Vari-Bright pueden bajar el brillo o el contraste en batería.
+        en: Power-saving features such as Vari-Bright can lower brightness or contrast on battery.
+    old-pc:
+      pros:
+        es: Las gráficas Vega y Polaris (Athlon, Ryzen y RX antiguos) tienen su propia rama de drivers; usa la que AMD indique para tu modelo.
+        en: Vega and Polaris graphics (older Athlon, Ryzen and RX) have their own driver branch; use the one AMD lists for your model.
+      cons:
+        es: La gráfica integrada usa parte de la RAM del sistema como memoria de vídeo, y con poca RAM el juego y la gráfica compiten por ella.
+        en: Integrated graphics use part of the system RAM as video memory, and with little RAM the game and the graphics compete for it.
+  'nvidia|{4d36e968-e325-11ce-bfc1-08002be10318}':
+    name: {es: NVIDIA + tarjeta gráfica, en: NVIDIA + graphics card}
+    summary:
+      es: Drivers GeForce (Game Ready o Studio) y, en portátiles, la gestión de la gráfica híbrida (Optimus).
+      en: GeForce drivers (Game Ready or Studio) and, on laptops, hybrid graphics handling (Optimus).
+    gaming:
+      pros:
+        es: Game Ready trae ajustes para juegos recién salidos y permite Reflex y DLSS en los juegos que los admiten.
+        en: Game Ready brings tuning for just-released games and enables Reflex and DLSS in games that support them.
+      cons:
+        es: Instalar con la app de NVIDIA añade procesos en segundo plano; puedes instalar solo el driver.
+        en: Installing with the NVIDIA app adds background processes; you can install only the driver.
+    laptop:
+      pros:
+        es: Con Optimus, la gráfica NVIDIA se apaga cuando no juegas y alarga la batería.
+        en: With Optimus, the NVIDIA graphics turn off when you aren't gaming and extend the battery.
+      cons:
+        es: Si un juego arranca en la integrada rinde mucho menos; asígnale la gráfica NVIDIA en la configuración de gráficos de Windows.
+        en: If a game starts on the integrated graphics it runs much worse; assign it the NVIDIA graphics in Windows' graphics settings.
+    old-pc:
+      pros:
+        es: Para GeForce antiguas, el último driver que las admite suele ser estable y suficiente.
+        en: For older GeForce cards, the last driver that supports them is usually stable and enough.
+      cons:
+        es: Los drivers más nuevos dejan fuera generaciones antiguas; no intentes forzarlos.
+        en: The newest drivers leave old generations out; don't try to force them.
+  'intel|{4d36e968-e325-11ce-bfc1-08002be10318}':
+    name: {es: Intel + tarjeta gráfica, en: Intel + graphics card}
+    summary:
+      es: Drivers de gráficas Intel integradas (HD, UHD, Iris Xe) y dedicadas Arc.
+      en: Drivers for Intel integrated graphics (HD, UHD, Iris Xe) and dedicated Arc cards.
+    gaming:
+      pros:
+        es: Los drivers recientes mejoran la compatibilidad con juegos, sobre todo en Arc.
+        en: Recent drivers improve game compatibility, especially on Arc.
+      cons:
+        es: Con una gráfica integrada, los ajustes del juego pesan más que la versión del driver.
+        en: With integrated graphics, the game's settings matter more than the driver version.
+    laptop:
+      pros:
+        es: El driver del fabricante del portátil incluye su ajuste de pantalla y el ahorro de energía del panel.
+        en: The laptop maker's driver includes its display tuning and the panel's power saving.
+      cons:
+        es: Ese ahorro de energía del panel puede cambiar el brillo o el contraste en batería.
+        en: That panel power saving can change brightness or contrast on battery.
+    old-pc:
+      pros:
+        es: Las gráficas Intel antiguas tienen una rama de drivers propia que sigue siendo la correcta para ellas.
+        en: Older Intel graphics have their own driver branch that is still the right one for them.
+      cons:
+        es: La integrada usa parte de la RAM del sistema; con poca RAM, el juego y la gráfica compiten por ella.
+        en: Integrated graphics use part of the system RAM; with little RAM, the game and the graphics compete for it.
+  'intel|wifi':
+    name: {es: Intel + Wi-Fi, en: Intel + Wi-Fi}
+    summary:
+      es: Drivers de Wi-Fi Intel (Wireless-AC, Wi-Fi 6, 6E y 7), incluidas las tarjetas Killer recientes.
+      en: Intel Wi-Fi drivers (Wireless-AC, Wi-Fi 6, 6E and 7), including recent Killer cards.
+    gaming:
+      pros:
+        es: Intel publica drivers de Wi-Fi a menudo y suelen ser estables.
+        en: Intel publishes Wi-Fi drivers often and they are usually stable.
+      cons:
+        es: Alguna versión puede dar caídas o ping irregular; si empeora al actualizar, vuelve a la anterior.
+        en: Some versions can cause drops or uneven ping; if things get worse after updating, go back to the previous one.
+    laptop:
+      pros:
+        es: El ahorro de energía del adaptador alarga la batería.
+        en: The adapter's power saving extends the battery.
+      cons:
+        es: Ese ahorro puede subir el ping en juegos online; enchufado, ponlo en máximo rendimiento.
+        en: That saving can raise ping in online games; when plugged in, set it to maximum performance.
+    old-pc:
+      pros:
+        es: Los adaptadores Intel antiguos tienen drivers en Windows Update.
+        en: Old Intel adapters have drivers on Windows Update.
+      cons:
+        es: Intel retira el soporte de modelos antiguos; para ellos, el último driver publicado es el que vale.
+        en: Intel drops support for old models; for them, the last driver published is the one to use.
+  'realtek|wifi':
+    name: {es: Realtek + Wi-Fi, en: Realtek + Wi-Fi}
+    summary:
+      es: Drivers de Wi-Fi Realtek, comunes en portátiles económicos y adaptadores USB.
+      en: Realtek Wi-Fi drivers, common in budget laptops and USB adapters.
+    gaming:
+      pros:
+        es: El driver más reciente del fabricante del equipo suele corregir caídas de conexión.
+        en: The PC maker's latest driver usually fixes connection drops.
+      cons:
+        es: Algunos adaptadores dan ping irregular con el ahorro de energía activo; desactívalo si lo notas.
+        en: Some adapters give uneven ping with power saving on; turn it off if you notice it.
+    laptop:
+      pros:
+        es: El ahorro de energía alarga la batería.
+        en: Power saving extends the battery.
+      cons:
+        es: Puede subir el ping en juegos online.
+        en: It can raise ping in online games.
+    old-pc:
+      pros:
+        es: Windows Update tiene drivers para la mayoría de chips Wi-Fi de Realtek.
+        en: Windows Update has drivers for most Realtek Wi-Fi chips.
+      cons:
+        es: Busca drivers de adaptadores USB solo en la web del fabricante del adaptador, nunca en webs de descargas.
+        en: Look for USB adapter drivers only on the adapter maker's site, never on download sites.
+  'mediatek|wifi':
+    name: {es: MediaTek + Wi-Fi, en: MediaTek + Wi-Fi}
+    summary:
+      es: Drivers de Wi-Fi MediaTek (antes Ralink), habituales en portátiles recientes con Wi-Fi 6.
+      en: MediaTek Wi-Fi drivers (formerly Ralink), common in recent laptops with Wi-Fi 6.
+    gaming:
+      pros:
+        es: Con el driver al día son estables para jugar online; depende del modelo.
+        en: With an up-to-date driver they are stable for online gaming; it depends on the model.
+      cons:
+        es: No hay descarga directa de MediaTek para usuarios; dependes del fabricante del equipo y de Windows Update.
+        en: There is no direct MediaTek download for users; you depend on the PC maker and Windows Update.
+    laptop:
+      pros:
+        es: El ahorro de energía alarga la batería.
+        en: Power saving extends the battery.
+      cons:
+        es: Algunos modelos dan caídas al volver de la suspensión; el driver del fabricante del portátil suele arreglarlo.
+        en: Some models drop the connection after sleep; the laptop maker's driver usually fixes it.
+    old-pc:
+      pros:
+        es: Los chips Ralink antiguos funcionan con los drivers que trae Windows.
+        en: Old Ralink chips work with the drivers built into Windows.
+      cons:
+        es: Los Ralink muy antiguos pueden no tener driver para Windows 11.
+        en: Very old Ralink chips may have no Windows 11 driver.
+  'qualcomm|wifi':
+    name: {es: Qualcomm o Killer + Wi-Fi, en: Qualcomm or Killer + Wi-Fi}
+    summary:
+      es: Drivers de Wi-Fi Qualcomm Atheros y de las primeras Killer. Las Killer Wi-Fi 6 y posteriores suelen ser chips Intel.
+      en: Wi-Fi drivers for Qualcomm Atheros and early Killer cards. Killer Wi-Fi 6 and later are usually Intel chips.
+    gaming:
+      pros:
+        es: Instalar solo el driver, sin la suite Killer, suele dar una conexión estable.
+        en: Installing only the driver, without the Killer suite, usually gives a stable connection.
+      cons:
+        es: La priorización de tráfico de la suite Killer puede dar ping irregular; prueba sin ella si notas cortes.
+        en: The Killer suite's traffic prioritization can cause uneven ping; try without it if you notice drops.
+    laptop:
+      pros:
+        es: El ahorro de energía alarga la batería.
+        en: Power saving extends the battery.
+      cons:
+        es: Puede subir el ping en juegos online, y la suite Killer además gasta RAM y batería.
+        en: It can raise ping in online games, and the Killer suite also uses RAM and battery.
+    old-pc:
+      pros:
+        es: Los chips Atheros antiguos tienen drivers en Windows Update.
+        en: Old Atheros chips have drivers on Windows Update.
+      cons:
+        es: Los Atheros más viejos ya no reciben drivers; el último publicado suele ser el que vale.
+        en: The oldest Atheros chips no longer get drivers; the last one published is usually the one to use.
+  'broadcom|wifi':
+    name: {es: Broadcom + Wi-Fi, en: Broadcom + Wi-Fi}
+    summary:
+      es: Drivers de Wi-Fi Broadcom, frecuentes en portátiles antiguos y en Mac con Boot Camp.
+      en: Broadcom Wi-Fi drivers, common in older laptops and in Macs with Boot Camp.
+    gaming:
+      pros:
+        es: El driver del fabricante del equipo es el más probado para ese modelo.
+        en: The PC maker's driver is the most tested one for that model.
+      cons:
+        es: Broadcom no publica drivers para usuarios; dependes del fabricante del equipo y de Windows Update.
+        en: Broadcom doesn't publish drivers for users; you depend on the PC maker and Windows Update.
+    laptop:
+      pros:
+        es: El ahorro de energía alarga la batería.
+        en: Power saving extends the battery.
+      cons:
+        es: Puede subir el ping en juegos online, y en chips viejos también causar caídas.
+        en: It can raise ping in online games, and on old chips also cause drops.
+    old-pc:
+      pros:
+        es: Windows Update suele tener driver para los chips más comunes.
+        en: Windows Update usually has a driver for the most common chips.
+      cons:
+        es: Muchos chips antiguos no tienen driver para Windows 11; depende del modelo.
+        en: Many old chips have no Windows 11 driver; it depends on the model.
+  'realtek|{4d36e972-e325-11ce-bfc1-08002be10318}':
+    name: {es: Realtek + red cableada, en: Realtek + wired network}
+    summary:
+      es: Drivers de red Realtek (Gigabit y 2,5 Gigabit), los más comunes en placas y portátiles.
+      en: Realtek network drivers (Gigabit and 2.5 Gigabit), the most common in boards and laptops.
+    gaming:
+      pros:
+        es: El driver de Realtek o del fabricante de la placa corrige fallos y da acceso a los ajustes avanzados.
+        en: The Realtek or board maker's driver fixes bugs and gives access to the advanced settings.
+      cons:
+        es: Funciones de ahorro como Green Ethernet pueden causar cortes breves; desactívalas si los notas.
+        en: Power-saving features such as Green Ethernet can cause short drops; turn them off if you notice them.
+    laptop:
+      pros:
+        es: El ahorro de energía apaga el enlace sin cable y alarga la batería.
+        en: Power saving turns the link off with no cable and extends the battery.
+      cons:
+        es: Algunas versiones tardan en reconectar al volver de la suspensión.
+        en: Some versions are slow to reconnect after sleep.
+    old-pc:
+      pros:
+        es: El driver que trae Windows suele bastar.
+        en: The driver built into Windows is usually enough.
+      cons:
+        es: Baja los drivers de Realtek solo de realtek.com o de la web de tu placa o portátil.
+        en: Download Realtek drivers only from realtek.com or your board or laptop's site.
+  'intel|{4d36e972-e325-11ce-bfc1-08002be10318}':
+    name: {es: Intel + red cableada, en: Intel + wired network}
+    summary:
+      es: Drivers de tarjetas de red Intel, comunes en placas de gama media y alta.
+      en: Drivers for Intel network cards, common on mid and high-end boards.
+    gaming:
+      pros:
+        es: Intel publica drivers de red a menudo, y algunos modelos de 2,5 Gigabit recibieron correcciones de cortes.
+        en: Intel publishes network drivers often, and some 2.5 Gigabit models received fixes for drops.
+      cons:
+        es: Ethernet de bajo consumo puede dar cortes breves; desactívalo si los notas.
+        en: Energy-Efficient Ethernet can cause short drops; turn it off if you notice them.
+    laptop:
+      pros:
+        es: El ahorro de energía alarga la batería cuando no hay cable.
+        en: Power saving extends the battery when no cable is plugged in.
+      cons:
+        es: Algunos portátiles necesitan el driver de su fabricante para que funcione el encendido por red.
+        en: Some laptops need their maker's driver for wake-on-LAN to work.
+    old-pc:
+      pros:
+        es: Los adaptadores Intel antiguos funcionan con los drivers que trae Windows.
+        en: Old Intel adapters work with the drivers built into Windows.
+      cons:
+        es: Intel retira el soporte de modelos antiguos; para ellos, usa el último driver publicado.
+        en: Intel drops support for old models; for them, use the last driver published.
+  'qualcomm|{4d36e972-e325-11ce-bfc1-08002be10318}':
+    name: {es: Qualcomm o Killer + red cableada, en: Qualcomm or Killer + wired network}
+    summary:
+      es: Drivers de red cableada Qualcomm Atheros y Killer Ethernet.
+      en: Wired network drivers for Qualcomm Atheros and Killer Ethernet.
+    gaming:
+      pros:
+        es: Instalar solo el driver, sin la suite Killer, suele dar una conexión estable.
+        en: Installing only the driver, without the Killer suite, usually gives a stable connection.
+      cons:
+        es: La priorización de tráfico de Killer puede limitar la velocidad o dar ping irregular; prueba sin ella si lo notas.
+        en: Killer's traffic prioritization can limit speed or cause uneven ping; try without it if you notice it.
+    laptop:
+      pros:
+        es: El ahorro de energía alarga la batería cuando no hay cable.
+        en: Power saving extends the battery when no cable is plugged in.
+      cons:
+        es: La suite Killer arranca con Windows y gasta RAM y batería.
+        en: The Killer suite starts with Windows and uses RAM and battery.
+    old-pc:
+      pros:
+        es: Los chips Atheros antiguos funcionan con los drivers que trae Windows.
+        en: Old Atheros chips work with the drivers built into Windows.
+      cons:
+        es: Los modelos antiguos ya no reciben drivers; el último publicado suele ser el que vale.
+        en: Old models no longer get drivers; the last one published is usually the one to use.
+  'realtek|{4d36e96c-e325-11ce-bfc1-08002be10318}':
+    name: {es: Realtek + audio, en: Realtek + audio}
+    summary:
+      es: Drivers de audio Realtek, el chip de sonido más común en placas y portátiles.
+      en: Realtek audio drivers, the most common sound chip in boards and laptops.
+    gaming:
+      pros:
+        es: El driver del fabricante del equipo trae Realtek Audio Console, con ecualizador y detección de conectores.
+        en: The PC maker's driver brings Realtek Audio Console, with an equalizer and jack detection.
+      cons:
+        es: Las mejoras de audio y algunos efectos pueden añadir retraso o crujidos; desactívalos si los notas.
+        en: Audio enhancements and some effects can add delay or crackling; turn them off if you notice them.
+    laptop:
+      pros:
+        es: El fabricante del portátil ajusta el driver a sus altavoces y su micrófono.
+        en: The laptop maker tunes the driver for its speakers and microphone.
+      cons:
+        es: El driver genérico de Realtek a menudo no se instala o pierde ese ajuste; usa el del fabricante del portátil.
+        en: Realtek's generic driver often won't install or loses that tuning; use the laptop maker's one.
+    old-pc:
+      pros:
+        es: Si no usas el panel, el driver de audio de alta definición de Windows funciona sin apps extra.
+        en: If you don't use the panel, Windows' High Definition Audio driver works without extra apps.
+      cons:
+        es: Con el driver de Windows pierdes el panel de Realtek y algunas funciones de los conectores.
+        en: With the Windows driver you lose the Realtek panel and some jack features.
+  'conexant|{4d36e96c-e325-11ce-bfc1-08002be10318}':
+    name: {es: Conexant + audio, en: Conexant + audio}
+    summary:
+      es: Drivers de audio Conexant, ahora de Synaptics, habituales en portátiles de hace unos años.
+      en: Conexant audio drivers, now Synaptics, common in laptops from a few years ago.
+    gaming:
+      pros:
+        es: El driver del fabricante del portátil da el audio completo con el ajuste del equipo.
+        en: The laptop maker's driver gives full audio with the PC's tuning.
+      cons:
+        es: Sus paneles y efectos pueden causar cortes; desactiva los efectos si los notas.
+        en: Its panels and effects can cause dropouts; turn the effects off if you notice them.
+    laptop:
+      pros:
+        es: Trae el ajuste de altavoces y micrófono del portátil.
+        en: It carries the laptop's speaker and microphone tuning.
+      cons:
+        es: Sin el driver del fabricante, el micrófono interno o la salida de auriculares pueden fallar.
+        en: Without the maker's driver, the built-in microphone or headphone output can fail.
+    old-pc:
+      pros:
+        es: Si da problemas, el driver de audio de alta definición de Windows suele funcionar.
+        en: If it causes trouble, Windows' High Definition Audio driver usually works.
+      cons:
+        es: No hay drivers Conexant genéricos fiables; usa solo los del fabricante del portátil.
+        en: There are no reliable generic Conexant drivers; use only the laptop maker's.
+  'cirrus-logic|{4d36e96c-e325-11ce-bfc1-08002be10318}':
+    name: {es: Cirrus Logic + audio, en: Cirrus Logic + audio}
+    summary:
+      es: Drivers de audio y amplificadores Cirrus Logic, en portátiles recientes de gama alta y Mac con Boot Camp.
+      en: Cirrus Logic audio and amplifier drivers, in recent high-end laptops and Macs with Boot Camp.
+    gaming:
+      pros:
+        es: El driver del fabricante controla los amplificadores y da el volumen y la calidad previstos.
+        en: The maker's driver controls the amplifiers and gives the intended volume and quality.
+      cons:
+        es: No influye en el rendimiento; solo en el sonido.
+        en: It doesn't affect performance; only the sound.
+    laptop:
+      pros:
+        es: Protege los altavoces limitando su potencia según el modelo.
+        en: It protects the speakers by limiting their power for the model.
+      cons:
+        es: Sin el driver correcto los altavoces pueden sonar muy bajo o no sonar.
+        en: Without the right driver the speakers can be very quiet or silent.
+    old-pc:
+      pros:
+        es: Rara vez está en equipos viejos, salvo algunos Mac con Boot Camp.
+        en: It is rarely in old PCs, except some Macs with Boot Camp.
+      cons:
+        es: Solo vale el driver del fabricante del equipo, o Boot Camp en un Mac.
+        en: Only the PC maker's driver works, or Boot Camp on a Mac.
+  'amd|{4d36e97d-e325-11ce-bfc1-08002be10318}':
+    name: {es: AMD + chipset, en: AMD + chipset}
+    summary:
+      es: Drivers de chipset AMD para Ryzen y Athlon, incluido el driver de energía del procesador.
+      en: AMD chipset drivers for Ryzen and Athlon, including the processor power driver.
+    gaming:
+      pros:
+        es: El paquete de chipset de AMD instala el driver de energía y, en procesadores con 3D V-Cache, el que ayuda a repartir el juego entre núcleos.
+        en: AMD's chipset package installs the power driver and, on 3D V-Cache processors, the one that helps place the game on the right cores.
+      cons:
+        es: En la mayoría de equipos no da FPS extra; corrige y ajusta, no acelera.
+        en: On most PCs it gives no extra FPS; it fixes and tunes, it doesn't speed things up.
+    laptop:
+      pros:
+        es: El fabricante del portátil incluye el driver de energía de AMD ajustado a su modelo.
+        en: The laptop maker includes AMD's power driver tuned for its model.
+      cons:
+        es: El paquete de amd.com puede no traer los ajustes del fabricante del portátil; depende del equipo.
+        en: The amd.com package may not carry the laptop maker's tuning; it depends on the PC.
+    old-pc:
+      pros:
+        es: El paquete de chipset de AMD sigue admitiendo muchos Athlon y Ryzen antiguos.
+        en: AMD's chipset package still supports many older Athlon and Ryzen chips.
+      cons:
+        es: El paquete instala varios drivers a la vez; borrar uno suelto puede afectar a la suspensión o a la energía.
+        en: The package installs several drivers at once; deleting a single one can affect sleep or power.
+  'intel|{4d36e97d-e325-11ce-bfc1-08002be10318}':
+    name: {es: Intel + chipset, en: Intel + chipset}
+    summary:
+      es: Drivers de chipset Intel, como el INF de chipset, Management Engine, Serial IO y la gestión térmica.
+      en: Intel chipset drivers, such as the chipset INF, Management Engine, Serial IO and thermal management.
+    gaming:
+      pros:
+        es: Con los drivers de Intel, Windows nombra y gestiona bien cada componente de la placa.
+        en: With Intel's drivers, Windows names and manages each board component properly.
+      cons:
+        es: El INF de chipset no da FPS; actualizarlo solo corrige nombres y compatibilidad.
+        en: The chipset INF gives no FPS; updating it only fixes names and compatibility.
+    laptop:
+      pros:
+        es: El fabricante del portátil incluye Management Engine, Serial IO y la gestión térmica ajustados a su modelo.
+        en: The laptop maker includes Management Engine, Serial IO and thermal management tuned for its model.
+      cons:
+        es: Si borras Serial IO o la gestión térmica, pueden dejar de ir el panel táctil o el control de ventiladores.
+        en: If you delete Serial IO or thermal management, the touchpad or fan control can stop working.
+    old-pc:
+      pros:
+        es: Los drivers de chipset de Intel admiten muchas generaciones antiguas.
+        en: Intel's chipset drivers support many older generations.
+      cons:
+        es: Un Management Engine antiguo puede tener avisos de seguridad; actualízalo solo con el paquete del fabricante del equipo.
+        en: An old Management Engine can have security advisories; update it only with the PC maker's package.
+generic:
+  name: {es: Otro dispositivo, en: Other device}
+  summary:
+    es: Driver de un dispositivo sin notas propias. Antes de borrarlo, mira de qué marca es y si lo sigues usando.
+    en: Driver for a device without its own notes. Before deleting it, check its brand and whether you still use it.
+  gaming:
+    pros:
+      es: Si es de un dispositivo que usas para jugar, mantenlo con la versión del fabricante.
+      en: If it belongs to a device you game with, keep the maker's version.
+    cons:
+      es: Si no sabes qué es, no lo borres sin hacer antes una copia.
+      en: If you don't know what it is, don't delete it without backing it up first.
+  laptop:
+    pros:
+      es: En portátiles, muchos dispositivos poco conocidos son del fabricante del equipo y llevan funciones propias.
+      en: On laptops, many lesser-known devices come from the PC maker and carry its own features.
+    cons:
+      es: Borrar un driver del fabricante del portátil puede desactivar teclas, sensores o el ahorro de energía.
+      en: Deleting a laptop maker's driver can disable keys, sensors or power saving.
+  old-pc:
+    pros:
+      es: Limpiar drivers de dispositivos que ya no tienes ordena el almacén y libera algo de espacio.
+      en: Cleaning out drivers for devices you no longer have tidies the store and frees some space.
+    cons:
+      es: Limpiar drivers no da más FPS; en un PC viejo lo que más se nota es la RAM y el disco.
+      en: Cleaning drivers gives no extra FPS; on an old PC, RAM and the drive matter most.
