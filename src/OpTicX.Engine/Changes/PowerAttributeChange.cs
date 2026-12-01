@@ -26,7 +26,9 @@ namespace OpTicX.Engine.Changes
         int Attributes()
         {
             var v = _reg.GetValue(_path, "Attributes");
-            return v is int ? (int)v : 0;
+            if (v == null) return 0;
+            if (!(v is int)) throw new InvalidOperationException("unexpected non-DWORD Attributes for " + Key);
+            return (int)v;
         }
 
         public string ReadCurrent() { return (Attributes() & 1).ToString(CultureInfo.InvariantCulture); }

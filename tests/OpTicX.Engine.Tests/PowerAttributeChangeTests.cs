@@ -62,6 +62,29 @@ public class PowerAttributeChangeTests : IDisposable
         Assert.Equal(1, Get(S1));
     }
 
+    [Fact] public void Expand_SkipsSettingWithNonDwordAttributes_OthersIncluded()
+    {
+        Attr(S1, 1);
+        _reg.SetValue(Root + G + "\\" + S2, "Attributes", "x", RegistryValueKind.String);
+        Assert.Equal(new[] { "power-attr:sub1:aaaa" }, Factory().Create(Tweak).Select(c => c.Key).ToArray());
+    }
+
+    [Fact] public void Expand_SkipsDeniedSetting()
+    {
+        Attr(S1, 1); Attr(S2, 1);
+        _reg.Denied.Add(Root + G + "\\" + S2);
+        Assert.Equal(new[] { "power-attr:sub1:aaaa" }, Factory().Create(Tweak).Select(c => c.Key).ToArray());
+    }
+
+    [Fact] public void Write_NonDwordExisting_ThrowsNamingKey_DoesNotOverwrite()
+    {
+        _reg.SetValue(Root + G + "\\" + S1, "Attributes", "x", RegistryValueKind.String);
+        var c = new PowerAttributeChange(G, S1, _reg);
+        var ex = Assert.Throws<InvalidOperationException>(() => c.Write("0"));
+        Assert.Contains("power-attr:sub1:aaaa", ex.Message);
+        Assert.Equal("x", Get(S1));
+    }
+
     [Fact] public void AbsentDefault_WriteIsNoOp()
     {
         Attr(S1, 1);

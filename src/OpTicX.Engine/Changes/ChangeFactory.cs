@@ -52,7 +52,16 @@ namespace OpTicX.Engine.Changes
             var root = PowerAttributeChange.Root.TrimEnd('\\');
             foreach (var g in SafeSubKeys(root).OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
                 foreach (var s in SafeSubKeys(root + "\\" + g).OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+                {
+                    // Left out when unreadable or Attributes is not a DWORD, so one odd key cannot break Detect or lose data.
+                    try
+                    {
+                        var p = root + "\\" + g + "\\" + s;
+                        if (_reg.GetValue(p, "Attributes") != null && _reg.GetValueKind(p, "Attributes") != RegistryValueKind.DWord) continue;
+                    }
+                    catch (Exception e) when (Unreadable(e)) { continue; }
                     yield return new PowerAttributeChange(g, s, _reg);
+                }
         }
 
         IEnumerable<IChange> ExpandDevice(DeviceSpec d)
