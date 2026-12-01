@@ -36,29 +36,34 @@ namespace OpTicX.Engine.Changes
         const string EnumRoot = @"HKLM\SYSTEM\CurrentControlSet\Enum\";
 
         // Instances are read at resolve time; a device added later is simply not part of the tweak until the next resolve.
+        static bool Unreadable(Exception e) { return e is System.Security.SecurityException || e is UnauthorizedAccessException || e is System.IO.IOException; }
+
+        // A denied key yields no children instead of aborting the enumeration.
+        IReadOnlyList<string> SafeSubKeys(string path)
+        {
+            try { return _reg.GetSubKeyNames(path); }
+            catch (Exception e) when (Unreadable(e)) { return new string[0]; }
+        }
+
         IEnumerable<IChange> ExpandDevice(DeviceSpec d)
         {
             var rel = new List<string>();
             var want = d.Kind == "binary" ? RegistryValueKind.Binary : RegistryValueKind.DWord;
-            try
-            {
-                foreach (var dev in _reg.GetSubKeyNames(EnumRoot + d.Enumerator))
-                    foreach (var inst in _reg.GetSubKeyNames(EnumRoot + d.Enumerator + "\\" + dev))
+            foreach (var dev in SafeSubKeys(EnumRoot + d.Enumerator))
+                foreach (var inst in SafeSubKeys(EnumRoot + d.Enumerator + "\\" + dev))
+                {
+                    var path = d.Enumerator + "\\" + dev + "\\" + inst;
+                    try
                     {
-                        var path = d.Enumerator + "\\" + dev + "\\" + inst;
-                        try
-                        {
-                            var svc = _reg.GetValue(EnumRoot + path, "Service") as string;
-                            if (svc == null || !d.Services.Any(s => string.Equals(s, svc, StringComparison.OrdinalIgnoreCase))) continue;
-                            // Odd instances (wrong value type) are left out so one cannot break Detect for the rest.
-                            var target = EnumRoot + path + "\\" + d.Subkey;
-                            if (_reg.GetValue(target, d.Name) != null && _reg.GetValueKind(target, d.Name) != want) continue;
-                            rel.Add(path);
-                        }
-                        catch (Exception e) when (e is System.Security.SecurityException || e is UnauthorizedAccessException || e is System.IO.IOException) { }
+                        var svc = _reg.GetValue(EnumRoot + path, "Service") as string;
+                        if (svc == null || !d.Services.Any(s => string.Equals(s, svc, StringComparison.OrdinalIgnoreCase))) continue;
+                        // Odd instances (wrong value type) are left out so one cannot break Detect for the rest.
+                        var target = EnumRoot + path + "\\" + d.Subkey;
+                        if (_reg.GetValue(target, d.Name) != null && _reg.GetValueKind(target, d.Name) != want) continue;
+                        rel.Add(path);
                     }
-            }
-            catch (Exception e) when (e is System.Security.SecurityException || e is UnauthorizedAccessException || e is System.IO.IOException) { }
+                    catch (Exception e) when (Unreadable(e)) { }
+                }
             rel.Sort(StringComparer.OrdinalIgnoreCase);
             return rel.Select(p => new DeviceChange(d, p, EnumRoot + p, _reg));
         }

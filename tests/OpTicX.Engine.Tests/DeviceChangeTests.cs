@@ -142,6 +142,15 @@ public class DeviceChangeTests : IDisposable
         Assert.IsType<UnauthorizedAccessException>(ex.InnerException);
     }
 
+    [Fact] public void Expand_DeniedDeviceKey_SkipsOnlyThatDevice()
+    {
+        Setup();
+        _reg.Denied.Add(Enum + @"USB\VID_1&PID_1");
+        var keys = Factory().Create(Tweak()).Select(c => c.Key).ToList();
+        Assert.Single(keys);
+        Assert.StartsWith("device:" + C, keys[0]);
+    }
+
     class LockedRegistry : OpTicX.Engine.SystemAccess.IRegistry
     {
         readonly FakeRegistry _f = new FakeRegistry(); public bool Lock;
