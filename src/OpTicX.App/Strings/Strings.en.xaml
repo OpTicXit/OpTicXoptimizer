@@ -86,4 +86,18 @@
     <sys:String x:Key="Power.ResetDc">Reset battery</sys:String>
     <sys:String x:Key="Power.Hide">Hide again</sys:String>
     <sys:String x:Key="Power.Show">Show</sys:String>
+    <sys:String x:Key="Nav.Mouse">Mouse</sys:String>
+    <sys:String x:Key="Mouse.Title">Mouse tester</sys:String>
+    <sys:String x:Key="Mouse.Intro">Measures the real Hz reaching Windows and their variation while you move the mouse. It only reads, it changes nothing.</sys:String>
+    <sys:String x:Key="Mouse.Start">Start measuring</sys:String>
+    <sys:String x:Key="Mouse.Stop">Stop</sys:String>
+    <sys:String x:Key="Mouse.Area">Move the mouse around here</sys:String>
+    <sys:String x:Key="Mouse.Rate">Rate</sys:String>
+    <sys:String x:Key="Mouse.Peak">Peak</sys:String>
+    <sys:String x:Key="Mouse.Jitter">Variation</sys:String>
+    <sys:String x:Key="Mouse.TipsTitle">Tips for 8000 Hz</sys:String>
+    <sys:String x:Key="Mouse.Tip1">Plug the mouse or its receiver straight into a rear motherboard USB port, never a hub or the front panel.</sys:String>
+    <sys:String x:Key="Mouse.Tip2">If you can, keep one 8000 Hz device per USB controller.</sys:String>
+    <sys:String x:Key="Mouse.Tip3">For wireless, keep the receiver close to the mouse using the maker's extension cable.</sys:String>
+    <sys:String x:Key="Mouse.Tip4">If a game stutters at 8000 Hz, try 4000 or 2000 Hz. Some engines can't handle 8000.</sys:String>
 </ResourceDictionary>

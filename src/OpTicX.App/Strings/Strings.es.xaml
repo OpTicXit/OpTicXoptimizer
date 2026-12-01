@@ -86,4 +86,18 @@
     <sys:String x:Key="Power.ResetDc">Restablecer batería</sys:String>
     <sys:String x:Key="Power.Hide">Ocultar de nuevo</sys:String>
     <sys:String x:Key="Power.Show">Mostrar</sys:String>
+    <sys:String x:Key="Nav.Mouse">Ratón</sys:String>
+    <sys:String x:Key="Mouse.Title">Probador de ratón</sys:String>
+    <sys:String x:Key="Mouse.Intro">Mide los Hz reales que llegan a Windows y su variación mientras mueves el ratón. Solo lee, no cambia nada.</sys:String>
+    <sys:String x:Key="Mouse.Start">Empezar a medir</sys:String>
+    <sys:String x:Key="Mouse.Stop">Parar</sys:String>
+    <sys:String x:Key="Mouse.Area">Mueve el ratón por aquí</sys:String>
+    <sys:String x:Key="Mouse.Rate">Frecuencia</sys:String>
+    <sys:String x:Key="Mouse.Peak">Pico</sys:String>
+    <sys:String x:Key="Mouse.Jitter">Variación</sys:String>
+    <sys:String x:Key="Mouse.TipsTitle">Consejos para 8000 Hz</sys:String>
+    <sys:String x:Key="Mouse.Tip1">Conecta el ratón o su receptor directamente a un puerto USB trasero de la placa, nunca a un hub ni al frontal.</sys:String>
+    <sys:String x:Key="Mouse.Tip2">Si puedes, un solo dispositivo de 8000 Hz por controlador USB.</sys:String>
+    <sys:String x:Key="Mouse.Tip3">En inalámbrico, deja el receptor cerca del ratón con el alargador del fabricante.</sys:String>
+    <sys:String x:Key="Mouse.Tip4">Si un juego da tirones a 8000 Hz, prueba 4000 o 2000 Hz. Algunos motores no aguantan 8000.</sys:String>
 </ResourceDictionary>

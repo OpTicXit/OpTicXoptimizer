@@ -1,0 +1,66 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using OpTicX.App.Infrastructure;
+using OpTicX.App.ViewModels;
+using Xunit;
+
+public class MouseTestViewModelTests
+{
+    static MouseTestViewModel Make(string lang)
+    {
+        var loc = new Localizer(Path.Combine(Path.GetTempPath(), "opticx-mtvm-" + System.Guid.NewGuid().ToString("N") + ".txt"), new CultureInfo(lang == "es" ? "es-ES" : "en-US"));
+        return new MouseTestViewModel(loc);
+    }
+
+    static void Run(MouseTestViewModel vm, double hz)
+    {
+        vm.Start.Execute(null);
+        for (var i = 0; i < (int)hz; i++) vm.OnEvent((long)(i / hz * Stopwatch.Frequency));
+    }
+
+    [Theory]
+    [InlineData("es", 8000, "Tu ratón llega a ~8000 Hz")]
+    [InlineData("en", 8000, "Your mouse reaches ~8000 Hz")]
+    [InlineData("es", 2000, "Llega a ~2000 Hz: comprueba el software del fabricante y el puerto")]
+    [InlineData("en", 2000, "Reaches ~2000 Hz: check the maker's software and the port")]
+    [InlineData("es", 1000, "~1000 Hz o menos")]
+    [InlineData("en", 1000, "~1000 Hz or less")]
+    public void Verdict_Thresholds(string lang, int hz, string expected)
+    {
+        var vm = Make(lang);
+        Run(vm, hz);
+        Assert.Equal(expected, vm.Verdict);
+    }
+
+    [Fact]
+    public void Verdict_EmptyBeforeData() => Assert.Equal("", Make("es").Verdict);
+
+    [Fact]
+    public void StartStop_TogglesAndIgnoresEventsWhenStopped()
+    {
+        var vm = Make("en");
+        vm.OnEvent(1);
+        Assert.Equal(0, vm.Stats.Samples);
+        vm.Start.Execute(null);
+        Assert.True(vm.IsRunning);
+        vm.OnEvent(1);
+        Assert.Equal(1, vm.Stats.Samples);
+        vm.Stop.Execute(null);
+        Assert.False(vm.IsRunning);
+        vm.OnEvent(2);
+        Assert.Equal(1, vm.Stats.Samples);
+    }
+
+    [Fact]
+    public void Refresh_RaisesTexts()
+    {
+        var vm = Make("en");
+        Run(vm, 1000);
+        Assert.Equal("1000 Hz", vm.HzText);
+        var raised = new System.Collections.Generic.List<string>();
+        vm.PropertyChanged += (s, e) => raised.Add(e.PropertyName);
+        vm.Refresh();
+        Assert.Contains("HzText", raised); Assert.Contains("JitterText", raised); Assert.Contains("Verdict", raised);
+    }
+}

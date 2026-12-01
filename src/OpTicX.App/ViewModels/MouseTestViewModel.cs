@@ -1,0 +1,58 @@
+using System;
+using System.Globalization;
+using System.Windows.Input;
+using OpTicX.App.Infrastructure;
+using OpTicX.App.Mouse;
+
+namespace OpTicX.App.ViewModels
+{
+    // Polling-rate tester. Events come from RawMouseHook; the view refreshes the numbers on a timer, not per event.
+    public class MouseTestViewModel : ObservableObject
+    {
+        readonly Localizer loc;
+        bool running;
+
+        public MouseTestViewModel(Localizer loc)
+        {
+            this.loc = loc;
+            Start = new RelayCommand(_ => { Stats.Reset(); IsRunning = true; Refresh(); }, _ => !IsRunning);
+            Stop = new RelayCommand(_ => IsRunning = false, _ => IsRunning);
+        }
+
+        public PollingStats Stats { get; } = new PollingStats();
+        public ICommand Start { get; }
+        public ICommand Stop { get; }
+
+        public bool IsRunning
+        {
+            get => running;
+            private set { if (Set(ref running, value)) { ((RelayCommand)Start).RaiseCanExecuteChanged(); ((RelayCommand)Stop).RaiseCanExecuteChanged(); } }
+        }
+
+        public string HzText => Math.Round(Stats.Hz).ToString("0", CultureInfo.InvariantCulture) + " Hz";
+        public string PeakText => Math.Round(Stats.PeakHz).ToString("0", CultureInfo.InvariantCulture) + " Hz";
+        public string JitterText => Stats.JitterMicroseconds.ToString("0", CultureInfo.InvariantCulture) + " µs";
+
+        public string Verdict
+        {
+            get
+            {
+                if (Stats.Samples < 2) return "";
+                var hz = Stats.Hz;
+                var es = loc.Language == "es";
+                if (hz > 6000) return es ? "Tu ratón llega a ~8000 Hz" : "Your mouse reaches ~8000 Hz";
+                var x = (Math.Round(hz / 10) * 10).ToString("0", CultureInfo.InvariantCulture);
+                if (hz >= 1500)
+                    return es ? $"Llega a ~{x} Hz: comprueba el software del fabricante y el puerto" : $"Reaches ~{x} Hz: check the maker's software and the port";
+                return es ? "~1000 Hz o menos" : "~1000 Hz or less";
+            }
+        }
+
+        public void OnEvent(long ticks) { if (running) Stats.Add(ticks); }
+
+        public void Refresh()
+        {
+            Raise(nameof(HzText)); Raise(nameof(PeakText)); Raise(nameof(JitterText)); Raise(nameof(Verdict));
+        }
+    }
+}
