@@ -88,11 +88,11 @@ Sin tocar el ratón:
 1. Aplica "Quitar el límite de red de Windows" y cierra la app.
 2. Copia `C:\ProgramData\OpTicXoptimizer\backup-machine.json` a otra carpeta. Abre el original con el Bloc de notas como administrador, sustituye todo su contenido por `{` y guarda.
 3. Abre la app y ve a Catálogo.
-   - Esperado: la app abre con normalidad. "Desactivar el servicio de impresión" muestra "Error" con el mensaje debajo; las demás filas se ven normales.
+   - Esperado: la app abre con normalidad. las funciones que no están aplicadas muestran "Error" con el mensaje debajo, porque la app no puede leer la copia; las que están aplicadas se ven normales.
 4. Pulsa el interruptor de "Quitar el límite de red de Windows" para revertirla.
    - Esperado: aparece el mensaje de error bajo la fila; el interruptor sigue encendido y el estado sigue en "Aplicada". Las demás filas siguen respondiendo. En Ajustes, "Abrir registro" muestra una línea `error | network-throttling-off | ...`.
 5. Ve a Perfiles, elige Competitivo y aplica.
-   - Esperado: el resultado muestra "Errores" con las funciones que no se pudieron guardar; las demás se aplican.
+   - Esperado: el resultado muestra "Errores" con las funciones que no se pudieron aplicar (con la copia dañada pueden ser todas); la app no se cierra y el resto de la página sigue respondiendo.
 6. Cierra la app, restaura la copia del archivo y vuelve a abrirla. Pulsa el interruptor de "Quitar el límite de red de Windows".
    - Esperado: ahora revierte y pasa a "No aplicada".
 
