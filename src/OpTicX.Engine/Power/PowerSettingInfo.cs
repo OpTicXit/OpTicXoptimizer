@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace OpTicX.Engine.Power
 {
-    public class PowerOption { public uint Value; public string Name; }
+    public class PowerOption { public uint Value { get; set; } public string Name { get; set; } }
 
     public class PowerSettingInfo
     {

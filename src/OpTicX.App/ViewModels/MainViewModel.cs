@@ -7,7 +7,7 @@ using OpTicX.Engine.Engine;
 
 namespace OpTicX.App.ViewModels
 {
-    public enum Page { Home, Catalog, Profiles, Settings }
+    public enum Page { Home, Catalog, Profiles, Power, Settings }
 
     public class MainViewModel : ObservableObject
     {
@@ -15,6 +15,7 @@ namespace OpTicX.App.ViewModels
         CatalogViewModel catalog;
         HomeViewModel home;
         ProfilesViewModel profiles;
+        PowerViewModel power;
         readonly OperationRunner runner = new OperationRunner();
 
         public MainViewModel(Func<CliContext> loadContext, Localizer localizer)
@@ -55,6 +56,7 @@ namespace OpTicX.App.ViewModels
             : currentPage == Page.Catalog && IsLoaded ? Catalog
             : currentPage == Page.Home && IsLoaded ? home ?? (home = new HomeViewModel(Catalog.Rows, Context.ProfileFile, Localizer, () => Navigate.Execute(Page.Profiles)))
             : currentPage == Page.Profiles && IsLoaded ? profiles ?? (profiles = new ProfilesViewModel(Catalog.Rows, Context, runner, Localizer))
+            : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer))
             : null;
     }
 }

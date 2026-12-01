@@ -1,0 +1,211 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using OpTicX.App.Infrastructure;
+using OpTicX.App.ViewModels;
+using OpTicX.Engine.Backup;
+using OpTicX.Engine.Changes;
+using OpTicX.Engine.Engine;
+using OpTicX.Engine.Power;
+using OpTicX.Engine.SystemAccess;
+using OpTicX.Engine.Tests.Fakes;
+using Xunit;
+
+public class PowerViewModelTests : IDisposable
+{
+    const string SubUsb = "2a737441-1930-4402-8d77-b2bebba308a3", SubCpu = "54533251-82be-4824-96c1-47b60b740d00";
+    const string SetUsb = "48e6b7a6-50f5-4738-b2ce-1ea1d5e77b7c", SetBoost = "be337238-0d82-4146-a960-4f3749d470c7", SetMin = "893dee8e-2bef-41e0-89c6-b55d0929964c";
+
+    class FakeReader : IPowerSettingsReader
+    {
+        public List<PowerSettingInfo> Items = new List<PowerSettingInfo>();
+        public IReadOnlyList<string> Errors = new string[0];
+        public IReadOnlyList<PowerSettingInfo> ReadAll(out IReadOnlyList<string> errors) { errors = Errors; return Items; }
+    }
+
+    readonly string dir = Path.Combine(Path.GetTempPath(), "opticx-pvm-" + Guid.NewGuid().ToString("N"));
+    readonly List<string> log = new List<string>();
+    readonly FakeReader reader = new FakeReader();
+    readonly FakeCommandRunner cmd = new FakeCommandRunner();
+    readonly FakeRegistry reg = new FakeRegistry();
+    readonly BackupStore backup;
+    readonly Localizer loc;
+    readonly OperationRunner runner = new OperationRunner(a => { a(); return Task.CompletedTask; });
+    readonly string notesFile;
+
+    public PowerViewModelTests()
+    {
+        Directory.CreateDirectory(dir);
+        backup = new BackupStore(Path.Combine(dir, "m.json"), Path.Combine(dir, "u.json"));
+        loc = new Localizer(Path.Combine(dir, "language.txt"), new CultureInfo("en-US"));
+        notesFile = Path.Combine(dir, "notes.yaml");
+        File.WriteAllText(notesFile, SetUsb + ":\n  text:\n    es: nota es\n    en: note en\n  recommended: \"0\"\n  risk: low\n");
+        reader.Items.Add(new PowerSettingInfo
+        {
+            SubgroupGuid = SubUsb, SubgroupName = "USB", SettingGuid = SetUsb, Name = "USB selective suspend", Description = "Turns off idle ports",
+            Ac = 1, Dc = 1, AcDefault = 1, DcDefault = 1,
+            Options = new[] { new PowerOption { Value = 0, Name = "Disabled" }, new PowerOption { Value = 1, Name = "Enabled" } },
+        });
+        reader.Items.Add(new PowerSettingInfo
+        {
+            SubgroupGuid = SubCpu, SubgroupName = "Processor", SettingGuid = SetBoost, Name = "Boost mode", Description = "Turbo policy",
+            Ac = 2, Dc = 2, AcDefault = 2, DcDefault = null, Hidden = true,
+            Options = new[] { new PowerOption { Value = 2, Name = "Aggressive" } },
+        });
+        reader.Items.Add(new PowerSettingInfo
+        {
+            SubgroupGuid = SubCpu, SubgroupName = "Processor", SettingGuid = SetMin, Name = "Minimum cores", Description = "Core parking",
+            Ac = 50, Dc = 50, AcDefault = 10, DcDefault = 10, Min = 0, Max = 100, Increment = 1, Units = "%",
+        });
+        reg.Values[FakeRegistry.K(PowerAttributeChange.Root + SubCpu + "\\" + SetBoost, "Attributes")] = 1;
+    }
+
+    public void Dispose() { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+
+    PowerViewModel Vm()
+    {
+        var ctx = new CliContext
+        {
+            Engine = new TweakEngine(backup, t => new IChange[0], t => true, log.Add, () => false),
+            Registry = reg, Commands = cmd, Log = log.Add,
+        };
+        return new PowerViewModel(reader, PowerNotes.Load(notesFile), ctx, runner, loc);
+    }
+
+    static List<PowerSettingRowViewModel> Visible(PowerViewModel v) => v.Rows.Cast<PowerSettingRowViewModel>().ToList();
+    static PowerSettingRowViewModel Find(PowerViewModel v, string set) => Visible(v).First(r => r.Info.SettingGuid == set);
+
+    [Fact]
+    public void Rows_GroupedBySubgroup()
+    {
+        var groups = Vm().Rows.Groups.Cast<System.Windows.Data.CollectionViewGroup>().ToDictionary(g => (string)g.Name, g => g.ItemCount);
+        Assert.Equal(1, groups["USB"]);
+        Assert.Equal(2, groups["Processor"]);
+    }
+
+    [Fact]
+    public void Search_FiltersByNameOrDescription()
+    {
+        var v = Vm();
+        v.Search = "BOOST";
+        Assert.Equal(new[] { SetBoost }, Visible(v).Select(r => r.Info.SettingGuid));
+        v.Search = "parking";
+        Assert.Equal(new[] { SetMin }, Visible(v).Select(r => r.Info.SettingGuid));
+    }
+
+    [Fact]
+    public void OnlyOpTicX_ShowsNotedOnly()
+    {
+        var v = Vm();
+        v.OnlyOpTicX = true;
+        Assert.Equal(new[] { SetUsb }, Visible(v).Select(r => r.Info.SettingGuid));
+    }
+
+    [Fact]
+    public void HideHidden_FiltersHidden()
+    {
+        var v = Vm();
+        Assert.Equal(3, Visible(v).Count);
+        v.ShowHidden = false;
+        Assert.DoesNotContain(Visible(v), r => r.Info.SettingGuid == SetBoost);
+    }
+
+    [Fact]
+    public void ChangeAc_CallsPowercfgSetAcValueIndex_AndSavesOriginal()
+    {
+        var v = Vm();
+        cmd.Default = new CommandResult { ExitCode = 0, Output = "0x00000000 0x00000001 0x00000001" };
+        Find(v, SetMin).Ac = 100;
+        Assert.Contains(cmd.Calls, c => c.Key == "powercfg.exe" && c.Value == "/setacvalueindex SCHEME_CURRENT " + SubCpu + " " + SetMin + " 100");
+        Assert.True(backup.TryGet(Scope.Machine, "power-setting:" + SubCpu + ":" + SetMin + ":ac", out var saved));
+        Assert.Equal("1", saved);
+    }
+
+    [Fact]
+    public void ResetAc_WritesDefault_RemovesBackup()
+    {
+        var v = Vm();
+        backup.SaveIfAbsent(Scope.Machine, "power-setting:" + SubCpu + ":" + SetMin + ":ac", "7");
+        cmd.Default = new CommandResult { ExitCode = 0, Output = "0x00000001 0x00000001" };
+        Find(v, SetMin).ResetAc.Execute(null);
+        Assert.Contains(cmd.Calls, c => c.Value == "/setacvalueindex SCHEME_CURRENT " + SubCpu + " " + SetMin + " 10");
+        Assert.False(backup.TryGet(Scope.Machine, "power-setting:" + SubCpu + ":" + SetMin + ":ac", out _));
+    }
+
+    [Fact]
+    public void ResetDc_UnknownDefault_DisabledAndNoWrite()
+    {
+        var v = Vm();
+        var row = Find(v, SetBoost);
+        Assert.False(row.ResetDc.CanExecute(null));
+        row.ResetDc.Execute(null);
+        Assert.Empty(cmd.Calls);
+        Assert.Contains("unknown", row.DcDefaultText);
+        Assert.True(row.ResetAc.CanExecute(null));
+    }
+
+    [Fact]
+    public void ToggleHidden_ClearsBit_AndSavesOriginal()
+    {
+        var v = Vm();
+        Find(v, SetBoost).ToggleHidden.Execute(null);
+        var path = PowerAttributeChange.Root + SubCpu + "\\" + SetBoost;
+        Assert.Equal(0, (int)reg.Values[FakeRegistry.K(path, "Attributes")] & 1);
+        Assert.True(backup.TryGet(Scope.Machine, "power-attr:" + SubCpu + ":" + SetBoost, out var saved));
+        Assert.Equal("1", saved);
+    }
+
+    [Fact]
+    public void RestoreAll_RevertsEverySavedPowerKey()
+    {
+        var v = Vm();
+        backup.SaveIfAbsent(Scope.Machine, "power-setting:" + SubCpu + ":" + SetMin + ":dc", "33");
+        backup.SaveIfAbsent(Scope.Machine, "power-attr:" + SubCpu + ":" + SetBoost, "1");
+        backup.SaveIfAbsent(Scope.Machine, "power-setting:garbage;calc:x:ac", "1");
+        cmd.Default = new CommandResult { ExitCode = 0, Output = "0x00000001 0x00000001" };
+        v.RestoreAll.Execute(null);
+        Assert.Contains(cmd.Calls, c => c.Value == "/setdcvalueindex SCHEME_CURRENT " + SubCpu + " " + SetMin + " 33");
+        Assert.DoesNotContain(cmd.Calls, c => c.Value.Contains("garbage"));
+        Assert.False(backup.TryGet(Scope.Machine, "power-setting:" + SubCpu + ":" + SetMin + ":dc", out _));
+        Assert.False(backup.TryGet(Scope.Machine, "power-attr:" + SubCpu + ":" + SetBoost, out _));
+    }
+
+    [Fact]
+    public void ChangeFails_RowError_OthersUnaffected()
+    {
+        var v = Vm();
+        cmd.Default = new CommandResult { ExitCode = 1, Output = "denied" };
+        var bad = Find(v, SetMin);
+        bad.Ac = 100;
+        Assert.True(bad.HasError);
+        Assert.False(Find(v, SetUsb).HasError);
+        Assert.Equal(50u, bad.Ac); // snaps back to the real value
+    }
+
+    [Fact]
+    public void ReaderErrors_ShownAndRowsStillListed()
+    {
+        reader.Errors = new[] { "setting x: boom" };
+        var v = Vm();
+        Assert.Equal(new[] { "setting x: boom" }, v.Errors);
+        Assert.Equal(3, Visible(v).Count);
+    }
+
+    [Fact]
+    public void NoteText_FollowsLanguage()
+    {
+        var v = Vm();
+        var row = Find(v, SetUsb);
+        Assert.Equal("note en", row.NoteText);
+        Assert.True(row.HasNote);
+        Assert.Equal("low", row.Risk);
+        loc.Language = "es";
+        Assert.Equal("nota es", row.NoteText);
+        var none = Find(v, SetMin);
+        Assert.False(none.HasNote);
+        Assert.Contains("responsabilidad", none.NoteText);
+    }
+}

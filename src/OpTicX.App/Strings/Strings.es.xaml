@@ -4,6 +4,7 @@
     <sys:String x:Key="Nav.Home">Inicio</sys:String>
     <sys:String x:Key="Nav.Catalog">Catálogo</sys:String>
     <sys:String x:Key="Nav.Profiles">Perfiles</sys:String>
+    <sys:String x:Key="Nav.Power">Energía</sys:String>
     <sys:String x:Key="Nav.Settings">Ajustes</sys:String>
     <sys:String x:Key="Load.Title">No se pudo cargar el catálogo</sys:String>
     <sys:String x:Key="Settings.Title">Ajustes</sys:String>
@@ -75,4 +76,15 @@
     <sys:String x:Key="Lang.En">English</sys:String>
     <sys:String x:Key="Lang.EsShort">ES</sys:String>
     <sys:String x:Key="Lang.EnShort">EN</sys:String>
+    <sys:String x:Key="Power.ShowHidden">Mostrar ocultos</sys:String>
+    <sys:String x:Key="Power.OnlyOpTicX">Solo los que usa OpTicX</sys:String>
+    <sys:String x:Key="Power.RestoreAll">Restaurar todo</sys:String>
+    <sys:String x:Key="Power.ReadErrors">Algunos ajustes no se pudieron leer:</sys:String>
+    <sys:String x:Key="Power.Ac">Enchufado</sys:String>
+    <sys:String x:Key="Power.Dc">Batería</sys:String>
+    <sys:String x:Key="Power.ResetAc">Restablecer enchufado</sys:String>
+    <sys:String x:Key="Power.ResetDc">Restablecer batería</sys:String>
+    <sys:String x:Key="Power.Hide">Ocultar de nuevo</sys:String>
+    <sys:String x:Key="Power.Show">Mostrar</sys:String>
+    <sys:String x:Key="Power.Visibility">Visibilidad en Windows</sys:String>
 </ResourceDictionary>

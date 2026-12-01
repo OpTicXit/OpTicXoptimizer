@@ -67,6 +67,9 @@ namespace OpTicX.Engine.Engine
             WriteChange("set", source, c, current, value);
         }
 
+        // Saved-original keys with the prefix (power screen's restore-all).
+        public IReadOnlyList<string> SavedKeys(Scope scope, string prefix) => _backup.Keys(scope, prefix);
+
         // False (nothing written) when no original was saved.
         public bool RevertValue(IChange c, string source)
         {

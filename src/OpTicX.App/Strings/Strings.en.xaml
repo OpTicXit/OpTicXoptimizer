@@ -4,6 +4,7 @@
     <sys:String x:Key="Nav.Home">Home</sys:String>
     <sys:String x:Key="Nav.Catalog">Catalog</sys:String>
     <sys:String x:Key="Nav.Profiles">Profiles</sys:String>
+    <sys:String x:Key="Nav.Power">Power</sys:String>
     <sys:String x:Key="Nav.Settings">Settings</sys:String>
     <sys:String x:Key="Load.Title">The catalog could not be loaded</sys:String>
     <sys:String x:Key="Settings.Title">Settings</sys:String>
@@ -75,4 +76,15 @@
     <sys:String x:Key="Lang.En">English</sys:String>
     <sys:String x:Key="Lang.EsShort">ES</sys:String>
     <sys:String x:Key="Lang.EnShort">EN</sys:String>
+    <sys:String x:Key="Power.ShowHidden">Show hidden</sys:String>
+    <sys:String x:Key="Power.OnlyOpTicX">Only the ones OpTicX uses</sys:String>
+    <sys:String x:Key="Power.RestoreAll">Restore all</sys:String>
+    <sys:String x:Key="Power.ReadErrors">Some settings could not be read:</sys:String>
+    <sys:String x:Key="Power.Ac">Plugged in</sys:String>
+    <sys:String x:Key="Power.Dc">Battery</sys:String>
+    <sys:String x:Key="Power.ResetAc">Reset plugged in</sys:String>
+    <sys:String x:Key="Power.ResetDc">Reset battery</sys:String>
+    <sys:String x:Key="Power.Hide">Hide again</sys:String>
+    <sys:String x:Key="Power.Show">Show</sys:String>
+    <sys:String x:Key="Power.Visibility">Visibility in Windows</sys:String>
 </ResourceDictionary>
