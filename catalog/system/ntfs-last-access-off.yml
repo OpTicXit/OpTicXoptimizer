@@ -1,0 +1,14 @@
+id: ntfs-last-access-off
+group: ntfs-last-access
+category: system
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "No guardar la fecha de último acceso", en: "Don't record the last access time" }
+does:     { es: "El disco deja de escribir la fecha de último acceso cada vez que se lee un archivo.", en: "The disk stops writing the last access time every time a file is read." }
+tradeoff: { es: "Algunos programas de copia o limpieza usan esa fecha.", en: "Some backup or cleanup programs use that date." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem', name: NtfsDisableLastAccessUpdate, kind: dword, applied: '2147483649', default: '2147483650' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/administration/windows-commands/fsutil-behavior"]

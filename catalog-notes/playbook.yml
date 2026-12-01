@@ -72,9 +72,78 @@ groups:
   network:
     page: review
     text: { es: "Límite de red multimedia: Windows deja de frenar la red mientras suena audio o vídeo (no pierdes nada)", en: "Multimedia network throttle: Windows stops slowing the network while audio or video plays (you lose nothing)" }
+  fso:
+    page: review
+    text: { es: "Optimizaciones de pantalla completa: Alt+Tab más lento y sin notificaciones sobre el juego", en: "Fullscreen optimizations: slower Alt+Tab and no notifications over the game" }
+  mpo:
+    page: review
+    text: { es: "MPO (superposiciones de varios planos): en portátiles, algo más de consumo con vídeo", en: "MPO (multiplane overlays): on laptops, slightly higher power use with video" }
+  mmcss-games:
+    page: review
+    text: { es: "Prioridad de los juegos (MMCSS): no pierdes nada visible", en: "Game priority (MMCSS): you lose nothing visible" }
+  system-responsiveness:
+    page: review
+    text: { es: "Reserva para tareas de fondo: el audio o el streaming de fondo puede ir algo peor", en: "Background task reserve: background audio or streaming may run slightly worse" }
+  hags:
+    page: review
+    text: { es: "Programación de GPU por hardware (HAGS): con drivers antiguos puede dar tirones", en: "Hardware GPU scheduling (HAGS): may stutter with older drivers" }
+  power-plan:
+    page: review
+    text: { es: "Plan de alto rendimiento: más consumo; en portátiles, menos batería", en: "High performance plan: higher power use; less battery on laptops" }
+  background-apps:
+    page: review
+    text: { es: "Apps en segundo plano: algunas apps no avisan mientras están cerradas", en: "Background apps: some apps won't notify you while closed" }
+  telemetry-basic:
+    page: review
+    text: { es: "Telemetría básica: no pierdes ninguna función", en: "Basic telemetry: you lose no features" }
+  ads:
+    page: review
+    text: { es: "Anuncios y sugerencias: sin sugerencias de Inicio ni fondos de Spotlight", en: "Ads and suggestions: no Start suggestions or Spotlight backgrounds" }
   services-print:
     page: review
     text: { es: "Servicios de impresión: no podrás imprimir", en: "Print services: you won't be able to print" }
+  services-unused:
+    page: review
+    text: { es: "Servicios que no se usan para jugar: sin fax, mapas sin conexión ni informes de error", en: "Services not used for gaming: no fax, offline maps or error reports" }
+  telemetry-full:
+    page: review
+    text: { es: "Telemetría completa: no pierdes ninguna función", en: "Full telemetry: you lose no features" }
+  cpu-power:
+    page: review
+    text: { es: "Ahorro de energía de la CPU: más consumo y temperatura en reposo", en: "CPU power saving: higher idle power use and temperature" }
+  usb-pcie-power:
+    page: review
+    text: { es: "Ahorro de energía USB y PCIe: más consumo", en: "USB and PCIe power saving: higher power use" }
+  network-power:
+    page: review
+    text: { es: "Ahorro de energía de red: más consumo", en: "Network power saving: higher power use" }
+  cpu-boost:
+    page: review
+    text: { es: "Impulso del procesador: más consumo y temperatura", en: "Processor boost: higher power use and temperature" }
+  foreground-priority:
+    page: review
+    text: { es: "Prioridad del programa activo: las tareas de fondo van algo más lentas", en: "Active program priority: background tasks run somewhat slower" }
+  timer-resolution:
+    page: review
+    text: { es: "Resolución del temporizador: algo más de consumo", en: "Timer resolution: slightly higher power use" }
+  power-hidden:
+    page: review
+    text: { es: "Opciones de energía ocultas: no pierdes nada", en: "Hidden power options: you lose nothing" }
+  hibernation:
+    page: review
+    text: { es: "Hibernación: sin hibernar ni inicio rápido", en: "Hibernation: no hibernate or fast startup" }
+  mouse-accel:
+    page: review
+    text: { es: "Aceleración del ratón: el ratón se siente distinto", en: "Mouse acceleration: the mouse feels different" }
+  ntfs-last-access:
+    page: review
+    text: { es: "Último acceso NTFS: algunos programas de copia o limpieza usan esa fecha", en: "NTFS last access: some backup or cleanup programs use that date" }
+  copilot-cortana:
+    page: review
+    text: { es: "Copilot, Chat, Cortana y búsqueda web: los pierdes, y los resultados de Bing en Inicio", en: "Copilot, Chat, Cortana and web search: you lose them and Bing results in Start" }
+  apps-preinstalled:
+    page: review
+    text: { es: "Apps preinstaladas (Clipchamp, Noticias, Tiempo...): se reinstalan desde la Tienda", en: "Preinstalled apps (Clipchamp, News, Weather...): reinstall them from the Store" }
 
 # Status line shown while AME runs the engine; {0} = profile name.
 status:

@@ -1,0 +1,15 @@
+id: opticx-power-plan
+group: power-plan
+category: power
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+conditions: [laptop-warn]
+name:     { es: "Plan de energía de alto rendimiento de OpTicX", en: "OpTicX high performance power plan" }
+does:     { es: "Activa un plan de energía en el que el procesador no baja de frecuencia tan rápido.", en: "Switches to a power plan where the processor doesn't lower its clock speed as quickly." }
+tradeoff: { es: "Más consumo de energía; en portátiles, menos batería.", en: "Higher power use; on laptops, shorter battery life." }
+type: toggle
+changes:
+  - power-scheme: { applied: opticx, default: balanced }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options"]

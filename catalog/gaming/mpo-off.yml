@@ -1,0 +1,15 @@
+id: mpo-off
+group: mpo
+category: gaming
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+conditions: [laptop-warn]
+name:     { es: "Desactivar MPO (superposiciones de varios planos)", en: "Turn off MPO (multiplane overlays)" }
+does:     { es: "Desactiva MPO, que en algunas tarjetas gráficas causa parpadeos y tirones.", en: "Turns off MPO, which causes flicker and stutter on some graphics cards." }
+tradeoff: { es: "En portátiles, algo más de consumo al reproducir vídeo.", en: "On laptops, slightly higher power use when playing video." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows\Dwm', name: OverlayTestMode, kind: dword, applied: '5', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-hardware/drivers/display/multiplane-overlay-support"]

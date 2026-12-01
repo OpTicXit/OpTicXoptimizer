@@ -1,0 +1,15 @@
+id: cpu-parking-off
+group: cpu-power
+category: power
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: medium
+windows: { min: 19045 }
+conditions: [laptop-warn]
+name:     { es: "Mantener despiertos todos los núcleos del procesador", en: "Keep every processor core awake" }
+does:     { es: "Desactiva el estacionamiento de núcleos: todos los núcleos del procesador quedan siempre despiertos. Solo cambia el valor con el PC enchufado.", en: "Turns off core parking: every processor core always stays awake. It only changes the plugged-in value." }
+tradeoff: { es: "Más consumo y temperatura en reposo.", en: "Higher power use and temperature at idle." }
+type: toggle
+changes:
+  - power-setting: { scheme: opticx, mode: ac, subgroup: 54533251-82be-4824-96c1-47b60b740d00, setting: 0cc5b647-c1df-4637-891a-dec35c318583, applied: '100', default: '4' }
+evidence: { status: pending, notes: "valor por defecto por verificar en el PC de prueba" }
+sources: ["https://learn.microsoft.com/windows-hardware/customize/power-settings/options-for-core-parking-cpmincores", "https://learn.microsoft.com/windows-hardware/customize/power-settings/configure-processor-power-management-options"]

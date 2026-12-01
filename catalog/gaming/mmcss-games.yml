@@ -1,0 +1,17 @@
+id: mmcss-games
+group: mmcss-games
+category: gaming
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Más prioridad para los juegos (MMCSS)", en: "Higher priority for games (MMCSS)" }
+does:     { es: "Da más prioridad de CPU, GPU y disco a los juegos en el programador multimedia de Windows.", en: "Gives games more CPU, GPU and disk priority in the Windows multimedia scheduler." }
+tradeoff: { es: "No pierdes nada visible.", en: "You lose nothing visible." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games', name: 'GPU Priority', kind: dword, applied: '8', default: '8' }
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games', name: Priority, kind: dword, applied: '6', default: '2' }
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games', name: 'Scheduling Category', kind: string, applied: High, default: Medium }
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games', name: 'SFIO Priority', kind: string, applied: High, default: Normal }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service"]

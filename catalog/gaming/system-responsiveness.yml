@@ -1,0 +1,14 @@
+id: system-responsiveness
+group: system-responsiveness
+category: gaming
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Menos CPU reservada para tareas de fondo", en: "Less CPU reserved for background tasks" }
+does:     { es: "Baja del 20 % al 10 % la parte de la CPU que Windows reserva para tareas en segundo plano.", en: "Lowers the share of CPU that Windows reserves for background tasks from 20% to 10%." }
+tradeoff: { es: "El audio o el streaming de fondo puede ir algo peor mientras juegas.", en: "Background audio or streaming may run slightly worse while you play." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', name: SystemResponsiveness, kind: dword, applied: '10', default: '20' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service"]

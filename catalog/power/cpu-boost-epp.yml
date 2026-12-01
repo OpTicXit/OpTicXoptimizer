@@ -1,0 +1,16 @@
+id: cpu-boost-epp
+group: cpu-boost
+category: power
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+conditions: [laptop-warn]
+name:     { es: "Impulso del procesador al máximo", en: "Maximum processor boost" }
+does:     { es: "Pone el impulso del procesador en agresivo y le pide que priorice el rendimiento sobre el ahorro de energía. Solo cambia los valores con el PC enchufado.", en: "Sets processor boost to aggressive and tells the processor to favor performance over saving power. It only changes the plugged-in values." }
+tradeoff: { es: "Más consumo y temperatura.", en: "Higher power use and temperature." }
+type: toggle
+changes:
+  - power-setting: { scheme: opticx, mode: ac, subgroup: 54533251-82be-4824-96c1-47b60b740d00, setting: be337238-0d82-4146-a960-4f3749d470c7, applied: '2', default: '2' }
+  - power-setting: { scheme: opticx, mode: ac, subgroup: 54533251-82be-4824-96c1-47b60b740d00, setting: 36687f9e-e3a5-4dbf-b1dc-15eb381c6863, applied: '0', default: '45' }
+evidence: { status: pending, notes: "valor por defecto por verificar en el PC de prueba" }
+sources: ["https://learn.microsoft.com/windows-hardware/customize/power-settings/options-for-perf-state-engine-perfboostmode", "https://learn.microsoft.com/windows-hardware/customize/power-settings/options-for-perf-state-engine-perfenergypreference"]

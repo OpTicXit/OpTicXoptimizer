@@ -1,0 +1,31 @@
+id: ads-suggestions-off
+group: ads
+category: privacy
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar los anuncios y las sugerencias de Windows", en: "Remove Windows ads and suggestions" }
+does:     { es: "Desactiva las sugerencias, las apps que Windows instala sin preguntar, las experiencias del consumidor y el ID de publicidad.", en: "Turns off suggestions, apps that Windows installs without asking, consumer experiences and the advertising ID." }
+tradeoff: { es: "Pierdes las sugerencias de Inicio y de Configuración y los fondos de Windows Spotlight en la pantalla de bloqueo.", en: "You lose suggestions in Start and Settings, and Windows Spotlight backgrounds on the lock screen." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: ContentDeliveryAllowed, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: OemPreInstalledAppsEnabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: PreInstalledAppsEnabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: PreInstalledAppsEverEnabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SilentInstalledAppsEnabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SoftLandingEnabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SystemPaneSuggestionsEnabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: RotatingLockScreenEnabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: RotatingLockScreenOverlayEnabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SubscribedContent-310093Enabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SubscribedContent-338387Enabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SubscribedContent-338388Enabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SubscribedContent-338389Enabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SubscribedContent-338393Enabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SubscribedContent-353694Enabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name: SubscribedContent-353696Enabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo', name: Enabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent', name: DisableWindowsConsumerFeatures, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "valor por defecto por verificar en el PC de prueba" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-experience", "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy", "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"]

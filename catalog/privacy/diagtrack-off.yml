@@ -1,0 +1,15 @@
+id: diagtrack-off
+group: telemetry-full
+category: privacy
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar el servicio de telemetría", en: "Turn off the telemetry service" }
+does:     { es: "Desactiva el servicio de telemetría de Windows (DiagTrack) y su registro de arranque.", en: "Turns off the Windows telemetry service (DiagTrack) and its startup logger." }
+tradeoff: { es: "No pierdes ninguna función; Microsoft deja de recibir diagnósticos de este PC.", en: "You lose no features; Microsoft stops receiving diagnostics from this PC." }
+type: toggle
+changes:
+  - service: { name: DiagTrack, applied: disabled, default: auto }
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\AutoLogger-Diagtrack-Listener', name: Start, kind: dword, applied: '0', default: '1' }
+evidence: { status: pending, notes: "valor por defecto por verificar en el PC de prueba" }
+sources: ["https://learn.microsoft.com/windows/privacy/configure-windows-diagnostic-data-in-your-organization", "https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]

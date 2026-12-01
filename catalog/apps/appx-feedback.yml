@@ -1,0 +1,14 @@
+id: appx-feedback
+group: apps-preinstalled
+category: apps
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar Centro de opiniones", en: "Remove Feedback Hub" }
+does:     { es: "Desinstala la app Centro de opiniones para tu usuario; no se usa para jugar.", en: "Uninstalls the Feedback Hub app for your user; it isn't used for gaming." }
+tradeoff: { es: "No tendrás Centro de opiniones. Puedes reinstalarla desde la Tienda.", en: "You won't have Feedback Hub. You can reinstall it from the Store." }
+type: toggle
+changes:
+  - appx: { package: Microsoft.WindowsFeedbackHub, applied: absent, default: present }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/powershell/module/appx/remove-appxpackage"]

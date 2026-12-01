@@ -1,0 +1,14 @@
+id: power-hidden-visible
+group: power-hidden
+category: power
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Mostrar las opciones de energía ocultas", en: "Show hidden power options" }
+does:     { es: "Muestra en Opciones de energía, Configuración avanzada, todos los ajustes que Windows esconde. Solo cambia lo que se ve, no los valores.", en: "Shows every setting Windows hides in Power Options, Advanced settings. It only changes what you see, not the values." }
+tradeoff: { es: "No pierdes nada; esa ventana tendrá más opciones.", en: "You lose nothing; that window will have more options." }
+type: toggle
+changes:
+  - power-attributes: { applied: visible }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/api/powrprof/nf-powrprof-powerwritesettingattributes"]

@@ -1,0 +1,17 @@
+id: copilot-cortana-off
+group: copilot-cortana
+category: privacy
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar Copilot, Chat, Cortana y la búsqueda web", en: "Turn off Copilot, Chat, Cortana and web search" }
+does:     { es: "Aplica las directivas de Windows que desactivan Copilot, el Chat de Teams en la barra de tareas, Cortana y las sugerencias web en la búsqueda de Inicio.", en: "Applies the Windows policies that turn off Copilot, Teams Chat on the taskbar, Cortana and web suggestions in Start search." }
+tradeoff: { es: "Pierdes Copilot, el Chat de Teams en la barra de tareas y los resultados de Bing en Inicio.", en: "You lose Copilot, Teams Chat on the taskbar and Bing results in Start." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Policies\Microsoft\Windows\WindowsCopilot', name: TurnOffWindowsCopilot, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Chat', name: ChatIcon, kind: dword, applied: '3', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search', name: AllowCortana, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKCU\Software\Policies\Microsoft\Windows\Explorer', name: DisableSearchBoxSuggestions, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai", "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-experience", "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-search", "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-windowsexplorer"]

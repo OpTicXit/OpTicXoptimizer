@@ -1,0 +1,14 @@
+id: appx-maps
+group: apps-preinstalled
+category: apps
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar Mapas", en: "Remove Maps" }
+does:     { es: "Desinstala la app Mapas para tu usuario; no se usa para jugar.", en: "Uninstalls the Maps app for your user; it isn't used for gaming." }
+tradeoff: { es: "No tendrás Mapas. Puedes reinstalarla desde la Tienda.", en: "You won't have Maps. You can reinstall it from the Store." }
+type: toggle
+changes:
+  - appx: { package: Microsoft.WindowsMaps, applied: absent, default: present }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/powershell/module/appx/remove-appxpackage"]

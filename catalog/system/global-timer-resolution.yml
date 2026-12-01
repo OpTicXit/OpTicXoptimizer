@@ -1,0 +1,14 @@
+id: global-timer-resolution
+group: timer-resolution
+category: system
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 22000 }
+name:     { es: "Resolución del temporizador para todo el sistema", en: "System-wide timer resolution" }
+does:     { es: "En Windows 11, la resolución fina del temporizador que pide un juego vuelve a aplicarse a todo el sistema, como en Windows 10.", en: "On Windows 11, the fine timer resolution a game requests applies to the whole system again, as it did on Windows 10." }
+tradeoff: { es: "Algo más de consumo de energía.", en: "Slightly higher power use." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', name: GlobalTimerResolutionRequests, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/api/timeapi/nf-timeapi-timebeginperiod"]

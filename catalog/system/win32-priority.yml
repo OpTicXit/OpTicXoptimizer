@@ -1,0 +1,14 @@
+id: win32-priority
+group: foreground-priority
+category: system
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Más CPU para el programa activo", en: "More CPU for the active program" }
+does:     { es: "Da más tiempo de CPU a la ventana activa, que normalmente es el juego.", en: "Gives more CPU time to the active window, which is usually the game." }
+tradeoff: { es: "Las descargas y otras tareas de fondo van algo más lentas mientras juegas.", en: "Downloads and other background tasks run somewhat slower while you play." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl', name: Win32PrioritySeparation, kind: dword, applied: '38', default: '2' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/cimwin32prov/win32-operatingsystem", "https://learn.microsoft.com/windows/win32/procthread/scheduling-priorities"]

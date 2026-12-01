@@ -1,0 +1,16 @@
+id: mouse-accel-off
+group: mouse-accel
+category: input
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar la aceleración del ratón", en: "Turn off mouse acceleration" }
+does:     { es: "Quita 'Mejorar la precisión del puntero': el puntero se mueve en proporción 1:1 con el ratón.", en: "Turns off 'Enhance pointer precision': the pointer moves 1:1 with the mouse." }
+tradeoff: { es: "El ratón se siente distinto y hay que acostumbrarse.", en: "The mouse feels different and takes some getting used to." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Control Panel\Mouse', name: MouseSpeed, kind: string, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Control Panel\Mouse', name: MouseThreshold1, kind: string, applied: '0', default: '6' }
+  - registry: { path: 'HKCU\Control Panel\Mouse', name: MouseThreshold2, kind: string, applied: '0', default: '10' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa"]

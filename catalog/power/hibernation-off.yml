@@ -1,0 +1,15 @@
+id: hibernation-off
+group: hibernation
+category: power
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+conditions: [laptop-warn]
+name:     { es: "Desactivar la hibernación", en: "Turn off hibernation" }
+does:     { es: "Desactiva la hibernación, lo que puede liberar los varios GB de disco que ocupa el archivo de hibernación.", en: "Turns off hibernation, which can free the several GB of disk the hibernation file takes up." }
+tradeoff: { es: "No podrás hibernar el PC y se desactiva el inicio rápido.", en: "You won't be able to hibernate the PC, and fast startup is turned off." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', name: HibernateEnabled, kind: dword, applied: '0', default: '1' }
+evidence: { status: pending, notes: "valor por defecto por verificar en el PC de prueba" }
+sources: ["https://learn.microsoft.com/troubleshoot/windows-client/setup-upgrade-and-drivers/disable-and-re-enable-hibernation"]

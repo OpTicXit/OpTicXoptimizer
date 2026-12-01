@@ -1,0 +1,14 @@
+id: appx-clipchamp
+group: apps-preinstalled
+category: apps
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar Clipchamp", en: "Remove Clipchamp" }
+does:     { es: "Desinstala la app Clipchamp para tu usuario; no se usa para jugar.", en: "Uninstalls the Clipchamp app for your user; it isn't used for gaming." }
+tradeoff: { es: "No tendrás Clipchamp. Puedes reinstalarla desde la Tienda.", en: "You won't have Clipchamp. You can reinstall it from the Store." }
+type: toggle
+changes:
+  - appx: { package: Clipchamp.Clipchamp, applied: absent, default: present }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/powershell/module/appx/remove-appxpackage"]

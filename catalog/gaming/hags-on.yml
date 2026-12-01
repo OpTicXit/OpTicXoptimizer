@@ -1,0 +1,14 @@
+id: hags-on
+group: hags
+category: gaming
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Activar la programación de GPU acelerada por hardware", en: "Turn on hardware-accelerated GPU scheduling" }
+does:     { es: "La tarjeta gráfica gestiona su propia memoria de vídeo. Solo funciona si la GPU y el driver lo admiten, y necesita reiniciar.", en: "The graphics card manages its own video memory. It only works if the GPU and driver support it, and it needs a restart." }
+tradeoff: { es: "Con algunos drivers antiguos puede dar tirones; si pasa, puedes revertirlo.", en: "With some older drivers it can cause stutter; if it does, you can revert it." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', name: HwSchMode, kind: dword, applied: '2', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/"]

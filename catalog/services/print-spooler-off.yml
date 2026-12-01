@@ -2,7 +2,7 @@ id: print-spooler-off
 group: services-print
 category: services
 profiles: [competitivo, extremo, torneo, hardcore]
-risk: medium
+risk: low
 windows: { min: 19045 }
 name:     { es: "Desactivar el servicio de impresión", en: "Turn off the print service" }
 does:     { es: "Detiene el servicio de cola de impresión, que casi nadie usa mientras juega, y libera un poco de memoria.", en: "Stops the print spooler service, which almost nobody uses while gaming, and frees a little memory." }

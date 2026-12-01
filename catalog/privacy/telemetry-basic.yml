@@ -1,0 +1,14 @@
+id: telemetry-basic
+group: telemetry-basic
+category: privacy
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Telemetría al mínimo", en: "Minimum telemetry" }
+does:     { es: "Reduce los datos de diagnóstico que Windows envía a Microsoft al mínimo que permite tu edición de Windows.", en: "Reduces the diagnostic data Windows sends to Microsoft to the minimum your Windows edition allows." }
+tradeoff: { es: "No pierdes ninguna función.", en: "You lose no features." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection', name: AllowTelemetry, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/privacy/configure-windows-diagnostic-data-in-your-organization", "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-system"]

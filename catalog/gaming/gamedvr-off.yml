@@ -5,10 +5,12 @@ profiles: [seguro, competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "Desactivar la grabación en segundo plano (Game DVR)", en: "Turn off background recording (Game DVR)" }
-does:     { es: "Evita que Windows grabe en segundo plano mientras juegas, lo que libera algo de rendimiento.", en: "Stops Windows from recording in the background while you play, which frees up some performance." }
-tradeoff: { es: "No podrás grabar los últimos segundos de tu partida con Win+Alt+G.", en: "You won't be able to capture the last seconds of your game with Win+Alt+G." }
+does:     { es: "Desactiva la grabación continua de la Barra de juegos mientras juegas.", en: "Turns off the Game Bar's continuous recording while you play." }
+tradeoff: { es: "No podrás grabar clips con Win+Alt+G ni Win+Alt+R. La Barra de juegos sigue abriendo.", en: "You won't be able to record clips with Win+Alt+G or Win+Alt+R. The Game Bar still opens." }
 type: toggle
 changes:
   - registry: { path: 'HKCU\System\GameConfigStore', name: GameDVR_Enabled, kind: dword, applied: '0', default: '1' }
-evidence: { status: pending, notes: "" }
-sources: ["https://learn.microsoft.com/gaming/game-bar/"]
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR', name: AppCaptureEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\GameDVR', name: AllowGameDVR, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "valor por defecto por verificar en el PC de prueba" }
+sources: ["https://learn.microsoft.com/gaming/game-bar/", "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-applicationmanagement"]

@@ -1,0 +1,14 @@
+id: appx-solitaire
+group: apps-preinstalled
+category: apps
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar Microsoft Solitaire Collection", en: "Remove Microsoft Solitaire Collection" }
+does:     { es: "Desinstala la app Microsoft Solitaire Collection para tu usuario; no se usa para jugar.", en: "Uninstalls the Microsoft Solitaire Collection app for your user; it isn't used for gaming." }
+tradeoff: { es: "No tendrás Microsoft Solitaire Collection. Puedes reinstalarla desde la Tienda.", en: "You won't have Microsoft Solitaire Collection. You can reinstall it from the Store." }
+type: toggle
+changes:
+  - appx: { package: Microsoft.MicrosoftSolitaireCollection, applied: absent, default: present }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/powershell/module/appx/remove-appxpackage"]

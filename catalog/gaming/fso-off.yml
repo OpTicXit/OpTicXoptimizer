@@ -1,0 +1,17 @@
+id: fso-off
+group: fso
+category: gaming
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar las optimizaciones de pantalla completa", en: "Turn off fullscreen optimizations" }
+does:     { es: "Los juegos usan la pantalla completa exclusiva de verdad, lo que puede reducir la latencia en algunos juegos.", en: "Games use true exclusive fullscreen, which can lower latency in some games." }
+tradeoff: { es: "Alt+Tab puede tardar un poco más y las notificaciones no aparecen encima del juego.", en: "Alt+Tab may take a little longer, and notifications don't show on top of the game." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\System\GameConfigStore', name: GameDVR_FSEBehaviorMode, kind: dword, applied: '2', default: '<absent>' }
+  - registry: { path: 'HKCU\System\GameConfigStore', name: GameDVR_HonorUserFSEBehaviorMode, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKCU\System\GameConfigStore', name: GameDVR_DXGIHonorFSEWindowsCompatible, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKCU\System\GameConfigStore', name: GameDVR_FSEBehavior, kind: dword, applied: '2', default: '<absent>' }
+evidence: { status: pending, notes: "valor por defecto por verificar en el PC de prueba" }
+sources: ["https://devblogs.microsoft.com/directx/demystifying-full-screen-optimizations/"]

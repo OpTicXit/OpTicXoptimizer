@@ -1,0 +1,15 @@
+id: nic-power-off
+group: network-power
+category: network
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+conditions: [laptop-warn]
+name:     { es: "Quitar el ahorro de energía de la tarjeta de red", en: "Turn off network adapter power saving" }
+does:     { es: "Impide que Windows apague la tarjeta de red para ahorrar energía.", en: "Stops Windows from turning off the network adapter to save power." }
+tradeoff: { es: "Más consumo de energía.", en: "Higher power use." }
+type: toggle
+changes:
+  - device: { enumerator: PCI, class-guid: '{4d36e972-e325-11ce-bfc1-08002be10318}', target: driver, name: PnPCapabilities, kind: dword, applied: '24', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/answers/questions/1233821/how-to-turn-off-allow-this-computer-to-turn-off-th"]
