@@ -25,24 +25,25 @@ namespace OpTicX.App.ViewModels
         readonly OperationRunner runner;
         readonly Localizer loc;
         readonly PowerNote note;
-        readonly Func<PowerSettingInfo, PowerSettingInfo> reread;
-        readonly Action changed;
+        readonly Action hiddenChanged;
         string errorMessage;
+        uint ac, dc;
+        bool hidden;
 
         public PowerSettingRowViewModel(PowerSettingInfo info, PowerNote note, CliContext ctx, OperationRunner runner, Localizer loc,
-            Func<PowerSettingInfo, PowerSettingInfo> reread, Action changed)
+            Action hiddenChanged)
         {
-            Info = info; this.note = note; this.ctx = ctx; this.runner = runner; this.loc = loc; this.reread = reread; this.changed = changed;
+            Info = info; this.note = note; this.ctx = ctx; this.runner = runner; this.loc = loc; this.hiddenChanged = hiddenChanged;
+            ac = info.Ac; dc = info.Dc; hidden = info.Hidden;
             var resetAc = new RelayCommand(_ => Reset("ac", Info.AcDefault), _ => Info.AcDefault.HasValue && !runner.IsBusy);
             var resetDc = new RelayCommand(_ => Reset("dc", Info.DcDefault), _ => Info.DcDefault.HasValue && !runner.IsBusy);
-            var toggle = new RelayCommand(_ => { var __ = ApplyAsync(() => ctx.Engine.SetValue(
-                new PowerAttributeChange(Info.SubgroupGuid, Info.SettingGuid, ctx.Registry), Info.Hidden ? "0" : "1", Source)); }, _ => !runner.IsBusy);
+            var toggle = new RelayCommand(_ => { var __ = ToggleAsync(); }, _ => !runner.IsBusy);
             ResetAc = resetAc; ResetDc = resetDc; ToggleHidden = toggle;
             runner.PropertyChanged += (s, e) => { resetAc.RaiseCanExecuteChanged(); resetDc.RaiseCanExecuteChanged(); toggle.RaiseCanExecuteChanged(); };
             loc.LanguageChanged += (s, e) => { Raise(nameof(NoteText)); Raise(nameof(AcDefaultText)); Raise(nameof(DcDefaultText)); };
         }
 
-        public PowerSettingInfo Info { get; private set; }
+        public PowerSettingInfo Info { get; }
         public string Name => Info.Name;
         public string Description => Info.Description ?? "";
         public string Subgroup => string.IsNullOrEmpty(Info.SubgroupName) ? Info.SubgroupGuid : Info.SubgroupName;
@@ -52,14 +53,14 @@ namespace OpTicX.App.ViewModels
         public string Risk => note?.Risk;
         public IReadOnlyList<PowerOption> Options => Info.Options;
         public bool IsRange => Info.Options.Count == 0;
-        public bool Hidden => Info.Hidden;
+        public bool Hidden => hidden;
         // "min - max units" for range settings.
         public string RangeText => IsRange ? (Info.Min + " - " + Info.Max + " " + Info.Units).Trim() : "";
         public string AcDefaultText => DefaultText(Info.AcDefault);
         public string DcDefaultText => DefaultText(Info.DcDefault);
 
-        public uint Ac { get => Info.Ac; set { if (value != Info.Ac) { var _ = Change("ac", value); } else Raise(nameof(Ac)); } }
-        public uint Dc { get => Info.Dc; set { if (value != Info.Dc) { var _ = Change("dc", value); } else Raise(nameof(Dc)); } }
+        public uint Ac { get => ac; set { if (value != ac) { var _ = Change("ac", value); } else Raise(nameof(Ac)); } }
+        public uint Dc { get => dc; set { if (value != dc) { var _ = Change("dc", value); } else Raise(nameof(Dc)); } }
 
         public ICommand ResetAc { get; }
         public ICommand ResetDc { get; }
@@ -88,39 +89,40 @@ namespace OpTicX.App.ViewModels
                 Raise(mode == "ac" ? nameof(Ac) : nameof(Dc));
                 return Task.CompletedTask;
             }
-            return ApplyAsync(() => ctx.Engine.SetValue(PowerChange(mode), value.ToString(CultureInfo.InvariantCulture), Source));
+            return ApplyAsync(() => ctx.Engine.SetValue(PowerChange(mode), value.ToString(CultureInfo.InvariantCulture), Source), () => Store(mode, value));
         }
 
         void Reset(string mode, uint? def)
         {
             if (!def.HasValue) return;
-            var _ = ApplyAsync(() => ctx.Engine.ResetValue(PowerChange(mode), def.Value.ToString(CultureInfo.InvariantCulture), Source));
+            var _ = ApplyAsync(() => ctx.Engine.ResetValue(PowerChange(mode), def.Value.ToString(CultureInfo.InvariantCulture), Source), () => Store(mode, def.Value));
         }
 
-        // Runs through the shared runner; the row is re-read in the same operation and applied here after the await (UI thread).
-        // A failure only marks this row.
-        async Task ApplyAsync(Action work)
+        void Store(string mode, uint value) { if (mode == "ac") ac = value; else dc = value; }
+
+        Task ToggleAsync()
+        {
+            var next = !hidden;
+            return ApplyAsync(() => ctx.Engine.SetValue(
+                new PowerAttributeChange(Info.SubgroupGuid, Info.SettingGuid, ctx.Registry), next ? "1" : "0", Source),
+                () => { hidden = next; hiddenChanged?.Invoke(); });
+        }
+
+        // Runs through the shared runner. After the await (UI thread) a success updates this row from what was written
+        // (no re-read of the scheme); a failure keeps the old values and marks only this row.
+        async Task ApplyAsync(Action work, Action onSuccess)
         {
             if (runner.IsBusy) { RaiseValues(); return; }
             string error = null;
-            PowerSettingInfo fresh = null;
-            try
-            {
-                await runner.RunAsync(() =>
-                {
-                    try { work(); }
-                    finally { try { fresh = reread(Info); } catch (Exception) { } }
-                });
-            }
+            try { await runner.RunAsync(work); }
             catch (Exception e)
             {
                 ctx.Log?.Invoke("error | power " + Info.SettingGuid + " | " + e.Message);
                 error = e.Message;
             }
-            if (fresh != null) Info = fresh;
+            if (error == null) onSuccess();
             ErrorMessage = error;
             RaiseValues();
-            changed?.Invoke();
         }
 
         void RaiseValues()

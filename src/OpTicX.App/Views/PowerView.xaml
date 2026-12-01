@@ -44,14 +44,19 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Visibility" Value="Collapsed"/>
             <Setter Property="ToolTip" Value="{Binding RangeText}"/>
+            <EventSetter Event="PreviewKeyDown" Handler="NumberBox_PreviewKeyDown"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsRange}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
             </Style.Triggers>
         </Style>
         <Style x:Key="HiddenToggle" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
             <Setter Property="Content" Value="{DynamicResource Power.Hide}"/>
+            <Setter Property="AutomationProperties.Name" Value="{DynamicResource Power.Hide}"/>
             <Style.Triggers>
-                <DataTrigger Binding="{Binding Hidden}" Value="True"><Setter Property="Content" Value="{DynamicResource Power.Show}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Hidden}" Value="True">
+                    <Setter Property="Content" Value="{DynamicResource Power.Show}"/>
+                    <Setter Property="AutomationProperties.Name" Value="{DynamicResource Power.Show}"/>
+                </DataTrigger>
             </Style.Triggers>
         </Style>
     </UserControl.Resources>
@@ -136,7 +141,7 @@
                                     <Button Style="{StaticResource SecondaryButton}" Command="{Binding ResetDc}" Margin="0,0,12,0"
                                             Content="{DynamicResource Power.ResetDc}" AutomationProperties.Name="{DynamicResource Power.ResetDc}" AutomationProperties.HelpText="{Binding Name}"/>
                                     <Button Style="{StaticResource HiddenToggle}" Command="{Binding ToggleHidden}"
-                                            AutomationProperties.Name="{DynamicResource Power.Visibility}" AutomationProperties.HelpText="{Binding Name}"/>
+                                            AutomationProperties.HelpText="{Binding Name}"/>
                                 </WrapPanel>
                                 <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ErrorMessage}"/>
                             </StackPanel>

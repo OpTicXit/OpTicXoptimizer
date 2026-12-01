@@ -23,7 +23,8 @@ public class PowerViewModelTests : IDisposable
     {
         public List<PowerSettingInfo> Items = new List<PowerSettingInfo>();
         public IReadOnlyList<string> Errors = new string[0];
-        public IReadOnlyList<PowerSettingInfo> ReadAll(out IReadOnlyList<string> errors) { errors = Errors; return Items; }
+        public int Reads;
+        public IReadOnlyList<PowerSettingInfo> ReadAll(out IReadOnlyList<string> errors) { Reads++; errors = Errors; return Items; }
     }
 
     readonly string dir = Path.Combine(Path.GetTempPath(), "opticx-pvm-" + Guid.NewGuid().ToString("N"));
@@ -207,5 +208,50 @@ public class PowerViewModelTests : IDisposable
         var none = Find(v, SetMin);
         Assert.False(none.HasNote);
         Assert.Contains("responsabilidad", none.NoteText);
+    }
+
+    [Fact]
+    public void ChangeAc_DoesNotCallReader_Again()
+    {
+        var v = Vm();
+        cmd.Default = new CommandResult { ExitCode = 0, Output = "0x00000000 0x00000001 0x00000001" };
+        var row = Find(v, SetMin);
+        row.Ac = 100;
+        Assert.Equal(1, reader.Reads);
+        Assert.Equal(100u, row.Ac);
+        Assert.False(row.HasError);
+    }
+
+    [Fact]
+    public void ToggleHidden_UpdatesLocally_WithoutRereadingOrDroppingRow()
+    {
+        var v = Vm();
+        var row = Find(v, SetBoost);
+        row.ToggleHidden.Execute(null);
+        Assert.False(row.Hidden);
+        Assert.Equal(1, reader.Reads);
+        Assert.Contains(Visible(v), r => r == row);
+    }
+
+    [Fact]
+    public void ToggleHidden_WithShowHiddenFalse_RefreshesFilter()
+    {
+        var v = Vm();
+        v.ShowHidden = false;
+        var row = Find(v, SetMin);
+        row.ToggleHidden.Execute(null); // hides it
+        Assert.True(row.Hidden);
+        Assert.DoesNotContain(Visible(v), r => r == row);
+    }
+
+    [Fact]
+    public void ChangeAc_OutOfRange_NoWrite_SnapsBack()
+    {
+        var v = Vm();
+        var row = Find(v, SetMin);
+        row.Ac = 500;
+        Assert.Empty(cmd.Calls);
+        Assert.True(row.HasError);
+        Assert.Equal(50u, row.Ac);
     }
 }

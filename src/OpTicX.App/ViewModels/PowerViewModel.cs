@@ -76,13 +76,10 @@ namespace OpTicX.App.ViewModels
             {
                 PowerNote n = null;
                 if (notes != null) notes.TryGet(i.SettingGuid, out n);
-                items.Add(new PowerSettingRowViewModel(i, n, ctx, runner, loc, Reread, () => view.Refresh()));
+                items.Add(new PowerSettingRowViewModel(i, n, ctx, runner, loc, () => { if (!showHidden) view.Refresh(); }));
             }
             Errors = all;
         }
-
-        PowerSettingInfo Reread(PowerSettingInfo old) => reader.ReadAll(out _)
-            .FirstOrDefault(i => i.SubgroupGuid == old.SubgroupGuid && i.SettingGuid == old.SettingGuid);
 
         async Task RestoreAllAsync()
         {
