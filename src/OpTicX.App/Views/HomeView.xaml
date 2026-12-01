@@ -1,0 +1,45 @@
+<UserControl x:Class="OpTicX.App.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="CounterNumber" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="32"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </UserControl.Resources>
+    <StackPanel>
+        <TextBlock Text="{DynamicResource Nav.Home}" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,12"/>
+        <Border Style="{StaticResource Card}">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left">
+                    <TextBlock Text="{DynamicResource Home.CurrentProfile}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock Text="{Binding ProfileLabel}" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"
+                               AutomationProperties.Name="{Binding ProfileLabel}"/>
+                </StackPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" VerticalAlignment="Center"
+                        Content="{DynamicResource Home.ChangeProfile}" Command="{Binding ChangeProfile}"
+                        AutomationProperties.Name="{DynamicResource Home.ChangeProfile}"/>
+            </DockPanel>
+        </Border>
+        <UniformGrid Columns="3" Margin="0,12,0,0">
+            <Border Style="{StaticResource Card}" Margin="0,0,6,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CounterNumber}" Text="{Binding AppliedCount}" Foreground="{StaticResource AccentBrush}"/>
+                    <TextBlock Text="{DynamicResource Home.Applied}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="6,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CounterNumber}" Text="{Binding NotAppliedCount}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock Text="{DynamicResource Home.NotApplied}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="6,0,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CounterNumber}" Text="{Binding RevertedByWindowsCount}" Foreground="{StaticResource WarnBrush}"/>
+                    <TextBlock Text="{DynamicResource Home.Reverted}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+    </StackPanel>
+</UserControl>

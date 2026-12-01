@@ -39,4 +39,9 @@
     <sys:String x:Key="Cat.Run">Ejecutar</sys:String>
     <sys:String x:Key="Cat.Refresh">Actualizar</sys:String>
     <sys:String x:Key="Cat.Details">Detalles</sys:String>
+    <sys:String x:Key="Home.CurrentProfile">Perfil actual</sys:String>
+    <sys:String x:Key="Home.ChangeProfile">Cambiar perfil</sys:String>
+    <sys:String x:Key="Home.Applied">Aplicadas</sys:String>
+    <sys:String x:Key="Home.NotApplied">No aplicadas</sys:String>
+    <sys:String x:Key="Home.Reverted">Revertidas por Windows</sys:String>
 </ResourceDictionary>
