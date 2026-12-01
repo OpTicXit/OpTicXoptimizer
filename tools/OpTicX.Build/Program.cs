@@ -1,8 +1,100 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text;
+using OpTicX.Engine.Catalog;
+
 namespace OpTicX.Build
 {
     static class Program
     {
-        // Stub: the next task writes the real build entry point.
-        static int Main() => 0;
+        static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
+
+        static int Main(string[] args)
+        {
+            string config = "Release", outName = "out";
+            for (int i = 0; i + 1 < args.Length; i++)
+            {
+                if (args[i] == "--config") config = args[i + 1];
+                else if (args[i] == "--out") outName = args[i + 1];
+            }
+
+            var root = FindRoot();
+            if (root == null) { Console.Error.WriteLine("No se encontró OpTicX.sln subiendo desde " + AppContext.BaseDirectory); return 2; }
+
+            var catalogDir = Path.Combine(root, "catalog");
+            var catalog = CatalogLoader.LoadFromDirectory(catalogDir);
+            var text = PlaybookText.Load(Path.Combine(root, "catalog-notes", "playbook.yml"));
+            var errors = CatalogValidator.Validate(catalog).Concat(PlaybookGenerator.Validate(catalog, text)).ToList();
+            if (errors.Count > 0) { foreach (var e in errors) Console.Error.WriteLine(e); return 3; }
+
+            var appDir = Path.Combine(root, "src", "OpTicX.App", "bin", config, "net48");
+            var cliDir = Path.Combine(root, "src", "OpTicX.Cli", "bin", config, "net48");
+            var appExe = Path.Combine(appDir, "OpTicXoptimizer.exe");
+            var cliExe = Path.Combine(cliDir, "OpTicX.Cli.exe");
+            if (!File.Exists(appExe) || !File.Exists(cliExe))
+            {
+                Console.Error.WriteLine("Ejecuta antes: dotnet build OpTicX.sln -c " + config);
+                return 2;
+            }
+            var version = FileVersionInfo.GetVersionInfo(appExe).FileVersion;
+
+            var outDir = Path.GetFullPath(Path.Combine(root, outName));
+            if (!outDir.StartsWith(root + Path.DirectorySeparatorChar)) { Console.Error.WriteLine("--out debe quedar dentro del repo."); return 2; }
+            var sevenZip = Find7Zip();
+            foreach (var lang in new[] { "es", "en" })
+            {
+                var dir = Path.Combine(outDir, "playbook-" + lang);
+                if (Directory.Exists(dir)) Directory.Delete(dir, true);
+                Directory.CreateDirectory(Path.Combine(dir, "Configuration"));
+                var gen = PlaybookGenerator.Generate(catalog, text, lang, version);
+                File.WriteAllText(Path.Combine(dir, "playbook.conf"), gen.Conf, Utf8);
+                File.WriteAllText(Path.Combine(dir, "Configuration", "main.yml"), gen.MainYml, Utf8);
+                var exe = Path.Combine(dir, "Executables");
+                CopyDir(appDir, exe);
+                foreach (var f in new[] { "OpTicX.Cli.exe", "OpTicX.Cli.exe.config" })
+                    if (File.Exists(Path.Combine(cliDir, f))) File.Copy(Path.Combine(cliDir, f), Path.Combine(exe, f), true);
+                Console.WriteLine("Carpeta: " + dir);
+
+                if (sevenZip == null) continue;
+                var apbx = Path.Combine(outDir, "OpTicXoptimizer-" + lang.ToUpperInvariant() + ".apbx");
+                if (File.Exists(apbx)) File.Delete(apbx); // 7z would otherwise add to the old archive
+                // -pmalte is AME's public password, not a secret.
+                var psi = new ProcessStartInfo(sevenZip, "a -t7z -pmalte \"" + apbx + "\" .\\*") { WorkingDirectory = dir, UseShellExecute = false };
+                using (var p = Process.Start(psi))
+                {
+                    p.WaitForExit();
+                    if (p.ExitCode != 0) { Console.Error.WriteLine("7-Zip falló (código " + p.ExitCode + ") para " + lang); return 1; }
+                }
+                Console.WriteLine("Creado: " + apbx);
+            }
+            if (sevenZip == null) Console.WriteLine("Aviso: Instala 7-Zip para crear el .apbx; las carpetas están en out/");
+            return 0;
+        }
+
+        static string FindRoot()
+        {
+            for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
+                if (File.Exists(Path.Combine(d.FullName, "OpTicX.sln"))) return d.FullName;
+            return null;
+        }
+
+        static string Find7Zip()
+        {
+            var path = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator);
+            var cands = path.Where(p => p.Length > 0).Select(p => Path.Combine(p.Trim('"'), "7z.exe"))
+                .Concat(new[] { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "7-Zip", "7z.exe") })
+                .Concat(path.Where(p => p.Length > 0).Select(p => Path.Combine(p.Trim('"'), "NanaZipC.exe")));
+            return cands.FirstOrDefault(File.Exists);
+        }
+
+        static void CopyDir(string src, string dst)
+        {
+            Directory.CreateDirectory(dst);
+            foreach (var f in Directory.GetFiles(src))
+                if (!f.EndsWith(".pdb", StringComparison.OrdinalIgnoreCase)) File.Copy(f, Path.Combine(dst, Path.GetFileName(f)), true);
+            foreach (var d in Directory.GetDirectories(src)) CopyDir(d, Path.Combine(dst, Path.GetFileName(d)));
+        }
     }
 }

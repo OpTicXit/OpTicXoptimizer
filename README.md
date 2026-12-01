@@ -98,6 +98,15 @@ OpTicX.Cli.exe --catalog .\catalog --revert-all
 
 Códigos de salida: `0` todo bien · `1` alguna función falló · `2` error de uso · `3` catálogo inválido o error inesperado.
 
+## Construir el playbook
+
+```powershell
+dotnet build OpTicX.sln -c Release
+dotnet run --project tools/OpTicX.Build -c Release
+```
+
+El resultado queda en `out/` (`playbook-es/`, `playbook-en/` y, si hay 7-Zip, `OpTicXoptimizer-ES.apbx` y `-EN.apbx`). Para crear el `.apbx` hace falta 7-Zip; la contraseña `malte` es la pública de AME. El `.apbx` no está firmado.
+
 ## Estructura
 
 ```

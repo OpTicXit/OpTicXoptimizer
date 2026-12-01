@@ -251,6 +251,11 @@ Por eso la herramienta de build genera:
 
 Como `option` admite un solo nombre, las casillas llevan nombres únicos por perfil (`seg-…`, `comp-…`, `ext-…`, `tor-…`, `hc-…`), y cada página de casillas usa `DependsOn` con su perfil.
 
+**Sesión del motor:** el playbook la controla con `--begin`, `--prepare`, `--apply-group` y `--finish`.
+- `--apply-group` se salta (`skip`) los grupos de perfiles que no se prepararon.
+- En Hardcore, `--prepare` se condiciona a la casilla `hc-confirm`.
+- Todo `!run` es `currentUserElevated` y sale de `Executables/`.
+
 **Usuario que ejecuta el motor:** `!run` se ejecuta por defecto como **TrustedInstaller**. El motor debe lanzarse con `runas: currentUserElevated`. Si no, los cambios en `HKCU` (por ejemplo Game DVR o las apps en segundo plano) irían al perfil equivocado y no al del usuario.
 
 ### 5.6 App "OpTicXoptimizer menu"
@@ -340,6 +345,7 @@ Cada uno se documenta con fuentes oficiales y queda con `evidence: pending` hast
 - **Periféricos y energía:**
   - modo MSI y afinidad del controlador USB en varias placas, con un ratón de 8000 Hz;
   - los valores de energía seleccionados en Intel, AMD y en un procesador híbrido (núcleos P y E).
+- **Lo que la documentación de AME no aclara** (orden de hijos en `CheckboxPage`, `option:` en `!writeStatus`, `log` en `handleExitCodes`, textos largos, casillas por página, casillas de páginas saltadas, enlace `windowsdefender://`) pasa a `docs/playbook-checklist.md`, para probarlo en el PC real.
 - **Ejecutables en AME:** resuelto (ver 5.5). Queda probar en la VM que `runas: currentUserElevated` aplica los cambios de `HKCU` al usuario correcto.
 
 ## 7. Lo que se deja al constructor

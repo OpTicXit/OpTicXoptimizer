@@ -98,6 +98,15 @@ OpTicX.Cli.exe --catalog .\catalog --revert-all
 
 Exit codes: `0` ok · `1` some functions failed · `2` usage error · `3` invalid catalog or unexpected error.
 
+## Build the playbook
+
+```powershell
+dotnet build OpTicX.sln -c Release
+dotnet run --project tools/OpTicX.Build -c Release
+```
+
+Output goes to `out/` (`playbook-es/`, `playbook-en/` and, if 7-Zip is installed, `OpTicXoptimizer-ES.apbx` and `-EN.apbx`). Creating the `.apbx` needs 7-Zip; the password `malte` is AME's public one. The `.apbx` is not signed.
+
 ## Layout
 
 ```
