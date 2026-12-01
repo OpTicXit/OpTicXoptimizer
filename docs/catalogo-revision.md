@@ -149,7 +149,7 @@ Interruptores de la app: ningún perfil los aplica y no aparecen en el playbook.
 
 ## Notas de drivers
 
-De `catalog-notes/driver-notes.yml`. La pantalla de drivers busca la nota de marca + tipo, luego la de marca, luego la del tipo y, si no hay ninguna, la genérica.
+De `catalog-notes/driver-notes.yml`. La pantalla de drivers busca la nota de marca + tipo, luego la del tipo, luego la de marca y, si no hay ninguna, la genérica. Si la marca tiene nota y no es la elegida, la fila añade una línea con el resumen de la marca (p. ej. «Sobre AMD: …»).
 
 ### Tipos
 
@@ -215,7 +215,7 @@ Driver de controladoras NVMe, RAID y otras de almacenamiento avanzado.
 
 - **Juegos** — Ventaja: El driver NVMe de Windows funciona bien con casi todos los SSD; algunos fabricantes publican el suyo. Desventaja: Borrar el driver de la controladora de tu disco de sistema puede dejar Windows sin arrancar.
 - **Portátil** — Ventaja: Algunos portátiles necesitan el driver RAID o VMD del fabricante para ver el SSD. Desventaja: Si tu portátil usa Intel VMD, ese driver es imprescindible; no lo borres.
-- **PC viejo** — Ventaja: Si el equipo no tiene NVMe ni RAID, estos drivers sobran. Desventaja: Que hoy no esté en uso no garantiza que no haga falta; si dudas, haz una copia antes de borrarlo.
+- **PC viejo** — Ventaja: Si el equipo no tiene NVMe ni RAID, los drivers NVMe o RAID del fabricante sobran. Este tipo también incluye otros, como los de discos USB. Desventaja: Borrar el driver de almacenamiento equivocado puede dejar Windows sin arrancar; si dudas, déjalo.
 
 #### Controladora USB (`{36fc9e60-c465-11cf-8056-444553540000}`)
 
@@ -279,7 +279,7 @@ Drivers de la batería y de la gestión de energía ACPI. Normalmente los pone W
 
 - **Juegos** — Ventaja: Informan a Windows del estado de la energía para que elija el modo correcto. Desventaja: Enchufado no cambian el rendimiento.
 - **Portátil** — Ventaja: Son imprescindibles para ver el nivel de batería y para que la suspensión funcione bien. Desventaja: No los borres; sin ellos Windows no sabe cuánta batería queda.
-- **PC viejo** — Ventaja: En un sobremesa solo aparecen si hay un SAI (UPS) conectado. Desventaja: Una batería gastada limita el portátil más que cualquier driver; para jugar, mejor enchufado.
+- **PC viejo** — Ventaja: En un sobremesa no influyen en el rendimiento; suelen ser drivers de Windows. Desventaja: Una batería gastada limita el portátil más que cualquier driver; para jugar, mejor enchufado.
 
 #### Monitor (`{4d36e96e-e325-11ce-bfc1-08002be10318}`)
 
@@ -401,7 +401,7 @@ Fabricante de chips Wi-Fi y Bluetooth (antes también Ralink), comunes en portá
 
 Alias: Qualcomm, Atheros, Killer, Rivet Networks
 
-Fabricante de chips Wi-Fi, Bluetooth y red (antes Atheros). Las primeras tarjetas Killer usaban chips Qualcomm Atheros; las Killer recientes son de Intel.
+Fabricante de chips Wi-Fi, Bluetooth y red (antes Atheros). El chip de las tarjetas Killer depende del modelo; las antiguas usaban Qualcomm Atheros, las Wi-Fi recientes llevan Intel y las de red cableada recientes, Realtek.
 
 - **Juegos** — Ventaja: Instalar solo el driver, sin la suite Killer, suele dar una conexión estable. Desventaja: La priorización de tráfico de la suite Killer puede dar cortes o ping irregular; si lo notas, prueba sin ella.
 - **Portátil** — Ventaja: Muchos portátiles gaming llevan Killer, y el driver del fabricante del portátil viene probado con ese modelo. Desventaja: Las apps Killer arrancan con Windows y gastan RAM y batería.
@@ -653,7 +653,7 @@ Drivers que trae Windows o que publica Microsoft, como los de Xbox, Surface y lo
 
 Drivers Radeon (Adrenalin) para gráficas AMD dedicadas e integradas, incluidas las de Ryzen y Athlon.
 
-- **Juegos** — Ventaja: Adrenalin trae Radeon Anti-Lag, Radeon Super Resolution y ajustes por juego. Desventaja: Una versión nueva puede dar fallos en algún juego; reinstalar la anterior lo deshace.
+- **Juegos** — Ventaja: Adrenalin trae Radeon Anti-Lag y ajustes por juego; en gráficas RDNA, también Radeon Super Resolution. Desventaja: Una versión nueva puede dar fallos en algún juego; reinstalar la anterior lo deshace.
 - **Portátil** — Ventaja: El driver del fabricante del portátil va ajustado a su pantalla y su energía; el de AMD suele ser más nuevo. Desventaja: Funciones de ahorro como Vari-Bright pueden bajar el brillo o el contraste en batería.
 - **PC viejo** — Ventaja: Las gráficas Vega y Polaris (Athlon, Ryzen y RX antiguos) tienen su propia rama de drivers; usa la que AMD indique para tu modelo. Desventaja: La gráfica integrada usa parte de la RAM del sistema como memoria de vídeo, y con poca RAM el juego y la gráfica compiten por ella.
 
@@ -731,11 +731,11 @@ Drivers de tarjetas de red Intel, comunes en placas de gama media y alta.
 
 #### Qualcomm o Killer + red cableada (`qualcomm|{4d36e972-e325-11ce-bfc1-08002be10318}`)
 
-Drivers de red cableada Qualcomm Atheros y Killer Ethernet.
+Drivers de red cableada Qualcomm Atheros y Killer Ethernet. El chip de las Killer depende del modelo; las recientes llevan Realtek.
 
 - **Juegos** — Ventaja: Instalar solo el driver, sin la suite Killer, suele dar una conexión estable. Desventaja: La priorización de tráfico de Killer puede limitar la velocidad o dar ping irregular; prueba sin ella si lo notas.
 - **Portátil** — Ventaja: El ahorro de energía alarga la batería cuando no hay cable. Desventaja: La suite Killer arranca con Windows y gasta RAM y batería.
-- **PC viejo** — Ventaja: Los chips Atheros antiguos funcionan con los drivers que trae Windows. Desventaja: Los modelos antiguos ya no reciben drivers; el último publicado suele ser el que vale.
+- **PC viejo** — Ventaja: Las tarjetas antiguas con chip Atheros suelen funcionar con los drivers que trae Windows; en una Killer, depende del modelo. Desventaja: Los modelos antiguos ya no reciben drivers; el último publicado suele ser el que vale.
 
 #### Realtek + audio (`realtek|{4d36e96c-e325-11ce-bfc1-08002be10318}`)
 

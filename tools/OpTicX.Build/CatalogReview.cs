@@ -74,7 +74,7 @@ namespace OpTicX.Build
         public static string RenderDriverNotes(DriverNotesData data)
         {
             var sb = new StringBuilder("\n## Notas de drivers\n\n");
-            sb.Append("De `catalog-notes/driver-notes.yml`. La pantalla de drivers busca la nota de marca + tipo, luego la de marca, luego la del tipo y, si no hay ninguna, la genérica.\n");
+            sb.Append("De `catalog-notes/driver-notes.yml`. La pantalla de drivers busca la nota de marca + tipo, luego la del tipo, luego la de marca y, si no hay ninguna, la genérica. Si la marca tiene nota y no es la elegida, la fila añade una línea con el resumen de la marca (p. ej. «Sobre AMD: …»).\n");
             sb.Append("\n### Tipos\n");
             foreach (var kv in data.Classes ?? new Dictionary<string, DriverNote>()) Note(sb, kv.Key, kv.Value);
             sb.Append("\n### Marcas\n");

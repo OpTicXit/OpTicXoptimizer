@@ -206,11 +206,11 @@ classes:
         en: If your laptop uses Intel VMD, that driver is essential; don't delete it.
     old-pc:
       pros:
-        es: Si el equipo no tiene NVMe ni RAID, estos drivers sobran.
-        en: If the PC has no NVMe or RAID, these drivers are not needed.
+        es: Si el equipo no tiene NVMe ni RAID, los drivers NVMe o RAID del fabricante sobran. Este tipo también incluye otros, como los de discos USB.
+        en: If the PC has no NVMe or RAID, the maker's NVMe or RAID drivers are not needed. This type also holds others, such as drivers for USB drives.
       cons:
-        es: Que hoy no esté en uso no garantiza que no haga falta; si dudas, haz una copia antes de borrarlo.
-        en: Not being in use today doesn't mean it is never needed; if in doubt, back it up before deleting it.
+        es: Borrar el driver de almacenamiento equivocado puede dejar Windows sin arrancar; si dudas, déjalo.
+        en: Deleting the wrong storage driver can leave Windows unable to boot; if in doubt, leave it.
   '{36fc9e60-c465-11cf-8056-444553540000}': # USB
     name: {es: Controladora USB, en: USB controller}
     summary:
@@ -414,8 +414,8 @@ classes:
         en: Don't delete them; without them Windows can't tell how much battery is left.
     old-pc:
       pros:
-        es: En un sobremesa solo aparecen si hay un SAI (UPS) conectado.
-        en: On a desktop they only appear if a UPS is connected.
+        es: En un sobremesa no influyen en el rendimiento; suelen ser drivers de Windows.
+        en: On a desktop they don't affect performance; they are usually Windows drivers.
       cons:
         es: Una batería gastada limita el portátil más que cualquier driver; para jugar, mejor enchufado.
         en: A worn battery limits the laptop more than any driver; for gaming, stay plugged in.
@@ -773,8 +773,8 @@ vendors:
     note:
       name: {es: Qualcomm (Atheros y Killer), en: Qualcomm (Atheros and Killer)}
       summary:
-        es: Fabricante de chips Wi-Fi, Bluetooth y red (antes Atheros). Las primeras tarjetas Killer usaban chips Qualcomm Atheros; las Killer recientes son de Intel.
-        en: Maker of Wi-Fi, Bluetooth and network chips (formerly Atheros). Early Killer cards used Qualcomm Atheros chips; recent Killer cards are Intel.
+        es: Fabricante de chips Wi-Fi, Bluetooth y red (antes Atheros). El chip de las tarjetas Killer depende del modelo; las antiguas usaban Qualcomm Atheros, las Wi-Fi recientes llevan Intel y las de red cableada recientes, Realtek.
+        en: Maker of Wi-Fi, Bluetooth and network chips (formerly Atheros). The chip in Killer cards depends on the model; older ones used Qualcomm Atheros, recent Wi-Fi ones are Intel and recent wired ones are Realtek.
       gaming:
         pros:
           es: Instalar solo el driver, sin la suite Killer, suele dar una conexión estable.
@@ -1476,8 +1476,8 @@ vendor-classes:
       en: Radeon (Adrenalin) drivers for AMD dedicated and integrated graphics, including those in Ryzen and Athlon.
     gaming:
       pros:
-        es: Adrenalin trae Radeon Anti-Lag, Radeon Super Resolution y ajustes por juego.
-        en: Adrenalin brings Radeon Anti-Lag, Radeon Super Resolution and per-game settings.
+        es: Adrenalin trae Radeon Anti-Lag y ajustes por juego; en gráficas RDNA, también Radeon Super Resolution.
+        en: Adrenalin brings Radeon Anti-Lag and per-game settings; on RDNA graphics, also Radeon Super Resolution.
       cons:
         es: Una versión nueva puede dar fallos en algún juego; reinstalar la anterior lo deshace.
         en: A new version can break something in a game; reinstalling the previous one undoes it.
@@ -1732,8 +1732,8 @@ vendor-classes:
   'qualcomm|{4d36e972-e325-11ce-bfc1-08002be10318}':
     name: {es: Qualcomm o Killer + red cableada, en: Qualcomm or Killer + wired network}
     summary:
-      es: Drivers de red cableada Qualcomm Atheros y Killer Ethernet.
-      en: Wired network drivers for Qualcomm Atheros and Killer Ethernet.
+      es: Drivers de red cableada Qualcomm Atheros y Killer Ethernet. El chip de las Killer depende del modelo; las recientes llevan Realtek.
+      en: Wired network drivers for Qualcomm Atheros and Killer Ethernet. The chip in Killer cards depends on the model; recent ones are Realtek.
     gaming:
       pros:
         es: Instalar solo el driver, sin la suite Killer, suele dar una conexión estable.
@@ -1750,8 +1750,8 @@ vendor-classes:
         en: The Killer suite starts with Windows and uses RAM and battery.
     old-pc:
       pros:
-        es: Los chips Atheros antiguos funcionan con los drivers que trae Windows.
-        en: Old Atheros chips work with the drivers built into Windows.
+        es: Las tarjetas antiguas con chip Atheros suelen funcionar con los drivers que trae Windows; en una Killer, depende del modelo.
+        en: Older cards with an Atheros chip usually work with the drivers built into Windows; on a Killer card, it depends on the model.
       cons:
         es: Los modelos antiguos ya no reciben drivers; el último publicado suele ser el que vale.
         en: Old models no longer get drivers; the last one published is usually the one to use.
