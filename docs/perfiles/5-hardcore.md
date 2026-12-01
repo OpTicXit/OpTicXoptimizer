@@ -1,0 +1,41 @@
+# 5. Hardcore
+
+[← Torneo](4-torneo.md) · [Comparativa](README.md)
+
+**Para quién:** un PC para benchmarks, LAN, juego offline o para experimentar. No es para navegar, ni para banca, ni para trabajar.
+**Idea:** todo lo de **Torneo**, más **todo lo que se puede quitar**, aunque no dé rendimiento o rompa cosas. Es el sistema "pelado" al estilo MiniOS, pero **reversible desde la app**.
+**Lo que lo separa del 4:** aquí **se aceptan roturas**:
+- la Tienda, la app Xbox y Game Pass pueden dejar de abrir o de instalar juegos;
+- Windows no se actualiza ni a mano hasta revertir;
+- algunos ajustes solo sirven para "dejarlo limpio", sin ganancia de rendimiento.
+
+**¿Uso diario?** No.
+
+## Requisitos y avisos
+
+- Los mismos que el perfil 4: Protección contra alteraciones apagada a mano.
+- **Doble confirmación:**
+  - en el playbook, una página de aviso propia más otra de "¿Seguro?";
+  - en la app, escribir el nombre del perfil para confirmar.
+- Muchos puntos piden reinicio.
+
+## Qué añade a Torneo
+
+Origen: **M** = visto en MiniOS · **N** = nuevo (propuesta).
+**Rendimiento:** cuánto aporta a los juegos, según mi criterio.
+
+| Grupo | Qué hace | Qué pierdes | Rendimiento | Riesgo | Origen |
+|---|---|---|---|---|---|
+| UAC completo | `EnableLUA=0`: desaparece UAC. Todo corre como administrador. Requiere reinicio. | **Las apps de la Tienda (app Xbox, Game Pass, Calculadora, Fotos…) pueden negarse a abrir.** Cualquier programa tiene control total del PC. | Ninguno | Muy alto | M |
+| Windows Update desactivado | Desactiva `wuauserv`, `UsoSvc` y `WaaSMedicSvc`. Además fija la pausa hasta 2099, como MiniOS. | Ningún parche ni a mano. **La Tienda y Game Pass pueden fallar al instalar o actualizar juegos.** | Mínimo | Muy alto | M |
+| Ocultar Seguridad y Recuperación en Configuración | `SettingsPageVisibility="hide:windowsdefender;recovery"`. | No ves en Configuración que estás desprotegido, ni tienes a mano "Restablecer este PC". | Ninguno | Alto | M |
+| Lectura de CD, DVD y UDF | Desactiva los sistemas de archivos `cdfs` y `udfs`. | Leer discos ópticos, Blu-ray y algunas imágenes `.iso`. | Ninguno | Medio | M |
+
+### Marcados por defecto (decidido)
+
+- **UAC completo** y **Windows Update desactivado:** marcados. Es lo que define el perfil.
+- **Ocultar Seguridad/Recuperación** y **`cdfs`/`udfs`:** **desmarcados**, con la etiqueta "Rendimiento: ninguno" visible. Quien los quiera los marca a sabiendas.
+
+## Lo que ni siquiera este perfil hace
+
+La lista de "Lo que ningún perfil hace" de la [comparativa](README.md): borrar archivos del sistema, desactivar todos los servicios, IPv6, `csrss`, etc. Esos ajustes rompen Windows o no son reversibles, no solo "quitan cosas".

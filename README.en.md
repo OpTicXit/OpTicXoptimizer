@@ -24,7 +24,7 @@ Nothing leaves your PC less secure without warning you.
 
 OpTicXoptimizer has two parts:
 
-1. **An AME Wizard playbook**, like AtlasOS or ReviOS. It applies one of three profiles: **Safe**, **Competitive** or **Extreme**.
+1. **An AME Wizard playbook**, like AtlasOS or ReviOS. It applies one of five profiles: **Safe**, **Competitive**, **Extreme**, **Tournament** or **Hardcore**.
 2. **OpTicXoptimizer menu**, an app that stays installed. It shows the **full catalog** of optimizations, **detects which ones are applied** and lets you apply or revert each one at any time.
 
 ## Why it is different
@@ -44,10 +44,12 @@ OpTicXoptimizer has two parts:
 |---|---|---|
 | 🟢 **Safe** | Everyone | Tweaks that take nothing away: Game DVR, MMCSS, network throttling, HAGS, power plan… |
 | 🟡 **Competitive** | Players who want more | Safe + services a gaming PC doesn't use, USB/CPU/network power saving… |
-| 🔴 **Extreme** | Those who accept the risk | Competitive + CPU mitigations and core isolation, with a dedicated warning |
+| 🟠 **Extreme** | Those who accept the risk | Competitive + CPU mitigations and core isolation, with a dedicated warning |
+| 🔴 **Tournament** | A PC dedicated to gaming | Extreme + no Defender, SmartScreen or UAC prompts, manual updates, ready for 8000 Hz peripherals. The Store and Game Pass keep working |
+| ☠️ **Hardcore** | Benchmarks, LAN, offline | Tournament + UAC and Windows Update fully off. The Store and Game Pass may stop working |
 
 Before anything is applied you see **the grouped list of changes with their warnings**, and you can untick what you don't want.
-Defender and Windows Update are **never** part of a profile.
+Defender and Windows Update are only touched by **Tournament** and **Hardcore**, with their own warning, and everything can be reverted from the app.
 
 ## How it works
 

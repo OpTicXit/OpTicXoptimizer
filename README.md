@@ -24,7 +24,7 @@ Nada que te deje el PC inseguro sin avisarte.
 
 OpTicXoptimizer tiene dos partes:
 
-1. **Un playbook para AME Wizard**, como los de AtlasOS o ReviOS. Aplica uno de tres perfiles: **Seguro**, **Competitivo** o **Extremo**.
+1. **Un playbook para AME Wizard**, como los de AtlasOS o ReviOS. Aplica uno de cinco perfiles: **Seguro**, **Competitivo**, **Extremo**, **Torneo** o **Hardcore**.
 2. **OpTicXoptimizer menu**, una app que queda instalada. Muestra el **catálogo completo** de optimizaciones, **detecta cuáles están aplicadas** y te deja activar o revertir cada una cuando quieras.
 
 ## Por qué es diferente
@@ -44,10 +44,12 @@ OpTicXoptimizer tiene dos partes:
 |---|---|---|
 | 🟢 **Seguro** | Todo el mundo | Ajustes que no te quitan nada: Game DVR, MMCSS, límite de red, HAGS, plan de energía… |
 | 🟡 **Competitivo** | Jugadores que quieren más | Seguro + servicios que un PC de gaming no usa, ahorro de energía de USB/CPU/red… |
-| 🔴 **Extremo** | Quien acepta el riesgo | Competitivo + mitigaciones de CPU y aislamiento del núcleo, con aviso específico |
+| 🟠 **Extremo** | Quien acepta el riesgo | Competitivo + mitigaciones de CPU y aislamiento del núcleo, con aviso específico |
+| 🔴 **Torneo** | PC dedicado a jugar | Extremo + sin Defender, SmartScreen ni avisos de UAC, actualizaciones manuales, listo para periféricos a 8000 Hz. La Tienda y Game Pass siguen funcionando |
+| ☠️ **Hardcore** | Benchmarks, LAN, offline | Torneo + UAC y Windows Update desactivados por completo. La Tienda y Game Pass pueden dejar de funcionar |
 
 Antes de aplicar ves **la lista de cambios agrupada, con sus avisos**, y puedes desmarcar lo que no quieras.
-Defender y Windows Update **nunca** están en ningún perfil.
+Defender y Windows Update solo se tocan en **Torneo** y **Hardcore**, con aviso propio, y todo se puede revertir desde la app.
 
 ## Cómo funciona
 

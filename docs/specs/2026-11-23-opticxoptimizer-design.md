@@ -1,12 +1,12 @@
 # OpTicXoptimizer: documento de diseño
 
-Fecha: 23/11/2026 · Estado: borrador para aprobación
+Fecha: 23/11/2026 · Estado: aprobado · Revisión 30/11/2026: cinco perfiles (Torneo y Hardcore), periféricos a 8000 Hz y Energía avanzada. Aprobada por el autor; el detalle de cada perfil está en `docs/perfiles/`.
 
 ## 1. Qué es y por qué
 
 OpTicXoptimizer es un optimizador de Windows para gaming. Tiene dos partes:
 
-1. **Un playbook de AME Wizard** (como AtlasOS o ReviOS). Aplica un perfil de optimización elegido por el usuario: Seguro, Competitivo o Extremo.
+1. **Un playbook de AME Wizard** (como AtlasOS o ReviOS). Aplica un perfil de optimización elegido por el usuario: Seguro, Competitivo, Extremo, Torneo o Hardcore.
 2. **Una app, "OpTicXoptimizer menu"**, que el playbook deja instalada. Contiene el **catálogo completo** de funciones, **detecta cuáles están aplicadas** y permite aplicar o revertir cada una, o cambiar de perfil.
 
 **Por qué:** el autor quiere un producto propio, promocionado con una web, que esté a la altura de Hone, WinUtil, Atlas y ReviOS o los supere.
@@ -22,7 +22,7 @@ Analizamos 6 packs/herramientas existentes (informes en `analisis/`). El hueco q
 
 **Objetivos**
 - Compatible con Windows 10 22H2 y Windows 11 (23H2, 24H2, 25H2 y la build 26300 del autor).
-- Tres perfiles, con revisión agrupada y casillas antes de aplicar.
+- Cinco perfiles en escalera (cada uno contiene al anterior), con revisión agrupada y casillas antes de aplicar.
 - App bilingüe (español / inglés) con el catálogo completo, detección del estado real y aplicar/revertir por función.
 - Revertir siempre deja el **valor original** que tenía el usuario.
 
@@ -34,9 +34,9 @@ Analizamos 6 packs/herramientas existentes (informes en `analisis/`). El hueco q
 
 **Anti-objetivos (aunque "funcione", sería un fracaso)**
 - Romper el PC del usuario, o que un cambio solo se pueda deshacer reinstalando Windows.
-- Desactivar Defender, Windows Update o protecciones de seguridad sin que el usuario lo elija a sabiendas.
-- Romper anticheats, Game Pass, mandos Xbox, impresión, Wi-Fi o Bluetooth sin avisar antes.
-- Pedir al usuario que desactive el antivirus para instalar.
+- Desactivar Defender, Windows Update o protecciones de seguridad sin que el usuario lo elija a sabiendas. Solo Torneo y Hardcore los tocan, con página de aviso propia, y Hardcore además con doble confirmación.
+- Romper anticheats, Game Pass, mandos Xbox, impresión, Wi-Fi o Bluetooth sin avisar antes. Torneo deja la Tienda y Game Pass funcionando; Hardcore avisa de que pueden fallar.
+- Pedir al usuario que desactive el antivirus para instalar. Torneo y Hardcore piden apagar a mano la Protección contra alteraciones, pero solo para desactivar Defender. Si no lo hace, todo lo demás se instala y aplica igual.
 - Incluir código copiado de proyectos GPL/AGPL (Atlas, Optimizer de hellzerg, privacy.sexy). Impediría que el producto sea cerrado o de pago.
 - Llevar dentro ejecutables de terceros sin verificar.
 
@@ -80,6 +80,13 @@ Analizamos 6 packs/herramientas existentes (informes en `analisis/`). El hueco q
 | .NET 8 + WinUI 3 | Aspecto moderno | 60–150 MB o instalar .NET aparte; peor compatibilidad con Windows 10 | Descartada |
 | Tauri + PowerShell | Interfaz web fácil de hacer bonita | Scripts de PowerShell (antivirus, lentitud), suma Rust | Descartada |
 
+**Perfiles por encima de Extremo** (revisión del 30/11/2026)
+
+| Opción | Pros | Contras | Decisión |
+|---|---|---|---|
+| **Dos perfiles más en la escalera** (Torneo y Hardcore, cada uno contiene al anterior) | Se elige de una vez; encaja en la página de perfiles de AME y en el validador actual | Más páginas de aviso que mantener | **Elegida por el autor** |
+| Extremo + casillas extra de "seguridad" | Menos perfiles | El autor quiere perfiles que se elijan de una vez; mezcla niveles de riesgo en una sola pantalla | Descartada |
+
 ## 5. Diseño
 
 ### 5.1 Componentes
@@ -120,7 +127,8 @@ Campos (ejemplo ilustrativo):
 id: services-print-spooler
 group: services-print            # grupo que se muestra como casilla en AME
 category: services               # categoría en la app
-profiles: [competitivo, extremo] # perfiles que la incluyen
+profiles: [competitivo, extremo, torneo, hardcore] # perfiles que la incluyen (acumulativos)
+opt-in: false                    # true: en el perfil, pero desmarcada por defecto en la revisión
 risk: medium                     # low | medium | high
 windows: { min: 19045 }          # versiones donde aplica (min/max build)
 conditions: [desktop-only]       # opcional: desktop-only, nvidia, amd, intel, laptop-warn…
@@ -141,7 +149,9 @@ sources: ["https://learn.microsoft.com/…"]
 - `bcdedit` (set/deletevalue);
 - configuración de energía (`powercfg`: plan y valores);
 - comando `netsh` / ajuste TCP;
-- app preinstalada (Appx) para el usuario actual.
+- app preinstalada (Appx) para el usuario actual;
+- **por dispositivo** *(revisión 30/11)*: valor de registro bajo `Enum\…\Device Parameters` en cada dispositivo de una clase. Por ejemplo, el ahorro de energía de cada dispositivo USB/HID, o el modo MSI y la afinidad del controlador USB (xHCI). Las claves cambian en cada PC, así que el motor recorre los dispositivos al detectar, aplicar y revertir, y guarda el valor original de cada uno;
+- **atributo de ajuste de energía** *(revisión 30/11)*: mostrar u ocultar los ajustes de energía ocultos (`Attributes` en `Control\Power\PowerSettings`). Recorre todos los ajustes y guarda el original de cada uno.
 
 **Estados que detecta la app para cada función `toggle`:**
 - **Aplicado:** todos los cambios coinciden.
@@ -166,17 +176,41 @@ Las funciones `action` (limpiezas) no tienen estado: son un botón "Ejecutar".
   - No se activa la Protección del sistema sin avisar. *(Decisión mía.)*
 - Al **desinstalar** la app se ofrece revertir todo.
 
-### 5.4 Perfiles (propuesta inicial; el contenido exacto sale del catálogo)
+### 5.4 Perfiles (el contenido exacto sale del catálogo)
 
-| Perfil | Incluye | No toca |
-|---|---|---|
-| **Seguro** | Game DVR/captura, MPO/FSO, MMCSS (tarea "Games"), NetworkThrottlingIndex, SystemResponsiveness, HAGS (si la GPU lo soporta), plan de energía de alto rendimiento, apps en segundo plano, telemetría básica | Seguridad, servicios, nada que quite funciones |
-| **Competitivo** | Seguro + servicios innecesarios para gaming (impresión, fax, mapas…), ahorro de energía de CPU/USB/red, Win32PrioritySeparation, resolución del temporizador, apps preinstaladas | Seguridad |
-| **Extremo** | Competitivo + mitigaciones de CPU desactivadas y aislamiento del núcleo (VBS/HVCI) desactivado, con pantalla de aviso propia | Defender, Windows Update |
+Cinco perfiles en escalera: cada uno incluye todo lo del anterior. El detalle de cada grupo (qué hace, qué pierdes, riesgo y origen) está en las fichas de `docs/perfiles/`. Esas fichas son la referencia para escribir el catálogo.
 
-**Fuera de todos los perfiles** (solo a mano desde la app, con aviso y confirmación) *(decisiones mías)*:
-- **Defender:** la app **no lo desactiva por programa**. La Protección contra alteraciones lo impide, y saltársela obligaría a usar los mismos trucos que criticamos en los packs. Además haría que Defender marcara toda la app. En su lugar, un **flujo guiado**: explica los riesgos y abre Seguridad de Windows en la página correcta para que el usuario lo haga él mismo. La app detecta y muestra el estado.
-- **Windows Update:** la app ofrece **pausar las actualizaciones** con el mecanismo oficial de Windows (hasta 5 semanas), y quitar la pausa. No se desactivan servicios de Windows Update.
+| Id | Nombre ES / EN | Incluye | No toca |
+|---|---|---|---|
+| `seguro` | Seguro / Safe | Game DVR/captura, MPO/FSO, MMCSS (tarea "Games"), NetworkThrottlingIndex, SystemResponsiveness, HAGS (si la GPU lo soporta), plan de energía de alto rendimiento, apps en segundo plano, telemetría básica, anuncios y sugerencias | Seguridad, servicios, nada que quite funciones |
+| `competitivo` | Competitivo / Competitive | Seguro + servicios innecesarios para gaming (impresión, fax, mapas…), telemetría completa, ahorro de energía de CPU/USB/red, Win32PrioritySeparation, resolución del temporizador, hibernación, ratón 1:1, último acceso NTFS, Copilot/Chat/Cortana, apps preinstaladas, **opciones de energía ocultas visibles y ajustes de energía seleccionados** (ver `docs/perfiles/energia-avanzada.md`) | Seguridad |
+| `extremo` | Extremo / Extreme | Competitivo + mitigaciones de CPU y VBS/HVCI desactivados, exclusiones de Defender para carpetas de juegos, indexación de búsqueda, SysMain, cierre rápido al apagar. Pantalla de aviso propia | Defender (solo exclusiones), SmartScreen, UAC, Windows Update |
+| `torneo` | Torneo / Tournament | Extremo + Defender desactivado, SmartScreen desactivado, UAC sin avisos (`EnableLUA` sigue en 1), Windows Update manual y sin drivers, hipervisor desactivado, **periféricos a 8000 Hz** (ahorro de energía de cada dispositivo USB, CPU sin reposo profundo desmarcado por defecto, interrupciones del controlador USB desmarcado por defecto). Pantalla de aviso propia | UAC completo, servicios de Windows Update, páginas de Configuración, Tienda y Game Pass, lectura de CD/DVD |
+| `hardcore` | Hardcore / Hardcore | Torneo + UAC completo desactivado (`EnableLUA=0`), servicios de Windows Update desactivados con pausa hasta 2099, y **desmarcados por defecto** (etiqueta "Rendimiento: ninguno"): ocultar Seguridad y Recuperación en Configuración, y desactivar `cdfs`/`udfs`. Pantalla de aviso propia y doble confirmación | Lo de "Nunca en el catálogo" |
+
+**Qué separa Torneo de Hardcore:**
+- **Torneo** quita lo que consume recursos, pero deja el PC entero: la Tienda, la app Xbox y Game Pass funcionan, y Windows se puede actualizar a mano.
+- **Hardcore** quita también lo que no da rendimiento o rompe cosas, y avisa de que la Tienda y Game Pass pueden fallar.
+- **Ambos se revierten desde la app**, pero muchos de sus cambios (Defender, VBS, mitigaciones, hipervisor, UAC) necesitan reiniciar.
+
+**Defender en Torneo y Hardcore:**
+- Solo se desactiva si el usuario ha apagado **a mano** la Protección contra alteraciones. El playbook y la app lo explican y abren la página correcta de Seguridad de Windows.
+- Con la protección apagada, el motor desactiva los servicios de Defender (`WinDefend`, `WdNisSvc`, `WdFilter`, `WdBoot`, `WdNisDrv`) y pone sus directivas.
+- Si la protección sigue encendida, el grupo Defender se salta, queda en el log y la app lo muestra. El resto del perfil se aplica.
+- No se usan trucos para saltarse la Protección contra alteraciones.
+- Si Windows lo reactiva tras una actualización, la app lo muestra como "revertido por Windows".
+
+**Windows Update, por niveles:**
+- **Todos los perfiles:** la app ofrece pausar las actualizaciones con el mecanismo oficial (hasta 5 semanas) y quitar la pausa.
+- **Torneo:** directiva `NoAutoUpdate=1` y `ExcludeWUDriversInQualityUpdate=1`. En Windows Home estas directivas pueden no respetarse, y la app debe avisarlo.
+- **Hardcore:** servicios `wuauserv`, `UsoSvc` y `WaaSMedicSvc` desactivados, y pausa hasta 2099.
+
+**Periféricos a 8000 Hz (Torneo):**
+- Los Hz los elige el periférico en el software del fabricante. El perfil solo hace que el PC los aguante sin tirones.
+- Los textos no prometen "retraso nulo": la ganancia de 1000 a 8000 Hz es menor de 1 ms, sobre todo en uniformidad del movimiento.
+- `MouseDataQueueSize` sigue en "Nunca".
+
+**Fuera de todos los perfiles** (solo en la app):
 - **Wi-Fi y Bluetooth:** interruptores **solo en la app**. No están en ningún perfil ni en las pantallas de AME.
 
 **Nunca en el catálogo** (según los análisis):
@@ -184,19 +218,24 @@ Las funciones `action` (limpiezas) no tienen estado: son un botón "Ejecutar".
 - borrar registros de eventos o el historial de Defender;
 - `useplatformtick`, `EnableActiveProbing=0`, `DisabledComponents=255` (IPv6), `LargeSystemCache`, `MouseDataQueueSize` bajo, prioridad de `csrss`;
 - borrar binarios del sistema o cambiar dueños y permisos de carpetas de Windows;
-- desactivar RSS/offloads de red.
+- desactivar RSS/offloads de red;
+- desbloqueos de firmware de GPU (como gpu-unlock), aplicaciones UEFI propias, y cualquier cambio que exija desactivar Secure Boot. Rompen los anticheats que lo exigen (Vanguard, FACEIT, Javelin, Ricochet), pueden hacer que BitLocker pida la clave de recuperación y no se pueden revertir con las copias del motor. Ver `analisis/gpu-unlock.md`. *(Revisión 30/11.)*
 
 **En portátiles:** los perfiles avisan antes de aplicar las funciones con `laptop-warn` (ahorro de energía).
 
 ### 5.5 Pantallas del playbook (AME Wizard)
 
-1. **Perfil** (`RadioPage`): Seguro / Competitivo / Extremo, con una línea de descripción cada uno.
+1. **Perfil** (`RadioPage`): Seguro / Competitivo / Extremo / Torneo / Hardcore, con una línea de descripción cada uno.
+   - Las descripciones de Torneo y Hardcore responden a la pregunta "¿Este PC necesita la Tienda o Game Pass, o actualizarse alguna vez?": sí → Torneo; no → Hardcore.
 2. **Revisión por grupos** (`CheckboxPage`, una o varias): una casilla por grupo del perfil elegido, marcada por defecto, con el aviso corto. Por ejemplo:
    - "Servicios de impresión: no podrás imprimir";
    - "Ahorro de energía USB: en portátil gasta más batería".
 
    Las páginas que solo aplican a un perfil usan `DependsOn` con la opción de ese perfil.
-3. **Extremo:** página de aviso específica para mitigaciones y VBS, con casillas desmarcables.
+3. **Páginas de aviso propias**, con casillas desmarcables:
+   - **Extremo:** mitigaciones y VBS.
+   - **Torneo:** Defender, SmartScreen, UAC sin avisos, Windows Update manual y hipervisor. Incluye las instrucciones para apagar la Protección contra alteraciones.
+   - **Hardcore:** UAC completo, Windows Update desactivado y los ajustes "Rendimiento: ninguno" (desmarcados por defecto). Después, una página más de confirmación ("¿Seguro?").
 4. **Instalación:** copia la app a `C:\Program Files\OpTicXoptimizer\`, crea el acceso "OpTicXoptimizer menu" en el menú Inicio y la entrada en "Desinstalar programas", y ejecuta el motor con el perfil y las exclusiones.
 
 Las funciones excluidas quedan disponibles en la app.
@@ -210,7 +249,7 @@ Por eso la herramienta de build genera:
 1. Un `!run` que prepara: punto de restauración y copia de valores originales.
 2. **Un `!run` por cada casilla de grupo**, condicionado a esa casilla. Por ejemplo, `args: "--apply-group services-print"` con `option: "comp-services-print"`.
 
-Como `option` admite un solo nombre, las casillas llevan nombres únicos por perfil (`seg-…`, `comp-…`, `ext-…`), y cada página de casillas usa `DependsOn` con su perfil.
+Como `option` admite un solo nombre, las casillas llevan nombres únicos por perfil (`seg-…`, `comp-…`, `ext-…`, `tor-…`, `hc-…`), y cada página de casillas usa `DependsOn` con su perfil.
 
 **Usuario que ejecuta el motor:** `!run` se ejecuta por defecto como **TrustedInstaller**. El motor debe lanzarse con `runas: currentUserElevated`. Si no, los cambios en `HKCU` (por ejemplo Game DVR o las apps en segundo plano) irían al perfil equivocado y no al del usuario.
 
@@ -233,6 +272,13 @@ Se van a aplicar 32 cambios. Desmarca los que no quieras.
                               [Cancelar]   [Aplicar 31 de 32]
 ```
 
+- **Confirmación de Hardcore:** para cambiar a Hardcore desde la app hay que escribir el nombre del perfil.
+- **Energía avanzada** *(revisión 30/11; detalle en `docs/perfiles/energia-avanzada.md`)*:
+  - pantalla con **todos** los ajustes de energía, ocultos incluidos, agrupados y con buscador;
+  - cada ajuste muestra el nombre y la descripción que da Windows (`PowerReadFriendlyName` / `PowerReadDescription`, en el idioma del sistema), más una nota de OpTicX (ES/EN) en los que conocemos;
+  - valores enchufado y con batería, valor por defecto, Restablecer, y mostrar u ocultar cada ajuste;
+  - antes de cada cambio se guarda el original, como en el resto del motor.
+- **Probador de ratón** *(revisión 30/11)*: mide los Hz reales que llegan a Windows (Raw Input) y su variación mientras el usuario mueve el ratón. Muestra los consejos físicos para 8000 Hz.
 - **Idioma:** español / inglés, elegible en la app. Por defecto, el idioma de Windows.
 - **Requiere administrador** (manifiesto `requireAdministrator`).
 - **Registro de cambios:** cada aplicar/revertir queda en `%ProgramData%\OpTicXoptimizer\log.txt`, en texto legible.
@@ -270,7 +316,10 @@ Candidatos que salieron de los análisis (ver `analisis/`):
 - resolución del temporizador;
 - interruptores de Wi-Fi y Bluetooth (solo en la app);
 - servicios de impresión, fax y mapas;
-- mitigaciones de CPU y VBS (solo Extremo).
+- mitigaciones de CPU y VBS (desde Extremo);
+- de MiniOS11 *(revisión 30/11)*: `ContentDeliveryManager` completo, Copilot/Chat/Cortana, `GlobalTimerResolutionRequests`, hibernación, ratón 1:1, `NtfsDisableLastAccessUpdate`, `AutoEndTasks` y tiempos de espera;
+- Torneo y Hardcore: Defender, SmartScreen, UAC, niveles de Windows Update, hipervisor, periféricos a 8000 Hz;
+- opciones de energía ocultas y ajustes de energía seleccionados (desde Competitivo).
 
 Cada uno se documenta con fuentes oficiales y queda con `evidence: pending` hasta la fase de medición.
 
@@ -283,6 +332,14 @@ Cada uno se documenta con fuentes oficiales y queda con `evidence: pending` hast
   - se reinicia una carpeta preexistente con permisos por defecto;
   - los archivos y enlaces plantados por un usuario sin permisos se mueven a `untrusted-<fecha>` y no se leen nunca;
   - los archivos que crea el propio motor quedan con propietario Administradores (política por defecto de Windows), así que no se mueven.
+- **Torneo y Hardcore (en VM, revisión 30/11):**
+  - anticheats (Vanguard, FACEIT, EAC, BattlEye) con VBS, Defender o el hipervisor desactivados;
+  - qué apps de la Tienda dejan de abrir con `EnableLUA=0`;
+  - si Windows Home respeta `NoAutoUpdate` y `ExcludeWUDriversInQualityUpdate`;
+  - que Defender se desactiva y se reactiva bien con la Protección contra alteraciones apagada a mano, y que se salta si está encendida.
+- **Periféricos y energía:**
+  - modo MSI y afinidad del controlador USB en varias placas, con un ratón de 8000 Hz;
+  - los valores de energía seleccionados en Intel, AMD y en un procesador híbrido (núcleos P y E).
 - **Ejecutables en AME:** resuelto (ver 5.5). Queda probar en la VM que `runas: currentUserElevated` aplica los cambios de `HKCU` al usuario correcto.
 
 ## 7. Lo que se deja al constructor
