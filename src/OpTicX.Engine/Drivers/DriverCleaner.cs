@@ -88,7 +88,11 @@ namespace OpTicX.Engine.Drivers
             if (!IsValid(e)) { _log("Driver removal refused (invalid entry): " + (e == null ? "null" : e.PublishedName)); return DriverRemoval.Invalid; }
 
             var store = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "DriverStore", "FileRepository", e.PackageId);
-            if (_freeBytes() < _folderSize(store) + (1L << 30)) { _log("Driver " + e.PublishedName + " skipped: not enough free space"); return DriverRemoval.NoSpace; }
+            try
+            {
+                if (_freeBytes() < _folderSize(store) + (1L << 30)) { _log("Driver " + e.PublishedName + " skipped: not enough free space"); return DriverRemoval.NoSpace; }
+            }
+            catch (Exception ex) { _log("Driver " + e.PublishedName + " skipped: could not check free space: " + ex.Message); return DriverRemoval.NoSpace; }
 
             var folder = Path.Combine(_root, e.PackageId);
             try
@@ -100,7 +104,14 @@ namespace OpTicX.Engine.Drivers
             }
             catch (Exception ex) { _log("Driver " + e.PublishedName + " export failed: " + ex.Message); return DriverRemoval.ExportFailed; }
 
-            var export = _cmd.Run(Pnputil, "/export-driver " + e.PublishedName + " \"" + folder + "\"");
+            CommandResult export;
+            try { export = _cmd.Run(Pnputil, "/export-driver " + e.PublishedName + " \"" + folder + "\""); }
+            catch (Exception ex)
+            {
+                _log("pnputil /export-driver " + e.PublishedName + " (package " + e.PackageId + ") threw: " + ex.Message);
+                DeleteFolder(folder); // only the folder this run created
+                return DriverRemoval.ExportFailed;
+            }
             _log("pnputil /export-driver " + e.PublishedName + " (package " + e.PackageId + ") exit " + export.ExitCode);
             if (!Ok(export.ExitCode) || !File.Exists(Path.Combine(folder, e.OriginalInf)))
             {
@@ -125,7 +136,14 @@ namespace OpTicX.Engine.Drivers
                 return DriverRemoval.ExportFailed;
             }
 
-            var del = _cmd.Run(Pnputil, "/delete-driver " + e.PublishedName);
+            CommandResult del;
+            try { del = _cmd.Run(Pnputil, "/delete-driver " + e.PublishedName); }
+            catch (Exception ex)
+            {
+                // Outcome unknown: the driver may be gone, so the backup stays.
+                _log("pnputil /delete-driver " + e.PublishedName + " (package " + e.PackageId + ") threw, backup kept: " + ex.Message);
+                return DriverRemoval.DeleteFailed;
+            }
             _log("pnputil /delete-driver " + e.PublishedName + " (package " + e.PackageId + ") exit " + del.ExitCode);
             if (!Ok(del.ExitCode)) { DeleteFolder(folder); return DriverRemoval.DeleteFailed; }
             return DriverRemoval.Removed;
@@ -140,6 +158,7 @@ namespace OpTicX.Engine.Drivers
         public IReadOnlyList<DriverBackup> ListBackups()
         {
             var list = new List<DriverBackup>();
+            if (!Ensure()) return list;
             if (!Directory.Exists(_root)) return list;
             var de = new DeserializerBuilder().WithNamingConvention(HyphenatedNamingConvention.Instance).IgnoreUnmatchedProperties().Build();
             foreach (var dir in Directory.GetDirectories(_root))
@@ -165,6 +184,7 @@ namespace OpTicX.Engine.Drivers
         {
             if (backup == null || !IsDirectChild(backup.Folder) || backup.OriginalInf == null || !InfRx.IsMatch(backup.OriginalInf))
             { _log("Driver restore refused (invalid backup)"); return false; }
+            if (!Ensure()) return false;
             var r = _cmd.Run(Pnputil, "/add-driver \"" + Path.Combine(backup.Folder, backup.OriginalInf) + "\"");
             _log("pnputil /add-driver " + backup.OriginalInf + " (package " + backup.PackageId + ") exit " + r.ExitCode);
             return Ok(r.ExitCode);
@@ -173,8 +193,16 @@ namespace OpTicX.Engine.Drivers
         public void DeleteBackup(DriverBackup backup)
         {
             if (backup == null || !IsDirectChild(backup.Folder)) { _log("Backup delete refused (outside backup folder)"); return; }
+            if (!Ensure()) return;
             DeleteFolder(backup.Folder);
             _log("Deleted driver backup " + Path.GetFileName(backup.Folder));
+        }
+
+        // Secure the backup root before reading or acting on anything inside it.
+        bool Ensure()
+        {
+            try { _ensureDir(_root); return true; }
+            catch (Exception ex) { _log("Backup folder is not safe to use: " + ex.Message); return false; }
         }
 
         bool IsDirectChild(string folder)

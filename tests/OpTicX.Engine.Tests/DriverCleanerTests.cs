@@ -25,9 +25,12 @@ namespace OpTicX.Engine.Tests
         {
             public bool CreateInf = true;
             public CommandResult Export = new CommandResult { ExitCode = 0, Output = "" };
+            public bool ThrowOnExport, ThrowOnDelete;
             CommandResult ICommandRunner.Run(string exe, string args)
             {
                 var r = Run(exe, args);
+                if (ThrowOnExport && args.StartsWith("/export-driver ")) throw new TimeoutException("t");
+                if (ThrowOnDelete && args.StartsWith("/delete-driver ")) throw new TimeoutException("t");
                 if (args.StartsWith("/export-driver "))
                 {
                     var q = args.IndexOf('"');
@@ -146,7 +149,7 @@ namespace OpTicX.Engine.Tests
         [Fact] public void Invalid_names_are_refused()
         {
             var c = new ExportRunner();
-            var r = Make(c).Remove(L(Entry("oem5.inf & calc"), Entry(id: "..\\x"), Entry(id: ".."), Entry(inf: "a b.inf"),
+            var r = Make(c).Remove(L(Entry("oem5.inf & calc"), Entry(id: "..\\x"), Entry(id: ".."), Entry(id: "C:\\x"), Entry(id: "a\\b"), Entry(id: "a b"), Entry(id: "."), Entry(inf: "a b.inf"),
                 Entry(pub: "oem123456.inf"), Entry(can: false)), Cls);
             Assert.All(r.Items, i => Assert.Equal(DriverRemoval.Invalid, i.Value));
             Assert.Empty(c.Calls);
@@ -199,6 +202,74 @@ namespace OpTicX.Engine.Tests
             Directory.CreateDirectory(d);
             Make(new ExportRunner()).DeleteBackup(new DriverBackup { Folder = d });
             Assert.False(Directory.Exists(d));
+        }
+
+        [Fact] public void Export_throwing_cleans_folder_and_continues()
+        {
+            var c = new ExportRunner { ThrowOnExport = true };
+            var r = Make(c).Remove(L(Entry(), Entry("oem6.inf", "b_x")), Cls);
+            Assert.All(r.Items, i => Assert.Equal(DriverRemoval.ExportFailed, i.Value));
+            Assert.Equal(2, c.Calls.Count);
+            Assert.False(Directory.Exists(Path.Combine(_root, "amdfendr.inf_amd64_x")));
+        }
+
+        [Fact] public void Delete_throwing_keeps_backup_and_continues()
+        {
+            var c = new ExportRunner { ThrowOnDelete = true };
+            var r = Make(c).Remove(L(Entry(), Entry("oem6.inf", "b_x", "amdfendr.inf")), Cls);
+            Assert.All(r.Items, i => Assert.Equal(DriverRemoval.DeleteFailed, i.Value));
+            Assert.Equal(2, Make(c).ListBackups().Count);
+        }
+
+        [Fact] public void Space_check_throwing_is_no_space()
+        {
+            var c = new ExportRunner();
+            var m = new DriverCleaner(c, _root, (n, l) => true, _log.Add, d => { throw new UnauthorizedAccessException(); }, () => 1L << 40, d => { });
+            Assert.Equal(DriverRemoval.NoSpace, m.Remove(L(Entry()), Cls).Items[0].Value);
+            Assert.Empty(c.Calls);
+        }
+
+        [Fact] public void Backup_methods_ensure_the_folder_first()
+        {
+            int n = 0; var c = new ExportRunner();
+            var m = new DriverCleaner(c, _root, (x, l) => true, _log.Add, d => 0L, () => 1L << 40, d => n++);
+            var d1 = Path.Combine(_root, "x_1"); Directory.CreateDirectory(d1);
+            m.ListBackups(); Assert.Equal(1, n);
+            m.Restore(new DriverBackup { Folder = d1, OriginalInf = "a.inf" }); Assert.Equal(2, n);
+            m.DeleteBackup(new DriverBackup { Folder = d1 }); Assert.Equal(3, n);
+        }
+
+        [Fact] public void Unsafe_folder_blocks_list_restore_and_delete()
+        {
+            var c = new ExportRunner();
+            var m = new DriverCleaner(c, _root, (x, l) => true, _log.Add, d => 0L, () => 1L << 40, d => { throw new UnauthorizedAccessException(); });
+            var d1 = Path.Combine(_root, "x_1"); Directory.CreateDirectory(d1);
+            Assert.Empty(m.ListBackups());
+            Assert.False(m.Restore(new DriverBackup { Folder = d1, OriginalInf = "a.inf" }));
+            m.DeleteBackup(new DriverBackup { Folder = d1 });
+            Assert.True(Directory.Exists(d1));
+            Assert.Empty(c.Calls);
+        }
+
+        [Fact] public void Restore_refuses_outside_folder_and_bad_inf_and_reports_failure()
+        {
+            var c = new ExportRunner();
+            var m = Make(c);
+            Assert.False(m.Restore(new DriverBackup { Folder = Path.GetTempPath(), OriginalInf = "a.inf" }));
+            Assert.False(m.Restore(new DriverBackup { Folder = Path.Combine(_root, "x_1"), OriginalInf = "a b.inf" }));
+            Assert.Empty(c.Calls);
+            var f = Path.Combine(_root, "x_1");
+            c.Results[Pnp + " /add-driver \"" + Path.Combine(f, "a.inf") + "\""] = new CommandResult { ExitCode = 1 };
+            Assert.False(m.Restore(new DriverBackup { Folder = f, OriginalInf = "a.inf" }));
+        }
+
+        [Fact] public void ListBackups_ignores_card_with_other_package_id()
+        {
+            var c = new ExportRunner();
+            var m = Make(c);
+            m.Remove(L(Entry()), Cls);
+            Directory.Move(Path.Combine(_root, "amdfendr.inf_amd64_x"), Path.Combine(_root, "other_id"));
+            Assert.Empty(m.ListBackups());
         }
     }
 }
