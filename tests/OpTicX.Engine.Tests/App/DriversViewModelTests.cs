@@ -41,7 +41,8 @@ public class DriversViewModelTests : IDisposable
     readonly FakeRegistry reg = new FakeRegistry();
     readonly ExportRunner cmd = new ExportRunner();
     readonly Localizer loc;
-    readonly OperationRunner runner = new OperationRunner(a => { a(); return Task.CompletedTask; });
+    int runs, failOnRun;
+    readonly OperationRunner runner;
     readonly DriverNotes notes;
     readonly DriverCleaner cleaner;
     int restorePoints;
@@ -64,6 +65,7 @@ public class DriversViewModelTests : IDisposable
 
     public DriversViewModelTests()
     {
+        runner = new OperationRunner(a => { if (++runs == failOnRun) throw new IOException("boom"); a(); return Task.CompletedTask; });
         Directory.CreateDirectory(dir);
         loc = new Localizer(Path.Combine(dir, "language.txt"), new CultureInfo("es-ES"));
         loc.Resource = k => Es.TryGetValue(k, out var v) ? v : k;
@@ -251,5 +253,26 @@ public class DriversViewModelTests : IDisposable
         Assert.Equal(2, Visible(v).Count);
         Assert.Equal("Graphics card", dev.GroupName);
         Assert.Equal("Ventaja AMD en", dev.GamingPros);
+    }
+
+    [Fact] public void Failed_reload_keeps_rows_resets_loading_and_shows_error()
+    {
+        var v = Vm();
+        failOnRun = runs + 1;
+        v.Reload.Execute(null);
+        Assert.False(v.IsLoading);
+        Assert.Equal(2, Visible(v).Count);
+        Assert.Equal("boom", v.LoadError);
+        v.Reload.Execute(null);
+        Assert.Equal("", v.LoadError);
+    }
+
+    [Fact] public void Failed_reload_after_delete_keeps_delete_summary()
+    {
+        var v = MarkOld(t => true);
+        failOnRun = runs + 2; // the delete is the next run, its reload the one after
+        v.DeleteMarked.Execute(null);
+        Assert.Contains("Borrados: 1", v.Summary);
+        Assert.Equal("boom", v.LoadError);
     }
 }

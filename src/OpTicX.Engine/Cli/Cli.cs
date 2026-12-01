@@ -53,12 +53,21 @@ namespace OpTicX.Engine.Engine
                 SessionFile = DefaultSessionFile,
                 Log = log,
                 PowerSettings = new PowrProfReader(),
-                PowerNotes = PowerNotes.Load(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(catalogDir.TrimEnd('\\', '/'))), "catalog-notes", "power-notes.yml")),
+                PowerNotes = PowerNotes.Load(Path.Combine(notesDir, "power-notes.yml")),
                 Registry = registry,
                 Commands = commands,
                 EnsureDataDir = SecureDataDirectory.Ensure,
                 Installer = Installer.CreateDefault(),
-            };
+            }.WithDrivers(registry, notesDir);
+        }
+
+        // Drivers screen pieces. Own runner: exporting a big GPU package can take far longer than the shared 120 s default.
+        public CliContext WithDrivers(IRegistry reg, string notesDir)
+        {
+            DriverStore = new DriverStoreReader(reg);
+            DriverNotes = DriverNotes.Load(Path.Combine(notesDir, "driver-notes.yml"));
+            DriverCleaner = new DriverCleaner(new ProcessRunner(900000), DriverCleaner.DefaultBackupRoot, CreateRestorePoint, Log);
+            return this;
         }
     }
 

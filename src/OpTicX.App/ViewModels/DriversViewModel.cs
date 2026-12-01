@@ -23,7 +23,7 @@ namespace OpTicX.App.ViewModels
         readonly ObservableCollection<DriverRowViewModel> items = new ObservableCollection<DriverRowViewModel>();
         readonly ListCollectionView view;
         readonly RelayCommand deleteMarked, restore, deleteBackup;
-        string search = "", summary = "", progressText = "";
+        string search = "", summary = "", progressText = "", loadError = "";
         bool onlyOldAndUnused, isLoading;
         int markedCount;
 
@@ -73,6 +73,7 @@ namespace OpTicX.App.ViewModels
         public string DeleteMarkedText => string.Format(loc.Text("Drivers.DeleteMarked"), markedCount);
         public string Summary { get => summary; private set => Set(ref summary, value); }
         public string ProgressText { get => progressText; private set => Set(ref progressText, value); }
+        public string LoadError { get => loadError; private set => Set(ref loadError, value); }
         public bool IsLoading { get => isLoading; private set => Set(ref isLoading, value); }
 
         bool Matches(object o)
@@ -87,6 +88,7 @@ namespace OpTicX.App.ViewModels
         void OnMarkedChanged() => MarkedCount = items.Count(r => r.IsMarked);
 
         // Reads off the UI thread (through the runner), then rebuilds rows and backups here.
+        // A failure keeps the previous rows and is shown in LoadError, never over a delete/restore result in Summary.
         async Task ReloadAsync()
         {
             if (runner.IsBusy) return;
@@ -102,20 +104,25 @@ namespace OpTicX.App.ViewModels
                     classNames = reader.ReadClassNames();
                     backups = cleaner.ListBackups();
                 });
+                if (entries == null) throw new InvalidOperationException("driver read did not run");
+                var rows = new List<DriverRowViewModel>();
+                foreach (var e in entries)
+                {
+                    var key = DriverTypeKey.For(e.ClassGuid, e.Name);
+                    string winName = null;
+                    if (classNames != null) classNames.TryGetValue(e.ClassGuid, out winName);
+                    rows.Add(new DriverRowViewModel(e, notes.Find(e.Provider, key), notes.ClassNote(key), winName, loc, OnMarkedChanged));
+                }
+                var backupRows = (backups ?? new DriverBackup[0]).OrderByDescending(b => b.BackupDate).Select(b => new DriverBackupRowViewModel(b, loc)).ToList();
+                items.Clear();
+                foreach (var r in rows) items.Add(r);
+                Backups.Clear();
+                foreach (var b in backupRows) Backups.Add(b);
+                OnMarkedChanged();
+                LoadError = "";
             }
-            catch (Exception e) { Summary = e.Message; }
-            items.Clear();
-            foreach (var e in entries ?? new DriverEntry[0])
-            {
-                var key = DriverTypeKey.For(e.ClassGuid, e.Name);
-                string winName = null;
-                if (classNames != null) classNames.TryGetValue(e.ClassGuid, out winName);
-                items.Add(new DriverRowViewModel(e, notes.Find(e.Provider, key), notes.ClassNote(key), winName, loc, OnMarkedChanged));
-            }
-            Backups.Clear();
-            foreach (var b in (backups ?? new DriverBackup[0]).OrderByDescending(b => b.BackupDate)) Backups.Add(new DriverBackupRowViewModel(b, loc));
-            OnMarkedChanged();
-            IsLoading = false;
+            catch (Exception e) { LoadError = e.Message; }
+            finally { IsLoading = false; }
         }
 
         // Ask first; no confirm callback or a "no" means nothing is touched.
