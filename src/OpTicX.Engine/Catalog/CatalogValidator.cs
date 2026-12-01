@@ -15,7 +15,7 @@ namespace OpTicX.Engine.Catalog
         static readonly string[] Conditions = { "desktop-only", "laptop-warn", "nvidia", "amd", "intel" };
         static readonly string[] ServiceStates = { "disabled", "manual", "auto", "delayed-auto", "boot", "system" };
         static readonly string[] TaskStates = { "enabled", "disabled" };
-        static readonly string[] SchemeAliases = { "balanced", "high-performance", "power-saver" };
+        static readonly string[] SchemeAliases = { "balanced", "high-performance", "power-saver", "opticx" };
         static readonly string[] PowerModes = { "ac", "dc" };
         const string Absent = "<absent>";
         // Tokens concatenated into command lines (sc, bcdedit, powercfg).
@@ -131,7 +131,8 @@ namespace OpTicX.Engine.Catalog
                     else
                     {
                         var s = c.PowerSetting;
-                        applied = s.Applied; def = s.Default; key = "power-setting:" + s.Subgroup + ":" + s.Setting + ":" + s.Mode;
+                        applied = s.Applied; def = s.Default; key = "power-setting:" + (s.Scheme == "opticx" ? "opticx:" : "") + s.Subgroup + ":" + s.Setting + ":" + s.Mode;
+                        if (s.Scheme != "opticx" || s.Mode != "ac") err("catalog power-setting must use scheme 'opticx' and mode 'ac'");
                         if (!PowerModes.Contains(s.Mode)) err("bad power mode '" + s.Mode + "' (ac or dc)");
                         // Canonical form only: backup keys are case-sensitive and the power screen keys by lowercase GUID.
                         if (!IsLowerGuid(s.Subgroup)) err("power subgroup must be a lowercase GUID, got '" + s.Subgroup + "'");
@@ -151,16 +152,6 @@ namespace OpTicX.Engine.Catalog
                 }
             }
 
-            // Ruling: power-setting backups are keyed without the scheme, so a profile must not also switch the scheme.
-            var reported = new HashSet<string>();
-            foreach (var p in KnownProfiles)
-            {
-                var inProfile = catalog.Tweaks.Where(t => t.Profiles != null && t.Profiles.Contains(p)).ToList();
-                var schemeTweak = inProfile.FirstOrDefault(t => (t.Changes ?? new List<ChangeSpec>()).Any(c => c.PowerScheme != null));
-                if (schemeTweak == null) continue;
-                foreach (var t in inProfile.Where(t => (t.Changes ?? new List<ChangeSpec>()).Any(c => c.PowerSetting != null) && reported.Add(t.Id)))
-                    errors.Add(t.Id + ": power-setting change in profile '" + p + "' together with power-scheme change of tweak '" + schemeTweak.Id + "'");
-            }
             return errors;
         }
     }

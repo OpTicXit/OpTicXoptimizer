@@ -15,7 +15,7 @@ namespace OpTicX.Engine.Changes
 
         public PowerSettingChange(PowerSettingSpec spec, ICommandRunner runner) { _spec = spec; _runner = runner; }
 
-        public string Key { get { return "power-setting:" + _spec.Subgroup + ":" + _spec.Setting + ":" + _spec.Mode; } }
+        public string Key { get { return "power-setting:" + (Opticx ? "opticx:" : "") + _spec.Subgroup + ":" + _spec.Setting + ":" + _spec.Mode; } }
         public Scope Scope { get { return Scope.Machine; } }
         public string AppliedValue { get { return _spec.Applied; } }
         public string DefaultValue { get { return _spec.Default; } }
@@ -27,6 +27,19 @@ namespace OpTicX.Engine.Changes
             if (r.ExitCode != 0) throw new InvalidOperationException("powercfg " + args + " failed (" + r.ExitCode + "): " + r.Output);
             return r.Output ?? "";
         }
+
+        // Scheme null = the active scheme; "opticx" = the fixed OpTicX scheme.
+        bool Opticx
+        {
+            get
+            {
+                if (_spec.Scheme == null) return false;
+                if (_spec.Scheme == "opticx") return true;
+                throw new ArgumentException("Unknown power setting scheme: " + _spec.Scheme);
+            }
+        }
+
+        string Target { get { return Opticx ? PowerSchemeChange.OpticxGuid : "SCHEME_CURRENT"; } }
 
         bool IsAc
         {
@@ -41,8 +54,9 @@ namespace OpTicX.Engine.Changes
         public string ReadCurrent()
         {
             var ac = IsAc;
+            if (Opticx && !PowerSchemeChange.OpticxExists(_runner)) return _spec.Default;
             // Range settings list min/max/increment as 0x values before the AC and DC indexes.
-            var hex = HexRx.Matches(Powercfg("/query SCHEME_CURRENT " + _spec.Subgroup + " " + _spec.Setting)).Cast<Match>().ToArray();
+            var hex = HexRx.Matches(Powercfg("/query " + Target + " " + _spec.Subgroup + " " + _spec.Setting)).Cast<Match>().ToArray();
             if (hex.Length < 2) throw new InvalidOperationException("No AC/DC index in powercfg output");
             var m = hex[hex.Length - (ac ? 2 : 1)].Value;
             return uint.Parse(m.Substring(2), NumberStyles.HexNumber, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture);
@@ -50,8 +64,9 @@ namespace OpTicX.Engine.Changes
 
         public void Write(string value)
         {
-            Powercfg("/set" + (IsAc ? "ac" : "dc") + "valueindex SCHEME_CURRENT " + _spec.Subgroup + " " + _spec.Setting + " " + value);
-            Powercfg("/setactive SCHEME_CURRENT");
+            if (Opticx) PowerSchemeChange.EnsureOpticx(_runner);
+            Powercfg("/set" + (IsAc ? "ac" : "dc") + "valueindex " + Target + " " + _spec.Subgroup + " " + _spec.Setting + " " + value);
+            if (!Opticx) Powercfg("/setactive SCHEME_CURRENT");
         }
     }
 }

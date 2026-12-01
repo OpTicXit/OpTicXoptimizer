@@ -117,5 +117,40 @@ namespace OpTicX.Engine.Tests
             Set("/setactive SCHEME_CURRENT", "denied", 5);
             Assert.Throws<InvalidOperationException>(() => Setting("ac").Write("1"));
         }
-    }
+    
+        const string Opt = "5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b1", Bal = "381b4222-f694-41f0-9685-ff5bb260df2e";
+
+        PowerSettingChange OptSetting() => new PowerSettingChange(new PowerSettingSpec
+            { Subgroup = Sub, Setting = Min, Mode = "ac", Scheme = "opticx", Applied = "100", Default = "5" }, _run);
+
+        [Fact] public void PowerScheme_Opticx_DuplicatesWhenMissing()
+        {
+            Set("/list", Fixture("powercfg-list-es.txt"));
+            Scheme("opticx", "balanced").Write(Scheme("opticx").AppliedValue);
+            Assert.Equal(new[] { "/list", "/duplicatescheme " + High + " " + Opt, "/changename " + Opt + " \"OpTicX Alto rendimiento\"", "/setactive " + Opt }, Args());
+        }
+
+        [Fact] public void PowerScheme_Opticx_FallsBackToBalanced()
+        {
+            Set("/duplicatescheme " + High + " " + Opt, "no", 1);
+            Scheme("opticx").Write(Opt);
+            Assert.Contains("/duplicatescheme " + Bal + " " + Opt, Args());
+            Assert.Equal("/setactive " + Opt, Args().Last());
+        }
+
+        [Fact] public void PowerSetting_OpticxScheme_WritesByGuid()
+        {
+            var s = OptSetting();
+            Assert.Equal("power-setting:opticx:" + Sub + ":" + Min + ":ac", s.Key);
+            s.Write("100");
+            Assert.Contains("/setacvalueindex " + Opt + " " + Sub + " " + Min + " 100", Args());
+            Assert.DoesNotContain(Args(), a => a.Contains("SCHEME_CURRENT"));
+        }
+
+        [Fact] public void PowerSetting_OpticxMissing_ReadsDefaultWithoutCreating()
+        {
+            Assert.Equal("5", OptSetting().ReadCurrent());
+            Assert.DoesNotContain(Args(), a => a.StartsWith("/duplicatescheme"));
+        }
+}
 }

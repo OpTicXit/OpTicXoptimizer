@@ -87,8 +87,8 @@ public class CatalogValidatorTests
         new ChangeSpec { Bcd = new BcdSpec { Element = element, Applied = applied, Default = def } };
     static ChangeSpec Scheme(string applied = "high-performance", string def = "balanced") =>
         new ChangeSpec { PowerScheme = new PowerSchemeSpec { Applied = applied, Default = def } };
-    static ChangeSpec Setting(string mode = "ac", string applied = "100", string def = "5", string sub = "54533251-82be-4824-96c1-47b60b740d00", string set = "893dee8e-2bef-41e0-89c6-b55d0929964c") =>
-        new ChangeSpec { PowerSetting = new PowerSettingSpec { Subgroup = sub, Setting = set, Mode = mode, Applied = applied, Default = def } };
+    static ChangeSpec Setting(string mode = "ac", string applied = "100", string def = "5", string sub = "54533251-82be-4824-96c1-47b60b740d00", string set = "893dee8e-2bef-41e0-89c6-b55d0929964c", string scheme = "opticx") =>
+        new ChangeSpec { PowerSetting = new PowerSettingSpec { Subgroup = sub, Setting = set, Mode = mode, Scheme = scheme, Applied = applied, Default = def } };
     static Action<TweakDefinition> With(ChangeSpec c) => t => t.Changes = new List<ChangeSpec> { c };
     static void ExpectOk(Action<TweakDefinition> change) { var t = Valid(); change(t); Assert.Empty(Run(t)); }
 
@@ -166,22 +166,21 @@ public class CatalogValidatorTests
     {
         var a = Valid("a"); var b = Valid("b"); b.Changes[0].Registry.Name = "other";
         var c = Valid("c"); With(Setting("ac"))(c);
-        var d = Valid("d"); With(Setting("dc"))(d);
+        var d = Valid("d"); With(Setting(set: "bc5038f7-23e0-4960-96da-33abaf5935ec"))(d);
         Assert.Empty(Run(a, b, c, d));
     }
 
-    [Fact] public void PowerSchemeAndSettingInSameProfile_Rejected()
+    [Fact] public void Validator_SchemeAndSettingsTogetherNowOk()
     {
-        var a = Valid("a"); With(Scheme())(a);
+        var a = Valid("a"); With(Scheme("opticx"))(a);
         var b = Valid("b"); With(Setting())(b);
-        Assert.Contains(Run(a, b), e => e.StartsWith("b:") && e.Contains("power-scheme"));
+        Assert.Empty(Run(a, b));
     }
 
-    [Fact] public void PowerSchemeAndSettingInDifferentProfiles_Ok()
+    [Fact] public void Validator_PowerSettingNeedsOpticxAc()
     {
-        var a = Valid("a"); With(Scheme())(a); a.Profiles = new List<string> { "extremo", "torneo", "hardcore" };
-        var b = Valid("b"); With(Setting())(b); b.Profiles = new List<string>();
-        Assert.Empty(Run(a, b));
+        ExpectBroken("opticx", With(Setting(scheme: null)));
+        ExpectBroken("opticx", With(Setting(mode: "dc")));
     }
 
     static ChangeSpec PowAttr(string applied = "visible", string def = null) => new ChangeSpec { PowerAttributes = new PowerAttributesSpec { Applied = applied } };

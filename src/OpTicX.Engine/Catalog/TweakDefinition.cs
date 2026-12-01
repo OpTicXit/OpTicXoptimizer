@@ -16,7 +16,7 @@ namespace OpTicX.Engine.Catalog
     // balanced|high-performance|power-saver or GUID
     public class PowerSchemeSpec { public string Applied { get; set; } public string Default { get; set; } }
     // Mode: ac|dc
-    public class PowerSettingSpec { public string Subgroup { get; set; } public string Setting { get; set; } public string Mode { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    public class PowerSettingSpec { public string Subgroup { get; set; } public string Setting { get; set; } public string Mode { get; set; } public string Scheme { get; set; } public string Applied { get; set; } public string Default { get; set; } }
 
     // One change per Enum\<Enumerator>\*\* instance whose Service is in Services. Kind: dword|binary.
     public class DeviceSpec { public string Enumerator { get; set; } public List<string> Services { get; set; } public string Subkey { get; set; } public string Name { get; set; } public string Kind { get; set; } public string Applied { get; set; } public string Default { get; set; } }

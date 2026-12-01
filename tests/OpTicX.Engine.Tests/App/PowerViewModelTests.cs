@@ -272,7 +272,7 @@ public class PowerViewModelTests : IDisposable
                 {
                     Id = "t", Group = "g", Category = "c", Risk = "low", Type = "toggle", Profiles = new List<string>(),
                     Name = new LocalizedText { Es = "n", En = "n" }, Does = new LocalizedText { Es = "d", En = "d" }, Tradeoff = new LocalizedText(),
-                    Changes = new List<ChangeSpec> { new ChangeSpec { PowerSetting = new PowerSettingSpec { Subgroup = sub, Setting = set, Mode = "ac", Applied = "100", Default = "5" } } },
+                    Changes = new List<ChangeSpec> { new ChangeSpec { PowerSetting = new PowerSettingSpec { Subgroup = sub, Setting = set, Mode = "ac", Scheme = "opticx", Applied = "100", Default = "5" } } },
                 },
             },
         });
@@ -281,6 +281,7 @@ public class PowerViewModelTests : IDisposable
         Assert.NotEmpty(validate(SubCpu.ToUpperInvariant(), SetMin));
         Assert.NotEmpty(validate("SUB_PROCESSOR", "PROCTHROTTLEMIN"));
 
+        // The screen keeps the active-scheme 4-part key; catalog entries use the 5-part opticx key.
         var catalogKey = new PowerSettingChange(new PowerSettingSpec { Subgroup = SubCpu, Setting = SetMin, Mode = "ac" }, cmd).Key;
         var v = Vm();
         cmd.Default = new CommandResult { ExitCode = 0, Output = "0x00000000 0x00000001 0x00000001" };

@@ -8,11 +8,11 @@ using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.Engine.Power
 {
-    // Backup keys written by the power settings screen, and the changes that revert them.
+    // Backup keys (4-part, active scheme) written by the power settings screen, and the changes that revert them.
     public static class PowerBackupKeys
     {
         public static IReadOnlyList<string> Saved(TweakEngine engine) =>
-            engine.SavedKeys(Scope.Machine, "power-setting:").Concat(engine.SavedKeys(Scope.Machine, "power-attr:")).ToList();
+            engine.SavedKeys(Scope.Machine, "power-setting:").Where(k => k.Split(':').Length == 4).Concat(engine.SavedKeys(Scope.Machine, "power-attr:")).ToList();
 
         // Only well-formed keys with GUID parts become changes (the parts end up in powercfg arguments).
         public static IChange ChangeFor(string key, ICommandRunner commands, IRegistry registry)

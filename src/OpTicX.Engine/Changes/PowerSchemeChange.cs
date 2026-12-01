@@ -9,6 +9,8 @@ namespace OpTicX.Engine.Changes
     public class PowerSchemeChange : IChange
     {
         static readonly Regex GuidRx = new Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
+        public const string OpticxGuid = "5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b1";
+        const string HighGuid = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c", BalancedGuid = "381b4222-f694-41f0-9685-ff5bb260df2e";
         readonly PowerSchemeSpec _spec;
         readonly ICommandRunner _runner;
 
@@ -24,8 +26,9 @@ namespace OpTicX.Engine.Changes
         {
             switch ((v ?? "").Trim().ToLowerInvariant())
             {
-                case "balanced": return "381b4222-f694-41f0-9685-ff5bb260df2e";
-                case "high-performance": return "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c";
+                case "balanced": return BalancedGuid;
+                case "high-performance": return HighGuid;
+                case "opticx": return OpticxGuid;
                 case "power-saver": return "a1841308-3541-4fab-bc81-f71556f20b4a";
             }
             var m = GuidRx.Match(v ?? "");
@@ -33,11 +36,25 @@ namespace OpTicX.Engine.Changes
             throw new ArgumentException("Unknown power scheme: " + v);
         }
 
-        string Powercfg(string args)
+        string Powercfg(string args) => PowercfgOk(_runner, args);
+
+        static string PowercfgOk(ICommandRunner runner, string args)
         {
-            var r = _runner.Run("powercfg.exe", args);
+            var r = runner.Run("powercfg.exe", args);
             if (r.ExitCode != 0) throw new InvalidOperationException("powercfg " + args + " failed (" + r.ExitCode + "): " + r.Output);
             return r.Output ?? "";
+        }
+
+        // True when the OpTicX scheme exists in powercfg /list.
+        public static bool OpticxExists(ICommandRunner runner) => PowercfgOk(runner, "/list").ToLowerInvariant().Contains(OpticxGuid);
+
+        // Creates the OpTicX scheme (copy of High performance, else Balanced) when missing; does not activate it.
+        public static void EnsureOpticx(ICommandRunner runner)
+        {
+            if (OpticxExists(runner)) return;
+            if (runner.Run("powercfg.exe", "/duplicatescheme " + HighGuid + " " + OpticxGuid).ExitCode != 0)
+                PowercfgOk(runner, "/duplicatescheme " + BalancedGuid + " " + OpticxGuid);
+            PowercfgOk(runner, "/changename " + OpticxGuid + " \"OpTicX Alto rendimiento\"");
         }
 
         public string ReadCurrent()
@@ -50,7 +67,8 @@ namespace OpTicX.Engine.Changes
         public void Write(string value)
         {
             var guid = Resolve(value);
-            if (!Powercfg("/list").ToLowerInvariant().Contains(guid))
+            if (guid == OpticxGuid) EnsureOpticx(_runner);
+            else if (!Powercfg("/list").ToLowerInvariant().Contains(guid))
                 Powercfg("/duplicatescheme " + guid + " " + guid);
             Powercfg("/setactive " + guid);
         }
