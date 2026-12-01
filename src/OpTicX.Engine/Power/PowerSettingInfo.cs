@@ -1,0 +1,16 @@
+using System.Collections.Generic;
+
+namespace OpTicX.Engine.Power
+{
+    public class PowerOption { public uint Value; public string Name; }
+
+    public class PowerSettingInfo
+    {
+        public string SubgroupGuid, SubgroupName, SettingGuid, Name, Description;
+        public bool Hidden;
+        public uint Ac, Dc, AcDefault, DcDefault;
+        public IReadOnlyList<PowerOption> Options = new PowerOption[0]; // empty when the setting is a range
+        public uint? Min, Max, Increment;
+        public string Units;
+    }
+}

@@ -14,5 +14,6 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="..\..\catalog\**\*" Link="catalog\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\catalog-notes\**\*" Link="catalog-notes\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

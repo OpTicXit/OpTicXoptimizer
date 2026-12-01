@@ -4,6 +4,7 @@ using System.Linq;
 using OpTicX.Engine.Backup;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Changes;
+using OpTicX.Engine.Power;
 using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.Engine.Engine
@@ -16,13 +17,19 @@ namespace OpTicX.Engine.Engine
         public Func<string, Action<string>, bool> CreateRestorePoint;
         public string ProfileFile;
         public Action<string> Log; // optional
+        public IPowerSettingsReader PowerSettings;
+        public PowerNotes PowerNotes;
+        public IRegistry Registry; // same instances the ChangeFactory uses, for standalone power changes
+        public ICommandRunner Commands;
         public Action<string> EnsureDataDir; // prepares the profile file's folder; null = Directory.CreateDirectory
 
         public static CliContext CreateDefault(string catalogDir)
         {
             var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer");
             var log = new FileLog(Path.Combine(dir, "log.txt"), SecureDataDirectory.Ensure).Write;
-            var factory = new ChangeFactory(new WindowsRegistry(), new ProcessRunner(), new ComTaskScheduler());
+            var registry = new WindowsRegistry();
+            var commands = new ProcessRunner();
+            var factory = new ChangeFactory(registry, commands, new ComTaskScheduler());
             var sys = SystemInfo.Detect();
             return new CliContext
             {
@@ -32,6 +39,10 @@ namespace OpTicX.Engine.Engine
                 CreateRestorePoint = RestorePoint.TryCreate,
                 ProfileFile = Path.Combine(dir, "profile.txt"),
                 Log = log,
+                PowerSettings = new PowrProfReader(),
+                PowerNotes = PowerNotes.Load(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(catalogDir.TrimEnd('\\', '/'))), "catalog-notes", "power-notes.yml")),
+                Registry = registry,
+                Commands = commands,
                 EnsureDataDir = SecureDataDirectory.Ensure,
             };
         }
