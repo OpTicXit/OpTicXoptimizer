@@ -63,7 +63,7 @@ namespace OpTicX.Engine.Catalog
                 var tweakKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var c in changes)
                 {
-                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting }.Where(x => x != null).ToList();
+                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device }.Where(x => x != null).ToList();
                     if (specs.Count != 1) { err("change must have exactly one change type"); continue; }
 
                     string applied, def, key;
@@ -107,6 +107,18 @@ namespace OpTicX.Engine.Catalog
                         applied = c.PowerScheme.Applied; def = c.PowerScheme.Default; key = "power-scheme";
                         valueOk = v => SchemeAliases.Contains(v) || (v != null && Guid.IsMatch(v));
                         valueError = "bad power scheme (alias or GUID)";
+                    }
+                    else if (c.Device != null)
+                    {
+                        var d = c.Device;
+                        applied = d.Applied; def = d.Default; key = "device:" + d.Enumerator + ":" + d.Subkey + "\\" + d.Name;
+                        if (!IsToken(d.Enumerator)) err("bad token in device enumerator '" + d.Enumerator + "'");
+                        if (d.Services == null || d.Services.Count == 0 || d.Services.Any(s => !IsToken(s))) err("bad token in device services");
+                        if (Blank(d.Subkey)) err("missing device subkey");
+                        if (Blank(d.Name)) err("missing device name");
+                        if (d.Kind != "dword" && d.Kind != "binary") err("bad device kind '" + d.Kind + "' (dword or binary)");
+                        valueOk = d.Kind == "dword" ? v => v == Absent || CanonicalUInt(v) : (Func<string, bool>)(v => v == Absent || (v != null && v.Length > 0 && v.Length % 2 == 0 && Regex.IsMatch(v, "^[0-9a-f]+$")));
+                        valueError = "device value is not <absent>, a canonical decimal (dword) or lowercase even-length hex (binary)";
                     }
                     else
                     {

@@ -176,4 +176,42 @@ public class CatalogValidatorTests
         var b = Valid("b"); With(Setting())(b); b.Profiles = new List<string>();
         Assert.Empty(Run(a, b));
     }
+
+    static ChangeSpec Dev(string kind = "dword", string applied = "0", string def = "1", string name = "n") => new ChangeSpec { Device = new DeviceSpec {
+        Enumerator = "USB", Services = new List<string> { "hidusb" }, Subkey = "Device Parameters", Name = name, Kind = kind, Applied = applied, Default = def } };
+
+    [Fact] public void Device_Valid_HasNoErrors()
+    {
+        var t = Valid(); t.Changes = new List<ChangeSpec> { Dev(), Dev("binary", "04", "<absent>", "m") };
+        Assert.Empty(Run(t));
+    }
+
+    [Fact] public void Device_BadKind() => ExpectBroken("device", t => t.Changes = new List<ChangeSpec> { Dev("string") });
+
+    [Fact] public void Device_BadBinaryValue()
+    {
+        foreach (var bad in new[] { "4", "0G", "0A" })
+            ExpectBroken("device value", t => t.Changes = new List<ChangeSpec> { Dev("binary", bad, "00") });
+    }
+
+    [Fact] public void Device_BadToken_EmptyNames()
+    {
+        ExpectBroken("device", t => { var d = Dev(); d.Device.Enumerator = "U SB"; t.Changes = new List<ChangeSpec> { d }; });
+        ExpectBroken("device", t => { var d = Dev(); d.Device.Services = new List<string> { "a;b" }; t.Changes = new List<ChangeSpec> { d }; });
+        ExpectBroken("device", t => { var d = Dev(); d.Device.Subkey = ""; t.Changes = new List<ChangeSpec> { d }; });
+        ExpectBroken("device", t => { var d = Dev(); d.Device.Name = " "; t.Changes = new List<ChangeSpec> { d }; });
+    }
+
+    [Fact] public void Device_DuplicateAcrossTweaks()
+    {
+        var a = Valid("a"); a.Changes = new List<ChangeSpec> { Dev() };
+        var b = Valid("b"); b.Changes = new List<ChangeSpec> { Dev() };
+        Assert.Contains(Run(a, b), e => e.StartsWith("b") && e.Contains("also used by tweak 'a'"));
+    }
+
+    [Fact] public void Device_PlusRegistry_NotExactlyOneType()
+    {
+        var c = Dev(); c.Registry = Valid().Changes[0].Registry;
+        ExpectBroken("exactly one change type", t => t.Changes = new List<ChangeSpec> { c });
+    }
 }

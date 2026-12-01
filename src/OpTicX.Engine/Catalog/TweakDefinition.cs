@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+﻿﻿﻿using System.Collections.Generic;
 
 namespace OpTicX.Engine.Catalog
 {
@@ -18,6 +18,9 @@ namespace OpTicX.Engine.Catalog
     // Mode: ac|dc
     public class PowerSettingSpec { public string Subgroup { get; set; } public string Setting { get; set; } public string Mode { get; set; } public string Applied { get; set; } public string Default { get; set; } }
 
+    // One change per Enum\<Enumerator>\*\* instance whose Service is in Services. Kind: dword|binary.
+    public class DeviceSpec { public string Enumerator { get; set; } public List<string> Services { get; set; } public string Subkey { get; set; } public string Name { get; set; } public string Kind { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+
     // Exactly one member is non-null.
     public class ChangeSpec
     {
@@ -27,6 +30,7 @@ namespace OpTicX.Engine.Catalog
         public BcdSpec Bcd { get; set; }
         public PowerSchemeSpec PowerScheme { get; set; }
         public PowerSettingSpec PowerSetting { get; set; }
+        public DeviceSpec Device { get; set; }
     }
 
     public class TweakDefinition
