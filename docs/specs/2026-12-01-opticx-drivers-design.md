@@ -114,11 +114,13 @@ old-pc:  { pros: ..., cons: ... }
 
 **Búsqueda (de más concreta a más general), así ningún driver se queda sin notas:**
 1. marca + tipo (p. ej. AMD + Pantalla);
-2. marca;
-3. tipo (por GUID de clase);
+2. tipo (por GUID de clase);
+3. marca;
 4. nota genérica "Otro dispositivo".
 
-Las marcas se reconocen por el `Provider`/`ProviderName` con una lista de alias por marca (p. ej. "Advanced Micro Devices", "AMD"). Una marca desconocida usa la nota de su tipo, y la pantalla indica "Notas generales del tipo".
+El tipo va antes que la marca porque una nota de marca es amplia (p. ej. Microsoft firma la batería, el teclado y el USB) y la del tipo describe mejor el dispositivo. Si la marca tiene nota y no es la elegida, la fila añade debajo del resumen una línea "Sobre {marca}: {resumen de la marca}".
+
+Las marcas se reconocen por el `Provider`/`ProviderName` con una lista de alias por marca (p. ej. "Advanced Micro Devices", "AMD"). Cuando la nota elegida es la del tipo o la genérica, la pantalla indica "Notas generales del tipo".
 
 **Contenido v1:**
 - **Tipos:** pantalla/gráfica, audio, red cableada, Wi-Fi, Bluetooth, sistema/chipset, almacenamiento (controladoras SATA/NVMe/RAID), USB, ratón, teclado, HID, cámara, biométrico, batería, monitor, impresora, puertos/serie, sensores, firmware, extensión, componente de software, procesador.

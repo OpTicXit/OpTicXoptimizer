@@ -175,9 +175,12 @@ Objetivo: anotar el `AcDefault` de los 8 ajustes de `power-notes.yml` en máquin
    - Esperado: pide confirmación, crea un punto de restauración, guarda la copia y borra el driver. La copia aparece en "Copias" con nombre, versión, tamaño y fecha.
 4. En "Copias", pulsa "Restaurar" en esa copia.
    - Esperado: "Driver restaurado." y el driver vuelve a la lista.
-5. Pulsa "Borrar copia".
+5. Marca otra vez ese mismo driver restaurado y pulsa "Borrar marcados (1)".
+   - Esperado: no se borra y el resultado dice "Ya hay una copia de este driver; bórrala antes de borrarlo otra vez". La copia sigue igual.
+6. Pulsa "Borrar copia".
    - Esperado: pide confirmación, la copia desaparece de la lista y de disco.
-6. Comprobaciones pendientes en el PC real (spec de drivers, §6):
+7. Comprobaciones pendientes en el PC real (spec de drivers, §6):
+   - No hay dos paquetes con el mismo `oemN.inf` (si los hay, no se pueden marcar).
    - Formato binario de `Version` (fecha y versión) en Windows 10 22H2 y 11. Si no coincide, hay que mostrar los valores del dispositivo (`DriverVersion`/`DriverDate`) y "desconocida" en paquetes sin uso.
    - `pnputil /delete-driver` sin `/force` se niega con paquetes en uso, incluidos los de tipo Extensión.
    - Exportar y luego `/add-driver` deja el paquete igual que estaba (mismo `oemN.inf` o uno nuevo: se acepta cualquiera de los dos).
