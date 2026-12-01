@@ -135,6 +135,40 @@ namespace OpTicX.Engine.Tests
         }
 
         [Fact]
+        public void Bad_blob_package_is_not_markable()
+        {
+            // An unreadable Version blob leaves ClassGuid empty and Version null.
+            var r = DriverClassifier.Classify(
+                new[] { Pkg("oem1.inf", "a.inf", null, Guid.Empty), Pkg("oem2.inf", "b.inf", "1.0.0.0") },
+                new DriverDevice[0], new HashSet<Guid> { Gpu });
+            var e = Row(r, "oem1.inf");
+            Assert.False(e.CanMark);
+            Assert.True(e.CannotTellUse);
+            Assert.True(Row(r, "oem2.inf").CanMark);
+        }
+
+        [Fact]
+        public void Unknown_class_package_is_not_markable()
+        {
+            var other = new Guid("11111111-2222-3333-4444-555555555555");
+            var r = DriverClassifier.Classify(
+                new[] { Pkg("oem1.inf", "a.inf", "1.0.0.0", other), Pkg("oem2.inf", "a.inf", "2.0.0.0", other) },
+                new DriverDevice[0], new HashSet<Guid> { Gpu });
+            Assert.Equal(DriverStatus.OldVersion, Row(r, "oem1.inf").Status);
+            Assert.All(r, e => { Assert.False(e.CanMark); Assert.True(e.CannotTellUse); });
+        }
+
+        [Fact]
+        public void Shared_published_name_is_not_markable()
+        {
+            var r = DriverClassifier.Classify(
+                new[] { Pkg("oem1.inf", "a.inf", "1.0.0.0"), Pkg("OEM1.INF", "a.inf", "2.0.0.0"), Pkg("oem2.inf", "b.inf", "1.0.0.0") },
+                new DriverDevice[0]);
+            Assert.All(r.Where(e => e.OriginalInf == "a.inf"), e => { Assert.False(e.CanMark); Assert.True(e.CannotTellUse); });
+            Assert.True(Row(r, "oem2.inf").CanMark);
+        }
+
+        [Fact]
         public void InfPath_match_ignores_case()
         {
             var r = DriverClassifier.Classify(new[] { Pkg("oem5.inf", "a.inf", "1.0.0.0") }, new[] { Dev("OEM5.INF") });

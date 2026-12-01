@@ -29,7 +29,7 @@ namespace OpTicX.Engine.Tests
         }
 
         [Fact]
-        public void Find_prefers_vendor_class_then_vendor_then_class_then_generic()
+        public void Find_prefers_vendor_class_then_class_then_vendor_then_generic()
         {
             var d = Data();
             var m = DriverNotes.From(d).Find("AMD", Display);
@@ -37,13 +37,13 @@ namespace OpTicX.Engine.Tests
 
             d.VendorClasses.Clear();
             m = DriverNotes.From(d).Find("AMD", Display);
-            Assert.Equal(DriverNoteLevel.Vendor, m.Level); Assert.Equal("vendor", m.Note.Name.Es);
-
-            d.Vendors["amd"].Note = null;
-            m = DriverNotes.From(d).Find("AMD", Display);
             Assert.Equal(DriverNoteLevel.Class, m.Level); Assert.Equal("class", m.Note.Name.Es);
 
             d.Classes.Clear();
+            m = DriverNotes.From(d).Find("AMD", Display);
+            Assert.Equal(DriverNoteLevel.Vendor, m.Level); Assert.Equal("vendor", m.Note.Name.Es);
+
+            d.Vendors["amd"].Note = null;
             m = DriverNotes.From(d).Find("AMD", Display);
             Assert.Equal(DriverNoteLevel.Generic, m.Level); Assert.Equal("generic", m.Note.Name.Es);
 
@@ -77,6 +77,15 @@ namespace OpTicX.Engine.Tests
             Assert.Equal(DriverNoteLevel.Class, m.Level);
             m = DriverNotes.From(Data()).Find(null, Display);
             Assert.Equal(DriverNoteLevel.Class, m.Level);
+        }
+
+        [Fact]
+        public void VendorNote_returns_brand_note_or_null()
+        {
+            var n = DriverNotes.From(Data());
+            Assert.Equal("vendor", n.VendorNote("Advanced Micro Devices, Inc.").Name.Es);
+            Assert.Null(n.VendorNote("Contoso"));
+            Assert.Null(n.VendorNote(null));
         }
 
         [Fact]

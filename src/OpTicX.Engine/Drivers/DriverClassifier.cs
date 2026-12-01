@@ -18,7 +18,8 @@ namespace OpTicX.Engine.Drivers
             new Guid("1ed2bbf9-11f0-4084-b21f-ad83a8e6dcdc"), // PrintQueue
         };
 
-        public static IReadOnlyList<DriverEntry> Classify(IReadOnlyList<DriverPackage> packages, IReadOnlyList<DriverDevice> devices)
+        // knownClasses: the class GUIDs Windows lists (DriverStoreReader.ReadClassNames); null skips that check.
+        public static IReadOnlyList<DriverEntry> Classify(IReadOnlyList<DriverPackage> packages, IReadOnlyList<DriverDevice> devices, ISet<Guid> knownClasses = null)
         {
             var result = new List<DriverEntry>();
             var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -43,9 +44,17 @@ namespace OpTicX.Engine.Drivers
                 });
             }
 
+            // Two packages under one oemN.inf: pnputil would act on whichever is active, maybe not the row shown.
+            var shared = new HashSet<string>(packages.Where(p => p.PublishedName != null)
+                .GroupBy(p => p.PublishedName, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key),
+                StringComparer.OrdinalIgnoreCase);
+
             foreach (var p in packages)
             {
                 if (!p.IsThirdParty || used.Contains(p.PublishedName)) continue;
+                // Unknown type (unreadable blob or class Windows does not list) or shared name: never markable.
+                bool unsure = p.ClassGuid == Guid.Empty || (knownClasses != null && !knownClasses.Contains(p.ClassGuid))
+                    || shared.Contains(p.PublishedName);
                 bool old = packages.Any(o => !ReferenceEquals(o, p) && IsGreater(o, p));
                 bool hidden = HiddenUseClasses.Contains(p.ClassGuid);
                 result.Add(new DriverEntry
@@ -56,8 +65,8 @@ namespace OpTicX.Engine.Drivers
                     VersionText = p.Version?.ToString(),
                     Date = p.Date,
                     Status = old ? DriverStatus.OldVersion : DriverStatus.Unused,
-                    CanMark = old || !hidden,
-                    CannotTellUse = !old && hidden,
+                    CanMark = !unsure && (old || !hidden),
+                    CannotTellUse = unsure || (!old && hidden),
                     PublishedName = p.PublishedName,
                     OriginalInf = p.OriginalInf,
                     PackageId = p.Id,

@@ -8,7 +8,7 @@ using YamlDotNet.Serialization.NamingConventions;
 
 namespace OpTicX.Engine.Drivers
 {
-    public enum DriverRemoval { Removed, NoSpace, ExportFailed, DeleteFailed, Invalid }
+    public enum DriverRemoval { Removed, NoSpace, ExportFailed, DeleteFailed, Invalid, BackupExists }
 
     public class DriverRemovalResult
     {
@@ -74,7 +74,10 @@ namespace OpTicX.Engine.Drivers
             var result = new DriverRemovalResult { Items = items };
             if (entries == null || entries.Count == 0) return result;
 
-            result.RestorePointCreated = _restorePoint("OpTicXoptimizer: borrar drivers", _log);
+            // No restore point when nothing in the batch can be removed.
+            bool anyValid = false;
+            foreach (var e in entries) anyValid |= IsValid(e);
+            if (anyValid) result.RestorePointCreated = _restorePoint("OpTicXoptimizer: borrar drivers", _log);
             for (int i = 0; i < entries.Count; i++)
             {
                 items.Add(new KeyValuePair<DriverEntry, DriverRemoval>(entries[i], RemoveOne(entries[i], className)));
@@ -98,8 +101,16 @@ namespace OpTicX.Engine.Drivers
             try
             {
                 _ensureDir(_root);
-                // Never reuse or delete an existing backup of the same package.
-                if (Directory.Exists(folder)) { _log("Driver " + e.PublishedName + " export refused: backup folder already exists (" + e.PackageId + ")"); return DriverRemoval.ExportFailed; }
+                if (Directory.Exists(folder))
+                {
+                    // Never reuse or delete a real backup of the same package (e.g. after a restore).
+                    if (ReadCard(folder) != null) { _log("Driver " + e.PublishedName + " not removed: a backup already exists (" + e.PackageId + ")"); return DriverRemoval.BackupExists; }
+                    // No valid card: an orphan left by an interrupted run, never listed, so clear it.
+                    if (!IsDirectChild(folder)) { _log("Driver " + e.PublishedName + " export refused: orphan folder outside backup root"); return DriverRemoval.ExportFailed; }
+                    _log("Driver " + e.PublishedName + ": deleting orphan backup folder " + e.PackageId);
+                    DeleteFolder(folder);
+                    if (Directory.Exists(folder)) return DriverRemoval.ExportFailed;
+                }
                 Directory.CreateDirectory(folder);
             }
             catch (Exception ex) { _log("Driver " + e.PublishedName + " export failed: " + ex.Message); return DriverRemoval.ExportFailed; }
@@ -113,8 +124,10 @@ namespace OpTicX.Engine.Drivers
                 return DriverRemoval.ExportFailed;
             }
             _log("pnputil /export-driver " + e.PublishedName + " (package " + e.PackageId + ") exit " + export.ExitCode);
-            if (!Ok(export.ExitCode) || !File.Exists(Path.Combine(folder, e.OriginalInf)))
+            bool infThere = File.Exists(Path.Combine(folder, e.OriginalInf));
+            if (!Ok(export.ExitCode) || !infThere)
             {
+                if (Ok(export.ExitCode)) _log("pnputil /export-driver " + e.PublishedName + ": export ok but " + e.OriginalInf + " not found in backup folder");
                 DeleteFolder(folder);
                 return DriverRemoval.ExportFailed;
             }
@@ -160,24 +173,32 @@ namespace OpTicX.Engine.Drivers
             var list = new List<DriverBackup>();
             if (!Ensure()) return list;
             if (!Directory.Exists(_root)) return list;
-            var de = new DeserializerBuilder().WithNamingConvention(HyphenatedNamingConvention.Instance).IgnoreUnmatchedProperties().Build();
             foreach (var dir in Directory.GetDirectories(_root))
             {
-                try
-                {
-                    var yml = Path.Combine(dir, YmlName);
-                    if (!File.Exists(yml)) continue;
-                    var b = de.Deserialize<DriverBackup>(File.ReadAllText(yml));
-                    var id = Path.GetFileName(dir);
-                    // The card must belong to its own folder and carry a safe INF name.
-                    if (b == null || b.PackageId != id || !IsBackupId(id) || b.OriginalInf == null || !InfRx.IsMatch(b.OriginalInf)) continue;
-                    b.Folder = dir;
-                    b.SizeBytes = _folderSize(dir);
-                    list.Add(b);
-                }
-                catch (Exception) { /* unreadable card: ignore the folder */ }
+                var b = ReadCard(dir);
+                if (b == null) continue;
+                try { b.SizeBytes = _folderSize(dir); } catch (Exception) { continue; /* unreadable folder: ignore it */ }
+                list.Add(b);
             }
             return list;
+        }
+
+        // The folder's backup card, or null when it is missing, unreadable or does not belong to the folder.
+        static DriverBackup ReadCard(string dir)
+        {
+            try
+            {
+                var yml = Path.Combine(dir, YmlName);
+                if (!File.Exists(yml)) return null;
+                var b = new DeserializerBuilder().WithNamingConvention(HyphenatedNamingConvention.Instance).IgnoreUnmatchedProperties().Build()
+                    .Deserialize<DriverBackup>(File.ReadAllText(yml));
+                var id = Path.GetFileName(dir);
+                // The card must belong to its own folder and carry a safe INF name.
+                if (b == null || b.PackageId != id || !IsBackupId(id) || b.OriginalInf == null || !InfRx.IsMatch(b.OriginalInf)) return null;
+                b.Folder = dir;
+                return b;
+            }
+            catch (Exception) { return null; /* unreadable card */ }
         }
 
         public bool Restore(DriverBackup backup)

@@ -112,12 +112,49 @@ namespace OpTicX.Engine.Tests
         {
             var dir = Path.Combine(_root, "amdfendr.inf_amd64_x");
             Directory.CreateDirectory(dir);
+            var card = "package-id: amdfendr.inf_amd64_x\noriginal-inf: amdfendr.inf\n";
+            File.WriteAllText(Path.Combine(dir, "backup.yml"), card);
             File.WriteAllText(Path.Combine(dir, "keep.txt"), "x");
             var c = new ExportRunner();
             var r = Make(c).Remove(L(Entry()), Cls);
-            Assert.Equal(DriverRemoval.ExportFailed, r.Items[0].Value);
+            Assert.Equal(DriverRemoval.BackupExists, r.Items[0].Value);
             Assert.Empty(c.Calls);
             Assert.True(File.Exists(Path.Combine(dir, "keep.txt")));
+            Assert.Equal(card, File.ReadAllText(Path.Combine(dir, "backup.yml")));
+        }
+
+        [Fact] public void Orphan_backup_folder_is_replaced_and_package_removed()
+        {
+            // Left by a crash: no card, or a card ListBackups would not accept.
+            foreach (var yml in new[] { null, ": : not yaml [", "package-id: other_id\noriginal-inf: amdfendr.inf\n" })
+            {
+                var dir = Path.Combine(_root, "amdfendr.inf_amd64_x");
+                if (Directory.Exists(dir)) Directory.Delete(dir, true);
+                Directory.CreateDirectory(dir);
+                File.WriteAllText(Path.Combine(dir, "junk.txt"), "x");
+                if (yml != null) File.WriteAllText(Path.Combine(dir, "backup.yml"), yml);
+                var c = new ExportRunner();
+                var r = Make(c).Remove(L(Entry()), Cls);
+                Assert.Equal(DriverRemoval.Removed, r.Items[0].Value);
+                Assert.False(File.Exists(Path.Combine(dir, "junk.txt")));
+                Assert.Equal("amdfendr.inf_amd64_x", Make(c).ListBackups().Single().PackageId);
+            }
+        }
+
+        [Fact] public void All_invalid_batch_creates_no_restore_point()
+        {
+            var c = new ExportRunner();
+            var r = Make(c).Remove(L(Entry(can: false), Entry(pub: "x.inf")), Cls);
+            Assert.Equal(0, _restorePoints);
+            Assert.False(r.RestorePointCreated);
+            Assert.All(r.Items, i => Assert.Equal(DriverRemoval.Invalid, i.Value));
+            Assert.Empty(c.Calls);
+        }
+
+        [Fact] public void Export_ok_but_inf_missing_is_logged()
+        {
+            Make(new ExportRunner { CreateInf = false }).Remove(L(Entry()), Cls);
+            Assert.Contains(_log, s => s.Contains("export ok but amdfendr.inf not found in backup folder"));
         }
 
         [Fact] public void Delete_failure_removes_new_backup_and_continues()

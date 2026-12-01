@@ -59,7 +59,21 @@ namespace OpTicX.Engine.Drivers
 
         public DriverNotesData Data { get; private set; }
 
-        DriverNotes(DriverNotesData d) { Data = d; }
+        // One compiled whole-word regex per alias, in vendor order (VendorOf runs once per driver row).
+        readonly List<KeyValuePair<string, Regex>> aliases = new List<KeyValuePair<string, Regex>>();
+
+        DriverNotes(DriverNotesData d)
+        {
+            Data = d;
+            foreach (var kv in d.Vendors)
+            {
+                if (kv.Value.Aliases == null) continue;
+                foreach (var a in kv.Value.Aliases)
+                    if (!string.IsNullOrEmpty(a))
+                        aliases.Add(new KeyValuePair<string, Regex>(kv.Key, new Regex("(?<![A-Za-z0-9])" + Regex.Escape(a) + "(?![A-Za-z0-9])",
+                            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)));
+            }
+        }
 
         static Dictionary<string, T> Ci<T>(Dictionary<string, T> src)
         {
@@ -94,17 +108,16 @@ namespace OpTicX.Engine.Drivers
         public string VendorOf(string provider)
         {
             if (string.IsNullOrEmpty(provider)) return null;
-            foreach (var kv in Data.Vendors)
-            {
-                if (kv.Value.Aliases == null) continue;
-                foreach (var a in kv.Value.Aliases)
-                {
-                    if (string.IsNullOrEmpty(a)) continue;
-                    if (Regex.IsMatch(provider, "(?<![A-Za-z0-9])" + Regex.Escape(a) + "(?![A-Za-z0-9])",
-                        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) return kv.Key;
-                }
-            }
+            foreach (var a in aliases) if (a.Value.IsMatch(provider)) return a.Key;
             return null;
+        }
+
+        // The brand's own note, or null when the provider is no known brand or the brand has no note.
+        public DriverNote VendorNote(string provider)
+        {
+            var vendor = VendorOf(provider);
+            DriverVendor v;
+            return vendor != null && Data.Vendors.TryGetValue(vendor, out v) ? v.Note : null;
         }
 
         public DriverNote ClassNote(string typeKey)
@@ -114,6 +127,7 @@ namespace OpTicX.Engine.Drivers
             return n;
         }
 
+        // brand + type, then type, then brand, then generic: the type note fits a device better than a broad brand note.
         public DriverNoteMatch Find(string provider, string typeKey)
         {
             var vendor = VendorOf(provider);
@@ -122,9 +136,9 @@ namespace OpTicX.Engine.Drivers
             {
                 if (Data.VendorClasses.TryGetValue(vendor + "|" + typeKey, out n)) return M(n, DriverNoteLevel.VendorClass);
             }
+            if ((n = ClassNote(typeKey)) != null) return M(n, DriverNoteLevel.Class);
             DriverVendor v;
             if (vendor != null && Data.Vendors.TryGetValue(vendor, out v) && v.Note != null) return M(v.Note, DriverNoteLevel.Vendor);
-            if ((n = ClassNote(typeKey)) != null) return M(n, DriverNoteLevel.Class);
             return M(Data.Generic ?? BuiltInGeneric, DriverNoteLevel.Generic);
         }
 
