@@ -186,6 +186,18 @@ groups:
   usb-interrupts:
     page: torneo
     text: { es: "Interrupciones del USB (para 8000 Hz): si falla, el USB deja de funcionar hasta revertir", en: "USB interrupts (for 8000 Hz): if it fails, USB stops working until you revert" }
+  uac-off:
+    page: hardcore
+    text: { es: "UAC desactivado por completo: todo corre como administrador y las apps de la Tienda pueden no abrir", en: "UAC fully off: everything runs as administrator and Store apps may not open" }
+  wu-off:
+    page: hardcore
+    text: { es: "Windows Update desactivado: ningún parche, ni a mano; la Tienda y Game Pass pueden fallar", en: "Windows Update off: no patches, not even by hand; the Store and Game Pass may fail" }
+  settings-pages:
+    page: hardcore
+    text: { es: "Ocultar Seguridad y Recuperación en Configuración (Rendimiento: ninguno)", en: "Hide Security and Recovery in Settings (Performance: none)" }
+  optical-fs:
+    page: hardcore
+    text: { es: "Lectura de CD, DVD y UDF: puede dejar de leer discos y algunas .iso (Rendimiento: ninguno)", en: "CD, DVD and UDF reading: may stop reading discs and some .iso files (Performance: none)" }
 
 # Status line shown while AME runs the engine; {0} = profile name.
 status:

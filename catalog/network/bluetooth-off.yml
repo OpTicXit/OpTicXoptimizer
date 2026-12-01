@@ -1,0 +1,14 @@
+id: bluetooth-off
+group: bluetooth
+category: network
+profiles: []
+risk: medium
+windows: { min: 19045 }
+name:     { es: "Desactivar el Bluetooth", en: "Turn off Bluetooth" }
+does:     { es: "Desactiva el servicio de compatibilidad con Bluetooth (bthserv): Windows deja de buscar y emparejar dispositivos Bluetooth. Solo es un interruptor de la app; ningún perfil lo aplica.", en: "Turns off the Bluetooth Support Service (bthserv): Windows stops looking for and pairing Bluetooth devices. It is only an app switch; no profile applies it." }
+tradeoff: { es: "Los mandos, auriculares, ratones y teclados Bluetooth ya emparejados pueden dejar de funcionar, y no puedes emparejar otros, hasta volver a activarlo desde la app.", en: "Bluetooth controllers, headsets, mice and keyboards you already paired may stop working, and you can't pair new ones, until you turn it back on in the app." }
+type: toggle
+changes:
+  - service: { name: bthserv, applied: disabled, default: manual }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]

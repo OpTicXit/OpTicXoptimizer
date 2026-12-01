@@ -234,6 +234,19 @@ namespace OpTicX.Engine.Tests
         }
 
         [Fact]
+        public void AppOnlyGroups_NeedNoTextAndNeverShow()
+        {
+            var appOnly = T("wifi-off", "wifi", "seguro");
+            appOnly.Profiles = new List<string>();
+            var cat = Cat(T("a", "network", "seguro"), appOnly);
+            var text = Text(("network", "review"));
+            Assert.Empty(PlaybookGenerator.Validate(cat, text));
+            var g = PlaybookGenerator.Generate(cat, text, "es", "1");
+            Assert.DoesNotContain("wifi", g.Conf);
+            Assert.DoesNotContain("wifi", g.MainYml);
+        }
+
+        [Fact]
         public void RealPlaybookText_ValidatesAgainstRealCatalog()
         {
             var dir = new DirectoryInfo(Directory.GetCurrentDirectory());

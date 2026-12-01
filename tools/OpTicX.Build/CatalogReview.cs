@@ -1,0 +1,60 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using OpTicX.Engine.Catalog;
+
+namespace OpTicX.Build
+{
+    // docs/catalogo-revision.md: the list the author approves before publishing (spec 5.8). ES only.
+    public static class CatalogReview
+    {
+        static string Cell(string s) =>
+            string.IsNullOrWhiteSpace(s) ? "—" : s.Replace("|", @"\|").Replace("\r\n", " ").Replace('\r', ' ').Replace('\n', ' ');
+
+        static string Options(TweakDefinition t)
+        {
+            var o = (t.OptIn ? new[] { "opt-in" } : new string[0]).Concat(t.Conditions ?? new List<string>()).ToList();
+            return o.Count == 0 ? "—" : string.Join(", ", o.Select(x => "`" + x + "`"));
+        }
+
+        // Writes one table and returns its rows in table order (for the sources list).
+        static List<TweakDefinition> Table(StringBuilder sb, IEnumerable<TweakDefinition> tweaks)
+        {
+            var list = tweaks.OrderBy(t => t.Group, StringComparer.Ordinal).ThenBy(t => t.Id, StringComparer.Ordinal).ToList();
+            if (list.Count == 0) { sb.Append("Sin funciones nuevas.\n"); return list; }
+            sb.Append("| Grupo | Función | Riesgo | Opciones | Nombre | Qué hace | Qué pierdes |\n|---|---|---|---|---|---|---|\n");
+            foreach (var t in list)
+                sb.Append("| `").Append(Cell(t.Group)).Append("` | `").Append(Cell(t.Id)).Append("` | ").Append(Cell(t.Risk)).Append(" | ").Append(Options(t))
+                  .Append(" | ").Append(Cell(t.Name?.Es)).Append(" | ").Append(Cell(t.Does?.Es)).Append(" | ").Append(Cell(t.Tradeoff?.Es)).Append(" |\n");
+            return list;
+        }
+
+        public static string Render(Catalog catalog, PlaybookText text)
+        {
+            var ladder = CatalogValidator.KnownProfiles;
+            // Lowest profile of each tweak; -1 = app only.
+            int First(TweakDefinition t) => Array.FindIndex(ladder, p => t.Profiles?.Contains(p) == true);
+
+            var sb = new StringBuilder("# Revisión del catálogo\n\n");
+            sb.Append("Generado con `dotnet run --project tools/OpTicX.Build -c Release -- --review`. No lo edites a mano: cambia el catálogo y vuelve a generarlo.\n\n");
+            sb.Append("Cada perfil incluye todo lo del anterior, así que cada función aparece solo en el primer perfil que la trae. ");
+            sb.Append("Opciones: `opt-in` = desmarcada por defecto; `desktop-only` = no disponible en portátiles; `laptop-warn` = aviso en portátiles; `tamper-off` = necesita la Protección contra alteraciones apagada.\n");
+            var ordered = new List<TweakDefinition>();
+            for (var i = 0; i < ladder.Length; i++)
+            {
+                ProfileText pt = null;
+                text.Profiles?.TryGetValue(ladder[i], out pt);
+                sb.Append("\n## ").Append(pt?.Name?.Es ?? ladder[i]).Append("\n\n");
+                ordered.AddRange(Table(sb, catalog.Tweaks.Where(t => First(t) == i)));
+            }
+            sb.Append("\n## Solo en la app\n\nInterruptores de la app: ningún perfil los aplica y no aparecen en el playbook.\n\n");
+            ordered.AddRange(Table(sb, catalog.Tweaks.Where(t => First(t) < 0)));
+
+            sb.Append("\n## Fuentes\n\n");
+            foreach (var t in ordered)
+                sb.Append("- `").Append(t.Id).Append("`: ").Append(string.Join(", ", t.Sources ?? new List<string>())).Append('\n');
+            return sb.ToString();
+        }
+    }
+}

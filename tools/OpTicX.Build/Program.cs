@@ -29,6 +29,14 @@ namespace OpTicX.Build
             var errors = CatalogValidator.Validate(catalog).Concat(PlaybookGenerator.Validate(catalog, text)).ToList();
             if (errors.Count > 0) { foreach (var e in errors) Console.Error.WriteLine(e); return 3; }
 
+            if (args.Contains("--review"))
+            {
+                var review = Path.Combine(root, "docs", "catalogo-revision.md");
+                File.WriteAllText(review, CatalogReview.Render(catalog, text), Utf8);
+                Console.WriteLine("Creado: " + review);
+                return 0;
+            }
+
             var appDir = Path.Combine(root, "src", "OpTicX.App", "bin", config, "net48");
             var cliDir = Path.Combine(root, "src", "OpTicX.Cli", "bin", config, "net48");
             var appExe = Path.Combine(appDir, "OpTicXoptimizer.exe");

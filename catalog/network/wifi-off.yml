@@ -1,0 +1,14 @@
+id: wifi-off
+group: wifi
+category: network
+profiles: []
+risk: medium
+windows: { min: 19045 }
+name:     { es: "Desactivar el Wi-Fi", en: "Turn off Wi-Fi" }
+does:     { es: "Desactiva el servicio Configuración automática de WLAN (WlanSvc): Windows deja de buscar y usar redes Wi-Fi. Solo es un interruptor de la app; ningún perfil lo aplica.", en: "Turns off the WLAN AutoConfig service (WlanSvc): Windows stops looking for and using Wi-Fi networks. It is only an app switch; no profile applies it." }
+tradeoff: { es: "Sin Wi-Fi: si el PC solo se conecta por Wi-Fi, te quedas sin internet hasta volver a activarlo desde la app. Tampoco puedes compartir la conexión como zona Wi-Fi.", en: "No Wi-Fi: if the PC only connects over Wi-Fi, you lose internet until you turn it back on in the app. You also can't share the connection as a Wi-Fi hotspot." }
+type: toggle
+changes:
+  - service: { name: WlanSvc, applied: disabled, default: auto }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"]

@@ -23,8 +23,10 @@ namespace OpTicX.Build
         // review accepts any profile; warning pages rank as the profile of the same name.
         static int Rank(string pageOrProfile) => pageOrProfile == "review" ? 0 : Array.IndexOf(Ladder, pageOrProfile);
 
+        // App-only groups (no tweak in any profile, e.g. Wi-Fi) have no playbook text and never reach AME.
         static List<IGrouping<string, TweakDefinition>> ToggleGroups(Catalog catalog) =>
-            catalog.Tweaks.Where(t => t.Type == "toggle").GroupBy(t => t.Group).OrderBy(g => g.Key, StringComparer.Ordinal).ToList();
+            catalog.Tweaks.Where(t => t.Type == "toggle").GroupBy(t => t.Group).Where(g => g.Any(t => t.Profiles?.Count > 0))
+                .OrderBy(g => g.Key, StringComparer.Ordinal).ToList();
 
         static bool HasProfile(IEnumerable<TweakDefinition> group, string profile) => group.Any(t => t.Profiles?.Contains(profile) == true);
 

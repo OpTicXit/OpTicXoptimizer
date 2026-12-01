@@ -1,0 +1,15 @@
+id: settings-hide-security
+group: settings-pages
+category: security
+profiles: [hardcore]
+risk: high
+opt-in: true
+windows: { min: 19045 }
+name:     { es: "Ocultar Seguridad y Recuperación en Configuración", en: "Hide Security and Recovery in Settings" }
+does:     { es: "Oculta las páginas Seguridad de Windows y Recuperación de la app Configuración (directiva SettingsPageVisibility). Lo que hay en ellas no cambia; solo deja de verse. Viene desmarcado.", en: "Hides the Windows Security and Recovery pages in the Settings app (SettingsPageVisibility policy). What they contain doesn't change; it just stops showing. It comes unticked." }
+tradeoff: { es: "No ves en Configuración que el PC está desprotegido, ni tienes a mano «Restablecer este PC». No mejora el rendimiento.", en: "Settings no longer shows that the PC is unprotected, and 'Reset this PC' is out of reach. It does not improve performance." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer', name: SettingsPageVisibility, kind: string, applied: 'hide:windowsdefender;recovery', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-settings", "https://learn.microsoft.com/windows/apps/develop/launch/launch-settings-app"]

@@ -1,0 +1,18 @@
+id: wu-off
+group: wu-off
+category: system
+profiles: [hardcore]
+risk: high
+windows: { min: 19045 }
+name:     { es: "Desactivar Windows Update", en: "Turn off Windows Update" }
+does:     { es: "Desactiva los servicios Windows Update (wuauserv) y Orquestador de actualizaciones (UsoSvc), y pausa las actualizaciones hasta 2099. Windows deja de buscar, descargar e instalar actualizaciones, también a mano.", en: "Turns off the Windows Update (wuauserv) and Update Orchestrator (UsoSvc) services, and pauses updates until 2099. Windows stops checking for, downloading and installing updates, by hand too." }
+tradeoff: { es: "No llega ningún parche, ni siquiera a mano, hasta que lo reviertas. La Tienda y Game Pass pueden fallar al instalar o actualizar juegos. El servicio de reparación de Windows Update (WaaSMedicSvc) está protegido y no se toca: si Windows vuelve a activar los servicios, la app lo muestra como «Revertido por Windows».", en: "No patch arrives, not even by hand, until you revert it. The Store and Game Pass may fail to install or update games. The Windows Update repair service (WaaSMedicSvc) is protected and is not touched: if Windows turns the services back on, the app shows it as 'Reverted by Windows'." }
+type: toggle
+changes:
+  - service: { name: wuauserv, applied: disabled, default: manual }
+  - service: { name: UsoSvc, applied: disabled, default: delayed-auto }
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings', name: PauseUpdatesExpiryTime, kind: string, applied: '2099-12-31T00:00:00Z', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings', name: PauseFeatureUpdatesEndTime, kind: string, applied: '2099-12-31T00:00:00Z', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings', name: PauseQualityUpdatesEndTime, kind: string, applied: '2099-12-31T00:00:00Z', default: '<absent>' }
+evidence: { status: pending, notes: "Microsoft no documenta los valores de pausa de WindowsUpdate\\UX\\Settings (los escribe Configuración al pausar y los usa MiniOS). Valor por defecto por verificar en el PC de prueba: en el PC de desarrollo no existen sin pausa activa, y los servicios están en manual (wuauserv) y delayed-auto (UsoSvc). Si Windows ignora una pausa tan larga, la protegen los servicios desactivados." }
+sources: ["https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server", "https://learn.microsoft.com/windows/deployment/update/waas-wu-settings"]

@@ -41,6 +41,13 @@ public class CatalogValidatorTests
 
     [Fact] public void MissingTradeoffWhenRiskNotLow() => ExpectBroken("missing tradeoff", t => t.Risk = "medium");
 
+    // App-only switches (Wi-Fi, Bluetooth) belong to no profile.
+    [Fact] public void EmptyProfilesAccepted()
+    {
+        var t = Valid(); t.Profiles = new List<string>();
+        Assert.Empty(Run(t));
+    }
+
     [Fact] public void UnknownProfile() => ExpectBroken("unknown profile", t => t.Profiles.Add("raro"));
 
     [Fact] public void SeguroWithoutOthersNotCumulative() => ExpectBroken("profiles not cumulative", t => t.Profiles = new List<string> { "seguro" });

@@ -1,0 +1,14 @@
+id: uac-off
+group: uac-off
+category: security
+profiles: [hardcore]
+risk: high
+windows: { min: 19045 }
+name:     { es: "Desactivar UAC por completo", en: "Turn off UAC completely" }
+does:     { es: "Desactiva el Control de cuentas de usuario (EnableLUA = 0): en una cuenta de administrador, todos los programas se ejecutan como administrador sin preguntar. Necesita reiniciar.", en: "Turns off User Account Control (EnableLUA = 0): on an administrator account, every program runs as administrator without asking. Needs a restart." }
+tradeoff: { es: "Las apps de la Tienda (app Xbox, Game Pass, Calculadora, Fotos…) pueden negarse a abrir. Cualquier programa, también un malware, tiene control total del PC. No mejora el rendimiento en juegos.", en: "Store apps (Xbox app, Game Pass, Calculator, Photos…) may refuse to open. Any program, malware included, gets full control of the PC. It does not improve gaming performance." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', name: EnableLUA, kind: dword, applied: '0', default: '1' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/security/application-security/application-control/user-account-control/settings-and-configuration"]

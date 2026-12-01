@@ -89,6 +89,11 @@ namespace OpTicX.Engine.Tests
             ["usb-device-power-off"] = ("usb-device-power", "torneo", "low"),
             ["cpu-idle-off"] = ("cpu-idle", "torneo", "medium"),
             ["xhci-msi-affinity"] = ("usb-interrupts", "torneo", "high"),
+            // docs/perfiles/5-hardcore.md.
+            ["uac-off"] = ("uac-off", "hardcore", "high"),
+            ["wu-off"] = ("wu-off", "hardcore", "high"),
+            ["settings-hide-security"] = ("settings-pages", "hardcore", "high"),
+            ["cdfs-udfs-off"] = ("optical-fs", "hardcore", "medium"),
         };
 
         static PlaybookText LoadText()
@@ -123,6 +128,46 @@ namespace OpTicX.Engine.Tests
                 Assert.True(pages[t.Group] == g.Page, t.Group + ": page " + g.Page + ", table says " + pages[t.Group]);
             }
             Assert.Equal(pages.Count, Sheet.Count(s => s.Value.First == "extremo" || s.Value.First == "torneo"));
+        }
+
+        [Fact]
+        public void RealCatalog_HardcoreGroups()
+        {
+            var byId = Load().Tweaks.ToDictionary(t => t.Id);
+            var text = LoadText();
+            // id -> opt-in ("Marcados por defecto (decidido)" in 5-hardcore.md).
+            var optIn = new Dictionary<string, bool>
+            {
+                ["uac-off"] = false, ["wu-off"] = false, ["settings-hide-security"] = true, ["cdfs-udfs-off"] = true,
+            };
+            foreach (var kv in optIn)
+            {
+                Assert.True(byId.TryGetValue(kv.Key, out var t), "missing " + kv.Key);
+                Assert.Equal(new List<string> { "hardcore" }, t.Profiles);
+                Assert.Equal(kv.Value, t.OptIn);
+                Assert.True(text.Groups.TryGetValue(t.Group, out var g), "no playbook group " + t.Group);
+                Assert.Equal("hardcore", g.Page);
+                if (kv.Value) Assert.Contains("Rendimiento: ninguno", g.Text.Es);
+            }
+            Assert.Equal(optIn.Count, Sheet.Count(s => s.Value.First == "hardcore"));
+            // Plan decision 3: WaaSMedicSvc is protected and never touched; the tradeoff says Windows may revert it.
+            var wu = byId["wu-off"];
+            Assert.DoesNotContain(wu.Changes, c => c.Service?.Name.IndexOf("WaaSMedic", StringComparison.OrdinalIgnoreCase) >= 0);
+            Assert.Contains("Revertido por Windows", wu.Tradeoff.Es);
+        }
+
+        [Fact]
+        public void RealCatalog_AppOnlyHasNoProfiles()
+        {
+            var byId = Load().Tweaks.ToDictionary(t => t.Id);
+            var text = LoadText();
+            foreach (var (id, group) in new[] { ("wifi-off", "wifi"), ("bluetooth-off", "bluetooth") })
+            {
+                Assert.True(byId.TryGetValue(id, out var t), "missing " + id);
+                Assert.Empty(t.Profiles);
+                Assert.Equal(group, t.Group);
+                Assert.False(text.Groups.ContainsKey(group), group + " must not be in playbook.yml");
+            }
         }
 
         [Fact]
