@@ -31,6 +31,32 @@ Se prueba en el PC real del autor: un equipo de 4 GB con AMD Athlon Silver. Ante
 - [ ] Reinstalar con la app abierta: `--install` sale con 1 y el playbook se detiene.
 - [ ] Desinstalar y dejar abierto el mensaje final más de 10 s: al cerrarlo, la carpeta desaparece igualmente.
 
+## Por verificar en el PC de prueba (plan 4)
+
+Anota el valor o el resultado real de cada punto; si no coincide, abre una tarea para corregir el catálogo.
+
+- [ ] Plan OpTicX: de qué plan sale la copia (Alto rendimiento o, si falta, Equilibrado) y que se llame "OpTicX Alto rendimiento" en Opciones de energía.
+- [ ] El control deslizante "Modo de energía" de Configuración sigue funcionando con el plan OpTicX activo, o anota qué hace.
+- [ ] Modern Standby: `powercfg /a` y si el plan OpTicX y los ajustes de energía se comportan igual con S0.
+- [ ] HID: `SelectiveSuspendEnabled` binario `00` se acepta (el ratón y el teclado siguen funcionando y el valor se queda).
+- [ ] Hubs USB: `IdleInWorkingState` a 0 en `Device Parameters\WDF` desmarca la casilla "Permitir que el equipo apague este dispositivo" del Administrador de dispositivos.
+- [ ] `AssignmentSetOverride` de 1 byte (`02`) se acepta y el USB sigue funcionando tras reiniciar.
+- [ ] La VM necesita al menos 2 vCPU para probar la afinidad del xHCI (con 1 vCPU no hay procesador lógico 1).
+- [ ] Directivas de Copilot y Chat en Windows 11 24H2: qué ocultan y si la app de Copilot sigue instalada.
+- [ ] MPO: `OverlayTestMode` sigue teniendo efecto en las builds recientes.
+- [ ] `HibernateEnabled` frente a `powercfg /h off`: mismo resultado (sin `hiberfil.sys`, sin inicio rápido).
+- [ ] HVCI: valor por defecto en una instalación limpia.
+- [ ] `sc config UsoSvc` se permite (no devuelve acceso denegado).
+- [ ] La pausa de Windows Update hasta 2099 se respeta en Configuración.
+- [ ] Protección contra alteraciones: valor de `TamperProtection` tras apagarla y encenderla a mano.
+- [ ] Tras aplicar Torneo con la Protección contra alteraciones apagada, `Get-MpComputerStatus` muestra la protección en tiempo real desactivada.
+- [ ] Las apps quitadas con `currentUserElevated` son las del usuario que inició sesión, no las del administrador.
+- [ ] Valores por defecto de `EnableWebContentEvaluation`, `hypervisorlaunchtype` y del inicio rápido (fast shutdown) en una instalación limpia.
+
+## Rendimiento en el Athlon
+
+- [ ] Tiempo desde abrir la app hasta ver el catálogo con todos los estados (Detect), y lo que tarda "Actualizar". Anota ambos.
+
 ## Pendientes de la prueba manual de la app
 
 - [ ] Los puntos abiertos de `docs/app-smoke-test.md`.

@@ -153,3 +153,14 @@ Objetivo: anotar el `AcDefault` de los 8 ajustes de `power-notes.yml` en máquin
 3. Activa "Máximo rendimiento" (Ultimate Performance; si no aparece en Opciones de energía, créalo con `powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61`) y abre "Energía".
    - Esperado: los valores por defecto son los de ese plan o "Por defecto: desconocido", nunca los de Equilibrado.
 4. Devuelve el plan original y borra los duplicados.
+
+## 14. Confirmación de riesgo alto, funciones omitidas y Defender
+
+1. En el catálogo, activa una función de riesgo alto (por ejemplo, "Desactivar la protección en tiempo real de Microsoft Defender").
+   - Esperado: aparece la confirmación con el nombre, una línea en blanco, "Qué pierdes: …", otra línea en blanco y "¿Aplicarlo?". Los saltos de línea se ven; no hay `&#10;` ni texto pegado. "No" deja el interruptor apagado.
+2. Con la Protección contra alteraciones encendida, busca "Desactivar la protección en tiempo real de Microsoft Defender".
+   - Esperado: la fila dice "Se omite: apaga a mano la Protección contra alteraciones para aplicarlo", y debajo no aparece "Windows build …".
+3. Apaga a mano la Protección contra alteraciones y pulsa "Actualizar" sin cerrar la app.
+   - Esperado: la fila deja de estar omitida y se puede activar.
+4. En una VM con otro antivirus instalado (Defender desactivado por él), abre el catálogo.
+   - Esperado: las exclusiones de Defender salen como no compatibles, sin error; "Revertir" no da error y "Revertir todo" al desinstalar tampoco.
