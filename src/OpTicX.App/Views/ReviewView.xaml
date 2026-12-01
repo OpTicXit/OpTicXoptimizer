@@ -1,0 +1,112 @@
+<UserControl x:Class="OpTicX.App.Views.ReviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:OpTicX.App.ViewModels">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="B2V"/>
+        <Style x:Key="Collapsible" TargetType="Expander">
+            <Setter Property="IsExpanded" Value="True"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+            <Setter Property="Margin" Value="0,8,0,0"/>
+        </Style>
+        <Style x:Key="Hidden" TargetType="StackPanel">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsDone}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <StackPanel>
+        <TextBlock Text="{DynamicResource Rev.SwitchTo}" Foreground="{StaticResource TextSecondaryBrush}"/>
+        <TextBlock FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}">
+            <Run Text="{DynamicResource Rev.Profile}"/><Run Text=" "/><Run Text="{Binding ProfileLabel, Mode=OneWay}"/>
+        </TextBlock>
+        <TextBlock Text="{Binding CountsText}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+
+        <!-- Items, grouped by category -->
+        <StackPanel Style="{StaticResource Hidden}">
+            <ItemsControl ItemsSource="{Binding Items}" IsTabStop="False">
+                <ItemsControl.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="GroupItem">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="GroupItem">
+                                            <Expander Style="{StaticResource Collapsible}" AutomationProperties.Name="{Binding Name}">
+                                                <Expander.Header>
+                                                    <TextBlock FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}">
+                                                        <Run Text="{Binding Name, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding ItemCount, Mode=OneWay}"/>
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsPresenter/>
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                    </GroupStyle>
+                </ItemsControl.GroupStyle>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:ReviewItemViewModel}">
+                        <Border Style="{StaticResource Card}" Margin="0,4,0,0" Padding="12,8">
+                            <StackPanel>
+                                <CheckBox IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Row.Name}" Foreground="{StaticResource TextBrush}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Row.Name}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{DynamicResource Rev.Revert}" Foreground="{StaticResource WarnBrush}" Margin="8,0,0,0"
+                                                   Visibility="{Binding IsRevert, Converter={StaticResource B2V}}"/>
+                                    </StackPanel>
+                                </CheckBox>
+                                <Border Style="{StaticResource Card}" Background="{StaticResource WarnBackgroundBrush}" Padding="8,4" Margin="22,6,0,0"
+                                        Visibility="{Binding HasWarning, Converter={StaticResource B2V}}">
+                                    <TextBlock Text="{Binding Warning}" Foreground="{StaticResource WarnBrush}"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+
+        <!-- Result -->
+        <Border Style="{StaticResource Card}" Margin="0,8,0,0" Visibility="{Binding IsDone, Converter={StaticResource B2V}}">
+            <StackPanel>
+                <TextBlock Text="{DynamicResource Rev.Done}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
+                <TextBlock Margin="0,6,0,0"><Run Text="{DynamicResource Rev.DoneApplied}"/><Run Text=": "/><Run Text="{Binding Result.Applied, Mode=OneWay}"/></TextBlock>
+                <TextBlock><Run Text="{DynamicResource Rev.DoneReverted}"/><Run Text=": "/><Run Text="{Binding Result.Reverted, Mode=OneWay}"/></TextBlock>
+                <TextBlock Text="{DynamicResource Rev.NoRestorePoint}" Foreground="{StaticResource WarnBrush}"
+                           Visibility="{Binding NoRestorePoint, Converter={StaticResource B2V}}"/>
+                <TextBlock Text="{DynamicResource Rev.Errors}" Foreground="{StaticResource WarnBrush}" Margin="0,6,0,0"
+                           Visibility="{Binding HasErrors, Converter={StaticResource B2V}}"/>
+                <ItemsControl ItemsSource="{Binding Result.Errors}" IsTabStop="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate><TextBlock Text="{Binding}" Foreground="{StaticResource WarnBrush}"/></DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- Footer -->
+        <TextBlock Text="{DynamicResource Rev.Footer}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,12,0,8"
+                   Visibility="{Binding NotDone, Converter={StaticResource B2V}}"/>
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+            <Button Style="{StaticResource AccentButton}" Margin="0,0,8,0" Content="{Binding ApplyText}" Command="{Binding Apply}"
+                    Visibility="{Binding NotDone, Converter={StaticResource B2V}}" AutomationProperties.Name="{Binding ApplyText}"/>
+            <Button Command="{Binding Cancel}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+                        <Setter Property="Content" Value="{DynamicResource Rev.Cancel}"/>
+                        <Setter Property="AutomationProperties.Name" Value="{DynamicResource Rev.Cancel}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsDone}" Value="True">
+                                <Setter Property="Content" Value="{DynamicResource Rev.Close}"/>
+                                <Setter Property="AutomationProperties.Name" Value="{DynamicResource Rev.Close}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

@@ -9,6 +9,7 @@
         <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:HomeViewModel}"><views:HomeView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:CatalogViewModel}"><views:CatalogView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ProfilesViewModel}"><views:ProfilesView/></DataTemplate>
         <!-- Active entry: accent background. -->
         <Style x:Key="NavRow" TargetType="Button" BasedOn="{StaticResource MenuRow}">
             <Setter Property="Command" Value="{Binding Navigate}"/>

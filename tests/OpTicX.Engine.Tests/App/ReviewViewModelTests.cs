@@ -1,0 +1,154 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using OpTicX.App.Infrastructure;
+using OpTicX.App.ViewModels;
+using OpTicX.Engine.Catalog;
+using OpTicX.Engine.Engine;
+using OpTicX.Engine.SystemAccess;
+using OpTicX.Engine.Tests.Fakes;
+using Xunit;
+
+public class ReviewFixture : AppRowsFixture
+{
+    protected readonly OperationRunner runner = new OperationRunner(a => { a(); return Task.CompletedTask; });
+    protected int restorePoints;
+    protected bool restoreOk = true;
+    protected bool laptop;
+
+    class ThrowingChange : FakeChange
+    {
+        public ThrowingChange(string k) : base(k, "7", "0", "1") { }
+        public override void Write(string value) => throw new InvalidOperationException("boom");
+    }
+
+    // The engine resolves changes lazily, so swapping the fake after building the rows makes that tweak fail on write.
+    protected void Break(string id) => fakes[id] = new ThrowingChange("k-" + id);
+
+    protected string ProfilePath => Path.Combine(dir, "data", "profile.txt");
+
+    protected List<TweakRowViewModel> RowsWithCtx(out CliContext ctx, params TweakDefinition[] defs)
+    {
+        var rows = Rows(defs);
+        ctx = LastContext;
+        ctx.System = new SystemInfo(22631, laptop, new List<string>());
+        ctx.ProfileFile = ProfilePath;
+        ctx.CreateRestorePoint = (d, log) => { restorePoints++; return restoreOk; };
+        return rows;
+    }
+}
+
+public class ReviewViewModelTests : ReviewFixture
+{
+    ReviewViewModel Review(string profile, params TweakDefinition[] defs)
+    {
+        var rows = RowsWithCtx(out var ctx, defs);
+        return new ReviewViewModel(profile, rows, ctx, runner, loc);
+    }
+
+    static ReviewItemViewModel Item(ReviewViewModel r, string id) =>
+        r.Items.Cast<ReviewItemViewModel>().Single(i => i.Row.Tweak.Id == id);
+
+    [Fact]
+    public void Review_OptInItem_UncheckedByDefault()
+    {
+        var r = Review("torneo", Def("a", "torneo"), Def("o", "torneo", optIn: true));
+        Assert.True(Item(r, "a").IsChecked);
+        Assert.False(Item(r, "o").IsChecked);
+    }
+
+    [Fact]
+    public void Review_OptInItem_CanBeChecked_ThenApplied()
+    {
+        var r = Review("torneo", Def("o", "torneo", optIn: true));
+        Item(r, "o").IsChecked = true;
+        r.Apply.Execute(null);
+        Assert.Equal(1, r.Result.Applied);
+        Assert.Equal("0", fakes["o"].Value);
+    }
+
+    [Fact]
+    public async Task Review_Lists_ToApplyAndToRevert()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("m1", "seguro"), Def("m2", "seguro"), Def("m3", "seguro"), Def("x1", "extremo"), Def("x2", "extremo"), Def("act", "extremo", "action"));
+        await rows[0].ToggleAsync(); // member already applied: not listed
+        await rows[3].ToggleAsync(); // applied non-member: revert
+        await rows[5].ToggleAsync(); // action: never reverted
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc);
+        Assert.Equal(2, r.ToApplyCount);
+        Assert.Equal(1, r.ToRevertCount);
+        Assert.Equal(3, r.TotalCount);
+        Assert.Equal(3, r.CheckedCount);
+        Assert.True(Item(r, "x1").IsRevert);
+    }
+
+    [Fact]
+    public void Review_Unchecked_NotApplied()
+    {
+        var r = Review("seguro", Def("a", "seguro"), Def("b", "seguro"));
+        Item(r, "b").IsChecked = false;
+        Assert.Equal(1, r.CheckedCount);
+        r.Apply.Execute(null);
+        Assert.Equal("0", fakes["a"].Value);
+        Assert.Equal("7", fakes["b"].Value);
+    }
+
+    [Fact]
+    public void Review_Apply_CreatesRestorePointOnce_WritesProfileFile()
+    {
+        var r = Review("seguro", Def("a", "seguro"), Def("b", "seguro"));
+        r.Apply.Execute(null);
+        Assert.Equal(1, restorePoints);
+        Assert.True(r.Result.RestorePointCreated);
+        Assert.Equal("seguro", File.ReadAllText(ProfilePath));
+    }
+
+    [Fact]
+    public void Review_Apply_OneFails_OthersContinue_ErrorListed()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("a", "seguro"), Def("bad", "seguro"), Def("c", "seguro"));
+        Break("bad");
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc);
+        r.Apply.Execute(null);
+        Assert.Equal(2, r.Result.Applied);
+        Assert.Single(r.Result.Errors);
+        Assert.Contains("bad", r.Result.Errors[0]);
+        Assert.Equal("0", fakes["c"].Value);
+        Assert.True(File.Exists(ProfilePath));
+    }
+
+    [Fact]
+    public void Review_RestorePointFails_StillApplies_ResultSaysNoRestorePoint()
+    {
+        restoreOk = false;
+        var r = Review("seguro", Def("a", "seguro"));
+        r.Apply.Execute(null);
+        Assert.False(r.Result.RestorePointCreated);
+        Assert.Equal(1, r.Result.Applied);
+    }
+
+    [Fact]
+    public void Review_LaptopWarning_AppendedForLaptopWarnTweakOnLaptop()
+    {
+        laptop = true;
+        var warn = Def("w", "seguro");
+        warn.Conditions = new List<string> { "laptop-warn" };
+        warn.Tradeoff = new LocalizedText { Es = "t", En = "tradeoff" };
+        var r = Review("seguro", warn, Def("n", "seguro"));
+        Assert.Contains("tradeoff", Item(r, "w").Warning);
+        Assert.Contains("laptop", Item(r, "w").Warning);
+        Assert.DoesNotContain("laptop", Item(r, "n").Warning);
+    }
+
+    [Fact]
+    public void Review_ButtonText_ES()
+    {
+        var defs = Enumerable.Range(0, 32).Select(i => Def("t" + i, "seguro")).ToArray();
+        var r = Review("seguro", defs);
+        Item(r, "t0").IsChecked = false;
+        loc.Language = "es";
+        Assert.Equal("Aplicar 31 de 32", r.ApplyText);
+    }
+}

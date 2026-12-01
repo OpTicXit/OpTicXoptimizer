@@ -20,6 +20,7 @@ public abstract class AppRowsFixture : IDisposable
     protected readonly Dictionary<string, FakeChange> fakes = new Dictionary<string, FakeChange>();
     protected readonly HashSet<string> incompatible = new HashSet<string>();
     protected readonly Localizer loc;
+    protected CliContext LastContext;
     readonly BackupStore backup;
     readonly OperationRunner runner = new OperationRunner(a => { a(); return Task.CompletedTask; });
 
@@ -47,6 +48,7 @@ public abstract class AppRowsFixture : IDisposable
             Engine = new TweakEngine(backup, t => new IChange[] { fakes[t.Id] }, t => !incompatible.Contains(t.Id), s => { }, () => false),
             Log = s => { },
         };
+        LastContext = ctx;
         return defs.Select(d => new TweakRowViewModel(d, ctx, loc, runner)).ToList();
     }
 

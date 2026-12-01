@@ -14,6 +14,8 @@ namespace OpTicX.App.ViewModels
         Page currentPage = Page.Home;
         CatalogViewModel catalog;
         HomeViewModel home;
+        ProfilesViewModel profiles;
+        readonly OperationRunner runner = new OperationRunner();
 
         public MainViewModel(Func<CliContext> loadContext, Localizer localizer)
         {
@@ -45,13 +47,14 @@ namespace OpTicX.App.ViewModels
             private set { if (Set(ref currentPage, value)) { if (value == Page.Home) home?.Refresh(); Raise(nameof(CurrentContent)); } }
         }
 
-        // The Profiles view-model arrives in a later task. Catalog and Home are built on first visit (they read system state) and share the catalog rows.
-        CatalogViewModel Catalog => catalog ?? (catalog = new CatalogViewModel(Context, Localizer, new OperationRunner()));
+        // Catalog, Home and Profiles are built on first visit (they read system state) and share the catalog rows.
+        CatalogViewModel Catalog => catalog ?? (catalog = new CatalogViewModel(Context, Localizer, runner));
 
         public object CurrentContent =>
             currentPage == Page.Settings ? Settings
             : currentPage == Page.Catalog && IsLoaded ? Catalog
             : currentPage == Page.Home && IsLoaded ? home ?? (home = new HomeViewModel(Catalog.Rows, Context.ProfileFile, Localizer, () => Navigate.Execute(Page.Profiles)))
+            : currentPage == Page.Profiles && IsLoaded ? profiles ?? (profiles = new ProfilesViewModel(Catalog.Rows, Context, runner, Localizer))
             : null;
     }
 }
