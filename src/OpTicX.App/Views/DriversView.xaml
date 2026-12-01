@@ -46,7 +46,8 @@
             <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Text="{Binding Summary}"/>
             <TextBlock Margin="0,12,0,0" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Drivers.Backups}"/>
             <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Drivers.BackupsNote}"/>
-            <ItemsControl ItemsSource="{Binding Backups}" IsTabStop="False" MaxHeight="150">
+            <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <ItemsControl ItemsSource="{Binding Backups}" IsTabStop="False">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:DriverBackupRowViewModel}">
                         <WrapPanel Margin="0,4,0,0">
@@ -64,6 +65,7 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+            </ScrollViewer>
             <Button Style="{StaticResource AccentButton}" Margin="0,12,0,0" HorizontalAlignment="Right" Content="{Binding DeleteMarkedText}" Command="{Binding DeleteMarked}"
                     AutomationProperties.Name="{Binding DeleteMarkedText}"/>
         </StackPanel>
