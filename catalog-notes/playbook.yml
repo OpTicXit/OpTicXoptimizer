@@ -13,6 +13,10 @@ details:
 
 profile-page:
   description: { es: "Elige un perfil. Cada uno incluye todo lo del anterior.", en: "Pick a profile. Each one includes everything in the one before." }
+  # 4th option: AME Wizard shows at most 4, so Torneo and Hardcore get their own page (pages.profile-max).
+  option:
+    es: "Torneo o Hardcore: además quita el antivirus y las actualizaciones automáticas de Windows. Eliges cuál en la página siguiente."
+    en: "Tournament or Hardcore: also removes the antivirus and automatic Windows updates. You pick which on the next page."
 
 # Radio option text (name + one line) and the bare name used in status texts.
 profiles:
@@ -38,6 +42,8 @@ profiles:
     name: { es: "Hardcore", en: "Hardcore" }
 
 pages:
+  profile-max:
+    description: { es: "¿Torneo o Hardcore? Cada uno incluye todo lo de Extremo.", en: "Tournament or Hardcore? Each one includes everything in Extreme." }
   review:
     description: { es: "Desmarca lo que no quieras. Podrás cambiarlo después desde la app.", en: "Untick anything you don't want. You can change it later in the app." }
   extremo:
@@ -162,6 +168,24 @@ groups:
   fast-shutdown:
     page: review
     text: { es: "Cierre rápido al apagar: las apps con trabajo sin guardar se cierran sin preguntar", en: "Fast shutdown: apps with unsaved work are closed without asking" }
+  fth-off:
+    page: review
+    text: { es: "Sin Fault Tolerant Heap: un programa que falla a menudo ya no recibe parches automáticos de memoria", en: "No Fault Tolerant Heap: a program that crashes often no longer gets automatic memory workarounds" }
+  ntfs-8dot3-off:
+    page: review
+    text: { es: "Sin nombres cortos 8.3 en archivos nuevos: programas muy antiguos pueden fallar con ellos", en: "No 8.3 short names on new files: very old programs may fail with them" }
+  maintenance-wake-off:
+    page: review
+    text: { es: "El mantenimiento automático no despierta el PC: se hará cuando esté despierto y en reposo", en: "Automatic maintenance doesn't wake the PC: it runs when the PC is awake and idle" }
+  delivery-optimization-off:
+    page: review
+    text: { es: "Sin Delivery Optimization: las actualizaciones no se comparten con otros PC ni se bajan de ellos", en: "No Delivery Optimization: updates are neither shared with nor downloaded from other PCs" }
+  windows-ai-off:
+    page: review
+    text: { es: "Sin funciones de IA de Windows (Recall y Click to Do): pierdes la búsqueda por historial", en: "No Windows AI features (Recall and Click to Do): you lose history search" }
+  reserved-storage:
+    page: torneo
+    text: { es: "Sin almacenamiento reservado: recuperas unos 7 GB, pero las actualizaciones pueden necesitar más espacio libre", en: "No reserved storage: you get about 7 GB back, but updates may need more free space" }
   defender:
     page: torneo
     text: { es: "Defender en tiempo real: sin antivirus (se omite si la Protección contra alteraciones sigue encendida)", en: "Defender real-time protection: no antivirus (skipped while Tamper Protection is on)" }
@@ -195,6 +219,12 @@ groups:
   settings-pages:
     page: hardcore
     text: { es: "Ocultar Seguridad y Recuperación en Configuración (Rendimiento: ninguno)", en: "Hide Security and Recovery in Settings (Performance: none)" }
+  telemetry-tasks-off:
+    page: review
+    text: { es: "Tareas de recopilación de datos apagadas: menos datos de diagnóstico para informar de problemas a Microsoft", en: "Data-collection tasks off: less diagnostic data for reporting problems to Microsoft" }
+  sleep-study-off:
+    page: review
+    text: { es: "Registro de diagnóstico de energía apagado: sin datos de Sleep Study si investigas la batería en suspensión", en: "Power diagnostic logging off: no Sleep Study data if you investigate sleep battery drain" }
 
 # Status line shown while AME runs the engine; {0} = profile name.
 status:

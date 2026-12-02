@@ -50,6 +50,23 @@ public class DeviceChangeTests : IDisposable
         Assert.Equal(24, _reg.GetValue(@"HKLM\SYSTEM\CurrentControlSet\Control\Class\" + Net + @"\0001", "PnPCapabilities"));
     }
 
+    [Fact] public void ExpandDevice_OnlyIfPresent_SkipsAbsentValue()
+    {
+        const string Net = "{4d36e972-e325-11ce-bfc1-08002be10318}", P1 = @"PCI\VEN_1\n1", P2 = @"PCI\VEN_2\n2";
+        foreach (var (p, drv) in new[] { (P1, @"\0001"), (P2, @"\0002") })
+        {
+            _reg.SetValue(Enum + p, "ClassGUID", Net, RegistryValueKind.String);
+            _reg.SetValue(Enum + p, "Driver", Net + drv, RegistryValueKind.String);
+        }
+        _reg.SetValue(@"HKLM\SYSTEM\CurrentControlSet\Control\Class\" + Net + @"\0001", "DMACoalescing", 1, RegistryValueKind.DWord);
+        var t = new TweakDefinition { Id = "d3", Type = "toggle", Changes = new List<ChangeSpec> { new ChangeSpec { Device = new DeviceSpec {
+            Enumerator = "PCI", ClassGuid = Net, Target = "driver", Name = "DMACoalescing", Kind = "dword", Applied = "0", Default = "<absent>", OnlyIfPresent = true } } } };
+        var keys = Factory().Create(t).Select(c => c.Key).ToList();
+        Assert.Equal(new[] { "device:" + P1 + @"\\DMACoalescing" }, keys);
+        t.Changes[0].Device.OnlyIfPresent = false;
+        Assert.Equal(2, Factory().Create(t).Count);
+    }
+
     [Fact] public void Expand_MatchesServicesCaseInsensitive_OneChangePerInstance()
     {
         Setup();

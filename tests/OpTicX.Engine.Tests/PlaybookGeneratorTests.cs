@@ -25,11 +25,12 @@ namespace OpTicX.Engine.Tests
         {
             UniqueId = "11111111-2222-4333-8444-555555555555", Username = "OpTicX",
             Title = L("title"), ShortDescription = L("short"), Description = L("desc"), Details = L("details"),
-            ProfilePage = new PageText { Description = L("profile page") },
+            ProfilePage = new PageText { Description = L("profile page"), Option = L("more") },
             Profiles = CatalogValidator.KnownProfiles.ToDictionary(p => p, p => new ProfileText { Es = p + " es", En = p + " en", Name = L(p) }),
             Pages = new Dictionary<string, PageText>
             {
                 ["review"] = new PageText { Description = L("review") },
+                ["profile-max"] = new PageText { Description = L("max") },
                 ["extremo"] = new PageText { Description = L("extremo"), TopLine = L("ext top") },
                 ["torneo"] = new PageText { Description = L("torneo"), TopLine = L("tor top"), BottomLine = L("tor bottom"), Link = "windowsdefender://threatsettings" },
                 ["hardcore"] = new PageText { Description = L("hardcore"), TopLine = L("hc top") },
@@ -120,7 +121,7 @@ namespace OpTicX.Engine.Tests
             var g = PlaybookGenerator.Generate(Cat(T("a", "network", "seguro")), Text(("network", "review")), "es", "1.2.3");
             var root = XDocument.Parse(g.Conf).Root;
             Assert.Equal("Playbook", root.Name.LocalName);
-            Assert.Equal("OpTicXoptimizer", (string)root.Element("Name"));
+            Assert.Equal("OpTicX", (string)root.Element("Name")); // AME Wizard refused "OpTicXoptimizer" as too long; Atlas uses "AtlasOS"
             foreach (var f in new[] { "Username", "UniqueId", "ShortDescription", "Title", "Description", "Details" })
                 Assert.False(string.IsNullOrEmpty((string)root.Element(f)), f);
             Assert.Equal("title es", (string)root.Element("Title"));
@@ -142,21 +143,42 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("services-print en", (string)Option(d, "comp-services-print").Element("Text"));
             Assert.Null(Option(d, "seg-services-print"));
             Assert.NotNull(Option(d, "seg-network"));
-            var radio = d.Descendants("RadioPage").Single();
-            Assert.Equal("profile-seguro", (string)radio.Attribute("DefaultOption"));
-            Assert.Equal(CatalogValidator.KnownProfiles.Select(p => "profile-" + p), radio.Descendants("Name").Select(n => n.Value));
+            var radios = d.Descendants("RadioPage").ToList();
+            Assert.Equal(2, radios.Count);
+            Assert.All(radios, r => Assert.InRange(r.Descendants("RadioOption").Count(), 2, 4)); // AME Wizard refuses more than 4
+            Assert.Equal("profile-seguro", (string)radios[0].Attribute("DefaultOption"));
+            Assert.Null(radios[0].Attribute("DependsOn"));
+            Assert.Equal(new[] { "profile-seguro", "profile-competitivo", "profile-extremo", "profile-max" }, radios[0].Descendants("Name").Select(n => n.Value));
+            Assert.Equal("more en", (string)radios[0].Descendants("RadioOption").Last().Element("Text"));
+            Assert.Equal("profile-max", (string)radios[1].Attribute("DependsOn"));
+            Assert.Equal("profile-torneo", (string)radios[1].Attribute("DefaultOption"));
+            Assert.Equal("max en", (string)radios[1].Attribute("Description"));
+            Assert.Equal(new[] { "profile-torneo", "profile-hardcore" }, radios[1].Descendants("Name").Select(n => n.Value));
             Assert.All(d.Descendants("CheckboxPage"), p => Assert.NotEmpty(p.Descendants("CheckboxOption")));
         }
 
         [Fact]
         public void Generate_SplitsPagesAtMax()
         {
-            var names = Enumerable.Range(1, 7).Select(i => "g" + i).ToArray();
+            var names = Enumerable.Range(1, 5).Select(i => "g" + i).ToArray();
             var cat = Cat(names.Select(n => T(n, n, "seguro")).ToArray());
             var d = XDocument.Parse(PlaybookGenerator.Generate(cat, Text(names.Select(n => (n, "review")).ToArray()), "es", "1").Conf);
             var pages = d.Descendants("CheckboxPage").Where(p => (string)p.Attribute("DependsOn") == "profile-seguro").ToList();
-            Assert.Equal(new[] { 6, 1 }, pages.Select(p => p.Descendants("CheckboxOption").Count()));
+            Assert.Equal(new[] { 4, 1 }, pages.Select(p => p.Descendants("CheckboxOption").Count()));
             Assert.All(pages, p => Assert.Equal("review es", (string)p.Attribute("Description")));
+        }
+
+        [Fact]
+        public void Generate_PagesWithLinesHoldFewerOptions()
+        {
+            var names = Enumerable.Range(1, 5).Select(i => "t" + i).ToArray();
+            var cat = Cat(names.Select(n => T(n, n, "torneo", "medium")).ToArray());
+            var d = XDocument.Parse(PlaybookGenerator.Generate(cat, Text(names.Select(n => (n, "torneo")).ToArray()), "es", "1").Conf);
+            // AME Wizard: a CheckboxPage with a TopLine and a BottomLine takes at most 2 options; one line, at most 3.
+            Assert.All(d.Descendants("CheckboxPage"), p =>
+                Assert.True(p.Descendants("CheckboxOption").Count() <= 4 - (p.Element("TopLine") == null ? 0 : 1) - (p.Element("BottomLine") == null ? 0 : 1)));
+            var tor = d.Descendants("CheckboxPage").Where(p => (string)p.Attribute("DependsOn") == "profile-torneo").ToList();
+            Assert.Equal(new[] { 2, 2, 1 }, tor.Select(p => p.Descendants("CheckboxOption").Count()));
         }
 
         [Fact]
@@ -194,6 +216,7 @@ namespace OpTicX.Engine.Tests
             var prepares = Actions(g.MainYml).Where(a => a.tag == "run").Select(a => S(a.body, "args")).Where(a => a.StartsWith("--prepare")).ToList();
             Assert.Equal(5, prepares.Count);
             Assert.Equal("--prepare --profile hardcore", prepares[0]); // the radio's prepare runs later and wins
+            Assert.Equal("--prepare --profile torneo", prepares[1]); // a stale second-page choice loses to the first page
         }
 
         [Fact]

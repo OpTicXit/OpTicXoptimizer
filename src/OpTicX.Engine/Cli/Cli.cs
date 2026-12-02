@@ -46,7 +46,7 @@ namespace OpTicX.Engine.Engine
             var log = new FileLog(DefaultLogFile, SecureDataDirectory.Ensure).Write;
             var registry = new WindowsRegistry();
             var commands = new ProcessRunner();
-            var factory = new ChangeFactory(registry, commands, new ComTaskScheduler());
+            var factory = new ChangeFactory(registry, commands, new ComTaskScheduler(), new TrustedInstallerRunner());
             var sys = SystemInfo.Detect();
             var notesDir = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(catalogDir.TrimEnd('\\', '/'))), "catalog-notes");
             return new CliContext

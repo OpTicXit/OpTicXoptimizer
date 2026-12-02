@@ -160,7 +160,7 @@ namespace OpTicX.Engine.Tests
         {
             var byId = Load().Tweaks.ToDictionary(t => t.Id);
             var text = LoadText();
-            foreach (var (id, group) in new[] { ("wifi-off", "wifi"), ("bluetooth-off", "bluetooth"), ("svchost-split", "svchost-split") })
+            foreach (var (id, group) in new[] { ("wifi-off", "wifi"), ("bluetooth-off", "bluetooth"), ("svchost-split", "svchost-split"), ("devices-unused-off", "devices-unused"), ("devices-timers-off", "devices-timers") })
             {
                 Assert.True(byId.TryGetValue(id, out var t), "missing " + id);
                 Assert.Empty(t.Profiles);
@@ -216,7 +216,7 @@ namespace OpTicX.Engine.Tests
         public void RealCatalog_HighRiskOnWarningPages()
         {
             var text = LoadText();
-            foreach (var t in Load().Tweaks.Where(t => t.Risk == "high"))
+            foreach (var t in Load().Tweaks.Where(t => t.Risk == "high" && t.Profiles.Count > 0)) // app-only tweaks never reach a page
             {
                 Assert.True(text.Groups.TryGetValue(t.Group, out var g), "no playbook group " + t.Group);
                 Assert.True(WarningPages.Contains(g.Page), t.Id + ": high risk on page " + g.Page);

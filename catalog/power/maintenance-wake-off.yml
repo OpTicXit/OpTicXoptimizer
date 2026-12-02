@@ -1,0 +1,14 @@
+id: maintenance-wake-off
+group: maintenance-wake-off
+category: power
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Que el mantenimiento no despierte el PC", en: "Keep maintenance from waking the PC" }
+does:     { es: "El mantenimiento automático de Windows ya no saca el equipo de la suspensión para trabajar de madrugada, así que no se enciende solo ni gasta batería.", en: "Windows automatic maintenance no longer wakes the computer from sleep to run overnight, so it doesn't turn on by itself or drain the battery." }
+tradeoff: { es: "El mantenimiento se hace cuando el PC está despierto y en reposo, y puede retrasarse si casi nunca lo dejas encendido sin usar.", en: "Maintenance runs when the PC is awake and idle, and can be delayed if you almost never leave it on unused." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Task Scheduler\Maintenance', name: WakeUp, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/taskschd/task-maintenance"]

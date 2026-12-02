@@ -209,3 +209,15 @@ Pasos:
    - Dónde guarda Afterburner «aplicar al iniciar Windows» y que OpTicX lo lee bien.
    - Velocidad nominal frente a configurada que da `Win32_PhysicalMemory` en el Athlon.
    - Tiempo del análisis en el Athlon.
+
+## 17. Funciones de Atlas (plan 7)
+
+Las nuevas funciones de perfil (FTH, nombres 8.3, mantenimiento sin despertar, Delivery Optimization, Recall/Click to Do, Sleep Study, tareas de telemetría, almacenamiento reservado y los 5 valores extra de la tarjeta de red) se prueban como el resto del catálogo: aplicar, ver "Aplicado", revertir desde la app. Las tres funciones solo-app aparecen con el filtro de perfil en "todos".
+
+1. **Desactivar dispositivos sin uso / temporizadores** (riesgo alto, solo-app): aplica cada una, comprueba en el Administrador de dispositivos que solo se desactivaron los dispositivos esperados (y ninguno que uses), y que al revertir se vuelven a activar exactamente esos. En portátil, confirma que avisa antes (laptop-warn).
+2. **Quitar Defender del todo** (`defender-remove`, riesgo alto, solo-app):
+   - Con la Protección contra alteraciones ENCENDIDA: la función se omite (NotCompatible), nada cambia.
+   - Apágala a mano, aplica: verifica que `sc query WinDefend` (y WdNisSvc, WdNisDrv, WdFilter, WdBoot, Sense) quedan en `DISABLED`. **Aquí se prueba el TrustedInstallerRunner**: que arranca, duplica el token como primario y `sc.exe config` no da "Acceso denegado" (error 1349/1314 = el token está mal). Reinicia.
+   - Revierte desde la app: los seis servicios vuelven a su arranque de fábrica (WinDefend auto, WdFilter/WdBoot boot, los demás manual). Confirma los valores de fábrica reales en un PC limpio.
+3. **Almacenamiento reservado**: `dism /Online /Get-ReservedStorageState` antes y después; que acepta el código 3010 (pedir reinicio) sin marcarlo como fallo.
+4. Comprobaciones pendientes en el PC real: que el canal de eventos SleepStudy existe en esa build (si falta, `sleep-study-off` queda NotCompatible); que las tareas de telemetría opcionales ausentes no anulan la función; que los 5 valores de la tarjeta de red existen en ese adaptador; que `AllowRecallEnablement`/`WakeUp` se escriben en 24H2+.

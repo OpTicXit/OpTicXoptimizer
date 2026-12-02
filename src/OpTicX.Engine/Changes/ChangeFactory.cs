@@ -13,8 +13,11 @@ namespace OpTicX.Engine.Changes
         readonly ICommandRunner _runner;
         readonly ITaskScheduler _sched;
 
-        public ChangeFactory(IRegistry registry, ICommandRunner runner, ITaskScheduler scheduler)
-        { _reg = registry; _runner = runner; _sched = scheduler; }
+        readonly ICommandRunner _trustedRunner;
+
+        // trustedRunner runs services marked trusted-installer; null falls back to the normal runner.
+        public ChangeFactory(IRegistry registry, ICommandRunner runner, ITaskScheduler scheduler, ICommandRunner trustedRunner = null)
+        { _reg = registry; _runner = runner; _sched = scheduler; _trustedRunner = trustedRunner; }
 
         public IReadOnlyList<IChange> Create(TweakDefinition t)
         {
@@ -22,8 +25,8 @@ namespace OpTicX.Engine.Changes
             foreach (var c in t.Changes ?? new List<ChangeSpec>())
             {
                 if (c.Registry != null) list.Add(new RegistryChange(c.Registry, _reg));
-                else if (c.Service != null) list.Add(new ServiceChange(c.Service, _reg, _runner));
-                else if (c.Task != null) list.Add(new TaskChange(c.Task, _sched));
+                else if (c.Service != null) list.Add(new ServiceChange(c.Service, _reg, (c.Service.TrustedInstaller && _trustedRunner != null) ? _trustedRunner : _runner));
+                else if (c.Task != null) { if (!c.Task.Optional || _sched.IsEnabled(c.Task.Path) != null) list.Add(new TaskChange(c.Task, _sched)); }
                 else if (c.Bcd != null) list.Add(new BcdChange(c.Bcd, _runner));
                 else if (c.PowerScheme != null) list.Add(new PowerSchemeChange(c.PowerScheme, _runner));
                 else if (c.PowerSetting != null) list.Add(new PowerSettingChange(c.PowerSetting, _runner));
@@ -31,6 +34,8 @@ namespace OpTicX.Engine.Changes
                 else if (c.DefenderExclusion != null) list.Add(new DefenderExclusionChange(c.DefenderExclusion, _runner));
                 else if (c.Device != null) list.AddRange(ExpandDevice(c.Device));
                 else if (c.PowerAttributes != null) list.AddRange(ExpandPowerAttributes());
+                else if (c.ReservedStorage != null) list.Add(new ReservedStorageChange(c.ReservedStorage, _runner));
+                else if (c.PnpDevice != null) list.AddRange(ExpandPnpDevice(c.PnpDevice));
                 else throw new InvalidOperationException("ChangeSpec in tweak " + t.Id + " has no spec set");
             }
             return list;
@@ -67,6 +72,25 @@ namespace OpTicX.Engine.Changes
                 }
         }
 
+        IEnumerable<IChange> ExpandPnpDevice(PnpDeviceSpec d)
+        {
+            var ids = new List<string>();
+            foreach (var en in SafeSubKeys(EnumRoot.TrimEnd('\\')))
+                foreach (var dev in SafeSubKeys(EnumRoot + en))
+                    foreach (var inst in SafeSubKeys(EnumRoot + en + "\\" + dev))
+                    {
+                        var path = en + "\\" + dev + "\\" + inst;
+                        try
+                        {
+                            var hw = _reg.GetValue(EnumRoot + path, "HardwareID") as string[];
+                            if (hw != null && hw.Any(h => d.HardwareIds.Any(w => h.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0))) ids.Add(path);
+                        }
+                        catch (Exception e) when (Unreadable(e)) { }
+                    }
+            ids.Sort(StringComparer.OrdinalIgnoreCase);
+            return ids.Select(i => new PnpDeviceChange(i, _reg, _runner));
+        }
+
         IEnumerable<IChange> ExpandDevice(DeviceSpec d)
         {
             var rel = new List<KeyValuePair<string, string>>();
@@ -90,6 +114,7 @@ namespace OpTicX.Engine.Changes
                         }
                         // Odd instances (wrong value type) are left out so one cannot break Detect for the rest.
                         var target = string.IsNullOrEmpty(d.Subkey) ? bas : bas + "\\" + d.Subkey;
+                        if (d.OnlyIfPresent && _reg.GetValue(target, d.Name) == null) continue;
                         if (_reg.GetValue(target, d.Name) != null && _reg.GetValueKind(target, d.Name) != want) continue;
                         rel.Add(new KeyValuePair<string, string>(path, bas));
                     }

@@ -9,9 +9,9 @@ namespace OpTicX.Engine.Catalog
     // dword|qword|string
     public class RegistrySpec { public string Path { get; set; } public string Name { get; set; } public string Kind { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     // disabled|manual|auto|delayed-auto|boot|system
-    public class ServiceSpec { public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    public class ServiceSpec { public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } public bool TrustedInstaller { get; set; } }
     // enabled|disabled
-    public class TaskSpec { public string Path { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    public class TaskSpec { public bool Optional { get; set; } public string Path { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     public class BcdSpec { public string Element { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     // balanced|high-performance|power-saver or GUID
     public class PowerSchemeSpec { public string Applied { get; set; } public string Default { get; set; } }
@@ -19,7 +19,7 @@ namespace OpTicX.Engine.Catalog
     public class PowerSettingSpec { public string Subgroup { get; set; } public string Setting { get; set; } public string Mode { get; set; } public string Scheme { get; set; } public string Applied { get; set; } public string Default { get; set; } }
 
     // One change per Enum\<Enumerator>\*\* instance whose Service is in Services, or (ClassGuid set) whose ClassGUID matches. Target: instance (default) | driver (Control\Class\<Driver>). Kind: dword|binary.
-    public class DeviceSpec { public string Enumerator { get; set; } public List<string> Services { get; set; } public string ClassGuid { get; set; } public string Target { get; set; } public string Subkey { get; set; } public string Name { get; set; } public string Kind { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    public class DeviceSpec { public string Enumerator { get; set; } public List<string> Services { get; set; } public string ClassGuid { get; set; } public string Target { get; set; } public string Subkey { get; set; } public string Name { get; set; } public string Kind { get; set; } public string Applied { get; set; } public string Default { get; set; } public bool OnlyIfPresent { get; set; } }
 
     // One change per Control\Power\PowerSettings\<subgroup>\<setting> key; applied must be "visible".
     public class PowerAttributesSpec { public string Applied { get; set; } }
@@ -28,6 +28,12 @@ namespace OpTicX.Engine.Catalog
     public class AppxSpec { public string Package { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     // present|absent; applied present adds the path to Defender exclusions.
     public class DefenderExclusionSpec { public string Path { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+
+    // enabled|disabled; runs dism /Set-ReservedStorageState.
+    public class ReservedStorageSpec { public string Applied { get; set; } public string Default { get; set; } }
+
+    // Disables/enables every present device whose HardwareID contains one of these substrings (pnputil).
+    public class PnpDeviceSpec { public List<string> HardwareIds { get; set; } }
 
     // Exactly one member is non-null.
     public class ChangeSpec
@@ -42,6 +48,8 @@ namespace OpTicX.Engine.Catalog
         public PowerAttributesSpec PowerAttributes { get; set; }
         public AppxSpec Appx { get; set; }
         public DefenderExclusionSpec DefenderExclusion { get; set; }
+        public ReservedStorageSpec ReservedStorage { get; set; }
+        public PnpDeviceSpec PnpDevice { get; set; }
     }
 
     public class TweakDefinition

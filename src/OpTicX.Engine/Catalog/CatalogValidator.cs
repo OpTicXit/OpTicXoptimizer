@@ -64,7 +64,7 @@ namespace OpTicX.Engine.Catalog
                 var tweakKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var c in changes)
                 {
-                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device, c.PowerAttributes, c.Appx, c.DefenderExclusion }.Where(x => x != null).ToList();
+                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device, c.PowerAttributes, c.Appx, c.DefenderExclusion, c.ReservedStorage, c.PnpDevice }.Where(x => x != null).ToList();
                     if (specs.Count != 1) { err("change must have exactly one change type"); continue; }
 
                     string applied, def, key;
@@ -122,6 +122,20 @@ namespace OpTicX.Engine.Catalog
                         if (c.DefenderExclusion.Path == null || !Changes.DefenderExclusionChange.PathRule.IsMatch(c.DefenderExclusion.Path)) err("bad defender exclusion path '" + c.DefenderExclusion.Path + "'");
                         valueOk = v => v == "present" || v == "absent";
                         valueError = "defender-exclusion value must be present or absent";
+                    }
+                    else if (c.ReservedStorage != null)
+                    {
+                        applied = c.ReservedStorage.Applied; def = c.ReservedStorage.Default; key = "reserved-storage";
+                        valueOk = v => v == "disabled" || v == "enabled";
+                        valueError = "reserved-storage value must be disabled or enabled";
+                    }
+                    else if (c.PnpDevice != null)
+                    {
+                        var ids = c.PnpDevice.HardwareIds ?? new List<string>();
+                        applied = "disabled"; def = "enabled"; key = "pnp-device:" + string.Join(",", ids);
+                        if (ids.Count == 0 || ids.Any(h => Blank(h) || h.Any(char.IsWhiteSpace))) err("pnp-device needs non-empty hardware-ids without spaces");
+                        valueOk = v => v == "disabled" || v == "enabled";
+                        valueError = "pnp-device value must be disabled or enabled";
                     }
                     else if (c.PowerAttributes != null)
                     {

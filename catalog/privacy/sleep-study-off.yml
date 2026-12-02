@@ -1,0 +1,17 @@
+id: sleep-study-off
+group: sleep-study-off
+category: privacy
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Apagar el registro de diagnóstico de energía (Sleep Study)", en: "Turn off power diagnostic logging (Sleep Study)" }
+does:     { es: "Deja de escribir los registros de diagnóstico de suspensión y energía y desactiva la tarea que los analiza, para que no trabajen en segundo plano.", en: "Stops writing the sleep and power diagnostic logs and turns off the task that analyzes them, so they do not work in the background." }
+tradeoff: { es: "Si algún día investigas por qué el equipo gasta batería al suspender o falla al dormir, no habrá datos de Sleep Study que consultar.", en: "If you ever investigate why the PC drains battery in sleep or fails to sleep, there will be no Sleep Study data to look at." }
+type: toggle
+changes:
+  - task: { path: '\Microsoft\Windows\Power Efficiency Diagnostics\AnalyzeSystem', applied: disabled, default: enabled, optional: true }
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WINEVT\Channels\Microsoft-Windows-SleepStudy/Diagnostic', name: Enabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WINEVT\Channels\Microsoft-Windows-Kernel-Processor-Power/Diagnostic', name: Enabled, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WINEVT\Channels\Microsoft-Windows-UserModePowerService/Diagnostic', name: Enabled, kind: dword, applied: '0', default: '1' }
+evidence: { status: pending, notes: "valores por defecto por verificar en el PC de prueba" }
+sources: ["https://learn.microsoft.com/windows-hardware/design/device-experiences/modern-standby-sleep-study", "https://learn.microsoft.com/windows/win32/wes/eventmanifestschema-channeltype-complextype"]

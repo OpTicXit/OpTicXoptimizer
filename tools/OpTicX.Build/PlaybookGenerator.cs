@@ -12,12 +12,18 @@ namespace OpTicX.Build
     // Builds playbook.conf and Configuration/main.yml for one language from the catalog (spec 5.5).
     public static class PlaybookGenerator
     {
-        public const int MaxOptionsPerPage = 6;
+        // AME Wizard 0.8.4 refuses a RadioPage with more than 4 options, and a CheckboxPage with a TopLine and
+        // a BottomLine with more than 2: each line takes one option's room (see PageCapacity).
+        public const int MaxOptionsPerPage = 4;
+
+        public static int PageCapacity(PageText pt) => MaxOptionsPerPage - (pt.TopLine == null ? 0 : 1) - (pt.BottomLine == null ? 0 : 1);
+        // The last profiles share the profile page's 4th option and get their own radio page.
+        const string MoreOption = "profile-max";
         const string Exe = "OpTicX.Cli.exe";
         static readonly string[] Ladder = CatalogValidator.KnownProfiles;
         static readonly string[] Prefixes = { "seg", "comp", "ext", "tor", "hc" }; // index-aligned with Ladder
         static readonly string[] WarningPages = { "extremo", "torneo", "hardcore" };
-        static readonly string[] PageKeys = { "review", "extremo", "torneo", "hardcore", "hardcore-confirm" };
+        static readonly string[] PageKeys = { "review", "extremo", "torneo", "hardcore", "hardcore-confirm", "profile-max" };
         static readonly string[] Builds = { "19045", "22631", "26100", "26200", "26300" };
 
         // review accepts any profile; warning pages rank as the profile of the same name.
@@ -71,6 +77,7 @@ namespace OpTicX.Build
             Need("description", text.Description);
             Need("details", text.Details);
             Need("profile-page.description", text.ProfilePage?.Description);
+            Need("profile-page.option", text.ProfilePage?.Option);
             foreach (var k in PageKeys)
             {
                 if (text.Pages == null || !text.Pages.TryGetValue(k, out var page) || page == null) { errors.Add("pages." + k + " is missing"); continue; }
@@ -102,17 +109,24 @@ namespace OpTicX.Build
                     pt.BottomLine == null ? null : new XElement("BottomLine", new XAttribute("Text", G(pt.BottomLine)), pt.Link == null ? null : new XAttribute("Link", pt.Link)));
 
             var groups = ToggleGroups(catalog);
+            XElement Radio(string name, LocalizedText label) => new XElement("RadioOption", new XElement("Text", G(label)), new XElement("Name", name));
+            var first = Ladder.Take(MaxOptionsPerPage - 1).ToArray();
+            var rest = Ladder.Skip(first.Length).ToArray();
             var pages = new XElement("FeaturePages",
-                new XElement("RadioPage", new XAttribute("DefaultOption", "profile-seguro"), new XAttribute("Description", G(text.ProfilePage.Description)),
-                    new XElement("Options", Ladder.Select(p => new XElement("RadioOption", new XElement("Text", G(text.Profiles[p])), new XElement("Name", "profile-" + p))))));
+                new XElement("RadioPage", new XAttribute("DefaultOption", "profile-" + first[0]), new XAttribute("Description", G(text.ProfilePage.Description)),
+                    new XElement("Options", first.Select(p => Radio("profile-" + p, text.Profiles[p])), Radio(MoreOption, text.ProfilePage.Option))),
+                new XElement("RadioPage", new XAttribute("DependsOn", MoreOption), new XAttribute("DefaultOption", "profile-" + rest[0]),
+                    new XAttribute("Description", G(text.Pages[MoreOption].Description)),
+                    new XElement("Options", rest.Select(p => Radio("profile-" + p, text.Profiles[p])))));
             for (var i = 0; i < Ladder.Length; i++)
             {
                 var p = Ladder[i];
                 foreach (var kind in new[] { "review" }.Concat(WarningPages.Where(k => Rank(k) <= i)))
                 {
                     var inPage = groups.Where(g => text.Groups[g.Key].Page == kind && HasProfile(g, p)).ToList();
-                    for (var s = 0; s < inPage.Count; s += MaxOptionsPerPage)
-                        pages.Add(Page(text.Pages[kind], p, inPage.Skip(s).Take(MaxOptionsPerPage)
+                    var size = PageCapacity(text.Pages[kind]);
+                    for (var s = 0; s < inPage.Count; s += size)
+                        pages.Add(Page(text.Pages[kind], p, inPage.Skip(s).Take(size)
                             .Select(g => Box(Prefixes[i] + "-" + g.Key, G(text.Groups[g.Key].Text), !g.First().OptIn))));
                 }
                 if (p == "hardcore")
@@ -123,7 +137,7 @@ namespace OpTicX.Build
             }
 
             var doc = new XDocument(new XDeclaration("1.0", "utf-8", null), new XElement("Playbook",
-                new XElement("Name", "OpTicXoptimizer"),
+                new XElement("Name", "OpTicX"), // AME Wizard 0.8.4 refuses "OpTicXoptimizer" as too long; the Title is what users see
                 new XElement("Username", text.Username),
                 new XElement("Title", G(text.Title)),
                 new XElement("ShortDescription", G(text.ShortDescription)),
@@ -146,9 +160,10 @@ namespace OpTicX.Build
             string Gate(string p) => p == "hardcore" ? "hc-confirm" : "profile-" + p;
 
             var actions = new List<string> { Status(G(text.Status.Install)), Run("--install", exitCodes: "{'!0': halt}"), Run("--begin") };
-            // Hardcore first: hc-confirm can stay ticked after the user goes back and picks another profile,
-            // so the radio choice's prepare must run last and overwrite the session.
-            actions.AddRange(Ladder.OrderBy(p => p == "hardcore" ? 0 : 1).Select(p => Run("--prepare --profile " + p, Gate(p))));
+            // The last prepare wins. Hardcore first: hc-confirm can stay ticked after the user goes back and picks
+            // another profile. Then the second radio page, whose choice can also stay after the user goes back
+            // and picks a first-page profile; the first page's prepares run last and overwrite the session.
+            actions.AddRange(Ladder.OrderBy(p => p == "hardcore" ? 0 : rest.Contains(p) ? 1 : 2).Select(p => Run("--prepare --profile " + p, Gate(p))));
             for (var i = 0; i < Ladder.Length; i++)
             {
                 var p = Ladder[i];

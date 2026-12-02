@@ -50,7 +50,8 @@ namespace OpTicX.Build
                 Console.Error.WriteLine("Ejecuta antes: dotnet build OpTicX.sln -c " + config);
                 return 2;
             }
-            var version = FileVersionInfo.GetVersionInfo(appExe).FileVersion;
+            // AME Wizard 0.8.4 only takes 1, 1.0 or 1.0.0; FileVersion has 4 parts.
+            var version = new Version(FileVersionInfo.GetVersionInfo(appExe).FileVersion).ToString(3);
 
             var outDir = Path.GetFullPath(Path.Combine(root, outName));
             if (!outDir.StartsWith(root + Path.DirectorySeparatorChar)) { Console.Error.WriteLine("--out debe quedar dentro del repo."); return 2; }
