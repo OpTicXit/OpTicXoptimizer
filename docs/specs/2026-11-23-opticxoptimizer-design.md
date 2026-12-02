@@ -195,7 +195,7 @@ Cinco perfiles en escalera: cada uno incluye todo lo del anterior. El detalle de
 
 **Defender en Torneo y Hardcore:**
 - Solo se desactiva si el usuario ha apagado **a mano** la Protección contra alteraciones. El playbook y la app lo explican y abren la página correcta de Seguridad de Windows.
-- Con la protección apagada, el motor pone solo directivas (tiempo real, supervisión de comportamiento, análisis de descargas, nube y envío de muestras). Los servicios de Defender no se tocan.
+- Con la protección apagada, el perfil (Torneo/Hardcore) pone solo directivas (tiempo real, supervisión de comportamiento, análisis de descargas, nube y envío de muestras) con `defender-realtime-off`. Los servicios de Defender solo los toca `defender-remove`, una función de la app (ningún perfil la aplica) que el usuario elige a mano: desactiva WinDefend, WdNisSvc, WdNisDrv, WdFilter, WdBoot y Sense ejecutando `sc.exe` como TrustedInstaller (la protección contra alteraciones debe estar apagada a mano; con ella encendida se omite). Es reversible desde la app y pide reiniciar. No se usan trucos para saltarse la Protección contra alteraciones. *(Revisión 02/12.)*
 - Si la protección sigue encendida, el grupo Defender se salta, queda en el log y la app lo muestra. El resto del perfil se aplica.
 - No se usan trucos para saltarse la Protección contra alteraciones.
 - Si Windows lo reactiva tras una actualización, la app lo muestra como "revertido por Windows".
