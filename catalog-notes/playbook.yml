@@ -168,6 +168,21 @@ groups:
   fast-shutdown:
     page: review
     text: { es: "Cierre rápido al apagar: las apps con trabajo sin guardar se cierran sin preguntar", en: "Fast shutdown: apps with unsaved work are closed without asking" }
+  fth-off:
+    page: review
+    text: { es: "Sin Fault Tolerant Heap: un programa que falla a menudo ya no recibe parches automáticos de memoria", en: "No Fault Tolerant Heap: a program that crashes often no longer gets automatic memory workarounds" }
+  ntfs-8dot3-off:
+    page: review
+    text: { es: "Sin nombres cortos 8.3 en archivos nuevos: programas muy antiguos pueden fallar con ellos", en: "No 8.3 short names on new files: very old programs may fail with them" }
+  maintenance-wake-off:
+    page: review
+    text: { es: "El mantenimiento automático no despierta el PC: se hará cuando esté despierto y en reposo", en: "Automatic maintenance doesn't wake the PC: it runs when the PC is awake and idle" }
+  delivery-optimization-off:
+    page: review
+    text: { es: "Sin Delivery Optimization: las actualizaciones no se comparten con otros PC ni se bajan de ellos", en: "No Delivery Optimization: updates are neither shared with nor downloaded from other PCs" }
+  windows-ai-off:
+    page: review
+    text: { es: "Sin funciones de IA de Windows (Recall y Click to Do): pierdes la búsqueda por historial", en: "No Windows AI features (Recall and Click to Do): you lose history search" }
   defender:
     page: torneo
     text: { es: "Defender en tiempo real: sin antivirus (se omite si la Protección contra alteraciones sigue encendida)", en: "Defender real-time protection: no antivirus (skipped while Tamper Protection is on)" }

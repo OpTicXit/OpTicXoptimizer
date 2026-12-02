@@ -1,0 +1,14 @@
+id: ntfs-8dot3-off
+group: ntfs-8dot3-off
+category: system
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "No crear nombres cortos 8.3 en NTFS", en: "Stop creating 8.3 short names on NTFS" }
+does:     { es: "Al crear archivos nuevos, Windows deja de generar además un nombre corto antiguo de 8 caracteres, lo que ahorra trabajo de disco en carpetas con muchos archivos.", en: "When new files are created, Windows no longer also generates an old 8-character short name, which saves disk work in folders with many files." }
+tradeoff: { es: "Instaladores o programas muy antiguos de 16 bits que dependen de esos nombres cortos pueden fallar con los archivos nuevos; los ya existentes no cambian.", en: "Very old 16-bit installers or programs that rely on those short names may fail with new files; existing files are not changed." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem', name: NtfsDisable8dot3NameCreation, kind: dword, applied: '1', default: '2' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/administration/windows-commands/fsutil-8dot3name"]

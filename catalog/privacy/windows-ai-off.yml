@@ -1,0 +1,16 @@
+id: windows-ai-off
+group: windows-ai-off
+category: privacy
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 26100 }
+name:     { es: "Apagar las funciones de IA de Windows", en: "Turn off Windows AI features" }
+does:     { es: "Desactiva Recall, el análisis de tus datos con IA y Click to Do, para que Windows no guarde capturas de lo que haces ni gaste recursos en esas funciones.", en: "Turns off Recall, AI analysis of your data and Click to Do, so Windows doesn't keep snapshots of what you do or spend resources on those features." }
+tradeoff: { es: "Pierdes la búsqueda por historial de Recall y las acciones rápidas de Click to Do sobre lo que ves en pantalla.", en: "You lose Recall's history search and Click to Do's quick actions on what you see on screen." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', name: DisableAIDataAnalysis, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', name: AllowRecallEnablement, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', name: DisableClickToDo, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/manage-recall"]

@@ -1,0 +1,14 @@
+id: fth-off
+group: fth-off
+category: system
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar el Fault Tolerant Heap", en: "Turn off the Fault Tolerant Heap" }
+does:     { es: "Windows deja de aplicar parches automáticos de memoria a los programas que se han cerrado por error varias veces, parches que a veces restan rendimiento a juegos y apps.", en: "Windows stops applying automatic memory workarounds to programs that have crashed several times, workarounds that can sometimes cost games and apps some performance." }
+tradeoff: { es: "Un programa que falle a menudo ya no recibe esa ayuda y puede seguir cerrándose por el mismo error.", en: "A program that crashes often no longer gets that help and may keep closing on the same error." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\FTH', name: Enabled, kind: dword, applied: '0', default: '1' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/win7appqual/fault-tolerant-heap"]
