@@ -1,0 +1,44 @@
+using System.Globalization;
+using OpTicX.App.Infrastructure;
+using OpTicX.Engine.Overclock.Macm;
+
+namespace OpTicX.App.ViewModels
+{
+    // One Afterburner control of the selected GPU: current, factory and maximum value, or "not available".
+    public class GpuControlRowViewModel
+    {
+        public GpuControlRowViewModel(string id, GpuControl c, bool shadowed, Localizer loc)
+        {
+            Id = id;
+            Name = loc.Text("Overclock.Control." + id);
+            IsAvailable = c != null && c.Available && !shadowed; // a plain clock next to a boost control is never written
+            UnavailableText = loc.Text("Overclock.Unavailable");
+            if (!IsAvailable) return;
+            Value = Format(id, c.Value); Factory = Format(id, c.Default); Max = Format(id, c.Max);
+        }
+
+        public string Id { get; }
+        public string Name { get; }
+        public bool IsAvailable { get; }
+        public string UnavailableText { get; }
+        public string Value { get; } = "";
+        public string Factory { get; } = "";
+        public string Max { get; } = "";
+
+        // Clock values are kHz (boost ones are offsets over the factory clock).
+        public static string Format(string id, int v)
+        {
+            switch (id)
+            {
+                case "CoreBoost":
+                case "MemoryBoost": return (v > 0 ? "+" : "") + Mhz(v);
+                case "CoreClock":
+                case "MemoryClock": return Mhz(v);
+                case "PowerLimit": return v.ToString(CultureInfo.InvariantCulture) + " %";
+                default: return v.ToString(CultureInfo.InvariantCulture) + " °C";
+            }
+        }
+
+        static string Mhz(int kHz) => (kHz / 1000.0).ToString("0.##", CultureInfo.InvariantCulture) + " MHz";
+    }
+}

@@ -1,0 +1,355 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Input;
+using OpTicX.App.Infrastructure;
+using OpTicX.Engine.Changes;
+using OpTicX.Engine.Engine;
+using OpTicX.Engine.Overclock;
+using OpTicX.Engine.Overclock.Macm;
+
+namespace OpTicX.App.ViewModels
+{
+    public enum GpuState { NotInstalled, NotRunning, Incompatible, Ready }
+
+    public class OverclockViewModel : ObservableObject
+    {
+        const string AfterburnerUrl = "https://www.msi.com/Landing/afterburner/graphics-cards";
+        static readonly string[] ControlIds = { "CoreBoost", "MemoryBoost", "CoreClock", "MemoryClock", "PowerLimit", "ThermalLimit" };
+        enum StepMode { None, Testing, Next, Battery, AllStable }
+
+        // Everything read from the PC; filled off the UI thread, shown on it (so no localized text is made while reading).
+        class Scan
+        {
+            public HardwareInfo Hw; public CpuVerdict Verdict; public RamReport Ram; public List<MemoryCheck> Checks = new List<MemoryCheck>();
+            public bool PlanOn, SysMain, CanUndo;
+            public string Exe; public MacmSnapshot Snap; public StartupApply Startup; public bool Battery; public MacmApplyResult? Interrupted;
+        }
+
+        readonly CliContext ctx;
+        readonly OperationRunner runner;
+        readonly Localizer loc;
+        readonly Func<string, bool> confirm;
+        readonly Func<bool> onBattery;
+        readonly Action<string> openUrl, startProcess;
+        readonly Action openPower;
+        readonly Func<string> findAfterburner;
+        readonly RelayCommand refresh, startAfterburner, applyMemory, undoMemory, stepUp, markStable, markFailed, restoreMine, restoreFactory;
+        Scan scan;
+        MacmGpu selectedGpu;
+        StepMode stepMode;
+        Dictionary<string, int> stepValues = new Dictionary<string, int>();
+        bool hasProposal, hasOriginals, isAnalyzing;
+        string summaryLine = "", loadError = "", cpuText = "", cpuGuide = "", turboText = "", ramText = "", ramGuide = "", stepText = "", startupWarning = "", summary = "";
+        GpuState gpuState = GpuState.NotInstalled;
+        IReadOnlyList<string> ramIssues = new string[0], memoryChecks = new string[0];
+        IReadOnlyList<MacmGpu> gpus = new MacmGpu[0];
+
+        public OverclockViewModel(CliContext ctx, OperationRunner runner, Localizer loc, Func<string, bool> confirm, Func<bool> onBattery,
+            Action<string> openUrl, Action<string> startProcess, Action openPower = null, Func<string> findAfterburner = null)
+        {
+            this.ctx = ctx; this.runner = runner; this.loc = loc; this.confirm = confirm; this.onBattery = onBattery;
+            this.openUrl = openUrl; this.startProcess = startProcess; this.openPower = openPower;
+            this.findAfterburner = findAfterburner ?? (() => AfterburnerInstall.FindExe(ctx.Registry, File.Exists));
+            refresh = new RelayCommand(_ => { var __ = AnalyzeAsync(true); }, _ => !runner.IsBusy);
+            startAfterburner = new RelayCommand(_ => this.startProcess?.Invoke(scan.Exe), _ => scan?.Exe != null && gpuState != GpuState.Ready);
+            applyMemory = new RelayCommand(_ => { var __ = MemoryAsync(true); }, _ => memoryChecks.Count > 0 && !runner.IsBusy);
+            undoMemory = new RelayCommand(_ => { var __ = MemoryAsync(false); }, _ => scan != null && scan.CanUndo && !runner.IsBusy);
+            stepUp = new RelayCommand(_ => { var __ = StepUpAsync(); },
+                _ => gpuState == GpuState.Ready && selectedGpu != null && hasProposal && !scan.Battery && scan.Startup != StartupApply.On && !runner.IsBusy);
+            markStable = new RelayCommand(_ => { var __ = CloseStepAsync(true); }, _ => gpuState == GpuState.Ready && stepMode == StepMode.Testing && !runner.IsBusy);
+            markFailed = new RelayCommand(_ => { var __ = CloseStepAsync(false); }, _ => gpuState == GpuState.Ready && stepMode == StepMode.Testing && !runner.IsBusy);
+            restoreMine = new RelayCommand(_ => { var __ = RestoreAsync(true); }, _ => gpuState == GpuState.Ready && selectedGpu != null && hasOriginals && !runner.IsBusy);
+            restoreFactory = new RelayCommand(_ => { var __ = RestoreAsync(false); }, _ => gpuState == GpuState.Ready && selectedGpu != null && !runner.IsBusy);
+            Refresh = refresh; StartAfterburner = startAfterburner; ApplyMemoryFixes = applyMemory; UndoMemoryFixes = undoMemory;
+            StepUp = stepUp; MarkStable = markStable; MarkFailed = markFailed; RestoreMine = restoreMine; RestoreFactory = restoreFactory;
+            OpenAfterburnerPage = new RelayCommand(_ => this.openUrl?.Invoke(AfterburnerUrl));
+            OpenPower = new RelayCommand(_ => this.openPower?.Invoke());
+            runner.PropertyChanged += (s, e) => RaiseCommands();
+            loc.LanguageChanged += (s, e) => { if (scan != null) Render(); };
+            if (!runner.IsBusy) { var started = AnalyzeAsync(true); }
+            else
+            {
+                // Opened while another operation ran: read once, as soon as the runner is free.
+                System.ComponentModel.PropertyChangedEventHandler whenIdle = null;
+                whenIdle = (s, e) => { if (runner.IsBusy) return; runner.PropertyChanged -= whenIdle; var __ = AnalyzeAsync(true); };
+                runner.PropertyChanged += whenIdle;
+            }
+        }
+
+        public ICommand Refresh { get; }
+        public ICommand OpenAfterburnerPage { get; }
+        public ICommand StartAfterburner { get; }
+        public ICommand ApplyMemoryFixes { get; }
+        public ICommand UndoMemoryFixes { get; }
+        public ICommand StepUp { get; }
+        public ICommand MarkStable { get; }
+        public ICommand MarkFailed { get; }
+        public ICommand RestoreMine { get; }
+        public ICommand RestoreFactory { get; }
+        public ICommand OpenPower { get; }
+
+        public ObservableCollection<GpuControlRowViewModel> GpuRows { get; } = new ObservableCollection<GpuControlRowViewModel>();
+        public IReadOnlyList<MacmGpu> Gpus { get => gpus; private set => Set(ref gpus, value); }
+        public MacmGpu SelectedGpu { get => selectedGpu; set { if (Set(ref selectedGpu, value)) RenderGpu(); } }
+
+        public bool IsAnalyzing { get => isAnalyzing; private set => Set(ref isAnalyzing, value); }
+        public string AnalyzingText => loc.Text("Overclock.Analyzing");
+        public string LoadError { get => loadError; private set => Set(ref loadError, value); }
+        public string SummaryLine { get => summaryLine; private set => Set(ref summaryLine, value); }
+        public string CpuText { get => cpuText; private set => Set(ref cpuText, value); }
+        public string CpuGuide { get => cpuGuide; private set => Set(ref cpuGuide, value); }
+        public string TurboText { get => turboText; private set => Set(ref turboText, value); }
+        public string RamText { get => ramText; private set => Set(ref ramText, value); }
+        public IReadOnlyList<string> RamIssues { get => ramIssues; private set => Set(ref ramIssues, value); }
+        public string RamGuide { get => ramGuide; private set => Set(ref ramGuide, value); }
+        public IReadOnlyList<string> MemoryChecks { get => memoryChecks; private set => Set(ref memoryChecks, value); }
+        public GpuState GpuState { get => gpuState; private set => Set(ref gpuState, value); }
+        public string GpuStateText => loc.Text("Overclock.GpuState." + gpuState);
+        public string StepText { get => stepText; private set => Set(ref stepText, value); }
+        public string StartupWarning { get => startupWarning; private set => Set(ref startupWarning, value); }
+        public string Summary { get => summary; private set => Set(ref summary, value); }
+
+        void RaiseCommands()
+        {
+            foreach (var c in new[] { refresh, startAfterburner, applyMemory, undoMemory, stepUp, markStable, markFailed, restoreMine, restoreFactory }) c.RaiseCanExecuteChanged();
+        }
+
+        // ---- reading (through the runner) ----
+
+        // A failure keeps what was shown and goes to LoadError, never over a result in Summary.
+        async Task AnalyzeAsync(bool full)
+        {
+            if (runner.IsBusy) return;
+            var fresh = full || scan == null;
+            var s = fresh ? new Scan() : scan;
+            IsAnalyzing = true;
+            try
+            {
+                var ran = false;
+                await runner.RunAsync(() => { Gather(s, fresh); ran = true; });
+                if (!ran) throw new InvalidOperationException("overclock read did not run");
+                scan = s;
+                Render();
+                LoadError = "";
+            }
+            catch (Exception e) { LoadError = e.Message; }
+            finally { IsAnalyzing = false; RaiseCommands(); }
+        }
+
+        void Gather(Scan s, bool hardware)
+        {
+            if (hardware)
+            {
+                s.Hw = ctx.Hardware.Read();
+                s.Verdict = CpuAnalysis.Analyze(s.Hw.Cpu, s.Hw.IsLaptop, ctx.OverclockContent);
+                s.Ram = RamAnalysis.Analyze(s.Hw, ctx.OverclockContent);
+                GatherMemory(s);
+                s.PlanOn = Try(() => string.Equals(PowerSchemeChange.ActiveGuid(ctx.Commands), PowerSchemeChange.OpticxGuid, StringComparison.OrdinalIgnoreCase), false);
+                var sysmain = ctx.Catalog?.Tweaks.FirstOrDefault(t => t.Id == "sysmain-off");
+                s.SysMain = sysmain != null && IsLowRam(s.Hw) && Try(() => ctx.Engine.Detect(sysmain) == TweakState.Applied, false);
+            }
+            s.Exe = Try(findAfterburner, null);
+            s.Battery = onBattery();
+            s.Interrupted = null;
+            s.Startup = StartupApply.Unknown;
+            s.Snap = ctx.Macm?.Read() ?? new MacmSnapshot { State = MacmState.NotRunning };
+            if (s.Snap.State != MacmState.Ready || ctx.GpuStepper == null) return;
+
+            ctx.GpuStepper.CheckCrashes(s.Snap.Gpus);
+            if (s.Battery && s.Hw.IsLaptop)
+                foreach (var g in s.Snap.Gpus.Where(g => ctx.GpuStepper.State(g.GpuId).Steps.Any(x => x.Status == StepStatus.Testing)))
+                    s.Interrupted = ctx.GpuStepper.MarkInterrupted(g);
+            s.Snap = ctx.Macm.Read(); // crash handling and reverts may have changed the values
+            if (s.Exe != null) s.Startup = AfterburnerStartup.Read(Path.GetDirectoryName(s.Exe), d => Directory.GetFiles(d), File.ReadAllText);
+        }
+
+        void GatherMemory(Scan s)
+        {
+            var paging = new PagingFilesChange(ctx.Registry);
+            var comp = new MemoryCompressionChange(ctx.Commands);
+            // Unreadable state is never reported as a problem.
+            s.Checks = OpTicX.Engine.Overclock.MemoryChecks.Find(s.Hw.TotalRamBytes, Try(paging.ReadCurrent, paging.DefaultValue), Try(comp.ReadCurrent, null));
+            s.CanUndo = new IChange[] { paging, comp }.Any(c => ctx.Engine.SavedKeys(c.Scope, c.Key).Contains(c.Key));
+        }
+
+        static T Try<T>(Func<T> f, T fallback) { try { return f(); } catch (Exception) { return fallback; } }
+
+        static bool IsLowRam(HardwareInfo hw) => hw.TotalRamBytes > 0 && Math.Round(hw.TotalRamBytes / 1073741824.0) <= 8;
+
+        // ---- showing (UI thread) ----
+
+        void Render()
+        {
+            var s = scan; var hw = s.Hw;
+            var gb = Math.Round(hw.TotalRamBytes / 1073741824.0);
+            var cpu = hw.Cpu?.Name?.Trim() ?? "?";
+            var parts = new List<string>
+            {
+                loc.Text(hw.IsLaptop ? "Overclock.Laptop" : "Overclock.Desktop"),
+                cpu + (hw.Cpu != null && hw.Cpu.Cores > 0 ? " (" + string.Format(loc.Text("Overclock.Cores"), hw.Cpu.Cores) + ")" : ""),
+                gb + " GB" + (s.Ram.TypeName != null ? " " + s.Ram.TypeName : ""),
+            };
+            if (hw.Gpus.Count > 0) parts.Add(string.Join(", ", hw.Gpus.Select(g => g.Name)));
+            SummaryLine = string.Format(loc.Text("Overclock.YourPc"), string.Join(" · ", parts));
+
+            CpuText = cpu + " · " + loc.Text("Overclock.Cpu." + s.Verdict);
+            TurboText = loc.Text(s.PlanOn ? "Overclock.Turbo.On" : "Overclock.Turbo.Off");
+            var brand = Brand(hw.Board);
+            var platform = CpuAnalysis.Platform(hw.Cpu);
+            var ram = platform == "intel" ? "ram-xmp-" : "ram-expo-";
+            CpuGuide = s.Verdict == CpuVerdict.Locked ? Guide("cpu-locked", null)
+                : s.Verdict == CpuVerdict.Unlocked && platform != null ? Guide("cpu-" + platform + "-" + brand, "cpu-" + platform + "-generic") : "";
+            RamGuide = hw.IsLaptop ? Guide("ram-laptop", null) : platform == null ? "" : Guide(ram + brand, ram + "generic");
+
+            RamText = RamLine(hw, s.Ram, gb);
+            var issues = s.Ram.Issues.Select(i => string.Format(loc.Text("Overclock.RamIssue." + i), s.Ram.PartNumberMts, s.Ram.ConfiguredMts)).ToList();
+            if (s.SysMain) issues.Add(loc.Text("Overclock.SysMainLowRam"));
+            RamIssues = issues;
+            MemoryChecks = s.Checks.Select(c => loc.Text("Overclock.Mem." + c)).ToList();
+
+            GpuState = ctx.GpuStepper == null || ctx.Macm == null ? GpuState.NotInstalled
+                : s.Snap.State == MacmState.Ready ? GpuState.Ready
+                : s.Snap.State == MacmState.Incompatible ? GpuState.Incompatible
+                : s.Exe == null ? GpuState.NotInstalled : GpuState.NotRunning;
+            Raise(nameof(GpuStateText)); Raise(nameof(AnalyzingText));
+            StartupWarning = GpuState != GpuState.Ready || s.Startup == StartupApply.Off ? "" : loc.Text("Overclock.Startup." + s.Startup);
+            if (s.Interrupted.HasValue)
+                Summary = s.Interrupted == MacmApplyResult.Applied ? loc.Text("Overclock.StepInterrupted") : string.Format(loc.Text("Overclock.RevertNotApplied"), Describe(s.Interrupted.Value));
+
+            var list = GpuState == GpuState.Ready ? s.Snap.Gpus : new List<MacmGpu>();
+            Gpus = list;
+            // Same GPU keeps the selection but takes the fresh read.
+            var keep = selectedGpu == null ? null : list.FirstOrDefault(g => g.GpuId == selectedGpu.GpuId);
+            selectedGpu = keep ?? list.FirstOrDefault(g => g.Controls.Any(c => c != null && c.Available)) ?? list.FirstOrDefault();
+            Raise(nameof(SelectedGpu));
+            RenderGpu();
+        }
+
+        void RenderGpu()
+        {
+            GpuRows.Clear();
+            var g = selectedGpu;
+            if (g != null)
+            {
+                foreach (var id in ControlIds)
+                    GpuRows.Add(new GpuControlRowViewModel(id, g.Control(id), (id == "CoreClock" && g.CoreBoost.Available) || (id == "MemoryClock" && g.MemoryBoost.Available), loc));
+                // Reads the state file: only when no operation is running (the language handler skips the GPU part while busy).
+                if (!runner.IsBusy)
+                    try { EvaluateStep(g); }
+                    catch (Exception e) { LoadError = e.Message; }
+            }
+            else { stepMode = StepMode.None; hasProposal = false; hasOriginals = false; stepValues = new Dictionary<string, int>(); }
+            StepText = StepLine();
+            RaiseCommands();
+        }
+
+        void EvaluateStep(MacmGpu g)
+        {
+            var st = ctx.GpuStepper.State(g.GpuId);
+            var testing = st.Steps.LastOrDefault(x => x.Status == StepStatus.Testing);
+            var next = ctx.GpuStepper.Next(g, scan.Hw.IsLaptop, scan.Battery);
+            hasProposal = next != null;
+            hasOriginals = st.Originals.Count > 0;
+            stepValues = testing != null ? testing.Values : next?.Values ?? new Dictionary<string, int>();
+            stepMode = testing != null ? StepMode.Testing : next != null ? StepMode.Next
+                : scan.Hw.IsLaptop && scan.Battery ? StepMode.Battery
+                : st.Steps.Any(x => x.Status == StepStatus.Stable) ? StepMode.AllStable : StepMode.None;
+        }
+
+        string StepLine()
+        {
+            var values = string.Join(", ", ControlIds.Where(stepValues.ContainsKey).Select(k => loc.Text("Overclock.Control." + k) + " → " + GpuControlRowViewModel.Format(k, stepValues[k])));
+            switch (stepMode)
+            {
+                case StepMode.Testing: return string.Format(loc.Text("Overclock.Step.Testing"), values);
+                case StepMode.Next: return string.Format(loc.Text("Overclock.Step.Next"), values);
+                case StepMode.Battery: return loc.Text("Overclock.Step.Battery");
+                case StepMode.AllStable: return loc.Text("Overclock.Step.AllStable");
+                default: return selectedGpu == null ? "" : loc.Text("Overclock.Step.None");
+            }
+        }
+
+        string RamLine(HardwareInfo hw, RamReport rep, double gb)
+        {
+            if (hw.Ram.Count == 0) return gb + " GB";
+            var form = hw.Ram[0].FormFactor == 12 ? "SO-DIMM" : "DIMM";
+            var type = (rep.TypeName ?? "") + (rep.ConfiguredMts > 0 ? (rep.TypeName != null ? "-" : "") + rep.ConfiguredMts : "");
+            var modules = string.Format(loc.Text(hw.Ram.Count == 1 ? "Overclock.Ram.Module" : "Overclock.Ram.Modules"), hw.Ram.Count, form);
+            var slow = rep.Issues.Contains(RamIssue.BelowRated) || rep.Issues.Contains(RamIssue.BelowPartNumber);
+            return gb + " GB " + type + " (" + modules + ") · " + loc.Text(slow ? "Overclock.Ram.Slow" : "Overclock.Ram.AtRated");
+        }
+
+        static string Brand(BoardInfo b)
+        {
+            var m = ((b?.Manufacturer ?? "") + " " + (b?.Product ?? "")).ToLowerInvariant();
+            return m.Contains("asus") ? "asus" : m.Contains("msi") || m.Contains("micro-star") ? "msi" : m.Contains("gigabyte") ? "gigabyte" : m.Contains("asrock") ? "asrock" : "generic";
+        }
+
+        // The brand's guide, else the generic one; empty when the content has neither.
+        string Guide(string key, string fallback)
+        {
+            var guides = ctx.OverclockContent.Guides;
+            if (guides.TryGetValue(key, out var g) && g != null) return loc.Pick(g);
+            return fallback != null && guides.TryGetValue(fallback, out g) && g != null ? loc.Pick(g) : "";
+        }
+
+        string Describe(MacmApplyResult r) => loc.Text("Overclock.Result." + r);
+
+        // ---- actions ----
+
+        async Task<bool> Op(Action work)
+        {
+            try { await runner.RunAsync(work); return true; }
+            catch (Exception e) { Summary = e.Message; return false; }
+        }
+
+        // The first change of a GPU asks first; no confirm callback or a "no" touches nothing.
+        async Task StepUpAsync()
+        {
+            var g = selectedGpu;
+            if (g == null || !stepUp.CanExecute(null)) return;
+            if (ctx.GpuStepper.State(g.GpuId).Steps.Count == 0 && (confirm == null || !confirm(loc.Text("Overclock.ConfirmFirst")))) return;
+            var r = MacmApplyResult.NotAvailable;
+            if (await Op(() => r = ctx.GpuStepper.ApplyNext(g, scan.Hw.IsLaptop, onBattery(), scan.Startup))) Summary = Describe(r);
+            await AnalyzeAsync(false);
+        }
+
+        async Task CloseStepAsync(bool stable)
+        {
+            var g = selectedGpu;
+            if (g == null || !markStable.CanExecute(null)) return;
+            var r = MacmApplyResult.Applied;
+            if (!await Op(() => { if (stable) ctx.GpuStepper.MarkStable(g.GpuId); else r = ctx.GpuStepper.MarkFailed(g); })) return;
+            // A revert that did not apply leaves the step in test: say so, never claim success.
+            Summary = r != MacmApplyResult.Applied ? string.Format(loc.Text("Overclock.RevertNotApplied"), Describe(r)) : loc.Text(stable ? "Overclock.StepStable" : "Overclock.StepFailed");
+            await AnalyzeAsync(false);
+        }
+
+        async Task RestoreAsync(bool mine)
+        {
+            var g = selectedGpu;
+            if (runner.IsBusy || g == null) return;
+            var r = MacmApplyResult.NotAvailable;
+            if (await Op(() => r = mine ? ctx.GpuStepper.RestoreMine(g) : ctx.GpuStepper.RestoreFactory(g)))
+                Summary = r == MacmApplyResult.Applied ? loc.Text("Overclock.Restored") : Describe(r);
+            await AnalyzeAsync(false);
+        }
+
+        async Task MemoryAsync(bool apply)
+        {
+            if (runner.IsBusy || scan == null) return;
+            var changes = new List<IChange>();
+            if (!apply || scan.Checks.Contains(MemoryCheck.PagingDisabled) || scan.Checks.Contains(MemoryCheck.PagingFixedSmall)) changes.Add(new PagingFilesChange(ctx.Registry));
+            if (!apply || scan.Checks.Contains(MemoryCheck.CompressionOff)) changes.Add(new MemoryCompressionChange(ctx.Commands));
+            if (changes.Count == 0) return;
+            // Both changes need a restart to show; the original is saved by the engine, so Undo can put it back.
+            if (await Op(() => { foreach (var c in changes) { if (apply) ctx.Engine.SetValue(c, c.DefaultValue, "overclock"); else ctx.Engine.RevertValue(c, "overclock"); } }))
+                Summary = loc.Text(apply ? "Overclock.Mem.Applied" : "Overclock.Mem.Undone");
+            await AnalyzeAsync(true);
+        }
+    }
+}

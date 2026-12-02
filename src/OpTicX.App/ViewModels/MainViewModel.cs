@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Windows.Input;
 using OpTicX.App.Infrastructure;
 using OpTicX.Engine.Catalog;
@@ -7,7 +8,7 @@ using OpTicX.Engine.Engine;
 
 namespace OpTicX.App.ViewModels
 {
-    public enum Page { Home, Catalog, Profiles, Power, Drivers, Mouse, Settings }
+    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings }
 
     public class MainViewModel : ObservableObject
     {
@@ -17,6 +18,7 @@ namespace OpTicX.App.ViewModels
         ProfilesViewModel profiles;
         PowerViewModel power;
         DriversViewModel drivers;
+        OverclockViewModel overclock;
         MouseTestViewModel mouse;
         readonly OperationRunner runner = new OperationRunner();
         readonly Func<string, bool> confirm;
@@ -64,6 +66,9 @@ namespace OpTicX.App.ViewModels
             : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer))
             : currentPage == Page.Drivers && IsLoaded && Context.DriverStore != null && Context.DriverNotes != null && Context.DriverCleaner != null
                 ? drivers ?? (drivers = new DriversViewModel(Context.DriverStore, Context.DriverNotes, Context.DriverCleaner, runner, Localizer, confirm))
+            : currentPage == Page.Overclock && IsLoaded && Context.Hardware != null && Context.OverclockContent != null
+                ? overclock ?? (overclock = new OverclockViewModel(Context, runner, Localizer, confirm, PowerStatus.OnBattery,
+                    url => Process.Start(url), path => Process.Start(path), () => Navigate.Execute(Page.Power)))
             : null;
     }
 }

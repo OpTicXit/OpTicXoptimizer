@@ -93,4 +93,24 @@ public class MainViewModelTests
         vm.Navigate.Execute(Page.Drivers);
         Assert.Null(vm.CurrentContent);
     }
+    class NoHardware : OpTicX.Engine.Overclock.IHardwareSource { public OpTicX.Engine.Overclock.HardwareInfo Read() => new OpTicX.Engine.Overclock.HardwareInfo(); }
+
+    [Fact]
+    public void Navigate_overclock_builds_page()
+    {
+        var ctx = Ctx(Valid());
+        ctx.Hardware = new NoHardware();
+        ctx.OverclockContent = OpTicX.Engine.Overclock.OverclockContent.Empty;
+        var vm = new MainViewModel(() => ctx, Loc());
+        vm.Navigate.Execute(Page.Overclock);
+        Assert.IsType<OverclockViewModel>(vm.CurrentContent);
+    }
+
+    [Fact]
+    public void Navigate_overclock_without_engine_pieces_has_no_content()
+    {
+        var vm = new MainViewModel(() => Ctx(Valid()), Loc());
+        vm.Navigate.Execute(Page.Overclock);
+        Assert.Null(vm.CurrentContent);
+    }
 }

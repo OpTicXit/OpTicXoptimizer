@@ -6,6 +6,7 @@ using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Changes;
 using OpTicX.Engine.Drivers;
 using OpTicX.Engine.Install;
+using OpTicX.Engine.Overclock;
 using OpTicX.Engine.Overclock.Macm;
 using OpTicX.Engine.Power;
 using OpTicX.Engine.SystemAccess;
@@ -30,6 +31,10 @@ namespace OpTicX.Engine.Engine
         public ICommandRunner Commands;
         public Action<string> EnsureDataDir; // prepares the profile file's folder; null = Directory.CreateDirectory
         public Installer Installer;
+        public IHardwareSource Hardware;
+        public OverclockContent OverclockContent;
+        public MacmClient Macm;
+        public GpuStepper GpuStepper;
 
         static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer");
         public static readonly string DefaultSessionFile = Path.Combine(DataDir, "playbook-session.txt");
@@ -59,7 +64,7 @@ namespace OpTicX.Engine.Engine
                 Commands = commands,
                 EnsureDataDir = SecureDataDirectory.Ensure,
                 Installer = Installer.CreateDefault(),
-            }.WithDrivers(registry, notesDir);
+            }.WithDrivers(registry, notesDir).WithOverclock(notesDir);
         }
 
         // Drivers screen pieces. Own runner: exporting a big GPU package can take far longer than the shared 120 s default.
@@ -68,6 +73,16 @@ namespace OpTicX.Engine.Engine
             DriverStore = new DriverStoreReader(reg);
             DriverNotes = DriverNotes.Load(Path.Combine(notesDir, "driver-notes.yml"));
             DriverCleaner = new DriverCleaner(new ProcessRunner(900000), DriverCleaner.DefaultBackupRoot, CreateRestorePoint, Log);
+            return this;
+        }
+
+        // Overclock screen pieces. Needs Log already set.
+        public CliContext WithOverclock(string notesDir)
+        {
+            Hardware = new WmiHardwareSource();
+            OverclockContent = OverclockContent.Load(Path.Combine(notesDir, "overclock.yml"));
+            Macm = new MacmClient(() => MappedMacmView.TryOpen(), Log);
+            GpuStepper = new GpuStepper(Macm, new EventLogStability(Log), Path.Combine(DataDir, "overclock-state.yml"), Log, () => DateTime.UtcNow);
             return this;
         }
     }

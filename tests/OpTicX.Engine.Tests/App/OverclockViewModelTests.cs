@@ -1,0 +1,370 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using OpTicX.App.Infrastructure;
+using OpTicX.App.ViewModels;
+using OpTicX.Engine.Backup;
+using OpTicX.Engine.Catalog;
+using OpTicX.Engine.Changes;
+using OpTicX.Engine.Engine;
+using OpTicX.Engine.Overclock;
+using OpTicX.Engine.Overclock.Macm;
+using OpTicX.Engine.Tests.Fakes;
+using Xunit;
+
+public class OverclockViewModelTests : IDisposable
+{
+    const string Url = "https://www.msi.com/Landing/afterburner/graphics-cards";
+    const string PagingPath = @"HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management";
+    const long Gb = 1073741824L;
+
+    class FakeHardware : IHardwareSource { public HardwareInfo Info; public HardwareInfo Read() => Info; }
+    class FakeEvents : IStabilityEvents { public bool CrashSince(DateTime utc) => false; }
+
+    readonly string dir = Path.Combine(Path.GetTempPath(), "opticx-ocvm-" + Guid.NewGuid().ToString("N"));
+    readonly List<string> log = new List<string>();
+    readonly FakeRegistry reg = new FakeRegistry();
+    readonly FakeCommandRunner cmd = new FakeCommandRunner();
+    readonly FakeHardware hardware = new FakeHardware();
+    readonly OperationRunner runner = new OperationRunner(a => { a(); return Task.CompletedTask; });
+    readonly Localizer loc;
+    readonly BackupStore backup;
+    FakeMacmView view;
+    FakeChange sysmain;
+    OverclockContent content;
+    bool battery;
+    string exe = @"C:\Afterburner\MSIAfterburner.exe";
+    readonly List<string> urls = new List<string>(), started = new List<string>();
+    int asked;
+
+    static LocalizedText T(string es, string en) => new LocalizedText { Es = es, En = en };
+
+    public OverclockViewModelTests()
+    {
+        Directory.CreateDirectory(dir);
+        loc = new Localizer(Path.Combine(dir, "language.txt"), new CultureInfo("en-US"));
+        backup = new BackupStore(Path.Combine(dir, "m.json"), Path.Combine(dir, "u.json"));
+        content = new OverclockContent();
+        foreach (var k in new[] { "cpu-locked", "ram-laptop", "cpu-intel-asus", "ram-xmp-asus", "cpu-intel-generic", "ram-xmp-generic" })
+            content.Guides[k] = T("es " + k, "guide " + k);
+        content.UnlockedCpuPatterns.Add(@"[0-9]{4,5}K[FS]?");
+        view = FakeMacmView.Valid();
+        view.SetEntry(0, 0, 0); // flags 0: nothing controllable (an integrated GPU)
+        Wire(view);
+    }
+
+    public void Dispose() { try { Directory.Delete(dir, true); } catch { } }
+
+    // Afterburner acts as soon as the flush command is written.
+    static void Wire(FakeMacmView v) =>
+        v.AfterWrite = (o, val) => { if (o == MacmLayout.OffCommand && val == MacmLayout.FlushCommand) v.SetHeader(MacmLayout.OffCommand, 0); };
+
+    static HardwareInfo Athlon() => new HardwareInfo
+    {
+        IsLaptop = true, TotalRamBytes = 4 * Gb,
+        Cpu = new CpuInfo { Name = "AMD Athlon Silver 3050U with Radeon Graphics", Manufacturer = "AuthenticAMD", Cores = 2, Threads = 2 },
+        Board = new BoardInfo { Manufacturer = "LENOVO", Product = "X" },
+        Ram = new List<RamModule> { new RamModule { CapacityBytes = 4 * Gb, SmbiosMemoryType = 26, FormFactor = 12, SpeedMts = 2400, ConfiguredMts = 2400 } },
+        Gpus = new List<GpuInfo> { new GpuInfo { Name = "AMD Radeon Graphics", Vendor = "amd" } },
+    };
+
+    static HardwareInfo DesktopK() => new HardwareInfo
+    {
+        IsLaptop = false, TotalRamBytes = 16 * Gb,
+        Cpu = new CpuInfo { Name = "Intel(R) Core(TM) i7-12700K", Manufacturer = "GenuineIntel", Cores = 12, Threads = 20 },
+        Board = new BoardInfo { Manufacturer = "ASUSTeK COMPUTER INC.", Product = "ROG STRIX Z690-A" },
+        Ram = new List<RamModule>
+        {
+            new RamModule { CapacityBytes = 8 * Gb, SmbiosMemoryType = 34, FormFactor = 8, SpeedMts = 4800, ConfiguredMts = 4800 },
+            new RamModule { CapacityBytes = 8 * Gb, SmbiosMemoryType = 34, FormFactor = 8, SpeedMts = 4800, ConfiguredMts = 4800 },
+        },
+    };
+
+    OverclockViewModel Vm(HardwareInfo hw, bool? confirmAnswer = true)
+    {
+        hardware.Info = hw;
+        var factory = new Func<TweakDefinition, IReadOnlyList<IChange>>(t => sysmain != null && t.Id == "sysmain-off" ? new IChange[] { sysmain } : new IChange[0]);
+        var ctx = new CliContext
+        {
+            Catalog = new Catalog { Tweaks = new List<TweakDefinition> { new TweakDefinition { Id = "sysmain-off", Type = "toggle" } } },
+            Engine = new TweakEngine(backup, factory, t => true, log.Add, () => false),
+            Registry = reg, Commands = cmd, Log = log.Add,
+            Hardware = hardware, OverclockContent = content,
+            Macm = new MacmClient(() => view, log.Add, _ => { }),
+        };
+        ctx.GpuStepper = new GpuStepper(ctx.Macm, new FakeEvents(), Path.Combine(dir, "overclock-state.yml"), log.Add, () => DateTime.UtcNow, d => Directory.CreateDirectory(d));
+        loc.Resource = k => k == "Overclock.YourPc" ? "PC: {0}" : k == "Overclock.Cores" ? "{0} cores" : k == "Overclock.Ram.Module" ? "{0} module {1}" : k;
+        return new OverclockViewModel(ctx, runner, loc, confirmAnswer == null ? (Func<string, bool>)null : m => { asked++; return confirmAnswer.Value; },
+            () => battery, urls.Add, started.Add, null, () => exe);
+    }
+
+    static GpuControlRowViewModel Row(OverclockViewModel vm, string id) => vm.GpuRows.First(r => r.Id == id);
+
+    // Desktop-like GPU with core and memory boost, limits unavailable: the first step is a core clock one.
+    void BoostOnly(bool power = false)
+    {
+        view.SetEntry(0, 0, 0x800 | 0x1000 | (power ? 0x400 | 0x2000 : 0));
+    }
+
+    [Fact]
+    public void Athlon_shows_locked_cpu_no_bios_ram_guide_and_gpu_unavailable()
+    {
+        cmd.Results["powercfg.exe /getactivescheme"] = new OpTicX.Engine.SystemAccess.CommandResult { ExitCode = 0, Output = "Power Scheme GUID: " + PowerSchemeChange.OpticxGuid + "  (OpTicX)" };
+        var vm = Vm(Athlon());
+        Assert.Equal("", vm.LoadError);
+        Assert.False(vm.IsAnalyzing);
+        Assert.Contains("AMD Athlon Silver 3050U", vm.SummaryLine);
+        Assert.Contains("4 GB DDR4", vm.SummaryLine);
+        Assert.Contains("Overclock.Cpu.Locked", vm.CpuText);
+        Assert.Equal("Overclock.Turbo.On", vm.TurboText);
+        Assert.Equal("guide cpu-locked", vm.CpuGuide);
+        Assert.Equal("guide ram-laptop", vm.RamGuide);
+        Assert.Contains("4 GB DDR4-2400 (1 module SO-DIMM)", vm.RamText);
+        Assert.Equal(GpuState.Ready, vm.GpuState);
+        Assert.Equal(6, vm.GpuRows.Count);
+        Assert.All(vm.GpuRows, r => Assert.False(r.IsAvailable));
+        Assert.False(vm.StepUp.CanExecute(null));
+    }
+
+    [Fact]
+    public void Plan_not_active_says_so()
+    {
+        cmd.Results["powercfg.exe /getactivescheme"] = new OpTicX.Engine.SystemAccess.CommandResult { ExitCode = 0, Output = "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)" };
+        Assert.Equal("Overclock.Turbo.Off", Vm(Athlon()).TurboText);
+    }
+
+    [Fact]
+    public void Desktop_k_cpu_shows_vendor_guide()
+    {
+        var vm = Vm(DesktopK());
+        Assert.Contains("Overclock.Cpu.Unlocked", vm.CpuText);
+        Assert.Equal("guide cpu-intel-asus", vm.CpuGuide);
+        Assert.Equal("guide ram-xmp-asus", vm.RamGuide);
+    }
+
+    [Fact]
+    public void Unknown_board_falls_back_to_generic_guide()
+    {
+        var hw = DesktopK(); hw.Board = new BoardInfo { Manufacturer = "Acme", Product = "Z" };
+        var vm = Vm(hw);
+        Assert.Equal("guide cpu-intel-generic", vm.CpuGuide);
+        Assert.Equal("guide ram-xmp-generic", vm.RamGuide);
+    }
+
+    [Fact]
+    public void StepUp_asks_once_and_does_nothing_on_no()
+    {
+        BoostOnly();
+        var vm = Vm(DesktopK(), confirmAnswer: false);
+        Assert.True(vm.StepUp.CanExecute(null));
+        vm.StepUp.Execute(null);
+        Assert.Equal(1, asked);
+        Assert.Equal(0, view.GetEntry(0, 47));
+        Assert.Empty(vm.Summary);
+
+        var yes = Vm(DesktopK(), confirmAnswer: true);
+        asked = 0;
+        yes.StepUp.Execute(null);
+        Assert.Equal(1, asked);
+        Assert.Equal(15000, view.GetEntry(0, 47));
+        Assert.Equal("Overclock.Result.Applied", yes.Summary);
+        Assert.Contains("Overclock.Step.Testing", yes.StepText);
+        Assert.False(yes.StepUp.CanExecute(null));
+        Assert.True(yes.MarkStable.CanExecute(null));
+
+        yes.MarkStable.Execute(null);
+        Assert.Equal("Overclock.StepStable", yes.Summary);
+        yes.StepUp.Execute(null); // second step of the same GPU: no new question
+        Assert.Equal(1, asked);
+        Assert.Equal(30000, view.GetEntry(0, 47));
+    }
+
+    [Fact]
+    public void StepUp_without_confirm_callback_does_nothing()
+    {
+        BoostOnly();
+        var vm = Vm(DesktopK(), confirmAnswer: null);
+        vm.StepUp.Execute(null);
+        Assert.Equal(0, view.GetEntry(0, 47));
+    }
+
+    [Fact]
+    public void StepUp_disabled_on_battery()
+    {
+        BoostOnly();
+        battery = true;
+        var vm = Vm(Athlon());
+        Assert.Equal(GpuState.Ready, vm.GpuState);
+        Assert.False(vm.StepUp.CanExecute(null));
+        Assert.Equal("Overclock.Step.Battery", vm.StepText);
+        vm.StepUp.Execute(null);
+        Assert.Equal(0, view.GetEntry(0, 47));
+        Assert.Equal(0, asked);
+    }
+
+    [Fact]
+    public void Unplugging_during_a_test_interrupts_the_step_on_refresh()
+    {
+        BoostOnly();
+        var vm = Vm(Athlon());
+        vm.StepUp.Execute(null);
+        Assert.Equal(7500, view.GetEntry(0, 47)); // laptop: half step
+        battery = true;
+        vm.Refresh.Execute(null);
+        Assert.Equal(0, view.GetEntry(0, 47));
+        Assert.Equal("Overclock.StepInterrupted", vm.Summary);
+        Assert.False(vm.MarkStable.CanExecute(null));
+    }
+
+    [Fact]
+    public void Failed_revert_is_reported_and_the_step_stays_in_test()
+    {
+        BoostOnly();
+        var vm = Vm(DesktopK());
+        vm.StepUp.Execute(null);
+        view.AfterWrite = null; // Afterburner stops answering
+        vm.MarkFailed.Execute(null);
+        Assert.Contains("Overclock.RevertNotApplied", vm.Summary);
+        Assert.True(vm.MarkFailed.CanExecute(null));
+        Assert.Contains("Overclock.Step.Testing", vm.StepText);
+    }
+
+    [Fact]
+    public void Only_boost_controls_are_listed_available_with_values()
+    {
+        BoostOnly();
+        view.SetEntry(0, 47, 15000);
+        var vm = Vm(Athlon());
+        Assert.True(Row(vm, "CoreBoost").IsAvailable);
+        Assert.Equal("+15 MHz", Row(vm, "CoreBoost").Value);
+        Assert.Equal("0 MHz", Row(vm, "CoreBoost").Factory);
+        Assert.Equal("+300 MHz", Row(vm, "CoreBoost").Max);
+        Assert.False(Row(vm, "PowerLimit").IsAvailable);
+        Assert.False(Row(vm, "CoreClock").IsAvailable);
+    }
+
+    [Fact]
+    public void Restore_buttons_put_values_back()
+    {
+        BoostOnly();
+        var vm = Vm(DesktopK());
+        vm.StepUp.Execute(null);
+        Assert.Equal(15000, view.GetEntry(0, 47));
+        Assert.True(vm.RestoreMine.CanExecute(null));
+        vm.RestoreMine.Execute(null);
+        Assert.Equal(0, view.GetEntry(0, 47));
+        Assert.Equal("Overclock.Restored", vm.Summary);
+        vm.RestoreFactory.Execute(null);
+        Assert.Equal(0, view.GetEntry(0, 47));
+    }
+
+    [Fact]
+    public void Memory_fix_saves_original_and_undo_restores()
+    {
+        const string original = @"C:\pagefile.sys 512 1024";
+        reg.Values[FakeRegistry.K(PagingPath, "PagingFiles")] = new[] { original };
+        cmd.Results["powershell.exe -NoProfile -NonInteractive -Command \"(Get-MMAgent).MemoryCompression\""] = new OpTicX.Engine.SystemAccess.CommandResult { ExitCode = 0, Output = "False" };
+        var vm = Vm(Athlon());
+        Assert.Equal(new[] { "Overclock.Mem.PagingFixedSmall", "Overclock.Mem.CompressionOff" }, vm.MemoryChecks);
+        Assert.True(vm.ApplyMemoryFixes.CanExecute(null));
+        Assert.False(vm.UndoMemoryFixes.CanExecute(null));
+
+        vm.ApplyMemoryFixes.Execute(null);
+        Assert.Equal(@"?:\pagefile.sys", string.Join("|", (string[])reg.Values[FakeRegistry.K(PagingPath, "PagingFiles")]));
+        Assert.Contains(cmd.Calls, c => c.Value.Contains("Enable-MMAgent -MemoryCompression"));
+        Assert.Equal("Overclock.Mem.Applied", vm.Summary);
+        Assert.True(vm.UndoMemoryFixes.CanExecute(null));
+        Assert.Contains(backup.Keys(Scope.Machine, "registry:" + PagingPath), k => k.Contains("PagingFiles"));
+
+        vm.UndoMemoryFixes.Execute(null);
+        Assert.Equal(original, string.Join("|", (string[])reg.Values[FakeRegistry.K(PagingPath, "PagingFiles")]));
+        Assert.Empty(backup.Keys(Scope.Machine, "MMAgent")); // the fake keeps answering "False", so nothing needed writing back
+        Assert.Equal("Overclock.Mem.Undone", vm.Summary);
+        Assert.False(vm.UndoMemoryFixes.CanExecute(null));
+    }
+
+    [Fact]
+    public void Memory_checks_are_empty_with_plenty_of_ram()
+    {
+        reg.Values[FakeRegistry.K(PagingPath, "PagingFiles")] = new[] { @"C:\pagefile.sys 512 1024" };
+        Assert.Empty(Vm(DesktopK()).MemoryChecks);
+    }
+
+    [Fact]
+    public void SysMain_off_with_4gb_shows_warning()
+    {
+        sysmain = new FakeChange("service:SysMain", "disabled", "disabled", "auto");
+        var vm = Vm(Athlon());
+        Assert.Contains("Overclock.SysMainLowRam", vm.RamIssues);
+
+        sysmain.Value = "auto";
+        vm.Refresh.Execute(null);
+        Assert.DoesNotContain("Overclock.SysMainLowRam", vm.RamIssues);
+    }
+
+    [Fact]
+    public void SysMain_off_with_16gb_shows_no_warning()
+    {
+        sysmain = new FakeChange("service:SysMain", "disabled", "disabled", "auto");
+        Assert.DoesNotContain("Overclock.SysMainLowRam", Vm(DesktopK()).RamIssues);
+    }
+
+    [Fact]
+    public void Afterburner_not_installed_opens_official_page()
+    {
+        view = null; exe = null; // no shared memory, no install
+        var vm = Vm(Athlon());
+        Assert.Equal(GpuState.NotInstalled, vm.GpuState);
+        Assert.False(vm.StartAfterburner.CanExecute(null));
+        vm.OpenAfterburnerPage.Execute(null);
+        Assert.Equal(new[] { Url }, urls);
+    }
+
+    [Fact]
+    public void Afterburner_installed_but_closed_offers_to_start_it()
+    {
+        view = null;
+        var vm = Vm(Athlon());
+        Assert.Equal(GpuState.NotRunning, vm.GpuState);
+        Assert.True(vm.StartAfterburner.CanExecute(null));
+        vm.StartAfterburner.Execute(null);
+        Assert.Equal(new[] { exe }, started);
+        Assert.Empty(vm.GpuRows);
+    }
+
+    [Fact]
+    public void Incompatible_afterburner_is_read_only()
+    {
+        view = FakeMacmView.Valid(version: 0x00030000);
+        var vm = Vm(Athlon());
+        Assert.Equal(GpuState.Incompatible, vm.GpuState);
+        Assert.False(vm.StepUp.CanExecute(null));
+    }
+
+    [Fact]
+    public void Reader_failure_goes_to_LoadError_and_ends_analyzing()
+    {
+        var vm = Vm(null); // Read() returns null
+        Assert.NotEqual("", vm.LoadError);
+        Assert.False(vm.IsAnalyzing);
+    }
+
+    [Fact]
+    public void Second_gpu_is_selectable_and_commands_follow_it()
+    {
+        view = FakeMacmView.Valid(entries: 2);
+        view.SetEntry(0, 0, 0); // GPU 0 exposes nothing
+        view.SetEntry(0, 0, 0);
+        view.SetEntry(1, 0, 0x800 | 0x1000);
+        view.SetAnsi(1, 3500, "VEN_10DE&DEV_2582");
+        Wire(view);
+        var vm = Vm(DesktopK());
+        Assert.Equal("VEN_10DE&DEV_2582", vm.SelectedGpu.GpuId); // first GPU with a control
+        vm.StepUp.Execute(null);
+        Assert.Equal(15000, view.GetEntry(1, 47));
+        Assert.Equal(0, view.GetEntry(0, 47));
+    }
+}
