@@ -225,7 +225,7 @@ Cinco perfiles en escalera: cada uno incluye todo lo del anterior. El detalle de
 
 ### 5.5 Pantallas del playbook (AME Wizard)
 
-1. **Perfil** (`RadioPage`): Seguro / Competitivo / Extremo / Torneo / Hardcore, con una línea de descripción cada uno.
+1. **Perfil** (`RadioPage`): Seguro / Competitivo / Extremo / "Torneo o Hardcore", con una línea de descripción cada uno. AME Wizard 0.8.4 no acepta más de 4 opciones por página, así que "Torneo o Hardcore" (`profile-max`) lleva a una segunda `RadioPage` con Torneo / Hardcore. Las `CheckboxPage` llevan como máximo 4 casillas, una menos por cada `TopLine` o `BottomLine` (con las dos, 2). *(Revisión 02/12.)*
    - Las descripciones de Torneo y Hardcore responden a la pregunta "¿Este PC necesita la Tienda o Game Pass, o actualizarse alguna vez?": sí → Torneo; no → Hardcore.
 2. **Revisión por grupos** (`CheckboxPage`, una o varias): una casilla por grupo del perfil elegido, marcada por defecto, con el aviso corto. Por ejemplo:
    - "Servicios de impresión: no podrás imprimir";

@@ -13,6 +13,10 @@ details:
 
 profile-page:
   description: { es: "Elige un perfil. Cada uno incluye todo lo del anterior.", en: "Pick a profile. Each one includes everything in the one before." }
+  # 4th option: AME Wizard shows at most 4, so Torneo and Hardcore get their own page (pages.profile-max).
+  option:
+    es: "Torneo o Hardcore: además quita el antivirus y las actualizaciones automáticas de Windows. Eliges cuál en la página siguiente."
+    en: "Tournament or Hardcore: also removes the antivirus and automatic Windows updates. You pick which on the next page."
 
 # Radio option text (name + one line) and the bare name used in status texts.
 profiles:
@@ -38,6 +42,8 @@ profiles:
     name: { es: "Hardcore", en: "Hardcore" }
 
 pages:
+  profile-max:
+    description: { es: "¿Torneo o Hardcore? Cada uno incluye todo lo de Extremo.", en: "Tournament or Hardcore? Each one includes everything in Extreme." }
   review:
     description: { es: "Desmarca lo que no quieras. Podrás cambiarlo después desde la app.", en: "Untick anything you don't want. You can change it later in the app." }
   extremo:
