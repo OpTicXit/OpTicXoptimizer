@@ -47,7 +47,8 @@ namespace OpTicX.Engine.Overclock.Macm
         public string Reason;
     }
 
-    public enum MacmApplyResult { Applied, Busy, Timeout, OutOfRange, NotAvailable, Incompatible }
+    // GpuChanged: the GPU is gone or another GPU sits at its index now; nothing was written.
+    public enum MacmApplyResult { Applied, Busy, Timeout, OutOfRange, NotAvailable, Incompatible, GpuChanged }
 
     public class MacmClient
     {
@@ -66,8 +67,17 @@ namespace OpTicX.Engine.Overclock.Macm
         // Open, use, dispose: no handle is kept between calls.
         public MacmSnapshot Read()
         {
-            using (var v = _open())
-                return Parse(v);
+            try
+            {
+                using (var v = _open())
+                    return Parse(v);
+            }
+            // The block belongs to another process: an access error or a torn read is shown as Incompatible, never as a blank page.
+            catch (Exception e)
+            {
+                try { _log("macm | read failed | " + e.Message); } catch { }
+                return Bad("cannot read Afterburner shared memory: " + e.Message);
+            }
         }
 
         static MacmSnapshot Bad(string reason, int version = 0) => new MacmSnapshot { State = MacmState.Incompatible, Reason = reason, Version = version };
@@ -122,15 +132,21 @@ namespace OpTicX.Engine.Overclock.Macm
             return s;
         }
 
-        public MacmApplyResult Apply(int gpuIndex, IDictionary<string, int> values, TimeSpan timeout)
+        // expectedGpuId: refuse when the entry at gpuIndex is another GPU (order changed since the caller read it).
+        public MacmApplyResult Apply(int gpuIndex, IDictionary<string, int> values, TimeSpan timeout, string expectedGpuId = null)
         {
-            using (var v = _open())
+            IMacmView opened;
+            try { opened = _open(); }
+            catch (Exception e) { return Done(gpuIndex, null, values, null, MacmApplyResult.Incompatible, "cannot open Afterburner shared memory: " + e.Message); }
+            using (var v = opened)
             {
                 var snap = Parse(v);
                 if (snap.State != MacmState.Ready) return Done(gpuIndex, null, values, null, MacmApplyResult.Incompatible, snap.Reason);
                 var gpu = snap.Gpus.FirstOrDefault(g => g.Index == gpuIndex);
                 if (gpu == null || values == null || values.Count == 0)
                     return Done(gpuIndex, null, values, null, MacmApplyResult.NotAvailable, "no such GPU or nothing to apply");
+                if (expectedGpuId != null && gpu.GpuId != expectedGpuId)
+                    return Done(gpuIndex, gpu, values, null, MacmApplyResult.GpuChanged, "entry " + gpuIndex + " is now " + gpu.GpuId + ", expected " + expectedGpuId);
                 if (v.ReadInt32(MacmLayout.OffCommand) != 0) return Done(gpuIndex, gpu, values, null, MacmApplyResult.Busy, "command pending");
 
                 // Validate everything before the first write: a rejected request leaves the block untouched.
@@ -158,10 +174,11 @@ namespace OpTicX.Engine.Overclock.Macm
                     {
                         // Put the old values back; Command stays FLUSH so a late flush applies the originals, not the overclock.
                         foreach (var kv in values) v.WriteInt32(entryBase + 4 * gpu.Control(kv.Key).Field, gpu.Control(kv.Key).Value);
-                        // Command already 0: Afterburner took the flush before the rollback, so the new values may be active.
+                        // Command already 0: Afterburner took the flush before the rollback, so flush again to make it apply the old values.
                         var late = v.ReadInt32(MacmLayout.OffCommand) == 0;
+                        if (late) v.WriteInt32(MacmLayout.OffCommand, MacmLayout.FlushCommand);
                         return Done(gpuIndex, gpu, values, null, MacmApplyResult.Timeout, late
-                            ? "Afterburner applied the change before the rollback; values may be active - use Valores de fabrica"
+                            ? "Afterburner applied the change before the rollback; old values written back and flushed again"
                             : "Afterburner did not take the command; old values written back, flush left pending");
                     }
                     _sleep(PollMs);

@@ -253,6 +253,31 @@ namespace OpTicX.Engine.Tests
             var r = Client(v).Apply(0, Vals("CoreBoost", 15000), TimeSpan.FromMilliseconds(200));
             Assert.Equal(MacmApplyResult.Timeout, r);
             Assert.Contains(_log, l => l.Contains("applied the change before the rollback"));
+            // The old values are flushed again so Afterburner actually applies them.
+            Assert.Equal(0, v.GetEntry(0, 47));
+            Assert.Equal(MacmLayout.FlushCommand, v.ReadInt32(32));
+            Assert.Contains(_log, l => l.Contains("flushed again"));
+        }
+
+        [Fact]
+        public void Apply_refuses_when_the_entry_at_the_index_is_another_gpu()
+        {
+            var v = FakeMacmView.Valid();
+            var before = (byte[])v.Data.Clone();
+            Assert.Equal(MacmApplyResult.GpuChanged, Client(v).Apply(0, Vals("CoreBoost", 15000), TimeSpan.FromSeconds(1), "VEN_10DE&DEV_2582"));
+            Assert.Equal(before, v.Data);
+            Assert.Contains(_log, l => l.Contains("GpuChanged"));
+            Assert.Equal(MacmApplyResult.Applied, Client(v, ms => v.WriteInt32(32, 0)).Apply(0, Vals("CoreBoost", 15000), TimeSpan.FromSeconds(1), "VEN_10DE&DEV_25A2"));
+        }
+
+        [Fact]
+        public void Open_failure_is_incompatible_with_a_reason()
+        {
+            var c = new MacmClient(() => throw new UnauthorizedAccessException("access denied"), _log.Add);
+            var s = c.Read();
+            Assert.Equal(MacmState.Incompatible, s.State);
+            Assert.Contains("access denied", s.Reason);
+            Assert.Equal(MacmApplyResult.Incompatible, c.Apply(0, Vals("CoreBoost", 1), TimeSpan.FromSeconds(1)));
         }
 
         [Fact]
