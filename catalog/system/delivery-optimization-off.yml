@@ -5,7 +5,7 @@ profiles: [competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "Desactivar Delivery Optimization", en: "Turn off Delivery Optimization" }
-does:     { es: "Windows descarga las actualizaciones solo desde los servidores de Microsoft y deja de compartirlas con otros PC por internet o por la red local, así no gasta tu subida ni tu ancho de banda.", en: "Windows downloads updates only from Microsoft servers and stops sharing them with other PCs over the internet or local network, so it doesn't use your upload or bandwidth." }
+does:     { es: "Windows descarga las actualizaciones solo desde los servidores de Microsoft y deja de compartirlas con otros PC por internet o por la red local, así no gasta tu subida.", en: "Windows downloads updates only from Microsoft servers and stops sharing them with other PCs over the internet or local network, so it doesn't use your upload." }
 tradeoff: { es: "Las actualizaciones ya no se pueden bajar de otros PC de tu red, así que pueden tardar más si tienes varios equipos con conexión lenta.", en: "Updates can no longer be pulled from other PCs on your network, so they may take longer if you have several machines on a slow connection." }
 type: toggle
 changes:
