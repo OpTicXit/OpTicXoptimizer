@@ -29,6 +29,9 @@ namespace OpTicX.Engine.Catalog
     // present|absent; applied present adds the path to Defender exclusions.
     public class DefenderExclusionSpec { public string Path { get; set; } public string Applied { get; set; } public string Default { get; set; } }
 
+    // enabled|disabled; runs dism /Set-ReservedStorageState.
+    public class ReservedStorageSpec { public string Applied { get; set; } public string Default { get; set; } }
+
     // Exactly one member is non-null.
     public class ChangeSpec
     {
@@ -42,6 +45,7 @@ namespace OpTicX.Engine.Catalog
         public PowerAttributesSpec PowerAttributes { get; set; }
         public AppxSpec Appx { get; set; }
         public DefenderExclusionSpec DefenderExclusion { get; set; }
+        public ReservedStorageSpec ReservedStorage { get; set; }
     }
 
     public class TweakDefinition

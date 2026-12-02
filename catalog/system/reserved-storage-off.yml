@@ -1,0 +1,14 @@
+id: reserved-storage-off
+group: reserved-storage
+category: system
+profiles: [torneo, hardcore]
+risk: medium
+windows: { min: 19045 }
+name:     { es: "Desactivar el almacenamiento reservado", en: "Turn off reserved storage" }
+does:     { es: "Windows deja de apartar unos 7 GB de disco para sus actualizaciones y te los devuelve como espacio libre.", en: "Windows stops setting aside about 7 GB of disk for its updates and gives it back as free space." }
+tradeoff: { es: "Si el disco está casi lleno, una actualización puede tener que liberar espacio por otro lado, tardar más o pedirte limpiar archivos antes de instalarse.", en: "If the disk is nearly full, an update may have to free space another way, take longer, or ask you to clean up files before installing." }
+type: toggle
+changes:
+  - reserved-storage: { applied: disabled, default: enabled }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-hardware/manufacture/desktop/reserved-storage"]

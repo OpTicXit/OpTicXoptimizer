@@ -183,6 +183,9 @@ groups:
   windows-ai-off:
     page: review
     text: { es: "Sin funciones de IA de Windows (Recall y Click to Do): pierdes la búsqueda por historial", en: "No Windows AI features (Recall and Click to Do): you lose history search" }
+  reserved-storage:
+    page: torneo
+    text: { es: "Sin almacenamiento reservado: recuperas unos 7 GB, pero las actualizaciones pueden necesitar más espacio libre", en: "No reserved storage: you get about 7 GB back, but updates may need more free space" }
   defender:
     page: torneo
     text: { es: "Defender en tiempo real: sin antivirus (se omite si la Protección contra alteraciones sigue encendida)", en: "Defender real-time protection: no antivirus (skipped while Tamper Protection is on)" }
