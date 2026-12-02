@@ -1,0 +1,32 @@
+using System;
+using System.Collections.Generic;
+
+namespace OpTicX.Engine.Overclock
+{
+    public enum StepKind { Limits, CoreClock, MemoryClock }
+    public enum StepStatus { Testing, Stable, Failed, Interrupted }
+
+    // Public properties: YamlDotNet serializes these.
+    public class GpuStep
+    {
+        public StepKind Kind { get; set; }
+        public Dictionary<string, int> Values { get; set; } = new Dictionary<string, int>();
+        public StepStatus Status { get; set; }
+        public DateTime AppliedUtc { get; set; }
+    }
+
+    public class GpuStepState
+    {
+        public string GpuId { get; set; }
+        public Dictionary<string, int> Originals { get; set; } = new Dictionary<string, int>();
+        public List<GpuStep> Steps { get; set; } = new List<GpuStep>();
+        public bool CoreDone { get; set; }
+        public bool MemoryDone { get; set; }
+    }
+
+    public class StepProposal
+    {
+        public StepKind Kind;
+        public Dictionary<string, int> Values = new Dictionary<string, int>();
+    }
+}
