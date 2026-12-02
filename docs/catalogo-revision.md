@@ -786,3 +786,204 @@ Driver de un dispositivo sin notas propias. Antes de borrarlo, mira de qué marc
 - **Juegos** — Ventaja: Si es de un dispositivo que usas para jugar, mantenlo con la versión del fabricante. Desventaja: Si no sabes qué es, no lo borres sin hacer antes una copia.
 - **Portátil** — Ventaja: En portátiles, muchos dispositivos poco conocidos son del fabricante del equipo y llevan funciones propias. Desventaja: Borrar un driver del fabricante del portátil puede desactivar teclas, sensores o el ahorro de energía.
 - **PC viejo** — Ventaja: Limpiar drivers de dispositivos que ya no tienes ordena el almacén y libera algo de espacio. Desventaja: Limpiar drivers no da más FPS; en un PC viejo lo que más se nota es la RAM y el disco.
+
+## Overclock: patrones y guías
+
+De `catalog-notes/overclock.yml`. Un procesador de sobremesa está desbloqueado si su nombre encaja con algún patrón; en portátil siempre se trata como bloqueado. Para la RAM gana el primer patrón que encaja con el número de pieza, y los MT/s son el grupo `mts` por el multiplicador.
+
+### Procesadores desbloqueados
+
+- `\A.*\b(?:i[3579]-[0-9]{4,5}|Ultra [579] [0-9]{3})K[FS]?\b.*\z`
+- `\A.*\bi[79]-[0-9]{4,5}XE?\b.*\z`
+- `\A.*\bRyzen [3579] (?:PRO )?(?!5[0-9]{3}X3D\b)[0-9]{4}(?:X3D|XT|X|GE|GT|G|F)?\b.*\z`
+
+### Números de pieza de RAM
+
+- **Corsair**: `\ACM[A-Z]{1,4}[0-9]{1,3}GX[345]M[0-9][A-Z](?<mts>[0-9]{4})C[0-9]{1,2}[A-Z0-9./-]*\z` (MT/s = `mts` × 1)
+- **G.Skill**: `\AF[345]-(?<mts>[0-9]{4})[A-Z][A-Z0-9/-]*\z` (MT/s = `mts` × 1)
+- **Kingston**: `\A(?:KF|HX)4(?<mts>24|30|32|36|40|46|48)[CS][0-9]{2}[A-Z0-9/-]*\z` (MT/s = `mts` × 100)
+- **Kingston**: `\AKF5(?<mts>[4-8][0-9])[CS][0-9]{2}[A-Z0-9/-]*\z` (MT/s = `mts` × 100)
+- **Crucial**: `\ABLM?(?:[0-9]K)?[0-9]{1,2}G(?<mts>24|30|32|36|40|44)C[0-9]{2}[A-Z0-9./-]*\z` (MT/s = `mts` × 100)
+- **Crucial**: `\ABL[SET](?:[0-9]K)?[0-9]{1,2}G4D(?<mts>24|30|32|36)[0-9A-Z][A-Z0-9./-]*\z` (MT/s = `mts` × 100)
+- **Crucial**: `\AC[TP](?:[0-9]K)?[0-9]{1,2}G4[DS]F(?:S8|D8|RA)(?<mts>24|32)A[A-Z0-9./-]*\z` (MT/s = `mts` × 100)
+- **Crucial**: `\AC[TP](?:[0-9]K)?[0-9]{1,2}G(?<mts>[4-8][0-9])C[0-9]{2}[US]5[A-Z0-9./-]*\z` (MT/s = `mts` × 100)
+- **TeamGroup**: `\A[TF][A-Z0-9]{1,4}D[45][0-9]{1,3}G(?<mts>[0-9]{4})H?C[0-9]{2}[A-Z0-9-]*\z` (MT/s = `mts` × 1)
+- **ADATA/XPG**: `\AA[DX][45][US](?<mts>[0-9]{4})[A-Z0-9-]*\z` (MT/s = `mts` × 1)
+
+### Guías de BIOS
+
+#### `ram-xmp-asus`
+
+1. Reinicia y pulsa Supr (o F2) al arrancar para entrar en la BIOS.
+2. Pulsa F7 para pasar al modo avanzado y ve a Ai Tweaker → Ai Overclock Tuner.
+3. Elige XMP (en algunas placas, XMP I o XMP II) y el primer perfil.
+4. Pulsa F10 para guardar y reiniciar.
+
+El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: muchas placas vuelven solas a los valores de fábrica tras varios intentos. Si no lo hace, borra la CMOS (mira el manual de tu placa). Los nombres de los menús dependen de la placa y de la versión de la BIOS.
+
+#### `ram-expo-asus`
+
+1. Reinicia y pulsa Supr (o F2) al arrancar para entrar en la BIOS.
+2. Pulsa F7 para pasar al modo avanzado y ve a Ai Tweaker → Ai Overclock Tuner.
+3. Elige EXPO (placas AM5) o D.O.C.P. (placas AM4) y el primer perfil.
+4. Pulsa F10 para guardar y reiniciar.
+
+El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: muchas placas vuelven solas a los valores de fábrica tras varios intentos. Si no lo hace, borra la CMOS (mira el manual de tu placa). Los nombres de los menús dependen de la placa y de la versión de la BIOS.
+
+#### `ram-xmp-msi`
+
+1. Reinicia y pulsa Supr al arrancar para entrar en la BIOS.
+2. Activa el botón XMP de la parte superior de la pantalla, o pulsa F7 para el modo avanzado y ve a OC → Extreme Memory Profile (XMP).
+3. Elige el perfil 1.
+4. Pulsa F10 para guardar y reiniciar.
+
+El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: muchas placas vuelven solas a los valores de fábrica tras varios intentos. Si no lo hace, borra la CMOS (mira el manual de tu placa). Los nombres de los menús dependen de la placa y de la versión de la BIOS.
+
+#### `ram-expo-msi`
+
+1. Reinicia y pulsa Supr al arrancar para entrar en la BIOS.
+2. Activa el botón A-XMP (placas AM4) o EXPO (placas AM5) de la parte superior de la pantalla, o pulsa F7 para el modo avanzado y busca la misma opción en OC.
+3. Elige el perfil 1.
+4. Pulsa F10 para guardar y reiniciar.
+
+El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: muchas placas vuelven solas a los valores de fábrica tras varios intentos. Si no lo hace, borra la CMOS (mira el manual de tu placa). Los nombres de los menús dependen de la placa y de la versión de la BIOS.
+
+#### `ram-xmp-gigabyte`
+
+1. Reinicia y pulsa Supr al arrancar para entrar en la BIOS.
+2. Pulsa F2 para pasar al modo avanzado y ve a Tweaker → Extreme Memory Profile (X.M.P.).
+3. Elige el primer perfil (Profile1).
+4. Pulsa F10 para guardar y reiniciar.
+
+El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: muchas placas vuelven solas a los valores de fábrica tras varios intentos. Si no lo hace, borra la CMOS (mira el manual de tu placa). Los nombres de los menús dependen de la placa y de la versión de la BIOS.
+
+#### `ram-expo-gigabyte`
+
+1. Reinicia y pulsa Supr al arrancar para entrar en la BIOS.
+2. Pulsa F2 para pasar al modo avanzado y ve a Tweaker.
+3. En «Extreme Memory Profile (X.M.P.)» o «EXPO» (el nombre depende de la placa y de la versión de la BIOS), elige el primer perfil.
+4. Pulsa F10 para guardar y reiniciar.
+
+El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: muchas placas vuelven solas a los valores de fábrica tras varios intentos. Si no lo hace, borra la CMOS (mira el manual de tu placa).
+
+#### `ram-xmp-asrock`
+
+1. Reinicia y pulsa F2 o Supr al arrancar para entrar en la BIOS.
+2. Pasa al modo avanzado y ve a OC Tweaker → DRAM Profile (en algunas versiones de la BIOS, «DRAM Profile Configuration»).
+3. Elige XMP y el primer perfil.
+4. Pulsa F10 para guardar y reiniciar.
+
+El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: muchas placas vuelven solas a los valores de fábrica tras varios intentos. Si no lo hace, borra la CMOS (mira el manual de tu placa). Los nombres de los menús dependen de la placa y de la versión de la BIOS.
+
+#### `ram-expo-asrock`
+
+1. Reinicia y pulsa F2 o Supr al arrancar para entrar en la BIOS.
+2. Pasa al modo avanzado y ve a OC Tweaker → DRAM Profile (en algunas versiones de la BIOS, «DRAM Profile Configuration»).
+3. Elige EXPO (placas AM5) o XMP (placas AM4) y el primer perfil.
+4. Pulsa F10 para guardar y reiniciar.
+
+El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: muchas placas vuelven solas a los valores de fábrica tras varios intentos. Si no lo hace, borra la CMOS (mira el manual de tu placa). Los nombres de los menús dependen de la placa y de la versión de la BIOS.
+
+#### `ram-xmp-generic`
+
+1. Reinicia y entra en la BIOS (suele ser Supr o F2 al arrancar; depende de la placa).
+2. Busca en el apartado de memoria o de overclock la opción XMP y elige el primer perfil.
+3. Guarda y reinicia (casi siempre con F10).
+
+El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: muchas placas vuelven solas a los valores de fábrica tras varios intentos. Si no lo hace, borra la CMOS (mira el manual de tu placa). Si no encuentras la opción, puede que tu placa no la tenga.
+
+#### `ram-expo-generic`
+
+1. Reinicia y entra en la BIOS (suele ser Supr o F2 al arrancar; depende de la placa).
+2. Busca en el apartado de memoria o de overclock la opción EXPO, DOCP o XMP (el nombre depende de la marca) y elige el primer perfil.
+3. Guarda y reinicia (casi siempre con F10).
+
+El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: muchas placas vuelven solas a los valores de fábrica tras varios intentos. Si no lo hace, borra la CMOS (mira el manual de tu placa). Si no encuentras la opción, puede que tu placa no la tenga.
+
+#### `cpu-intel-asus`
+
+1. Reinicia y pulsa Supr (o F2) al arrancar para entrar en la BIOS. Pulsa F7 para el modo avanzado y ve a Ai Tweaker.
+2. En «ASUS MultiCore Enhancement» elige la opción que quita los límites de potencia (por ejemplo «Enabled – Remove All limits»; el texto exacto depende de la BIOS). En muchas placas ya viene así de fábrica.
+3. Pulsa F10 para guardar y reiniciar.
+
+Así el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si sube mucho o el PC se vuelve inestable, vuelve a «Auto». Si tu procesador es Intel de 13.ª o 14.ª generación, actualiza antes la BIOS y deja el perfil que recomienda Intel («Intel Default Settings»); en esos modelos no quites los límites.
+
+#### `cpu-intel-msi`
+
+1. Reinicia y pulsa Supr al arrancar para entrar en la BIOS. Pulsa F7 para el modo avanzado y ve a OC.
+2. En placas recientes, en «CPU Cooler Tuning» elige el tipo de disipador que tienes de verdad: con un disipador grande o refrigeración líquida la placa sube los límites de potencia; con el disipador de serie los deja bajos. En placas más antiguas la opción puede llamarse «Enhanced Turbo» (depende de la BIOS).
+3. Pulsa F10 para guardar y reiniciar.
+
+Así el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más. Vigila la temperatura y, si sube mucho o el PC se vuelve inestable, vuelve a la opción anterior. Si tu procesador es Intel de 13.ª o 14.ª generación, actualiza antes la BIOS y deja el perfil que recomienda Intel («Intel Default Settings»); en esos modelos no quites los límites.
+
+#### `cpu-intel-gigabyte`
+
+1. Reinicia y pulsa Supr al arrancar para entrar en la BIOS. Pulsa F2 para el modo avanzado y ve a Tweaker → Advanced CPU Settings (el nombre depende de la BIOS).
+2. En placas más antiguas, activa «Enhanced Multi-Core Performance». En las recientes, deja los límites de potencia en «Auto»: en muchas placas de la serie Z ya vienen quitados de fábrica. No escribas cifras de vatios a mano.
+3. Pulsa F10 para guardar y reiniciar.
+
+Sin límites el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si sube mucho o el PC se vuelve inestable, desactiva la opción. Si tu procesador es Intel de 13.ª o 14.ª generación, actualiza antes la BIOS y deja el perfil que recomienda Intel («Intel Default Settings»); en esos modelos no quites los límites.
+
+#### `cpu-intel-asrock`
+
+1. Reinicia y pulsa F2 o Supr al arrancar para entrar en la BIOS y pasa al modo avanzado.
+2. Los límites de potencia están en OC Tweaker (el apartado exacto depende de la BIOS). Déjalos en «Auto»: en muchas placas de la serie Z eso ya deja al procesador usar los límites altos que fija la placa. No escribas cifras de vatios a mano.
+3. Pulsa F10 para guardar y reiniciar.
+
+Con límites altos el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si el PC se vuelve inestable, carga los valores por defecto de la BIOS. Si tu procesador es Intel de 13.ª o 14.ª generación, actualiza antes la BIOS y deja el perfil que recomienda Intel («Intel Default Settings»); en esos modelos no quites los límites.
+
+#### `cpu-intel-generic`
+
+1. Reinicia y entra en la BIOS (suele ser Supr o F2 al arrancar; depende de la placa).
+2. Busca en el apartado de overclock o de procesador las opciones de límites de potencia («Power Limit») o «Multi-Core Enhancement». Usa solo las opciones automáticas del fabricante; no escribas vatios ni voltajes a mano.
+3. Guarda y reinicia (casi siempre con F10).
+
+Sin límites el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si el PC se vuelve inestable, carga los valores por defecto de la BIOS. Si tu procesador es Intel de 13.ª o 14.ª generación, actualiza antes la BIOS y deja el perfil que recomienda Intel («Intel Default Settings»); en esos modelos no quites los límites.
+
+#### `cpu-amd-asus`
+
+1. Reinicia y pulsa Supr (o F2) al arrancar para entrar en la BIOS. Pulsa F7 para el modo avanzado.
+2. Ve a Advanced → AMD Overclocking (acepta el aviso) → Precision Boost Overdrive y elige «Enabled». En algunas placas también está en Ai Tweaker.
+3. Pulsa F10 para guardar y reiniciar.
+
+«Enabled» deja que la placa suba sola los límites del procesador. No entres en «Curve Optimizer» ni cambies voltajes. La ganancia suele ser pequeña y el procesador se calienta más: vigila la temperatura y, si el PC se vuelve inestable, vuelve a «Auto». Los nombres de los menús dependen de la placa y de la versión de la BIOS.
+
+#### `cpu-amd-msi`
+
+1. Reinicia y pulsa Supr al arrancar para entrar en la BIOS. Pulsa F7 para el modo avanzado y ve a OC.
+2. En «Precision Boost Overdrive» elige «Enabled» (en algunas versiones de la BIOS está dentro de «AMD Overclocking»).
+3. Pulsa F10 para guardar y reiniciar.
+
+«Enabled» deja que la placa suba sola los límites del procesador. No entres en «Curve Optimizer» ni cambies voltajes. La ganancia suele ser pequeña y el procesador se calienta más: vigila la temperatura y, si el PC se vuelve inestable, vuelve a «Auto». Los nombres de los menús dependen de la placa y de la versión de la BIOS.
+
+#### `cpu-amd-gigabyte`
+
+1. Reinicia y pulsa Supr al arrancar para entrar en la BIOS. Pulsa F2 para el modo avanzado.
+2. Busca «Precision Boost Overdrive» en Tweaker o en Settings → AMD Overclocking (depende de la versión de la BIOS) y elige «Enabled».
+3. Pulsa F10 para guardar y reiniciar.
+
+«Enabled» deja que la placa suba sola los límites del procesador. No entres en «Curve Optimizer» ni cambies voltajes. La ganancia suele ser pequeña y el procesador se calienta más: vigila la temperatura y, si el PC se vuelve inestable, vuelve a «Auto».
+
+#### `cpu-amd-asrock`
+
+1. Reinicia y pulsa F2 o Supr al arrancar para entrar en la BIOS y pasa al modo avanzado.
+2. Busca «Precision Boost Overdrive» en Advanced → AMD Overclocking o en OC Tweaker (depende de la versión de la BIOS) y elige «Enabled».
+3. Pulsa F10 para guardar y reiniciar.
+
+«Enabled» deja que la placa suba sola los límites del procesador. No entres en «Curve Optimizer» ni cambies voltajes. La ganancia suele ser pequeña y el procesador se calienta más: vigila la temperatura y, si el PC se vuelve inestable, vuelve a «Auto».
+
+#### `cpu-amd-generic`
+
+1. Reinicia y entra en la BIOS (suele ser Supr o F2 al arrancar; depende de la placa).
+2. Busca «Precision Boost Overdrive» en el apartado de overclock o en «AMD Overclocking» y elige «Enabled».
+3. Guarda y reinicia (casi siempre con F10).
+
+«Enabled» deja que la placa suba sola los límites del procesador. No entres en «Curve Optimizer» ni cambies voltajes. La ganancia suele ser pequeña y el procesador se calienta más: vigila la temperatura y, si el PC se vuelve inestable, vuelve a «Auto».
+
+#### `ram-laptop`
+
+En los portátiles casi nunca existe la opción XMP o EXPO en la BIOS, y si la RAM va soldada no se puede cambiar. Si tu portátil tiene ranuras libres, lo que más ayuda es tener dos módulos iguales (doble canal) de una velocidad que admita el portátil; míralo en su manual.
+
+#### `cpu-locked`
+
+Este procesador viene bloqueado de fábrica: no se puede subir. OpTicX ya lo deja en su turbo máximo.

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Drivers;
+using OpTicX.Engine.Overclock;
 
 namespace OpTicX.Build
 {
@@ -84,6 +85,23 @@ namespace OpTicX.Build
             foreach (var kv in data.VendorClasses ?? new Dictionary<string, DriverNote>()) Note(sb, kv.Key, kv.Value);
             sb.Append("\n### Genérica\n");
             Note(sb, "generic", data.Generic ?? DriverNotes.BuiltInGeneric);
+            return sb.ToString();
+        }
+
+        // Section appended to docs/catalogo-revision.md so the author approves the overclock patterns and BIOS guides (spec 5.3, 5.4). ES only.
+        public static string RenderOverclock(OverclockContent c)
+        {
+            var sb = new StringBuilder("\n## Overclock: patrones y guías\n\n");
+            sb.Append("De `catalog-notes/overclock.yml`. Un procesador de sobremesa está desbloqueado si su nombre encaja con algún patrón; en portátil siempre se trata como bloqueado. ");
+            sb.Append("Para la RAM gana el primer patrón que encaja con el número de pieza, y los MT/s son el grupo `mts` por el multiplicador.\n");
+            sb.Append("\n### Procesadores desbloqueados\n\n");
+            foreach (var p in c.UnlockedCpuPatterns) sb.Append("- `").Append(p).Append("`\n");
+            sb.Append("\n### Números de pieza de RAM\n\n");
+            foreach (var p in c.RamPartPatterns)
+                sb.Append("- **").Append(string.IsNullOrWhiteSpace(p.Brand) ? "—" : p.Brand).Append("**: `").Append(p.Regex).Append("` (MT/s = `mts` × ").Append(p.Multiplier > 0 ? p.Multiplier : 1).Append(")\n");
+            sb.Append("\n### Guías de BIOS\n");
+            foreach (var kv in c.Guides)
+                sb.Append("\n#### `").Append(kv.Key).Append("`\n\n").Append(string.IsNullOrWhiteSpace(kv.Value?.Es) ? "—" : kv.Value.Es.Trim().Replace("\r\n", "\n")).Append('\n');
             return sb.ToString();
         }
     }

@@ -4,6 +4,7 @@ using System.Linq;
 using OpTicX.Build;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Drivers;
+using OpTicX.Engine.Overclock;
 using Xunit;
 
 namespace OpTicX.Engine.Tests
@@ -86,6 +87,29 @@ namespace OpTicX.Engine.Tests
             // A missing note side renders as a dash, it does not throw.
             data.Generic = new DriverNote { Name = L("Vacía") };
             Assert.Contains("Vacía", CatalogReview.RenderDriverNotes(data));
+        }
+
+        [Fact]
+        public void RenderOverclock_lists_guides_and_patterns()
+        {
+            var c = new OverclockContent
+            {
+                UnlockedCpuPatterns = new List<string> { @"\A.*\bi[3579]-[0-9]{4,5}K\b.*\z" },
+                RamPartPatterns = new List<RamPartPattern>
+                {
+                    new RamPartPattern { Brand = "Corsair", Regex = @"\ACM(?<mts>[0-9]{4})\z", Multiplier = 0 },
+                    new RamPartPattern { Brand = "Kingston", Regex = @"\AKF4(?<mts>32|36)\z", Multiplier = 100 },
+                },
+                Guides = new Dictionary<string, LocalizedText> { ["ram-xmp-asus"] = L("1. Entra en la BIOS.\n2. Elige XMP."), ["cpu-locked"] = L("Bloqueado.") },
+            };
+            var doc = CatalogReview.RenderOverclock(c);
+            Assert.StartsWith("## Overclock: patrones y guías", doc.TrimStart('\n'));
+            foreach (var text in new[] { "`" + @"\A.*\bi[3579]-[0-9]{4,5}K\b.*\z" + "`", "Corsair", "`" + @"\ACM(?<mts>[0-9]{4})\z" + "`", "× 100", "`ram-xmp-asus`", "1. Entra en la BIOS.\n2. Elige XMP.", "`cpu-locked`", "Bloqueado." })
+                Assert.Contains(text, doc);
+            // Multiplier 0 counts as 1, as in RamAnalysis.
+            Assert.Contains("× 1)", doc);
+            // Empty content still renders the heading.
+            Assert.StartsWith("## Overclock: patrones y guías", CatalogReview.RenderOverclock(OverclockContent.Empty).TrimStart('\n'));
         }
     }
 }
