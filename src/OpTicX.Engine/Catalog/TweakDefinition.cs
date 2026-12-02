@@ -32,6 +32,9 @@ namespace OpTicX.Engine.Catalog
     // enabled|disabled; runs dism /Set-ReservedStorageState.
     public class ReservedStorageSpec { public string Applied { get; set; } public string Default { get; set; } }
 
+    // Disables/enables every present device whose HardwareID contains one of these substrings (pnputil).
+    public class PnpDeviceSpec { public List<string> HardwareIds { get; set; } }
+
     // Exactly one member is non-null.
     public class ChangeSpec
     {
@@ -46,6 +49,7 @@ namespace OpTicX.Engine.Catalog
         public AppxSpec Appx { get; set; }
         public DefenderExclusionSpec DefenderExclusion { get; set; }
         public ReservedStorageSpec ReservedStorage { get; set; }
+        public PnpDeviceSpec PnpDevice { get; set; }
     }
 
     public class TweakDefinition

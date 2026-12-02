@@ -1,0 +1,15 @@
+id: devices-unused-off
+group: devices-unused
+category: system
+profiles: []
+risk: high
+conditions: [laptop-warn]
+windows: { min: 19045 }
+name:     { es: "Desactivar dispositivos que casi nadie usa", en: "Turn off devices almost nobody uses" }
+does:     { es: "Desactiva dispositivos virtuales y controladores que la mayoría de equipos no usan: el adaptador de depuración de red, el bus compuesto, el puerto de infrarrojos y algunos controladores PCI de comunicaciones, memoria y similares. Solo toca los que existan en tu equipo. Es un interruptor de la app; ningún perfil lo aplica.", en: "Turns off virtual devices and controllers that most PCs never use: the network debugging adapter, the composite bus, the infrared port and a few PCI communication and memory-type controllers. It only touches the ones present on your PC. It is only an app switch; no profile applies it." }
+tradeoff: { es: "Si usas de verdad alguno de esos dispositivos, dejará de funcionar. Es más arriesgado en portátiles y equipos antiguos. Se revierte por completo: al desactivar el ajuste, la app vuelve a activar exactamente los dispositivos que desactivó.", en: "If you actually use one of these devices, it will stop working. It is riskier on laptops and older PCs. It is fully reversible: when you turn the setting off, the app re-enables exactly the devices it disabled." }
+type: toggle
+changes:
+  - pnp-device: { hardware-ids: ['ROOT\KDNIC', 'ROOT\CompositeBus', 'ACPI\PNP0800', CC_0C05, CC_0780, CC_0580, CC_0500, CC_1180] }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-hardware/drivers/devtest/pnputil-command-syntax"]

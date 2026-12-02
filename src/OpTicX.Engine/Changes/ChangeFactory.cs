@@ -32,6 +32,7 @@ namespace OpTicX.Engine.Changes
                 else if (c.Device != null) list.AddRange(ExpandDevice(c.Device));
                 else if (c.PowerAttributes != null) list.AddRange(ExpandPowerAttributes());
                 else if (c.ReservedStorage != null) list.Add(new ReservedStorageChange(c.ReservedStorage, _runner));
+                else if (c.PnpDevice != null) list.AddRange(ExpandPnpDevice(c.PnpDevice));
                 else throw new InvalidOperationException("ChangeSpec in tweak " + t.Id + " has no spec set");
             }
             return list;
@@ -66,6 +67,25 @@ namespace OpTicX.Engine.Changes
                     catch (Exception e) when (Unreadable(e)) { continue; }
                     yield return new PowerAttributeChange(g, s, _reg);
                 }
+        }
+
+        IEnumerable<IChange> ExpandPnpDevice(PnpDeviceSpec d)
+        {
+            var ids = new List<string>();
+            foreach (var en in SafeSubKeys(EnumRoot.TrimEnd('\\')))
+                foreach (var dev in SafeSubKeys(EnumRoot + en))
+                    foreach (var inst in SafeSubKeys(EnumRoot + en + "\\" + dev))
+                    {
+                        var path = en + "\\" + dev + "\\" + inst;
+                        try
+                        {
+                            var hw = _reg.GetValue(EnumRoot + path, "HardwareID") as string[];
+                            if (hw != null && hw.Any(h => d.HardwareIds.Any(w => h.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0))) ids.Add(path);
+                        }
+                        catch (Exception e) when (Unreadable(e)) { }
+                    }
+            ids.Sort(StringComparer.OrdinalIgnoreCase);
+            return ids.Select(i => new PnpDeviceChange(i, _reg, _runner));
         }
 
         IEnumerable<IChange> ExpandDevice(DeviceSpec d)
