@@ -9,7 +9,7 @@ namespace OpTicX.Engine.Catalog
     // dword|qword|string
     public class RegistrySpec { public string Path { get; set; } public string Name { get; set; } public string Kind { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     // disabled|manual|auto|delayed-auto|boot|system
-    public class ServiceSpec { public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    public class ServiceSpec { public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } public bool TrustedInstaller { get; set; } }
     // enabled|disabled
     public class TaskSpec { public bool Optional { get; set; } public string Path { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     public class BcdSpec { public string Element { get; set; } public string Applied { get; set; } public string Default { get; set; } }

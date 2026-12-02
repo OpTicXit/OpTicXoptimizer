@@ -1,0 +1,20 @@
+id: defender-remove
+group: defender-remove
+category: security
+profiles: []
+risk: high
+windows: { min: 19045 }
+conditions: [tamper-off]
+name:     { es: "Quitar Microsoft Defender por completo", en: "Remove Microsoft Defender completely" }
+does:     { es: "Apaga Defender del todo desactivando sus servicios y controladores (WinDefend, WdNisSvc, WdNisDrv, WdFilter, WdBoot y Sense). Solo se aplica si apagaste a mano la Protección contra alteraciones; si sigue encendida, se omite. Es totalmente reversible desde la app y necesita reiniciar. Solo desactiva los servicios: para los interruptores de protección en tiempo real aplica también el perfil Torneo o Hardcore (Desactivar la protección en tiempo real de Microsoft Defender).", en: "Turns Defender off completely by disabling its services and drivers (WinDefend, WdNisSvc, WdNisDrv, WdFilter, WdBoot and Sense). It only applies if you turned off Tamper Protection by hand; while it is on, this is skipped. Fully reversible from the app and needs a restart. It only disables the services: for the real-time protection switches also apply the Torneo or Hardcore profile (Turn off Microsoft Defender real-time protection)." }
+tradeoff: { es: "No hay antivirus en absoluto. Úsalo solo en un PC que no uses para banca ni descargas, o que tenga otro antivirus instalado.", en: "There is no antivirus at all. Use it only on a PC you don't use for banking or downloads, or that has another antivirus installed." }
+type: toggle
+changes:
+  - service: { name: WinDefend, applied: disabled, default: auto, trusted-installer: true }
+  - service: { name: WdNisSvc, applied: disabled, default: manual, trusted-installer: true }
+  - service: { name: WdNisDrv, applied: disabled, default: manual, trusted-installer: true }
+  - service: { name: WdFilter, applied: disabled, default: boot, trusted-installer: true }
+  - service: { name: WdBoot, applied: disabled, default: boot, trusted-installer: true }
+  - service: { name: Sense, applied: disabled, default: manual, trusted-installer: true }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/defender-endpoint/tamper-protection-overview"]

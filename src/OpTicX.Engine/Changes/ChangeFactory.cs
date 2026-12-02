@@ -13,8 +13,11 @@ namespace OpTicX.Engine.Changes
         readonly ICommandRunner _runner;
         readonly ITaskScheduler _sched;
 
-        public ChangeFactory(IRegistry registry, ICommandRunner runner, ITaskScheduler scheduler)
-        { _reg = registry; _runner = runner; _sched = scheduler; }
+        readonly ICommandRunner _trustedRunner;
+
+        // trustedRunner runs services marked trusted-installer; null falls back to the normal runner.
+        public ChangeFactory(IRegistry registry, ICommandRunner runner, ITaskScheduler scheduler, ICommandRunner trustedRunner = null)
+        { _reg = registry; _runner = runner; _sched = scheduler; _trustedRunner = trustedRunner; }
 
         public IReadOnlyList<IChange> Create(TweakDefinition t)
         {
@@ -22,7 +25,7 @@ namespace OpTicX.Engine.Changes
             foreach (var c in t.Changes ?? new List<ChangeSpec>())
             {
                 if (c.Registry != null) list.Add(new RegistryChange(c.Registry, _reg));
-                else if (c.Service != null) list.Add(new ServiceChange(c.Service, _reg, _runner));
+                else if (c.Service != null) list.Add(new ServiceChange(c.Service, _reg, (c.Service.TrustedInstaller && _trustedRunner != null) ? _trustedRunner : _runner));
                 else if (c.Task != null) { if (!c.Task.Optional || _sched.IsEnabled(c.Task.Path) != null) list.Add(new TaskChange(c.Task, _sched)); }
                 else if (c.Bcd != null) list.Add(new BcdChange(c.Bcd, _runner));
                 else if (c.PowerScheme != null) list.Add(new PowerSchemeChange(c.PowerScheme, _runner));
