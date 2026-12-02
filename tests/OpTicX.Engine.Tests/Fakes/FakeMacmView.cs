@@ -25,10 +25,10 @@ namespace OpTicX.Engine.Tests.Fakes
             for (var e = 0; e < entries; e++)
             {
                 v.SetEntry(e, 0, 0x800 | 0x1000 | 0x400 | 0x2000);
-                Control(v, e, MacmLayout.CoreBoost, 0, -200000, 300000, 0);
-                Control(v, e, MacmLayout.MemoryBoost, 0, -500000, 1000000, 0);
-                Control(v, e, MacmLayout.PowerLimit, 100, 50, 120, 100);
-                Control(v, e, MacmLayout.ThermalLimit, 83, 65, 90, 83);
+                Control(v, e, 47, 0, -200000, 300000, 0);
+                Control(v, e, 51, 0, -500000, 1000000, 0);
+                Control(v, e, 43, 100, 50, 120, 100);
+                Control(v, e, 55, 83, 65, 90, 83);
                 v.SetAnsi(e, 3500, "VEN_10DE&DEV_25A2");
             }
             return v;

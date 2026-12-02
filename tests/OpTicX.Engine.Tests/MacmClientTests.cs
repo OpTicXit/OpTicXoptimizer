@@ -194,6 +194,33 @@ namespace OpTicX.Engine.Tests
         }
 
         [Fact]
+        public void Apply_memory_boost_and_thermal_write_their_own_fields()
+        {
+            var v = FakeMacmView.Valid();
+            var before = (byte[])v.Data.Clone();
+            var c = Client(v, ms => v.WriteInt32(32, 0));
+            Assert.Equal(MacmApplyResult.Applied, c.Apply(0, new Dictionary<string, int> { { "MemoryBoost", 50000 }, { "ThermalLimit", 80 } }, TimeSpan.FromSeconds(1)));
+            var changed = new List<int>();
+            for (var o = 0; o < before.Length; o += 4)
+                if (BitConverter.ToInt32(before, o) != v.ReadInt32(o)) changed.Add(o);
+            Assert.Equal(new[] { 36 + 4 * 51, 36 + 4 * 55 }, changed.ToArray());
+        }
+
+        [Theory]
+        [InlineData("CoreClock", 0x800 | 0x1)]
+        [InlineData("MemoryClock", 0x1000 | 0x4)]
+        public void Apply_plain_clock_not_available_when_boost_exists(string key, int flags)
+        {
+            var v = FakeMacmView.Valid();
+            v.SetEntry(0, 0, flags);
+            v.SetEntry(0, 2, 0); v.SetEntry(0, 3, 1000000); // CoreClock min/max
+            v.SetEntry(0, 10, 0); v.SetEntry(0, 11, 1000000); // MemoryClock min/max
+            var before = (byte[])v.Data.Clone();
+            Assert.Equal(MacmApplyResult.NotAvailable, Client(v).Apply(0, Vals(key, 5), TimeSpan.FromSeconds(1)));
+            Assert.Equal(before, v.Data);
+        }
+
+        [Fact]
         public void Apply_timeout_when_afterburner_never_clears_command()
         {
             var v = FakeMacmView.Valid();
@@ -201,7 +228,9 @@ namespace OpTicX.Engine.Tests
             var r = Client(v, ms => waits++).Apply(0, Vals("CoreBoost", 15000), TimeSpan.FromMilliseconds(300));
             Assert.Equal(MacmApplyResult.Timeout, r);
             Assert.Equal(3, waits);
-            Assert.Contains(_log, l => l.Contains("Timeout"));
+            Assert.Equal(0, v.GetEntry(0, 47)); // old Cur put back
+            Assert.Equal(0x00AB0001, v.ReadInt32(32)); // flush still pending
+            Assert.Contains(_log, l => l.Contains("Timeout") && l.Contains("written back"));
         }
 
         [Fact]

@@ -9,6 +9,7 @@ namespace OpTicX.Engine.Overclock.Macm
     {
         public string Id;
         public int Value, Min, Max, Default;
+        public int Field; // entry field index of Cur
         public bool Available;
     }
 
@@ -98,6 +99,7 @@ namespace OpTicX.Engine.Overclock.Macm
                 GpuControl C(string id, int field, int flag, bool allowed = true) => new GpuControl
                 {
                     Id = id,
+                    Field = field,
                     Value = v.ReadInt32(b + 4 * field),
                     Min = v.ReadInt32(b + 4 * (field + 1)),
                     Max = v.ReadInt32(b + 4 * (field + 2)),
@@ -120,19 +122,6 @@ namespace OpTicX.Engine.Overclock.Macm
             return s;
         }
 
-        static int CurField(string key)
-        {
-            switch (key)
-            {
-                case "CoreBoost": return MacmLayout.CoreBoost;
-                case "MemoryBoost": return MacmLayout.MemoryBoost;
-                case "CoreClock": return MacmLayout.CoreClock;
-                case "MemoryClock": return MacmLayout.MemoryClock;
-                case "PowerLimit": return MacmLayout.PowerLimit;
-                default: return MacmLayout.ThermalLimit;
-            }
-        }
-
         public MacmApplyResult Apply(int gpuIndex, IDictionary<string, int> values, TimeSpan timeout)
         {
             using (var v = _open())
@@ -148,7 +137,9 @@ namespace OpTicX.Engine.Overclock.Macm
                 foreach (var kv in values)
                 {
                     var c = gpu.Control(kv.Key);
-                    if (c == null || !c.Available) return Done(gpuIndex, gpu, values, null, MacmApplyResult.NotAvailable, kv.Key + " not available");
+                    // Plain clocks only when the GPU has no matching boost control (global constraint).
+                    var shadowed = (kv.Key == "CoreClock" && gpu.CoreBoost.Available) || (kv.Key == "MemoryClock" && gpu.MemoryBoost.Available);
+                    if (c == null || !c.Available || shadowed) return Done(gpuIndex, gpu, values, null, MacmApplyResult.NotAvailable, kv.Key + " not available");
                 }
                 foreach (var kv in values)
                 {
@@ -158,13 +149,17 @@ namespace OpTicX.Engine.Overclock.Macm
                 }
 
                 var entryBase = v.ReadInt32(MacmLayout.OffHeaderSize) + gpuIndex * v.ReadInt32(MacmLayout.OffEntrySize);
-                foreach (var kv in values) v.WriteInt32(entryBase + 4 * CurField(kv.Key), kv.Value);
+                foreach (var kv in values) v.WriteInt32(entryBase + 4 * gpu.Control(kv.Key).Field, kv.Value);
                 v.WriteInt32(MacmLayout.OffCommand, MacmLayout.FlushCommand);
 
                 for (var waited = 0; v.ReadInt32(MacmLayout.OffCommand) != 0; waited += PollMs)
                 {
                     if (waited >= timeout.TotalMilliseconds)
-                        return Done(gpuIndex, gpu, values, null, MacmApplyResult.Timeout, "Afterburner did not take the command");
+                    {
+                        // Put the old values back; Command stays FLUSH so a late flush applies the originals, not the overclock.
+                        foreach (var kv in values) v.WriteInt32(entryBase + 4 * gpu.Control(kv.Key).Field, gpu.Control(kv.Key).Value);
+                        return Done(gpuIndex, gpu, values, null, MacmApplyResult.Timeout, "Afterburner did not take the command; old values written back, flush left pending");
+                    }
                     _sleep(PollMs);
                 }
                 return Done(gpuIndex, gpu, values, Parse(v), MacmApplyResult.Applied, null);

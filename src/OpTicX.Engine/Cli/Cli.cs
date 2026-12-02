@@ -212,7 +212,7 @@ namespace OpTicX.Engine.Engine
             {
                 var r = client.Apply(0, new System.Collections.Generic.Dictionary<string, int> { { "CoreBoost", original + ProbeStep } }, TimeSpan.FromSeconds(5));
                 output.WriteLine("apply " + (original + ProbeStep) + ": " + r);
-                if (r != MacmApplyResult.Applied) return 3; // nothing was written
+                if (r != MacmApplyResult.Applied) return 3; // not applied: on Timeout the client wrote the old values back
                 var after = client.Read();
                 PrintProbe(after, output);
                 if (after.State != MacmState.Ready || after.Gpus[0].CoreBoost.Value != original + ProbeStep) rc = 3;
