@@ -12,15 +12,14 @@ namespace OpTicX.App.ViewModels
             Id = id;
             Name = loc.Text("Overclock.Control." + id);
             IsAvailable = c != null && c.Available && !shadowed; // a plain clock next to a boost control is never written
-            UnavailableText = loc.Text("Overclock.Unavailable");
-            if (!IsAvailable) return;
+            if (!IsAvailable) { UnavailableText = loc.Text("Overclock.Unavailable"); return; }
             Value = Format(id, c.Value); Factory = Format(id, c.Default); Max = Format(id, c.Max);
         }
 
         public string Id { get; }
         public string Name { get; }
         public bool IsAvailable { get; }
-        public string UnavailableText { get; }
+        public string UnavailableText { get; } = "";
         public string Value { get; } = "";
         public string Factory { get; } = "";
         public string Max { get; } = "";

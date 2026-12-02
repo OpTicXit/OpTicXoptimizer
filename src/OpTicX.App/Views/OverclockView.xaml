@@ -69,7 +69,7 @@
                 <!-- Graphics card -->
                 <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12,8">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Gpu}"/>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding GpuTitle}"/>
                         <TextBlock Text="{Binding GpuStateText}"/>
                         <WrapPanel Margin="0,6,0,0">
                             <Button Style="{StaticResource WhenNotInstalled}" Content="{DynamicResource Overclock.OpenAfterburnerPage}" Command="{Binding OpenAfterburnerPage}"
@@ -78,9 +78,9 @@
                                     AutomationProperties.Name="{DynamicResource Overclock.StartAfterburner}"/>
                         </WrapPanel>
                         <StackPanel Style="{StaticResource WhenReady}" Margin="0,6,0,0">
-                            <!-- The engine gives no GPU name; the list shows each id (VEN/DEV), the names are in the line at the top. -->
-                            <ComboBox Margin="0,0,0,8" HorizontalAlignment="Left" MinWidth="240" ItemsSource="{Binding Gpus}" SelectedItem="{Binding SelectedGpu}"
-                                      DisplayMemberPath="GpuId" AutomationProperties.Name="{DynamicResource Overclock.Section.Gpu}"/>
+                            
+                            <ComboBox Margin="0,0,0,8" HorizontalAlignment="Left" MinWidth="240" ItemsSource="{Binding GpuOptions}" SelectedItem="{Binding SelectedGpuOption}"
+                                      DisplayMemberPath="Label" AutomationProperties.Name="{DynamicResource Overclock.Section.Gpu}"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
@@ -97,7 +97,7 @@
                                                 <ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Text="{Binding Name}"/>
-                                            <TextBlock Grid.Column="1" Grid.ColumnSpan="3" Style="{StaticResource Muted}" Text="{Binding UnavailableText}"/>
+                                            <TextBlock Grid.Column="1" Grid.ColumnSpan="3" Style="{StaticResource OptionalMuted}" Text="{Binding UnavailableText}"/>
                                             <TextBlock Grid.Column="1" Text="{Binding Value}"/>
                                             <TextBlock Grid.Column="2" Style="{StaticResource Muted}" Text="{Binding Factory}"/>
                                             <TextBlock Grid.Column="3" Style="{StaticResource Muted}" Text="{Binding Max}"/>

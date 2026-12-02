@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using OpTicX.App.Infrastructure;
@@ -14,6 +15,8 @@ using OpTicX.Engine.Overclock.Macm;
 namespace OpTicX.App.ViewModels
 {
     public enum GpuState { NotInstalled, NotRunning, Incompatible, Ready }
+
+    public class GpuOption { public string Label { get; set; } public MacmGpu Gpu { get; set; } }
 
     public class OverclockViewModel : ObservableObject
     {
@@ -41,6 +44,7 @@ namespace OpTicX.App.ViewModels
         readonly RelayCommand refresh, startAfterburner, applyMemory, undoMemory, stepUp, markStable, markFailed, restoreMine, restoreFactory;
         Scan scan;
         MacmGpu selectedGpu;
+        IReadOnlyList<GpuOption> gpuOptions = new List<GpuOption>();
         StepMode stepMode;
         Dictionary<string, int> stepValues = new Dictionary<string, int>();
         bool hasProposal, hasOriginals, isAnalyzing;
@@ -96,7 +100,11 @@ namespace OpTicX.App.ViewModels
 
         public ObservableCollection<GpuControlRowViewModel> GpuRows { get; } = new ObservableCollection<GpuControlRowViewModel>();
         public IReadOnlyList<MacmGpu> Gpus { get => gpus; private set => Set(ref gpus, value); }
-        public MacmGpu SelectedGpu { get => selectedGpu; set { if (Set(ref selectedGpu, value)) RenderGpu(); } }
+        public MacmGpu SelectedGpu { get => selectedGpu; set { if (Set(ref selectedGpu, value)) { Raise(nameof(SelectedGpuOption)); Raise(nameof(GpuTitle)); RenderGpu(); } } }
+        // What the picker binds to: WPF cannot bind the fields of MacmGpu, and a gamer wants the card name.
+        public IReadOnlyList<GpuOption> GpuOptions { get => gpuOptions; private set => Set(ref gpuOptions, value); }
+        public GpuOption SelectedGpuOption { get => gpuOptions.FirstOrDefault(o => o.Gpu == selectedGpu); set => SelectedGpu = value?.Gpu; }
+        public string GpuTitle => SelectedGpuOption?.Label ?? loc.Text("Overclock.Section.Gpu");
 
         public bool IsAnalyzing { get => isAnalyzing; private set => Set(ref isAnalyzing, value); }
         public string AnalyzingText => loc.Text("Overclock.Analyzing");
@@ -234,11 +242,36 @@ namespace OpTicX.App.ViewModels
             var list = GpuState == GpuState.Ready ? s.Snap.Gpus : new List<MacmGpu>();
             var previous = selectedGpu?.GpuId; // read before Gpus changes: a bound list may clear the selection
             Gpus = list;
+            GpuOptions = Labels(list, s.Hw.Gpus);
             // Same GPU keeps the selection but takes the fresh read.
             selectedGpu = list.FirstOrDefault(g => g.GpuId == previous) ?? list.FirstOrDefault(HasControl) ?? list.FirstOrDefault();
             crashStuck = new HashSet<string>(s.Crashes.Where(c => c.Value != MacmApplyResult.Applied).Select(c => c.Key));
-            Raise(nameof(SelectedGpu));
+            Raise(nameof(SelectedGpu)); Raise(nameof(SelectedGpuOption)); Raise(nameof(GpuTitle));
             RenderGpu();
+        }
+
+        // Friendly names come from the hardware scan, matched by PCI vendor id; several cards of one vendor are taken in order.
+        static List<GpuOption> Labels(IReadOnlyList<MacmGpu> list, IList<GpuInfo> hw)
+        {
+            var used = new Dictionary<string, int>();
+            var result = new List<GpuOption>();
+            foreach (var g in list)
+            {
+                var m = Regex.Match(g.GpuId ?? "", @"VEN_([0-9A-Fa-f]{4})", RegexOptions.CultureInvariant);
+                var id = m.Success ? m.Groups[1].Value.ToUpperInvariant() : "";
+                var vendor = id == "10DE" ? "nvidia" : id == "1002" ? "amd" : id == "8086" ? "intel" : null;
+                var brand = vendor == "nvidia" ? "NVIDIA" : vendor == "amd" ? "AMD" : vendor == "intel" ? "Intel" : null;
+                var label = "GPU " + g.Index;
+                if (vendor != null)
+                {
+                    used.TryGetValue(vendor, out var n);
+                    used[vendor] = n + 1;
+                    var named = hw?.Where(x => x.Vendor == vendor && !string.IsNullOrWhiteSpace(x.Name)).Skip(n).FirstOrDefault();
+                    label = named != null ? named.Name : label + " · " + brand;
+                }
+                result.Add(new GpuOption { Label = label, Gpu = g });
+            }
+            return result;
         }
 
         void RenderGpu()

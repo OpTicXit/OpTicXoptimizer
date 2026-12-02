@@ -496,4 +496,49 @@ public class OverclockViewModelTests : IDisposable
         Assert.Equal("VEN_10DE&DEV_2582", vm.SelectedGpu.GpuId);
         Assert.Equal(15000, view.GetEntry(1, 47));
     }
+
+    [Fact]
+    public void Unavailable_text_is_only_set_for_unavailable_controls()
+    {
+        BoostOnly();
+        var vm = Vm(Athlon());
+        Assert.Equal("", Row(vm, "CoreBoost").UnavailableText);
+        Assert.Equal("Overclock.Unavailable", Row(vm, "PowerLimit").UnavailableText);
+    }
+
+    [Fact]
+    public void Gpu_options_use_the_friendly_names_of_the_scan()
+    {
+        view = FakeMacmView.Valid(entries: 2);
+        view.SetEntry(0, 0, 0x800 | 0x1000);
+        view.SetAnsi(0, 3500, "VEN_10DE&DEV_25A2");
+        view.SetEntry(1, 0, 0);
+        view.SetAnsi(1, 3500, "VEN_8086&DEV_46A3");
+        Wire(view);
+        var hw = DesktopK();
+        hw.Gpus = new List<GpuInfo>
+        {
+            new GpuInfo { Name = "Intel(R) Iris(R) Xe Graphics", Vendor = "intel" },
+            new GpuInfo { Name = "NVIDIA GeForce RTX 3050 Laptop GPU", Vendor = "nvidia" },
+        };
+        var vm = Vm(hw);
+        Assert.Equal(new[] { "NVIDIA GeForce RTX 3050 Laptop GPU", "Intel(R) Iris(R) Xe Graphics" }, vm.GpuOptions.Select(o => o.Label).ToArray());
+        Assert.Equal("NVIDIA GeForce RTX 3050 Laptop GPU", vm.GpuTitle);
+        vm.SelectedGpuOption = vm.GpuOptions[1];
+        Assert.Equal("Intel(R) Iris(R) Xe Graphics", vm.GpuTitle);
+    }
+
+    [Fact]
+    public void Gpu_label_falls_back_to_the_index_and_vendor()
+    {
+        view = FakeMacmView.Valid(entries: 2);
+        view.SetEntry(0, 0, 0x800 | 0x1000);
+        view.SetAnsi(0, 3500, "VEN_1234&DEV_0001");
+        view.SetEntry(1, 0, 0);
+        view.SetAnsi(1, 3500, "VEN_10DE&DEV_25A2");
+        Wire(view);
+        var vm = Vm(DesktopK()); // the scan lists no GPU
+        Assert.Equal("GPU 0", vm.GpuOptions[0].Label);
+        Assert.Equal("GPU 1 · NVIDIA", vm.GpuOptions[1].Label);
+    }
 }
