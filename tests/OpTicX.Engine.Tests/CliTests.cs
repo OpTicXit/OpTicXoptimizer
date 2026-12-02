@@ -63,6 +63,30 @@ namespace OpTicX.Engine.Tests
                 Changes = new List<ChangeSpec> { new ChangeSpec { Registry = new RegistrySpec { Path = @"HKCU\x", Name = id, Kind = "dword", Applied = "0", Default = "1" } } },
             };
 
+        [Fact] public void BootGuard_WritesResultFile_AndReturns0()
+        {
+            _ctx.BootGuardFile = Path.Combine(_dir, "bg", "boot-guard.txt");
+            _cmd.Results["bcdedit.exe /enum {current}"] = new CommandResult { ExitCode = 0, Output = "bootmenupolicy Legacy" };
+            Assert.Equal(0, Run(out _, "--boot-guard"));
+            var r = OpTicX.Engine.Install.BootGuardResult.Load(_ctx.BootGuardFile);
+            Assert.Equal(OpTicX.Engine.Install.BootOutcome.Fixed, r.Menu);
+            Assert.Equal(OpTicX.Engine.Install.BootOutcome.Ok, r.Recovery);
+        }
+
+        [Fact] public void BootGuard_Failure_Returns1_AndStillWritesFile()
+        {
+            _ctx.BootGuardFile = Path.Combine(_dir, "bg", "boot-guard.txt");
+            _cmd.Results["reagentc.exe /enable"] = new CommandResult { ExitCode = 2, Output = "" };
+            Assert.Equal(1, Run(out _, "--boot-guard"));
+            Assert.Equal(OpTicX.Engine.Install.BootOutcome.Failed, OpTicX.Engine.Install.BootGuardResult.Load(_ctx.BootGuardFile).Recovery);
+        }
+
+        [Fact] public void BootGuard_ValidateArgs()
+        {
+            Assert.True(Cli.ValidateArgs(new[] { "--boot-guard" }));
+            Assert.False(Cli.ValidateArgs(new[] { "--boot-guard", "--profile", "x" }));
+        }
+
         private int Run(out string output, params string[] args)
         {
             var w = new StringWriter();

@@ -35,10 +35,21 @@ namespace OpTicX.Engine.Engine
         public OverclockContent OverclockContent;
         public MacmClient Macm;
         public GpuStepper GpuStepper;
+        public string BootGuardFile; // result of the last --boot-guard run
 
         static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer");
         public static readonly string DefaultSessionFile = Path.Combine(DataDir, "playbook-session.txt");
         public static readonly string DefaultLogFile = Path.Combine(DataDir, "log.txt");
+        public static readonly string DefaultBootGuardFile = Path.Combine(DataDir, "boot-guard.txt");
+
+        // Minimal context for --boot-guard: no catalog, no WMI.
+        public static CliContext ForBootGuard() => new CliContext
+        {
+            Commands = new ProcessRunner(),
+            Log = new FileLog(DefaultLogFile, SecureDataDirectory.Ensure).Write,
+            BootGuardFile = DefaultBootGuardFile,
+            EnsureDataDir = SecureDataDirectory.Ensure,
+        };
 
         public static CliContext CreateDefault(string catalogDir)
         {
@@ -57,6 +68,7 @@ namespace OpTicX.Engine.Engine
                 CreateRestorePoint = RestorePoint.TryCreate,
                 ProfileFile = Path.Combine(dir, "profile.txt"),
                 SessionFile = DefaultSessionFile,
+                BootGuardFile = DefaultBootGuardFile,
                 Log = log,
                 PowerSettings = new PowrProfReader(),
                 PowerNotes = PowerNotes.Load(Path.Combine(notesDir, "power-notes.yml")),
@@ -89,7 +101,7 @@ namespace OpTicX.Engine.Engine
 
     public static class Cli
     {
-        const string Usage = "Usage: --install | --begin | --prepare --profile <p> | --apply-group <group> --profile <p> | --finish | --detect | --revert-all | --macm-probe [--write]   [--catalog <dir>]" + "\r\n"
+        const string Usage = "Usage: --install | --begin | --prepare --profile <p> | --apply-group <group> --profile <p> | --finish | --detect | --revert-all | --macm-probe [--write] | --boot-guard   [--catalog <dir>]" + "\r\n"
             + "Exit codes: 0 ok, 1 some tweaks failed, 2 usage error, 3 invalid catalog or unexpected error";
 
         // Pure argument check (no catalog, no WMI): true when the command line is well formed.
@@ -110,6 +122,7 @@ namespace OpTicX.Engine.Engine
                 case "--finish":
                 case "--detect":
                 case "--revert-all": return true;
+                case "--boot-guard": return a.Count == 1;
                 case "--macm-probe": return a.Count == 1 || (a.Count == 2 && a[1] == "--write");
                 default: return false;
             }
@@ -123,6 +136,8 @@ namespace OpTicX.Engine.Engine
             if (a[0] == "--macm-probe")
                 return MacmProbe(new MacmClient(() => MappedMacmView.TryOpen(), ctx?.Log ?? new FileLog(CliContext.DefaultLogFile, SecureDataDirectory.Ensure).Write),
                     a.Contains("--write"), output);
+            // Also before the catalog check: the guard must always run and does not depend on it.
+            if (a[0] == "--boot-guard") return BootGuardRun(ctx, output);
             var profile = Value(a, "--profile");
 
             var errors = ctx.Catalog == null || ctx.Catalog.Tweaks.Count == 0
@@ -198,6 +213,18 @@ namespace OpTicX.Engine.Engine
                     }
                     return rc;
             }
+        }
+
+        static int BootGuardRun(CliContext ctx, TextWriter output)
+        {
+            var res = BootGuard.Run(ctx.Commands, ctx.Log);
+            try
+            {
+                (ctx.EnsureDataDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(ctx.BootGuardFile));
+                res.Save(ctx.BootGuardFile);
+            }
+            catch (Exception e) { Report(ctx, output, "ERROR: " + e.Message); return 1; }
+            return res.Menu == BootOutcome.Failed || res.Recovery == BootOutcome.Failed ? 1 : 0;
         }
 
         // True for a well-formed --macm-probe: the CLI can run it before building its context (no catalog, no WMI).
