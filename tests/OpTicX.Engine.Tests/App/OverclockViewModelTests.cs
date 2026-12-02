@@ -22,7 +22,8 @@ public class OverclockViewModelTests : IDisposable
     const long Gb = 1073741824L;
 
     class FakeHardware : IHardwareSource { public HardwareInfo Info; public HardwareInfo Read() => Info; }
-    class FakeEvents : IStabilityEvents { public bool CrashSince(DateTime utc) => false; }
+    class FakeEvents : IStabilityEvents { public bool Crash; public bool CrashSince(DateTime utc) => Crash; }
+    readonly FakeEvents events = new FakeEvents();
 
     readonly string dir = Path.Combine(Path.GetTempPath(), "opticx-ocvm-" + Guid.NewGuid().ToString("N"));
     readonly List<string> log = new List<string>();
@@ -95,7 +96,7 @@ public class OverclockViewModelTests : IDisposable
             Hardware = hardware, OverclockContent = content,
             Macm = new MacmClient(() => view, log.Add, _ => { }),
         };
-        ctx.GpuStepper = new GpuStepper(ctx.Macm, new FakeEvents(), Path.Combine(dir, "overclock-state.yml"), log.Add, () => DateTime.UtcNow, d => Directory.CreateDirectory(d));
+        ctx.GpuStepper = new GpuStepper(ctx.Macm, events, Path.Combine(dir, "overclock-state.yml"), log.Add, () => DateTime.UtcNow, d => Directory.CreateDirectory(d));
         loc.Resource = k => k == "Overclock.YourPc" ? "PC: {0}" : k == "Overclock.Cores" ? "{0} cores" : k == "Overclock.Ram.Module" ? "{0} module {1}" : k;
         return new OverclockViewModel(ctx, runner, loc, confirmAnswer == null ? (Func<string, bool>)null : m => { asked++; return confirmAnswer.Value; },
             () => battery, urls.Add, started.Add, null, () => exe);
@@ -366,5 +367,133 @@ public class OverclockViewModelTests : IDisposable
         vm.StepUp.Execute(null);
         Assert.Equal(15000, view.GetEntry(1, 47));
         Assert.Equal(0, view.GetEntry(0, 47));
+    }
+
+    [Fact]
+    public void Stable_on_a_laptop_that_is_now_on_battery_interrupts_the_step()
+    {
+        BoostOnly();
+        var vm = Vm(Athlon());
+        vm.StepUp.Execute(null);
+        battery = true; // unplugged during the test, no refresh in between
+        vm.MarkStable.Execute(null);
+        Assert.Equal("Overclock.StepInterrupted", vm.Summary);
+        Assert.Equal(0, view.GetEntry(0, 47));
+        Assert.Equal(StepStatus.Interrupted, Status());
+    }
+
+    StepStatus Status() => new GpuStepper(new MacmClient(() => view, null, _ => { }), events, Path.Combine(dir, "overclock-state.yml"), null, () => DateTime.UtcNow, d => Directory.CreateDirectory(d))
+        .State("VEN_10DE&DEV_25A2").Steps.Last().Status;
+
+    [Fact]
+    public void Stable_on_battery_with_failed_revert_keeps_the_step_testing()
+    {
+        BoostOnly();
+        var vm = Vm(Athlon());
+        vm.StepUp.Execute(null);
+        battery = true;
+        view.AfterWrite = null;
+        vm.MarkStable.Execute(null);
+        Assert.Contains("Overclock.RevertNotApplied", vm.Summary);
+        Assert.Equal(StepStatus.Testing, Status());
+    }
+
+    [Fact]
+    public void Crash_found_on_refresh_is_reported_and_rolled_back()
+    {
+        BoostOnly();
+        var vm = Vm(DesktopK());
+        vm.StepUp.Execute(null);
+        events.Crash = true;
+        vm.Refresh.Execute(null);
+        Assert.Equal("Overclock.CrashReverted", vm.Summary);
+        Assert.Equal(0, view.GetEntry(0, 47));
+        Assert.False(vm.MarkStable.CanExecute(null));
+    }
+
+    [Fact]
+    public void Crash_with_failed_revert_blocks_stable_but_allows_failed()
+    {
+        BoostOnly();
+        var vm = Vm(DesktopK());
+        vm.StepUp.Execute(null);
+        events.Crash = true;
+        view.AfterWrite = null;
+        vm.Refresh.Execute(null);
+        Assert.Contains("Overclock.CrashNotReverted", vm.Summary);
+        Assert.False(vm.MarkStable.CanExecute(null));
+        Assert.True(vm.MarkFailed.CanExecute(null));
+        Assert.Equal(StepStatus.Testing, Status());
+        view.SetHeader(MacmLayout.OffCommand, 0); Wire(view); // Afterburner took the pending flush and answers again: retry
+        vm.MarkFailed.Execute(null);
+        Assert.Equal(StepStatus.Failed, Status());
+    }
+
+    [Fact]
+    public void Restore_buttons_are_disabled_when_the_gpu_has_no_control()
+    {
+        var vm = Vm(Athlon()); // flags 0
+        Assert.Equal(GpuState.Ready, vm.GpuState);
+        Assert.False(vm.RestoreFactory.CanExecute(null));
+        Assert.False(vm.RestoreMine.CanExecute(null));
+    }
+
+    [Fact]
+    public void Restore_failure_has_its_own_message()
+    {
+        BoostOnly();
+        var vm = Vm(DesktopK());
+        vm.StepUp.Execute(null);
+        view.AfterWrite = null;
+        vm.RestoreFactory.Execute(null);
+        Assert.Contains("Overclock.RestoreFailed", vm.Summary);
+    }
+
+    string StartupExe(bool on)
+    {
+        var d = Path.Combine(dir, "ab"); Directory.CreateDirectory(Path.Combine(d, "Profiles"));
+        File.WriteAllText(Path.Combine(d, "Profiles", "VEN_10DE&DEV_25A2.cfg"), on ? "[Startup]\nFormat=2\nProfile1=1\n" : "[Startup]\n");
+        return Path.Combine(d, "MSIAfterburner.exe");
+    }
+
+    [Fact]
+    public void Startup_on_disables_stepup_and_warns()
+    {
+        BoostOnly();
+        exe = StartupExe(true);
+        var vm = Vm(DesktopK());
+        Assert.Equal("Overclock.Startup.On", vm.StartupWarning);
+        Assert.False(vm.StepUp.CanExecute(null));
+    }
+
+    [Fact]
+    public void Startup_turned_on_after_the_read_stops_the_step()
+    {
+        BoostOnly();
+        exe = StartupExe(false);
+        var vm = Vm(DesktopK());
+        Assert.True(vm.StepUp.CanExecute(null));
+        StartupExe(true); // user enabled it in Afterburner meanwhile
+        vm.StepUp.Execute(null);
+        Assert.Equal(0, view.GetEntry(0, 47));
+        Assert.Equal("Overclock.Startup.On", vm.Summary);
+        Assert.Equal("Overclock.Startup.On", vm.StartupWarning);
+    }
+
+    [Fact]
+    public void Selected_gpu_survives_a_refresh()
+    {
+        view = FakeMacmView.Valid(entries: 2);
+        view.SetEntry(0, 0, 0x800 | 0x1000);
+        view.SetEntry(1, 0, 0x800 | 0x1000);
+        view.SetAnsi(1, 3500, "VEN_10DE&DEV_2582");
+        Wire(view);
+        var vm = Vm(DesktopK());
+        vm.SelectedGpu = vm.Gpus[1];
+        vm.Refresh.Execute(null);
+        Assert.Equal("VEN_10DE&DEV_2582", vm.SelectedGpu.GpuId);
+        vm.StepUp.Execute(null);
+        Assert.Equal("VEN_10DE&DEV_2582", vm.SelectedGpu.GpuId);
+        Assert.Equal(15000, view.GetEntry(1, 47));
     }
 }

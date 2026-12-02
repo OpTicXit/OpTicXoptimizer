@@ -199,7 +199,7 @@
     <sys:String x:Key="Overclock.Result.Busy">Afterburner is busy: try again.</sys:String>
     <sys:String x:Key="Overclock.Result.Timeout">Afterburner did not answer in time. Check it and, if needed, use Factory values.</sys:String>
     <sys:String x:Key="Overclock.Result.OutOfRange">The value is outside the range Afterburner allows.</sys:String>
-    <sys:String x:Key="Overclock.Result.NotAvailable">Not available right now: there is no step to apply, or something is missing (charger, Afterburner without «apply at startup»).</sys:String>
+    <sys:String x:Key="Overclock.Result.NotAvailable">A step cannot be applied now: the laptop is on battery, or Afterburner has «apply at startup» turned on, or there are no more steps for this graphics card.</sys:String>
     <sys:String x:Key="Overclock.Result.Incompatible">Afterburner version not supported.</sys:String>
     <sys:String x:Key="Overclock.RevertNotApplied">Could not go back to the previous value: {0} The step is still under test; press the button again.</sys:String>
     <sys:String x:Key="Overclock.StepStable">Step marked as stable.</sys:String>
@@ -225,4 +225,7 @@
     <sys:String x:Key="Overclock.Mem.CompressionOff">Memory compression is turned off: with little RAM, compressing avoids using the disk. The change shows after a restart.</sys:String>
     <sys:String x:Key="Overclock.Mem.Applied">Memory settings applied. They show after restarting the PC.</sys:String>
     <sys:String x:Key="Overclock.Mem.Undone">Memory settings put back as they were. They show after restarting the PC.</sys:String>
+    <sys:String x:Key="Overclock.CrashReverted">A crash was detected after the last step: it was rolled back.</sys:String>
+    <sys:String x:Key="Overclock.CrashNotReverted">A crash was detected after the last step, but it could not be rolled back: {0} Press Failed to retry or use Factory values.</sys:String>
+    <sys:String x:Key="Overclock.RestoreFailed">The values could not be restored: {0} Try again.</sys:String>
 </ResourceDictionary>

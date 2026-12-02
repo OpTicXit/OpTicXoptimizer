@@ -26,6 +26,7 @@ namespace OpTicX.App.ViewModels
         {
             public HardwareInfo Hw; public CpuVerdict Verdict; public RamReport Ram; public List<MemoryCheck> Checks = new List<MemoryCheck>();
             public bool PlanOn, SysMain, CanUndo;
+            public List<KeyValuePair<string, MacmApplyResult>> Crashes = new List<KeyValuePair<string, MacmApplyResult>>();
             public string Exe; public MacmSnapshot Snap; public StartupApply Startup; public bool Battery; public MacmApplyResult? Interrupted;
         }
 
@@ -43,6 +44,7 @@ namespace OpTicX.App.ViewModels
         StepMode stepMode;
         Dictionary<string, int> stepValues = new Dictionary<string, int>();
         bool hasProposal, hasOriginals, isAnalyzing;
+        HashSet<string> crashStuck = new HashSet<string>(); // GPUs whose crash revert did not apply: only Failed / restore are allowed
         string summaryLine = "", loadError = "", cpuText = "", cpuGuide = "", turboText = "", ramText = "", ramGuide = "", stepText = "", startupWarning = "", summary = "";
         GpuState gpuState = GpuState.NotInstalled;
         IReadOnlyList<string> ramIssues = new string[0], memoryChecks = new string[0];
@@ -60,10 +62,10 @@ namespace OpTicX.App.ViewModels
             undoMemory = new RelayCommand(_ => { var __ = MemoryAsync(false); }, _ => scan != null && scan.CanUndo && !runner.IsBusy);
             stepUp = new RelayCommand(_ => { var __ = StepUpAsync(); },
                 _ => gpuState == GpuState.Ready && selectedGpu != null && hasProposal && !scan.Battery && scan.Startup != StartupApply.On && !runner.IsBusy);
-            markStable = new RelayCommand(_ => { var __ = CloseStepAsync(true); }, _ => gpuState == GpuState.Ready && stepMode == StepMode.Testing && !runner.IsBusy);
+            markStable = new RelayCommand(_ => { var __ = CloseStepAsync(true); }, _ => gpuState == GpuState.Ready && stepMode == StepMode.Testing && !crashStuck.Contains(selectedGpu?.GpuId ?? "") && !runner.IsBusy);
             markFailed = new RelayCommand(_ => { var __ = CloseStepAsync(false); }, _ => gpuState == GpuState.Ready && stepMode == StepMode.Testing && !runner.IsBusy);
-            restoreMine = new RelayCommand(_ => { var __ = RestoreAsync(true); }, _ => gpuState == GpuState.Ready && selectedGpu != null && hasOriginals && !runner.IsBusy);
-            restoreFactory = new RelayCommand(_ => { var __ = RestoreAsync(false); }, _ => gpuState == GpuState.Ready && selectedGpu != null && !runner.IsBusy);
+            restoreMine = new RelayCommand(_ => { var __ = RestoreAsync(true); }, _ => gpuState == GpuState.Ready && selectedGpu != null && HasControl(selectedGpu) && hasOriginals && !runner.IsBusy);
+            restoreFactory = new RelayCommand(_ => { var __ = RestoreAsync(false); }, _ => gpuState == GpuState.Ready && selectedGpu != null && HasControl(selectedGpu) && !runner.IsBusy);
             Refresh = refresh; StartAfterburner = startAfterburner; ApplyMemoryFixes = applyMemory; UndoMemoryFixes = undoMemory;
             StepUp = stepUp; MarkStable = markStable; MarkFailed = markFailed; RestoreMine = restoreMine; RestoreFactory = restoreFactory;
             OpenAfterburnerPage = new RelayCommand(_ => this.openUrl?.Invoke(AfterburnerUrl));
@@ -155,17 +157,21 @@ namespace OpTicX.App.ViewModels
             s.Exe = Try(findAfterburner, null);
             s.Battery = onBattery();
             s.Interrupted = null;
+            s.Crashes = new List<KeyValuePair<string, MacmApplyResult>>();
             s.Startup = StartupApply.Unknown;
             s.Snap = ctx.Macm?.Read() ?? new MacmSnapshot { State = MacmState.NotRunning };
             if (s.Snap.State != MacmState.Ready || ctx.GpuStepper == null) return;
 
-            ctx.GpuStepper.CheckCrashes(s.Snap.Gpus);
+            s.Crashes = ctx.GpuStepper.CheckCrashes(s.Snap.Gpus);
             if (s.Battery && s.Hw.IsLaptop)
                 foreach (var g in s.Snap.Gpus.Where(g => ctx.GpuStepper.State(g.GpuId).Steps.Any(x => x.Status == StepStatus.Testing)))
                     s.Interrupted = ctx.GpuStepper.MarkInterrupted(g);
             s.Snap = ctx.Macm.Read(); // crash handling and reverts may have changed the values
-            if (s.Exe != null) s.Startup = AfterburnerStartup.Read(Path.GetDirectoryName(s.Exe), d => Directory.GetFiles(d), File.ReadAllText);
+            s.Startup = ReadStartup(s.Exe);
         }
+
+        static StartupApply ReadStartup(string exe) =>
+            exe == null ? StartupApply.Unknown : AfterburnerStartup.Read(Path.GetDirectoryName(exe), d => Directory.GetFiles(d), File.ReadAllText);
 
         void GatherMemory(Scan s)
         {
@@ -177,6 +183,8 @@ namespace OpTicX.App.ViewModels
         }
 
         static T Try<T>(Func<T> f, T fallback) { try { return f(); } catch (Exception) { return fallback; } }
+
+        static bool HasControl(MacmGpu g) => g.Controls.Any(c => c != null && c.Available);
 
         static bool IsLowRam(HardwareInfo hw) => hw.TotalRamBytes > 0 && Math.Round(hw.TotalRamBytes / 1073741824.0) <= 8;
 
@@ -217,14 +225,18 @@ namespace OpTicX.App.ViewModels
                 : s.Exe == null ? GpuState.NotInstalled : GpuState.NotRunning;
             Raise(nameof(GpuStateText)); Raise(nameof(AnalyzingText));
             StartupWarning = GpuState != GpuState.Ready || s.Startup == StartupApply.Off ? "" : loc.Text("Overclock.Startup." + s.Startup);
+            if (s.Crashes.Count > 0)
+                Summary = string.Join("\r\n", s.Crashes.Select(c => c.Value == MacmApplyResult.Applied ? loc.Text("Overclock.CrashReverted")
+                    : string.Format(loc.Text("Overclock.CrashNotReverted"), Describe(c.Value))));
             if (s.Interrupted.HasValue)
                 Summary = s.Interrupted == MacmApplyResult.Applied ? loc.Text("Overclock.StepInterrupted") : string.Format(loc.Text("Overclock.RevertNotApplied"), Describe(s.Interrupted.Value));
 
             var list = GpuState == GpuState.Ready ? s.Snap.Gpus : new List<MacmGpu>();
+            var previous = selectedGpu?.GpuId; // read before Gpus changes: a bound list may clear the selection
             Gpus = list;
             // Same GPU keeps the selection but takes the fresh read.
-            var keep = selectedGpu == null ? null : list.FirstOrDefault(g => g.GpuId == selectedGpu.GpuId);
-            selectedGpu = keep ?? list.FirstOrDefault(g => g.Controls.Any(c => c != null && c.Available)) ?? list.FirstOrDefault();
+            selectedGpu = list.FirstOrDefault(g => g.GpuId == previous) ?? list.FirstOrDefault(HasControl) ?? list.FirstOrDefault();
+            crashStuck = new HashSet<string>(s.Crashes.Where(c => c.Value != MacmApplyResult.Applied).Select(c => c.Key));
             Raise(nameof(SelectedGpu));
             RenderGpu();
         }
@@ -314,18 +326,24 @@ namespace OpTicX.App.ViewModels
             if (g == null || !stepUp.CanExecute(null)) return;
             if (ctx.GpuStepper.State(g.GpuId).Steps.Count == 0 && (confirm == null || !confirm(loc.Text("Overclock.ConfirmFirst")))) return;
             var r = MacmApplyResult.NotAvailable;
-            if (await Op(() => r = ctx.GpuStepper.ApplyNext(g, scan.Hw.IsLaptop, onBattery(), scan.Startup))) Summary = Describe(r);
+            var startup = StartupApply.Unknown;
+            // The option may have been turned on since the last read: look again right before writing.
+            if (await Op(() => { startup = ReadStartup(scan.Exe); if (startup != StartupApply.On) r = ctx.GpuStepper.ApplyNext(g, scan.Hw.IsLaptop, onBattery(), startup); }))
+                Summary = startup == StartupApply.On ? loc.Text("Overclock.Startup.On") : Describe(r);
             await AnalyzeAsync(false);
         }
 
         async Task CloseStepAsync(bool stable)
         {
             var g = selectedGpu;
-            if (g == null || !markStable.CanExecute(null)) return;
+            if (g == null || !(stable ? markStable : markFailed).CanExecute(null)) return;
             var r = MacmApplyResult.Applied;
-            if (!await Op(() => { if (stable) ctx.GpuStepper.MarkStable(g.GpuId); else r = ctx.GpuStepper.MarkFailed(g); })) return;
+            // A laptop test that ended unplugged is interrupted, not stable (spec 5.2).
+            var interrupted = stable && scan.Hw.IsLaptop && onBattery();
+            if (!await Op(() => { if (interrupted) r = ctx.GpuStepper.MarkInterrupted(g); else if (stable) ctx.GpuStepper.MarkStable(g.GpuId); else r = ctx.GpuStepper.MarkFailed(g); })) return;
             // A revert that did not apply leaves the step in test: say so, never claim success.
-            Summary = r != MacmApplyResult.Applied ? string.Format(loc.Text("Overclock.RevertNotApplied"), Describe(r)) : loc.Text(stable ? "Overclock.StepStable" : "Overclock.StepFailed");
+            Summary = r != MacmApplyResult.Applied ? string.Format(loc.Text("Overclock.RevertNotApplied"), Describe(r))
+                : loc.Text(interrupted ? "Overclock.StepInterrupted" : stable ? "Overclock.StepStable" : "Overclock.StepFailed");
             await AnalyzeAsync(false);
         }
 
@@ -335,7 +353,7 @@ namespace OpTicX.App.ViewModels
             if (runner.IsBusy || g == null) return;
             var r = MacmApplyResult.NotAvailable;
             if (await Op(() => r = mine ? ctx.GpuStepper.RestoreMine(g) : ctx.GpuStepper.RestoreFactory(g)))
-                Summary = r == MacmApplyResult.Applied ? loc.Text("Overclock.Restored") : Describe(r);
+                Summary = r == MacmApplyResult.Applied ? loc.Text("Overclock.Restored") : string.Format(loc.Text("Overclock.RestoreFailed"), Describe(r));
             await AnalyzeAsync(false);
         }
 

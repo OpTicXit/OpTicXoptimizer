@@ -188,15 +188,18 @@ namespace OpTicX.Engine.Overclock
             return r;
         }
 
-        public void CheckCrashes(IEnumerable<MacmGpu> gpus)
+        // One entry per GPU where a crash was found: the revert result (not Applied = the step is still Testing).
+        public List<KeyValuePair<string, MacmApplyResult>> CheckCrashes(IEnumerable<MacmGpu> gpus)
         {
+            var found = new List<KeyValuePair<string, MacmApplyResult>>();
             foreach (var g in gpus)
             {
                 var t = State(g.GpuId).Steps.LastOrDefault(s => s.Status == StepStatus.Testing);
                 if (t == null || !_events.CrashSince(t.AppliedUtc)) continue;
                 Log("overclock | " + g.GpuId + " | crash after step " + t.Kind);
-                MarkFailed(g);
+                found.Add(new KeyValuePair<string, MacmApplyResult>(g.GpuId, MarkFailed(g)));
             }
+            return found;
         }
 
         public MacmApplyResult RestoreMine(MacmGpu gpu) => Restore(gpu, State(gpu.GpuId).Originals);

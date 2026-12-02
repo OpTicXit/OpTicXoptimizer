@@ -237,7 +237,8 @@ namespace OpTicX.Engine.Tests
             _events.Crash = true;
             _now = T0.AddHours(3);                               // clock moved on: CrashSince must get the step's AppliedUtc
             var again = Stepper(v);                              // new session
-            again.CheckCrashes(new[] { Gpu(v) });
+            var found = again.CheckCrashes(new[] { Gpu(v) });
+            Assert.Equal(new[] { new KeyValuePair<string, MacmApplyResult>("VEN_10DE&DEV_25A2", MacmApplyResult.Applied) }, found);
             Assert.Equal(T0, _events.Asked);
             var st = again.State("VEN_10DE&DEV_25A2");
             Assert.Equal(StepStatus.Failed, st.Steps.Single().Status);
@@ -337,7 +338,7 @@ namespace OpTicX.Engine.Tests
             var v = FakeMacmView.Valid();
             var s = Stepper(v);
             Step(s, v, true, stable: false);
-            s.CheckCrashes(new[] { Gpu(v) });
+            Assert.Empty(s.CheckCrashes(new[] { Gpu(v) }));
             Assert.Equal(StepStatus.Testing, s.State("VEN_10DE&DEV_25A2").Steps.Single().Status);
         }
 
@@ -394,5 +395,17 @@ namespace OpTicX.Engine.Tests
             Assert.Empty(Stepper(v).State("X").Steps);
             Assert.Contains(_log, l => l.Contains("state file unreadable"));
         }
-    }
+            [Fact]
+        public void CheckCrashes_reports_a_failed_revert_and_leaves_the_step_testing()
+        {
+            var v = FakeMacmView.Valid();
+            var s = Stepper(v);
+            Step(s, v, true, stable: false);
+            _events.Crash = true;
+            v.AfterWrite = null; // Afterburner stops answering
+            var found = s.CheckCrashes(new[] { Gpu(v) });
+            Assert.Equal(MacmApplyResult.Timeout, Assert.Single(found).Value);
+            Assert.Equal(StepStatus.Testing, s.State("VEN_10DE&DEV_25A2").Steps.Single().Status);
+        }
+}
 }

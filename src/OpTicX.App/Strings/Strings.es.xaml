@@ -199,7 +199,7 @@
     <sys:String x:Key="Overclock.Result.Busy">Afterburner está ocupado: inténtalo otra vez.</sys:String>
     <sys:String x:Key="Overclock.Result.Timeout">Afterburner no respondió a tiempo. Revísalo y, si hace falta, usa Valores de fábrica.</sys:String>
     <sys:String x:Key="Overclock.Result.OutOfRange">El valor queda fuera del rango que permite Afterburner.</sys:String>
-    <sys:String x:Key="Overclock.Result.NotAvailable">No disponible ahora mismo: no hay paso que aplicar, o falta algo (cargador, Afterburner sin «aplicar al iniciar»).</sys:String>
+    <sys:String x:Key="Overclock.Result.NotAvailable">No se puede aplicar un paso ahora: el portátil va con batería, o Afterburner tiene activado «aplicar al iniciar», o no hay más pasos para esta gráfica.</sys:String>
     <sys:String x:Key="Overclock.Result.Incompatible">Versión de Afterburner no compatible.</sys:String>
     <sys:String x:Key="Overclock.RevertNotApplied">No se pudo volver al valor anterior: {0} El paso sigue en prueba; vuelve a pulsar el botón.</sys:String>
     <sys:String x:Key="Overclock.StepStable">Paso marcado como estable.</sys:String>
@@ -225,4 +225,7 @@
     <sys:String x:Key="Overclock.Mem.CompressionOff">La compresión de memoria está desactivada: con poca RAM, comprimir evita usar el disco. El cambio se nota tras reiniciar.</sys:String>
     <sys:String x:Key="Overclock.Mem.Applied">Ajustes de memoria aplicados. Se notan tras reiniciar el PC.</sys:String>
     <sys:String x:Key="Overclock.Mem.Undone">Ajustes de memoria devueltos a como estaban. Se notan tras reiniciar el PC.</sys:String>
+    <sys:String x:Key="Overclock.CrashReverted">Se detectó un cuelgue después del último paso: se volvió atrás.</sys:String>
+    <sys:String x:Key="Overclock.CrashNotReverted">Se detectó un cuelgue después del último paso, pero no se pudo volver atrás: {0} Pulsa Falló para reintentar o usa Valores de fábrica.</sys:String>
+    <sys:String x:Key="Overclock.RestoreFailed">No se pudieron restaurar los valores: {0} Inténtalo otra vez.</sys:String>
 </ResourceDictionary>
