@@ -7,6 +7,7 @@ using OpTicX.App.Infrastructure;
 using OpTicX.App.ViewModels;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Engine;
+using OpTicX.Engine.Install;
 using OpTicX.Engine.SystemAccess;
 using OpTicX.Engine.Tests.Fakes;
 using Xunit;
@@ -27,6 +28,16 @@ public class ReviewFixture : AppRowsFixture
     // The engine resolves changes lazily, so swapping the fake after building the rows makes that tweak fail on write.
     protected void Break(string id) => fakes[id] = new ThrowingChange("k-" + id);
 
+    protected readonly List<string> opened = new List<string>();
+    protected static readonly InstallNotesText NotesText = LoadNotes();
+
+    static InstallNotesText LoadNotes()
+    {
+        var root = new DirectoryInfo(Directory.GetCurrentDirectory());
+        while (root != null && !File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;
+        return InstallNotesText.Load(Path.Combine(root.FullName, "catalog-notes", "install-notes.yml"));
+    }
+
     protected string ProfilePath => Path.Combine(dir, "data", "profile.txt");
 
     protected List<TweakRowViewModel> RowsWithCtx(out CliContext ctx, params TweakDefinition[] defs)
@@ -35,6 +46,9 @@ public class ReviewFixture : AppRowsFixture
         ctx = LastContext;
         ctx.System = new SystemInfo(22631, laptop, new List<string>());
         ctx.ProfileFile = ProfilePath;
+        ctx.DesktopDir = Path.Combine(dir, "desktop");
+        Directory.CreateDirectory(ctx.DesktopDir);
+        ctx.NotesText = NotesText;
         ctx.CreateRestorePoint = (d, log) => { restorePoints++; return restoreOk; };
         return rows;
     }
@@ -45,7 +59,7 @@ public class ReviewViewModelTests : ReviewFixture
     ReviewViewModel Review(string profile, params TweakDefinition[] defs)
     {
         var rows = RowsWithCtx(out var ctx, defs);
-        return new ReviewViewModel(profile, rows, ctx, runner, loc);
+        return new ReviewViewModel(profile, rows, ctx, runner, loc, opened.Add);
     }
 
     static ReviewItemViewModel Item(ReviewViewModel r, string id) =>
@@ -76,7 +90,7 @@ public class ReviewViewModelTests : ReviewFixture
         await rows[0].ToggleAsync(); // member already applied: not listed
         await rows[3].ToggleAsync(); // applied non-member: revert
         await rows[5].ToggleAsync(); // action: never reverted
-        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc);
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc, opened.Add);
         Assert.Equal(2, r.ToApplyCount);
         Assert.Equal(1, r.ToRevertCount);
         Assert.Equal(3, r.TotalCount);
@@ -91,7 +105,7 @@ public class ReviewViewModelTests : ReviewFixture
         fakes["pre"].Value = "0"; // already applied before OpTicX, nothing saved
         rows[1].Refresh();
         Assert.Equal(RowStatus.Applied, rows[1].Status);
-        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc);
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc, opened.Add);
         Assert.Equal(0, r.ToRevertCount);
         Assert.DoesNotContain(r.Items.Cast<ReviewItemViewModel>(), i => i.Row.Tweak.Id == "pre");
     }
@@ -122,7 +136,7 @@ public class ReviewViewModelTests : ReviewFixture
     {
         var rows = RowsWithCtx(out var ctx, Def("a", "seguro"), Def("bad", "seguro"), Def("c", "seguro"));
         Break("bad");
-        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc);
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc, opened.Add);
         r.Apply.Execute(null);
         Assert.Equal(2, r.Result.Applied);
         Assert.Single(r.Result.Errors);
@@ -159,7 +173,7 @@ public class ReviewViewModelTests : ReviewFixture
     {
         var rows = RowsWithCtx(out var ctx, Def("m", "seguro"), Def("x", "extremo"));
         await rows[1].ToggleAsync();
-        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc);
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc, opened.Add);
         r.Apply.Execute(null);
         Assert.Equal("7", fakes["x"].Value);
         Assert.Equal(1, r.Result.Reverted);
@@ -175,7 +189,7 @@ public class ReviewViewModelTests : ReviewFixture
         var rows = RowsWithCtx(out var ctx, Def("a", "seguro"));
         var statusInWork = false;
         rows[0].PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status) && inWork) statusInWork = true; };
-        var r = new ReviewViewModel("seguro", rows, ctx, worker, loc);
+        var r = new ReviewViewModel("seguro", rows, ctx, worker, loc, opened.Add);
         r.Apply.Execute(null);
         Assert.False(statusInWork);
         Assert.Equal(RowStatus.Applied, rows[0].Status);
@@ -210,6 +224,84 @@ public class ReviewViewModelTests : ReviewFixture
         Assert.True(raised > 0);
         r.Apply.Execute(null);
         Assert.False(File.Exists(ProfilePath));
+    }
+
+    [Fact]
+    public void NonMemberAppliedWithoutOriginal_ListedInNotRevertable_NotAnItem()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("m", "seguro"), Def("pre", "extremo"));
+        fakes["pre"].Value = "0";
+        rows[1].Refresh();
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc, opened.Add);
+        Assert.Equal(new[] { "pre" }, r.NotRevertable);
+        Assert.DoesNotContain(r.Items.Cast<ReviewItemViewModel>(), i => i.Row.Tweak.Id == "pre");
+    }
+
+    [Fact]
+    public void AfterApply_WritesNotesInAppLanguage_AndOpensThem()
+    {
+        loc.Language = "en";
+        var r = Review("seguro", Def("a", "seguro"));
+        r.Apply.Execute(null);
+        var path = Path.Combine(dir, "desktop", "OpTicX notes.txt");
+        Assert.True(File.Exists(path));
+        Assert.Equal(new[] { path }, opened);
+        Assert.Empty(r.Result.Errors);
+    }
+
+    [Fact]
+    public void AfterApply_NotesFailure_AddsError_ResultStillShown()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("a", "seguro"));
+        ctx.NotesText = null;
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc, opened.Add);
+        r.Apply.Execute(null);
+        Assert.True(r.IsDone);
+        Assert.Equal(1, r.Result.Applied);
+        Assert.StartsWith("notes: ", Assert.Single(r.Result.Errors));
+        Assert.Empty(opened);
+    }
+
+    class AppxLikeChange : FakeChange
+    {
+        public AppxLikeChange() : base("k-appx", "7", "0", "1") { }
+        public override void Write(string value) => throw new InvalidOperationException("No copy of X left on the system: reinstala la app desde Microsoft Store");
+    }
+
+    [Fact]
+    public void AppxRevertWithoutCopy_ErrorShowsStoreMessagePerApp()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("appx", "seguro"));
+        fakes["appx"] = new AppxLikeChange();
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc, opened.Add);
+        r.Apply.Execute(null);
+        Assert.Contains(r.Result.Errors, e => e.StartsWith("appx: ") && e.Contains("reinstala la app desde Microsoft Store"));
+    }
+
+    static readonly string[] Ladder = { "p0", "p1", "p2", "p3", "p4" };
+
+    public static IEnumerable<object[]> Pairs() =>
+        from a in Ladder from b in Ladder where a != b select new object[] { a, b };
+
+    [Theory]
+    [MemberData(nameof(Pairs))]
+    public void SwitchMatrix_AllOrderedPairsOfFiveProfiles(string from, string to)
+    {
+        // Function i belongs to its own rank and every higher one (cumulative like the real catalog).
+        var defs = Ladder.Select((p, i) => new TweakDefinition
+        {
+            Id = "f" + i, Category = "c", Risk = "low", Type = "toggle",
+            Profiles = Ladder.Skip(i).ToList(),
+            Name = new LocalizedText { Es = "f" + i, En = "f" + i }, Does = new LocalizedText { Es = "x", En = "x" },
+        }).ToArray();
+        var rows = RowsWithCtx(out var ctx, defs);
+        foreach (var d in defs.Where(d => d.Profiles.Contains(from))) ctx.Engine.Apply(d);
+        foreach (var row in rows) row.Refresh();
+        var r = new ReviewViewModel(to, rows, ctx, runner, loc, opened.Add);
+        r.Apply.Execute(null);
+        Assert.Empty(r.Result.Errors);
+        foreach (var d in defs)
+            Assert.Equal(d.Profiles.Contains(to) ? TweakState.Applied : TweakState.NotApplied, ctx.Engine.Detect(d));
     }
 
     [Fact]

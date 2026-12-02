@@ -67,6 +67,14 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <StackPanel Margin="0,8,0,0" Visibility="{Binding HasNotRevertable, Converter={StaticResource B2V}}">
+                <TextBlock Text="{DynamicResource Rev.NotRevertable}" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                <ItemsControl ItemsSource="{Binding NotRevertable}" IsTabStop="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate><TextBlock Text="{Binding}" Margin="12,0,0,0" Foreground="{StaticResource TextSecondaryBrush}"/></DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
         </StackPanel>
 
         <!-- Result -->
@@ -77,6 +85,8 @@
                 <TextBlock><Run Text="{DynamicResource Rev.DoneReverted}"/><Run Text=": "/><Run Text="{Binding Result.Reverted, Mode=OneWay}"/></TextBlock>
                 <TextBlock Text="{DynamicResource Rev.NoRestorePoint}" Foreground="{StaticResource WarnBrush}"
                            Visibility="{Binding NoRestorePoint, Converter={StaticResource B2V}}"/>
+                <TextBlock Text="{DynamicResource Rev.Reboot}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                <TextBlock Text="{DynamicResource Rev.NotesWritten}" TextWrapping="Wrap"/>
                 <TextBlock Text="{DynamicResource Rev.Errors}" Foreground="{StaticResource WarnBrush}" Margin="0,6,0,0"
                            Visibility="{Binding HasErrors, Converter={StaticResource B2V}}"/>
                 <ItemsControl ItemsSource="{Binding Result.Errors}" IsTabStop="False">
