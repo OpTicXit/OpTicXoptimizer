@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using OpTicX.Engine.Overclock.Macm;
 using OpTicX.Engine.SystemAccess;
 using YamlDotNet.Serialization;
@@ -66,14 +67,41 @@ namespace OpTicX.Engine.Overclock
             return _states;
         }
 
+        // Temp file in the same folder, flushed to disk, then swapped in (like BackupStore): a power cut never leaves half a state file.
         void Save()
         {
+            var tmp = _file + ".tmp";
             try
             {
                 _ensureDir(Path.GetDirectoryName(_file));
-                File.WriteAllText(_file, new SerializerBuilder().WithNamingConvention(HyphenatedNamingConvention.Instance).Build().Serialize(Load()));
+                var yaml = new SerializerBuilder().WithNamingConvention(HyphenatedNamingConvention.Instance).Build().Serialize(Load());
+                using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    var bytes = new UTF8Encoding(false).GetBytes(yaml);
+                    fs.Write(bytes, 0, bytes.Length);
+                    fs.Flush(true);
+                }
+                if (File.Exists(_file)) File.Replace(tmp, _file, null);
+                else File.Move(tmp, _file);
             }
-            catch (Exception ex) { Log("overclock | state file not saved | " + ex.Message); }
+            catch (Exception ex)
+            {
+                try { File.Delete(tmp); } catch { }
+                Log("overclock | state file not saved | " + ex.Message);
+            }
+        }
+
+        // The GPU as Afterburner shows it right now, found by id: null when it is gone (or Afterburner is closed).
+        MacmGpu Fresh(MacmGpu gpu)
+        {
+            var s = _macm.Read();
+            return s.State == MacmState.Ready ? s.Gpus.FirstOrDefault(g => g.GpuId == gpu.GpuId) : null;
+        }
+
+        MacmApplyResult Gone(MacmGpu gpu, string what)
+        {
+            Log("overclock | " + gpu.GpuId + " | " + what + " | GPU no longer in Afterburner, nothing written");
+            return MacmApplyResult.GpuChanged;
         }
 
         public GpuStepState State(string gpuId)
@@ -98,11 +126,12 @@ namespace OpTicX.Engine.Overclock
 
         public StepProposal Next(MacmGpu gpu, bool isLaptop, bool onBattery)
         {
-            if (isLaptop && onBattery) return null;
+            if (onBattery) return null; // any PC on battery: desktops report AC 1 or 255, so this only blocks a real battery
             var st = State(gpu.GpuId);
             if (st.Steps.Any(s => s.Status == StepStatus.Testing)) return null;
 
-            if (!isLaptop && !st.Steps.Any(s => s.Kind == StepKind.Limits))
+            // An interrupted limits step never got judged: propose it again.
+            if (!isLaptop && !st.Steps.Any(s => s.Kind == StepKind.Limits && s.Status != StepStatus.Interrupted))
             {
                 var v = new Dictionary<string, int>();
                 foreach (var key in new[] { "PowerLimit", "ThermalLimit" })
@@ -114,7 +143,7 @@ namespace OpTicX.Engine.Overclock
             }
             if (!st.CoreDone)
             {
-                var p = Clock(StepKind.CoreClock, gpu.CoreBoost, gpu.CoreClock, "CoreBoost", "CoreClock", isLaptop ? 7500 : 15000, () => st.CoreDone = true);
+                var p = Clock(StepKind.CoreClock, gpu.CoreBoost, gpu.CoreClock, "CoreBoost", "CoreClock", 15000, () => st.CoreDone = true); // NVIDIA moves the core in ~15 MHz bins, laptops too
                 if (p != null) return p;
             }
             if (!st.MemoryDone)
@@ -138,12 +167,16 @@ namespace OpTicX.Engine.Overclock
                 Log("overclock | " + gpu.GpuId + " | desactiva aplicar al iniciar en Afterburner");
                 return MacmApplyResult.NotAvailable;
             }
+            // The caller's read may be stale (values changed in Afterburner, GPUs reordered): work on what is there now.
+            var fresh = Fresh(gpu);
+            if (fresh == null) return Gone(gpu, "step");
+            gpu = fresh;
             var p = Next(gpu, isLaptop, onBattery);
             if (p == null) return MacmApplyResult.NotAvailable;
             var st = State(gpu.GpuId);
             if (st.Originals.Count == 0)
                 foreach (var kv in Usable(gpu)) st.Originals[kv.Key] = kv.Value.Value;
-            var r = _macm.Apply(gpu.Index, p.Values, ApplyTimeout);
+            var r = _macm.Apply(gpu.Index, p.Values, ApplyTimeout, gpu.GpuId);
             if (r == MacmApplyResult.Applied)
                 st.Steps.Add(new GpuStep { Kind = p.Kind, Values = new Dictionary<string, int>(p.Values), Previous = p.Values.Keys.ToDictionary(k => k, k => gpu.Control(k).Value), Status = StepStatus.Testing, AppliedUtc = _utcNow() });
             Save();
@@ -171,7 +204,20 @@ namespace OpTicX.Engine.Overclock
             var st = State(gpu.GpuId);
             var t = st.Steps.LastOrDefault(s => s.Status == StepStatus.Testing);
             if (t == null) return MacmApplyResult.NotAvailable;
-            var r = t.Previous.Count == 0 ? MacmApplyResult.Applied : _macm.Apply(gpu.Index, new Dictionary<string, int>(t.Previous), ApplyTimeout);
+            // Previous holds every key of a step this version wrote; an older or hand-edited state falls back to the Originals.
+            var back = new Dictionary<string, int>();
+            foreach (var k in t.Values.Keys)
+            {
+                if (t.Previous.TryGetValue(k, out var old) || st.Originals.TryGetValue(k, out old)) { back[k] = old; continue; }
+                Log("overclock | " + gpu.GpuId + " | step " + t.Kind + " has no value to go back to for " + k + ", still testing");
+                return MacmApplyResult.NotAvailable;
+            }
+            var r = MacmApplyResult.Applied;
+            if (back.Count > 0)
+            {
+                var fresh = Fresh(gpu);
+                r = fresh == null ? Gone(gpu, "revert") : _macm.Apply(fresh.Index, back, ApplyTimeout, fresh.GpuId);
+            }
             if (r != MacmApplyResult.Applied)
             {
                 Log("overclock | " + gpu.GpuId + " | step " + t.Kind + " revert not applied, still testing | " + r);
@@ -202,13 +248,33 @@ namespace OpTicX.Engine.Overclock
             return found;
         }
 
-        public MacmApplyResult RestoreMine(MacmGpu gpu) => Restore(gpu, State(gpu.GpuId).Originals);
-        public MacmApplyResult RestoreFactory(MacmGpu gpu) => Restore(gpu, Usable(gpu).ToDictionary(kv => kv.Key, kv => kv.Value.Default));
+        // After a normal restart Afterburner is back at factory: a Testing step whose values are no longer set is over, with nothing to write back.
+        // Pass a fresh read. Returns the GPUs whose step ended this way.
+        public List<string> CheckReset(IEnumerable<MacmGpu> gpus)
+        {
+            var found = new List<string>();
+            foreach (var g in gpus)
+            {
+                var t = State(g.GpuId).Steps.LastOrDefault(s => s.Status == StepStatus.Testing);
+                if (t == null || t.Values.All(kv => g.Control(kv.Key)?.Value == kv.Value)) continue;
+                t.Status = StepStatus.Interrupted;
+                found.Add(g.GpuId);
+                Log("overclock | " + g.GpuId + " | step " + t.Kind + " values no longer set (restart?), interrupted without writing");
+            }
+            if (found.Count > 0) Save();
+            return found;
+        }
 
-        MacmApplyResult Restore(MacmGpu gpu, Dictionary<string, int> values)
+        public MacmApplyResult RestoreMine(MacmGpu gpu) => Restore(gpu, false);
+        public MacmApplyResult RestoreFactory(MacmGpu gpu) => Restore(gpu, true);
+
+        MacmApplyResult Restore(MacmGpu gpu, bool factory)
         {
             var st = State(gpu.GpuId);
-            var r = values.Count == 0 ? MacmApplyResult.NotAvailable : _macm.Apply(gpu.Index, new Dictionary<string, int>(values), ApplyTimeout);
+            var fresh = Fresh(gpu);
+            if (fresh == null) return Gone(gpu, "restore");
+            var values = factory ? Usable(fresh).ToDictionary(kv => kv.Key, kv => kv.Value.Default) : st.Originals;
+            var r = values.Count == 0 ? MacmApplyResult.NotAvailable : _macm.Apply(fresh.Index, new Dictionary<string, int>(values), ApplyTimeout, fresh.GpuId);
             // A restore that took effect ends any test in progress (history stays); a failed one leaves it Testing.
             if (r == MacmApplyResult.Applied || values.Count == 0)
             {

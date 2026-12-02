@@ -77,15 +77,15 @@ namespace OpTicX.Engine.Tests
         }
 
         [Fact]
-        public void Laptop_never_touches_limits_and_uses_half_steps()
+        public void Laptop_never_touches_limits_and_steps_core_by_15000()
         {
             var v = FakeMacmView.Valid();
             var s = Stepper(v);
             var p = s.Next(Gpu(v), true, false);
             Assert.Equal(StepKind.CoreClock, p.Kind);
-            Assert.Equal(7500, p.Values["CoreBoost"]);
+            Assert.Equal(15000, p.Values["CoreBoost"]); // NVIDIA moves the core in ~15 MHz bins: same step as a desktop
             Assert.Equal(MacmApplyResult.Applied, Step(s, v, laptop: true));
-            Assert.Equal(7500, v.GetEntry(0, CoreBoostCur));
+            Assert.Equal(15000, v.GetEntry(0, CoreBoostCur));
             Assert.Equal(100, v.GetEntry(0, PowerCur));
             Assert.Equal(83, v.GetEntry(0, ThermalCur));
         }
@@ -99,9 +99,8 @@ namespace OpTicX.Engine.Tests
             v.SetEntry(0, MemBoostCur + 1, -502296); v.SetEntry(0, MemBoostCur + 2, 3000000);
             var s = Stepper(v);
             Assert.Equal(MacmApplyResult.Applied, Step(s, v, true));
-            Assert.Equal(MacmApplyResult.Applied, Step(s, v, true));
             Assert.Equal(15000, v.GetEntry(0, CoreBoostCur));
-            // next core step (22500) would pass Max 20000 -> core done, memory begins
+            // next core step (30000) would pass Max 20000 -> core done, memory begins
             var p = s.Next(Gpu(v), true, false);
             Assert.Equal(StepKind.MemoryClock, p.Kind);
             Assert.Equal(25000, p.Values["MemoryBoost"]);
@@ -132,9 +131,130 @@ namespace OpTicX.Engine.Tests
             Assert.Equal(MacmApplyResult.Applied, Step(s, v, laptop: true, stable: false));
             Assert.Null(s.Next(Gpu(v), true, false));
             Assert.Equal(MacmApplyResult.NotAvailable, s.ApplyNext(Gpu(v), true, false, StartupApply.Off));
-            Assert.Equal(7500, v.GetEntry(0, CoreBoostCur));
-            // desktop on battery is not restricted
+            Assert.Equal(15000, v.GetEntry(0, CoreBoostCur));
             Assert.Null(s.Next(Gpu(v), false, false));   // still testing
+        }
+
+        [Fact]
+        public void Desktop_on_battery_gets_no_step_either()
+        {
+            var v = FakeMacmView.Valid();
+            var s = Stepper(v);
+            Assert.Null(s.Next(Gpu(v), false, true));
+            Assert.Equal(MacmApplyResult.NotAvailable, s.ApplyNext(Gpu(v), false, true, StartupApply.Off));
+            Assert.Equal(100, v.GetEntry(0, PowerCur));
+            Assert.Empty(s.State("VEN_10DE&DEV_25A2").Steps);
+        }
+
+        [Fact]
+        public void Interrupted_limits_step_is_proposed_again()
+        {
+            var v = FakeMacmView.Valid();
+            var s = Stepper(v);
+            Assert.Equal(MacmApplyResult.Applied, Step(s, v, stable: false));   // limits testing
+            Assert.Equal(MacmApplyResult.Applied, s.MarkInterrupted(Gpu(v)));
+            Assert.Equal(StepKind.Limits, s.Next(Gpu(v), false, false).Kind);
+        }
+
+        const string HandState = "- gpu-id: 'VEN_10DE&DEV_25A2'\n  originals:{0}\n  steps:\n  - kind: CoreClock\n    values:\n      CoreBoost: 15000\n    status: Testing\n    applied-utc: 2026-12-01T10:00:00Z\n";
+
+        [Fact]
+        public void Revert_with_empty_previous_falls_back_to_originals()
+        {
+            File.WriteAllText(File_, string.Format(HandState, "\n    CoreBoost: 5000"));
+            var v = FakeMacmView.Valid();
+            v.SetEntry(0, CoreBoostCur, 15000);
+            var s = Stepper(v);
+            Assert.Equal(MacmApplyResult.Applied, s.MarkFailed(Gpu(v)));
+            Assert.Equal(5000, v.GetEntry(0, CoreBoostCur));
+            Assert.Equal(StepStatus.Failed, s.State("VEN_10DE&DEV_25A2").Steps.Single().Status);
+        }
+
+        [Fact]
+        public void Revert_with_no_value_to_go_back_to_is_not_available_and_stays_testing()
+        {
+            File.WriteAllText(File_, string.Format(HandState, ""));
+            var v = FakeMacmView.Valid();
+            v.SetEntry(0, CoreBoostCur, 15000);
+            var before = (byte[])v.Data.Clone();
+            var s = Stepper(v);
+            Assert.Equal(MacmApplyResult.NotAvailable, s.MarkFailed(Gpu(v)));
+            Assert.Equal(before, v.Data);
+            Assert.Equal(StepStatus.Testing, s.State("VEN_10DE&DEV_25A2").Steps.Single().Status);
+        }
+
+        [Fact]
+        public void Step_uses_the_value_afterburner_shows_now_not_a_stale_read()
+        {
+            var v = FakeMacmView.Valid();
+            v.SetEntry(0, PowerCur, 120); v.SetEntry(0, ThermalCur, 90);
+            v.SetEntry(0, CoreBoostCur, 30000);
+            var stale = Gpu(v);
+            v.SetEntry(0, CoreBoostCur, 0);                       // the user lowered it in Afterburner
+            var s = Stepper(v);
+            Assert.Equal(MacmApplyResult.Applied, s.ApplyNext(stale, false, false, StartupApply.Off));
+            Assert.Equal(15000, v.GetEntry(0, CoreBoostCur));
+            Assert.Equal(0, s.State("VEN_10DE&DEV_25A2").Steps.Single().Previous["CoreBoost"]);
+            Assert.Equal(MacmApplyResult.Applied, s.MarkFailed(stale));
+            Assert.Equal(0, v.GetEntry(0, CoreBoostCur));
+        }
+
+        [Fact]
+        public void Gpu_gone_from_afterburner_writes_nothing()
+        {
+            var v = FakeMacmView.Valid();
+            var old = Gpu(v);
+            v.SetAnsi(0, 3500, "VEN_10DE&DEV_9999");
+            var before = (byte[])v.Data.Clone();
+            var s = Stepper(v);
+            Assert.Equal(MacmApplyResult.GpuChanged, s.ApplyNext(old, false, false, StartupApply.Off));
+            Assert.Equal(MacmApplyResult.GpuChanged, s.RestoreFactory(old));
+            Assert.Equal(before, v.Data);
+            Assert.Empty(s.State("VEN_10DE&DEV_25A2").Steps);
+        }
+
+        [Fact]
+        public void Swapped_gpu_order_targets_the_gpu_by_its_id()
+        {
+            var v = FakeMacmView.Valid(entries: 2);
+            v.SetAnsi(1, 3500, "VEN_10DE&DEV_2582");
+            var second = new MacmClient(() => v, null, _ => { }).Read().Gpus[1];
+            v.SetAnsi(0, 3500, "VEN_10DE&DEV_2582");             // Afterburner lists them the other way round now
+            v.SetAnsi(1, 3500, "VEN_10DE&DEV_25A2");
+            var s = Stepper(v);
+            Assert.Equal(MacmApplyResult.Applied, s.ApplyNext(second, true, false, StartupApply.Off));
+            Assert.Equal(15000, v.GetEntry(0, CoreBoostCur));
+            Assert.Equal(0, v.GetEntry(1, CoreBoostCur));
+        }
+
+        [Fact]
+        public void Save_replaces_a_leftover_temp_file_and_round_trips()
+        {
+            File.WriteAllText(File_ + ".tmp", "junk from an interrupted save");
+            var v = FakeMacmView.Valid();
+            var s = Stepper(v);
+            Step(s, v);                                           // the first save creates the file, the second replaces it
+            Assert.False(File.Exists(File_ + ".tmp"));
+            Assert.Equal(new[] { File_ }, Directory.GetFiles(_dir));
+            Assert.Equal(StepStatus.Stable, Stepper(v).State("VEN_10DE&DEV_25A2").Steps.Single().Status);
+        }
+
+        [Fact]
+        public void Testing_step_whose_values_are_gone_after_a_restart_is_interrupted_without_writing()
+        {
+            var v = FakeMacmView.Valid();
+            v.SetEntry(0, PowerCur, 120); v.SetEntry(0, ThermalCur, 90);
+            var s = Stepper(v);
+            Step(s, v, stable: false);                            // core 15000 testing
+            Assert.Empty(s.CheckReset(new[] { Gpu(v) }));         // still set: left alone
+            v.SetEntry(0, CoreBoostCur, 0);                       // Afterburner back at factory after a reboot
+            var writes = 0;
+            v.AfterWrite = (o, val) => writes++;
+            Assert.Equal(new[] { "VEN_10DE&DEV_25A2" }, s.CheckReset(new[] { Gpu(v) }).ToArray());
+            Assert.Equal(0, writes);
+            var st = Stepper(v).State("VEN_10DE&DEV_25A2");
+            Assert.Equal(StepStatus.Interrupted, st.Steps.Single().Status);
+            Assert.False(st.CoreDone);
         }
 
         [Fact]
@@ -142,15 +262,15 @@ namespace OpTicX.Engine.Tests
         {
             var v = FakeMacmView.Valid();
             var s = Stepper(v);
-            Step(s, v, true);                                   // 7500 stable
-            Step(s, v, true, stable: false);                    // 15000 testing
-            Assert.Equal(15000, v.GetEntry(0, CoreBoostCur));
+            Step(s, v, true);                                   // 15000 stable
+            Step(s, v, true, stable: false);                    // 30000 testing
+            Assert.Equal(30000, v.GetEntry(0, CoreBoostCur));
             Assert.Equal(MacmApplyResult.Applied, s.MarkInterrupted(Gpu(v)));
             var st = s.State("VEN_10DE&DEV_25A2");
             Assert.Equal(StepStatus.Interrupted, st.Steps.Last().Status);
             Assert.False(st.CoreDone);
-            Assert.Equal(7500, v.GetEntry(0, CoreBoostCur));
-            Assert.Equal(15000, s.Next(Gpu(v), true, false).Values["CoreBoost"]);
+            Assert.Equal(15000, v.GetEntry(0, CoreBoostCur));
+            Assert.Equal(30000, s.Next(Gpu(v), true, false).Values["CoreBoost"]);
         }
 
         [Fact]
@@ -233,7 +353,7 @@ namespace OpTicX.Engine.Tests
             var v = FakeMacmView.Valid();
             var s = Stepper(v);
             Step(s, v, true, stable: false);
-            v.SetEntry(0, CoreBoostCur, 7500);                   // still applied
+            v.SetEntry(0, CoreBoostCur, 15000);                  // still applied
             _events.Crash = true;
             _now = T0.AddHours(3);                               // clock moved on: CrashSince must get the step's AppliedUtc
             var again = Stepper(v);                              // new session
