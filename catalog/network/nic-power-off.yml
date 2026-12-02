@@ -6,10 +6,15 @@ risk: low
 windows: { min: 19045 }
 conditions: [laptop-warn]
 name:     { es: "Quitar el ahorro de energía de la tarjeta de red", en: "Turn off network adapter power saving" }
-does:     { es: "Impide que Windows apague la tarjeta de red para ahorrar energía.", en: "Stops Windows from turning off the network adapter to save power." }
-tradeoff: { es: "Más consumo de energía, y la tarjeta de red ya no podrá despertar el PC por red (Wake-on-LAN). Puede hacer falta reiniciar la tarjeta de red o el PC.", en: "Higher power use, and the network adapter can no longer wake the PC over the network (Wake-on-LAN). You may need to restart the network adapter or the PC." }
+does:     { es: "Impide que Windows apague la tarjeta de red para ahorrar energía y, si tu tarjeta los ofrece, desactiva también sus ahorros internos (como Ethernet de bajo consumo y la agrupación de DMA).", en: "Stops Windows from turning off the network adapter to save power and, where your adapter exposes them, also turns off its built-in power-saving features (like Energy-Efficient Ethernet and DMA coalescing)." }
+tradeoff: { es: "Más consumo de energía (también el de la tarjeta, que ya no baja la velocidad ni agrupa transferencias para ahorrar), y la tarjeta de red ya no podrá despertar el PC por red (Wake-on-LAN). Puede hacer falta reiniciar la tarjeta de red o el PC.", en: "Higher power use (including the adapter itself, which no longer slows down or batches transfers to save power), and the network adapter can no longer wake the PC over the network (Wake-on-LAN). You may need to restart the network adapter or the PC." }
 type: toggle
 changes:
   - device: { enumerator: PCI, class-guid: '{4d36e972-e325-11ce-bfc1-08002be10318}', target: driver, name: PnPCapabilities, kind: dword, applied: '24', default: '<absent>' }
+  - device: { enumerator: PCI, class-guid: '{4d36e972-e325-11ce-bfc1-08002be10318}', target: driver, name: AutoDisableGigabit, kind: dword, applied: '0', default: '<absent>', only-if-present: true }
+  - device: { enumerator: PCI, class-guid: '{4d36e972-e325-11ce-bfc1-08002be10318}', target: driver, name: ApCompatMode, kind: dword, applied: '0', default: '<absent>', only-if-present: true }
+  - device: { enumerator: PCI, class-guid: '{4d36e972-e325-11ce-bfc1-08002be10318}', target: driver, name: SipsEnabled, kind: dword, applied: '0', default: '<absent>', only-if-present: true }
+  - device: { enumerator: PCI, class-guid: '{4d36e972-e325-11ce-bfc1-08002be10318}', target: driver, name: ReduceSpeedOnPowerDown, kind: dword, applied: '0', default: '<absent>', only-if-present: true }
+  - device: { enumerator: PCI, class-guid: '{4d36e972-e325-11ce-bfc1-08002be10318}', target: driver, name: DMACoalescing, kind: dword, applied: '0', default: '<absent>', only-if-present: true }
 evidence: { status: pending, notes: "" }
 sources: ["https://learn.microsoft.com/answers/questions/1233821/how-to-turn-off-allow-this-computer-to-turn-off-th"]

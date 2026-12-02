@@ -90,6 +90,7 @@ namespace OpTicX.Engine.Changes
                         }
                         // Odd instances (wrong value type) are left out so one cannot break Detect for the rest.
                         var target = string.IsNullOrEmpty(d.Subkey) ? bas : bas + "\\" + d.Subkey;
+                        if (d.OnlyIfPresent && _reg.GetValue(target, d.Name) == null) continue;
                         if (_reg.GetValue(target, d.Name) != null && _reg.GetValueKind(target, d.Name) != want) continue;
                         rel.Add(new KeyValuePair<string, string>(path, bas));
                     }
