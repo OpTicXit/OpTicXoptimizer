@@ -42,10 +42,27 @@ namespace OpTicX.Engine.Overclock
                         .Deserialize<List<GpuStepState>>(File.ReadAllText(_file));
                     if (l != null) _states = l.Where(s => s != null && s.GpuId != null).ToList();
                     foreach (var st in _states)
-                        foreach (var step in st.Steps) step.AppliedUtc = DateTime.SpecifyKind(step.AppliedUtc, DateTimeKind.Utc);
+                    {
+                        // Hand-edited YAML may leave these null.
+                        st.Originals = st.Originals ?? new Dictionary<string, int>();
+                        st.Steps = (st.Steps ?? new List<GpuStep>()).Where(x => x != null).ToList();
+                        foreach (var step in st.Steps)
+                        {
+                            step.Values = step.Values ?? new Dictionary<string, int>();
+                            step.Previous = step.Previous ?? new Dictionary<string, int>();
+                            step.AppliedUtc = DateTime.SpecifyKind(step.AppliedUtc, DateTimeKind.Utc);
+                        }
+                    }
                 }
             }
-            catch (Exception ex) { Log("overclock | state file unreadable, starting empty | " + ex.Message); _states = new List<GpuStepState>(); }
+            catch (Exception ex)
+            {
+                Log("overclock | state file unreadable, starting empty | " + ex.Message);
+                _states = new List<GpuStepState>();
+                // Keep the unreadable file (and its Originals) before the first save overwrites it.
+                try { if (File.Exists(_file) && !File.Exists(_file + ".bak")) File.Copy(_file, _file + ".bak"); }
+                catch (Exception e2) { Log("overclock | state backup failed | " + e2.Message); }
+            }
             return _states;
         }
 
@@ -128,7 +145,7 @@ namespace OpTicX.Engine.Overclock
                 foreach (var kv in Usable(gpu)) st.Originals[kv.Key] = kv.Value.Value;
             var r = _macm.Apply(gpu.Index, p.Values, ApplyTimeout);
             if (r == MacmApplyResult.Applied)
-                st.Steps.Add(new GpuStep { Kind = p.Kind, Values = new Dictionary<string, int>(p.Values), Status = StepStatus.Testing, AppliedUtc = _utcNow() });
+                st.Steps.Add(new GpuStep { Kind = p.Kind, Values = new Dictionary<string, int>(p.Values), Previous = p.Values.Keys.ToDictionary(k => k, k => gpu.Control(k).Value), Status = StepStatus.Testing, AppliedUtc = _utcNow() });
             Save();
             Log("overclock | " + gpu.GpuId + " | step " + p.Kind + " " + string.Join(", ", p.Values.Select(kv => kv.Key + "=" + kv.Value)) + " | " + r);
             return r;
@@ -148,35 +165,27 @@ namespace OpTicX.Engine.Overclock
         // Needs the GPU (not just its id) to write the old values back; the setting does not become Done.
         public MacmApplyResult MarkInterrupted(MacmGpu gpu) => Close(gpu, StepStatus.Interrupted);
 
+        // The step closes only when the old values are back (or there is nothing to put back); otherwise it stays Testing so a retry or CheckCrashes can try again.
         MacmApplyResult Close(MacmGpu gpu, StepStatus status)
         {
             var st = State(gpu.GpuId);
             var t = st.Steps.LastOrDefault(s => s.Status == StepStatus.Testing);
             if (t == null) return MacmApplyResult.NotAvailable;
+            var r = t.Previous.Count == 0 ? MacmApplyResult.Applied : _macm.Apply(gpu.Index, new Dictionary<string, int>(t.Previous), ApplyTimeout);
+            if (r != MacmApplyResult.Applied)
+            {
+                Log("overclock | " + gpu.GpuId + " | step " + t.Kind + " revert not applied, still testing | " + r);
+                return r;
+            }
             t.Status = status;
             if (status == StepStatus.Failed)
             {
                 if (t.Kind == StepKind.CoreClock) st.CoreDone = true;
                 if (t.Kind == StepKind.MemoryClock) st.MemoryDone = true;
             }
-            var back = new Dictionary<string, int>();
-            foreach (var k in t.Values.Keys)
-            {
-                var v = LastStable(st, k);
-                if (v.HasValue) back[k] = v.Value;
-            }
-            var r = back.Count == 0 ? MacmApplyResult.NotAvailable : _macm.Apply(gpu.Index, back, ApplyTimeout);
             Save();
-            Log("overclock | " + gpu.GpuId + " | step " + t.Kind + " " + status + " | reverted: " + r);
+            Log("overclock | " + gpu.GpuId + " | step " + t.Kind + " " + status + " | reverted");
             return r;
-        }
-
-        // Cumulative value of one setting from the latest Stable step that set it, else the original.
-        static int? LastStable(GpuStepState st, string key)
-        {
-            for (var i = st.Steps.Count - 1; i >= 0; i--)
-                if (st.Steps[i].Status == StepStatus.Stable && st.Steps[i].Values.TryGetValue(key, out var v)) return v;
-            return st.Originals.TryGetValue(key, out var o) ? o : (int?)null;
         }
 
         public void CheckCrashes(IEnumerable<MacmGpu> gpus)
@@ -196,10 +205,13 @@ namespace OpTicX.Engine.Overclock
         MacmApplyResult Restore(MacmGpu gpu, Dictionary<string, int> values)
         {
             var st = State(gpu.GpuId);
-            // A restore ends any test in progress; the history stays.
-            foreach (var s in st.Steps.Where(s => s.Status == StepStatus.Testing)) s.Status = StepStatus.Interrupted;
             var r = values.Count == 0 ? MacmApplyResult.NotAvailable : _macm.Apply(gpu.Index, new Dictionary<string, int>(values), ApplyTimeout);
-            Save();
+            // A restore that took effect ends any test in progress (history stays); a failed one leaves it Testing.
+            if (r == MacmApplyResult.Applied || values.Count == 0)
+            {
+                foreach (var s in st.Steps.Where(s => s.Status == StepStatus.Testing)) s.Status = StepStatus.Interrupted;
+                Save();
+            }
             Log("overclock | " + gpu.GpuId + " | restore | " + r);
             return r;
         }

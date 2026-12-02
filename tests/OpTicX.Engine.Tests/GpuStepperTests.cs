@@ -19,6 +19,7 @@ namespace OpTicX.Engine.Tests
 
         const int CoreBoostCur = 47, MemBoostCur = 51, PowerCur = 43, ThermalCur = 55, CoreClockCur = 1;
         static readonly DateTime T0 = new DateTime(2026, 12, 1, 10, 0, 0, DateTimeKind.Utc);
+        DateTime _now = T0;
 
         readonly string _dir = Path.Combine(Path.GetTempPath(), "opticx-step-" + Guid.NewGuid().ToString("N"));
         readonly List<string> _log = new List<string>();
@@ -30,7 +31,10 @@ namespace OpTicX.Engine.Tests
         public void Dispose() { try { Directory.Delete(_dir, true); } catch { } }
 
         // Afterburner acts as soon as the flush command is written.
-        GpuStepper Stepper(FakeMacmView v) => Wire(v) ? new GpuStepper(new MacmClient(() => v, _log.Add, _ => { }), _events, File_, _log.Add, () => T0, _ensured.Add) : null;
+        GpuStepper Stepper(FakeMacmView v) => Wire(v) ? new GpuStepper(new MacmClient(() => v, _log.Add, _ => { }), _events, File_, _log.Add, () => _now, _ensured.Add) : null;
+
+        // Afterburner that never answers: every Apply times out.
+        GpuStepper Deaf(FakeMacmView v) => new GpuStepper(new MacmClient(() => v, _log.Add, _ => { }), _events, File_, _log.Add, () => _now, _ensured.Add);
 
         static bool Wire(FakeMacmView v)
         {
@@ -231,6 +235,7 @@ namespace OpTicX.Engine.Tests
             Step(s, v, true, stable: false);
             v.SetEntry(0, CoreBoostCur, 7500);                   // still applied
             _events.Crash = true;
+            _now = T0.AddHours(3);                               // clock moved on: CrashSince must get the step's AppliedUtc
             var again = Stepper(v);                              // new session
             again.CheckCrashes(new[] { Gpu(v) });
             Assert.Equal(T0, _events.Asked);
@@ -239,6 +244,91 @@ namespace OpTicX.Engine.Tests
             Assert.True(st.CoreDone);
             Assert.Equal(0, v.GetEntry(0, CoreBoostCur));
             Assert.Contains(_log, l => l.Contains("crash"));
+        }
+
+        [Fact]
+        public void Apply_not_applied_records_no_step()
+        {
+            var v = FakeMacmView.Valid();
+            var s = Deaf(v);                                      // no Wire: flush never clears
+            Assert.Equal(MacmApplyResult.Timeout, s.ApplyNext(Gpu(v), true, false, StartupApply.Off));
+            var st = s.State("VEN_10DE&DEV_25A2");
+            Assert.Empty(st.Steps);
+            Assert.Equal(0, st.Originals["CoreBoost"]);
+            Assert.NotNull(s.Next(Gpu(v), true, false));
+            Assert.DoesNotContain("Testing", File.ReadAllText(File_));
+
+            var busy = FakeMacmView.Valid();
+            busy.SetHeader(MacmLayout.OffCommand, 1);
+            File.Delete(File_);
+            var s2 = Deaf(busy);
+            Assert.Equal(MacmApplyResult.Busy, s2.ApplyNext(Gpu(busy), true, false, StartupApply.Off));
+            Assert.Empty(s2.State("VEN_10DE&DEV_25A2").Steps);
+            Assert.NotNull(s2.Next(Gpu(busy), true, false));
+            Assert.DoesNotContain("Testing", File.ReadAllText(File_));
+        }
+
+        [Fact]
+        public void Revert_that_does_not_apply_leaves_step_testing()
+        {
+            var v = FakeMacmView.Valid();
+            var s = Stepper(v);
+            Step(s, v, true, stable: false);
+            v.AfterWrite = null;                                  // Afterburner stops answering
+            Assert.Equal(MacmApplyResult.Timeout, s.MarkFailed(Gpu(v)));
+            var st = s.State("VEN_10DE&DEV_25A2");
+            Assert.Equal(StepStatus.Testing, st.Steps.Single().Status);
+            Assert.False(st.CoreDone);
+            Assert.NotEqual(MacmApplyResult.Applied, s.MarkInterrupted(Gpu(v)));   // flush left pending: Busy now
+            Assert.NotEqual(MacmApplyResult.Applied, s.RestoreMine(Gpu(v)));
+            Assert.Equal(StepStatus.Testing, st.Steps.Single().Status);
+            Assert.Null(s.Next(Gpu(v), true, false));             // still blocked, nothing stacked on top
+            Wire(v);
+            v.SetHeader(MacmLayout.OffCommand, 0);
+            Assert.Equal(MacmApplyResult.Applied, s.MarkFailed(Gpu(v)));   // retry works
+            Assert.Equal(StepStatus.Failed, st.Steps.Single().Status);
+            Assert.True(st.CoreDone);
+        }
+
+        [Fact]
+        public void Revert_goes_to_value_before_the_step_not_to_old_stable_after_restore_mine()
+        {
+            var v = FakeMacmView.Valid();
+            v.SetEntry(0, PowerCur, 120); v.SetEntry(0, ThermalCur, 90);
+            var s = Stepper(v);
+            Step(s, v); Step(s, v);                               // 15000, 30000 stable
+            Assert.Equal(30000, v.GetEntry(0, CoreBoostCur));
+            Assert.Equal(MacmApplyResult.Applied, s.RestoreMine(Gpu(v)));
+            Assert.Equal(0, v.GetEntry(0, CoreBoostCur));
+            Step(s, v, stable: false);                            // 15000 again, testing
+            Assert.Equal(15000, v.GetEntry(0, CoreBoostCur));
+            s.MarkFailed(Gpu(v));
+            Assert.Equal(0, v.GetEntry(0, CoreBoostCur));
+        }
+
+        [Fact]
+        public void Unreadable_state_file_is_backed_up_once()
+        {
+            File.WriteAllText(File_, "::: not [yaml");
+            var v = FakeMacmView.Valid();
+            var s = Stepper(v);
+            s.State("X");
+            Assert.Equal("::: not [yaml", File.ReadAllText(File_ + ".bak"));
+            Step(s, v);                                           // overwrites the state file
+            File.WriteAllText(File_, "also {{ bad");
+            Stepper(v).State("X");
+            Assert.Equal("::: not [yaml", File.ReadAllText(File_ + ".bak"));   // first copy kept
+        }
+
+        [Fact]
+        public void Null_dictionaries_in_hand_edited_state_load_as_empty()
+        {
+            File.WriteAllText(File_, "- gpu-id: G\n  originals:\n  steps:\n  - kind: CoreClock\n    status: Testing\n    values:\n");
+            var st = Stepper(FakeMacmView.Valid()).State("G");
+            Assert.Empty(st.Originals);
+            var step = Assert.Single(st.Steps);
+            Assert.Empty(step.Values);
+            Assert.Empty(step.Previous);
         }
 
         [Fact]

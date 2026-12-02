@@ -11,6 +11,8 @@ namespace OpTicX.Engine.Overclock
     {
         public StepKind Kind { get; set; }
         public Dictionary<string, int> Values { get; set; } = new Dictionary<string, int>();
+        // Cur of the same keys just before this step; a revert goes back to these, never higher.
+        public Dictionary<string, int> Previous { get; set; } = new Dictionary<string, int>();
         public StepStatus Status { get; set; }
         public DateTime AppliedUtc { get; set; }
     }
