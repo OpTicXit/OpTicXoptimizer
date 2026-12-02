@@ -35,6 +35,24 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("Este procesador viene bloqueado de fábrica: no se puede subir. OpTicX ya lo deja en su turbo máximo.", c.Guides["cpu-locked"].Es);
         }
 
+        // Safety warnings must come before the steps, since people follow them top-down.
+        [Fact]
+        public void Real_guides_put_safety_warnings_first()
+        {
+            var c = Load();
+            foreach (var b in Brands)
+            {
+                var intel = c.Guides["cpu-intel-" + b];
+                Assert.True(intel.Es.StartsWith("Antes de empezar: si tu procesador es Intel Core de 13.ª o 14.ª generación"), "cpu-intel-" + b + " es");
+                Assert.True(intel.En.StartsWith("Before you start: if your processor is a 13th or 14th gen Intel Core"), "cpu-intel-" + b + " en");
+                var expo = c.Guides["ram-expo-" + b];
+                Assert.True(expo.Es.StartsWith("En placas AM5, actualiza antes la BIOS"), "ram-expo-" + b + " es");
+                Assert.True(expo.En.StartsWith("On AM5 boards, update the BIOS first"), "ram-expo-" + b + " en");
+            }
+            Assert.Contains("Disabled – Enforce All limits", c.Guides["cpu-intel-asus"].Es);
+            Assert.Contains("Disabled – Enforce All limits", c.Guides["cpu-intel-asus"].En);
+        }
+
         static CpuVerdict Cpu(OverclockContent c, string name) =>
             CpuAnalysis.Analyze(new CpuInfo { Name = name, Manufacturer = "x", Cores = 6, Threads = 12 }, false, c);
 

@@ -823,6 +823,8 @@ El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: 
 
 #### `ram-expo-asus`
 
+En placas AM5, actualiza antes la BIOS: las primeras versiones subían demasiado el voltaje con EXPO y podían dañar el procesador.
+
 1. Reinicia y pulsa Supr (o F2) al arrancar para entrar en la BIOS.
 2. Pulsa F7 para pasar al modo avanzado y ve a Ai Tweaker → Ai Overclock Tuner.
 3. Elige EXPO (placas AM5) o D.O.C.P. (placas AM4) y el primer perfil.
@@ -840,6 +842,8 @@ El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: 
 El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: muchas placas vuelven solas a los valores de fábrica tras varios intentos. Si no lo hace, borra la CMOS (mira el manual de tu placa). Los nombres de los menús dependen de la placa y de la versión de la BIOS.
 
 #### `ram-expo-msi`
+
+En placas AM5, actualiza antes la BIOS: las primeras versiones subían demasiado el voltaje con EXPO y podían dañar el procesador.
 
 1. Reinicia y pulsa Supr al arrancar para entrar en la BIOS.
 2. Activa el botón A-XMP (placas AM4) o EXPO (placas AM5) de la parte superior de la pantalla, o pulsa F7 para el modo avanzado y busca la misma opción en OC.
@@ -859,6 +863,8 @@ El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: 
 
 #### `ram-expo-gigabyte`
 
+En placas AM5, actualiza antes la BIOS: las primeras versiones subían demasiado el voltaje con EXPO y podían dañar el procesador.
+
 1. Reinicia y pulsa Supr al arrancar para entrar en la BIOS.
 2. Pulsa F2 para pasar al modo avanzado y ve a Tweaker.
 3. En «Extreme Memory Profile (X.M.P.)» o «EXPO» (el nombre depende de la placa y de la versión de la BIOS), elige el primer perfil.
@@ -877,6 +883,8 @@ El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: 
 
 #### `ram-expo-asrock`
 
+En placas AM5, actualiza antes la BIOS: las primeras versiones subían demasiado el voltaje con EXPO y podían dañar el procesador.
+
 1. Reinicia y pulsa F2 o Supr al arrancar para entrar en la BIOS.
 2. Pasa al modo avanzado y ve a OC Tweaker → DRAM Profile (en algunas versiones de la BIOS, «DRAM Profile Configuration»).
 3. Elige EXPO (placas AM5) o XMP (placas AM4) y el primer perfil.
@@ -894,6 +902,8 @@ El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: 
 
 #### `ram-expo-generic`
 
+En placas AM5, actualiza antes la BIOS: las primeras versiones subían demasiado el voltaje con EXPO y podían dañar el procesador.
+
 1. Reinicia y entra en la BIOS (suele ser Supr o F2 al arrancar; depende de la placa).
 2. Busca en el apartado de memoria o de overclock la opción EXPO, DOCP o XMP (el nombre depende de la marca) y elige el primer perfil.
 3. Guarda y reinicia (casi siempre con F10).
@@ -902,43 +912,53 @@ El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: 
 
 #### `cpu-intel-asus`
 
+Antes de empezar: si tu procesador es Intel Core de 13.ª o 14.ª generación, no sigas estos pasos: actualiza la BIOS y deja «Intel Default Settings».
+
 1. Reinicia y pulsa Supr (o F2) al arrancar para entrar en la BIOS. Pulsa F7 para el modo avanzado y ve a Ai Tweaker.
 2. En «ASUS MultiCore Enhancement» elige la opción que quita los límites de potencia (por ejemplo «Enabled – Remove All limits»; el texto exacto depende de la BIOS). En muchas placas ya viene así de fábrica.
 3. Pulsa F10 para guardar y reiniciar.
 
-Así el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si sube mucho o el PC se vuelve inestable, vuelve a «Auto». Si tu procesador es Intel de 13.ª o 14.ª generación, actualiza antes la BIOS y deja el perfil que recomienda Intel («Intel Default Settings»); en esos modelos no quites los límites.
+Así el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si sube mucho o el PC se vuelve inestable, vuelve atrás eligiendo «Disabled – Enforce All limits» (con «Auto» muchas placas siguen sin límites).
 
 #### `cpu-intel-msi`
+
+Antes de empezar: si tu procesador es Intel Core de 13.ª o 14.ª generación, no sigas estos pasos: actualiza la BIOS y deja «Intel Default Settings».
 
 1. Reinicia y pulsa Supr al arrancar para entrar en la BIOS. Pulsa F7 para el modo avanzado y ve a OC.
 2. En placas recientes, en «CPU Cooler Tuning» elige el tipo de disipador que tienes de verdad: con un disipador grande o refrigeración líquida la placa sube los límites de potencia; con el disipador de serie los deja bajos. En placas más antiguas la opción puede llamarse «Enhanced Turbo» (depende de la BIOS).
 3. Pulsa F10 para guardar y reiniciar.
 
-Así el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más. Vigila la temperatura y, si sube mucho o el PC se vuelve inestable, vuelve a la opción anterior. Si tu procesador es Intel de 13.ª o 14.ª generación, actualiza antes la BIOS y deja el perfil que recomienda Intel («Intel Default Settings»); en esos modelos no quites los límites.
+Así el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más. Vigila la temperatura y, si sube mucho o el PC se vuelve inestable, vuelve a la opción anterior.
 
 #### `cpu-intel-gigabyte`
+
+Antes de empezar: si tu procesador es Intel Core de 13.ª o 14.ª generación, no sigas estos pasos: actualiza la BIOS y deja «Intel Default Settings».
 
 1. Reinicia y pulsa Supr al arrancar para entrar en la BIOS. Pulsa F2 para el modo avanzado y ve a Tweaker → Advanced CPU Settings (el nombre depende de la BIOS).
 2. En placas más antiguas, activa «Enhanced Multi-Core Performance». En las recientes, deja los límites de potencia en «Auto»: en muchas placas de la serie Z ya vienen quitados de fábrica. No escribas cifras de vatios a mano.
 3. Pulsa F10 para guardar y reiniciar.
 
-Sin límites el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si sube mucho o el PC se vuelve inestable, desactiva la opción. Si tu procesador es Intel de 13.ª o 14.ª generación, actualiza antes la BIOS y deja el perfil que recomienda Intel («Intel Default Settings»); en esos modelos no quites los límites.
+Sin límites el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si sube mucho o el PC se vuelve inestable, desactiva la opción.
 
 #### `cpu-intel-asrock`
+
+Antes de empezar: si tu procesador es Intel Core de 13.ª o 14.ª generación, no sigas estos pasos: actualiza la BIOS y deja «Intel Default Settings».
 
 1. Reinicia y pulsa F2 o Supr al arrancar para entrar en la BIOS y pasa al modo avanzado.
 2. Los límites de potencia están en OC Tweaker (el apartado exacto depende de la BIOS). Déjalos en «Auto»: en muchas placas de la serie Z eso ya deja al procesador usar los límites altos que fija la placa. No escribas cifras de vatios a mano.
 3. Pulsa F10 para guardar y reiniciar.
 
-Con límites altos el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si el PC se vuelve inestable, carga los valores por defecto de la BIOS. Si tu procesador es Intel de 13.ª o 14.ª generación, actualiza antes la BIOS y deja el perfil que recomienda Intel («Intel Default Settings»); en esos modelos no quites los límites.
+Con límites altos el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si el PC se vuelve inestable, carga los valores por defecto de la BIOS.
 
 #### `cpu-intel-generic`
+
+Antes de empezar: si tu procesador es Intel Core de 13.ª o 14.ª generación, no sigas estos pasos: actualiza la BIOS y deja «Intel Default Settings».
 
 1. Reinicia y entra en la BIOS (suele ser Supr o F2 al arrancar; depende de la placa).
 2. Busca en el apartado de overclock o de procesador las opciones de límites de potencia («Power Limit») o «Multi-Core Enhancement». Usa solo las opciones automáticas del fabricante; no escribas vatios ni voltajes a mano.
 3. Guarda y reinicia (casi siempre con F10).
 
-Sin límites el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si el PC se vuelve inestable, carga los valores por defecto de la BIOS. Si tu procesador es Intel de 13.ª o 14.ª generación, actualiza antes la BIOS y deja el perfil que recomienda Intel («Intel Default Settings»); en esos modelos no quites los límites.
+Sin límites el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si el PC se vuelve inestable, carga los valores por defecto de la BIOS.
 
 #### `cpu-amd-asus`
 

@@ -86,6 +86,8 @@ guides:
       The first boot may take longer than usual. If the PC does not start, wait: many boards go back to factory settings on their own after a few attempts. If it does not, clear the CMOS (see your board's manual). Menu names depend on the board and the BIOS version.
   ram-expo-asus:
     es: |-
+      En placas AM5, actualiza antes la BIOS: las primeras versiones subían demasiado el voltaje con EXPO y podían dañar el procesador.
+
       1. Reinicia y pulsa Supr (o F2) al arrancar para entrar en la BIOS.
       2. Pulsa F7 para pasar al modo avanzado y ve a Ai Tweaker → Ai Overclock Tuner.
       3. Elige EXPO (placas AM5) o D.O.C.P. (placas AM4) y el primer perfil.
@@ -93,6 +95,8 @@ guides:
 
       El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: muchas placas vuelven solas a los valores de fábrica tras varios intentos. Si no lo hace, borra la CMOS (mira el manual de tu placa). Los nombres de los menús dependen de la placa y de la versión de la BIOS.
     en: |-
+      On AM5 boards, update the BIOS first: early versions raised the voltage too much with EXPO and could damage the processor.
+
       1. Restart and press Delete (or F2) during startup to enter the BIOS.
       2. Press F7 to switch to Advanced Mode and go to Ai Tweaker → Ai Overclock Tuner.
       3. Choose EXPO (AM5 boards) or D.O.C.P. (AM4 boards) and the first profile.
@@ -116,6 +120,8 @@ guides:
       The first boot may take longer than usual. If the PC does not start, wait: many boards go back to factory settings on their own after a few attempts. If it does not, clear the CMOS (see your board's manual). Menu names depend on the board and the BIOS version.
   ram-expo-msi:
     es: |-
+      En placas AM5, actualiza antes la BIOS: las primeras versiones subían demasiado el voltaje con EXPO y podían dañar el procesador.
+
       1. Reinicia y pulsa Supr al arrancar para entrar en la BIOS.
       2. Activa el botón A-XMP (placas AM4) o EXPO (placas AM5) de la parte superior de la pantalla, o pulsa F7 para el modo avanzado y busca la misma opción en OC.
       3. Elige el perfil 1.
@@ -123,6 +129,8 @@ guides:
 
       El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: muchas placas vuelven solas a los valores de fábrica tras varios intentos. Si no lo hace, borra la CMOS (mira el manual de tu placa). Los nombres de los menús dependen de la placa y de la versión de la BIOS.
     en: |-
+      On AM5 boards, update the BIOS first: early versions raised the voltage too much with EXPO and could damage the processor.
+
       1. Restart and press Delete during startup to enter the BIOS.
       2. Turn on the A-XMP (AM4 boards) or EXPO (AM5 boards) button at the top of the screen, or press F7 for Advanced Mode and find the same option under OC.
       3. Choose profile 1.
@@ -146,6 +154,8 @@ guides:
       The first boot may take longer than usual. If the PC does not start, wait: many boards go back to factory settings on their own after a few attempts. If it does not, clear the CMOS (see your board's manual). Menu names depend on the board and the BIOS version.
   ram-expo-gigabyte:
     es: |-
+      En placas AM5, actualiza antes la BIOS: las primeras versiones subían demasiado el voltaje con EXPO y podían dañar el procesador.
+
       1. Reinicia y pulsa Supr al arrancar para entrar en la BIOS.
       2. Pulsa F2 para pasar al modo avanzado y ve a Tweaker.
       3. En «Extreme Memory Profile (X.M.P.)» o «EXPO» (el nombre depende de la placa y de la versión de la BIOS), elige el primer perfil.
@@ -153,6 +163,8 @@ guides:
 
       El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: muchas placas vuelven solas a los valores de fábrica tras varios intentos. Si no lo hace, borra la CMOS (mira el manual de tu placa).
     en: |-
+      On AM5 boards, update the BIOS first: early versions raised the voltage too much with EXPO and could damage the processor.
+
       1. Restart and press Delete during startup to enter the BIOS.
       2. Press F2 to switch to Advanced Mode and go to Tweaker.
       3. Under "Extreme Memory Profile (X.M.P.)" or "EXPO" (the name depends on the board and the BIOS version), choose the first profile.
@@ -176,6 +188,8 @@ guides:
       The first boot may take longer than usual. If the PC does not start, wait: many boards go back to factory settings on their own after a few attempts. If it does not, clear the CMOS (see your board's manual). Menu names depend on the board and the BIOS version.
   ram-expo-asrock:
     es: |-
+      En placas AM5, actualiza antes la BIOS: las primeras versiones subían demasiado el voltaje con EXPO y podían dañar el procesador.
+
       1. Reinicia y pulsa F2 o Supr al arrancar para entrar en la BIOS.
       2. Pasa al modo avanzado y ve a OC Tweaker → DRAM Profile (en algunas versiones de la BIOS, «DRAM Profile Configuration»).
       3. Elige EXPO (placas AM5) o XMP (placas AM4) y el primer perfil.
@@ -183,6 +197,8 @@ guides:
 
       El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: muchas placas vuelven solas a los valores de fábrica tras varios intentos. Si no lo hace, borra la CMOS (mira el manual de tu placa). Los nombres de los menús dependen de la placa y de la versión de la BIOS.
     en: |-
+      On AM5 boards, update the BIOS first: early versions raised the voltage too much with EXPO and could damage the processor.
+
       1. Restart and press F2 or Delete during startup to enter the BIOS.
       2. Switch to Advanced Mode and go to OC Tweaker → DRAM Profile (on some BIOS versions, "DRAM Profile Configuration").
       3. Choose EXPO (AM5 boards) or XMP (AM4 boards) and the first profile.
@@ -204,12 +220,16 @@ guides:
       The first boot may take longer than usual. If the PC does not start, wait: many boards go back to factory settings on their own after a few attempts. If it does not, clear the CMOS (see your board's manual). If you cannot find the option, your board may not have it.
   ram-expo-generic:
     es: |-
+      En placas AM5, actualiza antes la BIOS: las primeras versiones subían demasiado el voltaje con EXPO y podían dañar el procesador.
+
       1. Reinicia y entra en la BIOS (suele ser Supr o F2 al arrancar; depende de la placa).
       2. Busca en el apartado de memoria o de overclock la opción EXPO, DOCP o XMP (el nombre depende de la marca) y elige el primer perfil.
       3. Guarda y reinicia (casi siempre con F10).
 
       El primer arranque puede tardar más de lo normal. Si el PC no arranca, espera: muchas placas vuelven solas a los valores de fábrica tras varios intentos. Si no lo hace, borra la CMOS (mira el manual de tu placa). Si no encuentras la opción, puede que tu placa no la tenga.
     en: |-
+      On AM5 boards, update the BIOS first: early versions raised the voltage too much with EXPO and could damage the processor.
+
       1. Restart and enter the BIOS (usually Delete or F2 during startup; it depends on the board).
       2. Look in the memory or overclocking section for the EXPO, DOCP or XMP option (the name depends on the brand) and choose the first profile.
       3. Save and restart (almost always with F10).
@@ -218,69 +238,89 @@ guides:
 
   cpu-intel-asus:
     es: |-
+      Antes de empezar: si tu procesador es Intel Core de 13.ª o 14.ª generación, no sigas estos pasos: actualiza la BIOS y deja «Intel Default Settings».
+
       1. Reinicia y pulsa Supr (o F2) al arrancar para entrar en la BIOS. Pulsa F7 para el modo avanzado y ve a Ai Tweaker.
       2. En «ASUS MultiCore Enhancement» elige la opción que quita los límites de potencia (por ejemplo «Enabled – Remove All limits»; el texto exacto depende de la BIOS). En muchas placas ya viene así de fábrica.
       3. Pulsa F10 para guardar y reiniciar.
 
-      Así el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si sube mucho o el PC se vuelve inestable, vuelve a «Auto». Si tu procesador es Intel de 13.ª o 14.ª generación, actualiza antes la BIOS y deja el perfil que recomienda Intel («Intel Default Settings»); en esos modelos no quites los límites.
+      Así el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si sube mucho o el PC se vuelve inestable, vuelve atrás eligiendo «Disabled – Enforce All limits» (con «Auto» muchas placas siguen sin límites).
     en: |-
+      Before you start: if your processor is a 13th or 14th gen Intel Core, do not follow these steps: update the BIOS and keep "Intel Default Settings".
+
       1. Restart and press Delete (or F2) during startup to enter the BIOS. Press F7 for Advanced Mode and go to Ai Tweaker.
       2. Under "ASUS MultiCore Enhancement", choose the option that removes the power limits (for example "Enabled – Remove All limits"; the exact text depends on the BIOS). Many boards already ship this way.
       3. Press F10 to save and restart.
 
-      The processor then holds its turbo for longer, but it uses more power and runs hotter: you need a good cooler. Watch the temperature and, if it climbs a lot or the PC becomes unstable, go back to "Auto". If your processor is a 13th or 14th gen Intel, update the BIOS first and keep the profile Intel recommends ("Intel Default Settings"); do not remove the limits on those models.
+      The processor then holds its turbo for longer, but it uses more power and runs hotter: you need a good cooler. Watch the temperature and, if it climbs a lot or the PC becomes unstable, go back by choosing "Disabled – Enforce All limits" (on "Auto" many boards still run without limits).
   cpu-intel-msi:
     es: |-
+      Antes de empezar: si tu procesador es Intel Core de 13.ª o 14.ª generación, no sigas estos pasos: actualiza la BIOS y deja «Intel Default Settings».
+
       1. Reinicia y pulsa Supr al arrancar para entrar en la BIOS. Pulsa F7 para el modo avanzado y ve a OC.
       2. En placas recientes, en «CPU Cooler Tuning» elige el tipo de disipador que tienes de verdad: con un disipador grande o refrigeración líquida la placa sube los límites de potencia; con el disipador de serie los deja bajos. En placas más antiguas la opción puede llamarse «Enhanced Turbo» (depende de la BIOS).
       3. Pulsa F10 para guardar y reiniciar.
 
-      Así el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más. Vigila la temperatura y, si sube mucho o el PC se vuelve inestable, vuelve a la opción anterior. Si tu procesador es Intel de 13.ª o 14.ª generación, actualiza antes la BIOS y deja el perfil que recomienda Intel («Intel Default Settings»); en esos modelos no quites los límites.
+      Así el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más. Vigila la temperatura y, si sube mucho o el PC se vuelve inestable, vuelve a la opción anterior.
     en: |-
+      Before you start: if your processor is a 13th or 14th gen Intel Core, do not follow these steps: update the BIOS and keep "Intel Default Settings".
+
       1. Restart and press Delete during startup to enter the BIOS. Press F7 for Advanced Mode and go to OC.
       2. On recent boards, under "CPU Cooler Tuning", choose the cooler you really have: with a large air cooler or liquid cooling the board raises the power limits; with the stock cooler it keeps them low. On older boards the option may be called "Enhanced Turbo" (it depends on the BIOS).
       3. Press F10 to save and restart.
 
-      The processor then holds its turbo for longer, but it uses more power and runs hotter. Watch the temperature and, if it climbs a lot or the PC becomes unstable, go back to the previous option. If your processor is a 13th or 14th gen Intel, update the BIOS first and keep the profile Intel recommends ("Intel Default Settings"); do not remove the limits on those models.
+      The processor then holds its turbo for longer, but it uses more power and runs hotter. Watch the temperature and, if it climbs a lot or the PC becomes unstable, go back to the previous option.
   cpu-intel-gigabyte:
     es: |-
+      Antes de empezar: si tu procesador es Intel Core de 13.ª o 14.ª generación, no sigas estos pasos: actualiza la BIOS y deja «Intel Default Settings».
+
       1. Reinicia y pulsa Supr al arrancar para entrar en la BIOS. Pulsa F2 para el modo avanzado y ve a Tweaker → Advanced CPU Settings (el nombre depende de la BIOS).
       2. En placas más antiguas, activa «Enhanced Multi-Core Performance». En las recientes, deja los límites de potencia en «Auto»: en muchas placas de la serie Z ya vienen quitados de fábrica. No escribas cifras de vatios a mano.
       3. Pulsa F10 para guardar y reiniciar.
 
-      Sin límites el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si sube mucho o el PC se vuelve inestable, desactiva la opción. Si tu procesador es Intel de 13.ª o 14.ª generación, actualiza antes la BIOS y deja el perfil que recomienda Intel («Intel Default Settings»); en esos modelos no quites los límites.
+      Sin límites el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si sube mucho o el PC se vuelve inestable, desactiva la opción.
     en: |-
+      Before you start: if your processor is a 13th or 14th gen Intel Core, do not follow these steps: update the BIOS and keep "Intel Default Settings".
+
       1. Restart and press Delete during startup to enter the BIOS. Press F2 for Advanced Mode and go to Tweaker → Advanced CPU Settings (the name depends on the BIOS).
       2. On older boards, turn on "Enhanced Multi-Core Performance". On recent ones, leave the power limits on "Auto": many Z-series boards already ship with them removed. Do not type watt values by hand.
       3. Press F10 to save and restart.
 
-      Without limits the processor holds its turbo for longer, but it uses more power and runs hotter: you need a good cooler. Watch the temperature and, if it climbs a lot or the PC becomes unstable, turn the option off. If your processor is a 13th or 14th gen Intel, update the BIOS first and keep the profile Intel recommends ("Intel Default Settings"); do not remove the limits on those models.
+      Without limits the processor holds its turbo for longer, but it uses more power and runs hotter: you need a good cooler. Watch the temperature and, if it climbs a lot or the PC becomes unstable, turn the option off.
   cpu-intel-asrock:
     es: |-
+      Antes de empezar: si tu procesador es Intel Core de 13.ª o 14.ª generación, no sigas estos pasos: actualiza la BIOS y deja «Intel Default Settings».
+
       1. Reinicia y pulsa F2 o Supr al arrancar para entrar en la BIOS y pasa al modo avanzado.
       2. Los límites de potencia están en OC Tweaker (el apartado exacto depende de la BIOS). Déjalos en «Auto»: en muchas placas de la serie Z eso ya deja al procesador usar los límites altos que fija la placa. No escribas cifras de vatios a mano.
       3. Pulsa F10 para guardar y reiniciar.
 
-      Con límites altos el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si el PC se vuelve inestable, carga los valores por defecto de la BIOS. Si tu procesador es Intel de 13.ª o 14.ª generación, actualiza antes la BIOS y deja el perfil que recomienda Intel («Intel Default Settings»); en esos modelos no quites los límites.
+      Con límites altos el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si el PC se vuelve inestable, carga los valores por defecto de la BIOS.
     en: |-
+      Before you start: if your processor is a 13th or 14th gen Intel Core, do not follow these steps: update the BIOS and keep "Intel Default Settings".
+
       1. Restart and press F2 or Delete during startup to enter the BIOS, and switch to Advanced Mode.
       2. The power limits are under OC Tweaker (the exact section depends on the BIOS). Leave them on "Auto": on many Z-series boards that already lets the processor use the high limits the board sets. Do not type watt values by hand.
       3. Press F10 to save and restart.
 
-      With high limits the processor holds its turbo for longer, but it uses more power and runs hotter: you need a good cooler. Watch the temperature and, if the PC becomes unstable, load the BIOS defaults. If your processor is a 13th or 14th gen Intel, update the BIOS first and keep the profile Intel recommends ("Intel Default Settings"); do not remove the limits on those models.
+      With high limits the processor holds its turbo for longer, but it uses more power and runs hotter: you need a good cooler. Watch the temperature and, if the PC becomes unstable, load the BIOS defaults.
   cpu-intel-generic:
     es: |-
+      Antes de empezar: si tu procesador es Intel Core de 13.ª o 14.ª generación, no sigas estos pasos: actualiza la BIOS y deja «Intel Default Settings».
+
       1. Reinicia y entra en la BIOS (suele ser Supr o F2 al arrancar; depende de la placa).
       2. Busca en el apartado de overclock o de procesador las opciones de límites de potencia («Power Limit») o «Multi-Core Enhancement». Usa solo las opciones automáticas del fabricante; no escribas vatios ni voltajes a mano.
       3. Guarda y reinicia (casi siempre con F10).
 
-      Sin límites el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si el PC se vuelve inestable, carga los valores por defecto de la BIOS. Si tu procesador es Intel de 13.ª o 14.ª generación, actualiza antes la BIOS y deja el perfil que recomienda Intel («Intel Default Settings»); en esos modelos no quites los límites.
+      Sin límites el procesador mantiene el turbo más tiempo, pero gasta más energía y se calienta más: necesitas un buen disipador. Vigila la temperatura y, si el PC se vuelve inestable, carga los valores por defecto de la BIOS.
     en: |-
+      Before you start: if your processor is a 13th or 14th gen Intel Core, do not follow these steps: update the BIOS and keep "Intel Default Settings".
+
       1. Restart and enter the BIOS (usually Delete or F2 during startup; it depends on the board).
       2. Look in the overclocking or CPU section for the power limit options ("Power Limit") or "Multi-Core Enhancement". Use only the manufacturer's automatic options; do not type watts or voltages by hand.
       3. Save and restart (almost always with F10).
 
-      Without limits the processor holds its turbo for longer, but it uses more power and runs hotter: you need a good cooler. Watch the temperature and, if the PC becomes unstable, load the BIOS defaults. If your processor is a 13th or 14th gen Intel, update the BIOS first and keep the profile Intel recommends ("Intel Default Settings"); do not remove the limits on those models.
+      Without limits the processor holds its turbo for longer, but it uses more power and runs hotter: you need a good cooler. Watch the temperature and, if the PC becomes unstable, load the BIOS defaults.
 
   cpu-amd-asus:
     es: |-
