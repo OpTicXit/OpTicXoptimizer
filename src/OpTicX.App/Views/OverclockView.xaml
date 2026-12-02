@@ -1,0 +1,164 @@
+<UserControl x:Class="OpTicX.App.Views.OverclockView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:OpTicX.App.ViewModels">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="B2V"/>
+        <Style x:Key="WarnText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource WarnBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="Muted" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <!-- Hidden when the bound text is empty. -->
+        <Style x:Key="OptionalWarn" TargetType="TextBlock" BasedOn="{StaticResource WarnText}">
+            <Style.Triggers>
+                <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="OptionalMuted" TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+            <Style.Triggers>
+                <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ErrorCard" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding LoadError}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="WhenNotInstalled" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding GpuState}" Value="NotInstalled"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="WhenNotRunning" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding GpuState}" Value="NotRunning"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="WhenReady" TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding GpuState}" Value="Ready"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+    </UserControl.Resources>
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="{DynamicResource Overclock.Refresh}" Command="{Binding Refresh}"
+                    AutomationProperties.Name="{DynamicResource Overclock.Refresh}"/>
+            <TextBlock Style="{StaticResource Muted}" VerticalAlignment="Center" Text="{Binding SummaryLine}"/>
+        </DockPanel>
+        <!-- Results and crash messages stay visible next to the GPU actions, outside the scroll. -->
+        <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding Summary}"/>
+        <Border DockPanel.Dock="Top" Style="{StaticResource ErrorCard}" Margin="0,0,0,8" Padding="12,8" Background="{StaticResource WarnBackgroundBrush}">
+            <TextBlock Style="{StaticResource WarnText}" Text="{Binding LoadError}"/>
+        </Border>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Muted}" Margin="0,0,0,8" Text="{Binding AnalyzingText}"
+                   Visibility="{Binding IsAnalyzing, Converter={StaticResource B2V}}"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel>
+                <!-- Graphics card -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12,8">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Gpu}"/>
+                        <TextBlock Text="{Binding GpuStateText}"/>
+                        <WrapPanel Margin="0,6,0,0">
+                            <Button Style="{StaticResource WhenNotInstalled}" Content="{DynamicResource Overclock.OpenAfterburnerPage}" Command="{Binding OpenAfterburnerPage}"
+                                    AutomationProperties.Name="{DynamicResource Overclock.OpenAfterburnerPage}"/>
+                            <Button Style="{StaticResource WhenNotRunning}" Content="{DynamicResource Overclock.StartAfterburner}" Command="{Binding StartAfterburner}"
+                                    AutomationProperties.Name="{DynamicResource Overclock.StartAfterburner}"/>
+                        </WrapPanel>
+                        <StackPanel Style="{StaticResource WhenReady}" Margin="0,6,0,0">
+                            <!-- The engine gives no GPU name; the list shows each id (VEN/DEV), the names are in the line at the top. -->
+                            <ComboBox Margin="0,0,0,8" HorizontalAlignment="Left" MinWidth="240" ItemsSource="{Binding Gpus}" SelectedItem="{Binding SelectedGpu}"
+                                      DisplayMemberPath="GpuId" AutomationProperties.Name="{DynamicResource Overclock.Section.Gpu}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="1" Style="{StaticResource Muted}" Text="{DynamicResource Overclock.Column.Current}"/>
+                                <TextBlock Grid.Column="2" Style="{StaticResource Muted}" Text="{DynamicResource Overclock.Column.Factory}"/>
+                                <TextBlock Grid.Column="3" Style="{StaticResource Muted}" Text="{DynamicResource Overclock.Column.Max}"/>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding GpuRows}" IsTabStop="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:GpuControlRowViewModel}">
+                                        <Grid Margin="0,2,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding Name}"/>
+                                            <TextBlock Grid.Column="1" Grid.ColumnSpan="3" Style="{StaticResource Muted}" Text="{Binding UnavailableText}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Value}"/>
+                                            <TextBlock Grid.Column="2" Style="{StaticResource Muted}" Text="{Binding Factory}"/>
+                                            <TextBlock Grid.Column="3" Style="{StaticResource Muted}" Text="{Binding Max}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Text="{Binding StepText}"/>
+                            <!-- Warn right before each step (spec 5.2). -->
+                            <TextBlock Style="{StaticResource OptionalWarn}" Margin="0,6,0,0" Text="{Binding StartupWarning}"/>
+                            <WrapPanel Margin="0,6,0,0">
+                                <Button Style="{StaticResource AccentButton}" Margin="0,0,8,6" Content="{DynamicResource Overclock.StepUp}" Command="{Binding StepUp}"
+                                        AutomationProperties.Name="{DynamicResource Overclock.StepUp}"/>
+                                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Content="{DynamicResource Overclock.MarkStable}" Command="{Binding MarkStable}"
+                                        AutomationProperties.Name="{DynamicResource Overclock.MarkStable}"/>
+                                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Content="{DynamicResource Overclock.MarkFailed}" Command="{Binding MarkFailed}"
+                                        AutomationProperties.Name="{DynamicResource Overclock.MarkFailed}"/>
+                                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Content="{DynamicResource Overclock.RestoreMine}" Command="{Binding RestoreMine}"
+                                        AutomationProperties.Name="{DynamicResource Overclock.RestoreMine}"/>
+                                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Content="{DynamicResource Overclock.RestoreFactory}" Command="{Binding RestoreFactory}"
+                                        AutomationProperties.Name="{DynamicResource Overclock.RestoreFactory}"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <!-- Processor -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12,8">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Cpu}"/>
+                        <TextBlock TextWrapping="Wrap" Text="{Binding CpuText}"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="{Binding TurboText}"/>
+                        <Button Style="{StaticResource SecondaryButton}" Margin="0,6,0,0" HorizontalAlignment="Left" Content="{DynamicResource Overclock.OpenPower}" Command="{Binding OpenPower}"
+                                AutomationProperties.Name="{DynamicResource Overclock.OpenPower}"/>
+                        <TextBlock Style="{StaticResource OptionalMuted}" Margin="0,8,0,0" Text="{Binding CpuGuide}"/>
+                    </StackPanel>
+                </Border>
+                <!-- RAM -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12,8">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Ram}"/>
+                        <TextBlock TextWrapping="Wrap" Text="{Binding RamText}"/>
+                        <ItemsControl ItemsSource="{Binding RamIssues}" IsTabStop="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate><TextBlock Style="{StaticResource WarnText}" Margin="0,4,0,0" Text="{Binding}"/></DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding MemoryChecks}" IsTabStop="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate><TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="{Binding}"/></DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <WrapPanel Margin="0,6,0,0">
+                            <Button Style="{StaticResource AccentButton}" Margin="0,0,8,6" Content="{DynamicResource Overclock.ApplyMemoryFixes}" Command="{Binding ApplyMemoryFixes}"
+                                    AutomationProperties.Name="{DynamicResource Overclock.ApplyMemoryFixes}"/>
+                            <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Content="{DynamicResource Overclock.UndoMemoryFixes}" Command="{Binding UndoMemoryFixes}"
+                                    AutomationProperties.Name="{DynamicResource Overclock.UndoMemoryFixes}"/>
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource OptionalMuted}" Margin="0,4,0,0" Text="{Binding RamGuide}"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

@@ -185,3 +185,26 @@ Objetivo: anotar el `AcDefault` de los 8 ajustes de `power-notes.yml` en máquin
    - `pnputil /delete-driver` sin `/force` se niega con paquetes en uso, incluidos los de tipo Extensión.
    - Exportar y luego `/add-driver` deja el paquete igual que estaba (mismo `oemN.inf` o uno nuevo: se acepta cualquiera de los dos).
    - Tiempo de carga de la pantalla en el Athlon.
+
+## 16. Overclock
+
+Resultado del punto de control en el PC del autor (2026-12-01, RTX 3050 Laptop + Intel iGPU, Afterburner con MACM 0x20003):
+- `OpTicX.Cli.exe --macm-probe` → Ready. GPU 0 `VEN_10DE&DEV_25A2` con solo CoreBoost (−502296…1000000 kHz) y MemoryBoost (−502296…3000000 kHz) disponibles. GPU 1 Intel `VEN_8086&DEV_46A3` sin nada disponible.
+- `--write` → +15000 Applied, lectura 15000; restauración a 0 Applied, lectura 0.
+
+Pasos:
+1. Abre "Overclock" en el menú lateral.
+   - Esperado: "Analizando tu PC…" y después la línea "Tu PC", las tarjetas Gráfica, Procesador y RAM. Anota cuánto tarda en el Athlon.
+2. Con una gráfica compatible, sube un paso, juega un rato y pulsa "Estable".
+   - Esperado: antes del primer cambio pide confirmación; el paso queda como estable.
+3. Sube un paso, fuerza un reinicio y comprueba que al abrir la app el paso queda "Fallido" y los valores vuelven atrás.
+4. Portátil: desenchufa el cargador durante la prueba y comprueba que el paso queda "Interrumpido".
+5. Con «aplicar al iniciar» activado en Afterburner, "Subir un paso" queda bloqueado y el aviso se ve junto al botón.
+6. Comprobaciones pendientes en el PC real (spec de overclock, §6):
+   - Con Afterburner instalado: que la versión actual publica la memoria compartida MACM 2.0, que la orden "aplicar" cambia los valores y que la ventana de Afterburner los muestra.
+   - Qué reporta Afterburner para la gráfica integrada AMD del Athlon.
+   - Que «aplicar al iniciar» está desactivado por defecto en Afterburner, y que tras reiniciar la gráfica vuelve a fábrica.
+   - Que los eventos `Display` 4101 y `Kernel-Power` 41 se leen sin problema.
+   - Dónde guarda Afterburner «aplicar al iniciar Windows» y que OpTicX lo lee bien.
+   - Velocidad nominal frente a configurada que da `Win32_PhysicalMemory` en el Athlon.
+   - Tiempo del análisis en el Athlon.

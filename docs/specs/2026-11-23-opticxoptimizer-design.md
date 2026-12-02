@@ -263,6 +263,7 @@ Como `option` admite un solo nombre, las casillas llevan nombres únicos por per
 - **Inicio:** perfil actual (p. ej. "Competitivo (personalizado)"), resumen de estados (aplicadas / no aplicadas / revertidas por Windows) y botón para cambiar de perfil.
 - **Catálogo:** lista por categorías, con buscador y filtros (estado, riesgo, perfil). Cada función muestra nombre, qué hace, qué pierdes, riesgo, estado y un botón aplicar/revertir.
 - **Cambiar de perfil:** la misma pantalla de revisión detallada que se diseñó en la conversación. Muestra lo que se aplica y lo que se revierte, con todas las casillas.
+- **Overclock:** guías de procesador y RAM, ajustes de memoria y subida por pasos de la gráfica con comprobación de estabilidad. Ver [spec de overclock](2026-12-01-opticx-overclock-design.md).
 
 ```
 Perfil: Competitivo                                       [ES | EN]
