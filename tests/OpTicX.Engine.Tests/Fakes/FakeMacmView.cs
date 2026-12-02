@@ -9,6 +9,7 @@ namespace OpTicX.Engine.Tests.Fakes
     {
         public byte[] Data;
         public bool Disposed;
+        public Action<int, int> AfterWrite; // test hook: (offset, value) after each write
         public int HeaderSize = 36, EntrySize = 3760;
 
         public FakeMacmView(int length) { Data = new byte[length]; }
@@ -34,6 +35,16 @@ namespace OpTicX.Engine.Tests.Fakes
             return v;
         }
 
+        // GPU 0 without boost controls: plain CoreClock (fields 1-4) and MemoryClock (9-12).
+        public static FakeMacmView PlainClocks()
+        {
+            var v = Valid();
+            v.SetEntry(0, 0, 0x1 | 0x4);
+            Control(v, 0, 1, 1500000, 300000, 2000000, 1400000);
+            Control(v, 0, 9, 7000000, 400000, 8000000, 6800000);
+            return v;
+        }
+
         static void Control(FakeMacmView v, int e, int first, int cur, int min, int max, int def)
         {
             v.SetEntry(e, first, cur); v.SetEntry(e, first + 1, min); v.SetEntry(e, first + 2, max); v.SetEntry(e, first + 3, def);
@@ -46,7 +57,7 @@ namespace OpTicX.Engine.Tests.Fakes
 
         public int Length => Data.Length;
         public int ReadInt32(int offset) => BitConverter.ToInt32(Data, offset);
-        public void WriteInt32(int offset, int value) => SetHeader(offset, value);
+        public void WriteInt32(int offset, int value) { SetHeader(offset, value); AfterWrite?.Invoke(offset, value); }
 
         public string ReadAnsi(int offset, int max)
         {

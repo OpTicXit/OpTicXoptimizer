@@ -221,6 +221,41 @@ namespace OpTicX.Engine.Tests
         }
 
         [Fact]
+        public void Read_plain_clocks_come_from_fields_1_and_9()
+        {
+            var g = Client(FakeMacmView.PlainClocks()).Read().Gpus[0];
+            Assert.True(g.CoreClock.Available && g.MemoryClock.Available);
+            Assert.False(g.CoreBoost.Available || g.MemoryBoost.Available);
+            Assert.Equal(new[] { 1500000, 300000, 2000000, 1400000 }, new[] { g.CoreClock.Value, g.CoreClock.Min, g.CoreClock.Max, g.CoreClock.Default });
+            Assert.Equal(new[] { 7000000, 400000, 8000000, 6800000 }, new[] { g.MemoryClock.Value, g.MemoryClock.Min, g.MemoryClock.Max, g.MemoryClock.Default });
+        }
+
+        [Fact]
+        public void Apply_plain_clocks_write_fields_1_and_9()
+        {
+            var v = FakeMacmView.PlainClocks();
+            var before = (byte[])v.Data.Clone();
+            var r = Client(v, ms => v.WriteInt32(32, 0)).Apply(0, new Dictionary<string, int> { { "CoreClock", 1515000 }, { "MemoryClock", 7050000 } }, TimeSpan.FromSeconds(1));
+            Assert.Equal(MacmApplyResult.Applied, r);
+            var changed = new List<int>();
+            for (var o = 0; o < before.Length; o += 4)
+                if (BitConverter.ToInt32(before, o) != v.ReadInt32(o)) changed.Add(o);
+            Assert.Equal(new[] { 36 + 4 * 1, 36 + 4 * 9 }, changed.ToArray());
+            Assert.Equal(0, v.ReadInt32(32)); // Command back to its original 0
+        }
+
+        [Fact]
+        public void Apply_timeout_when_afterburner_takes_flush_during_rollback_says_so()
+        {
+            var v = FakeMacmView.Valid();
+            // Afterburner flushes right after the rollback write (the only write of 0 to the CoreBoost Cur).
+            v.AfterWrite = (o, val) => { if (o == 36 + 4 * 47 && val == 0) v.SetHeader(32, 0); };
+            var r = Client(v).Apply(0, Vals("CoreBoost", 15000), TimeSpan.FromMilliseconds(200));
+            Assert.Equal(MacmApplyResult.Timeout, r);
+            Assert.Contains(_log, l => l.Contains("applied the change before the rollback"));
+        }
+
+        [Fact]
         public void Apply_timeout_when_afterburner_never_clears_command()
         {
             var v = FakeMacmView.Valid();

@@ -158,7 +158,11 @@ namespace OpTicX.Engine.Overclock.Macm
                     {
                         // Put the old values back; Command stays FLUSH so a late flush applies the originals, not the overclock.
                         foreach (var kv in values) v.WriteInt32(entryBase + 4 * gpu.Control(kv.Key).Field, gpu.Control(kv.Key).Value);
-                        return Done(gpuIndex, gpu, values, null, MacmApplyResult.Timeout, "Afterburner did not take the command; old values written back, flush left pending");
+                        // Command already 0: Afterburner took the flush before the rollback, so the new values may be active.
+                        var late = v.ReadInt32(MacmLayout.OffCommand) == 0;
+                        return Done(gpuIndex, gpu, values, null, MacmApplyResult.Timeout, late
+                            ? "Afterburner applied the change before the rollback; values may be active - use Valores de fabrica"
+                            : "Afterburner did not take the command; old values written back, flush left pending");
                     }
                     _sleep(PollMs);
                 }
