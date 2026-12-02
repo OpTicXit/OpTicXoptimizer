@@ -10,6 +10,8 @@ namespace OpTicX.Cli
         {
             if (!OpTicX.Engine.Engine.Cli.ValidateArgs(args))
                 return OpTicX.Engine.Engine.Cli.Run(args, null, Console.Out); // prints usage, returns 2
+            if (OpTicX.Engine.Engine.Cli.IsMacmProbe(args))
+                return OpTicX.Engine.Engine.Cli.Run(args, null, Console.Out); // no catalog needed
             try
             {
                 // Skipped groups exit before the catalog load and WMI (playbook runs every group of every profile).

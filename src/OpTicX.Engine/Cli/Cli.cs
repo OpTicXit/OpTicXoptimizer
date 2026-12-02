@@ -6,6 +6,7 @@ using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Changes;
 using OpTicX.Engine.Drivers;
 using OpTicX.Engine.Install;
+using OpTicX.Engine.Overclock.Macm;
 using OpTicX.Engine.Power;
 using OpTicX.Engine.SystemAccess;
 
@@ -73,7 +74,7 @@ namespace OpTicX.Engine.Engine
 
     public static class Cli
     {
-        const string Usage = "Usage: --install | --begin | --prepare --profile <p> | --apply-group <group> --profile <p> | --finish | --detect | --revert-all   [--catalog <dir>]" + "\r\n"
+        const string Usage = "Usage: --install | --begin | --prepare --profile <p> | --apply-group <group> --profile <p> | --finish | --detect | --revert-all | --macm-probe [--write]   [--catalog <dir>]" + "\r\n"
             + "Exit codes: 0 ok, 1 some tweaks failed, 2 usage error, 3 invalid catalog or unexpected error";
 
         // Pure argument check (no catalog, no WMI): true when the command line is well formed.
@@ -94,6 +95,7 @@ namespace OpTicX.Engine.Engine
                 case "--finish":
                 case "--detect":
                 case "--revert-all": return true;
+                case "--macm-probe": return a.Count == 1 || (a.Count == 2 && a[1] == "--write");
                 default: return false;
             }
         }
@@ -102,6 +104,10 @@ namespace OpTicX.Engine.Engine
         {
             if (!ValidateArgs(args)) return Fail(output);
             var a = Strip(args);
+            // Before the catalog check: the probe needs neither catalog nor session.
+            if (a[0] == "--macm-probe")
+                return MacmProbe(new MacmClient(() => MappedMacmView.TryOpen(), ctx?.Log ?? new FileLog(CliContext.DefaultLogFile, SecureDataDirectory.Ensure).Write),
+                    a.Contains("--write"), output);
             var profile = Value(a, "--profile");
 
             var errors = ctx.Catalog == null || ctx.Catalog.Tweaks.Count == 0
@@ -176,6 +182,61 @@ namespace OpTicX.Engine.Engine
                         }
                     }
                     return rc;
+            }
+        }
+
+        // True for a well-formed --macm-probe: the CLI can run it before building its context (no catalog, no WMI).
+        public static bool IsMacmProbe(string[] args) => ValidateArgs(args) && Strip(args)[0] == "--macm-probe";
+
+        const int ProbeStep = 15000; // +15 MHz, in kHz
+
+        // Checkpoint probe: 0 ok, 2 Afterburner closed or incompatible, 3 write or restore failed.
+        public static int MacmProbe(MacmClient client, bool write, TextWriter output)
+        {
+            MacmSnapshot snap;
+            try { snap = client.Read(); }
+            catch (Exception e) { output.WriteLine("ERROR: " + e.Message); return 2; }
+            PrintProbe(snap, output);
+            if (snap.State != MacmState.Ready) return 2;
+            if (!write) return 0;
+
+            var cb = snap.Gpus[0].CoreBoost;
+            if (!cb.Available || cb.Value + ProbeStep > cb.Max)
+            {
+                output.WriteLine("write test skipped: GPU 0 CoreBoost not available or +15000 does not fit");
+                return 3;
+            }
+            var original = cb.Value;
+            var rc = 0;
+            try
+            {
+                var r = client.Apply(0, new System.Collections.Generic.Dictionary<string, int> { { "CoreBoost", original + ProbeStep } }, TimeSpan.FromSeconds(5));
+                output.WriteLine("apply " + (original + ProbeStep) + ": " + r);
+                if (r != MacmApplyResult.Applied) return 3; // nothing was written
+                var after = client.Read();
+                PrintProbe(after, output);
+                if (after.State != MacmState.Ready || after.Gpus[0].CoreBoost.Value != original + ProbeStep) rc = 3;
+            }
+            catch (Exception e) { output.WriteLine("ERROR: " + e.Message); rc = 3; }
+            try
+            {
+                var r = client.Apply(0, new System.Collections.Generic.Dictionary<string, int> { { "CoreBoost", original } }, TimeSpan.FromSeconds(5));
+                output.WriteLine("restore " + original + ": " + r);
+                if (r != MacmApplyResult.Applied) rc = 3;
+                PrintProbe(client.Read(), output);
+            }
+            catch (Exception e) { output.WriteLine("ERROR: " + e.Message); rc = 3; }
+            return rc;
+        }
+
+        static void PrintProbe(MacmSnapshot s, TextWriter o)
+        {
+            o.WriteLine("state " + s.State + " version 0x" + s.Version.ToString("X") + (s.Reason != null ? " (" + s.Reason + ")" : ""));
+            foreach (var g in s.Gpus)
+            {
+                o.WriteLine("gpu " + g.Index + " " + g.GpuId + " flags 0x" + g.Flags.ToString("X"));
+                foreach (var c in g.Controls)
+                    o.WriteLine("  " + c.Id + " value " + c.Value + " min " + c.Min + " max " + c.Max + " def " + c.Default + " available " + c.Available);
             }
         }
 
