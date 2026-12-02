@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Management;
+using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
 namespace OpTicX.Engine.SystemAccess
@@ -10,16 +11,18 @@ namespace OpTicX.Engine.SystemAccess
         public int Build { get; private set; }
         public bool IsLaptop { get; private set; }
         public List<string> GpuVendors { get; private set; }
+        // 0 = unknown.
+        public long TotalRamBytes { get; private set; }
 
         // Read on every check, so Detect and "Refresh" see Tamper Protection switched off by hand.
         public bool TamperProtectionOn => _tamperOn();
         readonly Func<bool> _tamperOn;
 
-        public SystemInfo(int build, bool isLaptop, List<string> gpuVendors, bool tamperProtectionOn = true)
-            : this(build, isLaptop, gpuVendors, () => tamperProtectionOn) { }
+        public SystemInfo(int build, bool isLaptop, List<string> gpuVendors, bool tamperProtectionOn = true, long totalRamBytes = 0)
+            : this(build, isLaptop, gpuVendors, () => tamperProtectionOn, totalRamBytes) { }
 
-        public SystemInfo(int build, bool isLaptop, List<string> gpuVendors, Func<bool> tamperProtectionOn)
-        { Build = build; IsLaptop = isLaptop; GpuVendors = gpuVendors; _tamperOn = tamperProtectionOn; }
+        public SystemInfo(int build, bool isLaptop, List<string> gpuVendors, Func<bool> tamperProtectionOn, long totalRamBytes = 0)
+        { Build = build; IsLaptop = isLaptop; GpuVendors = gpuVendors; _tamperOn = tamperProtectionOn; TotalRamBytes = totalRamBytes; }
 
         // 4 or 0 = off; any other value, or unreadable, = on (the safe assumption).
         public static bool ReadTamperOn(IRegistry reg)
@@ -52,7 +55,23 @@ namespace OpTicX.Engine.SystemAccess
                     if (v != null && !vendors.Contains(v)) vendors.Add(v);
                 }
             var reg = new WindowsRegistry();
-            return new SystemInfo(build, laptop, vendors, () => ReadTamperOn(reg));
+            return new SystemInfo(build, laptop, vendors, () => ReadTamperOn(reg), ReadTotalRam());
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct MemoryStatusEx
+        {
+            public uint dwLength, dwMemoryLoad;
+            public ulong ullTotalPhys, ullAvailPhys, ullTotalPageFile, ullAvailPageFile, ullTotalVirtual, ullAvailVirtual, ullAvailExtendedVirtual;
+        }
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool GlobalMemoryStatusEx(ref MemoryStatusEx buffer);
+
+        static long ReadTotalRam()
+        {
+            var m = new MemoryStatusEx { dwLength = (uint)Marshal.SizeOf(typeof(MemoryStatusEx)) };
+            return GlobalMemoryStatusEx(ref m) ? (long)m.ullTotalPhys : 0;
         }
 
         public static string VendorOf(string gpuName)

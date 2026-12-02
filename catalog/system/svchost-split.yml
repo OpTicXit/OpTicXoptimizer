@@ -1,0 +1,15 @@
+id: svchost-split
+group: svchost-split
+category: system
+profiles: []
+risk: low
+conditions: [ram-min-16]
+windows: { min: 19045 }
+name:     { es: "Agrupar servicios en menos procesos svchost", en: "Group services into fewer svchost processes" }
+does:     { es: "Con 16 GB de RAM o más, Windows reparte los servicios en muchos procesos svchost. Este ajuste hace que los agrupe en menos: menos procesos y algo menos de memoria. El beneficio es pequeño. Solo es un interruptor de la app; ningún perfil lo aplica.", en: "With 16 GB of RAM or more, Windows spreads services across many svchost processes. This setting makes it group them into fewer: fewer processes and slightly less memory. The benefit is small. It is only an app switch; no profile applies it." }
+tradeoff: { es: "Pierdes aislamiento: si un servicio falla, puede arrastrar a otros de su mismo grupo. Con 8 GB o menos no se ofrece, porque Windows ya los agrupa.", en: "You lose isolation: if one service crashes, it can take down others in its group. Not offered with 8 GB or less, because Windows already groups them." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control', name: SvcHostSplitThresholdInKB, kind: dword, applied: '67108864', default: '3670016' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/application-management/svchost-service-refactoring"]

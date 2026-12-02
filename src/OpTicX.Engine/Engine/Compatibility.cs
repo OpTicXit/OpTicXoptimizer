@@ -1,5 +1,7 @@
 using System;
+using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.SystemAccess;
 
@@ -7,12 +9,21 @@ namespace OpTicX.Engine.Engine
 {
     public static class Compatibility
     {
+        public static readonly Regex RamMin = new Regex(@"\Aram-min-([0-9]{1,4})\z", RegexOptions.CultureInvariant);
+
         public static bool IsCompatible(TweakDefinition t, SystemInfo s)
         {
             var ok = true;
             // Validate every condition before the build check so an unknown one always throws.
             foreach (var c in t.Conditions ?? Enumerable.Empty<string>())
             {
+                var ram = RamMin.Match(c);
+                if (ram.Success)
+                {
+                    var need = int.Parse(ram.Groups[1].Value, CultureInfo.InvariantCulture);
+                    if (s.TotalRamBytes <= 0 || Math.Round(s.TotalRamBytes / 1073741824.0) < need) ok = false;
+                    continue;
+                }
                 switch (c)
                 {
                     case "desktop-only": if (s.IsLaptop) ok = false; break;

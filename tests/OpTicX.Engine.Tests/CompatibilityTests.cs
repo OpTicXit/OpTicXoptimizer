@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Engine;
 using OpTicX.Engine.SystemAccess;
@@ -69,6 +70,29 @@ public class CompatibilityTests
         Assert.True(Compatibility.IsCompatible(t, Sys(laptop: true)));
         Assert.True(Compatibility.NeedsLaptopWarning(t, Sys(laptop: true)));
         Assert.False(Compatibility.NeedsLaptopWarning(t, Sys()));
+    }
+
+    static SystemInfo SysRam(double gb) => new SystemInfo(22631, false, new List<string>(), true, (long)(gb * (1L << 30)));
+
+    [Fact] public void RamMin_condition_rounds_to_gb()
+    {
+        Assert.True(Compatibility.IsCompatible(Tweak(null, null, "ram-min-16"), SysRam(15.9)));
+        Assert.False(Compatibility.IsCompatible(Tweak(null, null, "ram-min-16"), SysRam(7.8)));
+        Assert.False(Compatibility.IsCompatible(Tweak(null, null, "ram-min-16"), SysRam(0)));
+        Assert.False(Compatibility.IsCompatible(Tweak(null, null, "ram-min-16"), Sys()));
+    }
+
+    [Fact] public void Validator_accepts_ram_min_and_rejects_bad_forms()
+    {
+        Func<string, TweakDefinition> t = c => new TweakDefinition
+        {
+            Id = "x", Group = "g", Category = "c", Risk = "low", Type = "action", Conditions = new List<string> { c },
+            Name = new LocalizedText { Es = "a", En = "a" }, Does = new LocalizedText { Es = "a", En = "a" }, Profiles = new List<string>()
+        };
+        Func<string, bool> hasCondErr = c =>
+            CatalogValidator.Validate(new Catalog { Tweaks = new List<TweakDefinition> { t(c) } }).Any(e => e.Contains("condition"));
+        Assert.False(hasCondErr("ram-min-16"));
+        foreach (var bad in new[] { "ram-min-", "ram-min-x", "ram-min-16\n", "ram-min-12345" }) Assert.True(hasCondErr(bad), bad);
     }
 
     [Fact] public void UnknownCondition_Throws() =>

@@ -47,7 +47,7 @@ namespace OpTicX.Engine.Catalog
                 if (Blank(t.Group)) err("missing group");
                 if (!Risks.Contains(t.Risk)) err("unknown risk '" + t.Risk + "'");
                 if (!Types.Contains(t.Type)) err("unknown type '" + t.Type + "'");
-                foreach (var c in (t.Conditions ?? new List<string>()).Where(c => !Conditions.Contains(c))) err("unknown condition '" + c + "'");
+                foreach (var c in (t.Conditions ?? new List<string>()).Where(c => !Conditions.Contains(c) && !Engine.Compatibility.RamMin.IsMatch(c))) err("unknown condition '" + c + "'");
 
                 if (Blank(t.Name?.Es) || Blank(t.Name?.En) || Blank(t.Does?.Es) || Blank(t.Does?.En)) err("missing text");
                 if (t.Risk != "low" && (Blank(t.Tradeoff?.Es) || Blank(t.Tradeoff?.En))) err("missing tradeoff");

@@ -160,7 +160,7 @@ namespace OpTicX.Engine.Tests
         {
             var byId = Load().Tweaks.ToDictionary(t => t.Id);
             var text = LoadText();
-            foreach (var (id, group) in new[] { ("wifi-off", "wifi"), ("bluetooth-off", "bluetooth") })
+            foreach (var (id, group) in new[] { ("wifi-off", "wifi"), ("bluetooth-off", "bluetooth"), ("svchost-split", "svchost-split") })
             {
                 Assert.True(byId.TryGetValue(id, out var t), "missing " + id);
                 Assert.Empty(t.Profiles);
