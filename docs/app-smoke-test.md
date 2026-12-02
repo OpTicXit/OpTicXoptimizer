@@ -197,7 +197,8 @@ Pasos:
    - Esperado: "Analizando tu PC…" y después la línea "Tu PC", las tarjetas Gráfica, Procesador y RAM. Anota cuánto tarda en el Athlon.
 2. Con una gráfica compatible, sube un paso, juega un rato y pulsa "Estable".
    - Esperado: antes del primer cambio pide confirmación; el paso queda como estable.
-3. Sube un paso, fuerza un reinicio y comprueba que al abrir la app el paso queda "Fallido" y los valores vuelven atrás.
+3. Sube un paso y fuerza un apagado brusco (mantén pulsado el botón de encendido hasta que se apague), para que Windows registre Kernel-Power 41. Al abrir la app, el paso queda "Fallido" y los valores vuelven atrás.
+   - Con un reinicio normal (Inicio → Reiniciar) no hay cuelgue: Afterburner vuelve a fábrica y la app dice que el paso en prueba se quitó solo (queda "Interrumpido", sin escribir nada).
 4. Portátil: desenchufa el cargador durante la prueba y comprueba que el paso queda "Interrumpido".
 5. Con «aplicar al iniciar» activado en Afterburner, "Subir un paso" queda bloqueado y el aviso se ve junto al botón.
 6. Comprobaciones pendientes en el PC real (spec de overclock, §6):

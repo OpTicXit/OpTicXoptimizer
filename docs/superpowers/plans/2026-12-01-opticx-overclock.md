@@ -29,7 +29,7 @@
 - **Nunca se escriben** campos de voltaje (`*Voltage*`), de ventilador (`*Fan*`), la curva V/F ni `ThermalPrioritize` en la memoria de Afterburner. Solo se escriben `CoreClockBoostCur`, `MemoryClockBoostCur`, `CoreClockCur` y `MemoryClockCur` (solo si la gráfica no tiene "boost"), `PowerLimitCur` y `ThermalLimitCur`. Cada valor queda siempre dentro de [Min, Max] de esa misma entrada.
 - No se carga ningún driver del núcleo, no se incluye Afterburner y no se descarga nada. La página oficial se abre en el navegador: `https://www.msi.com/Landing/afterburner/graphics-cards`.
 - OpTicX nunca activa "aplicar al iniciar Windows" de Afterburner.
-- Pasos iniciales (pendientes de aprobación del autor): núcleo +15 MHz (15000 kHz) y memoria +50 MHz (50000 kHz). En portátil, la mitad (7500 y 25000 kHz).
+- Pasos iniciales (pendientes de aprobación del autor): núcleo +15 MHz (15000 kHz) y memoria +50 MHz (50000 kHz). En portátil, el núcleo igual (NVIDIA mueve el núcleo en saltos de unos 15 MHz) y la memoria a la mitad (25000 kHz).
 - **En portátil:**
   - no se tocan los límites de energía y temperatura;
   - no se sube nada con batería.
@@ -357,7 +357,7 @@ Reglas (spec §5.2):
   - **en sobremesa**, el primer paso es `Limits` (PowerLimit y ThermalLimit a su Max, solo los disponibles y si Max > Cur); si no hay nada que subir, se salta;
   - **en portátil**, nunca hay `Limits`;
   - después vienen los pasos `CoreClock` hasta `CoreDone` y luego los de `MemoryClock` hasta `MemoryDone`;
-  - el paso es de 15000 kHz en el núcleo y 50000 kHz en la memoria (7500 y 25000 en portátil) sobre el valor actual;
+  - el paso es de 15000 kHz en el núcleo y 50000 kHz en la memoria (15000 y 25000 en portátil) sobre el valor actual;
   - se usa `CoreBoost`/`MemoryBoost` si está disponible; si no, `CoreClock`/`MemoryClock` absolutos;
   - si el siguiente valor pasaría de Max, ese ajuste queda `Done` y no se propone.
 - **`ApplyNext`:**
@@ -376,7 +376,7 @@ Reglas (spec §5.2):
 
 ```csharp
 [Fact] public void Desktop_first_step_raises_limits_to_max() { }
-[Fact] public void Laptop_never_touches_limits_and_uses_half_steps() { /* CoreBoost +7500 */ }
+[Fact] public void Laptop_never_touches_limits_and_steps_core_by_15000() { /* CoreBoost +15000: same core step as a desktop (final-review ruling 9) */ }
 [Fact] public void No_step_on_battery_or_while_testing() { }                                         // Review Focus 5
 [Fact] public void Unplug_mid_test_marks_interrupted_and_restores_without_done() { }               // Review Focus 5
 [Fact] public void Startup_on_blocks_steps() { }

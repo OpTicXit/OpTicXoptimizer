@@ -88,7 +88,7 @@ Se usa WMI (`Win32_Processor`, `Win32_BaseBoard`, `Win32_PhysicalMemory`, `Win32
 
 **Recomendación por pasos con prueba de estabilidad.** La prueba la hace el usuario jugando, no un test sintético:
 1. **Paso de límites:** en sobremesa, el límite de energía y el de temperatura se suben al máximo que permite la gráfica. En portátil no se tocan (el calor y la batería mandan).
-2. **Pasos de reloj:** se sube el núcleo en pasos pequeños y luego la memoria. Valores iniciales: +15 MHz en el núcleo y +50 MHz en la memoria, la mitad en portátil (pendientes de aprobación del autor).
+2. **Pasos de reloj:** se sube el núcleo en pasos pequeños y luego la memoria. Valores iniciales: +15 MHz en el núcleo y +50 MHz en la memoria; en portátil, el núcleo igual (NVIDIA mueve el núcleo en saltos de unos 15 MHz) y la memoria a la mitad, +25 MHz (pendientes de aprobación del autor).
 3. Después de cada paso, el estado queda **"en prueba"**. El usuario juega una sesión (se recomiendan 30 minutos) y luego pulsa **Estable** o **Falló**.
 4. Al abrir la app, si desde que se aplicó el paso hay en el registro de eventos de Windows un reinicio del driver de pantalla (evento `Display` 4101) o un apagado inesperado (`Kernel-Power` 41), ese paso se marca como fallido automáticamente. Se vuelve al último paso estable y no se proponen más subidas de ese ajuste.
 5. Nunca se pasa del máximo que da Afterburner.
@@ -157,7 +157,7 @@ Gráfica   AMD Radeon Graphics (integrada)
           ...
 Procesador  Bloqueado de fábrica. Turbo máximo: activo (plan OpTicX) ✓
 RAM       4 GB DDR4-2400 (1 módulo SO-DIMM) · va a su velocidad nominal ✓
-          Ajustes de memoria para 4 GB: [Aplicar recomendados]
+          Ajustes de memoria para 4 GB: [Volver a lo de Windows (recomendado)] [Deshacer (volver a como estaba)]
           Guía de BIOS: no disponible en portátiles
 ```
 
