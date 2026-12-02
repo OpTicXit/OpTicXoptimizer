@@ -76,7 +76,17 @@ namespace OpTicX.Engine.Tests
             var t = Real();
             var e = Engine();
             e.Apply(t);
+            // The fake runner does not touch the registry, so mimic sc.exe having disabled the services.
+            foreach (var n in Defaults.Keys)
+                _reg.SetValue(@"HKLM\SYSTEM\CurrentControlSet\Services\" + n, "Start", 4, RegistryValueKind.DWord);
+            var before = _trusted.Calls.Count;
             e.RevertSaved(t);
+            // First revert restored each service's saved original (the fake registry still held the defaults).
+            var restores = _trusted.Calls.Skip(before).Select(c => c.Value).ToList();
+            Assert.Equal(6, restores.Count);
+            Assert.Contains(restores, a => a.Contains("WinDefend") && a.Contains("start= auto"));
+            Assert.Contains(restores, a => a.Contains("WdFilter") && a.Contains("start= boot"));
+            Assert.Contains(restores, a => a.Contains("Sense") && a.Contains("start= demand"));
             var calls = _trusted.Calls.Count;
             e.RevertSaved(t); // originals already gone: skipped, no throw, no more commands
             Assert.Equal(calls, _trusted.Calls.Count);

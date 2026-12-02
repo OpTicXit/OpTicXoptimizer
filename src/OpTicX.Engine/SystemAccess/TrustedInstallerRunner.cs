@@ -54,7 +54,7 @@ namespace OpTicX.Engine.SystemAccess
         const uint TOKEN_ASSIGN_PRIMARY = 0x0001;
         const uint TOKEN_IMPERSONATE = 0x0004;
         const int SecurityImpersonation = 2; // SECURITY_IMPERSONATION_LEVEL
-        const int TokenImpersonationType = 2; // TOKEN_TYPE: TokenImpersonation
+        const int TokenPrimaryType = 1; // TOKEN_TYPE: TokenPrimary — CreateProcessWithTokenW rejects impersonation tokens (error 1349)
 
         // --- run the child impersonating the duplicated token ---
         [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
@@ -123,7 +123,7 @@ namespace OpTicX.Engine.SystemAccess
                 if (!OpenProcessToken(proc, TOKEN_DUPLICATE | TOKEN_QUERY, out procToken))
                     Throw("cannot open the TrustedInstaller process token");
                 if (!DuplicateTokenEx(procToken, TOKEN_QUERY | TOKEN_IMPERSONATE | TOKEN_DUPLICATE | TOKEN_ASSIGN_PRIMARY,
-                        IntPtr.Zero, SecurityImpersonation, TokenImpersonationType, out dupToken))
+                        IntPtr.Zero, SecurityImpersonation, TokenPrimaryType, out dupToken))
                     Throw("cannot duplicate the TrustedInstaller token");
 
                 // 3) Pipes for stdout/stderr, same shape as ProcessRunner's redirection.
