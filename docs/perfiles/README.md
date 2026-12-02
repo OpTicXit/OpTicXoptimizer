@@ -16,6 +16,12 @@ Cada perfil incluye **todo lo del anterior** y añade un escalón. En cualquier 
 
 Además: [Energía avanzada](energia-avanzada.md), es decir, las opciones de energía ocultas (desde Competitivo) y la pantalla de la app para verlas e investigarlas.
 
+## Si ya tenías otra playbook
+
+OpTicX se instala encima. Corrige el menú de arranque (lo deja en modo estándar y activa el entorno de recuperación de Windows) y al terminar deja unas notas en el escritorio. Al revertir, el PC vuelve a como estaba antes de OpTicX; los cambios de la otra playbook se quedan.
+
+Streaming y edición en el mismo PC → Competitivo (desmarca Clipchamp si lo usas).
+
 ## Qué separa Torneo de Hardcore
 
 Pregunta para elegir: **¿Este PC necesita la Tienda o Game Pass, o actualizarse alguna vez?** Sí → Torneo. No → Hardcore.

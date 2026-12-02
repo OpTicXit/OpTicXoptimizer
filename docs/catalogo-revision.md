@@ -1031,3 +1031,68 @@ En los portátiles casi nunca existe la opción XMP o EXPO en la BIOS, y si la R
 #### `cpu-locked`
 
 Este procesador viene bloqueado de fábrica: no se puede subir. OpTicX ya lo deja en su turbo máximo.
+
+## Notas de la instalación
+
+De `catalog-notes/install-notes.yml`. El archivo se deja en el escritorio al terminar la instalación y se abre una vez tras el reinicio. El contenido sale del estado real del PC, no del perfil teórico.
+
+### Cabecera
+
+- **Nombre del archivo**: Notas de OpTicX.txt
+- **Título**: Notas de la instalación de OpTicX
+- **Perfil**: Perfil
+- **Fecha**: Fecha
+- **Windows**: Windows (compilación)
+- **Perfil desconocido**: no se pudo saber qué perfil se eligió
+
+### Secciones
+
+- **Aplicados**: Cambios aplicados
+- **Aplicaciones quitadas**: Aplicaciones quitadas
+- **Otros ajustes activos**: Otros ajustes activos (fuera del perfil)
+- **No aplicado**: No aplicado
+- **Arranque y recuperación**: Arranque y recuperación
+- **Cómo deshacer**: Cómo deshacer
+- **Reinicio**: Reinicio
+
+### Motivos de omisión
+
+- **No compatible**: no es compatible con este equipo
+- **Protección contra alteraciones**: requiere desactivar la Protección contra alteraciones de Windows Security
+- **No quedó aplicado**: no quedó aplicado
+- **Parcial**: aplicado solo en parte
+- **Error**: error al comprobarlo
+
+### Arranque y recuperación
+
+- **Menú ya estándar**: El menú de arranque ya estaba en modo estándar.
+- **Menú corregido**: El menú de arranque estaba en modo clásico y se pasó a modo estándar.
+- **Menú no revisado**: No se pudo revisar el menú de arranque.
+- **Recuperación activa**: El entorno de recuperación de Windows está activo.
+- **Recuperación no activada**: No se pudo activar el entorno de recuperación de Windows.
+
+### Textos fijos
+
+- **Deshacer**: Para deshacer un cambio o todos, abre OpTicX y usa las páginas Catálogo y Perfiles.
+- **Antes de OpTicX**: Al revertir, el equipo vuelve a como estaba antes de OpTicX. Si antes instalaste otro playbook, sus cambios se quedan.
+- **Reinicio**: Reinicia el equipo para que todos los cambios surtan efecto.
+
+### Perfiles
+
+- **seguro**: Seguro
+- **competitivo**: Competitivo
+- **extremo**: Extremo
+- **torneo**: Torneo
+- **hardcore**: Hardcore
+
+### Categorías
+
+- **gaming**: Juegos
+- **input**: Ratón y teclado
+- **network**: Red
+- **power**: Energía
+- **system**: Sistema
+- **services**: Servicios
+- **privacy**: Privacidad
+- **security**: Seguridad
+- **apps**: Aplicaciones

@@ -221,3 +221,14 @@ Las nuevas funciones de perfil (FTH, nombres 8.3, mantenimiento sin despertar, D
    - Revierte desde la app: los seis servicios vuelven a su arranque de fábrica (WinDefend auto, WdFilter/WdBoot boot, los demás manual). Confirma los valores de fábrica reales en un PC limpio.
 3. **Almacenamiento reservado**: `dism /Online /Get-ReservedStorageState` antes y después; que acepta el código 3010 (pedir reinicio) sin marcarlo como fallo.
 4. Comprobaciones pendientes en el PC real: que el canal de eventos SleepStudy existe en esa build (si falta, `sleep-study-off` queda NotCompatible); que las tareas de telemetría opcionales ausentes no anulan la función; que los 5 valores de la tarjeta de red existen en ese adaptador; que `AllowRecallEnablement`/`WakeUp` se escriben en 24H2+.
+
+## 18. Playbook final (plan 8)
+
+Pruebas en el PC real de lo que añade el playbook: arreglo del menú de arranque, notas del escritorio y cambio de perfil.
+
+1. **Menú de arranque y recuperación**: aplica a mano `bcdedit /set {current} bootmenupolicy legacy` y `reagentc /disable`, instala la playbook y comprueba que el menú vuelve a `standard`, que WinRE queda activo (`reagentc /info`) y que en Inicio avanzado aparece "Usar un dispositivo".
+2. **Instalar sobre otro playbook**: instala sobre un PC con Atlas (máquina virtual) y anota si AME Wizard lo permite.
+3. **Notas tras el reinicio**: tras reiniciar, las notas (`Notas de OpTicX.txt` en el escritorio) se abren solas una vez y coinciden con lo que muestra el Catálogo.
+   - Al iniciar sesión por segunda vez no se vuelven a abrir.
+4. **Cambio de perfil**: cambia de Hardcore a Seguro y de Seguro a Torneo desde la app y comprueba en el Catálogo que el estado coincide. La pantalla de cambio lista lo que no se puede revertir y reescribe las notas.
+

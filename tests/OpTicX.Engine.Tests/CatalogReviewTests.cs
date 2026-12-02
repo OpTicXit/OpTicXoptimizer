@@ -4,6 +4,7 @@ using System.Linq;
 using OpTicX.Build;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Drivers;
+using OpTicX.Engine.Install;
 using OpTicX.Engine.Overclock;
 using Xunit;
 
@@ -87,6 +88,26 @@ namespace OpTicX.Engine.Tests
             // A missing note side renders as a dash, it does not throw.
             data.Generic = new DriverNote { Name = L("Vacía") };
             Assert.Contains("Vacía", CatalogReview.RenderDriverNotes(data));
+        }
+
+        [Fact]
+        public void RenderInstallNotes_ListsEveryKeyInSpanish()
+        {
+            var t = new InstallNotesText
+            {
+                FileName = L("Notas.txt"), Title = L("Título notas"), ProfileLabel = L("Perfil"), DateLabel = L("Fecha"), WindowsLabel = L("Windows"),
+                UnknownProfile = L("perfil desconocido"), Applied = L("Aplicados"), AppsRemoved = L("Apps quitadas"), OtherActive = L("Otros activos"),
+                Skipped = L("Omitidos"), Boot = L("Arranque"), Undo = L("Deshacer"), Reboot = L("Reinicio"), NotCompatible = L("no compatible"),
+                Tamper = L("alteraciones"), NotApplied = L("no aplicado"), Partial = L("parcial"), Error = L("error"), MenuOk = L("menú ok"),
+                MenuFixed = L("menú arreglado"), MenuFailed = L("menú falló"), RecoveryOk = L("recuperación ok"), RecoveryFailed = L("recuperación falló"),
+                UndoText = L("texto deshacer"), BeforeOpticxText = L("texto antes"), RebootText = L("texto reinicio"),
+                Profiles = new Dictionary<string, LocalizedText> { ["seguro"] = L("Seguro") },
+                Categories = new Dictionary<string, LocalizedText> { ["gaming"] = L("Juegos") },
+            };
+            var doc = CatalogReview.RenderInstallNotes(t);
+            Assert.StartsWith("## Notas de la instalación", doc.TrimStart('\n'));
+            foreach (var s in new[] { "Notas.txt", "Título notas", "perfil desconocido", "Aplicados", "Omitidos", "Arranque", "no compatible", "menú arreglado",
+                                      "recuperación falló", "texto deshacer", "texto antes", "texto reinicio", "Seguro", "Juegos" }) Assert.Contains(s, doc);
         }
 
         [Fact]

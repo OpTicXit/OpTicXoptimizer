@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using OpTicX.Engine.Catalog;
+using OpTicX.Engine.Install;
 using OpTicX.Engine.Drivers;
 using OpTicX.Engine.Overclock;
 
@@ -85,6 +86,33 @@ namespace OpTicX.Build
             foreach (var kv in data.VendorClasses ?? new Dictionary<string, DriverNote>()) Note(sb, kv.Key, kv.Value);
             sb.Append("\n### Genérica\n");
             Note(sb, "generic", data.Generic ?? DriverNotes.BuiltInGeneric);
+            return sb.ToString();
+        }
+
+        // Section appended to docs/catalogo-revision.md so the author approves the install notes copy (plan 8). ES only.
+        public static string RenderInstallNotes(InstallNotesText t)
+        {
+            var sb = new StringBuilder("\n## Notas de la instalación\n\n");
+            sb.Append("De `catalog-notes/install-notes.yml`. El archivo se deja en el escritorio al terminar la instalación y se abre una vez tras el reinicio. El contenido sale del estado real del PC, no del perfil teórico.\n");
+            void Item(string label, LocalizedText x) => sb.Append("- **").Append(label).Append("**: ").Append(Line(x)).Append('\n');
+            sb.Append("\n### Cabecera\n\n");
+            Item("Nombre del archivo", t.FileName); Item("Título", t.Title); Item("Perfil", t.ProfileLabel); Item("Fecha", t.DateLabel);
+            Item("Windows", t.WindowsLabel); Item("Perfil desconocido", t.UnknownProfile);
+            sb.Append("\n### Secciones\n\n");
+            Item("Aplicados", t.Applied); Item("Aplicaciones quitadas", t.AppsRemoved); Item("Otros ajustes activos", t.OtherActive);
+            Item("No aplicado", t.Skipped); Item("Arranque y recuperación", t.Boot); Item("Cómo deshacer", t.Undo); Item("Reinicio", t.Reboot);
+            sb.Append("\n### Motivos de omisión\n\n");
+            Item("No compatible", t.NotCompatible); Item("Protección contra alteraciones", t.Tamper); Item("No quedó aplicado", t.NotApplied);
+            Item("Parcial", t.Partial); Item("Error", t.Error);
+            sb.Append("\n### Arranque y recuperación\n\n");
+            Item("Menú ya estándar", t.MenuOk); Item("Menú corregido", t.MenuFixed); Item("Menú no revisado", t.MenuFailed);
+            Item("Recuperación activa", t.RecoveryOk); Item("Recuperación no activada", t.RecoveryFailed);
+            sb.Append("\n### Textos fijos\n\n");
+            Item("Deshacer", t.UndoText); Item("Antes de OpTicX", t.BeforeOpticxText); Item("Reinicio", t.RebootText);
+            sb.Append("\n### Perfiles\n\n");
+            foreach (var kv in t.Profiles) Item(kv.Key, kv.Value);
+            sb.Append("\n### Categorías\n\n");
+            foreach (var kv in t.Categories) Item(kv.Key, kv.Value);
             return sb.ToString();
         }
 
