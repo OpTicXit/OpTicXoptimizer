@@ -11,6 +11,7 @@ namespace OpTicX.Engine.Overclock
         {
             if (cpu == null) return CpuVerdict.Unknown;
             if (isLaptop || cpu.Name == null) return CpuVerdict.Locked;
+            if (c.UnlockedCpuPatterns.Count == 0) return CpuVerdict.Unknown; // empty or broken content: no verdict
             foreach (var p in c.UnlockedCpuPatterns)
                 try { if (Regex.IsMatch(cpu.Name, p, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) return CpuVerdict.Unlocked; }
                 catch (ArgumentException) { } // bad pattern: ignored

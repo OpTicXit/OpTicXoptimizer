@@ -92,6 +92,8 @@ namespace OpTicX.Engine.Tests
                 ["BL8G32C16U4B.M8FE1"] = 3200, ["BLS8G4D240FSB"] = 2400, ["CT8G4DFS824A"] = 2400, ["CT16G4DFRA32A.C8FE"] = 3200, ["CT16G56C46U5"] = 5600,
                 ["TLZGD416G3200HC16CDC01"] = 3200, ["FLBD532G6000HC38ADC01"] = 6000, ["AX4U32008G16A-ST41"] = 3200, ["AD4U26668G19-SGN"] = 2666,
                 ["M378A1K43CB2-CTD"] = null,
+                ["F3-8500CL7D-4GBPK"] = null, // old G.Skill DDR3: 8500 is the PC3 rating (1066 MT/s), not MT/s
+                ["F3-1600C9D-8GXM"] = 1600,
             };
             foreach (var kv in parts) Assert.True(Part(c, kv.Key) == kv.Value, kv.Key + " -> " + Part(c, kv.Key) + ", expected " + kv.Value);
         }

@@ -39,6 +39,16 @@ namespace OpTicX.Engine.Tests
         [Fact] public void Null_cpu_is_unknown() =>
             Assert.Equal(CpuVerdict.Unknown, CpuAnalysis.Analyze(null, false, Content()));
 
+        // Empty or broken content must not call every CPU locked.
+        [Fact] public void No_cpu_patterns_means_unknown()
+        {
+            Assert.Equal(CpuVerdict.Unknown, CpuAnalysis.Analyze(Cpu("Intel(R) Core(TM) i5-12600K"), false, new OverclockContent()));
+            Assert.Equal(CpuVerdict.Locked, CpuAnalysis.Analyze(Cpu("Intel(R) Core(TM) i5-12600K"), true, new OverclockContent())); // laptops stay locked
+        }
+
+        [Fact] public void Mixed_check_ignores_modules_that_report_no_speed() =>
+            Assert.DoesNotContain(RamIssue.MixedModules, RamAnalysis.Analyze(Hw(false, Mod(8, 3200), Mod(8, 0, 3200)), Content()).Issues);
+
         [Fact] public void Ram_below_rated_is_reported()
         {
             var r = RamAnalysis.Analyze(Hw(false, Mod(), Mod(speed: 3200, conf: 2133)), Content());

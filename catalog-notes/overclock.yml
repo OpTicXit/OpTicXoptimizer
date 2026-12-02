@@ -29,8 +29,9 @@ ram-part-patterns:
   - brand: Corsair
     regex: '\ACM[A-Z]{1,4}[0-9]{1,3}GX[345]M[0-9][A-Z](?<mts>[0-9]{4})C[0-9]{1,2}[A-Z0-9./-]*\z'
   # G.Skill: F<ddr>-<MT/s><letter>...  F4-3600C16D-16GTZNC -> 3600, F5-6000J3038F16GX2-TZ5RK -> 6000
+  # Old DDR3 codes give the PC3 rating before "CL" (F3-8500CL7D-4GBPK = PC3-8500 = 1066 MT/s): left out.
   - brand: G.Skill
-    regex: '\AF[345]-(?<mts>[0-9]{4})[A-Z][A-Z0-9/-]*\z'
+    regex: '\AF[345]-(?<mts>[0-9]{4})(?!CL)[A-Z][A-Z0-9/-]*\z'
   # Kingston Fury / HyperX DDR4: KF4 or HX4 + speed in hundreds (32 = 3200), then C (DIMM) or S (SO-DIMM) + CL.
   # Only codes where x100 is exact: 26 (2666), 29 (2933), 33 (3333), 37 (3733) and 42 (4266) are left out.
   # KF432C16BB/8 -> 3200, KF436C17BBAK2/16 -> 3600

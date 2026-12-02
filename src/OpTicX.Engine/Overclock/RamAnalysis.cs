@@ -37,7 +37,7 @@ namespace OpTicX.Engine.Overclock
 
             if (ram.Any(m => m.SpeedMts > 0 && m.ConfiguredMts > 0 && m.ConfiguredMts < m.SpeedMts)) rep.Issues.Add(RamIssue.BelowRated);
             if (rep.PartNumberMts.HasValue && rep.ConfiguredMts > 0 && rep.PartNumberMts.Value > rep.ConfiguredMts) rep.Issues.Add(RamIssue.BelowPartNumber);
-            if (ram.Select(m => m.CapacityBytes).Distinct().Count() > 1 || ram.Select(m => m.SpeedMts).Distinct().Count() > 1) rep.Issues.Add(RamIssue.MixedModules);
+            if (ram.Select(m => m.CapacityBytes).Distinct().Count() > 1 || ram.Where(m => m.SpeedMts > 0).Select(m => m.SpeedMts).Distinct().Count() > 1) rep.Issues.Add(RamIssue.MixedModules);
             if (ram.Count == 1 && !hw.IsLaptop) rep.Issues.Add(RamIssue.SingleChannelDesktop);
             return rep;
         }
