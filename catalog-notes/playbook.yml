@@ -216,6 +216,12 @@ groups:
   settings-pages:
     page: hardcore
     text: { es: "Ocultar Seguridad y Recuperación en Configuración (Rendimiento: ninguno)", en: "Hide Security and Recovery in Settings (Performance: none)" }
+  telemetry-tasks-off:
+    page: review
+    text: { es: "Tareas de recopilación de datos apagadas: menos datos de diagnóstico para informar de problemas a Microsoft", en: "Data-collection tasks off: less diagnostic data for reporting problems to Microsoft" }
+  sleep-study-off:
+    page: review
+    text: { es: "Registro de diagnóstico de energía apagado: sin datos de Sleep Study si investigas la batería en suspensión", en: "Power diagnostic logging off: no Sleep Study data if you investigate sleep battery drain" }
 
 # Status line shown while AME runs the engine; {0} = profile name.
 status:

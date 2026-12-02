@@ -11,7 +11,7 @@ namespace OpTicX.Engine.Catalog
     // disabled|manual|auto|delayed-auto|boot|system
     public class ServiceSpec { public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     // enabled|disabled
-    public class TaskSpec { public string Path { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    public class TaskSpec { public bool Optional { get; set; } public string Path { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     public class BcdSpec { public string Element { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     // balanced|high-performance|power-saver or GUID
     public class PowerSchemeSpec { public string Applied { get; set; } public string Default { get; set; } }

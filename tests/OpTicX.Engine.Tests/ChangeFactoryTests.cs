@@ -49,4 +49,22 @@ public class ChangeFactoryTests
     [Fact]
     public void EmptySpec_Throws() =>
         Assert.Throws<InvalidOperationException>(() => Factory().Create(new TweakDefinition { Id = "x", Changes = new System.Collections.Generic.List<ChangeSpec> { new ChangeSpec() } }));
+
+    class OnlyAScheduler : ITaskScheduler
+    {
+        public bool? IsEnabled(string path) { return path == @"\A" ? (bool?)true : null; }
+        public void SetEnabled(string path, bool enabled) { }
+    }
+
+    [Fact]
+    public void ChangeFactory_DropsAbsentOptionalTask()
+    {
+        var f = new ChangeFactory(new FakeRegistry(), new FakeCommandRunner(), new OnlyAScheduler());
+        var t = new TweakDefinition { Id = "x", Changes = new List<ChangeSpec> {
+            new ChangeSpec { Task = new TaskSpec { Path = @"\A", Optional = true } },
+            new ChangeSpec { Task = new TaskSpec { Path = @"\B", Optional = true } } } };
+        Assert.Single(f.Create(t));
+        t.Changes[1].Task.Optional = false;
+        Assert.Equal(2, f.Create(t).Count);
+    }
 }

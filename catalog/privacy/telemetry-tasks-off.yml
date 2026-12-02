@@ -1,0 +1,17 @@
+id: telemetry-tasks-off
+group: telemetry-tasks-off
+category: privacy
+profiles: [competitivo, extremo, torneo, hardcore]
+risk: low
+windows: { min: 19045 }
+name:     { es: "Apagar las tareas de recopilación de datos", en: "Turn off data-collection scheduled tasks" }
+does:     { es: "Desactiva cuatro tareas programadas que reúnen datos de uso del equipo, del USB y del disco para enviarlos a Microsoft, y que se despiertan en segundo plano.", en: "Turns off four scheduled tasks that gather usage, USB and disk data to send to Microsoft, and that wake up in the background." }
+tradeoff: { es: "Habrá menos datos de diagnóstico si algún día necesitas investigar un fallo del disco o informar de un problema a Microsoft.", en: "There will be less diagnostic data if you ever need to investigate a disk fault or report a problem to Microsoft." }
+type: toggle
+changes:
+  - task: { path: '\Microsoft\Windows\Customer Experience Improvement Program\Consolidator', applied: disabled, default: enabled, optional: true }
+  - task: { path: '\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip', applied: disabled, default: enabled, optional: true }
+  - task: { path: '\Microsoft\Windows\DiskDiagnostic\Microsoft-Windows-DiskDiagnosticDataCollector', applied: disabled, default: enabled, optional: true }
+  - task: { path: '\Microsoft\Windows\Autochk\Proxy', applied: disabled, default: enabled, optional: true }
+evidence: { status: pending, notes: "valores por defecto por verificar en el PC de prueba" }
+sources: ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"]

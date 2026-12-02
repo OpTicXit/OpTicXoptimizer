@@ -23,7 +23,7 @@ namespace OpTicX.Engine.Changes
             {
                 if (c.Registry != null) list.Add(new RegistryChange(c.Registry, _reg));
                 else if (c.Service != null) list.Add(new ServiceChange(c.Service, _reg, _runner));
-                else if (c.Task != null) list.Add(new TaskChange(c.Task, _sched));
+                else if (c.Task != null) { if (!c.Task.Optional || _sched.IsEnabled(c.Task.Path) != null) list.Add(new TaskChange(c.Task, _sched)); }
                 else if (c.Bcd != null) list.Add(new BcdChange(c.Bcd, _runner));
                 else if (c.PowerScheme != null) list.Add(new PowerSchemeChange(c.PowerScheme, _runner));
                 else if (c.PowerSetting != null) list.Add(new PowerSettingChange(c.PowerSetting, _runner));
