@@ -28,8 +28,9 @@ namespace OpTicX.App.ViewModels
         class Scan
         {
             public HardwareInfo Hw; public CpuVerdict Verdict; public RamReport Ram; public List<MemoryCheck> Checks = new List<MemoryCheck>();
-            public bool PlanOn, SysMain, CanUndo;
+            public bool PlanOn, SysMain, CanUndo, UndoRisky;
             public List<KeyValuePair<string, MacmApplyResult>> Crashes = new List<KeyValuePair<string, MacmApplyResult>>();
+            public List<string> Reset = new List<string>(); // GPUs whose test ended because a restart put Afterburner back at factory
             public string Exe; public MacmSnapshot Snap; public StartupApply Startup; public bool Battery; public MacmApplyResult? Interrupted;
         }
 
@@ -166,13 +167,18 @@ namespace OpTicX.App.ViewModels
             s.Battery = onBattery();
             s.Interrupted = null;
             s.Crashes = new List<KeyValuePair<string, MacmApplyResult>>();
+            s.Reset = new List<string>();
             s.Startup = StartupApply.Unknown;
+            // Read never throws: an access error comes back as Incompatible, so CPU and RAM still show.
             s.Snap = ctx.Macm?.Read() ?? new MacmSnapshot { State = MacmState.NotRunning };
             if (s.Snap.State != MacmState.Ready || ctx.GpuStepper == null) return;
 
             s.Crashes = ctx.GpuStepper.CheckCrashes(s.Snap.Gpus);
-            if (s.Battery && s.Hw.IsLaptop)
-                foreach (var g in s.Snap.Gpus.Where(g => ctx.GpuStepper.State(g.GpuId).Steps.Any(x => x.Status == StepStatus.Testing)))
+            // A crashed GPU keeps its crash handling and message; the others are checked for a restart and for the battery.
+            var others = s.Snap.Gpus.Where(g => !s.Crashes.Any(c => c.Key == g.GpuId)).ToList();
+            s.Reset = ctx.GpuStepper.CheckReset(others);
+            if (s.Battery)
+                foreach (var g in others.Where(g => ctx.GpuStepper.State(g.GpuId).Steps.Any(x => x.Status == StepStatus.Testing)))
                     s.Interrupted = ctx.GpuStepper.MarkInterrupted(g);
             s.Snap = ctx.Macm.Read(); // crash handling and reverts may have changed the values
             s.Startup = ReadStartup(s.Exe);
@@ -188,6 +194,9 @@ namespace OpTicX.App.ViewModels
             // Unreadable state is never reported as a problem.
             s.Checks = OpTicX.Engine.Overclock.MemoryChecks.Find(s.Hw.TotalRamBytes, Try(paging.ReadCurrent, paging.DefaultValue), Try(comp.ReadCurrent, null));
             s.CanUndo = new IChange[] { paging, comp }.Any(c => ctx.Engine.SavedKeys(c.Scope, c.Key).Contains(c.Key));
+            // Undo puts back what was there before: warn when that was the page file off or compression off.
+            s.UndoRisky = (ctx.Engine.TryGetSaved(paging, out var savedPaging) && string.IsNullOrWhiteSpace(savedPaging))
+                || (ctx.Engine.TryGetSaved(comp, out var savedComp) && savedComp == "False");
         }
 
         static T Try<T>(Func<T> f, T fallback) { try { return f(); } catch (Exception) { return fallback; } }
@@ -233,11 +242,12 @@ namespace OpTicX.App.ViewModels
                 : s.Exe == null ? GpuState.NotInstalled : GpuState.NotRunning;
             Raise(nameof(GpuStateText)); Raise(nameof(AnalyzingText));
             StartupWarning = GpuState != GpuState.Ready || s.Startup == StartupApply.Off ? "" : loc.Text("Overclock.Startup." + s.Startup);
-            if (s.Crashes.Count > 0)
-                Summary = string.Join("\r\n", s.Crashes.Select(c => c.Value == MacmApplyResult.Applied ? loc.Text("Overclock.CrashReverted")
-                    : string.Format(loc.Text("Overclock.CrashNotReverted"), Describe(c.Value))));
+            // Every event of this read is shown; none hides another.
+            var events = s.Crashes.Select(c => CrashText(c.Value)).ToList();
+            if (s.Reset.Count > 0) events.Add(loc.Text("Overclock.StepResetByRestart"));
             if (s.Interrupted.HasValue)
-                Summary = s.Interrupted == MacmApplyResult.Applied ? loc.Text("Overclock.StepInterrupted") : string.Format(loc.Text("Overclock.RevertNotApplied"), Describe(s.Interrupted.Value));
+                events.Add(s.Interrupted == MacmApplyResult.Applied ? loc.Text("Overclock.StepInterrupted") : string.Format(loc.Text("Overclock.RevertNotApplied"), DescribeRevert(s.Interrupted.Value)));
+            if (events.Count > 0) Summary = string.Join("\r\n", events);
 
             var list = GpuState == GpuState.Ready ? s.Snap.Gpus : new List<MacmGpu>();
             var previous = selectedGpu?.GpuId; // read before Gpus changes: a bound list may clear the selection
@@ -280,8 +290,14 @@ namespace OpTicX.App.ViewModels
             var g = selectedGpu;
             if (g != null)
             {
+                // One row per clock: the plain clock only when the GPU offers it without the boost (offset) control, else the boost row.
+                var plainCore = g.CoreClock.Available && !g.CoreBoost.Available;
+                var plainMemory = g.MemoryClock.Available && !g.MemoryBoost.Available;
                 foreach (var id in ControlIds)
-                    GpuRows.Add(new GpuControlRowViewModel(id, g.Control(id), (id == "CoreClock" && g.CoreBoost.Available) || (id == "MemoryClock" && g.MemoryBoost.Available), loc));
+                {
+                    if ((id == "CoreBoost" && plainCore) || (id == "CoreClock" && !plainCore) || (id == "MemoryBoost" && plainMemory) || (id == "MemoryClock" && !plainMemory)) continue;
+                    GpuRows.Add(new GpuControlRowViewModel(id, g.Control(id), loc));
+                }
                 // Reads the state file: only when no operation is running (the language handler skips the GPU part while busy).
                 if (!runner.IsBusy)
                     try { EvaluateStep(g); }
@@ -301,7 +317,7 @@ namespace OpTicX.App.ViewModels
             hasOriginals = st.Originals.Count > 0;
             stepValues = testing != null ? testing.Values : next?.Values ?? new Dictionary<string, int>();
             stepMode = testing != null ? StepMode.Testing : next != null ? StepMode.Next
-                : scan.Hw.IsLaptop && scan.Battery ? StepMode.Battery
+                : scan.Battery ? StepMode.Battery
                 : st.Steps.Any(x => x.Status == StepStatus.Stable) ? StepMode.AllStable : StepMode.None;
         }
 
@@ -344,6 +360,12 @@ namespace OpTicX.App.ViewModels
 
         string Describe(MacmApplyResult r) => loc.Text("Overclock.Result." + r);
 
+        // A revert or restore with nothing to write back: never the step-only text (battery, «apply at startup», no more steps).
+        string DescribeRevert(MacmApplyResult r) => r == MacmApplyResult.NotAvailable ? loc.Text("Overclock.Result.NothingToRestore") : Describe(r);
+
+        string CrashText(MacmApplyResult r) => r == MacmApplyResult.Applied ? loc.Text("Overclock.CrashReverted")
+            : string.Format(loc.Text("Overclock.CrashNotReverted"), DescribeRevert(r));
+
         // ---- actions ----
 
         async Task<bool> Op(Action work)
@@ -371,11 +393,22 @@ namespace OpTicX.App.ViewModels
             var g = selectedGpu;
             if (g == null || !(stable ? markStable : markFailed).CanExecute(null)) return;
             var r = MacmApplyResult.Applied;
-            // A laptop test that ended unplugged is interrupted, not stable (spec 5.2).
-            var interrupted = stable && scan.Hw.IsLaptop && onBattery();
-            if (!await Op(() => { if (interrupted) r = ctx.GpuStepper.MarkInterrupted(g); else if (stable) ctx.GpuStepper.MarkStable(g.GpuId); else r = ctx.GpuStepper.MarkFailed(g); })) return;
+            var crashed = false;
+            // A test that ended unplugged (any PC) is interrupted, not stable (spec 5.2).
+            var interrupted = stable && onBattery();
+            if (!await Op(() =>
+            {
+                // A crash since the step was applied makes it failed (reverted), whatever the button said.
+                var crash = stable ? ctx.GpuStepper.CheckCrashes(new[] { g }) : new List<KeyValuePair<string, MacmApplyResult>>();
+                crashed = crash.Count > 0;
+                if (crashed) r = crash[0].Value;
+                else if (interrupted) r = ctx.GpuStepper.MarkInterrupted(g);
+                else if (stable) ctx.GpuStepper.MarkStable(g.GpuId);
+                else r = ctx.GpuStepper.MarkFailed(g);
+            })) return;
             // A revert that did not apply leaves the step in test: say so, never claim success.
-            Summary = r != MacmApplyResult.Applied ? string.Format(loc.Text("Overclock.RevertNotApplied"), Describe(r))
+            Summary = crashed ? CrashText(r)
+                : r != MacmApplyResult.Applied ? string.Format(loc.Text("Overclock.RevertNotApplied"), DescribeRevert(r))
                 : loc.Text(interrupted ? "Overclock.StepInterrupted" : stable ? "Overclock.StepStable" : "Overclock.StepFailed");
             await AnalyzeAsync(false);
         }
@@ -386,7 +419,7 @@ namespace OpTicX.App.ViewModels
             if (runner.IsBusy || g == null) return;
             var r = MacmApplyResult.NotAvailable;
             if (await Op(() => r = mine ? ctx.GpuStepper.RestoreMine(g) : ctx.GpuStepper.RestoreFactory(g)))
-                Summary = r == MacmApplyResult.Applied ? loc.Text("Overclock.Restored") : string.Format(loc.Text("Overclock.RestoreFailed"), Describe(r));
+                Summary = r == MacmApplyResult.Applied ? loc.Text("Overclock.Restored") : string.Format(loc.Text("Overclock.RestoreFailed"), DescribeRevert(r));
             await AnalyzeAsync(false);
         }
 
@@ -397,6 +430,8 @@ namespace OpTicX.App.ViewModels
             if (!apply || scan.Checks.Contains(MemoryCheck.PagingDisabled) || scan.Checks.Contains(MemoryCheck.PagingFixedSmall)) changes.Add(new PagingFilesChange(ctx.Registry));
             if (!apply || scan.Checks.Contains(MemoryCheck.CompressionOff)) changes.Add(new MemoryCompressionChange(ctx.Commands));
             if (changes.Count == 0) return;
+            // Undo can turn the page file or compression off again: it asks first, and no answer touches nothing.
+            if (!apply && scan.UndoRisky && (confirm == null || !confirm(loc.Text("Overclock.Mem.ConfirmUndo")))) return;
             // Both changes need a restart to show; the original is saved by the engine, so Undo can put it back.
             if (await Op(() => { foreach (var c in changes) { if (apply) ctx.Engine.SetValue(c, c.DefaultValue, "overclock"); else ctx.Engine.RevertValue(c, "overclock"); } }))
                 Summary = loc.Text(apply ? "Overclock.Mem.Applied" : "Overclock.Mem.Undone");

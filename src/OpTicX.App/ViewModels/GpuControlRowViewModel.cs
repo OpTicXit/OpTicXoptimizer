@@ -7,11 +7,12 @@ namespace OpTicX.App.ViewModels
     // One Afterburner control of the selected GPU: current, factory and maximum value, or "not available".
     public class GpuControlRowViewModel
     {
-        public GpuControlRowViewModel(string id, GpuControl c, bool shadowed, Localizer loc)
+        // The page never lists a plain clock next to its boost control, so there is no shadowed case here.
+        public GpuControlRowViewModel(string id, GpuControl c, Localizer loc)
         {
             Id = id;
             Name = loc.Text("Overclock.Control." + id);
-            IsAvailable = c != null && c.Available && !shadowed; // a plain clock next to a boost control is never written
+            IsAvailable = c != null && c.Available;
             if (!IsAvailable) { UnavailableText = loc.Text("Overclock.Unavailable"); return; }
             Value = Format(id, c.Value); Factory = Format(id, c.Default); Max = Format(id, c.Max);
         }

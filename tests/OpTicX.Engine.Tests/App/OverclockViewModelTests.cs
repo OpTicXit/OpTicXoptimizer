@@ -36,7 +36,7 @@ public class OverclockViewModelTests : IDisposable
     FakeMacmView view;
     FakeChange sysmain;
     OverclockContent content;
-    bool battery;
+    bool battery, denied;
     string exe = @"C:\Afterburner\MSIAfterburner.exe";
     readonly List<string> urls = new List<string>(), started = new List<string>();
     int asked;
@@ -94,10 +94,11 @@ public class OverclockViewModelTests : IDisposable
             Engine = new TweakEngine(backup, factory, t => true, log.Add, () => false),
             Registry = reg, Commands = cmd, Log = log.Add,
             Hardware = hardware, OverclockContent = content,
-            Macm = new MacmClient(() => view, log.Add, _ => { }),
+            Macm = new MacmClient(() => denied ? throw new UnauthorizedAccessException("access denied") : (IMacmView)view, log.Add, _ => { }),
         };
         ctx.GpuStepper = new GpuStepper(ctx.Macm, events, Path.Combine(dir, "overclock-state.yml"), log.Add, () => DateTime.UtcNow, d => Directory.CreateDirectory(d));
-        loc.Resource = k => k == "Overclock.YourPc" ? "PC: {0}" : k == "Overclock.Cores" ? "{0} cores" : k == "Overclock.Ram.Module" ? "{0} module {1}" : k;
+        loc.Resource = k => k == "Overclock.YourPc" ? "PC: {0}" : k == "Overclock.Cores" ? "{0} cores" : k == "Overclock.Ram.Module" ? "{0} module {1}"
+            : k == "Overclock.RestoreFailed" || k == "Overclock.RevertNotApplied" || k == "Overclock.CrashNotReverted" ? k + " {0}" : k;
         return new OverclockViewModel(ctx, runner, loc, confirmAnswer == null ? (Func<string, bool>)null : m => { asked++; return confirmAnswer.Value; },
             () => battery, urls.Add, started.Add, null, () => exe);
     }
@@ -125,7 +126,7 @@ public class OverclockViewModelTests : IDisposable
         Assert.Equal("guide ram-laptop", vm.RamGuide);
         Assert.Contains("4 GB DDR4-2400 (1 module SO-DIMM)", vm.RamText);
         Assert.Equal(GpuState.Ready, vm.GpuState);
-        Assert.Equal(6, vm.GpuRows.Count);
+        Assert.Equal(new[] { "CoreBoost", "MemoryBoost", "PowerLimit", "ThermalLimit" }, vm.GpuRows.Select(r => r.Id).ToArray());
         Assert.All(vm.GpuRows, r => Assert.False(r.IsAvailable));
         Assert.False(vm.StepUp.CanExecute(null));
     }
@@ -212,7 +213,7 @@ public class OverclockViewModelTests : IDisposable
         BoostOnly();
         var vm = Vm(Athlon());
         vm.StepUp.Execute(null);
-        Assert.Equal(7500, view.GetEntry(0, 47)); // laptop: half step
+        Assert.Equal(15000, view.GetEntry(0, 47)); // laptop: same core step as a desktop
         battery = true;
         vm.Refresh.Execute(null);
         Assert.Equal(0, view.GetEntry(0, 47));
@@ -244,7 +245,147 @@ public class OverclockViewModelTests : IDisposable
         Assert.Equal("0 MHz", Row(vm, "CoreBoost").Factory);
         Assert.Equal("+300 MHz", Row(vm, "CoreBoost").Max);
         Assert.False(Row(vm, "PowerLimit").IsAvailable);
-        Assert.False(Row(vm, "CoreClock").IsAvailable);
+        // One row per clock: the plain clock is never listed next to its boost (offset) row.
+        Assert.Equal(new[] { "CoreBoost", "MemoryBoost", "PowerLimit", "ThermalLimit" }, vm.GpuRows.Select(r => r.Id).ToArray());
+    }
+
+    [Fact]
+    public void Plain_clock_gpu_lists_the_plain_rows_without_boost_rows()
+    {
+        view = FakeMacmView.PlainClocks();
+        Wire(view);
+        var vm = Vm(DesktopK());
+        Assert.Equal(new[] { "CoreClock", "MemoryClock", "PowerLimit", "ThermalLimit" }, vm.GpuRows.Select(r => r.Id).ToArray());
+        Assert.True(Row(vm, "CoreClock").IsAvailable);
+    }
+
+    string Paging() => string.Join("|", (string[])reg.Values[FakeRegistry.K(PagingPath, "PagingFiles")]);
+
+    // Paging was off before the fix: Undo would turn it off again, so it asks first.
+    [Fact]
+    public void Undo_back_to_paging_off_asks_first_and_no_changes_nothing()
+    {
+        reg.Values[FakeRegistry.K(PagingPath, "PagingFiles")] = new[] { "" };
+        var vm = Vm(Athlon(), confirmAnswer: false);
+        Assert.Equal(new[] { "Overclock.Mem.PagingDisabled" }, vm.MemoryChecks);
+        vm.ApplyMemoryFixes.Execute(null);
+        Assert.Equal(0, asked); // putting back the Windows default needs no question
+        Assert.Equal(@"?:\pagefile.sys", Paging());
+
+        vm.UndoMemoryFixes.Execute(null);
+        Assert.Equal(1, asked);
+        Assert.Equal(@"?:\pagefile.sys", Paging());
+
+        Vm(Athlon(), confirmAnswer: null).UndoMemoryFixes.Execute(null);
+        Assert.Equal(@"?:\pagefile.sys", Paging());
+
+        var yes = Vm(Athlon(), confirmAnswer: true);
+        yes.UndoMemoryFixes.Execute(null);
+        Assert.Equal(2, asked);
+        Assert.Equal("", Paging());
+        Assert.Equal("Overclock.Mem.Undone", yes.Summary);
+    }
+
+    [Fact]
+    public void Stable_after_a_crash_records_failed_and_reverts()
+    {
+        BoostOnly();
+        var vm = Vm(DesktopK());
+        vm.StepUp.Execute(null);
+        events.Crash = true; // driver reset during the test, no refresh since
+        vm.MarkStable.Execute(null);
+        Assert.Equal("Overclock.CrashReverted", vm.Summary);
+        Assert.Equal(0, view.GetEntry(0, 47));
+        Assert.Equal(StepStatus.Failed, Status());
+    }
+
+    [Fact]
+    public void Step_on_a_gpu_that_left_afterburner_changes_nothing()
+    {
+        BoostOnly();
+        var vm = Vm(DesktopK());
+        view.SetAnsi(0, 3500, "VEN_10DE&DEV_9999"); // another card at that index now
+        vm.StepUp.Execute(null);
+        Assert.Equal("Overclock.Result.GpuChanged", vm.Summary);
+        Assert.Equal(0, view.GetEntry(0, 47));
+    }
+
+    [Fact]
+    public void Test_reset_by_a_restart_ends_without_writing()
+    {
+        BoostOnly();
+        var vm = Vm(DesktopK());
+        vm.StepUp.Execute(null);
+        view.SetEntry(0, 47, 0); // Afterburner back at factory after a normal restart
+        var writes = 0;
+        view.AfterWrite = (o, v) => writes++;
+        vm.Refresh.Execute(null);
+        Assert.Equal("Overclock.StepResetByRestart", vm.Summary);
+        Assert.Equal(0, writes);
+        Assert.Equal(StepStatus.Interrupted, Status());
+        Assert.False(vm.MarkStable.CanExecute(null));
+    }
+
+    [Fact]
+    public void Crash_with_failed_revert_on_battery_keeps_the_crash_message()
+    {
+        BoostOnly();
+        var vm = Vm(Athlon());
+        vm.StepUp.Execute(null);
+        battery = true;
+        events.Crash = true;
+        view.AfterWrite = null; // Afterburner stops answering
+        vm.Refresh.Execute(null);
+        Assert.StartsWith("Overclock.CrashNotReverted", vm.Summary);
+        Assert.DoesNotContain("Overclock.RevertNotApplied", vm.Summary);
+        Assert.Equal(StepStatus.Testing, Status());
+    }
+
+    [Fact]
+    public void Afterburner_access_error_keeps_the_rest_of_the_page()
+    {
+        denied = true;
+        var vm = Vm(DesktopK());
+        Assert.Equal("", vm.LoadError);
+        Assert.Equal(GpuState.Incompatible, vm.GpuState);
+        Assert.Contains("Overclock.Cpu.Unlocked", vm.CpuText);
+        Assert.NotEmpty(vm.RamText);
+    }
+
+    [Fact]
+    public void Desktop_on_battery_cannot_step_and_a_test_is_interrupted()
+    {
+        BoostOnly();
+        var vm = Vm(DesktopK());
+        vm.StepUp.Execute(null);
+        battery = true; // a desktop on a UPS battery reports AC offline too
+        vm.Refresh.Execute(null);
+        Assert.Equal(0, view.GetEntry(0, 47));
+        Assert.Equal("Overclock.StepInterrupted", vm.Summary);
+        Assert.False(vm.StepUp.CanExecute(null));
+        Assert.Equal("Overclock.Step.Battery", vm.StepText);
+    }
+
+    [Fact]
+    public void No_cpu_patterns_show_unknown_not_locked()
+    {
+        content.UnlockedCpuPatterns.Clear();
+        var vm = Vm(DesktopK());
+        Assert.Contains("Overclock.Cpu.Unknown", vm.CpuText);
+        Assert.Equal("", vm.CpuGuide);
+    }
+
+    [Fact]
+    public void Restore_with_nothing_to_write_back_has_its_own_reason()
+    {
+        BoostOnly(power: true);
+        var vm = Vm(DesktopK());
+        vm.StepUp.Execute(null);    // limits step: originals saved for every control
+        vm.MarkStable.Execute(null);
+        view.SetEntry(0, 0, 0x400); // Afterburner now offers only the power limit
+        vm.Refresh.Execute(null);
+        vm.RestoreMine.Execute(null);
+        Assert.Equal("Overclock.RestoreFailed Overclock.Result.NothingToRestore", vm.Summary);
     }
 
     [Fact]
