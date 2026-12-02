@@ -159,7 +159,7 @@ namespace OpTicX.Build
             // Hardcore only runs after the extra confirmation.
             string Gate(string p) => p == "hardcore" ? "hc-confirm" : "profile-" + p;
 
-            var actions = new List<string> { Status(G(text.Status.Install)), Run("--install", exitCodes: "{'!0': halt}"), Run("--begin") };
+            var actions = new List<string> { Status(G(text.Status.Install)), Run("--install", exitCodes: "{'!0': halt}"), Run("--begin"), Run("--boot-guard", exitCodes: "{'!0': log}") };
             // The last prepare wins. Hardcore first: hc-confirm can stay ticked after the user goes back and picks
             // another profile. Then the second radio page, whose choice can also stay after the user goes back
             // and picks a first-page profile; the first page's prepares run last and overwrite the session.
@@ -172,7 +172,7 @@ namespace OpTicX.Build
                 actions.Add(Status(G(text.Status.Apply).Replace("{0}", G(text.Profiles[p].Name)), Gate(p)));
                 actions.AddRange(inProfile.Select(g => Run("--apply-group " + g.Key + " --profile " + p, Prefixes[i] + "-" + g.Key, "{'1': log}")));
             }
-            actions.Add(Run("--finish"));
+            actions.Add(Run("--finish --lang " + lang, exitCodes: "{'!0': log}"));
 
             var yml = new StringBuilder("title: " + Q(G(text.Title)) + "\nactions:\n");
             foreach (var a in actions) yml.Append("  - ").Append(a).Append('\n');
