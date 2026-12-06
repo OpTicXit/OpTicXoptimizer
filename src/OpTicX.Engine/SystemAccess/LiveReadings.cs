@@ -13,7 +13,7 @@ namespace OpTicX.Engine.SystemAccess
     public class LiveSample { public DateTime At; public double? Cpu; public double? Gpu; public long? AvailableRam; }
 
     /// <summary>Samples read-only counters once a second. Sampled is raised on a thread-pool thread.</summary>
-    public class LiveReadings
+    public class LiveReadings : IDisposable
     {
         private const int MaxHistory = 60;
         private readonly ILiveCounters _counters;
@@ -22,6 +22,8 @@ namespace OpTicX.Engine.SystemAccess
         private readonly object _gate = new object();
         private readonly List<LiveSample> _history = new List<LiveSample>();
         private IDisposable _timer;
+        private bool _running;
+        private bool _busy;
 
         public LiveReadings(ILiveCounters counters, Func<IReadOnlyList<DriveUsage>> drives,
             Func<TimeSpan, Action, IDisposable> timer = null)
@@ -35,7 +37,7 @@ namespace OpTicX.Engine.SystemAccess
 
         public LiveSample Last { get { lock (_gate) return _history.Count == 0 ? null : _history[_history.Count - 1]; } }
         public IReadOnlyList<LiveSample> History { get { lock (_gate) return _history.ToList(); } }
-        public bool IsRunning { get { lock (_gate) return _timer != null; } }
+        public bool IsRunning { get { lock (_gate) return _running; } }
 
         public IReadOnlyList<DriveUsage> Drives()
         {
@@ -46,22 +48,33 @@ namespace OpTicX.Engine.SystemAccess
         {
             lock (_gate)
             {
-                if (_timer != null) return;
-                _timer = _timerFactory(TimeSpan.FromSeconds(1), Tick);
+                if (_running) return;
+                _running = true;
+                _timer = _timerFactory(TimeSpan.FromSeconds(1), Tick); // first tick fires on the pool, never on the caller
             }
-            Tick();
+        }
+
+        public void Dispose()
+        {
+            Stop();
+            (_counters as IDisposable)?.Dispose();
         }
 
         public void Stop()
         {
             IDisposable t;
-            lock (_gate) { t = _timer; _timer = null; }
+            lock (_gate) { t = _timer; _timer = null; _running = false; }
             if (t != null) t.Dispose();
         }
 
         private void Tick()
         {
-            lock (_gate) { if (_timer == null) return; }
+            lock (_gate) { if (!_running || _busy) return; _busy = true; }
+            try { TickCore(); } finally { lock (_gate) _busy = false; }
+        }
+
+        private void TickCore()
+        {
             var s = new LiveSample
             {
                 At = DateTime.Now,
@@ -71,11 +84,11 @@ namespace OpTicX.Engine.SystemAccess
             };
             lock (_gate)
             {
-                if (_timer == null) return;
+                if (!_running) return;
                 _history.Add(s);
                 if (_history.Count > MaxHistory) _history.RemoveAt(0);
             }
-            Sampled?.Invoke(this, EventArgs.Empty);
+            try { Sampled?.Invoke(this, EventArgs.Empty); } catch { /* a bad subscriber must not kill the process */ }
         }
 
         private static T? Safe<T>(Func<T?> read) where T : struct
@@ -85,13 +98,26 @@ namespace OpTicX.Engine.SystemAccess
 
         private static IReadOnlyList<DriveUsage> DefaultDrives()
         {
-            return DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady)
-                .Select(d => new DriveUsage { Name = d.Name, TotalBytes = d.TotalSize, FreeBytes = d.AvailableFreeSpace }).ToList();
+            return Project(DriveInfo.GetDrives(), d =>
+                d.DriveType == DriveType.Fixed && d.IsReady
+                    ? new DriveUsage { Name = d.Name, TotalBytes = d.TotalSize, FreeBytes = d.AvailableFreeSpace }
+                    : null);
+        }
+
+        /// <summary>Maps each item; one that throws or maps to null is skipped, the rest are kept.</summary>
+        public static IReadOnlyList<DriveUsage> Project<T>(IEnumerable<T> items, Func<T, DriveUsage> map)
+        {
+            var list = new List<DriveUsage>();
+            foreach (var i in items)
+            {
+                try { var u = map(i); if (u != null) list.Add(u); } catch { }
+            }
+            return list;
         }
 
         private static IDisposable DefaultTimer(TimeSpan period, Action a)
         {
-            return new Timer(_ => a(), null, period, period);
+            return new Timer(_ => a(), null, TimeSpan.Zero, period);
         }
     }
 }

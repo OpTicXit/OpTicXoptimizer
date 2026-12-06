@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 namespace OpTicX.Engine.SystemAccess
 {
     /// <summary>Read-only Windows counters. Counters are created once and reused; a failing one is not retried for a minute.</summary>
-    public class WindowsCounters : ILiveCounters
+    public class WindowsCounters : ILiveCounters, IDisposable
     {
         private static readonly TimeSpan Retry = TimeSpan.FromMinutes(1);
         private static readonly TimeSpan GpuRescan = TimeSpan.FromSeconds(10);
@@ -33,7 +33,7 @@ namespace OpTicX.Engine.SystemAccess
                         catch { _cpuFailed = DateTime.UtcNow; return null; }
                     }
                 }
-                try { return Math.Min(100, Math.Max(0, _cpu.NextValue())); }
+                try { return Clamp(_cpu.NextValue()); }
                 catch { _cpu.Dispose(); _cpu = null; _cpuFailed = DateTime.UtcNow; return null; }
             }
         }
@@ -48,8 +48,14 @@ namespace OpTicX.Engine.SystemAccess
                     if (DateTime.UtcNow - _gpuScanned >= GpuRescan) Rescan();
                     if (_gpu.Count == 0) return null;
                     double sum = 0;
-                    foreach (var c in _gpu.Values) sum += c.NextValue();
-                    return Math.Min(100, sum);
+                    List<string> dead = null;
+                    foreach (var kv in _gpu)
+                    {
+                        try { var v = kv.Value.NextValue(); if (!double.IsNaN(v)) sum += v; }
+                        catch { (dead ?? (dead = new List<string>())).Add(kv.Key); } // that process ended; drop only it
+                    }
+                    if (dead != null) foreach (var k in dead) { _gpu[k].Dispose(); _gpu.Remove(k); }
+                    return Math.Min(100, Math.Max(0, sum));
                 }
                 catch
                 {
@@ -58,6 +64,22 @@ namespace OpTicX.Engine.SystemAccess
                     _gpuFailed = DateTime.UtcNow;
                     return null;
                 }
+            }
+        }
+
+        private static double? Clamp(float v)
+        {
+            return float.IsNaN(v) || float.IsInfinity(v) ? (double?)null : Math.Min(100, Math.Max(0, v));
+        }
+
+        public void Dispose()
+        {
+            lock (_gate)
+            {
+                if (_cpu != null) { _cpu.Dispose(); _cpu = null; }
+                foreach (var c in _gpu.Values) c.Dispose();
+                _gpu.Clear();
+                _gpuScanned = DateTime.MinValue;
             }
         }
 

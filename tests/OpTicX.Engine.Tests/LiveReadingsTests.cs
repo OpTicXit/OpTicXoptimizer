@@ -29,8 +29,10 @@ namespace OpTicX.Engine.Tests
             var r = Make(c, out var timers);
             int raised = 0; r.Sampled += (s, e) => raised++;
             r.Start();
-            Assert.Single(r.History);
+            Assert.Empty(r.History); // nothing on the caller's thread
             timers[0].Fire(); timers[0].Fire();
+            Assert.Equal(2, r.History.Count);
+            timers[0].Fire();
             Assert.Equal(3, r.History.Count);
             Assert.Equal(3, raised);
             Assert.Equal(10, r.Last.Cpu);
@@ -42,7 +44,7 @@ namespace OpTicX.Engine.Tests
         {
             var c = new FakeCounters();
             var r = Make(c, out var timers);
-            r.Start();
+            r.Start(); timers[0].Fire();
             for (int i = 1; i <= 70; i++) { c.Cpu = i; timers[0].Fire(); }
             Assert.Equal(60, r.History.Count);
             Assert.Equal(70, r.History[59].Cpu);
@@ -53,8 +55,8 @@ namespace OpTicX.Engine.Tests
         public void ThrowingCounter_GivesNullAndKeepsRunning()
         {
             var c = new FakeCounters { GpuThrows = true };
-            var r = Make(c, out _);
-            r.Start();
+            var r = Make(c, out var timers);
+            r.Start(); timers[0].Fire();
             Assert.Null(r.Last.Gpu);
             Assert.Equal(10, r.Last.Cpu);
             Assert.True(r.IsRunning);
@@ -65,13 +67,34 @@ namespace OpTicX.Engine.Tests
         {
             var c = new FakeCounters();
             var r = Make(c, out var timers);
-            r.Start(); r.Start();
+            r.Start(); r.Start(); timers[0].Fire();
             Assert.Single(timers);
             r.Stop(); r.Stop();
             Assert.True(timers[0].Disposed);
             Assert.False(r.IsRunning);
             timers[0].Tick();
+            Assert.Single(r.History); // only the one before Stop
+        }
+
+        [Fact]
+        public void ThrowingSubscriber_DoesNotEscapeTick()
+        {
+            var r = Make(new FakeCounters(), out var timers);
+            r.Sampled += (s, e) => throw new InvalidOperationException("x");
+            r.Start();
+            timers[0].Fire();
             Assert.Single(r.History);
+        }
+
+        [Fact]
+        public void Project_SkipsThrowingDriveKeepsOthers()
+        {
+            var res = LiveReadings.Project(new[] { "C", "bad", "D" }, n =>
+            {
+                if (n == "bad") throw new System.IO.IOException();
+                return new DriveUsage { Name = n };
+            });
+            Assert.Equal(new[] { "C", "D" }, new List<DriveUsage>(res).ConvertAll(d => d.Name));
         }
     }
 }
