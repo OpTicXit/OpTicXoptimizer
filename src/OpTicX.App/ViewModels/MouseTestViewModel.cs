@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
+using OpTicX.Engine.SystemAccess;
 using System.Windows.Input;
 using OpTicX.App.Infrastructure;
 using OpTicX.App.Mouse;
@@ -13,9 +16,23 @@ namespace OpTicX.App.ViewModels
         readonly Action<string> log;
         bool running;
 
-        public MouseTestViewModel(Localizer loc, Action<string> log = null)
+        readonly IPointerSettings pointer;
+        readonly Func<IReadOnlyList<PointingDeviceInfo>> devices;
+        PointerState before; // what «Deshacer» puts back
+
+        public MouseTestViewModel(Localizer loc, Action<string> log = null, IPointerSettings pointer = null, Func<IReadOnlyList<PointingDeviceInfo>> devices = null)
         {
             this.loc = loc; this.log = log;
+            this.pointer = pointer ?? new WindowsPointerSettings();
+            this.devices = devices ?? PointingDevices.List;
+            ApplyGaming = new RelayCommand(_ => WritePointer(10, false, true), _ => PointerReadable);
+            UndoGaming = new RelayCommand(_ => { var b = before; if (b != null) WritePointer(b.Speed, b.Acceleration, false); }, _ => before != null);
+            ResetCheck = new RelayCommand(_ => { Check.Reset(); RefreshCheck(); });
+            RefreshDevices = new RelayCommand(_ => LoadDevices());
+            ReadPointer();
+            LoadDevices();
+            ShowGamingTab = new RelayCommand(_ => ShowCheck = false);
+            ShowCheckTab = new RelayCommand(_ => ShowCheck = true);
             Start = new RelayCommand(_ => { Error = null; Stats.Reset(); IsRunning = true; Refresh(); }, _ => !IsRunning);
             Stop = new RelayCommand(_ => IsRunning = false, _ => IsRunning);
         }
@@ -63,5 +80,83 @@ namespace OpTicX.App.ViewModels
         {
             Raise(nameof(HzText)); Raise(nameof(PeakText)); Raise(nameof(JitterText)); Raise(nameof(Verdict));
         }
-    }
+    
+        // Two parts: Gaming (polling rate, pointer settings) and Chequeo (buttons, chatter, devices).
+        bool showCheck;
+        public bool ShowCheck { get => showCheck; set { if (Set(ref showCheck, value)) Raise(nameof(ShowGaming)); } }
+        public bool ShowGaming => !showCheck;
+        public ICommand ShowGamingTab { get; }
+        public ICommand ShowCheckTab { get; }
+
+        // ---- Gaming: Windows pointer settings ----
+        public ICommand ApplyGaming { get; }
+        public ICommand UndoGaming { get; }
+        public bool PointerReadable { get; private set; }
+        string pointerText = "", pointerVerdict = "";
+        public string PointerText { get => pointerText; private set => Set(ref pointerText, value); }
+        public string PointerVerdict { get => pointerVerdict; private set => Set(ref pointerVerdict, value); }
+
+        void ReadPointer()
+        {
+            try
+            {
+                var p = pointer.Read();
+                PointerReadable = true;
+                PointerText = string.Format(loc.Text("Mouse.PointerNow"), p.Speed, loc.Text(p.Acceleration ? "Mouse.On" : "Mouse.Off"), p.ScrollLines);
+                PointerVerdict = loc.Text(p.Speed == 10 && !p.Acceleration ? "Mouse.PointerGood" : "Mouse.PointerAdvice");
+            }
+            catch (Exception e) { PointerReadable = false; PointerText = loc.Text("Mouse.PointerUnreadable"); log?.Invoke("error | mouse pointer | " + e.Message); }
+            Raise(nameof(PointerReadable));
+        }
+
+        void WritePointer(int speed, bool accel, bool remember)
+        {
+            try
+            {
+                var now = pointer.Read();
+                pointer.Write(speed, accel);
+                before = remember ? now : null;
+                log?.Invoke("mouse | pointer | speed " + now.Speed + " -> " + speed + ", accel " + now.Acceleration + " -> " + accel);
+            }
+            catch (Exception e) { Error = loc.Text("Mouse.PointerFailed"); log?.Invoke("error | mouse pointer | " + e.Message); }
+            ((RelayCommand)UndoGaming).RaiseCanExecuteChanged();
+            ReadPointer();
+        }
+
+        // ---- Check and maintenance ----
+        public MouseCheck Check { get; } = new MouseCheck();
+        public ICommand ResetCheck { get; }
+        public ICommand RefreshDevices { get; }
+        IReadOnlyList<string> buttonLines = new string[0], deviceLines = new string[0];
+        string chatterText = "";
+        public IReadOnlyList<string> ButtonLines { get => buttonLines; private set => Set(ref buttonLines, value); }
+        public string ChatterText { get => chatterText; private set => Set(ref chatterText, value); }
+        public IReadOnlyList<string> DeviceLines { get => deviceLines; private set => Set(ref deviceLines, value); }
+
+        public void ButtonDown(string button, long ms) { Check.Down(button, ms); RefreshCheck(); }
+        public void ButtonUp(string button, long ms) => Check.Up(button, ms);
+        public void WheelMoved(int delta) { Check.Wheel(delta); RefreshCheck(); }
+
+        public void RefreshCheck()
+        {
+            ButtonLines = MouseCheck.All.Select(b => (Check.Seen(b) ? "✓ " : "○ ") + loc.Text("Mouse.Btn." + b)
+                + (Check.Presses(b) > 0 ? " · " + Check.Presses(b) : "")).ToList();
+            var bad = Check.Chattering.ToList();
+            ChatterText = bad.Count == 0 ? loc.Text("Mouse.ChatterNone")
+                : string.Format(loc.Text("Mouse.ChatterFound"), string.Join(", ", bad.Select(b => loc.Text("Mouse.Btn." + b) + " (" + Check.Chatter(b) + ")")));
+        }
+
+        void LoadDevices()
+        {
+            try
+            {
+                var list = devices();
+                DeviceLines = list.Count == 0 ? new[] { loc.Text("Mouse.NoDevices") }
+                    : list.Select(d => (d.Ok ? "✓ " : "⚠ ") + d.Name + (string.IsNullOrWhiteSpace(d.Manufacturer) ? "" : " · " + d.Manufacturer)
+                        + (d.Ok ? "" : " · " + loc.Text("Mouse.DeviceProblem") + " (" + d.Status + ")")).ToList();
+            }
+            catch (Exception e) { DeviceLines = new[] { loc.Text("Mouse.NoDevices") }; log?.Invoke("error | mouse devices | " + e.Message); }
+            RefreshCheck();
+        }
+}
 }

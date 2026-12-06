@@ -398,13 +398,14 @@ public class MainWindowSmokeTests : System.IDisposable
             Assert.Contains(texts, t => t.StartsWith("Fake CPU 9000"));
             Assert.Contains(texts, t => t == "—" || t.EndsWith(" %"));
             Assert.Contains("Temperatura", texts); // live sensor card title (no longer a pending placeholder)
-            // Mouse: header and the four pending cards.
+            // Mouse: header, the two parts and the pointer card of the Gaming part.
             vm.Navigate.Execute(Page.Mouse);
             w.UpdateLayout(); Pump();
             texts = new List<string>(); CollectText(w, texts);
             Assert.Contains("Centro de configuración del ratón", texts);
-            var titles = Descend<OpTicX.App.Controls.PendingCard>(w).Select(c => c.Title).ToList();
-            foreach (var n in new[] { "Velocidad del puntero", "Precisión", "Desplazamiento", "Botones" }) Assert.Contains(n, titles);
+            var mnames = Descend<System.Windows.Controls.Button>(w).Select(x => System.Windows.Automation.AutomationProperties.GetName(x)).ToList();
+            foreach (var n in new[] { "Gaming", "Chequeo y mantenimiento", "Aplicar ajustes para jugar" }) Assert.Contains(n, mnames);
+            Assert.Contains("Velocidad del puntero", texts);
             // Settings: five sections, revert-all button, admin status and version (revert-all is never invoked).
             vm.Navigate.Execute(Page.Settings);
             w.UpdateLayout(); Pump();

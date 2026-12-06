@@ -19,6 +19,23 @@
             <TextBlock Text="{DynamicResource Mouse.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,8"/>
             <TextBlock Text="{DynamicResource Mouse.Intro}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,12"/>
             <WrapPanel Margin="0,0,0,12">
+                <Button Margin="0,0,8,0" Content="{DynamicResource Mouse.TabGaming}" Command="{Binding ShowGamingTab}" AutomationProperties.Name="{DynamicResource Mouse.TabGaming}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+                            <Style.Triggers><DataTrigger Binding="{Binding ShowGaming}" Value="True"><Setter Property="Background" Value="{StaticResource AccentBrush}"/></DataTrigger></Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button Content="{DynamicResource Mouse.TabCheck}" Command="{Binding ShowCheckTab}" AutomationProperties.Name="{DynamicResource Mouse.TabCheck}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+                            <Style.Triggers><DataTrigger Binding="{Binding ShowCheck}" Value="True"><Setter Property="Background" Value="{StaticResource AccentBrush}"/></DataTrigger></Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </WrapPanel>
+            <StackPanel Visibility="{Binding ShowGaming, Converter={StaticResource B2V}}">
+            <WrapPanel Margin="0,0,0,12">
                 <Button Margin="0,0,12,0" Click="Start_Click"
                         Content="{DynamicResource Mouse.Start}" AutomationProperties.Name="{DynamicResource Mouse.Start}">
                     <Button.Style>
@@ -61,12 +78,20 @@
                 </StackPanel>
             </UniformGrid>
             <TextBlock Text="{Binding Verdict}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,16"/>
-            <UniformGrid Columns="4" Margin="0,0,0,12">
-                <ctl:PendingCard Title="{DynamicResource Mouse.Pointer}" Icon="&#xE962;" Margin="0,0,6,0"/>
-                <ctl:PendingCard Title="{DynamicResource Mouse.Precision}" Icon="&#xE7C9;" Margin="3,0"/>
-                <ctl:PendingCard Title="{DynamicResource Mouse.Scroll}" Icon="&#xE8CB;" Margin="3,0"/>
-                <ctl:PendingCard Title="{DynamicResource Mouse.Buttons}" Icon="&#xE962;" Margin="6,0,0,0"/>
-            </UniformGrid>
+            <!-- Windows pointer settings: 1:1 speed and no acceleration for aiming. -->
+            <Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource Mouse.Pointer}" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding PointerText}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <TextBlock Text="{Binding PointerVerdict}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    <WrapPanel Margin="0,8,0,0">
+                        <Button Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Content="{DynamicResource Mouse.ApplyGaming}" Command="{Binding ApplyGaming}"
+                                AutomationProperties.Name="{DynamicResource Mouse.ApplyGaming}"/>
+                        <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Mouse.Undo}" Command="{Binding UndoGaming}"
+                                AutomationProperties.Name="{DynamicResource Mouse.Undo}"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
             <Border Style="{StaticResource Card}" Padding="12,8">
                 <StackPanel>
                     <TextBlock Text="{DynamicResource Mouse.TipsTitle}" FontWeight="SemiBold" Margin="0,0,0,4"/>
@@ -76,6 +101,47 @@
                     <TextBlock Text="{DynamicResource Mouse.Tip4}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                 </StackPanel>
             </Border>
+            </StackPanel>
+            <StackPanel Visibility="{Binding ShowCheck, Converter={StaticResource B2V}}">
+                <TextBlock Text="{DynamicResource Mouse.CheckIntro}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                <!-- Click every button and turn the wheel inside this area. -->
+                <Border x:Name="CheckArea" Style="{StaticResource Card}" Height="140" Padding="12,8" Margin="0,0,0,12" Background="Transparent" Focusable="True"
+                        MouseDown="CheckArea_MouseDown" MouseUp="CheckArea_MouseUp" MouseWheel="CheckArea_MouseWheel" ContextMenuOpening="CheckArea_ContextMenuOpening"
+                        AutomationProperties.Name="{DynamicResource Mouse.CheckArea}">
+                    <TextBlock Text="{DynamicResource Mouse.CheckArea}" Style="{StaticResource Caption}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </Border>
+                <UniformGrid Columns="2" Margin="0,0,0,12">
+                    <Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,6,0">
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource Mouse.Buttons}" FontWeight="SemiBold"/>
+                            <ItemsControl ItemsSource="{Binding ButtonLines}" IsTabStop="False" Margin="0,4,0,0">
+                                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Content="{DynamicResource Mouse.ResetCheck}" Command="{Binding ResetCheck}"
+                                    AutomationProperties.Name="{DynamicResource Mouse.ResetCheck}"/>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Margin="6,0,0,0">
+                        <Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Mouse.ChatterTitle}" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding ChatterText}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Padding="12,8">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource Mouse.DevicesTitle}" FontWeight="SemiBold"/>
+                                <ItemsControl ItemsSource="{Binding DeviceLines}" IsTabStop="False" Margin="0,4,0,0">
+                                    <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Content="{DynamicResource Cat.Refresh}" Command="{Binding RefreshDevices}"
+                                        AutomationProperties.Name="{DynamicResource Cat.Refresh}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </UniformGrid>
+                <TextBlock Text="{DynamicResource Mouse.CheckTip}" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>
