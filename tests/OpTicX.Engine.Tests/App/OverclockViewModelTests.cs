@@ -84,7 +84,7 @@ public class OverclockViewModelTests : IDisposable
         },
     };
 
-    OverclockViewModel Vm(HardwareInfo hw, bool? confirmAnswer = true, OpTicX.Engine.SystemAccess.LiveReadings live = null)
+    OverclockViewModel Vm(HardwareInfo hw, bool? confirmAnswer = true, OpTicX.Engine.SystemAccess.LiveReadings live = null, IDisplayModes displays = null)
     {
         hardware.Info = hw;
         var factory = new Func<TweakDefinition, IReadOnlyList<IChange>>(t => sysmain != null && t.Id == "sysmain-off" ? new IChange[] { sysmain } : new IChange[0]);
@@ -93,7 +93,7 @@ public class OverclockViewModelTests : IDisposable
             Catalog = new Catalog { Tweaks = new List<TweakDefinition> { new TweakDefinition { Id = "sysmain-off", Type = "toggle" } } },
             Engine = new TweakEngine(backup, factory, t => true, log.Add, () => false),
             Registry = reg, Commands = cmd, Log = log.Add,
-            Hardware = hardware, OverclockContent = content,
+            Hardware = hardware, OverclockContent = content, Displays = displays,
             Macm = new MacmClient(() => denied ? throw new UnauthorizedAccessException("access denied") : (IMacmView)view, log.Add, _ => { }),
         };
         ctx.GpuStepper = new GpuStepper(ctx.Macm, events, Path.Combine(dir, "overclock-state.yml"), log.Add, () => DateTime.UtcNow, d => Directory.CreateDirectory(d));
@@ -700,5 +700,53 @@ public class OverclockViewModelTests : IDisposable
         var vm = Vm(DesktopK()); // the scan lists no GPU
         Assert.Equal("GPU 0", vm.GpuOptions[0].Label);
         Assert.Equal("GPU 1 · NVIDIA", vm.GpuOptions[1].Label);
+    }
+
+    class FakeDisplays : IDisplayModes
+    {
+        public List<DisplayInfo> Items = new List<DisplayInfo>();
+        public List<string> Sets = new List<string>();
+        public IReadOnlyList<DisplayInfo> List() => Items;
+        public string SetHz(string device, int hz) { Sets.Add(device + "@" + hz); Items.Single(d => d.Device == device).Hz = hz; return null; }
+    }
+
+    static FakeDisplays TwoDisplays() => new FakeDisplays { Items = new List<DisplayInfo>
+    {
+        new DisplayInfo { Device = "D1", Name = "Gaming", Width = 1920, Height = 1080, Hz = 60, MaxHz = 144 },
+        new DisplayInfo { Device = "D2", Name = "Office", Width = 1920, Height = 1080, Hz = 60, MaxHz = 60 },
+    } };
+
+    [Fact]
+    public void Displays_ShowCurrentAndMax_OnlyRaisableHaveTheButton()
+    {
+        var vm = Vm(Athlon(), displays: TwoDisplays());
+        Assert.Equal(2, vm.DisplayRows.Count);
+        Assert.StartsWith("Gaming: 1920×1080 · 60 Hz · Overclock.Display.Max", vm.DisplayRows[0].Text);
+        Assert.True(vm.DisplayRows[0].CanRaise);
+        Assert.False(vm.DisplayRows[1].CanRaise);
+        Assert.Contains("Overclock.Display.AtMax", vm.DisplayRows[1].Text);
+    }
+
+    [Fact]
+    public void Displays_UseMax_GoesBackByItself_UnlessKept()
+    {
+        var d = TwoDisplays();
+        var vm = Vm(Athlon(), displays: d);
+        var wait = new System.Threading.Tasks.TaskCompletionSource<bool>();
+        vm.KeepWindow = () => wait.Task;
+        vm.DisplayRows[0].UseMax.Execute(null);
+        Assert.Equal(new[] { "D1@144" }, d.Sets);
+        Assert.True(vm.ShowDisplayKeep);
+        wait.SetResult(true); // nobody pressed «Mantener»
+        Assert.Equal(new[] { "D1@144", "D1@60" }, d.Sets);
+        Assert.False(vm.ShowDisplayKeep);
+
+        var wait2 = new System.Threading.Tasks.TaskCompletionSource<bool>();
+        vm.KeepWindow = () => wait2.Task;
+        vm.DisplayRows[0].UseMax.Execute(null);
+        vm.KeepDisplay.Execute(null);
+        wait2.SetResult(true);
+        Assert.Equal(new[] { "D1@144", "D1@60", "D1@144" }, d.Sets);
+        Assert.False(vm.DisplayRows[0].CanRaise); // re-read: now at the maximum
     }
 }

@@ -116,6 +116,34 @@
                         </StackPanel>
                     </Border>
                 </Grid>
+                <!-- Displays: refresh rate. A new rate goes back on its own unless kept (a black screen can't be clicked). -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12,8">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Display}"/>
+                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Text="{DynamicResource Overclock.Display.Intro}"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="{DynamicResource Overclock.Display.None}"
+                                   Visibility="{Binding HasNoDisplays, Converter={StaticResource B2V}}"/>
+                        <ItemsControl ItemsSource="{Binding DisplayRows}" IsTabStop="False" Margin="0,4,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,4,0,0">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="{DynamicResource Overclock.Display.UseMax}" Command="{Binding UseMax}"
+                                                Visibility="{Binding CanRaise, Converter={StaticResource B2V}}" AutomationProperties.Name="{DynamicResource Overclock.Display.UseMax}" AutomationProperties.HelpText="{Binding Text}"/>
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border Margin="0,8,0,0" Padding="10,6" Background="{StaticResource WarnBackgroundBrush}" CornerRadius="6"
+                                Visibility="{Binding ShowDisplayKeep, Converter={StaticResource B2V}}">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Content="{DynamicResource Overclock.Display.Keep}" Command="{Binding KeepDisplay}"
+                                        AutomationProperties.Name="{DynamicResource Overclock.Display.Keep}"/>
+                                <TextBlock Style="{StaticResource WarnText}" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding DisplayKeepText}"/>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
                 <!-- Graphics card -->
                 <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12,8">
                     <StackPanel>

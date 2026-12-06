@@ -21,6 +21,8 @@ namespace OpTicX.App.ViewModels
 
     public class GpuOption { public string Label { get; set; } public MacmGpu Gpu { get; set; } }
 
+    public class DisplayRow { public string Text { get; set; } public bool CanRaise { get; set; } public ICommand UseMax { get; set; } }
+
     public class OverclockViewModel : ObservableObject
     {
         const string AfterburnerUrl = "https://www.msi.com/Landing/afterburner/graphics-cards";
@@ -34,6 +36,7 @@ namespace OpTicX.App.ViewModels
             public bool PlanOn, SysMain, CanUndo, UndoRisky;
             public List<KeyValuePair<string, MacmApplyResult>> Crashes = new List<KeyValuePair<string, MacmApplyResult>>();
             public List<string> Reset = new List<string>(); // GPUs whose test ended because a restart put Afterburner back at factory
+            public List<DisplayInfo> Displays = new List<DisplayInfo>();
             public string Exe; public MacmSnapshot Snap; public StartupApply Startup; public bool Battery; public MacmApplyResult? Interrupted;
         }
 
@@ -77,6 +80,7 @@ namespace OpTicX.App.ViewModels
             restoreMine = new RelayCommand(_ => { var __ = RestoreAsync(true); }, _ => gpuState == GpuState.Ready && selectedGpu != null && HasControl(selectedGpu) && hasOriginals && !runner.IsBusy);
             restoreFactory = new RelayCommand(_ => { var __ = RestoreAsync(false); }, _ => gpuState == GpuState.Ready && selectedGpu != null && HasControl(selectedGpu) && !runner.IsBusy);
             Refresh = refresh; StartAfterburner = startAfterburner; ApplyMemoryFixes = applyMemory; UndoMemoryFixes = undoMemory;
+            KeepDisplay = new RelayCommand(_ => { pendingRevert = null; DisplayKeepText = null; Summary = loc.Text("Overclock.Display.Kept"); });
             StepUp = stepUp; MarkStable = markStable; MarkFailed = markFailed; RestoreMine = restoreMine; RestoreFactory = restoreFactory;
             OpenAfterburnerPage = new RelayCommand(_ => this.openUrl?.Invoke(AfterburnerUrl));
             OpenPower = new RelayCommand(_ => this.openPower?.Invoke());
@@ -211,6 +215,7 @@ namespace OpTicX.App.ViewModels
 
         void Gather(Scan s, bool hardware)
         {
+            s.Displays = Try(() => ctx.Displays?.List()?.ToList(), null) ?? new List<DisplayInfo>();
             if (hardware)
             {
                 s.Hw = ctx.Hardware.Read();
@@ -280,6 +285,7 @@ namespace OpTicX.App.ViewModels
             SummaryLine = string.Format(loc.Text("Overclock.YourPc"), string.Join(" · ", parts));
 
             RenderSpecs(hw, gb);
+            RenderDisplays(s.Displays);
             CpuText = cpu + " · " + loc.Text("Overclock.Cpu." + s.Verdict);
             TurboText = loc.Text(s.PlanOn ? "Overclock.Turbo.On" : "Overclock.Turbo.Off");
             var brand = Brand(hw.Board);
@@ -424,6 +430,59 @@ namespace OpTicX.App.ViewModels
 
         string CrashText(MacmApplyResult r) => r == MacmApplyResult.Applied ? loc.Text("Overclock.CrashReverted")
             : string.Format(loc.Text("Overclock.CrashNotReverted"), DescribeRevert(r));
+
+        // ---- displays: refresh rate ----
+
+        public ObservableCollection<DisplayRow> DisplayRows { get; } = new ObservableCollection<DisplayRow>();
+        public bool HasNoDisplays => DisplayRows.Count == 0;
+        public string DisplayKeepText { get => displayKeep; private set { if (Set(ref displayKeep, value)) Raise(nameof(ShowDisplayKeep)); } }
+        public bool ShowDisplayKeep => !string.IsNullOrEmpty(displayKeep);
+        public ICommand KeepDisplay { get; }
+        // How long a new refresh rate waits for «Mantener» before going back on its own (a black screen can't be clicked).
+        public Func<Task> KeepWindow { get; set; } = () => Task.Delay(15000);
+        string displayKeep;
+        object pendingRevert;
+
+        void RenderDisplays(IEnumerable<DisplayInfo> displays)
+        {
+            DisplayRows.Clear();
+            foreach (var d in displays)
+            {
+                var d0 = d;
+                var atMax = d.Hz >= d.MaxHz;
+                DisplayRows.Add(new DisplayRow
+                {
+                    Text = (string.IsNullOrWhiteSpace(d.Name) ? d.Device : d.Name.Trim()) + ": " + d.Width + "×" + d.Height + " · " + d.Hz + " Hz · "
+                        + string.Format(loc.Text("Overclock.Display.Max"), d.MaxHz) + (atMax ? " · " + loc.Text("Overclock.Display.AtMax") : ""),
+                    CanRaise = !atMax,
+                    UseMax = new RelayCommand(_ => { var __ = UseMaxHzAsync(d0); }, _ => !atMax && pendingRevert == null && !runner.IsBusy),
+                });
+            }
+            Raise(nameof(HasNoDisplays));
+        }
+
+        async Task UseMaxHzAsync(DisplayInfo d)
+        {
+            if (pendingRevert != null || ctx.Displays == null) return;
+            string err = null, device = d.Device;
+            int from = d.Hz, to = d.MaxHz; // copied: the row's object may be re-read meanwhile
+            if (!await Op(() => err = ctx.Displays.SetHz(device, to))) return;
+            ctx.Log?.Invoke("display | " + device + " | " + from + " -> " + to + " Hz | " + (err ?? "ok"));
+            if (err != null) { Summary = string.Format(loc.Text("Overclock.Display.Failed"), err); return; }
+            var token = new object();
+            pendingRevert = token;
+            DisplayKeepText = string.Format(loc.Text("Overclock.Display.KeepAsk"), to, from);
+            foreach (var r in DisplayRows) (r.UseMax as RelayCommand)?.RaiseCanExecuteChanged();
+            await KeepWindow();
+            if (pendingRevert == token)
+            {
+                pendingRevert = null;
+                await Op(() => err = ctx.Displays.SetHz(device, from));
+                Summary = string.Format(loc.Text("Overclock.Display.Reverted"), from);
+            }
+            DisplayKeepText = null;
+            await AnalyzeAsync(false);
+        }
 
         // ---- actions ----
 

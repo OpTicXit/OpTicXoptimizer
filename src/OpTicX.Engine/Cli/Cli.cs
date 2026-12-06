@@ -32,6 +32,7 @@ namespace OpTicX.Engine.Engine
         public Action<string> EnsureDataDir; // prepares the profile file's folder; null = Directory.CreateDirectory
         public Installer Installer;
         public IHardwareSource Hardware;
+        public IDisplayModes Displays;
         public OverclockContent OverclockContent;
         public MacmClient Macm;
         public GpuStepper GpuStepper;
@@ -105,6 +106,7 @@ namespace OpTicX.Engine.Engine
         public CliContext WithOverclock(string notesDir)
         {
             Hardware = new WmiHardwareSource();
+            Displays = new WindowsDisplayModes();
             OverclockContent = OverclockContent.Load(Path.Combine(notesDir, "overclock.yml"));
             Macm = new MacmClient(() => MappedMacmView.TryOpen(), Log);
             GpuStepper = new GpuStepper(Macm, new EventLogStability(Log), Path.Combine(DataDir, "overclock-state.yml"), Log, () => DateTime.UtcNow);

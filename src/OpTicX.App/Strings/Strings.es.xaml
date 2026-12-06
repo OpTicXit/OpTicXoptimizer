@@ -296,6 +296,17 @@
     <sys:String x:Key="Overclock.Subtitle">Consulta las capacidades y el comportamiento de tu hardware</sys:String>
     <sys:String x:Key="Overclock.Temperature">Temperatura</sys:String>
     <sys:String x:Key="Overclock.Clocks">Frecuencias actuales</sys:String>
+    <sys:String x:Key="Overclock.Section.Display">Pantalla</sys:String>
+    <sys:String x:Key="Overclock.Display.Intro">Muchos monitores se quedan a 60 Hz aunque admiten más. Aquí ves la frecuencia de cada pantalla y puedes subirla a la máxima que ofrece Windows, sin tocar la resolución.</sys:String>
+    <sys:String x:Key="Overclock.Display.None">No se pudo leer ninguna pantalla.</sys:String>
+    <sys:String x:Key="Overclock.Display.Max">máx. {0} Hz</sys:String>
+    <sys:String x:Key="Overclock.Display.AtMax">ya está al máximo</sys:String>
+    <sys:String x:Key="Overclock.Display.UseMax">Usar la frecuencia máxima</sys:String>
+    <sys:String x:Key="Overclock.Display.KeepAsk">Pantalla a {0} Hz. ¿Se ve bien? Si no pulsas «Mantener», vuelve sola a {1} Hz en 15 segundos.</sys:String>
+    <sys:String x:Key="Overclock.Display.Keep">Mantener</sys:String>
+    <sys:String x:Key="Overclock.Display.Kept">Nueva frecuencia guardada.</sys:String>
+    <sys:String x:Key="Overclock.Display.Reverted">No se confirmó: la pantalla volvió a {0} Hz.</sys:String>
+    <sys:String x:Key="Overclock.Display.Failed">No se pudo cambiar la frecuencia: {0}</sys:String>
     <sys:String x:Key="Live.Waiting">Leyendo sensores…</sys:String>
     <sys:String x:Key="Live.NoCpuTemp">temperatura no disponible en este equipo (Windows no la publica sin un driver de la placa)</sys:String>
     <sys:String x:Key="Live.NoGpuSensors">Gráfica: sensores no disponibles (solo NVIDIA y AMD con su driver instalado)</sys:String>

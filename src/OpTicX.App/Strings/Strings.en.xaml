@@ -296,6 +296,17 @@
     <sys:String x:Key="Overclock.Subtitle">See the capabilities and behaviour of your hardware</sys:String>
     <sys:String x:Key="Overclock.Temperature">Temperature</sys:String>
     <sys:String x:Key="Overclock.Clocks">Current clocks</sys:String>
+    <sys:String x:Key="Overclock.Section.Display">Display</sys:String>
+    <sys:String x:Key="Overclock.Display.Intro">Many monitors stay at 60 Hz even though they support more. Here you see each display's refresh rate and can raise it to the highest Windows offers, without changing the resolution.</sys:String>
+    <sys:String x:Key="Overclock.Display.None">No display could be read.</sys:String>
+    <sys:String x:Key="Overclock.Display.Max">max {0} Hz</sys:String>
+    <sys:String x:Key="Overclock.Display.AtMax">already at the maximum</sys:String>
+    <sys:String x:Key="Overclock.Display.UseMax">Use the highest refresh rate</sys:String>
+    <sys:String x:Key="Overclock.Display.KeepAsk">Display at {0} Hz. Does it look right? If you don't press 'Keep', it goes back to {1} Hz by itself in 15 seconds.</sys:String>
+    <sys:String x:Key="Overclock.Display.Keep">Keep</sys:String>
+    <sys:String x:Key="Overclock.Display.Kept">New refresh rate saved.</sys:String>
+    <sys:String x:Key="Overclock.Display.Reverted">Not confirmed: the display went back to {0} Hz.</sys:String>
+    <sys:String x:Key="Overclock.Display.Failed">The refresh rate couldn't be changed: {0}</sys:String>
     <sys:String x:Key="Live.Waiting">Reading sensors…</sys:String>
     <sys:String x:Key="Live.NoCpuTemp">temperature not available on this PC (Windows doesn't publish it without a motherboard driver)</sys:String>
     <sys:String x:Key="Live.NoGpuSensors">Graphics: sensors not available (NVIDIA and AMD with their driver only)</sys:String>
