@@ -16,18 +16,6 @@
         <DataTemplate DataType="{x:Type vm:DriversViewModel}"><views:DriversView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:OverclockViewModel}"><views:OverclockView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:MouseTestViewModel}"><views:MouseTestView/></DataTemplate>
-        <DrawingImage x:Key="Brand.IsotypeSketch">
-            <DrawingImage.Drawing>
-                <DrawingGroup>
-                    <DrawingGroup.Transform><ScaleTransform ScaleX="0.86" ScaleY="0.86" CenterX="50" CenterY="50"/></DrawingGroup.Transform>
-                    <GeometryDrawing Brush="#08C9F5" Geometry="M50,0 L64,18 L50,36 L36,18 Z"/>
-                    <GeometryDrawing Brush="#168BFF" Geometry="M100,50 L82,64 L64,50 L82,36 Z"/>
-                    <GeometryDrawing Brush="#7655F7" Geometry="M50,100 L36,82 L50,64 L64,82 Z"/>
-                    <GeometryDrawing Brush="#1F5FE0" Geometry="M0,50 L18,36 L36,50 L18,64 Z"/>
-                    <GeometryDrawing Brush="Transparent" Geometry="M0,0 L100,0 L100,100 L0,100 Z"/>
-                </DrawingGroup>
-            </DrawingImage.Drawing>
-        </DrawingImage>
         <!-- Nav row: icon + label (label hidden when the sidebar is compact); gradient bar on the active row. -->
         <DataTemplate x:Key="NavContent">
             <Grid>
@@ -125,7 +113,7 @@
                 </StackPanel>
             </Button>
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="16,12,16,20" Height="32">
-                <Image Source="{StaticResource Brand.IsotypeSketch}" Width="28" Height="28"/>
+                <Image Source="{StaticResource Brand.Isotype}" Width="28" Height="28"/>
                 <TextBlock x:Name="Brand" Text="OpTicX" Foreground="{StaticResource TextBrush}" FontSize="18" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">

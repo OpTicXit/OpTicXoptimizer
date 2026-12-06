@@ -8,6 +8,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System.IO.Compression" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="System.Xaml" />
     <Reference Include="System.IO.Compression.FileSystem" />
     <ProjectReference Include="..\..\src\OpTicX.Engine\OpTicX.Engine.csproj" />
   </ItemGroup>

@@ -309,6 +309,7 @@ public class MainWindowSmokeTests : System.IDisposable
         try
         {
             app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Theme.xaml"));
+            app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Brand.xaml"));
             app.Resources.MergedDictionaries.Add(Sta.Load("Strings/Strings.es.xaml"));
             var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opticx-" + System.IO.Path.GetRandomFileName());
             var loc = new Localizer(System.IO.Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("es-ES"));

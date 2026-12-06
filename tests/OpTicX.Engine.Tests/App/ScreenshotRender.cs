@@ -47,6 +47,7 @@ public class ScreenshotRender
         try
         {
             app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Theme.xaml"));
+            app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Brand.xaml"));
             app.Resources.MergedDictionaries.Add(Sta.Load("Strings/Strings.es.xaml"));
             System.Threading.SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(System.Windows.Threading.Dispatcher.CurrentDispatcher));
             var dir = Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName());

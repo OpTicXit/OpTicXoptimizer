@@ -8,9 +8,16 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>OpTicXoptimizer</AssemblyName>
     <RootNamespace>OpTicX.App</RootNamespace>
+    <ApplicationIcon>..\..\assets\brand\OpTicX.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\OpTicX.Engine\OpTicX.Engine.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Page Include="..\..\assets\brand\Brand.xaml" Link="Theme\Brand.xaml" />
+    <SplashScreen Include="..\..\assets\brand\splash.png" Link="splash.png" />
+    <!-- The official wallpapers ship next to the app; the playbook and Ajustes copy them to the user's folder. -->
+    <Content Include="..\..\assets\brand\wallpaper\*.jpg" Link="wallpaper\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="..\..\catalog\**\*" Link="catalog\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

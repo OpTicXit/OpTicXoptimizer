@@ -5,6 +5,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Theme/Theme.xaml"/>
+                <ResourceDictionary Source="Theme/Brand.xaml"/>
                 <!-- Index 1: replaced by App.xaml.cs when the language changes. -->
                 <ResourceDictionary Source="Strings/Strings.es.xaml"/>
             </ResourceDictionary.MergedDictionaries>

@@ -26,6 +26,8 @@ namespace OpTicX.Build
             var root = FindRoot();
             if (root == null) { Console.Error.WriteLine("No se encontró OpTicX.sln subiendo desde " + AppContext.BaseDirectory); return 2; }
 
+            if (args.Contains("--render-brand")) return BrandRender.Run(root);
+
             var mk = Array.IndexOf(args, "--make-update-key");
             if (mk >= 0)
                 return Release.MakeKey(root, mk + 1 < args.Length && !args[mk + 1].StartsWith("--") ? args[mk + 1] : Release.DefaultKeyDir);
