@@ -89,6 +89,17 @@ public class PowerViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Groups_CoverEverySettingExactlyOnce()
+    {
+        reader.Items.Add(new PowerSettingInfo { SubgroupGuid = "238c9fa8-0aad-41ed-83f4-97be242c8f20", SettingGuid = "11111111-0000-0000-0000-000000000001", Name = "Sleep after", Ac = 0, Dc = 0, Min = 0, Max = 10 });
+        var v = Vm();
+        Assert.Equal(Visible(v).Count, v.Groups.Sum(g => g.Rows.Count));
+        Assert.Equal("Power.Group.processor", v.Groups.Single(g => g.Rows.Any(r => r.Info.SettingGuid == SetBoost)).TitleKey);
+        Assert.Equal("Power.Group.sleep", v.Groups.Single(g => g.Rows.Any(r => r.Name == "Sleep after")).TitleKey);
+        Assert.Equal("Power.Group.other", v.Groups.Single(g => g.Rows.Any(r => r.Info.SettingGuid == SetUsb)).TitleKey); // unknown subgroup, not dropped
+    }
+
+    [Fact]
     public void Search_FiltersByNameOrDescription()
     {
         var v = Vm();

@@ -132,7 +132,6 @@
     <sys:String x:Key="Uninstall.Done">OpTicXoptimizer menu se ha desinstalado. Si revertiste los cambios, reinicia el PC para terminar.</sys:String>
     <sys:String x:Key="Uninstall.Error">No se pudo desinstalar. El detalle está en el log.</sys:String>
     <sys:String x:Key="Nav.Drivers">Drivers</sys:String>
-    <sys:String x:Key="Drivers.Title">Drivers</sys:String>
     <sys:String x:Key="Drivers.Intro">Todos los drivers de este PC, con sus ventajas y desventajas. Solo se pueden borrar drivers que no usa ningún dispositivo; antes se guarda una copia.</sys:String>
     <sys:String x:Key="Drivers.Search">Buscar…</sys:String>
     <sys:String x:Key="Drivers.OnlyOld">Solo viejos y sin uso</sys:String>
@@ -311,4 +310,19 @@
     <sys:String x:Key="Cat.Name.security">Seguridad</sys:String>
     <sys:String x:Key="Cat.Name.services">Servicios</sys:String>
     <sys:String x:Key="Cat.Name.system">Sistema</sys:String>
+    <sys:String x:Key="Power.Title">Administración de energía</sys:String>
+    <sys:String x:Key="Power.Subtitle">Controla el comportamiento energético de Windows y adapta el consumo a tus necesidades</sys:String>
+    <sys:String x:Key="Power.Group.sleep">Suspensión</sys:String>
+    <sys:String x:Key="Power.Group.processor">Procesador</sys:String>
+    <sys:String x:Key="Power.Group.display">Pantalla</sys:String>
+    <sys:String x:Key="Power.Group.saving">Ahorro de energía</sys:String>
+    <sys:String x:Key="Power.Group.other">Otros ajustes</sys:String>
+    <sys:String x:Key="Power.SourceTitle">Fuente de energía</sys:String>
+    <sys:String x:Key="Power.Source.Ac">Conectado a la corriente</sys:String>
+    <sys:String x:Key="Power.Source.Battery">Funcionando con batería</sys:String>
+    <sys:String x:Key="Power.NotesTitle">Notas de OpTicX</sys:String>
+    <sys:String x:Key="Power.NotesBody">Cada ajuste con nota de OpTicX muestra qué recomienda y su riesgo. Los que no tienen nota se cambian bajo tu responsabilidad.</sys:String>
+    <sys:String x:Key="Drivers.Title">Centro de controladores</sys:String>
+    <sys:String x:Key="Drivers.Subtitle">Consulta el estado de los controladores de tus dispositivos</sys:String>
+    <sys:String x:Key="Drivers.CheckUpdates">Buscar actualizaciones</sys:String>
 </ResourceDictionary>

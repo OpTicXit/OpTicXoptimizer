@@ -345,6 +345,26 @@ public class MainWindowSmokeTests : System.IDisposable
             foreach (var n in new[] { "Activar Seguro", "Personalizar Seguro", "Activar Hardcore", "Personalizar Hardcore", "Competitivo, Activo", "Extremo, Seleccionado" })
                 Assert.True(pnames.Contains(n), n + " not in " + string.Join("|", pnames));
             Assert.All(Descend<System.Windows.Controls.TextBlock>(w).Where(t => t.Text.StartsWith("No hay cambios")), t => Assert.False(t.IsVisible)); // extremo still has pending functions
+            // Power page: title, a group header and a setting name (and the AC/DC combo bindings must not error).
+            // The pages load off the UI thread and resume through the dispatcher: give this thread its context.
+            System.Threading.SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(System.Windows.Threading.Dispatcher.CurrentDispatcher));
+            vm.Navigate.Execute(Page.Power);
+            texts = PumpUntil(w, "Suspensión");
+            Assert.Contains("Administración de energía", texts);
+            Assert.Contains(texts, t => t.StartsWith("Controla el comportamiento energético"));
+            Assert.True(texts.Contains("Suspensión"), string.Join("|", texts));
+            foreach (var ex in Descend<System.Windows.Controls.Expander>(w)) ex.IsExpanded = true; // groups start collapsed; rows render once opened
+            texts = PumpUntil(w, "Tiempo para suspender");
+            Assert.Contains("Tiempo para suspender", texts);
+            // Drivers page: title, a status count label and a driver name.
+            vm.Navigate.Execute(Page.Drivers);
+            PumpUntil(w, "Display"); // the group header, once the drivers are read
+            foreach (var ex in Descend<System.Windows.Controls.Expander>(w)) ex.IsExpanded = true;
+            texts = PumpUntil(w, "AMD Radeon");
+            Assert.Contains("Centro de controladores", texts);
+            Assert.Contains("En uso", texts);
+            Assert.Contains("AMD Radeon", texts);
+            Assert.Contains("Buscar actualizaciones", Descend<OpTicX.App.Controls.PendingCard>(w).Select(c => c.Title));
             w.Close();
             Assert.Empty(listener.Msgs);
         }
@@ -356,11 +376,34 @@ public class MainWindowSmokeTests : System.IDisposable
         }
     });
 
+    // The pages read off the UI thread; keep pumping until the expected text is rendered (max ~5 s).
+    static List<string> PumpUntil(System.Windows.DependencyObject w, string text)
+    {
+        var texts = new List<string>();
+        for (int i = 0; i < 100; i++)
+        {
+            (w as System.Windows.UIElement).UpdateLayout(); Pump();
+            texts = new List<string>(); CollectText(w, texts);
+            if (texts.Contains(text)) break;
+            System.Threading.Thread.Sleep(50);
+        }
+        return texts;
+    }
+
     static void Pump()
     {
         var f = new System.Windows.Threading.DispatcherFrame();
         System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new System.Action(() => f.Continue = false));
         System.Windows.Threading.Dispatcher.PushFrame(f);
+    }
+
+    class FakePowerReader : OpTicX.Engine.Power.IPowerSettingsReader
+    {
+        public IReadOnlyList<OpTicX.Engine.Power.PowerSettingInfo> ReadAll(out IReadOnlyList<string> errors)
+        {
+            errors = new string[0];
+            return new[] { new OpTicX.Engine.Power.PowerSettingInfo { SubgroupGuid = "238c9fa8-0aad-41ed-83f4-97be242c8f20", SettingGuid = "9d7815a6-7ee4-497e-8888-515a05f02364", Name = "Tiempo para suspender", Options = new OpTicX.Engine.Power.PowerOption[0], Ac = 0, Dc = 0, Min = 0, Max = 100, Units = "min" } };
+        }
     }
 
     static CliContext FakeCtx(string dir)
@@ -381,8 +424,29 @@ public class MainWindowSmokeTests : System.IDisposable
         var fake = new OpTicX.Engine.Tests.Fakes.FakeChange("k", "7", "0", "1");
         var log = new OpTicX.Engine.Engine.ActivityLog(System.IO.Path.Combine(dir, "activity.txt"));
         log.Append(OpTicX.Engine.Engine.ActivityKind.Apply, "act-ok", true); log.Append(OpTicX.Engine.Engine.ActivityKind.Revert, "act-bad", false);
+        const string Display = "{4d36e968-e325-11ce-bfc1-08002be10318}", Cl = @"HKLM\SYSTEM\CurrentControlSet\Control\Class\" + Display;
+        var reg = new OpTicX.Engine.Tests.Fakes.FakeRegistry();
+        reg.Values[OpTicX.Engine.Tests.Fakes.FakeRegistry.K(Cl, "Class")] = "Display";
+        reg.Values[OpTicX.Engine.Tests.Fakes.FakeRegistry.K(Cl + @"\0000", "DriverDesc")] = "AMD Radeon";
+        reg.Values[OpTicX.Engine.Tests.Fakes.FakeRegistry.K(Cl + @"\0000", "ProviderName")] = "AMD";
+        reg.Values[OpTicX.Engine.Tests.Fakes.FakeRegistry.K(Cl + @"\0000", "DriverVersion")] = "2.0.0.0";
+        reg.Values[OpTicX.Engine.Tests.Fakes.FakeRegistry.K(Cl + @"\0000", "InfPath")] = "oem2.inf";
+        var blob = new byte[40];
+        System.Array.Copy(new System.Guid(Display).ToByteArray(), 0, blob, 8, 16);
+        System.Array.Copy(System.BitConverter.GetBytes(new System.DateTime(2026, 3, 5, 0, 0, 0, System.DateTimeKind.Utc).ToFileTimeUtc()), 0, blob, 24, 8);
+        System.Array.Copy(System.BitConverter.GetBytes((ulong)2 << 48), 0, blob, 32, 8);
+        const string Pk = @"HKLM\SYSTEM\DriverDatabase\DriverPackages\amdfendr.inf_amd64_new";
+        reg.Values[OpTicX.Engine.Tests.Fakes.FakeRegistry.K(Pk, "")] = "oem2.inf";
+        reg.Values[OpTicX.Engine.Tests.Fakes.FakeRegistry.K(Pk, "InfName")] = "amdfendr.inf";
+        reg.Values[OpTicX.Engine.Tests.Fakes.FakeRegistry.K(Pk, "Provider")] = "AMD";
+        reg.Values[OpTicX.Engine.Tests.Fakes.FakeRegistry.K(Pk, "Version")] = blob;
         return new CliContext
         {
+            PowerSettings = new FakePowerReader(),
+            DriverStore = new OpTicX.Engine.Drivers.DriverStoreReader(reg),
+            DriverNotes = OpTicX.Engine.Drivers.DriverNotes.From(new OpTicX.Engine.Drivers.DriverNotesData()),
+            DriverCleaner = new OpTicX.Engine.Drivers.DriverCleaner(new OpTicX.Engine.Tests.Fakes.FakeCommandRunner(), System.IO.Path.Combine(dir, "backups"), (n, l) => true, null,
+                d => 0L, () => 100L << 30, d => { }),
             Activity = log,
             ProfileFile = System.IO.Path.Combine(dir, "profile.txt"),
             Catalog = new Catalog { Tweaks = new List<TweakDefinition> { def, tamper } },

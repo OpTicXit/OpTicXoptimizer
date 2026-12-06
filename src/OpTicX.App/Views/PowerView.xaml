@@ -59,8 +59,61 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <DataTemplate x:Key="PowerRow" DataType="{x:Type vm:PowerSettingRowViewModel}">
+        <Border Style="{StaticResource Card}" Margin="0,4,0,0" Padding="12,8">
+            <StackPanel>
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <TextBlock Text="{DynamicResource Power.Ac}" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <ComboBox Style="{StaticResource OptionBox}" SelectedValue="{Binding Ac}" Margin="0,0,16,0"
+                              AutomationProperties.Name="{DynamicResource Power.Ac}" AutomationProperties.HelpText="{Binding Name}"/>
+                    <TextBox Style="{StaticResource NumberBox}" Text="{Binding Ac, UpdateSourceTrigger=LostFocus}" Margin="0,0,16,0"
+                             AutomationProperties.Name="{DynamicResource Power.Ac}" AutomationProperties.HelpText="{Binding Name}"/>
+                    <TextBlock Text="{DynamicResource Power.Dc}" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <ComboBox Style="{StaticResource OptionBox}" SelectedValue="{Binding Dc}"
+                              AutomationProperties.Name="{DynamicResource Power.Dc}" AutomationProperties.HelpText="{Binding Name}"/>
+                    <TextBox Style="{StaticResource NumberBox}" Text="{Binding Dc, UpdateSourceTrigger=LostFocus}"
+                             AutomationProperties.Name="{DynamicResource Power.Dc}" AutomationProperties.HelpText="{Binding Name}"/>
+                </StackPanel>
+                <TextBlock Text="{Binding RangeText}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <TextBlock Text="{Binding NoteText}" TextWrapping="Wrap" Foreground="{StaticResource AccentBrush}"/>
+                    <TextBlock Text="{Binding RecommendedText}" Margin="8,0,0,0" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock Style="{StaticResource RiskText}"/>
+                </StackPanel>
+                <WrapPanel Margin="0,8,0,0">
+                    <TextBlock Text="{Binding AcDefaultText}" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding ResetAc}" Margin="0,0,12,0"
+                            Content="{DynamicResource Power.ResetAc}" AutomationProperties.Name="{DynamicResource Power.ResetAc}" AutomationProperties.HelpText="{Binding Name}"/>
+                    <TextBlock Text="{Binding DcDefaultText}" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding ResetDc}" Margin="0,0,12,0"
+                            Content="{DynamicResource Power.ResetDc}" AutomationProperties.Name="{DynamicResource Power.ResetDc}" AutomationProperties.HelpText="{Binding Name}"/>
+                    <Button Style="{StaticResource HiddenToggle}" Command="{Binding ToggleHidden}"
+                            AutomationProperties.HelpText="{Binding Name}"/>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ErrorMessage}"/>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
     </UserControl.Resources>
     <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Power.Title}" Style="{StaticResource PageTitle}"/>
+        <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Power.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,16"/>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <Border Style="{StaticResource Card}" Width="320" Margin="0,0,12,12" Padding="16">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Power.SourceTitle}"/>
+                    <TextBlock Margin="0,8,0,0" Text="{Binding PowerSourceText}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Width="420" Margin="0,0,12,12" Padding="16">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Power.NotesTitle}"/>
+                    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Power.NotesBody}"/>
+                </StackPanel>
+            </Border>
+        </WrapPanel>
         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
             <TextBox Width="200" Margin="0,0,12,6" VerticalContentAlignment="Center"
                      Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
@@ -102,66 +155,17 @@
         <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Power.NothingToRestore}"
                    Visibility="{Binding NothingToRestore, Converter={StaticResource B2V}}"/>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-            <ItemsControl ItemsSource="{Binding Rows}" IsTabStop="False">
-                <ItemsControl.GroupStyle>
-                    <GroupStyle>
-                        <GroupStyle.ContainerStyle>
-                            <Style TargetType="GroupItem">
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="GroupItem">
-                                            <Expander Style="{StaticResource Collapsible}" AutomationProperties.Name="{Binding Name}">
-                                                <Expander.Header>
-                                                    <TextBlock FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}">
-                                                        <Run Text="{Binding Name, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding ItemCount, Mode=OneWay}"/>
-                                                    </TextBlock>
-                                                </Expander.Header>
-                                                <ItemsPresenter/>
-                                            </Expander>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </GroupStyle.ContainerStyle>
-                    </GroupStyle>
-                </ItemsControl.GroupStyle>
+            <ItemsControl ItemsSource="{Binding Groups}" IsTabStop="False">
                 <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="{x:Type vm:PowerSettingRowViewModel}">
-                        <Border Style="{StaticResource Card}" Margin="0,4,0,0" Padding="12,8">
-                            <StackPanel>
-                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                    <TextBlock Text="{DynamicResource Power.Ac}" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                    <ComboBox Style="{StaticResource OptionBox}" SelectedValue="{Binding Ac}" Margin="0,0,16,0"
-                                              AutomationProperties.Name="{DynamicResource Power.Ac}" AutomationProperties.HelpText="{Binding Name}"/>
-                                    <TextBox Style="{StaticResource NumberBox}" Text="{Binding Ac, UpdateSourceTrigger=LostFocus}" Margin="0,0,16,0"
-                                             AutomationProperties.Name="{DynamicResource Power.Ac}" AutomationProperties.HelpText="{Binding Name}"/>
-                                    <TextBlock Text="{DynamicResource Power.Dc}" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                    <ComboBox Style="{StaticResource OptionBox}" SelectedValue="{Binding Dc}"
-                                              AutomationProperties.Name="{DynamicResource Power.Dc}" AutomationProperties.HelpText="{Binding Name}"/>
-                                    <TextBox Style="{StaticResource NumberBox}" Text="{Binding Dc, UpdateSourceTrigger=LostFocus}"
-                                             AutomationProperties.Name="{DynamicResource Power.Dc}" AutomationProperties.HelpText="{Binding Name}"/>
-                                </StackPanel>
-                                <TextBlock Text="{Binding RangeText}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
-                                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                    <TextBlock Text="{Binding NoteText}" TextWrapping="Wrap" Foreground="{StaticResource AccentBrush}"/>
-                                    <TextBlock Text="{Binding RecommendedText}" Margin="8,0,0,0" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                    <TextBlock Style="{StaticResource RiskText}"/>
-                                </StackPanel>
-                                <WrapPanel Margin="0,8,0,0">
-                                    <TextBlock Text="{Binding AcDefaultText}" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding ResetAc}" Margin="0,0,12,0"
-                                            Content="{DynamicResource Power.ResetAc}" AutomationProperties.Name="{DynamicResource Power.ResetAc}" AutomationProperties.HelpText="{Binding Name}"/>
-                                    <TextBlock Text="{Binding DcDefaultText}" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding ResetDc}" Margin="0,0,12,0"
-                                            Content="{DynamicResource Power.ResetDc}" AutomationProperties.Name="{DynamicResource Power.ResetDc}" AutomationProperties.HelpText="{Binding Name}"/>
-                                    <Button Style="{StaticResource HiddenToggle}" Command="{Binding ToggleHidden}"
-                                            AutomationProperties.HelpText="{Binding Name}"/>
-                                </WrapPanel>
-                                <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ErrorMessage}"/>
-                            </StackPanel>
-                        </Border>
+                    <DataTemplate DataType="{x:Type vm:PowerGroup}">
+                        <Expander Style="{StaticResource Collapsible}" AutomationProperties.Name="{Binding Title}">
+                            <Expander.Header>
+                                <TextBlock FontWeight="SemiBold" FontSize="16" Foreground="{StaticResource TextBrush}">
+                                    <Run Text="{Binding Title, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Rows.Count, Mode=OneWay}"/>
+                                </TextBlock>
+                            </Expander.Header>
+                            <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource PowerRow}" IsTabStop="False"/>
+                        </Expander>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

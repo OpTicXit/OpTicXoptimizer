@@ -1,7 +1,8 @@
 <UserControl x:Class="OpTicX.App.Views.DriversView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="clr-namespace:OpTicX.App.ViewModels">
+             xmlns:vm="clr-namespace:OpTicX.App.ViewModels"
+             xmlns:ctl="clr-namespace:OpTicX.App.Controls">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="B2V"/>
         <Style x:Key="Collapsible" TargetType="Expander">
@@ -35,6 +36,35 @@
         </Style>
     </UserControl.Resources>
     <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Drivers.Title}" Style="{StaticResource PageTitle}"/>
+        <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Drivers.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,8"/>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+            <Border Style="{StaticResource Card}" Width="160" Margin="0,0,12,12" Padding="16">
+                <StackPanel>
+                    <TextBlock FontSize="24" FontWeight="SemiBold" Text="{Binding InUseCount, Mode=OneWay}"/>
+                    <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Drivers.Status.InUse}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Width="160" Margin="0,0,12,12" Padding="16">
+                <StackPanel>
+                    <TextBlock FontSize="24" FontWeight="SemiBold" Text="{Binding WindowsCount, Mode=OneWay}"/>
+                    <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Drivers.Status.Windows}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Width="160" Margin="0,0,12,12" Padding="16">
+                <StackPanel>
+                    <TextBlock FontSize="24" FontWeight="SemiBold" Text="{Binding OldVersionCount, Mode=OneWay}"/>
+                    <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Drivers.Status.OldVersion}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Width="160" Margin="0,0,12,12" Padding="16">
+                <StackPanel>
+                    <TextBlock FontSize="24" FontWeight="SemiBold" Text="{Binding UnusedCount, Mode=OneWay}"/>
+                    <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Drivers.Status.Unused}"/>
+                </StackPanel>
+            </Border>
+            <ctl:PendingCard Title="{DynamicResource Drivers.CheckUpdates}" Icon="&#xE895;" Width="220" Margin="0,0,12,12"/>
+        </WrapPanel>
         <TextBlock DockPanel.Dock="Top" Style="{StaticResource Muted}" Margin="0,0,0,12" Text="{DynamicResource Drivers.Intro}"/>
         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
             <TextBox Width="200" Margin="0,0,12,6" VerticalContentAlignment="Center"

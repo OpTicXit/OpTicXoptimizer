@@ -129,6 +129,12 @@ public class DriversViewModelTests : IDisposable
         Assert.Equal("1.0.0.0", old.VersionText);
     }
 
+    [Fact] public void CountsByStatus_MatchEntries()
+    {
+        var c = Vm().CountsByStatus;
+        Assert.Equal(new[] { 1, 0, 1, 0 }, new[] { c[DriverStatus.InUse], c[DriverStatus.Windows], c[DriverStatus.OldVersion], c[DriverStatus.Unused] });
+    }
+
     [Fact] public void Only_old_and_unused_filter()
     {
         var v = Vm();

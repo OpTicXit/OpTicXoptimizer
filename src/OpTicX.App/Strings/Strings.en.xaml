@@ -132,7 +132,6 @@
     <sys:String x:Key="Uninstall.Done">OpTicXoptimizer menu has been uninstalled. If you reverted the changes, restart the PC to finish.</sys:String>
     <sys:String x:Key="Uninstall.Error">Could not uninstall. Details are in the log.</sys:String>
     <sys:String x:Key="Nav.Drivers">Drivers</sys:String>
-    <sys:String x:Key="Drivers.Title">Drivers</sys:String>
     <sys:String x:Key="Drivers.Intro">Every driver on this PC, with its pros and cons. Only drivers no device uses can be removed, and a backup is saved first.</sys:String>
     <sys:String x:Key="Drivers.Search">Search…</sys:String>
     <sys:String x:Key="Drivers.OnlyOld">Only old and unused</sys:String>
@@ -311,4 +310,19 @@
     <sys:String x:Key="Cat.Name.security">Security</sys:String>
     <sys:String x:Key="Cat.Name.services">Services</sys:String>
     <sys:String x:Key="Cat.Name.system">System</sys:String>
+    <sys:String x:Key="Power.Title">Power management</sys:String>
+    <sys:String x:Key="Power.Subtitle">Control how Windows uses power and adapt consumption to your needs</sys:String>
+    <sys:String x:Key="Power.Group.sleep">Sleep</sys:String>
+    <sys:String x:Key="Power.Group.processor">Processor</sys:String>
+    <sys:String x:Key="Power.Group.display">Display</sys:String>
+    <sys:String x:Key="Power.Group.saving">Energy saving</sys:String>
+    <sys:String x:Key="Power.Group.other">Other settings</sys:String>
+    <sys:String x:Key="Power.SourceTitle">Power source</sys:String>
+    <sys:String x:Key="Power.Source.Ac">Plugged in</sys:String>
+    <sys:String x:Key="Power.Source.Battery">Running on battery</sys:String>
+    <sys:String x:Key="Power.NotesTitle">OpTicX notes</sys:String>
+    <sys:String x:Key="Power.NotesBody">Each setting with an OpTicX note shows what it recommends and its risk. Settings without a note are changed at your own risk.</sys:String>
+    <sys:String x:Key="Drivers.Title">Driver center</sys:String>
+    <sys:String x:Key="Drivers.Subtitle">Check the state of your devices&apos; drivers</sys:String>
+    <sys:String x:Key="Drivers.CheckUpdates">Check for updates</sys:String>
 </ResourceDictionary>

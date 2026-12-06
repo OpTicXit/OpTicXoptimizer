@@ -14,6 +14,13 @@ using OpTicX.Engine.Power;
 
 namespace OpTicX.App.ViewModels
 {
+    public class PowerGroup
+    {
+        public string TitleKey { get; set; }
+        public string Title { get; set; }
+        public IReadOnlyList<PowerSettingRowViewModel> Rows { get; set; }
+    }
+
     public class PowerViewModel : ObservableObject
     {
         readonly IPowerSettingsReader reader;
@@ -21,6 +28,14 @@ namespace OpTicX.App.ViewModels
         readonly CliContext ctx;
         readonly OperationRunner runner;
         readonly Localizer loc;
+        readonly Func<bool> onBattery;
+        static readonly string[][] KnownGroups =
+        {
+            new[] { "sleep", "238c9fa8-0aad-41ed-83f4-97be242c8f20" },
+            new[] { "processor", "54533251-82be-4824-96c1-47b60b740d00" },
+            new[] { "display", "7516b95f-f776-4464-8c53-06167f40cc99" },
+            new[] { "saving", "de830923-a562-41af-a086-e3a2c6bad2da" },
+        };
         readonly ObservableCollection<PowerSettingRowViewModel> items = new ObservableCollection<PowerSettingRowViewModel>();
         readonly ListCollectionView view;
         readonly RelayCommand confirmRestore;
@@ -30,8 +45,9 @@ namespace OpTicX.App.ViewModels
         bool showHidden = true, onlyOpTicX;
         IReadOnlyList<string> errors = new string[0];
 
-        public PowerViewModel(IPowerSettingsReader reader, PowerNotes notes, CliContext ctx, OperationRunner runner, Localizer loc)
+        public PowerViewModel(IPowerSettingsReader reader, PowerNotes notes, CliContext ctx, OperationRunner runner, Localizer loc, Func<bool> onBattery = null)
         {
+            this.onBattery = onBattery ?? PowerStatus.OnBattery;
             this.reader = reader; this.notes = notes; this.ctx = ctx; this.runner = runner; this.loc = loc;
             view = new ListCollectionView(items) { Filter = Matches };
             view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(PowerSettingRowViewModel.Subgroup)));
@@ -48,7 +64,7 @@ namespace OpTicX.App.ViewModels
                 reload.RaiseCanExecuteChanged(); restore.RaiseCanExecuteChanged(); confirmRestore.RaiseCanExecuteChanged();
                 foreach (var r in items) r.OnRunnerBusyChanged();
             };
-            loc.LanguageChanged += (s, e) => { foreach (var r in items) r.OnLanguageChanged(); };
+            loc.LanguageChanged += (s, e) => { foreach (var r in items) r.OnLanguageChanged(); Raise(nameof(Groups)); Raise(nameof(PowerSourceText)); };
             if (!runner.IsBusy) { var started = ReloadAsync(null); }
             else
             {
@@ -60,6 +76,20 @@ namespace OpTicX.App.ViewModels
         }
 
         public ICollectionView Rows => view;
+
+        // Visible rows by power subgroup (sleep, processor, display, saving); any other subgroup goes to "other", never dropped.
+        public IReadOnlyList<PowerGroup> Groups =>
+            new[] { "sleep", "processor", "display", "saving", "other" }
+                .Select(k => new PowerGroup { TitleKey = "Power.Group." + k, Title = loc.Text("Power.Group." + k), Rows = items.Where(r => Matches(r) && GroupOf(r) == k).OrderBy(r => r.Name).ToList() })
+                .Where(g => g.Rows.Count > 0).ToList();
+
+        static string GroupOf(PowerSettingRowViewModel r)
+        {
+            var g = KnownGroups.FirstOrDefault(k => string.Equals(k[1], r.Info.SubgroupGuid, StringComparison.OrdinalIgnoreCase));
+            return g == null ? "other" : g[0];
+        }
+
+        public string PowerSourceText => loc.Text(onBattery() ? "Power.Source.Battery" : "Power.Source.Ac");
         public IReadOnlyList<string> Errors { get => errors; private set { if (Set(ref errors, value)) Raise(nameof(HasErrors)); } }
         public bool HasErrors => errors.Count > 0;
         public ICommand Reload { get; }
@@ -75,9 +105,9 @@ namespace OpTicX.App.ViewModels
         public bool ShowRestoreConfirm => pendingRestoreCount > 0;
         public bool NothingToRestore { get => nothingToRestore; private set => Set(ref nothingToRestore, value); }
 
-        public string Search { get => search; set { if (Set(ref search, value ?? "")) view.Refresh(); } }
-        public bool ShowHidden { get => showHidden; set { if (Set(ref showHidden, value)) view.Refresh(); } }
-        public bool OnlyOpTicX { get => onlyOpTicX; set { if (Set(ref onlyOpTicX, value)) view.Refresh(); } }
+        public string Search { get => search; set { if (Set(ref search, value ?? "")) { view.Refresh(); Raise(nameof(Groups)); } } }
+        public bool ShowHidden { get => showHidden; set { if (Set(ref showHidden, value)) { view.Refresh(); Raise(nameof(Groups)); } } }
+        public bool OnlyOpTicX { get => onlyOpTicX; set { if (Set(ref onlyOpTicX, value)) { view.Refresh(); Raise(nameof(Groups)); } } }
 
         bool Matches(object o)
         {
@@ -104,9 +134,10 @@ namespace OpTicX.App.ViewModels
             {
                 PowerNote n = null;
                 if (notes != null) notes.TryGet(i.SettingGuid, out n);
-                items.Add(new PowerSettingRowViewModel(i, n, ctx, runner, loc, () => { if (!showHidden) view.Refresh(); }));
+                items.Add(new PowerSettingRowViewModel(i, n, ctx, runner, loc, () => { if (!showHidden) { view.Refresh(); Raise(nameof(Groups)); } }));
             }
             Errors = all;
+            Raise(nameof(Groups)); Raise(nameof(PowerSourceText));
         }
 
         // First step of "Restaurar todo": count what would be reverted (it includes changes a profile made) and ask.
