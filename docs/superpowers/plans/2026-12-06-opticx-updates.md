@@ -98,7 +98,7 @@
 
 - [ ] Run `--make-update-key`; rebuild Release; run `--release` (verifies signature); build playbook.
 - [ ] `LICENSE` (all rights reserved, own text), README line, smoke test §20.
-- [ ] Checks: `git log --all -- analisis` empty; history grep for the real email, "SSS", `C:\\Users\\` in blobs and messages → clean or fixed.
+- [ ] Checks: `git log --all -- analisis` empty; history grep for the real email, the Windows username, `C:\\Users\\` in blobs and messages → clean or fixed.
 - [ ] Final review (opus) + fixes; merge to main.
 - [ ] **Stop: ask the author** before rewrite+force push+public.
 - [ ] Rewrite author/committer to noreply on all refs; force push; `gh repo edit --visibility public`; `gh release create v0.2.0` with assets.
