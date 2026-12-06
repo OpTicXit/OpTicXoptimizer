@@ -17,14 +17,16 @@ namespace OpTicX.Engine.Install
         readonly string _startMenuDir;
         readonly string _desktopDir;
         readonly Action<string> _scheduleDelete;
+        readonly Action<string> _closeRunning;
 
         public string TargetDir { get; }
         string Exe => Path.Combine(TargetDir, ExeName);
         string Lnk => Path.Combine(_startMenuDir, DisplayName + ".lnk");
         string DesktopLnk => Path.Combine(_desktopDir, "OpTicX.lnk");
 
-        public Installer(IRegistry registry, IShortcuts shortcuts, string targetDir, string startMenuDir, string desktopDir, Action<string> scheduleDelete)
+        public Installer(IRegistry registry, IShortcuts shortcuts, string targetDir, string startMenuDir, string desktopDir, Action<string> scheduleDelete, Action<string> closeRunning = null)
         {
+            _closeRunning = closeRunning ?? (_ => { });
             _registry = registry;
             _shortcuts = shortcuts;
             TargetDir = Path.GetFullPath(targetDir);
@@ -44,7 +46,24 @@ namespace OpTicX.Engine.Install
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 WorkingDirectory = Path.GetTempPath(), // not inside dir, or rmdir cannot remove it
-            })?.Dispose());
+            })?.Dispose(),
+            CloseRunningApp);
+
+        // An open (or hung) app locks its DLLs and the copy stops halfway, so instances running from dir are closed first.
+        static void CloseRunningApp(string dir)
+        {
+            var prefix = Path.GetFullPath(dir).TrimEnd('\\') + "\\";
+            foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(ExeName)))
+                using (p)
+                {
+                    try
+                    {
+                        if (!p.MainModule.FileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
+                        if (!p.CloseMainWindow() || !p.WaitForExit(5000)) { p.Kill(); p.WaitForExit(10000); }
+                    }
+                    catch (Exception e) when (e is InvalidOperationException || e is System.ComponentModel.Win32Exception) { } // already gone or not ours to read
+                }
+        }
 
         // Retries for about two minutes: the app (and its final message box) may keep its exe locked until the user closes it.
         public static string DeleteCommandLine(string dir)
@@ -59,6 +78,7 @@ namespace OpTicX.Engine.Install
             if (!File.Exists(Path.Combine(source, ExeName))) throw new InvalidOperationException(ExeName + " not found in " + source + "; nothing installed.");
             if (!string.Equals(source, Norm(TargetDir), StringComparison.OrdinalIgnoreCase))
             {
+                _closeRunning(TargetDir);
                 foreach (var sub in new[] { "catalog", "catalog-notes" })
                 {
                     var d = Path.Combine(TargetDir, sub);

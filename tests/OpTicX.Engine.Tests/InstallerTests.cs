@@ -49,6 +49,16 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("OpTicXoptimizer menu", Reg("DisplayName"));
         }
 
+        // A running app locks its DLLs: the installer closes it before copying anything.
+        [Fact] public void Install_ClosesRunningAppBeforeCopying()
+        {
+            string closed = null; var copiedFirst = false;
+            var inst = new Installer(_reg, _links, _dst, _menu, _desk, _scheduled.Add, d => { closed = d; copiedFirst = File.Exists(Exe); });
+            inst.Install(_src);
+            Assert.Equal(Path.GetFullPath(_dst), closed);
+            Assert.False(copiedFirst);
+        }
+
         [Fact] public void Install_CreatesDesktopShortcut_UninstallDeletesIt()
         {
             var lnk = Path.Combine(_desk, "OpTicX.lnk");
