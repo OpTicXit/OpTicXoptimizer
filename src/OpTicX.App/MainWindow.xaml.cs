@@ -27,6 +27,7 @@ namespace OpTicX.App
             };
             DataContextChanged += (s, e) =>
             {
+                if (e.NewValue is ViewModels.MainViewModel m) m.Toast += t => Toasts.Show(t, ToastKind.Info);
                 if (e.NewValue is INotifyPropertyChanged n)
                     n.PropertyChanged += (_, a) => { if (a.PropertyName == "CurrentContent") PlayPageTransition(); };
             };

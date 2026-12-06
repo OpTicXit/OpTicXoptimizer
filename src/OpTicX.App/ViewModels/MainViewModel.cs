@@ -35,7 +35,10 @@ namespace OpTicX.App.ViewModels
             this.confirm = confirm;
             this.liveFactory = liveFactory ?? (() => new LiveReadings(new WindowsCounters(), null));
             Localizer = localizer;
-            Settings = new SettingsViewModel(localizer, s => Context?.Log?.Invoke(s));
+            // Context loads below; the callbacks read it lazily so Settings stays usable when the catalog failed.
+            Settings = new SettingsViewModel(localizer, s => Context?.Log?.Invoke(s), IsAdministrator, WindowsBuild(), confirm,
+                () => Context == null ? 1 : Cli.Run(new[] { "--revert-all" }, Context, System.IO.TextWriter.Null),
+                key => Toast?.Invoke(localizer.Text(key)), () => catalog?.RefreshAll.Execute(null), runner);
             var errors = new List<string>();
             try
             {
@@ -54,6 +57,25 @@ namespace OpTicX.App.ViewModels
                 CurrentPage = Page.Catalog;
             }, _ => IsLoaded);
             OpenSettings = new RelayCommand(_ => CurrentPage = Page.Settings);
+        }
+
+        // The window shows this text as a toast.
+        public event Action<string> Toast;
+
+        static bool IsAdministrator()
+        {
+            try { using (var id = System.Security.Principal.WindowsIdentity.GetCurrent()) return new System.Security.Principal.WindowsPrincipal(id).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator); }
+            catch { return false; }
+        }
+
+        static int WindowsBuild()
+        {
+            try
+            {
+                using (var k = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64).OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
+                    return int.TryParse(k?.GetValue("CurrentBuildNumber") as string, out var b) ? b : 0;
+            }
+            catch { return 0; }
         }
 
         public CliContext Context { get; }

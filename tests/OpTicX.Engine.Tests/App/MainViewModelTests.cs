@@ -402,6 +402,17 @@ public class MainWindowSmokeTests : System.IDisposable
             Assert.Contains("Centro de configuración del ratón", texts);
             var titles = Descend<OpTicX.App.Controls.PendingCard>(w).Select(c => c.Title).ToList();
             foreach (var n in new[] { "Velocidad del puntero", "Precisión", "Desplazamiento", "Botones" }) Assert.Contains(n, titles);
+            // Settings: five sections, revert-all button, admin status and version (revert-all is never invoked).
+            vm.Navigate.Execute(Page.Settings);
+            w.UpdateLayout(); Pump();
+            texts = new List<string>(); CollectText(w, texts);
+            foreach (var n in new[] { "Ajustes", "General", "Apariencia", "Aplicación", "Seguridad", "Sistema", "Acerca de OpTicX" }) Assert.Contains(n, texts);
+            var snames = Descend<System.Windows.Controls.Button>(w).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)).ToList();
+            foreach (var n in new[] { "Revertir todo", "Abrir registro", "Español", "English" }) Assert.Contains(n, snames);
+            Assert.Contains(texts, t => t.StartsWith("Sí, se ejecuta") || t.StartsWith("No, faltan"));
+            Assert.Contains(texts, t => t == vm.Settings.Version);
+            var stitles = Descend<OpTicX.App.Controls.PendingCard>(w).Select(c => c.Title).ToList();
+            foreach (var n in new[] { "Inicio de la aplicación", "Comportamiento de la ventana", "Buscar actualizaciones" }) Assert.Contains(n, stitles);
             w.Close();
             Assert.Empty(listener.Msgs);
         }
