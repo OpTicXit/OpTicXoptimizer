@@ -54,6 +54,9 @@ namespace OpTicX.App.ViewModels
 
         bool TypedOk() => string.Equals(confirmText.Trim(), "Hardcore", StringComparison.OrdinalIgnoreCase);
 
+        // Same path as picking the card: warnings included.
+        public void OpenReviewFor(string id) => ChooseProfile(id);
+
         void ChooseProfile(string id)
         {
             Review = null;

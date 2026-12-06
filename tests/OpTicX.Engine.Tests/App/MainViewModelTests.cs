@@ -279,7 +279,8 @@ public class MainWindowSmokeTests : System.IDisposable
             app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Theme.xaml"));
             app.Resources.MergedDictionaries.Add(Sta.Load("Strings/Strings.es.xaml"));
             var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opticx-" + System.IO.Path.GetRandomFileName());
-            var vm = new MainViewModel(() => FakeCtx(dir), new Localizer(System.IO.Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("es-ES")));
+            var vm = new MainViewModel(() => FakeCtx(dir), new Localizer(System.IO.Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("es-ES")),
+                liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(new OpTicX.Engine.Tests.Fakes.FakeCounters(), () => new List<OpTicX.Engine.SystemAccess.DriveUsage>(), (_, a) => new System.IO.MemoryStream()));
             var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
             w.Show(); w.UpdateLayout();
             Pump();

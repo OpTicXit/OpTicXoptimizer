@@ -7,6 +7,7 @@ using System.Windows.Input;
 using OpTicX.App.Infrastructure;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Engine;
+using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.App.ViewModels
 {
@@ -26,10 +27,13 @@ namespace OpTicX.App.ViewModels
         MouseTestViewModel mouse;
         readonly OperationRunner runner = new OperationRunner();
         readonly Func<string, bool> confirm;
+        readonly Func<LiveReadings> liveFactory;
+        LiveReadings live; // one per app, owned here (Overclock shares it later)
 
-        public MainViewModel(Func<CliContext> loadContext, Localizer localizer, Func<string, bool> confirm = null)
+        public MainViewModel(Func<CliContext> loadContext, Localizer localizer, Func<string, bool> confirm = null, Func<LiveReadings> liveFactory = null)
         {
             this.confirm = confirm;
+            this.liveFactory = liveFactory ?? (() => new LiveReadings(new WindowsCounters(), null));
             Localizer = localizer;
             Settings = new SettingsViewModel(localizer, s => Context?.Log?.Invoke(s));
             var errors = new List<string>();
@@ -75,11 +79,31 @@ namespace OpTicX.App.ViewModels
         public Page CurrentPage
         {
             get => currentPage;
-            private set { if (Set(ref currentPage, value)) { if (value == Page.Home) home?.Refresh(); Raise(nameof(CurrentContent)); } }
+            private set { if (Set(ref currentPage, value)) { if (value == Page.Home) home?.Refresh(); else home?.OnHidden(); Raise(nameof(CurrentContent)); if (value == Page.Home) home?.OnShown(); } }
         }
 
         // Catalog, Home and Profiles are built on first visit (they read system state) and share the catalog rows.
         public CatalogViewModel Catalog => catalog ?? (catalog = BuildCatalog());
+
+        void OpenReview(string id)
+        {
+            CurrentPage = Page.Profiles;
+            (CurrentContent as ProfilesViewModel)?.OpenReviewFor(id);
+        }
+
+        // Product name and build from the registry (read only); null when unreadable.
+        static string WindowsName()
+        {
+            using (var k = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64).OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
+            {
+                var name = k?.GetValue("ProductName") as string; var build = k?.GetValue("CurrentBuildNumber") as string;
+                return name == null ? null : build == null ? name : name + " (" + build + ")";
+            }
+        }
+
+        // Called by the window when it is minimised / restored.
+        public void PauseLive() => home?.OnHidden();
+        public void ResumeLive() { if (currentPage == Page.Home) home?.OnShown(); }
 
         CatalogViewModel BuildCatalog()
         {
@@ -92,7 +116,8 @@ namespace OpTicX.App.ViewModels
         public object CurrentContent =>
             currentPage == Page.Settings ? Settings
             : currentPage == Page.Catalog && IsLoaded ? Catalog
-            : currentPage == Page.Home && IsLoaded ? home ?? (home = new HomeViewModel(Catalog.Rows, Context.ProfileFile, Localizer, () => Navigate.Execute(Page.Profiles)))
+            : currentPage == Page.Home && IsLoaded ? home ?? (home = new HomeViewModel(Catalog.Rows, Context.ProfileFile, Localizer, () => Navigate.Execute(Page.Profiles), OpenReview,
+                    live ?? (live = liveFactory()), Context.Activity, Context.Hardware, WindowsName, Environment.UserName))
             : currentPage == Page.Profiles && IsLoaded ? profiles ?? (profiles = new ProfilesViewModel(Catalog.Rows, Context, runner, Localizer))
             : currentPage == Page.Mouse && IsLoaded ? mouse ?? (mouse = new MouseTestViewModel(Localizer, s => Context?.Log?.Invoke(s)))
             : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer))

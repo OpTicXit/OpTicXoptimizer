@@ -18,6 +18,13 @@ namespace OpTicX.App
             SizeChanged += (s, e) => IsCompact = ActualWidth < 1200;
             // A maximized chrome window overhangs the screen by its resize border.
             StateChanged += (s, e) => Frame.Margin = WindowState == WindowState.Maximized ? new Thickness(SystemParameters.WindowResizeBorderThickness.Left + 1) : new Thickness(0);
+            // Live readings run only while Home is visible and the window is not minimised.
+            Loaded += (s, e) => (DataContext as ViewModels.MainViewModel)?.ResumeLive();
+            StateChanged += (s, e) =>
+            {
+                if (WindowState == WindowState.Minimized) (DataContext as ViewModels.MainViewModel)?.PauseLive();
+                else (DataContext as ViewModels.MainViewModel)?.ResumeLive();
+            };
             DataContextChanged += (s, e) =>
             {
                 if (e.NewValue is INotifyPropertyChanged n)
