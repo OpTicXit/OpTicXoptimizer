@@ -73,7 +73,13 @@ namespace OpTicX.App.ViewModels
             {
                 var staging = await Task.Run(() => stage(u));
                 log("update | staged " + u.Version.ToString(3));
-                startSelfUpdate(staging);
+                try { startSelfUpdate(staging); }
+                catch (Exception e)
+                {
+                    log("update | hand-off failed | " + e.Message);
+                    Status("Update.HandOffFailed");
+                    toast(T("Update.HandOffFailed"));
+                }
             }
             catch (UpdateRejectedException e)
             {

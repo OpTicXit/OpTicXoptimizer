@@ -63,6 +63,14 @@ namespace OpTicX.Engine.Tests
             Assert.True(File.Exists(Path.Combine(staging, "OpTicX.Cli.exe")));
         }
 
+        [Fact] public void Stage_SecuresUpdatesFolderFirst()
+        {
+            Publish();
+            var secured = new List<string>();
+            new UpdateInstaller(_src, Root, new[] { Key.PublicXml }, secured.Add).Stage(_u);
+            Assert.Equal(new[] { _dir, Root }, secured);
+        }
+
         [Fact] public void WrongKey_RejectedSignature() { Publish(signWith: Other.PrivateXml); Assert.Equal("signature", Rejected().Reason); }
 
         [Fact] public void TamperedManifest_RejectedSignature()
@@ -106,7 +114,7 @@ namespace OpTicX.Engine.Tests
         string Content => File.ReadAllText(Path.Combine(Install, "OpTicXoptimizer.exe"));
 
         SelfUpdate Make(Action<string> install, Func<bool> running = null) =>
-            new SelfUpdate(Install, install, running ?? (() => false), (exe, arg) => _launched.Add(arg), ms => _slept += ms);
+            new SelfUpdate(Install, Path.Combine(_dir, "updates"), install, running ?? (() => false), (exe, arg) => _launched.Add(arg), ms => _slept += ms);
 
         static void Copy(string from, string to)
         {
@@ -139,7 +147,48 @@ namespace OpTicX.Engine.Tests
             Assert.False(installed);
             Assert.Equal("old", Content);
             Assert.True(_slept >= SelfUpdate.WaitMs);
+            Assert.Empty(_launched); // the old app is still open: no second instance
+        }
+
+        [Fact] public void StagingOutsideUpdatesFolder_Refused()
+        {
+            var other = Path.Combine(_dir, "elsewhere", "staging");
+            Directory.CreateDirectory(other);
+            var installed = false;
+            Assert.Equal(2, Make(s => installed = true).Run(other));
+            Assert.False(installed);
+            Assert.True(Directory.Exists(Path.Combine(_dir, "elsewhere")));
+        }
+
+        [Fact] public void Recover_PutsOldBack_WhenSwapWasCutShort()
+        {
+            Directory.Move(Install, Install + ".old");
+            Directory.CreateDirectory(Install); // partial copy, no exe
+            Make(s => { }).Recover();
+            Assert.Equal("old", Content);
+            Assert.False(Directory.Exists(Install + ".old"));
+        }
+
+        [Fact] public void InstallFails_RestoreRetriesAfterTransientLock()
+        {
+            var lockFile = Path.Combine(Install, "locked");
+            FileStream held = null;
+            var su = new SelfUpdate(Install, Path.Combine(_dir, "updates"),
+                s => { Directory.CreateDirectory(Install); held = File.Create(lockFile); throw new IOException("disk"); },
+                () => false, (exe, arg) => _launched.Add(arg), ms => { _slept += ms; held?.Dispose(); held = null; });
+            Assert.Equal(1, su.Run(Staging));
+            Assert.Equal("old", Content);
             Assert.Equal(new[] { SelfUpdate.FailedArg }, _launched);
+        }
+
+        [Fact] public void PrepareRunner_CopiesCliAndDllsBesideStaging()
+        {
+            File.WriteAllText(Path.Combine(Staging, "OpTicX.Cli.exe"), "cli");
+            File.WriteAllText(Path.Combine(Staging, "OpTicX.Engine.dll"), "dll");
+            var exe = UpdateInstaller.PrepareRunner(Staging);
+            Assert.Equal(Path.Combine(_dir, "updates", "0.3.0", "runner", "OpTicX.Cli.exe"), exe);
+            Assert.True(File.Exists(Path.Combine(Path.GetDirectoryName(exe), "OpTicX.Engine.dll")));
+            Assert.False(File.Exists(Path.Combine(Path.GetDirectoryName(exe), "OpTicXoptimizer.exe")));
         }
 
         [Fact] public void CliArgs_SelfUpdate()

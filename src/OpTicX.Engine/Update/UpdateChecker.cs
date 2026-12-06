@@ -64,6 +64,7 @@ namespace OpTicX.Engine.Update
     {
         public const string LatestUrl = "https://api.github.com/repos/OpTicXit/OpTicXoptimizer/releases/latest";
         const int TimeoutMs = 15000;
+        const long MaxBytes = 200L * 1024 * 1024; // the app zip is well under 1 MB
 
 #pragma warning disable 0649 // set by the serializer
         [DataContract] class Asset { [DataMember(Name = "name")] public string Name; [DataMember(Name = "browser_download_url")] public string Url; }
@@ -95,7 +96,12 @@ namespace OpTicX.Engine.Update
             using (var s = resp.GetResponseStream())
             using (var ms = new MemoryStream())
             {
-                s.CopyTo(ms);
+                var buf = new byte[81920];
+                for (int n; (n = s.Read(buf, 0, buf.Length)) > 0;)
+                {
+                    ms.Write(buf, 0, n);
+                    if (ms.Length > MaxBytes) throw new InvalidDataException("download larger than " + MaxBytes + " bytes");
+                }
                 return ms.ToArray();
             }
         }

@@ -6,63 +6,91 @@ using OpTicX.Engine.Install;
 
 namespace OpTicX.Engine.Update
 {
-    // Runs from a temp copy of the CLI: swaps the install folder for the staged one, or leaves the old one in place.
+    // Runs from the admin-only runner folder: swaps the install folder for the staged one, or leaves the old one in place.
     public class SelfUpdate
     {
         public const string AfterUpdateArg = "--after-update";
         public const string FailedArg = "--update-failed";
-        public const int WaitMs = 60000, StepMs = 500;
+        public const int WaitMs = 60000, StepMs = 500, Tries = 10;
 
         readonly string _installDir;
+        readonly string _updatesRoot;
         readonly Action<string> _install;
         readonly Func<bool> _appRunning;
         readonly Action<string, string> _launch;
         readonly Action<int> _sleep;
         readonly Action<string> _log;
 
-        public SelfUpdate(string installDir, Action<string> install, Func<bool> appRunning, Action<string, string> launch, Action<int> sleep, Action<string> log = null)
+        public SelfUpdate(string installDir, string updatesRoot, Action<string> install, Func<bool> appRunning, Action<string, string> launch, Action<int> sleep, Action<string> log = null)
         {
             _installDir = Path.GetFullPath(installDir).TrimEnd('\\', '/');
+            _updatesRoot = Path.GetFullPath(updatesRoot).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
             _install = install; _appRunning = appRunning; _launch = launch; _sleep = sleep; _log = log ?? (_ => { });
         }
 
         string Exe => Path.Combine(_installDir, "OpTicXoptimizer.exe");
         string Old => _installDir + ".old";
 
+        void Log(string m) { try { _log(m); } catch { } }
+        void Launch(string arg) { try { _launch(Exe, arg); } catch (Exception e) { Log("self-update | relaunch failed | " + e.Message); } }
+
+        // Transient locks (antivirus, Explorer reading the new shortcut) clear within seconds.
+        bool Retry(Action a, string what)
+        {
+            for (var i = 1; ; i++)
+            {
+                try { a(); return true; }
+                catch (Exception e) when (i < Tries) { Log("self-update | retry " + what + " | " + e.Message); _sleep(StepMs); }
+                catch (Exception e) { Log("self-update | " + what + " failed | " + e.Message); return false; }
+            }
+        }
+
+        // A swap cut short (power loss) leaves the good copy in .old; put it back before anything else.
+        public void Recover()
+        {
+            if (!File.Exists(Exe) && File.Exists(Path.Combine(Old, "OpTicXoptimizer.exe")))
+            {
+                Log("self-update | recovering previous version");
+                if (Directory.Exists(_installDir)) Retry(() => Directory.Delete(_installDir, true), "delete partial");
+                Retry(() => Directory.Move(Old, _installDir), "restore");
+            }
+        }
+
         /// <returns>0 updated, 1 failed and restored, 2 aborted before touching anything.</returns>
         public int Run(string staging)
         {
+            var stagingFull = Path.GetFullPath(staging).TrimEnd('\\', '/');
+            if (!stagingFull.StartsWith(_updatesRoot, StringComparison.OrdinalIgnoreCase)) { Log("self-update | staging outside updates folder: " + staging); return 2; }
+            Recover();
             for (var waited = 0; _appRunning(); waited += StepMs)
             {
-                if (waited >= WaitMs) { _log("self-update | aborted, app still running"); _launch(Exe, FailedArg); return 2; }
+                // The app is still open: it keeps its version, no second instance.
+                if (waited >= WaitMs) { Log("self-update | aborted, app still running"); return 2; }
                 _sleep(StepMs);
             }
-            try
+            if (!Retry(() => { if (Directory.Exists(Old)) Directory.Delete(Old, true); Directory.Move(_installDir, Old); }, "rename"))
             {
-                if (Directory.Exists(Old)) Directory.Delete(Old, true);
-                Directory.Move(_installDir, Old);
+                if (!Directory.Exists(_installDir)) Retry(() => Directory.Move(Old, _installDir), "restore");
+                Launch(FailedArg);
+                return 2;
             }
-            catch (Exception e) { _log("self-update | aborted | " + e.Message); _launch(Exe, FailedArg); return 2; }
             try
             {
-                _install(staging);
+                _install(stagingFull);
             }
             catch (Exception e)
             {
-                _log("self-update | failed, restoring | " + e.Message);
-                try
-                {
-                    if (Directory.Exists(_installDir)) Directory.Delete(_installDir, true);
-                    Directory.Move(Old, _installDir);
-                }
-                catch (Exception r) { _log("self-update | restore failed | " + r.Message); }
-                _launch(Exe, FailedArg);
+                Log("self-update | failed, restoring | " + e.Message);
+                if (Directory.Exists(_installDir)) Retry(() => Directory.Delete(_installDir, true), "delete partial");
+                Retry(() => Directory.Move(Old, _installDir), "restore");
+                Launch(FailedArg);
                 return 1;
             }
-            _log("self-update | ok");
+            Log("self-update | ok");
             try { Directory.Delete(Old, true); } catch { }
-            try { Directory.Delete(Path.GetDirectoryName(Path.GetFullPath(staging).TrimEnd('\\')), true); } catch { }
-            _launch(Exe, AfterUpdateArg);
+            // The version folder also holds the running runner; what cannot go now is removed by the next Stage.
+            try { Directory.Delete(Path.GetDirectoryName(stagingFull), true); } catch { }
+            Launch(AfterUpdateArg);
             return 0;
         }
 
@@ -71,10 +99,11 @@ namespace OpTicX.Engine.Update
             var installer = Installer.CreateDefault();
             var self = Process.GetCurrentProcess().Id;
             bool Running(Process p) { try { return !p.HasExited; } catch { return false; } }
-            return new SelfUpdate(installer.TargetDir, installer.Install,
+            bool Alive(int pid) { try { using (var p = Process.GetProcessById(pid)) return Running(p); } catch { return false; } }
+            return new SelfUpdate(installer.TargetDir, UpdateInstaller.DefaultUpdatesRoot, installer.Install,
                 () => Process.GetProcessesByName("OpTicXoptimizer").Any(Running)
                     || Process.GetProcessesByName("OpTicX.Cli").Any(p => p.Id != self && Running(p))
-                    || Process.GetProcesses().Any(p => p.Id == waitPid && Running(p)),
+                    || Alive(waitPid),
                 (exe, arg) => Process.Start(new ProcessStartInfo(exe, arg) { UseShellExecute = true })?.Dispose(),
                 ms => System.Threading.Thread.Sleep(ms), log);
         }

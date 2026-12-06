@@ -39,23 +39,17 @@ namespace OpTicX.App
             _ = System.Threading.Tasks.Task.Delay(3000).ContinueWith(_ => updates.CheckAsync(true), System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
         }
 
-        // Runs the new version's CLI from a temp copy (it replaces the install folder), then closes the app.
+        // Runs the new version's CLI from the admin-only updates folder (never %TEMP%: the elevated runner
+        // must not load DLLs a normal user could plant), then closes the app so the folder can be swapped.
         void StartSelfUpdate(string staging)
         {
-            var temp = Path.Combine(Path.GetTempPath(), "OpTicX-update-" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(temp);
-            foreach (var f in Directory.GetFiles(staging))
-            {
-                var name = Path.GetFileName(f);
-                if (name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || name.StartsWith("OpTicX.Cli.exe", StringComparison.OrdinalIgnoreCase))
-                    File.Copy(f, Path.Combine(temp, name), true);
-            }
+            var exe = OpTicX.Engine.Update.UpdateInstaller.PrepareRunner(staging);
             var args = "--self-update \"" + staging + "\" --wait " + System.Diagnostics.Process.GetCurrentProcess().Id;
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.Combine(temp, "OpTicX.Cli.exe"), args)
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, args)
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,
-                WorkingDirectory = temp,
+                WorkingDirectory = Path.GetDirectoryName(exe),
             })?.Dispose();
             Shutdown();
         }

@@ -65,7 +65,7 @@ namespace OpTicX.App.ViewModels
             var current = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
             Updates = new UpdateViewModel(
                 updateChecker ?? (() => new UpdateChecker(new GitHubUpdateSource(), current)),
-                stageUpdate ?? (u => new UpdateInstaller(new GitHubUpdateSource(), UpdateInstaller.DefaultUpdatesRoot, UpdateSignature.EmbeddedPublicKeys()).Stage(u)),
+                stageUpdate ?? (u => new UpdateInstaller(new GitHubUpdateSource(), UpdateInstaller.DefaultUpdatesRoot, UpdateSignature.EmbeddedPublicKeys(), SecureDataDirectory.Ensure).Stage(u)),
                 startSelfUpdate ?? (_ => { }), runner, localizer, t => Toast?.Invoke(t), s => Context?.Log?.Invoke(s));
             Updates.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(UpdateViewModel.HasUpdate)) { Raise(nameof(NotificationCount)); Raise(nameof(ShowUpdateBanner)); } };
             Settings.Updates = Updates;
