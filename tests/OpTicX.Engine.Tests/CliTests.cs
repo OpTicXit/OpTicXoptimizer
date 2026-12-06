@@ -285,6 +285,76 @@ namespace OpTicX.Engine.Tests
             return reg;
         }
 
+        OpTicX.Engine.Wallpaper.WallpaperStore ArmWallpaper(FakeRegistry reg, bool works = true)
+        {
+            var src = Path.Combine(_dir, "app-wallpaper");
+            Directory.CreateDirectory(src);
+            foreach (var s in OpTicX.Engine.Wallpaper.WallpaperStore.Sizes) File.WriteAllText(Path.Combine(src, OpTicX.Engine.Wallpaper.WallpaperStore.FileName(s.W, s.H)), "w");
+            reg.SetValue(OpTicX.Engine.Wallpaper.WallpaperStore.DesktopKey, "WallPaper", "", Microsoft.Win32.RegistryValueKind.String);
+            _ctx.WallpaperSource = src;
+            _ctx.WelcomeFile = Path.Combine(_dir, "user", "welcome.txt");
+            return _ctx.Wallpaper = new OpTicX.Engine.Wallpaper.WallpaperStore(reg, new FakeDesktopWallpaper(reg) { Works = works }, Path.Combine(_dir, "user"), null);
+        }
+
+        string Welcome() => File.ReadAllText(_ctx.WelcomeFile);
+
+        [Fact] public void Finish_WithWallpaperChoice_AppliesAndNotes()
+        {
+            var reg = ArmFinish();
+            var store = ArmWallpaper(reg);
+            Assert.True(Cli.ValidateArgs(new[] { "--want-wallpaper" }));
+            Assert.Equal(0, Run(out _, "--want-wallpaper"));
+            Assert.False(Cli.SkipsUnprepared(new[] { "--apply-group", "g", "--profile", "competitivo" }, _ctx.SessionFile, TextWriter.Null, null)); // first line still the profile
+            Assert.Equal(0, Run(out _, "--finish", "--lang", "es"));
+            Assert.True(store.IsOursActive);
+            Assert.Contains("Se puso el fondo de OpTicX", File.ReadAllText(Path.Combine(_ctx.DesktopDir, "Notas de OpTicX.txt")));
+            Assert.Contains("wallpaper=applied", Welcome());
+            Assert.Contains("profile=competitivo", Welcome());
+            Assert.Contains("boot=ok", Welcome());
+        }
+
+        [Fact] public void WantWallpaper_WithoutSession_StillApplied_AndGroupsStaySkipped()
+        {
+            var reg = ArmFinish();
+            var store = ArmWallpaper(reg);
+            File.Delete(_ctx.SessionFile); // e.g. Hardcore left unconfirmed
+            Assert.False(Cli.ValidateArgs(new[] { "--want-wallpaper", "x" }));
+            Assert.Equal(0, Run(out _, "--want-wallpaper"));
+            Assert.True(Cli.SkipsUnprepared(new[] { "--apply-group", "g", "--profile", "competitivo" }, _ctx.SessionFile, TextWriter.Null, null));
+            Assert.Equal(0, Run(out _, "--finish", "--lang", "es"));
+            Assert.True(store.IsOursActive);
+            Assert.Contains("wallpaper=applied", Welcome());
+        }
+
+        [Fact] public void Finish_WithoutChoice_LeavesWallpaper()
+        {
+            var reg = ArmFinish();
+            var store = ArmWallpaper(reg);
+            Assert.Equal(0, Run(out _, "--finish", "--lang", "es"));
+            Assert.False(store.IsOursActive);
+            Assert.Contains("wallpaper=declined", Welcome());
+        }
+
+        [Fact] public void Finish_WallpaperFails_StillFinishes_AndSaysSo()
+        {
+            var reg = ArmFinish();
+            ArmWallpaper(reg, works: false);
+            Run(out _, "--want-wallpaper");
+            Assert.Equal(0, Run(out _, "--finish", "--lang", "es"));
+            Assert.Contains("No se pudo poner el fondo", File.ReadAllText(Path.Combine(_ctx.DesktopDir, "Notas de OpTicX.txt")));
+            Assert.Contains("wallpaper=failed", Welcome());
+        }
+
+        [Fact] public void RevertAll_RestoresPreviousWallpaper()
+        {
+            var reg = ArmFinish();
+            var store = ArmWallpaper(reg);
+            store.Apply(_ctx.WallpaperSource);
+            Assert.Equal(0, Run(out _, "--revert-all"));
+            Assert.False(store.IsOursActive);
+            Assert.False(store.HasBackup);
+        }
+
         [Fact] public void Finish_WritesNotesToDesktop_AndRunOnce()
         {
             var reg = ArmFinish();

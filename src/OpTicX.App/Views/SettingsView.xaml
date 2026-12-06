@@ -65,6 +65,32 @@
                 </StackPanel>
             </Border>
 
+            <!-- Personalización de Windows (only when the wallpaper store is available) -->
+            <StackPanel Visibility="{Binding HasPersonalization, Converter={StaticResource BoolToVis}}">
+            <StackPanel DataContext="{Binding Personalization}">
+                <TextBlock Text="{DynamicResource Wall.Title}" Style="{StaticResource SectionTitle}"/>
+                <Border Style="{StaticResource Card}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Left" Width="240" Height="135" CornerRadius="6" ClipToBounds="True" Margin="0,0,16,0" Background="#080D1B">
+                            <Image Source="{Binding PreviewPath, TargetNullValue={x:Null}}" Stretch="UniformToFill"/>
+                        </Border>
+                        <StackPanel>
+                            <TextBlock Text="{Binding StatusText}" Style="{StaticResource CardTitle}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding ScreenText}" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <Button Content="{DynamicResource Wall.Apply}" Style="{StaticResource PrimaryButton}" Command="{Binding ApplyWallpaper}"
+                                        AutomationProperties.Name="{DynamicResource Wall.Apply}"/>
+                                <Button Content="{DynamicResource Wall.Restore}" Style="{StaticResource SecondaryButton}" Command="{Binding RestoreWallpaper}" Margin="8,0,0,0"
+                                        AutomationProperties.Name="{DynamicResource Wall.Restore}"/>
+                            </StackPanel>
+                            <CheckBox Content="{DynamicResource Wall.Keep}" IsChecked="{Binding KeepCustom}" Margin="0,12,0,0" AutomationProperties.Name="{DynamicResource Wall.Keep}"/>
+                            <TextBlock Text="{DynamicResource Wall.KeepHint}" Style="{StaticResource Caption}" Margin="22,2,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+            </StackPanel>
+
             <!-- Seguridad -->
             <TextBlock Text="{DynamicResource Settings.Security}" Style="{StaticResource SectionTitle}"/>
             <Border Style="{StaticResource Card}">

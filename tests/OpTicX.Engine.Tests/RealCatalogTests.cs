@@ -35,7 +35,7 @@ namespace OpTicX.Engine.Tests
             // Reflection over every LocalizedText property proves each kebab-case key (file-name, ...) bound.
             var all = typeof(OpTicX.Engine.Install.InstallNotesText).GetProperties()
                 .Where(p => p.PropertyType == typeof(LocalizedText)).Select(p => (p.Name, (LocalizedText)p.GetValue(text))).ToList();
-            Assert.Equal(26, all.Count);
+            Assert.Equal(32, all.Count);
             foreach (var (name, t) in all) Assert.True(t != null && !string.IsNullOrWhiteSpace(t.Es) && !string.IsNullOrWhiteSpace(t.En), name);
             Assert.Equal("Notas de OpTicX.txt", text.FileName.Es);
             Assert.Equal("OpTicX notes.txt", text.FileName.En);

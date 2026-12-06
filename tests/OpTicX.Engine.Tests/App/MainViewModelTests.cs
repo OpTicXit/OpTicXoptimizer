@@ -309,10 +309,13 @@ public class MainWindowSmokeTests : System.IDisposable
         try
         {
             app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Theme.xaml"));
+            app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Brand.xaml"));
             app.Resources.MergedDictionaries.Add(Sta.Load("Strings/Strings.es.xaml"));
             var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opticx-" + System.IO.Path.GetRandomFileName());
             var loc = new Localizer(System.IO.Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("es-ES"));
             loc.Resource = k => app.TryFindResource(k) as string; // as App.xaml wires it
+            System.IO.Directory.CreateDirectory(dir);
+            System.IO.File.WriteAllLines(System.IO.Path.Combine(dir, "welcome.txt"), new[] { "profile=competitivo", "applied=12", "skipped=1", "errors=0", "boot=ok", "wallpaper=applied" });
             var vm = new MainViewModel(() => FakeCtx(dir), loc,
                 liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(new OpTicX.Engine.Tests.Fakes.FakeCounters(), () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => new System.IO.MemoryStream()));
             var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
@@ -408,7 +411,12 @@ public class MainWindowSmokeTests : System.IDisposable
             texts = new List<string>(); CollectText(w, texts);
             foreach (var n in new[] { "Ajustes", "General", "Apariencia", "Aplicación", "Seguridad", "Sistema", "Acerca de OpTicX" }) Assert.Contains(n, texts);
             var snames = Descend<System.Windows.Controls.Button>(w).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)).ToList();
-            foreach (var n in new[] { "Revertir todo", "Abrir registro", "Español", "English", "Buscar actualizaciones" }) Assert.Contains(n, snames);
+            foreach (var n in new[] { "Revertir todo", "Abrir registro", "Español", "English", "Buscar actualizaciones", "Aplicar fondo de OpTicX", "Restaurar mi fondo anterior" }) Assert.Contains(n, snames);
+            Assert.Contains("Personalización de Windows", texts);
+            // The welcome panel from welcome.txt, shown once and the marker gone.
+            Assert.Contains("¡Bienvenido a OpTicX!", texts);
+            Assert.Contains("Funciones aplicadas: 12 · sin aplicar: 0 · no compatibles: 1 · con error: 0", texts);
+            Assert.False(System.IO.File.Exists(System.IO.Path.Combine(dir, "welcome.txt")));
             Assert.Contains(texts, t => t.StartsWith("Sí, se ejecuta") || t.StartsWith("No, faltan"));
             Assert.Contains(texts, t => t == vm.Settings.Version);
             var stitles = Descend<OpTicX.App.Controls.PendingCard>(w).Select(c => c.Title).ToList();
@@ -497,6 +505,9 @@ public class MainWindowSmokeTests : System.IDisposable
             DriverCleaner = new OpTicX.Engine.Drivers.DriverCleaner(new OpTicX.Engine.Tests.Fakes.FakeCommandRunner(), System.IO.Path.Combine(dir, "backups"), (n, l) => true, null,
                 d => 0L, () => 100L << 30, d => { }),
             Activity = log,
+            Wallpaper = new OpTicX.Engine.Wallpaper.WallpaperStore(new OpTicX.Engine.Tests.Fakes.FakeRegistry(), new OpTicX.Engine.Tests.FakeDesktopWallpaper(new OpTicX.Engine.Tests.Fakes.FakeRegistry()), System.IO.Path.Combine(dir, "user"), null),
+            WallpaperSource = System.IO.Path.Combine(dir, "wallpaper"),
+            WelcomeFile = System.IO.Path.Combine(dir, "welcome.txt"),
             ProfileFile = System.IO.Path.Combine(dir, "profile.txt"),
             Catalog = new Catalog { Tweaks = new List<TweakDefinition> { def, tamper } },
             Engine = new TweakEngine(new OpTicX.Engine.Backup.BackupStore(System.IO.Path.Combine(dir, "m.json"), System.IO.Path.Combine(dir, "u.json")),

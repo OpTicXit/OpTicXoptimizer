@@ -23,7 +23,7 @@ namespace OpTicX.Build
         static readonly string[] Ladder = CatalogValidator.KnownProfiles;
         static readonly string[] Prefixes = { "seg", "comp", "ext", "tor", "hc" }; // index-aligned with Ladder
         static readonly string[] WarningPages = { "extremo", "torneo", "hardcore" };
-        static readonly string[] PageKeys = { "review", "extremo", "torneo", "hardcore", "hardcore-confirm", "profile-max" };
+        static readonly string[] PageKeys = { "review", "extremo", "torneo", "hardcore", "hardcore-confirm", "profile-max", "wallpaper" };
         static readonly string[] Builds = { "19045", "22631", "26100", "26200", "26300" };
 
         // review accepts any profile; warning pages rank as the profile of the same name.
@@ -84,6 +84,7 @@ namespace OpTicX.Build
                 Need("pages." + k + ".description", page.Description);
             }
             if (text.Pages != null && text.Pages.TryGetValue("hardcore-confirm", out var confirm) && confirm != null) Need("pages.hardcore-confirm.option", confirm.Option);
+            if (text.Pages != null && text.Pages.TryGetValue(WallpaperPage, out var wpText) && wpText != null) Need("pages.wallpaper.option", wpText.Option);
             // Spec 5.5: the Torneo page carries the Tamper Protection instructions and its settings link.
             if (text.Pages != null && text.Pages.TryGetValue("torneo", out var torneo) && torneo != null)
             {
@@ -97,6 +98,8 @@ namespace OpTicX.Build
         }
 
         // Call Validate first: missing texts here throw.
+        public const string WallpaperPage = "wallpaper", WallpaperOption = "opticx-wallpaper";
+
         public static GeneratedPlaybook Generate(Catalog catalog, PlaybookText text, string lang, string version)
         {
             string G(LocalizedText t) => PlaybookText.Get(t, lang);
@@ -135,6 +138,13 @@ namespace OpTicX.Build
                     pages.Add(Page(confirm, p, new[] { Box("hc-confirm", G(confirm.Option), false) }));
                 }
             }
+            // Independent of the profile: the wallpaper box (checked), applied by --finish only.
+            // Validate requires the page; a text without it (older test fixtures) simply has no wallpaper option.
+            var hasWallpaper = text.Pages.TryGetValue(WallpaperPage, out var wp) && wp != null;
+            // Right after the profile pages, so the Hardcore confirmation stays the last page before installing.
+            if (hasWallpaper) pages.Elements("RadioPage").Last().AddAfterSelf(new XElement("CheckboxPage", new XAttribute("Description", G(wp.Description)),
+                wp.TopLine == null ? null : new XElement("TopLine", new XAttribute("Text", G(wp.TopLine))),
+                new XElement("Options", Box(WallpaperOption, G(wp.Option), true))));
 
             var doc = new XDocument(new XDeclaration("1.0", "utf-8", null), new XElement("Playbook",
                 new XElement("Name", "OpTicX"), // AME Wizard 0.8.4 refuses "OpTicXoptimizer" as too long; the Title is what users see
@@ -172,6 +182,7 @@ namespace OpTicX.Build
                 actions.Add(Status(G(text.Status.Apply).Replace("{0}", G(text.Profiles[p].Name)), Gate(p)));
                 actions.AddRange(inProfile.Select(g => Run("--apply-group " + g.Key + " --profile " + p, Prefixes[i] + "-" + g.Key, "{'1': log}")));
             }
+            if (hasWallpaper) actions.Add(Run("--want-wallpaper", WallpaperOption, "{'!0': log}"));
             actions.Add(Run("--finish --lang " + lang, exitCodes: "{'!0': log}"));
 
             var yml = new StringBuilder("title: " + Q(G(text.Title)) + "\nactions:\n");

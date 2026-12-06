@@ -39,11 +39,15 @@ namespace OpTicX.Engine.Engine
         public string DesktopDir; // where --finish writes the install notes
         public InstallNotesText NotesText;
         public ActivityLog Activity; // optional: recent-activity list shown by the app
+        public OpTicX.Engine.Wallpaper.WallpaperStore Wallpaper; // optional: OpTicX wallpaper and the user's previous one
+        public string WallpaperSource; // folder with the three official wallpapers (next to the exe)
+        public string WelcomeFile; // per-user marker --finish leaves for the app's welcome panel
 
         static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer");
         public static readonly string DefaultSessionFile = Path.Combine(DataDir, "playbook-session.txt");
         public static readonly string DefaultLogFile = Path.Combine(DataDir, "log.txt");
         public static readonly string DefaultBootGuardFile = Path.Combine(DataDir, "boot-guard.txt");
+        public static readonly string DefaultWelcomeFile = Path.Combine(OpTicX.Engine.Wallpaper.WallpaperStore.DefaultUserDir, "welcome.txt");
 
         // Minimal context for --boot-guard: no catalog, no WMI.
         public static CliContext ForBootGuard() => new CliContext
@@ -82,6 +86,9 @@ namespace OpTicX.Engine.Engine
                 EnsureDataDir = SecureDataDirectory.Ensure,
                 Installer = Installer.CreateDefault(),
                 Activity = new ActivityLog(Path.Combine(dir, "activity.txt"), SecureDataDirectory.Ensure),
+                Wallpaper = OpTicX.Engine.Wallpaper.WallpaperStore.CreateDefault(log),
+                WallpaperSource = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "wallpaper"),
+                WelcomeFile = DefaultWelcomeFile,
             }.WithDrivers(registry, notesDir).WithOverclock(notesDir);
         }
 
@@ -107,7 +114,7 @@ namespace OpTicX.Engine.Engine
 
     public static class Cli
     {
-        const string Usage = "Usage: --install | --begin | --prepare --profile <p> | --apply-group <group> --profile <p> | --finish [--lang es|en] | --detect | --revert-all | --macm-probe [--write] | --boot-guard | --self-update <staging> --wait <pid>   [--catalog <dir>]" + "\r\n"
+        const string Usage = "Usage: --install | --begin | --prepare --profile <p> | --apply-group <group> --profile <p> | --finish [--lang es|en] | --detect | --revert-all | --macm-probe [--write] | --want-wallpaper | --boot-guard | --self-update <staging> --wait <pid>   [--catalog <dir>]" + "\r\n"
             + "Exit codes: 0 ok, 1 some tweaks failed, 2 usage error, 3 invalid catalog or unexpected error";
 
         // Pure argument check (no catalog, no WMI): true when the command line is well formed.
@@ -126,6 +133,7 @@ namespace OpTicX.Engine.Engine
                 case "--install":
                 case "--finish": return a.Count == 1 || (a.Count == 3 && a[1] == "--lang" && (a[2] == "es" || a[2] == "en"));
                 case "--begin":
+                case "--want-wallpaper": return a.Count == 1;
                 case "--detect":
                 case "--revert-all": return true;
                 case "--boot-guard": return a.Count == 1;
@@ -180,6 +188,21 @@ namespace OpTicX.Engine.Engine
                         ctx.Activity?.Append(ActivityKind.PlaybookInstall, string.IsNullOrEmpty(target) ? "?" : target, finishRc == 0);
                         return finishRc;
                     }
+                case "--want-wallpaper":
+                    // The playbook's wallpaper box: recorded in the session that --finish reads (after the profile line).
+                    // No session (Hardcore left unconfirmed, a failed prepare): an empty profile line still records the choice
+                    // and keeps every --apply-group skipped.
+                    try
+                    {
+                        if (File.Exists(ctx.SessionFile)) File.AppendAllText(ctx.SessionFile, Environment.NewLine + WallpaperSessionLine);
+                        else
+                        {
+                            (ctx.EnsureDataDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(ctx.SessionFile));
+                            File.WriteAllText(ctx.SessionFile, Environment.NewLine + WallpaperSessionLine);
+                        }
+                    }
+                    catch (Exception e) { Report(ctx, output, "ERROR: " + e.Message); return 1; }
+                    return 0;
                 case "--prepare":
                     // First, so a failing prepare never leaves an earlier profile's session behind.
                     try { if (File.Exists(ctx.SessionFile)) File.Delete(ctx.SessionFile); }
@@ -219,6 +242,11 @@ namespace OpTicX.Engine.Engine
                     }
                     // Only functions with a saved original: never touches what OpTicX did not change.
                     revertRc = Math.Max(revertRc, ForEach(ctx, output, t => true, t => { if (ctx.Engine.HasOriginals(t)) ctx.Engine.RevertSaved(t); }));
+                    if (ctx.Wallpaper != null && ctx.Wallpaper.RestoreIfOurs() == OpTicX.Engine.Wallpaper.RestoreResult.Failed)
+                    {
+                        revertRc = Math.Max(revertRc, 1);
+                        Report(ctx, output, "ERROR wallpaper: previous wallpaper could not be restored");
+                    }
                     ctx.Activity?.Append(ActivityKind.RevertAll, "all", revertRc == 0);
                     return revertRc;
                 default: // --detect
@@ -238,21 +266,58 @@ namespace OpTicX.Engine.Engine
         }
 
         // Session first (as --begin), then the notes on the desktop and the RunOnce entry that opens them at next logon.
+        public const string WallpaperSessionLine = "wallpaper";
+
         static int Finish(CliContext ctx, TextWriter output, string lang)
         {
-            try { if (File.Exists(ctx.SessionFile)) File.Delete(ctx.SessionFile); }
+            var wantWallpaper = false;
+            try
+            {
+                if (File.Exists(ctx.SessionFile))
+                {
+                    wantWallpaper = File.ReadAllLines(ctx.SessionFile).Skip(1).Any(l => l.Trim() == WallpaperSessionLine);
+                    File.Delete(ctx.SessionFile);
+                }
+            }
             catch (Exception e) { Report(ctx, output, "ERROR: " + e.Message); return 1; }
+            // Last step of a finished install: a failure here is reported in the notes, never fatal.
+            string wallpaper = "declined";
+            if (wantWallpaper)
+            {
+                var r = ctx.Wallpaper == null ? OpTicX.Engine.Wallpaper.WallpaperResult.Failed : ctx.Wallpaper.Apply(ctx.WallpaperSource);
+                wallpaper = r.ToString().ToLowerInvariant();
+            }
             try
             {
                 lang = lang ?? (System.Threading.Thread.CurrentThread.CurrentUICulture.TwoLetterISOLanguageName == "es" ? "es" : "en");
                 var profile = File.Exists(ctx.ProfileFile) ? File.ReadAllText(ctx.ProfileFile).Trim() : null;
-                var text = InstallNotes.Render(ctx.Catalog, ctx.Engine, ctx.System, profile, lang, BootGuardResult.Load(ctx.BootGuardFile), DateTime.Now, ctx.NotesText);
+                var boot = BootGuardResult.Load(ctx.BootGuardFile);
+                var summary = new InstallSummary();
+                var text = InstallNotes.Render(ctx.Catalog, ctx.Engine, ctx.System, profile, lang, boot, DateTime.Now, ctx.NotesText, wallpaper, summary);
+                WriteWelcome(ctx, profile, summary, boot, wallpaper);
                 var path = InstallNotes.Write(ctx.DesktopDir, lang, text, ctx.NotesText);
                 ctx.Registry.SetValue(@"HKCU\Software\Microsoft\Windows\CurrentVersion\RunOnce", "OpTicXNotes", "notepad.exe \"" + path + "\"", Microsoft.Win32.RegistryValueKind.String);
                 if (ctx.BootGuardFile != null && File.Exists(ctx.BootGuardFile)) File.Delete(ctx.BootGuardFile);
             }
             catch (Exception e) { Report(ctx, output, "ERROR: " + e.Message); return 1; }
             return 0;
+        }
+
+        // key=value lines for the app's first-open welcome panel; best effort, the notes are the record.
+        static void WriteWelcome(CliContext ctx, string profile, InstallSummary s, BootGuardResult boot, string wallpaper)
+        {
+            if (ctx.WelcomeFile == null) return;
+            try
+            {
+                var bootText = boot == null ? "none" : boot.Menu == BootOutcome.Failed || boot.Recovery == BootOutcome.Failed ? "failed" : "ok";
+                Directory.CreateDirectory(Path.GetDirectoryName(ctx.WelcomeFile));
+                File.WriteAllLines(ctx.WelcomeFile, new[]
+                {
+                    "profile=" + (profile ?? ""), "applied=" + s.Applied, "notapplied=" + s.NotApplied, "skipped=" + s.Skipped, "errors=" + s.Errors,
+                    "boot=" + bootText, "wallpaper=" + wallpaper,
+                });
+            }
+            catch (Exception e) { ctx.Log?.Invoke("welcome | " + e.Message); }
         }
 
         static int BootGuardRun(CliContext ctx, TextWriter output)
@@ -331,7 +396,7 @@ namespace OpTicX.Engine.Engine
             if (a[0] != "--apply-group") return false;
             var profile = Value(a, "--profile");
             string session = null;
-            try { if (File.Exists(sessionFile)) session = File.ReadAllText(sessionFile).Trim(); } catch { }
+            try { if (File.Exists(sessionFile)) session = File.ReadAllLines(sessionFile).FirstOrDefault()?.Trim(); } catch { }
             if (session == profile) return false;
             var line = "skip | group " + Value(a, "--apply-group") + " | profile " + profile + " not prepared";
             output.WriteLine(line);

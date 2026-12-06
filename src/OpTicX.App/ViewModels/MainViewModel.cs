@@ -69,6 +69,28 @@ namespace OpTicX.App.ViewModels
                 startSelfUpdate ?? (_ => { }), runner, localizer, t => Toast?.Invoke(t), s => Context?.Log?.Invoke(s));
             Updates.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(UpdateViewModel.HasUpdate)) { Raise(nameof(NotificationCount)); Raise(nameof(ShowUpdateBanner)); } };
             Settings.Updates = Updates;
+            if (Context?.Wallpaper != null)
+                Settings.Personalization = new PersonalizationViewModel(Context.Wallpaper, Context.WallpaperSource, localizer, t => Toast?.Invoke(t));
+            Welcome = WelcomeViewModel.TryLoad(Context?.WelcomeFile, localizer, p => { if (IsLoaded || p == Page.Settings) CurrentPage = p; }, OpenInstallNotes,
+                () => Welcome = null, s => Context?.Log?.Invoke(s));
+        }
+
+        WelcomeViewModel welcome;
+        public WelcomeViewModel Welcome { get => welcome; private set => Set(ref welcome, value); }
+
+        void OpenInstallNotes()
+        {
+            try
+            {
+                var name = Context?.NotesText?.FileName;
+                foreach (var n in new[] { name?.Es, name?.En })
+                {
+                    var path = n == null || Context.DesktopDir == null ? null : System.IO.Path.Combine(Context.DesktopDir, n);
+                    if (path != null && System.IO.File.Exists(path)) { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true })?.Dispose(); return; }
+                }
+                Toast?.Invoke(Localizer.Text("Welcome.NoNotes"));
+            }
+            catch (Exception e) { Context?.Log?.Invoke("welcome | open notes | " + e.Message); }
         }
 
         public UpdateViewModel Updates { get; }

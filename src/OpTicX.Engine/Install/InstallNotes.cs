@@ -41,6 +41,12 @@ namespace OpTicX.Engine.Install
         public LocalizedText UndoText { get; set; }
         public LocalizedText BeforeOpticxText { get; set; }
         public LocalizedText RebootText { get; set; }
+        public LocalizedText Wallpaper { get; set; }
+        public LocalizedText WallpaperApplied { get; set; }
+        public LocalizedText WallpaperDeclined { get; set; }
+        public LocalizedText WallpaperKept { get; set; }
+        public LocalizedText WallpaperMissing { get; set; }
+        public LocalizedText WallpaperFailed { get; set; }
         public Dictionary<string, LocalizedText> Profiles { get; set; } = new Dictionary<string, LocalizedText>();
         public Dictionary<string, LocalizedText> Categories { get; set; } = new Dictionary<string, LocalizedText>();
 
@@ -55,6 +61,10 @@ namespace OpTicX.Engine.Install
         }
     }
 
+    // What the welcome panel shows: the real counts from the same detection the notes use.
+    // NotApplied: in the profile but off after the install (box unticked in the playbook, or the apply failed: the notes list each one).
+    public class InstallSummary { public int Applied, NotApplied, Skipped, Errors; }
+
     public static class InstallNotes
     {
         static string T(LocalizedText t, string lang) => t == null ? "" : (lang == "en" ? t.En : t.Es) ?? "";
@@ -62,7 +72,7 @@ namespace OpTicX.Engine.Install
         static bool IsAppx(TweakDefinition t) => t.Changes != null && t.Changes.Any(c => c.Appx != null);
 
         public static string Render(Catalog.Catalog catalog, TweakEngine engine, SystemInfo sys, string profile, string lang,
-                                    BootGuardResult boot, DateTime now, InstallNotesText text)
+                                    BootGuardResult boot, DateTime now, InstallNotesText text, string wallpaper = null, InstallSummary summary = null)
         {
             lang = lang == "en" ? "en" : "es";
             var known = !string.IsNullOrEmpty(profile);
@@ -139,6 +149,22 @@ namespace OpTicX.Engine.Install
             {
                 Section(T(text.Skipped, lang));
                 foreach (var s in skipped) Line(s);
+            }
+
+            if (summary != null)
+            {
+                summary.Applied = inProfile.Count + apps.Count;
+                summary.Errors = errors.Count(kv => InProfile(kv.Key));
+                summary.NotApplied = states.Count(p => !On(p.Value) && InProfile(p.Key) && p.Value == TweakState.NotApplied);
+                summary.Skipped = skipped.Count - summary.Errors - summary.NotApplied;
+            }
+
+            // wallpaper: applied | declined | kept | missing | failed (null: not part of this run).
+            if (wallpaper != null)
+            {
+                Section(T(text.Wallpaper, lang));
+                Line(T(wallpaper == "applied" ? text.WallpaperApplied : wallpaper == "declined" ? text.WallpaperDeclined
+                    : wallpaper == "kept" ? text.WallpaperKept : wallpaper == "missing" ? text.WallpaperMissing : text.WallpaperFailed, lang));
             }
 
             if (boot != null)

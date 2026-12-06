@@ -37,6 +37,9 @@ namespace OpTicX.App.ViewModels
 
         public Localizer Localizer { get; }
         public UpdateViewModel Updates { get; set; }
+        // Set by MainViewModel before the window binds; null when the catalog (and so the wallpaper store) did not load.
+        public PersonalizationViewModel Personalization { get; set; }
+        public bool HasPersonalization => Personalization != null;
         public string Version { get; } = Assembly.GetExecutingAssembly().GetName().Version.ToString();
         public bool IsAdmin { get; }
         public string AdminText => loc.Text(IsAdmin ? "Settings.AdminYes" : "Settings.AdminNo");
