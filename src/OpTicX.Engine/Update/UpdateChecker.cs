@@ -65,12 +65,16 @@ namespace OpTicX.Engine.Update
         public const string LatestUrl = "https://api.github.com/repos/OpTicXit/OpTicXoptimizer/releases/latest";
         const int TimeoutMs = 15000;
 
+#pragma warning disable 0649 // set by the serializer
         [DataContract] class Asset { [DataMember(Name = "name")] public string Name; [DataMember(Name = "browser_download_url")] public string Url; }
         [DataContract] class Release { [DataMember(Name = "tag_name")] public string Tag; [DataMember(Name = "assets")] public List<Asset> Assets; }
+#pragma warning restore 0649
 
-        public ReleaseInfo Latest()
+        public ReleaseInfo Latest() => ParseRelease(Get(LatestUrl, "application/vnd.github+json"));
+
+        public static ReleaseInfo ParseRelease(byte[] json)
         {
-            var rel = (Release)new DataContractJsonSerializer(typeof(Release)).ReadObject(new MemoryStream(Get(LatestUrl, "application/vnd.github+json")));
+            var rel = (Release)new DataContractJsonSerializer(typeof(Release)).ReadObject(new MemoryStream(json));
             var info = new ReleaseInfo { Tag = rel.Tag };
             foreach (var a in rel.Assets ?? new List<Asset>())
                 if (a?.Name != null && a.Url != null && a.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) info.Assets[a.Name] = a.Url;

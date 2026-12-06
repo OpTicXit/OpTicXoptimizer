@@ -47,6 +47,16 @@ namespace OpTicX.Engine.Tests
             var r = FakeUpdateSource.Full("v0.3.0", "0.3.0"); r.Assets.Remove("update.json.sig");
             Assert.Null(Check(r));
         }
+        [Fact] public void GitHubJson_Parses_AndDropsNonHttps()
+        {
+            var json = "{\"tag_name\":\"v0.3.0\",\"draft\":false,\"assets\":[{\"name\":\"update.json\",\"browser_download_url\":\"https://github.com/a/update.json\",\"size\":3},"
+                + "{\"name\":\"evil.zip\",\"browser_download_url\":\"http://x/evil.zip\"}]}";
+            var r = GitHubUpdateSource.ParseRelease(System.Text.Encoding.UTF8.GetBytes(json));
+            Assert.Equal("v0.3.0", r.Tag);
+            Assert.Equal("https://github.com/a/update.json", r.Assets["update.json"]);
+            Assert.False(r.Assets.ContainsKey("evil.zip"));
+        }
+
         [Fact] public void NullRelease_IsNull() => Assert.Null(Check(null));
         [Fact] public void SourceError_Propagates() =>
             Assert.Throws<System.Net.WebException>(() => new UpdateChecker(new FakeUpdateSource { Error = new System.Net.WebException() }, new Version(0, 2, 0)).Check());

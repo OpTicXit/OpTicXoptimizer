@@ -244,3 +244,12 @@ Comprobaciones en el PC real (Athlon Silver, 4 GB) con la interfaz nueva. Las ca
 4. **Confirmaciones**: siguen apareciendo todas (riesgo alto, Defender, UAC/Windows Update, restaurar todo, borrar drivers, cambio de perfil).
 5. **Revertir todo desde Ajustes**: pide confirmación, revierte lo aplicado y Catálogo e Inicio quedan al día.
 6. **Actividad reciente**: tras instalar la playbook, Inicio muestra la instalación en «Actividad reciente».
+
+## 20. Actualizaciones y acceso directo (plan 12)
+
+1. **Acceso directo**: tras instalar la playbook aparece «OpTicX» en el escritorio y abre la app; al desinstalar desaparece.
+2. **Sin internet**: con el cable o el wifi quitados, la app abre normal y no muestra ningún aviso; el botón «Buscar actualizaciones» dice que no se pudo comprobar.
+3. **Ya al día**: con la 0.2.0 instalada y el Release v0.2.0 publicado, el botón dice «Ya tienes la última versión».
+4. **Actualizar**: con una versión de prueba más nueva publicada, aparece la campana con 1 y la franja en Inicio; «Instalar ahora» cierra la app, la vuelve a abrir en la versión nueva y muestra «Actualizar el equipo» (la revisión del perfil instalado).
+5. **Firma inválida**: un Release con `update.json.sig` cambiado muestra «La actualización no está firmada por OpTicX; no se instaló nada.» y la app sigue en su versión.
+6. **Copia de las claves**: las dos claves privadas de `%USERPROFILE%\.opticx` están copiadas en un USB.

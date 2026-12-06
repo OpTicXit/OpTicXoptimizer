@@ -129,4 +129,8 @@ OpTicXoptimizer modifica la configuración de Windows. Crea un punto de restaura
 
 ## Licencia
 
-Por definir. Hasta entonces, todos los derechos reservados.
+Todos los derechos reservados. Puedes leer el código, pero no copiarlo, modificarlo ni redistribuirlo sin permiso por escrito del autor. Ver [LICENSE](LICENSE).
+
+## Actualizaciones
+
+La app busca versiones nuevas en los Releases de este repositorio al abrirse y con el botón «Buscar actualizaciones». Solo instala paquetes firmados con la clave de OpTicX.
