@@ -12,6 +12,7 @@ using OpTicX.Engine.SystemAccess;
 using OpTicX.Engine.Tests.Fakes;
 using Xunit;
 
+[Collection("ApplicationCurrent")] // MainWindowSmokeTests creates an Application; DriversViewModel posts to Application.Current.
 public class DriversViewModelTests : IDisposable
 {
     const string Pk = @"HKLM\SYSTEM\DriverDatabase\DriverPackages\";

@@ -160,7 +160,7 @@
                     </TextBlock>
                 </Grid>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
-                    <Border CornerRadius="12" Padding="10,4" Background="{StaticResource Bg.Elevated}" BorderThickness="1" BorderBrush="{StaticResource State.Success}">
+                    <Border CornerRadius="12" Padding="10,4" AutomationProperties.Name="{Binding Text, ElementName=StateText}" Background="{StaticResource Bg.Elevated}" BorderThickness="1" BorderBrush="{StaticResource State.Success}">
                         <Border.Style>
                             <Style TargetType="Border">
                                 <Style.Triggers>
@@ -180,7 +180,7 @@
                                     </Style>
                                 </Ellipse.Style>
                             </Ellipse>
-                            <TextBlock Margin="8,0,0,0" FontSize="12" TextWrapping="NoWrap" Text="{DynamicResource Shell.State.Stable}">
+                            <TextBlock x:Name="StateText" Margin="8,0,0,0" FontSize="12" TextWrapping="NoWrap" Text="{DynamicResource Shell.State.Stable}">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
                                         <Style.Triggers>

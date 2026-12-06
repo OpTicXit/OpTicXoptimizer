@@ -181,6 +181,20 @@ public class MainViewModelTests
     }
 
     [Fact]
+    public void RowStatusChange_RaisesStateAndCount()
+    {
+        var vm = new MainViewModel(() => RevertedCtx(false), Loc());
+        Assert.Equal(1, vm.NotificationCount);
+        var raised = new List<string>();
+        vm.PropertyChanged += (s, e) => raised.Add(e.PropertyName);
+        ((OpTicX.Engine.Tests.Fakes.FakeChange)shellChanges["a"]).Value = "0"; // back to applied
+        vm.Catalog.Rows[0].Refresh();
+        Assert.Contains("State", raised);
+        Assert.Contains("NotificationCount", raised);
+        Assert.Equal(SystemState.Stable, vm.State);
+    }
+
+    [Fact]
     public void Search_OpensCatalogWithText()
     {
         shellChanges["x"] = new OpTicX.Engine.Tests.Fakes.FakeChange("k-x", "7", "0", "1");
@@ -226,5 +240,91 @@ public class MainViewModelTests
         m.Filter = CatalogFilter.Error; Assert.Equal("b", ((TweakRowViewModel)m.View.Cast<object>().Single()).Tweak.Id);
         m.Filter = CatalogFilter.RevertedByWindows; Assert.Equal("a", ((TweakRowViewModel)m.View.Cast<object>().Single()).Tweak.Id);
         m.Filter = CatalogFilter.NotApplied; Assert.Empty(m.View.Cast<object>());
+    }
+}
+
+[Collection("ApplicationCurrent")]
+public class MainWindowSmokeTests : System.IDisposable
+{
+    class Collector : System.Diagnostics.TraceListener
+    {
+        public readonly List<string> Msgs = new List<string>();
+        public override void Write(string m) { }
+        public override void WriteLine(string m) { lock (Msgs) Msgs.Add(m); }
+    }
+
+    static IEnumerable<T> Descend<T>(System.Windows.DependencyObject d) where T : System.Windows.DependencyObject
+    {
+        for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(d); i++)
+        {
+            var c = System.Windows.Media.VisualTreeHelper.GetChild(d, i);
+            if (c is T t) yield return t;
+            foreach (var x in Descend<T>(c)) yield return x;
+        }
+    }
+
+    public void Dispose() { }
+
+    // Real window XAML + theme + strings over a fake-engine context (no system detection). The Application is shut down
+    // on the same STA thread so no dispatcher or Application.Current outlives the test.
+    [Fact]
+    public void MainWindow_LoadsWithoutBindingErrors_AndKeyPartsResolve() => Sta.Run(() =>
+    {
+        var listener = new Collector();
+        var src = System.Diagnostics.PresentationTraceSources.DataBindingSource;
+        src.Listeners.Add(listener); src.Switch.Level = System.Diagnostics.SourceLevels.Error;
+        var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+        try
+        {
+            app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Theme.xaml"));
+            app.Resources.MergedDictionaries.Add(Sta.Load("Strings/Strings.es.xaml"));
+            var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opticx-" + System.IO.Path.GetRandomFileName());
+            var vm = new MainViewModel(() => FakeCtx(dir), new Localizer(System.IO.Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("es-ES")));
+            var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
+            w.Show(); w.UpdateLayout();
+            Pump();
+            var buttons = Descend<System.Windows.Controls.Button>(w).ToList();
+            var nav = buttons.Where(b => b.CommandParameter is Page).ToList();
+            Assert.Equal(8, nav.Count);
+            Assert.All(nav, b => Assert.False(string.IsNullOrEmpty(System.Windows.Automation.AutomationProperties.GetName(b))));
+            Assert.Equal(1280, w.Width);
+            foreach (var n in new[] { "Minimizar", "Maximizar o restaurar", "Cerrar", "Notificaciones", "Abrir ajustes" })
+                Assert.Contains(buttons, b => System.Windows.Automation.AutomationProperties.GetName(b) == n);
+            Assert.NotNull(w.FindName("Toasts"));
+            Assert.Contains(Descend<System.Windows.Controls.Border>(w), b => System.Windows.Automation.AutomationProperties.GetName(b) == "Sistema estable");
+            w.Close();
+            Assert.Empty(listener.Msgs);
+        }
+        finally
+        {
+            src.Listeners.Remove(listener);
+            app.Shutdown();
+            System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown();
+        }
+    });
+
+    static void Pump()
+    {
+        var f = new System.Windows.Threading.DispatcherFrame();
+        System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new System.Action(() => f.Continue = false));
+        System.Windows.Threading.Dispatcher.PushFrame(f);
+    }
+
+    static CliContext FakeCtx(string dir)
+    {
+        var def = new TweakDefinition
+        {
+            Id = "t1", Group = "g", Category = "c", Risk = "low", Type = "toggle",
+            Profiles = new List<string> { "seguro" },
+            Name = new LocalizedText { Es = "n", En = "n" }, Does = new LocalizedText { Es = "d", En = "d" }, Tradeoff = new LocalizedText(),
+            Changes = new List<ChangeSpec> { new ChangeSpec { Registry = new RegistrySpec { Path = @"HKCU\Software\X", Name = "v", Kind = "dword", Applied = "0", Default = "1" } } }
+        };
+        var fake = new OpTicX.Engine.Tests.Fakes.FakeChange("k", "7", "0", "1");
+        return new CliContext
+        {
+            Catalog = new Catalog { Tweaks = new List<TweakDefinition> { def } },
+            Engine = new TweakEngine(new OpTicX.Engine.Backup.BackupStore(System.IO.Path.Combine(dir, "m.json"), System.IO.Path.Combine(dir, "u.json")),
+                t => new OpTicX.Engine.Changes.IChange[] { fake }, t => true, s => { }, () => false),
+        };
     }
 }
