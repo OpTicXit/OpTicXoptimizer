@@ -26,6 +26,10 @@ namespace OpTicX.Build
             var root = FindRoot();
             if (root == null) { Console.Error.WriteLine("No se encontró OpTicX.sln subiendo desde " + AppContext.BaseDirectory); return 2; }
 
+            var mk = Array.IndexOf(args, "--make-update-key");
+            if (mk >= 0)
+                return Release.MakeKey(root, mk + 1 < args.Length && !args[mk + 1].StartsWith("--") ? args[mk + 1] : Release.DefaultKeyDir);
+
             var catalogDir = Path.Combine(root, "catalog");
             var catalog = CatalogLoader.LoadFromDirectory(catalogDir);
             var text = PlaybookText.Load(Path.Combine(root, "catalog-notes", "playbook.yml"));
@@ -57,6 +61,17 @@ namespace OpTicX.Build
 
             var outDir = Path.GetFullPath(Path.Combine(root, outName));
             if (!outDir.StartsWith(root + Path.DirectorySeparatorChar)) { Console.Error.WriteLine("--out debe quedar dentro del repo."); return 2; }
+
+            if (args.Contains("--release"))
+            {
+                string Arg(string name) { var i = Array.IndexOf(args, name); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
+                var relDir = Path.Combine(outDir, "release");
+                var layout = Path.Combine(relDir, "app");
+                if (Directory.Exists(relDir)) Directory.Delete(relDir, true);
+                BuildAppLayout(root, appDir, cliDir, layout);
+                return Release.Make(layout, relDir, version, Arg("--key") ?? Path.Combine(Release.DefaultKeyDir, Release.PrivateName), Arg("--notes-es"), Arg("--notes-en"));
+            }
+
             var sevenZip = Find7Zip();
             foreach (var lang in new[] { "es", "en" })
             {
@@ -66,16 +81,7 @@ namespace OpTicX.Build
                 var gen = PlaybookGenerator.Generate(catalog, text, lang, version);
                 File.WriteAllText(Path.Combine(dir, "playbook.conf"), gen.Conf, Utf8);
                 File.WriteAllText(Path.Combine(dir, "Configuration", "main.yml"), gen.MainYml, Utf8);
-                var exe = Path.Combine(dir, "Executables");
-                CopyDir(appDir, exe);
-                foreach (var f in new[] { "OpTicX.Cli.exe", "OpTicX.Cli.exe.config" })
-                    if (File.Exists(Path.Combine(cliDir, f))) File.Copy(Path.Combine(cliDir, f), Path.Combine(exe, f), true);
-                // Ship the repo catalog that was just validated, not the copy in bin/.
-                foreach (var sub in new[] { "catalog", "catalog-notes" })
-                {
-                    if (Directory.Exists(Path.Combine(exe, sub))) Directory.Delete(Path.Combine(exe, sub), true);
-                    CopyDir(Path.Combine(root, sub), Path.Combine(exe, sub));
-                }
+                BuildAppLayout(root, appDir, cliDir, Path.Combine(dir, "Executables"));
                 Console.WriteLine("Carpeta: " + dir);
 
                 var apbx = Path.Combine(outDir, "OpTicXoptimizer-" + lang.ToUpperInvariant() + ".apbx");
@@ -92,6 +98,20 @@ namespace OpTicX.Build
             }
             if (sevenZip == null) Console.WriteLine("Aviso: Instala 7-Zip para crear el .apbx; las carpetas están en out/");
             return 0;
+        }
+
+        // The installed app folder: the playbook's Executables and the update zip share it.
+        static void BuildAppLayout(string root, string appDir, string cliDir, string exe)
+        {
+            CopyDir(appDir, exe);
+            foreach (var f in new[] { "OpTicX.Cli.exe", "OpTicX.Cli.exe.config" })
+                if (File.Exists(Path.Combine(cliDir, f))) File.Copy(Path.Combine(cliDir, f), Path.Combine(exe, f), true);
+            // Ship the repo catalog that was just validated, not the copy in bin/.
+            foreach (var sub in new[] { "catalog", "catalog-notes" })
+            {
+                if (Directory.Exists(Path.Combine(exe, sub))) Directory.Delete(Path.Combine(exe, sub), true);
+                CopyDir(Path.Combine(root, sub), Path.Combine(exe, sub));
+            }
         }
 
         static string FindRoot()
