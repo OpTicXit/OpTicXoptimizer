@@ -239,4 +239,14 @@
     <sys:String x:Key="Dialog.Yes">Yes</sys:String>
     <sys:String x:Key="Dialog.No">No</sys:String>
     <sys:String x:Key="Dialog.Cancel">Cancel</sys:String>
+    <sys:String x:Key="Shell.State.Stable">System stable</sys:String>
+    <sys:String x:Key="Shell.State.Review">Review</sys:String>
+    <sys:String x:Key="Shell.State.Error">Error</sys:String>
+    <sys:String x:Key="Shell.Search">Search features</sys:String>
+    <sys:String x:Key="Shell.Notifications">Notifications</sys:String>
+    <sys:String x:Key="Shell.OpenSettings">Open settings</sys:String>
+    <sys:String x:Key="Shell.Minimize">Minimize</sys:String>
+    <sys:String x:Key="Shell.Maximize">Maximize or restore</sys:String>
+    <sys:String x:Key="Shell.Close">Close</sys:String>
+    <sys:String x:Key="Catalog.Empty">No feature matches the search or filter.</sys:String>
 </ResourceDictionary>

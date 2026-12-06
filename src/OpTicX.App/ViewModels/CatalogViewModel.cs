@@ -11,7 +11,7 @@ using OpTicX.Engine.Engine;
 
 namespace OpTicX.App.ViewModels
 {
-    public enum CatalogFilter { All, Applied, HighRisk }
+    public enum CatalogFilter { All, Applied, NotApplied, HighRisk, RevertedByWindows, Error }
 
     // Id null = all profiles; LabelKey is a string-resource key the view resolves per language.
     public class ProfileOption
@@ -38,7 +38,7 @@ namespace OpTicX.App.ViewModels
             view.SortDescriptions.Add(new SortDescription(nameof(TweakRowViewModel.Category), ListSortDirection.Ascending));
             view.SortDescriptions.Add(new SortDescription(nameof(TweakRowViewModel.Name), ListSortDirection.Ascending));
             foreach (var r in Rows)
-                r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status) && filter == CatalogFilter.Applied) view.Refresh(); };
+                r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status) && filter != CatalogFilter.All && filter != CatalogFilter.HighRisk) view.Refresh(); };
             loc.LanguageChanged += (s, e) => view.Refresh();
             // Re-detects every row; skipped while an operation runs so it never reads mid-write.
             // Drops the cached appx/Defender listings first so changes made outside the app show up.
@@ -71,6 +71,9 @@ namespace OpTicX.App.ViewModels
             if (search.Length > 0 && r.Name.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0
                 && r.Does.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0) return false;
             if (filter == CatalogFilter.Applied && !r.IsOn) return false;
+            if (filter == CatalogFilter.NotApplied && r.Status != RowStatus.NotApplied) return false;
+            if (filter == CatalogFilter.RevertedByWindows && r.Status != RowStatus.RevertedByWindows) return false;
+            if (filter == CatalogFilter.Error && r.Status != RowStatus.Error) return false;
             if (filter == CatalogFilter.HighRisk && r.Risk != "high") return false;
             return profileFilter == null || (r.Tweak.Profiles != null && r.Tweak.Profiles.Contains(profileFilter));
         }

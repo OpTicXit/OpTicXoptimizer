@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using OpTicX.App.Infrastructure;
 using OpTicX.App.ViewModels;
 using OpTicX.Engine.Catalog;
@@ -112,5 +113,118 @@ public class MainViewModelTests
         var vm = new MainViewModel(() => Ctx(Valid()), Loc());
         vm.Navigate.Execute(Page.Overclock);
         Assert.Null(vm.CurrentContent);
+    }
+
+    // ---- shell state: engine-backed rows ----
+    class ThrowingRead : OpTicX.Engine.Changes.IChange
+    {
+        public string Key => "bad"; public OpTicX.Engine.Changes.Scope Scope => OpTicX.Engine.Changes.Scope.Machine;
+        public string AppliedValue => "0"; public string DefaultValue => "1";
+        public bool TargetExists() => true;
+        public string ReadCurrent() => throw new System.InvalidOperationException("boom");
+        public void Write(string value) { }
+    }
+
+    readonly string shellDir = Path.Combine(Path.GetTempPath(), "opticx-shell-" + Path.GetRandomFileName());
+    readonly Dictionary<string, OpTicX.Engine.Changes.IChange> shellChanges = new Dictionary<string, OpTicX.Engine.Changes.IChange>();
+
+    TweakDefinition Def(string id) { var t = Valid(); t.Id = id; t.Changes[0].Registry.Name = "v" + id; return t; }
+
+    CliContext EngineCtx(params TweakDefinition[] defs) => new CliContext
+    {
+        Catalog = new Catalog { Tweaks = new List<TweakDefinition>(defs) },
+        Engine = new TweakEngine(new OpTicX.Engine.Backup.BackupStore(Path.Combine(shellDir, "m.json"), Path.Combine(shellDir, "u.json")),
+            t => new[] { shellChanges[t.Id] }, t => true, s => { }, () => false),
+    };
+
+    // Applied then reverted by "Windows" (value back to original) while a backup exists.
+    TweakDefinition Reverted(string id)
+    {
+        var f = new OpTicX.Engine.Tests.Fakes.FakeChange("k-" + id, "7", "0", "1"); shellChanges[id] = f;
+        var d = Def(id); return d;
+    }
+
+    CliContext RevertedCtx(bool withError)
+    {
+        var a = Reverted("a"); var defs = new List<TweakDefinition> { a };
+        var ctx = EngineCtx();
+        if (withError) { var b = Def("b"); shellChanges["b"] = new ThrowingRead(); defs.Add(b); }
+        ctx.Catalog = new Catalog { Tweaks = defs };
+        ctx.Engine.Apply(a);
+        ((OpTicX.Engine.Tests.Fakes.FakeChange)shellChanges["a"]).Value = "7";
+        return ctx;
+    }
+
+    [Fact]
+    public void State_ErrorBeatsReview()
+    {
+        var vm = new MainViewModel(() => RevertedCtx(true), Loc());
+        Assert.Equal(SystemState.Error, vm.State);
+        Assert.Equal(2, vm.NotificationCount);
+    }
+
+    [Fact]
+    public void State_ReviewWhenOnlyReverted()
+    {
+        var vm = new MainViewModel(() => RevertedCtx(false), Loc());
+        Assert.Equal(SystemState.Review, vm.State);
+        Assert.Equal(1, vm.NotificationCount);
+    }
+
+    [Fact]
+    public void State_StableWhenClean()
+    {
+        shellChanges["x"] = new OpTicX.Engine.Tests.Fakes.FakeChange("k-x", "7", "0", "1");
+        var vm = new MainViewModel(() => EngineCtx(Def("x")), Loc());
+        Assert.Equal(SystemState.Stable, vm.State);
+        Assert.Equal(0, vm.NotificationCount);
+    }
+
+    [Fact]
+    public void Search_OpensCatalogWithText()
+    {
+        shellChanges["x"] = new OpTicX.Engine.Tests.Fakes.FakeChange("k-x", "7", "0", "1");
+        var vm = new MainViewModel(() => EngineCtx(Def("x")), Loc());
+        vm.SearchText = "zzz-no-match";
+        vm.Search.Execute(null);
+        Assert.Equal(Page.Catalog, vm.CurrentPage);
+        Assert.Equal("zzz-no-match", vm.Catalog.Search);
+        Assert.Equal(CatalogFilter.All, vm.Catalog.Filter);
+        Assert.Empty(vm.Catalog.View.Cast<object>());
+    }
+
+    [Fact]
+    public void Notifications_PrefersErrorFilter()
+    {
+        var vm = new MainViewModel(() => RevertedCtx(true), Loc());
+        vm.OpenNotifications.Execute(null);
+        Assert.Equal(CatalogFilter.Error, vm.Catalog.Filter);
+        Assert.Equal(Page.Catalog, vm.CurrentPage);
+        var vm2 = new MainViewModel(() => RevertedCtx(false), Loc());
+        vm2.OpenNotifications.Execute(null);
+        Assert.Equal(CatalogFilter.RevertedByWindows, vm2.Catalog.Filter);
+    }
+
+    [Fact]
+    public void OpenSettings_NavigatesToSettings()
+    {
+        var vm = new MainViewModel(() => Ctx(Valid()), Loc());
+        vm.OpenSettings.Execute(null);
+        Assert.Equal(Page.Settings, vm.CurrentPage);
+    }
+
+    [Fact]
+    public void CatalogFilter_NewValuesFilterRows()
+    {
+        var vm = new MainViewModel(() => RevertedCtx(true), Loc());
+        shellChanges["c"] = new OpTicX.Engine.Tests.Fakes.FakeChange("k-c", "7", "0", "1");
+        var c = new CatalogViewModel(EngineCtx(Def("c")), Loc(), new OperationRunner());
+        c.Filter = CatalogFilter.NotApplied; Assert.Single(c.View.Cast<object>());
+        c.Filter = CatalogFilter.Error; Assert.Empty(c.View.Cast<object>());
+        c.Filter = CatalogFilter.RevertedByWindows; Assert.Empty(c.View.Cast<object>());
+        var m = vm.Catalog;
+        m.Filter = CatalogFilter.Error; Assert.Equal("b", ((TweakRowViewModel)m.View.Cast<object>().Single()).Tweak.Id);
+        m.Filter = CatalogFilter.RevertedByWindows; Assert.Equal("a", ((TweakRowViewModel)m.View.Cast<object>().Single()).Tweak.Id);
+        m.Filter = CatalogFilter.NotApplied; Assert.Empty(m.View.Cast<object>());
     }
 }

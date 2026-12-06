@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Linq;
 using System.Windows.Input;
 using OpTicX.App.Infrastructure;
 using OpTicX.Engine.Catalog;
@@ -9,6 +11,8 @@ using OpTicX.Engine.Engine;
 namespace OpTicX.App.ViewModels
 {
     public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings }
+
+    public enum SystemState { Stable, Review, Error }
 
     public class MainViewModel : ObservableObject
     {
@@ -39,6 +43,13 @@ namespace OpTicX.App.ViewModels
             LoadErrors = errors;
             IsLoaded = errors.Count == 0;
             Navigate = new RelayCommand(p => CurrentPage = (Page)p, p => IsLoaded);
+            Search = new RelayCommand(_ => { Catalog.Search = SearchText; Catalog.Filter = CatalogFilter.All; CurrentPage = Page.Catalog; }, _ => IsLoaded);
+            OpenNotifications = new RelayCommand(_ =>
+            {
+                Catalog.Filter = Catalog.Rows.Any(r => r.Status == RowStatus.Error) ? CatalogFilter.Error : CatalogFilter.RevertedByWindows;
+                CurrentPage = Page.Catalog;
+            }, _ => IsLoaded);
+            OpenSettings = new RelayCommand(_ => CurrentPage = Page.Settings);
         }
 
         public CliContext Context { get; }
@@ -47,6 +58,19 @@ namespace OpTicX.App.ViewModels
         public bool IsLoaded { get; }
         public IReadOnlyList<string> LoadErrors { get; }
         public ICommand Navigate { get; }
+        public ICommand Search { get; }
+        public ICommand OpenNotifications { get; }
+        public ICommand OpenSettings { get; }
+
+        string searchText = "";
+        public string SearchText { get => searchText; set => Set(ref searchText, value ?? ""); }
+
+        // Error beats Review beats Stable; read from the shared catalog rows (built on first read, only once loaded).
+        public SystemState State => !IsLoaded ? SystemState.Stable
+            : Catalog.Rows.Any(r => r.Status == RowStatus.Error) ? SystemState.Error
+            : Catalog.Rows.Any(r => r.Status == RowStatus.RevertedByWindows) ? SystemState.Review : SystemState.Stable;
+        public int NotificationCount => !IsLoaded ? 0 : Catalog.Rows.Count(r => r.Status == RowStatus.Error || r.Status == RowStatus.RevertedByWindows);
+        public string Version { get; } = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
 
         public Page CurrentPage
         {
@@ -55,7 +79,15 @@ namespace OpTicX.App.ViewModels
         }
 
         // Catalog, Home and Profiles are built on first visit (they read system state) and share the catalog rows.
-        CatalogViewModel Catalog => catalog ?? (catalog = new CatalogViewModel(Context, Localizer, runner, confirm));
+        public CatalogViewModel Catalog => catalog ?? (catalog = BuildCatalog());
+
+        CatalogViewModel BuildCatalog()
+        {
+            var c = new CatalogViewModel(Context, Localizer, runner, confirm);
+            foreach (var r in c.Rows)
+                r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status)) { Raise(nameof(State)); Raise(nameof(NotificationCount)); } };
+            return c;
+        }
 
         public object CurrentContent =>
             currentPage == Page.Settings ? Settings
