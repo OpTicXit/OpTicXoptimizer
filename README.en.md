@@ -129,4 +129,8 @@ OpTicXoptimizer changes Windows settings. It creates a restore point and saves y
 
 ## License
 
-To be decided. Until then, all rights reserved.
+All rights reserved. You may read the code, but not copy, modify or redistribute it without the author's written permission. See [LICENSE](LICENSE).
+
+## Updates
+
+The app looks for new versions in this repository's Releases when it opens and with the "Check for updates" button. It only installs packages signed with the OpTicX key.

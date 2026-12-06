@@ -7,6 +7,8 @@
     <RootNamespace>OpTicX.Build</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
     <ProjectReference Include="..\..\src\OpTicX.Engine\OpTicX.Engine.csproj" />
   </ItemGroup>
 </Project>

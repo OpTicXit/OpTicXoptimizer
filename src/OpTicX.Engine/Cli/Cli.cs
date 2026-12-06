@@ -107,7 +107,7 @@ namespace OpTicX.Engine.Engine
 
     public static class Cli
     {
-        const string Usage = "Usage: --install | --begin | --prepare --profile <p> | --apply-group <group> --profile <p> | --finish [--lang es|en] | --detect | --revert-all | --macm-probe [--write] | --boot-guard   [--catalog <dir>]" + "\r\n"
+        const string Usage = "Usage: --install | --begin | --prepare --profile <p> | --apply-group <group> --profile <p> | --finish [--lang es|en] | --detect | --revert-all | --macm-probe [--write] | --boot-guard | --self-update <staging> --wait <pid>   [--catalog <dir>]" + "\r\n"
             + "Exit codes: 0 ok, 1 some tweaks failed, 2 usage error, 3 invalid catalog or unexpected error";
 
         // Pure argument check (no catalog, no WMI): true when the command line is well formed.
@@ -129,6 +129,7 @@ namespace OpTicX.Engine.Engine
                 case "--detect":
                 case "--revert-all": return true;
                 case "--boot-guard": return a.Count == 1;
+                case "--self-update": return a.Count == 4 && a[2] == "--wait" && int.TryParse(a[3], out _);
                 case "--macm-probe": return a.Count == 1 || (a.Count == 2 && a[1] == "--write");
                 default: return false;
             }
@@ -144,6 +145,12 @@ namespace OpTicX.Engine.Engine
                     a.Contains("--write"), output);
             // Also before the catalog check: the guard must always run and does not depend on it.
             if (a[0] == "--boot-guard") return BootGuardRun(ctx, output);
+            // Runs from a temp copy with no catalog next to it.
+            if (a[0] == "--self-update")
+            {
+                var log = new FileLog(CliContext.DefaultLogFile, SecureDataDirectory.Ensure).Write;
+                return OpTicX.Engine.Update.SelfUpdate.CreateDefault(int.Parse(a[3]), log).Run(a[1]);
+            }
             var profile = Value(a, "--profile");
 
             var errors = ctx.Catalog == null || ctx.Catalog.Tweaks.Count == 0

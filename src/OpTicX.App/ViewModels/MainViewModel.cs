@@ -8,6 +8,7 @@ using OpTicX.App.Infrastructure;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Engine;
 using OpTicX.Engine.SystemAccess;
+using OpTicX.Engine.Update;
 
 namespace OpTicX.App.ViewModels
 {
@@ -31,7 +32,8 @@ namespace OpTicX.App.ViewModels
         readonly string userName;
         LiveReadings live; // one per app, owned here (Overclock shares it later)
 
-        public MainViewModel(Func<CliContext> loadContext, Localizer localizer, Func<string, bool> confirm = null, Func<LiveReadings> liveFactory = null, string userName = null)
+        public MainViewModel(Func<CliContext> loadContext, Localizer localizer, Func<string, bool> confirm = null, Func<LiveReadings> liveFactory = null, string userName = null,
+            Func<UpdateChecker> updateChecker = null, Func<AvailableUpdate, string> stageUpdate = null, Action<string> startSelfUpdate = null)
         {
             this.confirm = confirm;
             this.userName = userName ?? Environment.UserName;
@@ -55,10 +57,34 @@ namespace OpTicX.App.ViewModels
             Search = new RelayCommand(_ => { Catalog.Search = SearchText; Catalog.Filter = CatalogFilter.All; CurrentPage = Page.Catalog; }, _ => IsLoaded);
             OpenNotifications = new RelayCommand(_ =>
             {
+                if (Updates.HasUpdate && !Catalog.Rows.Any(r => r.Status == RowStatus.Error || r.Status == RowStatus.RevertedByWindows)) { CurrentPage = Page.Home; return; }
                 Catalog.Filter = Catalog.Rows.Any(r => r.Status == RowStatus.Error) ? CatalogFilter.Error : CatalogFilter.RevertedByWindows;
                 CurrentPage = Page.Catalog;
             }, _ => IsLoaded);
             OpenSettings = new RelayCommand(_ => CurrentPage = Page.Settings);
+            var current = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+            Updates = new UpdateViewModel(
+                updateChecker ?? (() => new UpdateChecker(new GitHubUpdateSource(), current)),
+                stageUpdate ?? (u => new UpdateInstaller(new GitHubUpdateSource(), UpdateInstaller.DefaultUpdatesRoot, UpdateSignature.EmbeddedPublicKeys(), SecureDataDirectory.Ensure).Stage(u)),
+                startSelfUpdate ?? (_ => { }), runner, localizer, t => Toast?.Invoke(t), s => Context?.Log?.Invoke(s));
+            Updates.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(UpdateViewModel.HasUpdate)) { Raise(nameof(NotificationCount)); Raise(nameof(ShowUpdateBanner)); } };
+            Settings.Updates = Updates;
+        }
+
+        public UpdateViewModel Updates { get; }
+        public bool ShowUpdateBanner => Updates.HasUpdate && currentPage == Page.Home;
+
+        // Start-up arguments from the self-update hand-off.
+        public void OnStartupArgs(string[] args)
+        {
+            if (Array.IndexOf(args, SelfUpdate.FailedArg) >= 0) { Toast?.Invoke(Localizer.Text("Update.Failed")); return; }
+            if (Array.IndexOf(args, SelfUpdate.AfterUpdateArg) < 0) return;
+            Toast?.Invoke(string.Format(Localizer.Text("Update.Done"), Version));
+            string profile = null;
+            try { if (Context?.ProfileFile != null && System.IO.File.Exists(Context.ProfileFile)) profile = System.IO.File.ReadAllText(Context.ProfileFile).Trim(); } catch { }
+            // "Actualizar el equipo": the installed profile's review lists what is not applied (new, changed or reverted by Windows).
+            if (IsLoaded && CatalogValidator.KnownProfiles.Contains(profile)) OpenReview(profile);
+            else Toast?.Invoke(Localizer.Text("Update.NothingForPc"));
         }
 
         // The window shows this text as a toast.
@@ -97,13 +123,13 @@ namespace OpTicX.App.ViewModels
         public SystemState State => !IsLoaded ? SystemState.Stable
             : Catalog.Rows.Any(r => r.Status == RowStatus.Error) ? SystemState.Error
             : Catalog.Rows.Any(r => r.Status == RowStatus.RevertedByWindows) ? SystemState.Review : SystemState.Stable;
-        public int NotificationCount => !IsLoaded ? 0 : Catalog.Rows.Count(r => r.Status == RowStatus.Error || r.Status == RowStatus.RevertedByWindows);
+        public int NotificationCount => (Updates?.HasUpdate == true ? 1 : 0) + (!IsLoaded ? 0 : Catalog.Rows.Count(r => r.Status == RowStatus.Error || r.Status == RowStatus.RevertedByWindows));
         public string Version { get; } = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
 
         public Page CurrentPage
         {
             get => currentPage;
-            private set { if (Set(ref currentPage, value)) { if (value == Page.Home) home?.Refresh(); Raise(nameof(CurrentContent)); UpdateLive(); } }
+            private set { if (Set(ref currentPage, value)) { if (value == Page.Home) home?.Refresh(); Raise(nameof(CurrentContent)); Raise(nameof(ShowUpdateBanner)); UpdateLive(); } }
         }
 
         // Catalog, Home and Profiles are built on first visit (they read system state) and share the catalog rows.

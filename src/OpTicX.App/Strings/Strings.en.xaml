@@ -357,4 +357,20 @@
     <sys:String x:Key="Drivers.Title">Driver center</sys:String>
     <sys:String x:Key="Drivers.Subtitle">Check the state of your devices&apos; drivers</sys:String>
     <sys:String x:Key="Drivers.CheckUpdates">Check for updates</sys:String>
+    <sys:String x:Key="Update.Check">Check for updates</sys:String>
+    <sys:String x:Key="Update.Checking">Looking for a new version…</sys:String>
+    <sys:String x:Key="Update.UpToDate">You have the latest version.</sys:String>
+    <sys:String x:Key="Update.CheckFailed">Could not check. Check your internet connection.</sys:String>
+    <sys:String x:Key="Update.Available">A new version of OpTicX is available ({0}).</sys:String>
+    <sys:String x:Key="Update.InstallNow">Install now</sys:String>
+    <sys:String x:Key="Update.Installing">Downloading and checking the signature…</sys:String>
+    <sys:String x:Key="Update.Rejected.signature">The update is not signed by OpTicX; nothing was installed.</sys:String>
+    <sys:String x:Key="Update.Rejected.hash">The downloaded file does not match the published one; nothing was installed.</sys:String>
+    <sys:String x:Key="Update.Rejected.version">The update does not match the announced version; nothing was installed.</sys:String>
+    <sys:String x:Key="Update.Rejected.zip">The update package is damaged; nothing was installed.</sys:String>
+    <sys:String x:Key="Update.DownloadFailed">Could not download the update. Try again later.</sys:String>
+    <sys:String x:Key="Update.Done">OpTicX was updated to version {0}. Review below what is left to apply on this PC.</sys:String>
+    <sys:String x:Key="Update.Failed">The update failed; you are still on the previous version.</sys:String>
+    <sys:String x:Key="Update.NothingForPc">There is nothing to update on this PC.</sys:String>
+    <sys:String x:Key="Update.HandOffFailed">The update was downloaded and checked, but the install could not start. Try again.</sys:String>
 </ResourceDictionary>

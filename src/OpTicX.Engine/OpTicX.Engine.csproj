@@ -10,5 +10,9 @@
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Management" />
     <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Xml.Linq" />
+    <EmbeddedResource Include="Update\UpdatePublicKey.xml" LogicalName="OpTicX.Engine.Update.UpdatePublicKey.xml" />
   </ItemGroup>
 </Project>

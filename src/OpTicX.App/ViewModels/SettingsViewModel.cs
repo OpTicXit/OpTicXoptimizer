@@ -36,6 +36,7 @@ namespace OpTicX.App.ViewModels
         }
 
         public Localizer Localizer { get; }
+        public UpdateViewModel Updates { get; set; }
         public string Version { get; } = Assembly.GetExecutingAssembly().GetName().Version.ToString();
         public bool IsAdmin { get; }
         public string AdminText => loc.Text(IsAdmin ? "Settings.AdminYes" : "Settings.AdminNo");

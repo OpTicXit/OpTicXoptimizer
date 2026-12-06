@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ctl="clr-namespace:OpTicX.App.Controls">
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <Style x:Key="Caption" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
@@ -54,9 +55,15 @@
                     <TextBlock Text="{DynamicResource Settings.AboutText}" Style="{StaticResource Caption}"/>
                     <Button Content="{DynamicResource Settings.OpenLog}" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0"
                             Command="{Binding OpenLog}" AutomationProperties.Name="{DynamicResource Settings.OpenLog}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button Content="{DynamicResource Update.Check}" Style="{StaticResource SecondaryButton}" Command="{Binding Updates.Check}"
+                                AutomationProperties.Name="{DynamicResource Update.Check}"/>
+                        <Button Content="{DynamicResource Update.InstallNow}" Style="{StaticResource PrimaryButton}" Command="{Binding Updates.Install}" Margin="8,0,0,0"
+                                Visibility="{Binding Updates.HasUpdate, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="{DynamicResource Update.InstallNow}"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Updates.StatusText}" Style="{StaticResource Caption}" Margin="0,6,0,0"/>
                 </StackPanel>
             </Border>
-            <ctl:PendingCard Title="{DynamicResource Drivers.CheckUpdates}" Icon="&#xE895;" Width="260" HorizontalAlignment="Left" Margin="0,12,0,0"/>
 
             <!-- Seguridad -->
             <TextBlock Text="{DynamicResource Settings.Security}" Style="{StaticResource SectionTitle}"/>

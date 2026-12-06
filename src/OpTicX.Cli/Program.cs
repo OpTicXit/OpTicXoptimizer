@@ -14,6 +14,8 @@ namespace OpTicX.Cli
                 return OpTicX.Engine.Engine.Cli.Run(args, null, Console.Out); // no catalog needed
             try
             {
+                if (args[0] == "--self-update")
+                    return OpTicX.Engine.Engine.Cli.Run(args, null, Console.Out); // no catalog next to the temp copy
                 if (args.Length == 1 && args[0] == "--boot-guard")
                     return OpTicX.Engine.Engine.Cli.Run(args, CliContext.ForBootGuard(), Console.Out); // no catalog needed
                 // Skipped groups exit before the catalog load and WMI (playbook runs every group of every profile).

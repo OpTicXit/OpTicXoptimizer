@@ -31,8 +31,27 @@ namespace OpTicX.App
             if (e.Args.Contains("--uninstall")) { ShutdownMode = ShutdownMode.OnExplicitShutdown; RunUninstall(); Shutdown(); return; }
             localizer.Resource = k => TryFindResource(k) as string;
             vm = new MainViewModel(() => CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")), localizer,
-                msg => ConfirmDialog.Ask(MainWindow, msg, T("Dialog.Yes"), T("Dialog.No")));
+                msg => ConfirmDialog.Ask(MainWindow, msg, T("Dialog.Yes"), T("Dialog.No")),
+                startSelfUpdate: StartSelfUpdate);
             new MainWindow { DataContext = vm }.Show();
+            vm.OnStartupArgs(e.Args);
+            var updates = vm.Updates;
+            _ = System.Threading.Tasks.Task.Delay(3000).ContinueWith(_ => updates.CheckAsync(true), System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
+        }
+
+        // Runs the new version's CLI from the admin-only updates folder (never %TEMP%: the elevated runner
+        // must not load DLLs a normal user could plant), then closes the app so the folder can be swapped.
+        void StartSelfUpdate(string staging)
+        {
+            var exe = OpTicX.Engine.Update.UpdateInstaller.PrepareRunner(staging);
+            var args = "--self-update \"" + staging + "\" --wait " + System.Diagnostics.Process.GetCurrentProcess().Id;
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, args)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WorkingDirectory = Path.GetDirectoryName(exe),
+            })?.Dispose();
+            Shutdown();
         }
 
         string T(string k) => TryFindResource(k) as string ?? k;

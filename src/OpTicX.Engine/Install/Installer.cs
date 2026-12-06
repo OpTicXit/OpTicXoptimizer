@@ -15,18 +15,21 @@ namespace OpTicX.Engine.Install
         readonly IRegistry _registry;
         readonly IShortcuts _shortcuts;
         readonly string _startMenuDir;
+        readonly string _desktopDir;
         readonly Action<string> _scheduleDelete;
 
         public string TargetDir { get; }
         string Exe => Path.Combine(TargetDir, ExeName);
         string Lnk => Path.Combine(_startMenuDir, DisplayName + ".lnk");
+        string DesktopLnk => Path.Combine(_desktopDir, "OpTicX.lnk");
 
-        public Installer(IRegistry registry, IShortcuts shortcuts, string targetDir, string startMenuDir, Action<string> scheduleDelete)
+        public Installer(IRegistry registry, IShortcuts shortcuts, string targetDir, string startMenuDir, string desktopDir, Action<string> scheduleDelete)
         {
             _registry = registry;
             _shortcuts = shortcuts;
             TargetDir = Path.GetFullPath(targetDir);
             _startMenuDir = startMenuDir;
+            _desktopDir = desktopDir;
             _scheduleDelete = scheduleDelete;
         }
 
@@ -35,6 +38,7 @@ namespace OpTicX.Engine.Install
             new ShellShortcuts(),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "OpTicXoptimizer"),
             Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms),
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory),
             dir => Process.Start(new ProcessStartInfo("cmd.exe", DeleteCommandLine(dir))
             {
                 UseShellExecute = false,
@@ -69,6 +73,7 @@ namespace OpTicX.Engine.Install
 
             var version = FileVersionInfo.GetVersionInfo(Exe).FileVersion ?? "";
             _shortcuts.Create(Lnk, Exe, DisplayName);
+            _shortcuts.Create(DesktopLnk, Exe, DisplayName);
             _registry.SetValue(UninstallKey, "DisplayName", DisplayName, RegistryValueKind.String);
             _registry.SetValue(UninstallKey, "DisplayVersion", version, RegistryValueKind.String);
             _registry.SetValue(UninstallKey, "Publisher", "OpTicX", RegistryValueKind.String);
@@ -86,6 +91,7 @@ namespace OpTicX.Engine.Install
         {
             if (!File.Exists(Exe)) throw new InvalidOperationException(ExeName + " not found in " + TargetDir + "; nothing removed.");
             _shortcuts.Delete(Lnk);
+            _shortcuts.Delete(DesktopLnk);
             _registry.DeleteKey(UninstallKey);
             _scheduleDelete(TargetDir);
         }
