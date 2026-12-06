@@ -76,10 +76,19 @@
                              AutomationProperties.Name="{DynamicResource Power.Dc}" AutomationProperties.HelpText="{Binding Name}"/>
                 </StackPanel>
                 <TextBlock Text="{Binding RangeText}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
-                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                    <TextBlock Text="{Binding NoteText}" TextWrapping="Wrap" Foreground="{StaticResource AccentBrush}"/>
-                    <TextBlock Text="{Binding RecommendedText}" Margin="8,0,0,0" Foreground="{StaticResource TextSecondaryBrush}"/>
+                <!-- What it does: the OpTicX note; Windows' own description only when there is no note. -->
+                <TextBlock Text="{Binding NoteText}" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{StaticResource AccentBrush}"/>
+                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,4,0,0">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasNote}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <TextBlock Text="{Binding RecommendedText}" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
                     <TextBlock Style="{StaticResource RiskText}"/>
                 </StackPanel>
                 <WrapPanel Margin="0,8,0,0">
@@ -124,9 +133,40 @@
                       Content="{DynamicResource Power.OnlyOpTicX}" AutomationProperties.Name="{DynamicResource Power.OnlyOpTicX}"/>
             <Button Style="{StaticResource SecondaryButton}" Margin="0,0,12,6" Content="{DynamicResource Cat.Refresh}" Command="{Binding Reload}"
                     AutomationProperties.Name="{DynamicResource Cat.Refresh}"/>
-            <Button Style="{StaticResource SecondaryButton}" Margin="0,0,0,6" Content="{DynamicResource Power.RestoreAll}" Command="{Binding RestoreAll}"
+            <Button Style="{StaticResource SecondaryButton}" Margin="0,0,12,6" Content="{DynamicResource Power.RestoreAll}" Command="{Binding RestoreAll}"
                     AutomationProperties.Name="{DynamicResource Power.RestoreAll}"/>
+            <Button Style="{StaticResource AccentButton}" Margin="0,0,0,6" Content="{DynamicResource Power.Recommend}" Command="{Binding ApplyRecommended}"
+                    ToolTip="{DynamicResource Power.RecommendHint}" AutomationProperties.Name="{DynamicResource Power.Recommend}"
+                    AutomationProperties.HelpText="{DynamicResource Power.RecommendHint}"/>
         </WrapPanel>
+        <!-- "Aplicar valores recomendados": the analysis and the list of changes, nothing written until confirmed. -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,8" Padding="16,12"
+                Visibility="{Binding ShowRecommendConfirm, Converter={StaticResource B2V}}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Power.RecommendTitle}"/>
+                <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"><Run Text="{DynamicResource Power.RecommendAnalyzed}" FontWeight="SemiBold"/><Run Text=" "/><Run Text="{Binding RecommendAnalysis, Mode=OneWay}"/></TextBlock>
+                <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Power.RecommendSafety}"/>
+                <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Power.RecommendNothing}"
+                           Visibility="{Binding NothingToRecommend, Converter={StaticResource B2V}}"/>
+                <TextBlock Margin="0,8,0,4" FontWeight="SemiBold" TextWrapping="Wrap"><Run Text="{DynamicResource Power.RecommendConfirm1}"/><Run Text=" "/><Run Text="{Binding RecommendCount, Mode=OneWay}"/><Run Text=" "/><Run Text="{DynamicResource Power.RecommendConfirm2}"/></TextBlock>
+                <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding RecommendChanges}" IsTabStop="False">
+                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding RecommendSkipped}" IsTabStop="False" Margin="0,6,0,0">
+                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}"/></DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Style="{StaticResource AccentButton}" Margin="0,0,8,0" Content="{DynamicResource Power.RecommendApply}" Command="{Binding ConfirmRecommended}"
+                            AutomationProperties.Name="{DynamicResource Power.RecommendApply}"/>
+                    <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Power.RestoreCancel}" Command="{Binding CancelRecommended}"
+                            AutomationProperties.Name="{DynamicResource Power.RestoreCancel}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
         <!-- Reader problems: the rows that did load stay usable. -->
         <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12,8" Background="{StaticResource WarnBackgroundBrush}"
                 Visibility="{Binding HasErrors, Converter={StaticResource B2V}}">

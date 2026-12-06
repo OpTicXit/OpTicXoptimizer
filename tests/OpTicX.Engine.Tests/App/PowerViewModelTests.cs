@@ -44,7 +44,7 @@ public class PowerViewModelTests : IDisposable
         backup = new BackupStore(Path.Combine(dir, "m.json"), Path.Combine(dir, "u.json"));
         loc = new Localizer(Path.Combine(dir, "language.txt"), new CultureInfo("en-US"));
         notesFile = Path.Combine(dir, "notes.yaml");
-        File.WriteAllText(notesFile, SetUsb + ":\n  text:\n    es: nota es\n    en: note en\n  recommended:\n    es: Deshabilitado\n    en: Disabled\n  risk: low\n");
+        File.WriteAllText(notesFile, SetUsb + ":\n  text:\n    es: nota es\n    en: note en\n  recommended:\n    es: Deshabilitado\n    en: Disabled\n  risk: low\n  apply: { ac: 0 }\n");
         reader.Items.Add(new PowerSettingInfo
         {
             SubgroupGuid = SubUsb, SubgroupName = "USB", SettingGuid = SetUsb, Name = "USB selective suspend", Description = "Turns off idle ports",
@@ -67,12 +67,18 @@ public class PowerViewModelTests : IDisposable
 
     public void Dispose() { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
 
-    PowerViewModel Vm(OperationRunner r = null)
+    class FakeHardware : OpTicX.Engine.Overclock.IHardwareSource
+    {
+        public OpTicX.Engine.Overclock.HardwareInfo Info;
+        public OpTicX.Engine.Overclock.HardwareInfo Read() => Info;
+    }
+
+    PowerViewModel Vm(OperationRunner r = null, OpTicX.Engine.Overclock.IHardwareSource hw = null)
     {
         var ctx = new CliContext
         {
             Engine = new TweakEngine(backup, t => new IChange[0], t => true, log.Add, () => false),
-            Registry = reg, Commands = cmd, Log = log.Add,
+            Registry = reg, Commands = cmd, Log = log.Add, Hardware = hw,
         };
         return new PowerViewModel(reader, PowerNotes.Load(notesFile), ctx, r ?? runner, loc);
     }
@@ -379,5 +385,63 @@ public class PowerViewModelTests : IDisposable
         Find(v, SetMin).Ac = 100; // runner goes busy and idle
         Assert.True(newCanExecute > 0);
         Assert.Equal(0, oldEvents);
+    }
+
+    const string RecommendNotes =
+        SetUsb + ":\n  apply: { ac: 0 }\n" +
+        SetMin + ":\n  apply: { ac: 100, laptop: skip }\n" +
+        SetBoost + ":\n  apply: { ac: 4 }\n";
+
+    static OpTicX.Engine.Overclock.HardwareInfo Pc(bool laptop) => new OpTicX.Engine.Overclock.HardwareInfo
+    {
+        IsLaptop = laptop, TotalRamBytes = 4L * 1073741824,
+        Cpu = new OpTicX.Engine.Overclock.CpuInfo { Name = "Test CPU", Cores = 2, Threads = 4 },
+    };
+
+    [Fact]
+    public void Recommended_Analyze_ShowsPlan_WritesNothing_UntilConfirmed()
+    {
+        File.WriteAllText(notesFile, RecommendNotes);
+        var v = Vm(hw: new FakeHardware { Info = Pc(false) });
+        v.ApplyRecommended.Execute(null);
+        Assert.True(v.ShowRecommendConfirm);
+        Assert.Equal(2, v.RecommendCount);
+        Assert.Contains("Power.Desktop", v.RecommendAnalysis); // the test Localizer returns keys
+        Assert.Contains("Test CPU (2 Power.Cores, 4 Power.Threads)", v.RecommendAnalysis);
+        Assert.Contains("4 Power.RamGb", v.RecommendAnalysis);
+        Assert.Contains("USB selective suspend: Enabled → Disabled", v.RecommendChanges);
+        Assert.Contains("Minimum cores: 50 % → 100 %", v.RecommendChanges);
+        Assert.Equal(new[] { "Boost mode: Power.SkipInvalid" }, v.RecommendSkipped);
+        Assert.Empty(cmd.Calls);
+
+        cmd.Default = new CommandResult { ExitCode = 0, Output = "0x00000000 0x00000001 0x00000001" };
+        v.ConfirmRecommended.Execute(null);
+        Assert.False(v.ShowRecommendConfirm);
+        Assert.Contains(cmd.Calls, c => c.Value == "/setacvalueindex SCHEME_CURRENT " + SubUsb + " " + SetUsb + " 0");
+        Assert.Contains(cmd.Calls, c => c.Value == "/setacvalueindex SCHEME_CURRENT " + SubCpu + " " + SetMin + " 100");
+        Assert.DoesNotContain(cmd.Calls, c => c.Value.StartsWith("/setdcvalueindex"));
+        Assert.True(backup.TryGet(Scope.Machine, "power-setting:" + SubCpu + ":" + SetMin + ":ac", out _)); // «Restaurar todo» can undo it
+    }
+
+    [Fact]
+    public void Recommended_Laptop_SkipsLaptopUnsafeSettings()
+    {
+        File.WriteAllText(notesFile, RecommendNotes);
+        var v = Vm(hw: new FakeHardware { Info = Pc(true) });
+        v.ApplyRecommended.Execute(null);
+        Assert.Contains("Power.Laptop", v.RecommendAnalysis);
+        Assert.Equal(1, v.RecommendCount);
+        Assert.Contains("Minimum cores: Power.SkipLaptop", v.RecommendSkipped);
+    }
+
+    [Fact]
+    public void Recommended_NothingToChange_ShowsMessage_AndCannotConfirm()
+    {
+        File.WriteAllText(notesFile, SetUsb + ":\n  apply: { ac: 1 }\n");
+        var v = Vm();
+        v.ApplyRecommended.Execute(null);
+        Assert.True(v.NothingToRecommend);
+        Assert.False(v.ConfirmRecommended.CanExecute(null));
+        Assert.Contains("Power.Desktop", v.RecommendAnalysis); // the test Localizer returns keys // no hardware source: still analyzed as desktop
     }
 }

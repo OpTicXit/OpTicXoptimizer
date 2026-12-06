@@ -10,6 +10,7 @@ using OpTicX.App.Infrastructure;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Changes;
 using OpTicX.Engine.Engine;
+using OpTicX.Engine.Overclock;
 using OpTicX.Engine.Power;
 
 namespace OpTicX.App.ViewModels
@@ -38,7 +39,12 @@ namespace OpTicX.App.ViewModels
         };
         readonly ObservableCollection<PowerSettingRowViewModel> items = new ObservableCollection<PowerSettingRowViewModel>();
         readonly ListCollectionView view;
-        readonly RelayCommand confirmRestore;
+        readonly RelayCommand confirmRestore, confirmRecommended;
+        PowerRecommendationPlan recommendPlan;
+        HardwareInfo analyzedHardware;
+        bool analyzedLaptop, showRecommendConfirm, nothingToRecommend;
+        string recommendAnalysis = "";
+        IReadOnlyList<string> recommendChanges = new string[0], recommendSkipped = new string[0];
         string search = "";
         int pendingRestoreCount;
         bool nothingToRestore;
@@ -56,15 +62,20 @@ namespace OpTicX.App.ViewModels
             var reload = new RelayCommand(_ => { var __ = ReloadAsync(null); }, _ => !runner.IsBusy);
             var restore = new RelayCommand(_ => { var __ = AskRestoreAllAsync(); }, _ => !runner.IsBusy);
             confirmRestore = new RelayCommand(_ => { PendingRestoreCount = 0; var __ = RestoreAllAsync(); }, _ => pendingRestoreCount > 0 && !runner.IsBusy);
-            Reload = reload; RestoreAll = restore;
+            var recommend = new RelayCommand(_ => { var __ = AnalyzeRecommendedAsync(); }, _ => !runner.IsBusy);
+            confirmRecommended = new RelayCommand(_ => { ShowRecommendConfirm = false; var __ = ApplyRecommendedAsync(); },
+                _ => showRecommendConfirm && recommendPlan != null && recommendPlan.Changes.Count > 0 && !runner.IsBusy);
+            Reload = reload; RestoreAll = restore; ApplyRecommended = recommend;
             CancelRestore = new RelayCommand(_ => PendingRestoreCount = 0);
+            CancelRecommended = new RelayCommand(_ => ShowRecommendConfirm = false);
             // Only the current rows hear about these, so rows dropped by a reload can be collected.
             runner.PropertyChanged += (s, e) =>
             {
                 reload.RaiseCanExecuteChanged(); restore.RaiseCanExecuteChanged(); confirmRestore.RaiseCanExecuteChanged();
+                recommend.RaiseCanExecuteChanged(); confirmRecommended.RaiseCanExecuteChanged();
                 foreach (var r in items) r.OnRunnerBusyChanged();
             };
-            loc.LanguageChanged += (s, e) => { foreach (var r in items) r.OnLanguageChanged(); Raise(nameof(Groups)); Raise(nameof(PowerSourceText)); };
+            loc.LanguageChanged += (s, e) => { foreach (var r in items) r.OnLanguageChanged(); Raise(nameof(Groups)); Raise(nameof(PowerSourceText)); BuildRecommendTexts(); };
             if (!runner.IsBusy) { var started = ReloadAsync(null); }
             else
             {
@@ -105,6 +116,21 @@ namespace OpTicX.App.ViewModels
         public bool ShowRestoreConfirm => pendingRestoreCount > 0;
         public bool NothingToRestore { get => nothingToRestore; private set => Set(ref nothingToRestore, value); }
 
+        // "Aplicar valores recomendados": analyze this PC, show what would change, then apply on confirm.
+        public ICommand ApplyRecommended { get; }
+        public ICommand ConfirmRecommended => confirmRecommended;
+        public ICommand CancelRecommended { get; }
+        public bool ShowRecommendConfirm
+        {
+            get => showRecommendConfirm;
+            private set { if (Set(ref showRecommendConfirm, value)) confirmRecommended.RaiseCanExecuteChanged(); }
+        }
+        public bool NothingToRecommend { get => nothingToRecommend; private set => Set(ref nothingToRecommend, value); }
+        public int RecommendCount => recommendPlan?.Changes.Count ?? 0;
+        public string RecommendAnalysis { get => recommendAnalysis; private set => Set(ref recommendAnalysis, value); }
+        public IReadOnlyList<string> RecommendChanges { get => recommendChanges; private set => Set(ref recommendChanges, value); }
+        public IReadOnlyList<string> RecommendSkipped { get => recommendSkipped; private set => Set(ref recommendSkipped, value); }
+
         public string Search { get => search; set { if (Set(ref search, value ?? "")) { view.Refresh(); Raise(nameof(Groups)); } } }
         public bool ShowHidden { get => showHidden; set { if (Set(ref showHidden, value)) { view.Refresh(); Raise(nameof(Groups)); } } }
         public bool OnlyOpTicX { get => onlyOpTicX; set { if (Set(ref onlyOpTicX, value)) { view.Refresh(); Raise(nameof(Groups)); } } }
@@ -113,16 +139,18 @@ namespace OpTicX.App.ViewModels
         {
             var r = (PowerSettingRowViewModel)o;
             if (!showHidden && r.Hidden) return false;
-            if (onlyOpTicX && !r.HasNote) return false;
+            if (onlyOpTicX && !r.HasRecommendation) return false;
             return search.Length == 0
                 || r.Name.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0
-                || r.Description.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
+                || r.Description.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0
+                || (r.HasNote && r.NoteText.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
         // Reads off the UI thread (through the runner), then rebuilds the rows here.
         async Task ReloadAsync(IEnumerable<string> extraErrors)
         {
             if (runner.IsBusy) return;
+            ShowRecommendConfirm = false; // its plan was built from the values being replaced
             IReadOnlyList<PowerSettingInfo> list = null;
             IReadOnlyList<string> errs = null;
             try { await runner.RunAsync(() => { list = reader.ReadAll(out errs); }); }
@@ -144,6 +172,7 @@ namespace OpTicX.App.ViewModels
         async Task AskRestoreAllAsync()
         {
             if (runner.IsBusy) return;
+            ShowRecommendConfirm = false;
             var count = 0;
             try { await runner.RunAsync(() => { count = SavedPowerKeys().Count(k => ChangeFor(k) != null); }); }
             catch (Exception e)
@@ -179,6 +208,83 @@ namespace OpTicX.App.ViewModels
             }
             catch (Exception e) { failures.Add(e.Message); }
             foreach (var f in failures) ctx.Log?.Invoke("error | power restore | " + f);
+            await ReloadAsync(failures);
+        }
+
+        // Reads the current values again and the hardware (WMI), off the UI thread, then shows the plan without writing.
+        async Task AnalyzeRecommendedAsync()
+        {
+            if (runner.IsBusy) return;
+            PowerRecommendationPlan plan = null;
+            HardwareInfo hw = null;
+            var laptop = false;
+            try
+            {
+                await runner.RunAsync(() =>
+                {
+                    try { hw = ctx.Hardware?.Read(); }
+                    catch (Exception e) { ctx.Log?.Invoke("error | power hardware | " + e.Message); }
+                    // Either source saying laptop is enough: the laptop values are the gentler ones.
+                    laptop = (ctx.System?.IsLaptop ?? false) || (hw?.IsLaptop ?? false);
+                    plan = PowerRecommendations.Build(reader.ReadAll(out _), notes, laptop);
+                });
+            }
+            catch (Exception e)
+            {
+                ctx.Log?.Invoke("error | power recommended | " + e.Message);
+                Errors = Errors.Concat(new[] { e.Message }).ToList();
+                return;
+            }
+            if (plan == null) return; // the runner was busy and did not run
+            recommendPlan = plan; analyzedHardware = hw; analyzedLaptop = laptop;
+            BuildRecommendTexts();
+            NothingToRecommend = plan.Changes.Count == 0;
+            ShowRecommendConfirm = true;
+            Raise(nameof(RecommendCount));
+        }
+
+        void BuildRecommendTexts()
+        {
+            if (recommendPlan == null) return;
+            var parts = new List<string> { loc.Text(analyzedLaptop ? "Power.Laptop" : "Power.Desktop") };
+            var hw = analyzedHardware;
+            if (hw?.Cpu != null && !string.IsNullOrWhiteSpace(hw.Cpu.Name))
+                parts.Add(hw.Cpu.Name.Trim() + (hw.Cpu.Cores > 0 ? " (" + hw.Cpu.Cores + " " + loc.Text("Power.Cores") + ", " + hw.Cpu.Threads + " " + loc.Text("Power.Threads") + ")" : ""));
+            if (hw != null && hw.TotalRamBytes > 0) parts.Add(Math.Round(hw.TotalRamBytes / 1073741824.0) + " " + loc.Text("Power.RamGb"));
+            if (hw != null) parts.AddRange(hw.Gpus.Where(g => !string.IsNullOrWhiteSpace(g.Name)).Select(g => g.Name.Trim()));
+            parts.Add(PowerSourceText);
+            RecommendAnalysis = string.Join(" · ", parts);
+            RecommendChanges = recommendPlan.Changes
+                .Select(c => c.Setting.Name + ": " + PowerSettingRowViewModel.ValueText(c.Setting, c.Setting.Ac) + " → " + PowerSettingRowViewModel.ValueText(c.Setting, c.Value))
+                .ToList();
+            RecommendSkipped = recommendPlan.Skipped
+                .Select(k => k.Setting.Name + ": " + loc.Text(k.Reason == "laptop" ? "Power.SkipLaptop" : "Power.SkipInvalid"))
+                .ToList();
+        }
+
+        // Writes only plugged-in values, through the engine, so each original is saved and «Restaurar todo» reverts it.
+        async Task ApplyRecommendedAsync()
+        {
+            var plan = recommendPlan;
+            if (plan == null || runner.IsBusy) return;
+            var failures = new List<string>();
+            try
+            {
+                await runner.RunAsync(() =>
+                {
+                    foreach (var c in plan.Changes)
+                    {
+                        var change = new PowerSettingChange(new PowerSettingSpec { Subgroup = c.Setting.SubgroupGuid, Setting = c.Setting.SettingGuid, Mode = "ac" }, ctx.Commands);
+                        try { ctx.Engine.SetValue(change, c.Value.ToString(System.Globalization.CultureInfo.InvariantCulture), "power-screen"); }
+                        catch (Exception e) { failures.Add(c.Setting.Name + ": " + e.Message); }
+                    }
+                });
+            }
+            catch (Exception e) { failures.Add(e.Message); }
+            ctx.Log?.Invoke("power | recommended | " + (plan.Changes.Count - failures.Count) + " applied, " + failures.Count + " failed");
+            foreach (var f in failures) ctx.Log?.Invoke("error | power recommended | " + f);
+            recommendPlan = null;
+            Raise(nameof(RecommendCount));
             await ReloadAsync(failures);
         }
     }

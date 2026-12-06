@@ -51,5 +51,31 @@ namespace OpTicX.Engine.Tests
             }
             finally { File.Delete(f); }
         }
-    }
+    
+        [Fact]
+        public void PowerNotes_RepoFile_EveryEntryComplete_AndApplyValid()
+        {
+            var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
+            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "OpTicX.sln"))) dir = dir.Parent;
+            var notes = PowerNotes.Load(Path.Combine(dir.FullName, "catalog-notes", "power-notes.yml"));
+            var count = 0;
+            foreach (var g in notes.Guids)
+            {
+                count++;
+                Assert.True(notes.TryGet(g, out var n));
+                Assert.False(string.IsNullOrWhiteSpace(n.Text?.Es), g);
+                Assert.False(string.IsNullOrWhiteSpace(n.Text?.En), g);
+                Assert.False(string.IsNullOrWhiteSpace(n.Recommended?.Es), g);
+                Assert.False(string.IsNullOrWhiteSpace(n.Recommended?.En), g);
+                Assert.Contains(n.Risk, new[] { "low", "medium", "high" });
+                if (n.Apply?.Laptop != null) Assert.True(n.Apply.Laptop == "skip" || uint.TryParse(n.Apply.Laptop, out _), g);
+            }
+            Assert.True(count >= 170, count.ToString());
+            // Safety: the button keeps processor idle states on and Windows' throttling on automatic.
+            Assert.True(notes.TryGet("5d76a2ca-e8c0-402f-a133-2158492d58ad", out var idle)); Assert.Equal(0u, idle.Apply.Ac);
+            Assert.True(notes.TryGet("3b04d4fd-1cc7-4f23-ab1c-d1337819c4bb", out var thr)); Assert.Equal(2u, thr.Apply.Ac);
+            Assert.True(notes.TryGet("94d3a615-a899-4ac5-ae2b-e4d8f634367f", out var cool)); Assert.Equal(1u, cool.Apply.Ac); // index 1 = Active
+            Assert.True(notes.TryGet("0cc5b647-c1df-4637-891a-dec35c318583", out var park)); Assert.Equal("skip", park.Apply.Laptop);
+        }
+}
 }

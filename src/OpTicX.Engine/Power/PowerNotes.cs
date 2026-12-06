@@ -12,6 +12,14 @@ namespace OpTicX.Engine.Power
         public LocalizedText Text { get; set; }
         public LocalizedText Recommended { get; set; }
         public string Risk { get; set; } // low|medium|high
+        public PowerApply Apply { get; set; } // null = no value for "Aplicar valores recomendados"
+    }
+
+    // Plugged-in (AC) value the recommended button writes. Battery (DC) values are never touched.
+    public class PowerApply
+    {
+        public uint Ac { get; set; }
+        public string Laptop { get; set; } // null = same as Ac, "skip" = not on laptops, or a number for laptops
     }
 
     public class PowerNotes
@@ -32,6 +40,8 @@ namespace OpTicX.Engine.Power
             }
             catch (Exception) { return new PowerNotes(new Dictionary<string, PowerNote>(StringComparer.OrdinalIgnoreCase)); }
         }
+
+        public IEnumerable<string> Guids => _notes.Keys;
 
         public bool TryGet(string settingGuid, out PowerNote note)
         {

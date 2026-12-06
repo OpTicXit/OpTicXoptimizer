@@ -186,7 +186,9 @@ namespace OpTicX.Engine.Power
                     var idx = i;
                     try { name = ReadString((IntPtr b, ref uint s) => PowerReadPossibleFriendlyName(IntPtr.Zero, subp, setp, idx, b, ref s)); }
                     catch (Win32Exception) { name = value.ToString(); }
-                    options.Add(new PowerOption { Value = value, Name = name });
+                    // The scheme stores the option's index (powercfg "Setting Index"), not its possible value:
+                    // for System cooling policy the possible value of Passive (index 0) is 1.
+                    options.Add(new PowerOption { Value = i, Name = name });
                 }
             }
             finally { Marshal.FreeHGlobal(buf); }

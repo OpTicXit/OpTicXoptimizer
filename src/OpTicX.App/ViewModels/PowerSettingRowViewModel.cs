@@ -53,6 +53,8 @@ namespace OpTicX.App.ViewModels
         public string Description => Info.Description ?? "";
         public string Subgroup => string.IsNullOrEmpty(Info.SubgroupName) ? Info.SubgroupGuid : Info.SubgroupName;
         public bool HasNote => note != null;
+        // The setting has a value «Aplicar valores recomendados» may write.
+        public bool HasRecommendation => note?.Apply != null;
         public string NoteText => loc.Pick(note != null ? note.Text : NoNote);
         public string RecommendedText => note?.Recommended == null ? "" : (loc.Language == "es" ? "Recomendado: " : "Recommended: ") + loc.Pick(note.Recommended);
         // Raw id (low|medium|high) or null; the view maps it to a localized label.
@@ -79,9 +81,14 @@ namespace OpTicX.App.ViewModels
         {
             var es = loc.Language == "es";
             if (!v.HasValue) return es ? "Por defecto: desconocido" : "Default: unknown";
-            var opt = Info.Options.FirstOrDefault(o => o.Value == v.Value);
-            var text = opt != null ? opt.Name : (v.Value + " " + Info.Units).Trim();
-            return (es ? "Por defecto: " : "Default: ") + text;
+            return (es ? "Por defecto: " : "Default: ") + ValueText(Info, v.Value);
+        }
+
+        // An option's name, or the number with its units.
+        public static string ValueText(PowerSettingInfo info, uint v)
+        {
+            var opt = info.Options.FirstOrDefault(o => o.Value == v);
+            return opt != null ? opt.Name : (v + " " + info.Units).Trim();
         }
 
         PowerSettingChange PowerChange(string mode) => new PowerSettingChange(
