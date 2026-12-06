@@ -33,7 +33,8 @@
                 <StackPanel>
                     <DockPanel>
                         <ctl:RingGauge DockPanel.Dock="Left" Width="140" Height="140" Margin="0,0,16,0"
-                                       Value="{Binding GaugeValue}" Label="{Binding GaugeLabel}" Caption="{Binding GaugeCaption}"/>
+                                       Value="{Binding GaugeValue}" Label="{Binding GaugeLabel}" Caption="{Binding GaugeCaption}"
+                                       AutomationProperties.Name="{Binding GaugeCaption}"/>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding GaugeCaption}" TextWrapping="Wrap" Foreground="{StaticResource Text.Primary}"/>
                             <TextBlock Text="{DynamicResource Home.CurrentProfile}" Style="{StaticResource Secondary}" Margin="0,12,0,0"/>
@@ -82,17 +83,17 @@
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                         <StackPanel Margin="0,0,8,0">
                             <TextBlock Text="{DynamicResource Home.Live.Cpu}" Style="{StaticResource Secondary}"/>
-                            <TextBlock Text="{Binding CpuText}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}"/>
+                            <TextBlock Text="{Binding CpuText}" AutomationProperties.Name="{Binding CpuText}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}"/>
                             <ctl:Sparkline Height="32" Points="{Binding CpuPoints}" Stroke="{StaticResource Accent.Cyan}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Margin="4,0">
                             <TextBlock Text="{DynamicResource Home.Live.Ram}" Style="{StaticResource Secondary}"/>
-                            <TextBlock Text="{Binding RamText}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}"/>
+                            <TextBlock Text="{Binding RamText}" AutomationProperties.Name="{Binding RamText}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}"/>
                             <ctl:Sparkline Height="32" Points="{Binding RamPoints}" Stroke="{StaticResource Accent.Blue}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="2" Margin="8,0,0,0">
                             <TextBlock Text="{DynamicResource Home.Live.Gpu}" Style="{StaticResource Secondary}"/>
-                            <TextBlock Text="{Binding GpuText}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}"/>
+                            <TextBlock Text="{Binding GpuText}" AutomationProperties.Name="{Binding GpuText}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}"/>
                             <ctl:Sparkline Height="32" Points="{Binding GpuPoints}" Stroke="{StaticResource Accent.Violet}"/>
                         </StackPanel>
                     </Grid>
@@ -132,7 +133,7 @@
                                         <TextBlock Text="{Binding Name}" Foreground="{StaticResource Text.Primary}"/>
                                     </DockPanel>
                                     <!-- Reversed fill: the bar shows free space from the right, so the left part is used. -->
-                                    <ProgressBar Height="6" Margin="0,4,0,0" Maximum="{Binding TotalBytes}" Value="{Binding FreeBytes, Mode=OneWay}" FlowDirection="RightToLeft"
+                                    <ProgressBar Height="6" Margin="0,4,0,0" AutomationProperties.Name="{Binding Name}" Maximum="{Binding TotalBytes}" Value="{Binding FreeBytes, Mode=OneWay}" FlowDirection="RightToLeft"
                                                  Foreground="{StaticResource Accent.Blue}" Background="{StaticResource Bg.Elevated}" BorderThickness="0"/>
                                 </StackPanel>
                             </DataTemplate>

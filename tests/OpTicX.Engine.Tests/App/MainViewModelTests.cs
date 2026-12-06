@@ -265,6 +265,16 @@ public class MainWindowSmokeTests : System.IDisposable
 
     public void Dispose() { }
 
+    static void CollectText(System.Windows.DependencyObject d, List<string> into)
+    {
+        if (d is System.Windows.Controls.TextBlock tb)
+        {
+            into.Add(tb.Text);
+            foreach (var inl in tb.Inlines) if (inl is System.Windows.Documents.Run r) into.Add(r.Text);
+        }
+        for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(d); i++) CollectText(System.Windows.Media.VisualTreeHelper.GetChild(d, i), into);
+    }
+
     // Real window XAML + theme + strings over a fake-engine context (no system detection). The Application is shut down
     // on the same STA thread so no dispatcher or Application.Current outlives the test.
     [Fact]
@@ -280,19 +290,26 @@ public class MainWindowSmokeTests : System.IDisposable
             app.Resources.MergedDictionaries.Add(Sta.Load("Strings/Strings.es.xaml"));
             var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opticx-" + System.IO.Path.GetRandomFileName());
             var vm = new MainViewModel(() => FakeCtx(dir), new Localizer(System.IO.Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("es-ES")),
-                liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(new OpTicX.Engine.Tests.Fakes.FakeCounters(), () => new List<OpTicX.Engine.SystemAccess.DriveUsage>(), (_, a) => new System.IO.MemoryStream()));
+                liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(new OpTicX.Engine.Tests.Fakes.FakeCounters(), () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => new System.IO.MemoryStream()));
             var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
             w.Show(); w.UpdateLayout();
             Pump();
             var buttons = Descend<System.Windows.Controls.Button>(w).ToList();
             var nav = buttons.Where(b => b.CommandParameter is Page).ToList();
-            Assert.Equal(8, nav.Count);
+            Assert.Equal(8 + 6, nav.Count); // sidebar + the six tool buttons on Home
             Assert.All(nav, b => Assert.False(string.IsNullOrEmpty(System.Windows.Automation.AutomationProperties.GetName(b))));
             Assert.Equal(1280, w.Width);
             foreach (var n in new[] { "Minimizar", "Maximizar o restaurar", "Cerrar", "Notificaciones", "Abrir ajustes" })
                 Assert.Contains(buttons, b => System.Windows.Automation.AutomationProperties.GetName(b) == n);
             Assert.NotNull(w.FindName("Toasts"));
             Assert.Contains(Descend<System.Windows.Controls.Border>(w), b => System.Windows.Automation.AutomationProperties.GetName(b) == "Sistema estable");
+            // Home rows must really bind: storage (DriveUsage) and recent activity (ActivityEntry).
+            var texts = new List<string>(); CollectText(w, texts);
+            var all = string.Join("|", texts);
+            Assert.True(all.Contains("C:\\"), all);
+            Assert.Contains("act-ok", all);
+            Assert.Contains("Falló", all);
+            Assert.Contains("Correcto", all);
             w.Close();
             Assert.Empty(listener.Msgs);
         }
@@ -316,13 +333,16 @@ public class MainWindowSmokeTests : System.IDisposable
         var def = new TweakDefinition
         {
             Id = "t1", Group = "g", Category = "c", Risk = "low", Type = "toggle",
-            Profiles = new List<string> { "seguro" },
+            Profiles = new List<string> { "seguro", "competitivo", "extremo", "torneo", "hardcore" }, // valid catalog, so Home really renders
             Name = new LocalizedText { Es = "n", En = "n" }, Does = new LocalizedText { Es = "d", En = "d" }, Tradeoff = new LocalizedText(),
             Changes = new List<ChangeSpec> { new ChangeSpec { Registry = new RegistrySpec { Path = @"HKCU\Software\X", Name = "v", Kind = "dword", Applied = "0", Default = "1" } } }
         };
         var fake = new OpTicX.Engine.Tests.Fakes.FakeChange("k", "7", "0", "1");
+        var log = new OpTicX.Engine.Engine.ActivityLog(System.IO.Path.Combine(dir, "activity.txt"));
+        log.Append(OpTicX.Engine.Engine.ActivityKind.Apply, "act-ok", true); log.Append(OpTicX.Engine.Engine.ActivityKind.Revert, "act-bad", false);
         return new CliContext
         {
+            Activity = log,
             Catalog = new Catalog { Tweaks = new List<TweakDefinition> { def } },
             Engine = new TweakEngine(new OpTicX.Engine.Backup.BackupStore(System.IO.Path.Combine(dir, "m.json"), System.IO.Path.Combine(dir, "u.json")),
                 t => new OpTicX.Engine.Changes.IChange[] { fake }, t => true, s => { }, () => false),

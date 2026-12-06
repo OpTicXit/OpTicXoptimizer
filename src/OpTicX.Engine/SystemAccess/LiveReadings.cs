@@ -8,7 +8,7 @@ namespace OpTicX.Engine.SystemAccess
 {
     public interface ILiveCounters { double? CpuPercent(); double? GpuPercent(); long? AvailableRamBytes(); }
 
-    public class DriveUsage { public string Name; public long TotalBytes; public long FreeBytes; }
+    public class DriveUsage { public string Name { get; set; } public long TotalBytes { get; set; } public long FreeBytes { get; set; } }
 
     public class LiveSample { public DateTime At; public double? Cpu; public double? Gpu; public long? AvailableRam; }
 

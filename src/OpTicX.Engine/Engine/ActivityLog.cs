@@ -8,7 +8,7 @@ namespace OpTicX.Engine.Engine
 {
     public enum ActivityKind { Apply, Revert, ProfileChange, PlaybookInstall, RevertAll }
 
-    public class ActivityEntry { public DateTime At; public ActivityKind Kind; public string Target; public bool Ok; public string Detail; }
+    public class ActivityEntry { public DateTime At { get; set; } public ActivityKind Kind { get; set; } public string Target { get; set; } public bool Ok { get; set; } public string Detail { get; set; } }
 
     // One line per event: yyyy-MM-ddTHH:mm:ss, Kind, target, ok|fail, detail, separated by tabs.
     public class ActivityLog

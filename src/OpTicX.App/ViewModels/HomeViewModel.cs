@@ -33,6 +33,7 @@ namespace OpTicX.App.ViewModels
         readonly Action<string> openReview;
         readonly SynchronizationContext ui = SynchronizationContext.Current;
         long totalRam;
+        HardwareInfo lastHw;
         IReadOnlyList<InfoLine> system;
         int gaugeApplied, gaugeTotal;
         string cpuText = Dash, gpuText = Dash, ramText = Dash;
@@ -53,7 +54,7 @@ namespace OpTicX.App.ViewModels
             var done = new TaskCompletionSource<bool>();
             SystemLoaded = done.Task; // completes after the UI update, not before
             Task.Run(() => { try { return hardware?.Read(); } catch { return null; } })
-                .ContinueWith(t => OnUi(() => { totalRam = t.Result?.TotalRamBytes ?? 0; System = BuildSystem(t.Result); ApplySample(); done.SetResult(true); }));
+                .ContinueWith(t => OnUi(() => { lastHw = t.Result; totalRam = t.Result?.TotalRamBytes ?? 0; System = BuildSystem(t.Result); ApplySample(); done.SetResult(true); }));
             Refresh();
         }
 
@@ -154,6 +155,7 @@ namespace OpTicX.App.ViewModels
             Raise(nameof(GaugeValue)); Raise(nameof(GaugeLabel)); Raise(nameof(GaugeCaption));
             Recent = activity?.ReadLast(5) ?? new List<ActivityEntry>(); Raise(nameof(Recent));
             Drives = Live.Drives(); Raise(nameof(Drives));
+            if (system != null) System = BuildSystem(lastHw);
         }
     }
 }
