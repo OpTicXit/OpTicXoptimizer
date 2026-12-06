@@ -339,6 +339,12 @@ public class MainWindowSmokeTests : System.IDisposable
             Assert.Contains("Activo", texts);
             Assert.Contains("Qué cambiará", texts);
             Assert.Contains("n", texts); // function name in the preview list
+            Assert.Contains("Gaming", texts); // localized category header in the preview
+            Assert.Contains(texts, t => t.StartsWith("Sin riesgo")); // Prof.Desc.seguro
+            var pnames = Descend<System.Windows.Controls.Button>(w).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)).ToList();
+            foreach (var n in new[] { "Activar Seguro", "Personalizar Seguro", "Activar Hardcore", "Personalizar Hardcore", "Competitivo, Activo", "Extremo, Seleccionado" })
+                Assert.True(pnames.Contains(n), n + " not in " + string.Join("|", pnames));
+            Assert.All(Descend<System.Windows.Controls.TextBlock>(w).Where(t => t.Text.StartsWith("No hay cambios")), t => Assert.False(t.IsVisible)); // extremo still has pending functions
             w.Close();
             Assert.Empty(listener.Msgs);
         }

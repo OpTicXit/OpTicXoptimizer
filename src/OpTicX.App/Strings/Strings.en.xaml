@@ -66,7 +66,10 @@
     <sys:String x:Key="Prof.WhatChanges">What will change</sys:String>
     <sys:String x:Key="Prof.ToApply">Will be applied</sys:String>
     <sys:String x:Key="Prof.ToRevert">Will be reverted</sys:String>
-    <sys:String x:Key="Prof.Activate">Activate profile</sys:String>
+    <sys:String x:Key="Prof.Activate">Activate</sys:String>
+    <sys:String x:Key="Prof.NoChanges">No changes: the PC is already on this profile.</sys:String>
+    <sys:String x:Key="Prof.Selected">Selected</sys:String>
+    <sys:String x:Key="Prof.Customize">Customize</sys:String>
     <sys:String x:Key="Prof.TorneoVsHardcore1">Need the Store, Game Pass or Windows updates? Pick Tournament.</sys:String>
     <sys:String x:Key="Prof.TorneoVsHardcore2">No Store, no updates: benchmarks, LAN or offline only.</sys:String>
     <sys:String x:Key="Warn.extremo">Turns off CPU mitigations and core isolation. The PC is more exposed to known attacks and some anti-cheats may stop working.</sys:String>

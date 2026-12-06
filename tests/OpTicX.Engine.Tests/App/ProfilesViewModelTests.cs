@@ -109,4 +109,27 @@ public class ProfilesViewModelTests : ReviewFixture
         Assert.Equal("torneo", p.WarningProfile);
         Assert.Null(p.Review);
     }
+
+    [Theory]
+    [InlineData("competitivo", false)]
+    [InlineData("hardcore", true)]
+    public void Customize_OpensReview_KeepsWarnings(string id, bool warned)
+    {
+        var p = Make();
+        p.Customize.Execute(id);
+        Assert.Equal(warned, p.ShowWarning);
+        Assert.Equal(!warned, p.Review != null);
+    }
+
+    [Fact]
+    public void Preview_IsEmptyWhenProfileAlreadyApplied_AndGroupsByCategory()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("a", "seguro"), Def("b", "extremo"));
+        var p = new ProfilesViewModel(rows, ctx, runner, loc) { SelectedPreview = "seguro" };
+        Assert.False(p.Preview.IsEmpty);
+        Assert.Equal("c", p.Preview.ApplyGroups.Single().Category);
+        ctx.Engine.Apply(rows[0].Tweak); rows[0].Refresh();
+        p.SelectedPreview = "extremo"; p.SelectedPreview = "seguro";
+        Assert.True(p.Preview.IsEmpty);
+    }
 }

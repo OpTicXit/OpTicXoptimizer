@@ -66,7 +66,10 @@
     <sys:String x:Key="Prof.WhatChanges">Qué cambiará</sys:String>
     <sys:String x:Key="Prof.ToApply">Se aplicará</sys:String>
     <sys:String x:Key="Prof.ToRevert">Se revertirá</sys:String>
-    <sys:String x:Key="Prof.Activate">Activar perfil</sys:String>
+    <sys:String x:Key="Prof.Activate">Activar</sys:String>
+    <sys:String x:Key="Prof.NoChanges">No hay cambios: el equipo ya está en este perfil.</sys:String>
+    <sys:String x:Key="Prof.Selected">Seleccionado</sys:String>
+    <sys:String x:Key="Prof.Customize">Personalizar</sys:String>
     <sys:String x:Key="Prof.TorneoVsHardcore1">¿Necesitas la Tienda, Game Pass o actualizar Windows? Elige Torneo.</sys:String>
     <sys:String x:Key="Prof.TorneoVsHardcore2">Sin Tienda ni actualizaciones: solo benchmarks, LAN u offline.</sys:String>
     <sys:String x:Key="Warn.extremo">Desactiva mitigaciones de CPU y el aislamiento del núcleo. El PC queda más expuesto a ataques conocidos y algunos anticheats pueden dejar de funcionar.</sys:String>

@@ -6,8 +6,19 @@ using OpTicX.Engine.Install;
 
 namespace OpTicX.App.Profiles
 {
+    public class PreviewGroup
+    {
+        public string Category { get; set; }
+        public IReadOnlyList<TweakRowViewModel> Rows { get; set; }
+    }
+
     public class ProfilePreview
     {
+        static IReadOnlyList<PreviewGroup> Group(IEnumerable<TweakRowViewModel> rows) =>
+            rows.GroupBy(r => r.Category).Select(g => new PreviewGroup { Category = g.Key, Rows = g.ToList() }).ToList();
+        public IReadOnlyList<PreviewGroup> ApplyGroups => Group(ToApply);
+        public IReadOnlyList<PreviewGroup> RevertGroups => Group(ToRevert);
+        public bool IsEmpty => ToApply.Count == 0 && ToRevert.Count == 0;
         public IReadOnlyList<TweakRowViewModel> ToApply { get; set; }
         public IReadOnlyList<TweakRowViewModel> ToRevert { get; set; }
         // Applied outside the profile but with no saved original: shown, never reverted.

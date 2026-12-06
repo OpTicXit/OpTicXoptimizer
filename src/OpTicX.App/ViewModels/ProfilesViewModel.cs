@@ -50,6 +50,7 @@ namespace OpTicX.App.ViewModels
                 Icon = Icons.TryGetValue(i, out var g) ? g : "", Count = ProfileMath.Members(this.rows, i).Count(),
             }).ToList();
             Choose = new RelayCommand(p => ChooseProfile((string)p));
+            Customize = new RelayCommand(p => ChooseProfile((string)p));
             SelectPreview = new RelayCommand(p => SelectedPreview = (string)p);
             confirm = new RelayCommand(_ => OpenReview(warningProfile), _ => ShowWarning && (!NeedsTypedConfirmation || TypedOk()));
             CancelWarning = new RelayCommand(_ => { WarningProfile = null; ConfirmText = ""; });
@@ -73,15 +74,16 @@ namespace OpTicX.App.ViewModels
         public Localizer Localizer => loc;
         public IReadOnlyList<ProfileCard> Cards { get; }
         public ICommand SelectPreview { get; }
-        // Every checkbox is already shown in the review, so customizing is the same path as activating.
+        // Every checkbox is already shown in the review, so Customize opens the same review as Activate (warnings included).
         public ICommand Activate => Choose;
-        public ICommand Customize => Choose;
+        public ICommand Customize { get; }
         public string SelectedPreview
         {
             get => selectedPreview;
-            set { if (Set(ref selectedPreview, value)) RefreshPreview(); }
+            set { if (Set(ref selectedPreview, value)) { RefreshPreview(); Raise(nameof(SelectedPreviewNameKey)); } }
         }
         public ProfilePreview Preview { get => preview; private set { if (Set(ref preview, value)) Raise(nameof(HasPreview)); } }
+        public string SelectedPreviewNameKey => "Profile." + selectedPreview;
         public bool HasPreview => preview != null;
         public string WarningKey => "Warn." + warningProfile;
         public string WarningNameKey => "Profile." + warningProfile;
