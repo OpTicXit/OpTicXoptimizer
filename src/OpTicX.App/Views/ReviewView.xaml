@@ -17,7 +17,7 @@
     </UserControl.Resources>
     <StackPanel>
         <TextBlock Text="{DynamicResource Rev.SwitchTo}" Foreground="{StaticResource TextSecondaryBrush}"/>
-        <TextBlock FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}">
+        <TextBlock Style="{StaticResource PageTitle}">
             <Run Text="{DynamicResource Rev.Profile}"/><Run Text=" "/><Run Text="{Binding ProfileLabel, Mode=OneWay}"/>
         </TextBlock>
         <TextBlock Text="{Binding CountsText}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
@@ -80,7 +80,7 @@
         <!-- Result -->
         <Border Style="{StaticResource Card}" Margin="0,8,0,0" Visibility="{Binding IsDone, Converter={StaticResource B2V}}">
             <StackPanel>
-                <TextBlock Text="{DynamicResource Rev.Done}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
+                <TextBlock Text="{DynamicResource Rev.Done}" Style="{StaticResource CardTitle}"/>
                 <TextBlock Margin="0,6,0,0"><Run Text="{DynamicResource Rev.DoneApplied}"/><Run Text=": "/><Run Text="{Binding Result.Applied, Mode=OneWay}"/></TextBlock>
                 <TextBlock><Run Text="{DynamicResource Rev.DoneReverted}"/><Run Text=": "/><Run Text="{Binding Result.Reverted, Mode=OneWay}"/></TextBlock>
                 <TextBlock Text="{DynamicResource Rev.NoRestorePoint}" Foreground="{StaticResource WarnBrush}"
@@ -102,7 +102,7 @@
         <TextBlock Text="{DynamicResource Rev.Footer}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,12,0,8"
                    Visibility="{Binding NotDone, Converter={StaticResource B2V}}"/>
         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-            <Button Style="{StaticResource AccentButton}" Margin="0,0,8,0" Content="{Binding ApplyText}" Command="{Binding Apply}"
+            <Button Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Content="{Binding ApplyText}" Command="{Binding Apply}"
                     Visibility="{Binding NotDone, Converter={StaticResource B2V}}" AutomationProperties.Name="{Binding ApplyText}"/>
             <Button Command="{Binding Cancel}">
                 <Button.Style>

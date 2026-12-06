@@ -1,3 +1,4 @@
+using System.Linq;
 using OpTicX.App.ViewModels;
 using Xunit;
 
@@ -76,6 +77,36 @@ public class ProfilesViewModelTests : ReviewFixture
         var p = Make();
         p.Choose.Execute("competitivo");
         p.Review.Cancel.Execute(null);
+        Assert.Null(p.Review);
+    }
+
+    [Fact]
+    public void Card_IsActiveForCurrentProfile()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("a", "seguro"), Def("b", "competitivo"));
+        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ctx.ProfileFile));
+        System.IO.File.WriteAllText(ctx.ProfileFile, "competitivo");
+        var p = new ProfilesViewModel(rows, ctx, runner, loc);
+        Assert.Equal(new[] { "competitivo" }, p.Cards.Where(c => c.IsActive).Select(c => c.Id));
+        Assert.Equal("competitivo", p.SelectedPreview);
+    }
+
+    [Fact]
+    public void Card_CountExcludesNotCompatible()
+    {
+        incompatible.Add("b");
+        var rows = RowsWithCtx(out var ctx, Def("a", "seguro"), Def("b", "seguro"), Def("act", "seguro", "action"));
+        var p = new ProfilesViewModel(rows, ctx, runner, loc);
+        Assert.Equal(1, p.Cards.Single(c => c.Id == "seguro").Count);
+        Assert.Equal("Prof.Benefits.seguro", p.Cards.Single(c => c.Id == "seguro").BenefitsKey);
+    }
+
+    [Fact]
+    public void Activate_StillShowsWarningForRiskyProfiles()
+    {
+        var p = Make();
+        p.Activate.Execute("torneo");
+        Assert.Equal("torneo", p.WarningProfile);
         Assert.Null(p.Review);
     }
 }

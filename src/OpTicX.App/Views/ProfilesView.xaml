@@ -11,16 +11,35 @@
         <StackPanel>
             <!-- Profile cards -->
             <StackPanel Visibility="{Binding ShowCards, Converter={StaticResource B2V}}">
-                <TextBlock Text="{DynamicResource Prof.Title}" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                <TextBlock Text="{DynamicResource Profiles.Title}" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="{DynamicResource Profiles.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,16"/>
                 <ItemsControl ItemsSource="{Binding Cards}" IsTabStop="False">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:ProfileCard}">
-                            <Button Style="{StaticResource SecondaryButton}" Margin="0,0,0,8" HorizontalContentAlignment="Stretch"
-                                    Command="{Binding DataContext.Choose, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            <Button Width="232" Margin="0,0,12,12" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top"
+                                    Command="{Binding DataContext.SelectPreview, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding Id}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                <Setter Property="BorderThickness" Value="2"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
                                 <Button.Content>
-                                    <StackPanel>
-                                        <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}">
+                                    <StackPanel Margin="4">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Right" CornerRadius="8" Padding="8,2" Background="{StaticResource AccentBackgroundBrush}" VerticalAlignment="Top"
+                                                    Visibility="{Binding IsActive, Converter={StaticResource B2V}}">
+                                                <TextBlock Text="{DynamicResource Prof.Active}" FontSize="12" Foreground="{StaticResource AccentBrush}"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Left"/>
+                                        </DockPanel>
+                                        <TextBlock FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0" Foreground="{StaticResource TextBrush}">
                                             <TextBlock.Text>
                                                 <MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}">
                                                     <Binding Path="NameKey"/>
@@ -28,13 +47,16 @@
                                                 </MultiBinding>
                                             </TextBlock.Text>
                                         </TextBlock>
-                                        <TextBlock Foreground="{StaticResource TextSecondaryBrush}">
+                                        <TextBlock Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,4,0,0">
                                             <TextBlock.Text>
                                                 <MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}">
-                                                    <Binding Path="DescKey"/>
+                                                    <Binding Path="BenefitsKey"/>
                                                     <Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
                                                 </MultiBinding>
                                             </TextBlock.Text>
+                                        </TextBlock>
+                                        <TextBlock Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,8,0,0">
+                                            <Run Text="{Binding Count, Mode=OneWay}"/><Run Text=" "/><Run Text="{DynamicResource Prof.Functions}"/>
                                         </TextBlock>
                                     </StackPanel>
                                 </Button.Content>
@@ -48,8 +70,44 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock Text="{DynamicResource Prof.TorneoVsHardcore1}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,0"/>
+                <TextBlock Text="{DynamicResource Prof.TorneoVsHardcore1}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,0"/>
                 <TextBlock Text="{DynamicResource Prof.TorneoVsHardcore2}" Foreground="{StaticResource TextSecondaryBrush}"/>
+
+                <!-- What will change -->
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0" DataContext="{Binding Preview}">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Prof.WhatChanges}" Style="{StaticResource CardTitle}"/>
+                        <StackPanel>
+                            <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers>
+                                <DataTrigger Binding="{Binding ToApply.Count}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                            </Style.Triggers></Style></StackPanel.Style>
+                        <TextBlock Text="{DynamicResource Prof.ToApply}" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,0"/>
+                        <ItemsControl ItemsSource="{Binding ToApply}" IsTabStop="False">
+                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" Margin="12,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        </StackPanel>
+                        <StackPanel>
+                            <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers>
+                                <DataTrigger Binding="{Binding ToRevert.Count}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                            </Style.Triggers></Style></StackPanel.Style>
+                        <TextBlock Text="{DynamicResource Prof.ToRevert}" FontWeight="SemiBold" Foreground="{StaticResource WarnBrush}" Margin="0,8,0,0"/>
+                        <ItemsControl ItemsSource="{Binding ToRevert}" IsTabStop="False">
+                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" Margin="12,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        </StackPanel>
+                        <StackPanel>
+                            <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers>
+                                <DataTrigger Binding="{Binding NotRevertable.Count}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                            </Style.Triggers></Style></StackPanel.Style>
+                        <TextBlock Text="{DynamicResource Rev.NotRevertable}" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,0"/>
+                        <ItemsControl ItemsSource="{Binding NotRevertable}" IsTabStop="False">
+                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" Margin="12,2,0,0" Foreground="{StaticResource TextSecondaryBrush}"/></DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Button Style="{StaticResource PrimaryButton}" Margin="0,12,0,0" HorizontalAlignment="Left" Content="{DynamicResource Prof.Activate}"
+                        Command="{Binding Activate}" CommandParameter="{Binding SelectedPreview}" AutomationProperties.Name="{DynamicResource Prof.Activate}"/>
             </StackPanel>
 
             <!-- Warning card -->

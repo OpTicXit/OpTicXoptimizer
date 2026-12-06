@@ -325,6 +325,20 @@ public class MainWindowSmokeTests : System.IDisposable
             var names = Descend<System.Windows.Controls.Button>(w).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)).ToList();
             foreach (var n in new[] { "Todas", "Aplicadas", "No aplicadas", "Riesgo alto", "Revertidas por Windows", "Error", "Gaming", "Seguridad" })
                 Assert.True(names.Contains(n), n + " not in " + string.Join("|", names));
+            // Profiles page: title, the five names, the active tag and the preview section naming a function.
+            System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "profile.txt"), "competitivo");
+            vm.Navigate.Execute(Page.Profiles);
+            w.UpdateLayout(); Pump();
+            var pvm = (ProfilesViewModel)vm.CurrentContent;
+            pvm.SelectedPreview = "extremo";
+            w.UpdateLayout(); Pump();
+            texts = new List<string>(); CollectText(w, texts);
+            Assert.Contains("Perfiles de rendimiento", texts);
+            Assert.Contains(texts, t => t.StartsWith("Adapta Windows a tus necesidades"));
+            foreach (var n in new[] { "Seguro", "Competitivo", "Extremo", "Torneo", "Hardcore" }) Assert.Contains(n, texts);
+            Assert.Contains("Activo", texts);
+            Assert.Contains("Qué cambiará", texts);
+            Assert.Contains("n", texts); // function name in the preview list
             w.Close();
             Assert.Empty(listener.Msgs);
         }
@@ -364,6 +378,7 @@ public class MainWindowSmokeTests : System.IDisposable
         return new CliContext
         {
             Activity = log,
+            ProfileFile = System.IO.Path.Combine(dir, "profile.txt"),
             Catalog = new Catalog { Tweaks = new List<TweakDefinition> { def, tamper } },
             Engine = new TweakEngine(new OpTicX.Engine.Backup.BackupStore(System.IO.Path.Combine(dir, "m.json"), System.IO.Path.Combine(dir, "u.json")),
                 t => new OpTicX.Engine.Changes.IChange[] { fake }, t => t.Id != "t2", s => { }, () => false),
