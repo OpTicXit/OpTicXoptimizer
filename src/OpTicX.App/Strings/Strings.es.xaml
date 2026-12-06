@@ -280,4 +280,10 @@
     <sys:String x:Key="Activity.PlaybookInstall">Instalación del playbook</sys:String>
     <sys:String x:Key="Activity.RevertAll">Revertir todo</sys:String>
     <sys:String x:Key="Home.Free">libres</sys:String>
+    <sys:String x:Key="Catalog.Title">Centro de optimización</sys:String>
+    <sys:String x:Key="Catalog.Subtitle">Explora, administra y aplica ajustes para mejorar el funcionamiento de Windows</sys:String>
+    <sys:String x:Key="Cat.FilterNotApplied">No aplicadas</sys:String>
+    <sys:String x:Key="Cat.FilterReverted">Revertidas por Windows</sys:String>
+    <sys:String x:Key="Cat.FilterError">Error</sys:String>
+    <sys:String x:Key="Cat.MoreInfo">Más información</sys:String>
 </ResourceDictionary>

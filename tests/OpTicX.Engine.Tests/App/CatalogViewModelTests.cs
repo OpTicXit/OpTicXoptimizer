@@ -343,6 +343,40 @@ public class CatalogViewModelTests : IDisposable
     }
 
     [Fact]
+    public void CategoryFilter_ShowsOnlyThatCategory()
+    {
+        var c = Cat(Def("a", "A", "A", cat: "gaming"), Def("b", "B", "B", cat: "network"));
+        c.CategoryFilter = "network";
+        Assert.Equal(new[] { "b" }, Ids(c));
+        c.CategoryFilter = null;
+        Assert.Equal(2, Ids(c).Count);
+    }
+
+    [Fact]
+    public void CategoryAndSearch_Combine()
+    {
+        var c = Cat(Def("a", "Uno", "Uno", cat: "gaming"), Def("b", "Uno red", "Uno red", cat: "network"), Def("d", "Dos", "Dos", cat: "network"));
+        c.CategoryFilter = "network"; c.Search = "uno";
+        Assert.Equal(new[] { "b" }, Ids(c));
+    }
+
+    [Fact]
+    public void Categories_AreDistinctInCatalogOrder()
+    {
+        var c = Cat(Def("a", "A", "A", cat: "network"), Def("b", "B", "B", cat: "gaming"), Def("d", "D", "D", cat: "network"));
+        Assert.Equal(new[] { "network", "gaming" }, c.Categories);
+    }
+
+    [Fact]
+    public void CategoryIcon_EveryRealCategoryHasOwnGlyph()
+    {
+        var real = new[] { "apps", "gaming", "input", "network", "power", "privacy", "security", "services", "system" };
+        var glyphs = real.Select(CatalogViewModel.CategoryIcon).ToList();
+        Assert.Equal(9, glyphs.Distinct().Count());
+        Assert.DoesNotContain(CatalogViewModel.CategoryIcon("zzz"), glyphs);
+    }
+
+    [Fact]
     public void Catalog_FilterProfile_OnlyMembers()
     {
         var c = Cat(Def("a", "A", "A", profile: "seguro"), Def("b", "B", "B", profile: "hardcore"));

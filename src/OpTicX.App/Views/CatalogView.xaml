@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:OpTicX.App.ViewModels"
-             xmlns:views="clr-namespace:OpTicX.App.Views">
+             xmlns:views="clr-namespace:OpTicX.App.Views"
+             xmlns:ctl="clr-namespace:OpTicX.App.Controls">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="B2V"/>
         <!-- Active filter pill: accent background. -->
@@ -22,36 +23,19 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
-        <Style x:Key="RiskText" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Margin" Value="0,0,12,0"/>
+        <Style x:Key="CategoryPill" TargetType="Button" BasedOn="{StaticResource FilterPill}">
+            <Setter Property="Command" Value="{Binding DataContext.SetCategory, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
             <Style.Triggers>
-                <DataTrigger Binding="{Binding Risk}" Value="low"><Setter Property="Text" Value="{DynamicResource Risk.low}"/></DataTrigger>
-                <DataTrigger Binding="{Binding Risk}" Value="medium"><Setter Property="Text" Value="{DynamicResource Risk.medium}"/></DataTrigger>
-                <DataTrigger Binding="{Binding Risk}" Value="high"><Setter Property="Text" Value="{DynamicResource Risk.high}"/><Setter Property="Foreground" Value="{StaticResource WarnBrush}"/></DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <!-- Status pill: accent when applied, warning for Windows revert / error, muted otherwise. -->
-        <Style x:Key="StatusPill" TargetType="Border" BasedOn="{StaticResource Pill}">
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="Margin" Value="0,0,12,0"/>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding Status}" Value="RevertedByWindows"><Setter Property="Background" Value="{StaticResource WarnBackgroundBrush}"/></DataTrigger>
-                <DataTrigger Binding="{Binding Status}" Value="Error"><Setter Property="Background" Value="{StaticResource WarnBackgroundBrush}"/></DataTrigger>
-                <DataTrigger Binding="{Binding Status}" Value="NotApplied"><Setter Property="Background" Value="{StaticResource SwitchOffBrush}"/></DataTrigger>
-                <DataTrigger Binding="{Binding Status}" Value="NotCompatible"><Setter Property="Background" Value="{StaticResource SwitchOffBrush}"/></DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="StatusText" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding Status}" Value="Applied"><Setter Property="Text" Value="{DynamicResource Status.Applied}"/></DataTrigger>
-                <DataTrigger Binding="{Binding Status}" Value="Partial"><Setter Property="Text" Value="{DynamicResource Status.Partial}"/></DataTrigger>
-                <DataTrigger Binding="{Binding Status}" Value="NotApplied"><Setter Property="Text" Value="{DynamicResource Status.NotApplied}"/><Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/></DataTrigger>
-                <DataTrigger Binding="{Binding Status}" Value="RevertedByWindows"><Setter Property="Text" Value="{DynamicResource Status.RevertedByWindows}"/><Setter Property="Foreground" Value="{StaticResource WarnBrush}"/></DataTrigger>
-                <DataTrigger Binding="{Binding Status}" Value="NotCompatible"><Setter Property="Text" Value="{Binding NotCompatibleText}"/><Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/></DataTrigger>
-                <DataTrigger Binding="{Binding Status}" Value="Error"><Setter Property="Text" Value="{DynamicResource Status.Error}"/><Setter Property="Foreground" Value="{StaticResource WarnBrush}"/></DataTrigger>
+                <DataTrigger Value="True">
+                    <DataTrigger.Binding>
+                        <MultiBinding Converter="{x:Static views:PageMatchConverter.Instance}">
+                            <Binding Path="DataContext.CategoryFilter" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                            <Binding RelativeSource="{RelativeSource Self}" Path="CommandParameter"/>
+                        </MultiBinding>
+                    </DataTrigger.Binding>
+                    <Setter Property="Background" Value="{StaticResource AccentBackgroundBrush}"/>
+                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                </DataTrigger>
             </Style.Triggers>
         </Style>
         <Style x:Key="ReasonText" TargetType="TextBlock">
@@ -89,15 +73,22 @@
         </Style>
     </UserControl.Resources>
     <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <TextBlock Text="{DynamicResource Catalog.Title}" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="{DynamicResource Catalog.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,0"/>
+        </StackPanel>
         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
             <TextBox Width="200" Margin="0,0,12,6" VerticalContentAlignment="Center"
                      Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
                      AutomationProperties.Name="{DynamicResource Cat.Search}" ToolTip="{DynamicResource Cat.Search}"/>
-            <StackPanel Orientation="Horizontal" Margin="0,0,6,6">
+            <WrapPanel Margin="0,0,6,6">
                 <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterAll}" CommandParameter="{x:Static vm:CatalogFilter.All}" AutomationProperties.Name="{DynamicResource Cat.FilterAll}"/>
                 <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterApplied}" CommandParameter="{x:Static vm:CatalogFilter.Applied}" AutomationProperties.Name="{DynamicResource Cat.FilterApplied}"/>
                 <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterHighRisk}" CommandParameter="{x:Static vm:CatalogFilter.HighRisk}" AutomationProperties.Name="{DynamicResource Cat.FilterHighRisk}"/>
-            </StackPanel>
+                            <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterNotApplied}" CommandParameter="{x:Static vm:CatalogFilter.NotApplied}" AutomationProperties.Name="{DynamicResource Cat.FilterNotApplied}"/>
+                <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterReverted}" CommandParameter="{x:Static vm:CatalogFilter.RevertedByWindows}" AutomationProperties.Name="{DynamicResource Cat.FilterReverted}"/>
+                <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterError}" CommandParameter="{x:Static vm:CatalogFilter.Error}" AutomationProperties.Name="{DynamicResource Cat.FilterError}"/>
+            </WrapPanel>
             <ComboBox Width="170" Margin="0,0,12,6" ItemsSource="{Binding ProfileOptions}" SelectedItem="{Binding SelectedProfile}"
                       AutomationProperties.Name="{DynamicResource Cat.Profile}">
                 <ComboBox.ItemTemplate>
@@ -120,6 +111,24 @@
                 <Button Style="{StaticResource LangButton}" Content="{DynamicResource Lang.EnShort}" CommandParameter="en" AutomationProperties.Name="{DynamicResource Lang.En}"/>
             </StackPanel>
         </WrapPanel>
+        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Categories}" Margin="0,0,0,8" IsTabStop="False">
+            <ItemsControl.Template>
+                <ControlTemplate TargetType="ItemsControl">
+                    <WrapPanel IsItemsHost="True"/>
+                </ControlTemplate>
+            </ItemsControl.Template>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Style="{StaticResource CategoryPill}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding}" Margin="0,0,6,6">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe MDL2 Assets" Margin="0,0,6,0" VerticalAlignment="Center"
+                                       Text="{Binding Path=., Converter={x:Static views:CategoryGlyphConverter.Instance}}"/>
+                            <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
         <TextBlock Text="{DynamicResource Catalog.Empty}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,24" DockPanel.Dock="Top">
             <TextBlock.Style>
                 <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
@@ -145,22 +154,29 @@
                 </ItemsControl.GroupStyle>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:TweakRowViewModel}">
-                        <Border Style="{StaticResource Card}" Margin="0,0,0,6" Padding="12,8">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="16,12">
                             <StackPanel>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <ToggleButton Style="{StaticResource ExpandToggle}" IsChecked="{Binding IsExpanded}"
-                                                  AutomationProperties.Name="{DynamicResource Cat.Details}" AutomationProperties.HelpText="{Binding Name}" ToolTip="{DynamicResource Cat.Details}">
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                    </ToggleButton>
-                                    <Border Grid.Column="1" Style="{StaticResource StatusPill}"><TextBlock Style="{StaticResource StatusText}"/></Border>
-                                    <TextBlock Grid.Column="2" Style="{StaticResource RiskText}"/>
-                                    <CheckBox Grid.Column="3" VerticalAlignment="Center"
+                                    <TextBlock Text="{Binding CategoryGlyph}" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{StaticResource AccentBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,16,0" ToolTip="{Binding Category}"/>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"/>
+                                        <TextBlock Text="{Binding Does}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                        <ToggleButton Style="{StaticResource ExpandToggle}" IsChecked="{Binding IsExpanded}" HorizontalAlignment="Left" Margin="0,4,0,0"
+                                                      AutomationProperties.Name="{DynamicResource Cat.Details}" AutomationProperties.HelpText="{Binding Name}" ToolTip="{DynamicResource Cat.Details}">
+                                            <TextBlock Text="{DynamicResource Cat.MoreInfo}" FontSize="12" Foreground="{StaticResource AccentBrush}"/>
+                                        </ToggleButton>
+                                    </StackPanel>
+                                    <ctl:StatusTag Grid.Column="2" Status="{Binding Status}" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="{Binding NotCompatibleText}"/>
+                                    <ctl:RiskBadge Grid.Column="3" Risk="{Binding Risk}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                                    <CheckBox Grid.Column="4" VerticalAlignment="Center"
                                               IsChecked="{Binding IsOn, Mode=OneWay}" Command="{Binding Toggle}"
                                               AutomationProperties.Name="{Binding Name}">
                                         <CheckBox.Style>
@@ -169,7 +185,7 @@
                                             </Style>
                                         </CheckBox.Style>
                                     </CheckBox>
-                                    <Button Grid.Column="3" Style="{StaticResource AccentButton}" Content="{DynamicResource Cat.Run}" Command="{Binding Toggle}"
+                                    <Button Grid.Column="4" Style="{StaticResource AccentButton}" Content="{DynamicResource Cat.Run}" Command="{Binding Toggle}"
                                             AutomationProperties.Name="{Binding Name}" Visibility="{Binding IsAction, Converter={StaticResource B2V}}"/>
                                 </Grid>
                                 <TextBlock Style="{StaticResource ReasonText}" Text="{Binding IncompatibleReason}"/>

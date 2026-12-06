@@ -280,4 +280,10 @@
     <sys:String x:Key="Activity.PlaybookInstall">Playbook install</sys:String>
     <sys:String x:Key="Activity.RevertAll">Revert all</sys:String>
     <sys:String x:Key="Home.Free">free</sys:String>
+    <sys:String x:Key="Catalog.Title">Optimization center</sys:String>
+    <sys:String x:Key="Catalog.Subtitle">Explore, manage and apply tweaks to improve how Windows runs</sys:String>
+    <sys:String x:Key="Cat.FilterNotApplied">Not applied</sys:String>
+    <sys:String x:Key="Cat.FilterReverted">Reverted by Windows</sys:String>
+    <sys:String x:Key="Cat.FilterError">Error</sys:String>
+    <sys:String x:Key="Cat.MoreInfo">More information</sys:String>
 </ResourceDictionary>

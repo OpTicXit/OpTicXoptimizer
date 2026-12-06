@@ -310,6 +310,18 @@ public class MainWindowSmokeTests : System.IDisposable
             Assert.Contains("act-ok", all);
             Assert.Contains("Falló", all);
             Assert.Contains("Correcto", all);
+            // Catalog page: rendered title, row name, status/risk tags and every filter pill.
+            vm.Navigate.Execute(Page.Catalog);
+            w.UpdateLayout(); Pump();
+            texts = new List<string>(); CollectText(w, texts);
+            Assert.Contains("Centro de optimización", texts);
+            Assert.Contains(texts, t => t.StartsWith("Explora, administra y aplica"));
+            Assert.Contains("n", texts);            // tweak name from the fake catalog
+            Assert.Contains("No aplicada", texts);  // status tag
+            Assert.Contains("Riesgo bajo", texts);  // risk badge
+            var names = Descend<System.Windows.Controls.Button>(w).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)).ToList();
+            foreach (var n in new[] { "Todas", "Aplicadas", "No aplicadas", "Riesgo alto", "Revertidas por Windows", "Error", "c" })
+                Assert.Contains(n, names);
             w.Close();
             Assert.Empty(listener.Msgs);
         }

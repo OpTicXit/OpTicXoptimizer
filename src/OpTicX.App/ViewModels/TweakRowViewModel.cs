@@ -39,6 +39,7 @@ namespace OpTicX.App.ViewModels
         public string Does => loc.Pick(Tweak.Does);
         public string Tradeoff => Tweak.Tradeoff == null ? "" : loc.Pick(Tweak.Tradeoff);
         public string Category => Tweak.Category;
+        public string CategoryGlyph => CatalogViewModel.CategoryIcon(Tweak.Category);
         // Raw id (low|medium|high); the view maps it to a localized label.
         public string Risk => Tweak.Risk;
         public bool IsAction => Tweak.Type == "action";

@@ -26,12 +26,14 @@ namespace OpTicX.App.ViewModels
         string search = "";
         CatalogFilter filter;
         string profileFilter;
+        string categoryFilter;
 
         public CatalogViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm = null)
         {
             Localizer = loc;
             ProfileOptions = new[] { new ProfileOption { LabelKey = "Cat.ProfileAll" } }
                 .Concat(CatalogValidator.KnownProfiles.Select(p => new ProfileOption { Id = p, LabelKey = "Profile." + p })).ToList();
+            Categories = ctx.Catalog.Tweaks.Select(t => t.Category).Where(c => c != null).Distinct().ToList();
             Rows = new ObservableCollection<TweakRowViewModel>(ctx.Catalog.Tweaks.Select(t => new TweakRowViewModel(t, ctx, loc, runner, confirm)));
             view = new ListCollectionView(Rows) { Filter = Matches };
             view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(TweakRowViewModel.Category)));
@@ -44,6 +46,8 @@ namespace OpTicX.App.ViewModels
             // Drops the cached appx/Defender listings first so changes made outside the app show up.
             RefreshAll = new RelayCommand(_ => { if (runner.IsBusy) return; PowerShellCache.Clear(ctx.Commands); foreach (var r in Rows) r.Refresh(); view.Refresh(); });
             SetFilter = new RelayCommand(f => Filter = (CatalogFilter)f);
+            // Clicking the active category again clears it.
+            SetCategory = new RelayCommand(c => CategoryFilter = (string)c == categoryFilter ? null : (string)c);
             SetLanguage = new RelayCommand(l => loc.Language = (string)l);
         }
 
@@ -59,9 +63,31 @@ namespace OpTicX.App.ViewModels
         public ICommand RefreshAll { get; }
         public ICommand SetFilter { get; }
         public ICommand SetLanguage { get; }
+        public ICommand SetCategory { get; }
+        public System.Collections.Generic.IReadOnlyList<string> Categories { get; }
+
+        // Segoe MDL2 Assets glyph per catalog category; a generic tag for unknown ones.
+        public static string CategoryIcon(string category)
+        {
+            switch (category)
+            {
+                case "apps": return "";
+                case "gaming": return "";
+                case "input": return "";
+                case "network": return "";
+                case "power": return "";
+                case "privacy": return "";
+                case "security": return "";
+                case "services": return "";
+                case "system": return "";
+                default: return "";
+            }
+        }
 
         public string Search { get => search; set { if (Set(ref search, value ?? "")) view.Refresh(); } }
         public CatalogFilter Filter { get => filter; set { if (Set(ref filter, value)) view.Refresh(); } }
+        // Category id, or null for all categories.
+        public string CategoryFilter { get => categoryFilter; set { if (Set(ref categoryFilter, value)) view.Refresh(); } }
         // Profile id, or null for all profiles.
         public string ProfileFilter { get => profileFilter; set { if (Set(ref profileFilter, value)) { Raise(nameof(SelectedProfile)); view.Refresh(); } } }
 
@@ -75,6 +101,7 @@ namespace OpTicX.App.ViewModels
             if (filter == CatalogFilter.RevertedByWindows && r.Status != RowStatus.RevertedByWindows) return false;
             if (filter == CatalogFilter.Error && r.Status != RowStatus.Error) return false;
             if (filter == CatalogFilter.HighRisk && r.Risk != "high") return false;
+            if (categoryFilter != null && r.Category != categoryFilter) return false;
             return profileFilter == null || (r.Tweak.Profiles != null && r.Tweak.Profiles.Contains(profileFilter));
         }
     }
