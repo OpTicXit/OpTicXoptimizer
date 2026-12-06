@@ -81,6 +81,9 @@ namespace OpTicX.App.ViewModels
         public IReadOnlyList<double> CpuPoints { get => cpuPoints; private set => Set(ref cpuPoints, value); }
         public IReadOnlyList<double> GpuPoints { get => gpuPoints; private set => Set(ref gpuPoints, value); }
         public IReadOnlyList<double> RamPoints { get => ramPoints; private set => Set(ref ramPoints, value); }
+        IReadOnlyList<string> tempLines = new string[0];
+        public IReadOnlyList<string> TempLines { get => tempLines; private set => Set(ref tempLines, value); }
+        public HomeToolsViewModel Tools { get; set; }
 
         public void OnShown() { Live.Start(); Refresh(); }
         public void OnHidden() => Live.Stop();
@@ -94,6 +97,7 @@ namespace OpTicX.App.ViewModels
             var l = Live.Last;
             CpuText = l?.Cpu == null ? Dash : l.Cpu.Value.ToString("0", Inv) + " %";
             GpuText = l?.Gpu == null ? Dash : l.Gpu.Value.ToString("0", Inv) + " %";
+            TempLines = SensorLines.Temps(l?.Sensors, loc.Text);
             RamText = l?.AvailableRam == null || totalRam <= 0 ? Dash : (Clamp(1 - (double)l.AvailableRam.Value / totalRam) * 100).ToString("0", Inv) + " %";
         }
 

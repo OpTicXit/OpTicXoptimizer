@@ -207,7 +207,9 @@ namespace OpTicX.App.ViewModels
             currentPage == Page.Settings ? Settings
             : currentPage == Page.Catalog && IsLoaded ? Catalog
             : currentPage == Page.Home && IsLoaded ? home ?? (home = new HomeViewModel(Catalog.Rows, Context.ProfileFile, Localizer, () => Navigate.Execute(Page.Profiles), OpenReview,
-                    live ?? (live = liveFactory()), Context.Activity, Context.Hardware, WindowsName, userName))
+                    live ?? (live = liveFactory()), Context.Activity, Context.Hardware, WindowsName, userName)
+                    { Tools = new HomeToolsViewModel(Localizer, confirm, s => Context?.Log?.Invoke(s), new OpTicX.Engine.Tools.TempCleaner(OpTicX.Engine.Tools.TempCleaner.DefaultFolders()),
+                        new OpTicX.Engine.Tools.WindowsProcessList(), new OpTicX.Engine.Tools.WindowsStartupItems()) })
             : currentPage == Page.Profiles && IsLoaded ? profiles ?? (profiles = new ProfilesViewModel(Catalog.Rows, Context, runner, Localizer))
             : currentPage == Page.Mouse && IsLoaded ? mouse ?? (mouse = new MouseTestViewModel(Localizer, s => Context?.Log?.Invoke(s)))
             : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer))

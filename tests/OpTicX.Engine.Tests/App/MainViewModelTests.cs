@@ -337,6 +337,9 @@ public class MainWindowSmokeTests : System.IDisposable
             Assert.Contains("act-ok", all);
             Assert.Contains("Falló", all);
             Assert.Contains("Correcto", all);
+            foreach (var n in new[] { "Analizar", "Limpiar", "Mostrar procesos", "Mostrar programas de inicio" }) // Home tools, no longer placeholders
+                Assert.Contains(buttons, b => System.Windows.Automation.AutomationProperties.GetName(b) == n);
+            Assert.DoesNotContain(Descend<OpTicX.App.Controls.PendingCard>(w), c => c.Title == "Gestor de procesos");
             // Catalog page: rendered title, row name, status/risk tags and every filter pill.
             vm.Navigate.Execute(Page.Catalog);
             w.UpdateLayout(); Pump();

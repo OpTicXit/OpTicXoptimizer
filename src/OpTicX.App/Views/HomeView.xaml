@@ -110,11 +110,64 @@
             <Button Style="{StaticResource ToolButton}" CommandParameter="{x:Static vm:Page.Overclock}" Content="{DynamicResource Nav.Overclock}" AutomationProperties.Name="{DynamicResource Nav.Overclock}"/>
             <Button Style="{StaticResource ToolButton}" CommandParameter="{x:Static vm:Page.Mouse}" Content="{DynamicResource Nav.Mouse}" AutomationProperties.Name="{DynamicResource Nav.Mouse}"/>
         </WrapPanel>
-        <UniformGrid Columns="4" Margin="0,4,0,0">
-            <ctl:PendingCard Title="{DynamicResource Home.Tool.Cleaner}" Icon="&#xE74D;" Margin="0,0,8,0"/>
-            <ctl:PendingCard Title="{DynamicResource Home.Tool.Processes}" Icon="&#xE9D9;" Margin="4,0"/>
-            <ctl:PendingCard Title="{DynamicResource Home.Tool.Startup}" Icon="&#xE7E8;" Margin="4,0"/>
-            <ctl:PendingCard Title="{DynamicResource Home.Tool.Temperature}" Icon="&#xE9CA;" Margin="8,0,0,0"/>
+        <UniformGrid Columns="2" Margin="0,4,0,0">
+            <Border Style="{StaticResource Card}" Margin="0,0,8,16">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource Home.Tool.Temperature}" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding TempLines}">
+                        <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Foreground="{StaticResource Text.Primary}" TextWrapping="Wrap" Margin="0,2"/></DataTemplate></ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="8,0,0,16" DataContext="{Binding Tools}">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource Home.Tool.Cleaner}" Style="{StaticResource CardTitle}" Margin="0,0,0,4"/>
+                    <TextBlock Text="{DynamicResource Home.Clean.Info}" Style="{StaticResource Secondary}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding CleanText}" Foreground="{StaticResource Text.Primary}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding ScanClean}" Content="{DynamicResource Home.Clean.Scan}" AutomationProperties.Name="{DynamicResource Home.Clean.Scan}" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource AccentButton}" Command="{Binding RunClean}" Content="{DynamicResource Home.Clean.Run}" AutomationProperties.Name="{DynamicResource Home.Clean.Run}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,8,0" DataContext="{Binding Tools}">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource Home.Tool.Processes}" Style="{StaticResource CardTitle}" Margin="0,0,0,4"/>
+                    <TextBlock Text="{Binding ProcessText}" Style="{StaticResource Secondary}" TextWrapping="Wrap"/>
+                    <ItemsControl ItemsSource="{Binding ProcessRows}" Margin="0,4,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,2">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Padding="8,2" Command="{Binding End}" Content="{DynamicResource Home.Proc.End}" AutomationProperties.Name="{Binding Text}"/>
+                                    <TextBlock Text="{Binding Text}" Foreground="{StaticResource Text.Primary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding ShowProcesses}" Content="{DynamicResource Home.Proc.Show}" AutomationProperties.Name="{DynamicResource Home.Proc.Show}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="8,0,0,0" DataContext="{Binding Tools}">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource Home.Tool.Startup}" Style="{StaticResource CardTitle}" Margin="0,0,0,4"/>
+                    <TextBlock Text="{Binding StartupText}" Style="{StaticResource Secondary}" TextWrapping="Wrap"/>
+                    <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0">
+                        <ItemsControl ItemsSource="{Binding StartupRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,2">
+                                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Enabled}" AutomationProperties.Name="{Binding Name}"/>
+                                        <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Text.Primary}">
+                                            <Run Text="{Binding Name, Mode=OneWay}"/> <Run Text="{Binding Where, Mode=OneWay}" Foreground="{StaticResource Text.Secondary}" FontSize="11"/>
+                                        </TextBlock>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding ShowStartup}" Content="{DynamicResource Home.Startup.Show}" AutomationProperties.Name="{DynamicResource Home.Startup.Show}"/>
+                </StackPanel>
+            </Border>
         </UniformGrid>
 
         <Grid Margin="0,16,0,0">
