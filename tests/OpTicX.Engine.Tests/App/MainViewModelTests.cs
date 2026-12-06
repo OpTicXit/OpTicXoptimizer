@@ -415,7 +415,7 @@ public class MainWindowSmokeTests : System.IDisposable
             Assert.Contains("Personalización de Windows", texts);
             // The welcome panel from welcome.txt, shown once and the marker gone.
             Assert.Contains("¡Bienvenido a OpTicX!", texts);
-            Assert.Contains("Funciones aplicadas: 12 · omitidas: 1 · con error: 0", texts);
+            Assert.Contains("Funciones aplicadas: 12 · sin aplicar: 0 · no compatibles: 1 · con error: 0", texts);
             Assert.False(System.IO.File.Exists(System.IO.Path.Combine(dir, "welcome.txt")));
             Assert.Contains(texts, t => t.StartsWith("Sí, se ejecuta") || t.StartsWith("No, faltan"));
             Assert.Contains(texts, t => t == vm.Settings.Version);

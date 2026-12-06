@@ -46,14 +46,15 @@ namespace OpTicX.App.ViewModels
 
         public int Applied => Num("applied");
         public int Skipped => Num("skipped");
+        public int NotApplied => Num("notapplied");
         public int Errors => Num("errors");
         public bool BootFailed => Get("boot") == "failed";
         public bool HadProblems => Errors > 0 || BootFailed;
         public string ProfileText => string.IsNullOrEmpty(Get("profile")) ? "—" : ProfileNames.Label(Get("profile"), loc?.Language ?? "es");
 
         // Never "optimized" when something failed: it says what happened and where to look.
-        public string Headline => T(HadProblems ? "Welcome.Problems" : "Welcome.AllGood");
-        public string CountsText => string.Format(T("Welcome.Counts"), Applied, Skipped, Errors);
+        public string Headline => T(HadProblems ? "Welcome.Problems" : NotApplied > 0 ? "Welcome.Partial" : "Welcome.AllGood");
+        public string CountsText => string.Format(T("Welcome.Counts"), Applied, NotApplied, Skipped, Errors);
         public string BootText => T(Get("boot") == "failed" ? "Welcome.BootFailed" : Get("boot") == "ok" ? "Welcome.BootOk" : "Welcome.BootNone");
         public string WallpaperText => T("Welcome.Wallpaper." + (Get("wallpaper") == "" ? "declined" : Get("wallpaper")));
 

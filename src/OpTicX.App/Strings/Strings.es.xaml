@@ -393,7 +393,7 @@
     <sys:String x:Key="Welcome.AllGood">La instalación terminó bien. Este es el resultado real:</sys:String>
     <sys:String x:Key="Welcome.Problems">La instalación terminó con avisos. Esto es lo que pasó; el detalle está en las notas de instalación:</sys:String>
     <sys:String x:Key="Welcome.Profile">Perfil instalado:</sys:String>
-    <sys:String x:Key="Welcome.Counts">Funciones aplicadas: {0} · omitidas: {1} · con error: {2}</sys:String>
+    <sys:String x:Key="Welcome.Counts">Funciones aplicadas: {0} · sin aplicar: {1} · no compatibles: {2} · con error: {3}</sys:String>
     <sys:String x:Key="Welcome.BootOk">Arranque y recuperación: correctos.</sys:String>
     <sys:String x:Key="Welcome.BootFailed">Arranque y recuperación: no se pudo comprobar o arreglar; revisa las notas.</sys:String>
     <sys:String x:Key="Welcome.BootNone">Arranque y recuperación: sin datos de esta instalación.</sys:String>
@@ -408,4 +408,5 @@
     <sys:String x:Key="Welcome.Notes">Ver notas de instalación</sys:String>
     <sys:String x:Key="Welcome.Close">Cerrar</sys:String>
     <sys:String x:Key="Welcome.NoNotes">No se encontraron las notas de instalación en el escritorio.</sys:String>
+    <sys:String x:Key="Welcome.Partial">La instalación terminó, pero algunas funciones del perfil no están aplicadas (casillas desmarcadas o fallos). Las notas de instalación dicen cuáles:</sys:String>
 </ResourceDictionary>

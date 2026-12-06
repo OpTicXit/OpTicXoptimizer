@@ -43,6 +43,12 @@ public class WelcomeViewModelTests : IDisposable
         Assert.Equal("Welcome.Problems", w.Headline);
     }
 
+    [Fact] public void NotApplied_IsNotCalledAllGood()
+    {
+        var w = Load("profile=seguro", "applied=9", "notapplied=2", "errors=0", "boot=ok");
+        Assert.Equal("Welcome.Partial", w.Headline);
+    }
+
     [Fact] public void Explore_ClosesAndOpensCatalog()
     {
         var w = Load("profile=seguro");

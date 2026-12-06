@@ -62,7 +62,8 @@ namespace OpTicX.Engine.Install
     }
 
     // What the welcome panel shows: the real counts from the same detection the notes use.
-    public class InstallSummary { public int Applied, Skipped, Errors; }
+    // NotApplied: in the profile but off after the install (box unticked in the playbook, or the apply failed: the notes list each one).
+    public class InstallSummary { public int Applied, NotApplied, Skipped, Errors; }
 
     public static class InstallNotes
     {
@@ -154,7 +155,8 @@ namespace OpTicX.Engine.Install
             {
                 summary.Applied = inProfile.Count + apps.Count;
                 summary.Errors = errors.Count(kv => InProfile(kv.Key));
-                summary.Skipped = skipped.Count - summary.Errors;
+                summary.NotApplied = states.Count(p => !On(p.Value) && InProfile(p.Key) && p.Value == TweakState.NotApplied);
+                summary.Skipped = skipped.Count - summary.Errors - summary.NotApplied;
             }
 
             // wallpaper: applied | declined | kept | missing | failed (null: not part of this run).

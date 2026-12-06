@@ -393,7 +393,7 @@
     <sys:String x:Key="Welcome.AllGood">The install finished well. This is the real result:</sys:String>
     <sys:String x:Key="Welcome.Problems">The install finished with warnings. This is what happened; the details are in the install notes:</sys:String>
     <sys:String x:Key="Welcome.Profile">Installed profile:</sys:String>
-    <sys:String x:Key="Welcome.Counts">Functions applied: {0} · skipped: {1} · with errors: {2}</sys:String>
+    <sys:String x:Key="Welcome.Counts">Functions applied: {0} · not applied: {1} · not compatible: {2} · with errors: {3}</sys:String>
     <sys:String x:Key="Welcome.BootOk">Boot and recovery: fine.</sys:String>
     <sys:String x:Key="Welcome.BootFailed">Boot and recovery: could not be checked or fixed; see the notes.</sys:String>
     <sys:String x:Key="Welcome.BootNone">Boot and recovery: no data from this install.</sys:String>
@@ -408,4 +408,5 @@
     <sys:String x:Key="Welcome.Notes">View install notes</sys:String>
     <sys:String x:Key="Welcome.Close">Close</sys:String>
     <sys:String x:Key="Welcome.NoNotes">The install notes were not found on the desktop.</sys:String>
+    <sys:String x:Key="Welcome.Partial">The install finished, but some profile functions are not applied (unticked boxes or failures). The install notes say which:</sys:String>
 </ResourceDictionary>

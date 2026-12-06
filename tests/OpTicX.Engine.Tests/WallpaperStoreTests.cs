@@ -86,6 +86,42 @@ namespace OpTicX.Engine.Tests
             Assert.False(s.HasBackup);
         }
 
+        [Fact] public void PreviousWasTranscoded_RestoresSavedCopy_NotOurImage()
+        {
+            _reg.SetValue(WallpaperStore.DesktopKey, "WallPaper", Transcoded, Microsoft.Win32.RegistryValueKind.String);
+            var s = Store();
+            s.Apply(Source);
+            File.WriteAllText(Transcoded, "now the OpTicX image"); // what Windows does after SPI
+            Assert.Equal(RestoreResult.Restored, s.Restore());
+            var copy = Path.Combine(User, "wallpaper-backup", "previous-wallpaper.jpg");
+            Assert.Equal(copy, Reg("WallPaper"));
+            Assert.Equal("previous image", File.ReadAllText(copy));
+        }
+
+        [Fact] public void UserPickedNewWallpaper_NextApplyRefreshesBackup()
+        {
+            var s = Store();
+            s.Apply(Source);
+            var newer = Path.Combine(_dir, "newer.jpg"); File.WriteAllText(newer, "n");
+            _reg.SetValue(WallpaperStore.DesktopKey, "WallPaper", newer, Microsoft.Win32.RegistryValueKind.String);
+            s.Apply(Source);
+            s.Restore();
+            Assert.Equal(newer, Reg("WallPaper"));
+        }
+
+        [Fact] public void RestoreIfOurs_LeavesUsersOwnChoice()
+        {
+            var s = Store();
+            s.Apply(Source);
+            var newer = Path.Combine(_dir, "newer.jpg"); File.WriteAllText(newer, "n");
+            _reg.SetValue(WallpaperStore.DesktopKey, "WallPaper", newer, Microsoft.Win32.RegistryValueKind.String);
+            Assert.Equal(RestoreResult.Skipped, s.RestoreIfOurs());
+            Assert.Equal(newer, Reg("WallPaper"));
+            _reg.SetValue(WallpaperStore.DesktopKey, "WallPaper", Path.Combine(s.WallpaperDir, "OpTicX-wallpaper-1920x1080.jpg"), Microsoft.Win32.RegistryValueKind.String);
+            s.KeepCustom = true;
+            Assert.Equal(RestoreResult.Skipped, s.RestoreIfOurs());
+        }
+
         [Fact] public void Restore_NoBackup() => Assert.Equal(RestoreResult.NoBackup, Store().Restore());
 
         [Fact] public void Keep_DoesNothing_UnlessForced()

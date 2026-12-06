@@ -313,6 +313,19 @@ namespace OpTicX.Engine.Tests
             Assert.Contains("boot=ok", Welcome());
         }
 
+        [Fact] public void WantWallpaper_WithoutSession_StillApplied_AndGroupsStaySkipped()
+        {
+            var reg = ArmFinish();
+            var store = ArmWallpaper(reg);
+            File.Delete(_ctx.SessionFile); // e.g. Hardcore left unconfirmed
+            Assert.False(Cli.ValidateArgs(new[] { "--want-wallpaper", "x" }));
+            Assert.Equal(0, Run(out _, "--want-wallpaper"));
+            Assert.True(Cli.SkipsUnprepared(new[] { "--apply-group", "g", "--profile", "competitivo" }, _ctx.SessionFile, TextWriter.Null, null));
+            Assert.Equal(0, Run(out _, "--finish", "--lang", "es"));
+            Assert.True(store.IsOursActive);
+            Assert.Contains("wallpaper=applied", Welcome());
+        }
+
         [Fact] public void Finish_WithoutChoice_LeavesWallpaper()
         {
             var reg = ArmFinish();

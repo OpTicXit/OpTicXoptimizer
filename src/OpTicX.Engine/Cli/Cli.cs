@@ -133,7 +133,7 @@ namespace OpTicX.Engine.Engine
                 case "--install":
                 case "--finish": return a.Count == 1 || (a.Count == 3 && a[1] == "--lang" && (a[2] == "es" || a[2] == "en"));
                 case "--begin":
-                case "--want-wallpaper":
+                case "--want-wallpaper": return a.Count == 1;
                 case "--detect":
                 case "--revert-all": return true;
                 case "--boot-guard": return a.Count == 1;
@@ -190,7 +190,17 @@ namespace OpTicX.Engine.Engine
                     }
                 case "--want-wallpaper":
                     // The playbook's wallpaper box: recorded in the session that --finish reads (after the profile line).
-                    try { if (File.Exists(ctx.SessionFile)) File.AppendAllText(ctx.SessionFile, Environment.NewLine + WallpaperSessionLine); }
+                    // No session (Hardcore left unconfirmed, a failed prepare): an empty profile line still records the choice
+                    // and keeps every --apply-group skipped.
+                    try
+                    {
+                        if (File.Exists(ctx.SessionFile)) File.AppendAllText(ctx.SessionFile, Environment.NewLine + WallpaperSessionLine);
+                        else
+                        {
+                            (ctx.EnsureDataDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(ctx.SessionFile));
+                            File.WriteAllText(ctx.SessionFile, Environment.NewLine + WallpaperSessionLine);
+                        }
+                    }
                     catch (Exception e) { Report(ctx, output, "ERROR: " + e.Message); return 1; }
                     return 0;
                 case "--prepare":
@@ -232,7 +242,7 @@ namespace OpTicX.Engine.Engine
                     }
                     // Only functions with a saved original: never touches what OpTicX did not change.
                     revertRc = Math.Max(revertRc, ForEach(ctx, output, t => true, t => { if (ctx.Engine.HasOriginals(t)) ctx.Engine.RevertSaved(t); }));
-                    if (ctx.Wallpaper != null && ctx.Wallpaper.Restore() == OpTicX.Engine.Wallpaper.RestoreResult.Failed)
+                    if (ctx.Wallpaper != null && ctx.Wallpaper.RestoreIfOurs() == OpTicX.Engine.Wallpaper.RestoreResult.Failed)
                     {
                         revertRc = Math.Max(revertRc, 1);
                         Report(ctx, output, "ERROR wallpaper: previous wallpaper could not be restored");
@@ -303,7 +313,7 @@ namespace OpTicX.Engine.Engine
                 Directory.CreateDirectory(Path.GetDirectoryName(ctx.WelcomeFile));
                 File.WriteAllLines(ctx.WelcomeFile, new[]
                 {
-                    "profile=" + (profile ?? ""), "applied=" + s.Applied, "skipped=" + s.Skipped, "errors=" + s.Errors,
+                    "profile=" + (profile ?? ""), "applied=" + s.Applied, "notapplied=" + s.NotApplied, "skipped=" + s.Skipped, "errors=" + s.Errors,
                     "boot=" + bootText, "wallpaper=" + wallpaper,
                 });
             }

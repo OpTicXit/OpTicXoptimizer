@@ -17,7 +17,7 @@ namespace OpTicX.Engine.Wallpaper
     }
 
     public enum WallpaperResult { Applied, Kept, Missing, Failed }
-    public enum RestoreResult { NoBackup, Restored, Failed }
+    public enum RestoreResult { NoBackup, Restored, Failed, Skipped }
 
     // The OpTicX wallpaper, the user's previous one and the "keep my wallpaper" choice, all in the per-user folder.
     public class WallpaperStore
@@ -103,7 +103,8 @@ namespace OpTicX.Engine.Wallpaper
             }
             try
             {
-                if (!IsOursActive && !HasBackup) Backup();
+                // Whatever is on screen now and is not ours is the user's latest choice: always the one to keep.
+                if (!IsOursActive) Backup();
                 Directory.CreateDirectory(WallpaperDir);
                 foreach (var s in Sizes) File.Copy(Path.Combine(sourceDir, FileName(s.W, s.H)), Path.Combine(WallpaperDir, FileName(s.W, s.H)), true);
                 var style = _reg.GetValue(DesktopKey, "WallpaperStyle") as string;
@@ -135,6 +136,13 @@ namespace OpTicX.Engine.Wallpaper
             _log("wallpaper | previous saved");
         }
 
+        // Revert-all and uninstall: only undo OpTicX's own wallpaper, never one the user picked since, nor when they chose to keep theirs.
+        public RestoreResult RestoreIfOurs()
+        {
+            if (KeepCustom || !IsOursActive) return HasBackup ? RestoreResult.Skipped : RestoreResult.NoBackup;
+            return Restore();
+        }
+
         public RestoreResult Restore()
         {
             if (!HasBackup) return RestoreResult.NoBackup;
@@ -143,11 +151,24 @@ namespace OpTicX.Engine.Wallpaper
                 var v = File.ReadAllLines(BackupFile).Select(l => l.Split(new[] { '=' }, 2)).Where(p => p.Length == 2).ToDictionary(p => p[0], p => p[1]);
                 v.TryGetValue("WallPaper", out var path);
                 // A solid colour has no file ("" restores it); otherwise the original, or our copy if it is gone.
-                var target = string.IsNullOrEmpty(path) ? "" : File.Exists(path) ? path : File.Exists(BackupImage) ? BackupImage : null;
+                // TranscodedWallpaper now holds the OpTicX image: the saved copy is the user's picture.
+                var isTranscoded = _transcoded != null && !string.IsNullOrEmpty(path) && string.Equals(Path.GetFullPath(path ?? "x"), Path.GetFullPath(_transcoded), StringComparison.OrdinalIgnoreCase);
+                var target = string.IsNullOrEmpty(path) ? ""
+                    : !isTranscoded && File.Exists(path) ? path
+                    : File.Exists(BackupImage) ? BackupImage : null;
                 if (target == null) { _log("wallpaper | restore failed, no image"); return RestoreResult.Failed; }
+                var before = new Dictionary<string, string>();
                 foreach (var n in new[] { "WallpaperStyle", "TileWallpaper" })
+                {
+                    before[n] = _reg.GetValue(DesktopKey, n) as string;
                     if (v.TryGetValue(n, out var val) && val != "") _reg.SetValue(DesktopKey, n, val, RegistryValueKind.String);
-                if (!_desktop.Set(target)) { _log("wallpaper | restore failed, SystemParametersInfo"); return RestoreResult.Failed; }
+                }
+                if (!_desktop.Set(target))
+                {
+                    foreach (var kv in before) if (kv.Value != null) _reg.SetValue(DesktopKey, kv.Key, kv.Value, RegistryValueKind.String);
+                    _log("wallpaper | restore failed, SystemParametersInfo");
+                    return RestoreResult.Failed;
+                }
                 // Keep the copied image while it is the wallpaper in use; drop the record so the state reads "other wallpaper".
                 File.Delete(BackupFile);
                 if (target != BackupImage) try { File.Delete(BackupImage); } catch { }
