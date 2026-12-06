@@ -41,6 +41,21 @@ public class ThemeTests
     public void Palette_ExactColors(string key, string color) => Sta.Run(() =>
         Assert.Equal(color, ((SolidColorBrush)Sta.Load("Theme/Theme.xaml")[key]).Color.ToString()));
 
+    // Regression: the language switch replaced MergedDictionaries[1], which became Brand.xaml, and the app failed to open.
+    [Fact]
+    public void LanguageSwitch_KeepsBrandAndTheme() => Sta.Run(() =>
+    {
+        var root = new ResourceDictionary();
+        root.MergedDictionaries.Add(Sta.Load("Theme/Theme.xaml"));
+        root.MergedDictionaries.Add(Sta.Load("Theme/Brand.xaml"));
+        root.MergedDictionaries.Add(Sta.Load("Strings/Strings.es.xaml"));
+        OpTicX.App.App.ReplaceStrings(root, Sta.Load("Strings/Strings.en.xaml"));
+        Assert.Equal(3, root.MergedDictionaries.Count);
+        Assert.NotNull(root["Brand.Isotype"]);
+        Assert.NotNull(root["Bg.Main"]);
+        Assert.Equal("Home", root["Nav.Home"]);
+    });
+
     [Fact]
     public void BrandGradient_IsCyanBlueViolet() => Sta.Run(() =>
     {

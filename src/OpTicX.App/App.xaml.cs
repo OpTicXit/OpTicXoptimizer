@@ -23,6 +23,8 @@ namespace OpTicX.App
                 vm?.Context?.Log?.Invoke("error | unhandled | " + a.Exception);
                 MessageBox.Show(TryFindResource("App.UnexpectedError") as string ?? a.Exception.Message, "OpTicXoptimizer", MessageBoxButton.OK, MessageBoxImage.Warning);
                 a.Handled = true;
+                // No window yet (startup failed): staying alive would leave an invisible process per launch.
+                if (ShutdownMode != ShutdownMode.OnExplicitShutdown && !(MainWindow?.IsVisible ?? false)) Shutdown(1);
             };
             var settings = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpTicXoptimizer", "language.txt");
             var localizer = new Localizer(settings, CultureInfo.CurrentUICulture);
@@ -75,6 +77,14 @@ namespace OpTicX.App
         }
 
         void ApplyLanguage(string lang) =>
-            Resources.MergedDictionaries[1] = new ResourceDictionary { Source = new Uri("Strings/Strings." + lang + ".xaml", UriKind.Relative) };
+            ReplaceStrings(Resources, new ResourceDictionary { Source = new Uri("Strings/Strings." + lang + ".xaml", UriKind.Relative) });
+
+        // Finds the strings dictionary by its Source, so other merged dictionaries (Theme, Brand) are never replaced.
+        public static void ReplaceStrings(ResourceDictionary root, ResourceDictionary strings)
+        {
+            var list = root.MergedDictionaries;
+            var i = list.ToList().FindIndex(d => d.Source != null && d.Source.OriginalString.IndexOf("Strings/Strings.", StringComparison.OrdinalIgnoreCase) >= 0);
+            if (i >= 0) list[i] = strings; else list.Add(strings);
+        }
     }
 }
