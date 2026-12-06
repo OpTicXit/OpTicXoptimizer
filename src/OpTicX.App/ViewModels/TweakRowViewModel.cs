@@ -25,7 +25,7 @@ namespace OpTicX.App.ViewModels
             this.confirm = confirm;
             Tweak = tweak; this.ctx = ctx; this.loc = loc; this.runner = runner;
             var toggle = new RelayCommand(async _ => await ToggleAsync(), _ => CanAct && !runner.IsBusy);
-            var revert = new RelayCommand(async _ => await RunAsync(() => ctx.Engine.Revert(tweak)), _ => CanAct && !runner.IsBusy);
+            var revert = new RelayCommand(async _ => await RunAsync(() => ctx.Engine.Revert(tweak), ActivityKind.Revert), _ => CanAct && !runner.IsBusy);
             var restore = new RelayCommand(async _ => await RestoreDefaultsAsync(), _ => CanAct && !runner.IsBusy);
             Toggle = toggle; Revert = revert; RestoreDefaults = restore;
             runner.PropertyChanged += (s, e) => { toggle.RaiseCanExecuteChanged(); revert.RaiseCanExecuteChanged(); restore.RaiseCanExecuteChanged(); };
@@ -92,14 +92,14 @@ namespace OpTicX.App.ViewModels
                 Raise(nameof(IsOn)); // flips the switch back
                 return Task.CompletedTask;
             }
-            return RunAsync(() => { if (revert) ctx.Engine.Revert(Tweak); else ctx.Engine.Apply(Tweak); });
+            return RunAsync(() => { if (revert) ctx.Engine.Revert(Tweak); else ctx.Engine.Apply(Tweak); }, revert ? ActivityKind.Revert : ActivityKind.Apply);
         }
 
-        public Task RestoreDefaultsAsync() => RunAsync(() => ctx.Engine.RestoreDefaults(Tweak));
+        public Task RestoreDefaultsAsync() => RunAsync(() => ctx.Engine.RestoreDefaults(Tweak), ActivityKind.Revert);
 
         // Runs through the shared runner, then re-reads the state; a failure only marks this row
         // and the switch keeps following the detected state.
-        async Task RunAsync(Action work)
+        async Task RunAsync(Action work, ActivityKind kind)
         {
             if (!CanAct || runner.IsBusy) { Raise(nameof(IsOn)); return; } // resets a switch the user already flipped
             string error = null;
@@ -109,6 +109,7 @@ namespace OpTicX.App.ViewModels
                 ctx.Log?.Invoke("error | " + Tweak.Id + " | " + e.Message);
                 error = e.Message;
             }
+            ctx.Activity?.Append(kind, Tweak.Id, error == null);
             Refresh();
             if (error != null) ErrorMessage = error;
             Raise(nameof(IsOn));

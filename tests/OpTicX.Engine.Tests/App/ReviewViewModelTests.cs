@@ -46,6 +46,7 @@ public class ReviewFixture : AppRowsFixture
         ctx = LastContext;
         ctx.System = new SystemInfo(22631, laptop, new List<string>());
         ctx.ProfileFile = ProfilePath;
+        ctx.Activity = new ActivityLog(Path.Combine(dir, "activity.txt"));
         ctx.DesktopDir = Path.Combine(dir, "desktop");
         Directory.CreateDirectory(ctx.DesktopDir);
         ctx.NotesText = NotesText;
@@ -81,6 +82,17 @@ public class ReviewViewModelTests : ReviewFixture
         r.Apply.Execute(null);
         Assert.Equal(1, r.Result.Applied);
         Assert.Equal("0", fakes["o"].Value);
+    }
+
+    [Fact]
+    public void Review_WritesOneProfileChangeActivity()
+    {
+        var r = Review("torneo", Def("a", "torneo"), Def("b", "torneo"));
+        r.Apply.Execute(null);
+        var e = Assert.Single(LastContext.Activity.ReadLast(10), x => x.Kind == ActivityKind.ProfileChange);
+        Assert.Equal("torneo", e.Target);
+        Assert.True(e.Ok);
+        Assert.Equal("2 aplicadas, 0 revertidas", e.Detail);
     }
 
     [Fact]

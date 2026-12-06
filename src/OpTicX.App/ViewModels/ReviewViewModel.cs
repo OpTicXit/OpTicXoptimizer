@@ -135,6 +135,7 @@ namespace OpTicX.App.ViewModels
             });
             // Back on the caller's (UI) thread: row status changes refresh bound views.
             foreach (var r in items.Select(i => i.Row)) r.Refresh();
+            ctx.Activity?.Append(ActivityKind.ProfileChange, Profile, res.Errors.Count == 0, res.Applied + " aplicadas, " + res.Reverted + " revertidas");
             Result = res;
         }
     }
