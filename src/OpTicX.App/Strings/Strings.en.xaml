@@ -235,4 +235,8 @@
     <sys:String x:Key="Overclock.Result.NothingToRestore">there is no saved value to go back to, or Afterburner no longer offers that setting.</sys:String>
     <sys:String x:Key="Overclock.StepResetByRestart">The PC restarted: the step under test was removed on its own; step up again if you want to test it.</sys:String>
     <sys:String x:Key="Overclock.Mem.ConfirmUndo">Before the fix, the page file was turned off or memory compression was off. Undo puts it back that way, and with little RAM apps and games can close for lack of memory. Undo anyway?</sys:String>
+    <sys:String x:Key="Common.Pending">Coming soon</sys:String>
+    <sys:String x:Key="Dialog.Yes">Yes</sys:String>
+    <sys:String x:Key="Dialog.No">No</sys:String>
+    <sys:String x:Key="Dialog.Cancel">Cancel</sys:String>
 </ResourceDictionary>

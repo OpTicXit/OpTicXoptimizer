@@ -1,0 +1,81 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ctl="clr-namespace:OpTicX.App.Controls">
+    <!-- Sibling dictionaries are invisible to StaticResource, so each file brings its own colours. -->
+    <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Colors.xaml"/></ResourceDictionary.MergedDictionaries>
+    <Style x:Key="Card" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Card.Fill}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Card.Border}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="16"/>
+    </Style>
+
+    <Style x:Key="PageTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="24"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
+    </Style>
+    <Style x:Key="PageSubtitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
+    </Style>
+    <Style x:Key="CardTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
+    </Style>
+
+    <!-- Status text plus colour: the colour never carries the meaning alone. -->
+    <ControlTemplate x:Key="TagTemplate" TargetType="ctl:TagBase">
+        <Border BorderBrush="{TemplateBinding Foreground}" BorderThickness="1" CornerRadius="10" Padding="8,2">
+            <TextBlock Text="{TemplateBinding Text}" Foreground="{TemplateBinding Foreground}" FontSize="12" TextWrapping="NoWrap"/>
+        </Border>
+    </ControlTemplate>
+    <Style TargetType="ctl:StatusTag">
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template" Value="{StaticResource TagTemplate}"/>
+    </Style>
+    <Style TargetType="ctl:RiskBadge">
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template" Value="{StaticResource TagTemplate}"/>
+    </Style>
+
+    <!-- Placeholder for a tool that is not built yet: no command, only the pending tag. -->
+    <Style TargetType="ctl:PendingCard">
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ctl:PendingCard">
+                    <Border Style="{StaticResource Card}" Opacity="0.8">
+                        <StackPanel>
+                            <TextBlock Text="{TemplateBinding Icon}" FontFamily="{StaticResource IconFont}" FontSize="24"
+                                       Foreground="{StaticResource Text.Secondary}" Margin="0,0,0,8"/>
+                            <TextBlock Text="{TemplateBinding Title}" Style="{StaticResource CardTitle}"/>
+                            <Border BorderBrush="{StaticResource Text.Secondary}" BorderThickness="1" CornerRadius="10" Padding="8,2"
+                                    HorizontalAlignment="Left" Margin="0,8,0,0">
+                                <TextBlock Text="{DynamicResource Common.Pending}" FontSize="12" Foreground="{StaticResource Text.Secondary}" TextWrapping="NoWrap"/>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ctl:ToastHost">
+        <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ctl:ToastHost">
+                    <Border Margin="12" Padding="16,10" MaxWidth="420" Background="{StaticResource Bg.Elevated}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8">
+                        <Border.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="3" Opacity="0.5"/></Border.Effect>
+                        <TextBlock Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

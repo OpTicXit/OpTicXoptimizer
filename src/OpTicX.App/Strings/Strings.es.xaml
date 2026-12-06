@@ -235,4 +235,8 @@
     <sys:String x:Key="Overclock.Result.NothingToRestore">no hay un valor guardado al que volver, o Afterburner ya no ofrece ese ajuste.</sys:String>
     <sys:String x:Key="Overclock.StepResetByRestart">Se reinició el PC: el paso en prueba se quitó solo; vuelve a subirlo si quieres probarlo.</sys:String>
     <sys:String x:Key="Overclock.Mem.ConfirmUndo">Antes de aplicar, el archivo de paginación estaba desactivado o la compresión de memoria apagada. Deshacer lo vuelve a dejar así, y con poca RAM las apps y los juegos se pueden cerrar por falta de memoria. ¿Deshacer igualmente?</sys:String>
+    <sys:String x:Key="Common.Pending">Pendiente</sys:String>
+    <sys:String x:Key="Dialog.Yes">Sí</sys:String>
+    <sys:String x:Key="Dialog.No">No</sys:String>
+    <sys:String x:Key="Dialog.Cancel">Cancelar</sys:String>
 </ResourceDictionary>

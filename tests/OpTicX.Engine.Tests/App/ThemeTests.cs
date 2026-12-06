@@ -1,0 +1,88 @@
+using System;
+using System.Threading;
+using System.Windows;
+using System.Windows.Media;
+using Xunit;
+
+public static class Sta
+{
+    public static void Run(Action a)
+    {
+        Exception err = null;
+        var t = new Thread(() => { try { a(); } catch (Exception e) { err = e; } });
+        t.SetApartmentState(ApartmentState.STA);
+        t.Start(); t.Join();
+        if (err != null) throw new Exception("STA thread failed: " + err, err);
+    }
+
+    public static ResourceDictionary Load(string path)
+    {
+        // Application's static constructor registers the pack:// web request prefix; no instance needed.
+        _ = Application.ResourceAssembly;
+        return new ResourceDictionary { Source = new Uri("pack://application:,,,/OpTicXoptimizer;component/" + path) };
+    }
+}
+
+public class ThemeTests
+{
+    [Theory]
+    [InlineData("Bg.Main", "#FF080D1B")]
+    [InlineData("Bg.Secondary", "#FF0D1630")]
+    [InlineData("Bg.Card", "#FF111B32")]
+    [InlineData("Bg.Elevated", "#FF172442")]
+    [InlineData("Accent.Blue", "#FF168BFF")]
+    [InlineData("Accent.Cyan", "#FF08C9F5")]
+    [InlineData("Accent.Violet", "#FF7655F7")]
+    [InlineData("State.Success", "#FF16D995")]
+    [InlineData("State.Warning", "#FFFFC857")]
+    [InlineData("State.Error", "#FFFF5575")]
+    [InlineData("Text.Primary", "#FFF4F7FF")]
+    [InlineData("Text.Secondary", "#FF9EABC7")]
+    public void Palette_ExactColors(string key, string color) => Sta.Run(() =>
+        Assert.Equal(color, ((SolidColorBrush)Sta.Load("Theme/Theme.xaml")[key]).Color.ToString()));
+
+    [Fact]
+    public void BrandGradient_IsCyanBlueViolet() => Sta.Run(() =>
+    {
+        var g = (LinearGradientBrush)Sta.Load("Theme/Theme.xaml")["Brand.Gradient"];
+        Assert.Equal(new[] { "#FF08C9F5", "#FF168BFF", "#FF7655F7" }, new[] { g.GradientStops[0].Color.ToString(), g.GradientStops[1].Color.ToString(), g.GradientStops[2].Color.ToString() });
+    });
+
+    [Fact]
+    public void Theme_KeepsOldKeys() => Sta.Run(() =>
+    {
+        var d = Sta.Load("Theme/Theme.xaml");
+        foreach (var k in new[] { "BackgroundBrush", "CardBrush", "AccentBrush", "TextBrush", "TextSecondaryBrush", "WarnBrush", "AccentButton", "MenuRow", "Pill", "WarnPill",
+                     "SecondaryButton", "LangButton", "ToggleSwitch", "Card", "IconFont", "AccentBackgroundBrush", "WarnBackgroundBrush", "SwitchOffBrush", "OnAccentBrush", "SidebarBrush" })
+            Assert.True(d.Contains(k), "missing " + k);
+        Assert.IsType<Style>(d["AccentButton"]);
+    });
+
+    [Fact]
+    public void Theme_HasNewStylesAndImplicitControlStyles() => Sta.Run(() =>
+    {
+        var d = Sta.Load("Theme/Theme.xaml");
+        foreach (var k in new[] { "Card", "PrimaryButton", "SecondaryButton", "DangerButton", "PageTitle", "PageSubtitle", "CardTitle" }) Assert.IsType<Style>(d[k]);
+        foreach (var t in new[] { typeof(System.Windows.Controls.Button), typeof(System.Windows.Controls.Primitives.ToggleButton), typeof(System.Windows.Controls.Slider),
+                     typeof(System.Windows.Controls.CheckBox), typeof(System.Windows.Controls.RadioButton), typeof(System.Windows.Controls.ComboBox),
+                     typeof(System.Windows.Controls.TextBox), typeof(System.Windows.Controls.Primitives.ScrollBar), typeof(System.Windows.Controls.ToolTip) })
+            Assert.IsType<Style>(d[t]);
+    });
+
+    [Fact]
+    public void EveryTemplate_Applies() => Sta.Run(() =>
+    {
+        var theme = Sta.Load("Theme/Theme.xaml");
+        var strings = Sta.Load("Strings/Strings.es.xaml");
+        var controls = new System.Windows.Controls.Control[] { new System.Windows.Controls.Button(), new System.Windows.Controls.Primitives.ToggleButton(),
+            new System.Windows.Controls.Slider(), new System.Windows.Controls.CheckBox(), new System.Windows.Controls.RadioButton(), new System.Windows.Controls.ComboBox(),
+            new System.Windows.Controls.TextBox(), new System.Windows.Controls.Primitives.ScrollBar(),
+            new System.Windows.Controls.Primitives.ScrollBar { Orientation = System.Windows.Controls.Orientation.Horizontal },
+            new OpTicX.App.Controls.StatusTag(), new OpTicX.App.Controls.RiskBadge(), new OpTicX.App.Controls.PendingCard(), new OpTicX.App.Controls.ToastHost() };
+        foreach (var c in controls)
+        {
+            c.Resources.MergedDictionaries.Add(theme); c.Resources.MergedDictionaries.Add(strings);
+            try { Assert.True(c.ApplyTemplate(), "template did not apply"); } catch (Exception e) { throw new Exception(c.GetType().Name + ": " + e.Message, e); }
+        }
+    });
+}

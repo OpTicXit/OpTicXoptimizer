@@ -12,6 +12,8 @@
   <ItemGroup>
     <Reference Include="WindowsBase" />
     <Reference Include="PresentationFramework" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="System.Xaml" />
     <ProjectReference Include="..\..\src\OpTicX.Engine\OpTicX.Engine.csproj" />
     <ProjectReference Include="..\..\src\OpTicX.App\OpTicX.App.csproj" />
     <ProjectReference Include="..\..\tools\OpTicX.Build\OpTicX.Build.csproj" />
