@@ -16,8 +16,8 @@ namespace OpTicX.Engine.Overclock
     public interface IDisplayModes
     {
         IReadOnlyList<DisplayInfo> List();
-        // Sets the refresh rate at the current resolution and saves it. Returns null on success, else the reason.
-        string SetHz(string device, int hz);
+        // Sets the refresh rate at the current resolution; save=false is a trial that a reboot undoes. Returns null on success, else the reason.
+        string SetHz(string device, int hz, bool save);
     }
 
     /// <summary>Monitor refresh rates through the Windows display API. Only modes Windows itself lists are used.</summary>
@@ -42,7 +42,7 @@ namespace OpTicX.Engine.Overclock
             return list;
         }
 
-        public string SetHz(string device, int hz)
+        public string SetHz(string device, int hz, bool save)
         {
             var cur = NewMode();
             if (!EnumDisplaySettings(device, -1, ref cur)) return "display not found";
@@ -52,7 +52,7 @@ namespace OpTicX.Engine.Overclock
             cur.dmFields = 0x400000; // DM_DISPLAYFREQUENCY
             var test = ChangeDisplaySettingsEx(device, ref cur, IntPtr.Zero, 0x2, IntPtr.Zero); // CDS_TEST
             if (test != 0) return "Windows refused the mode (" + test + ")";
-            var r = ChangeDisplaySettingsEx(device, ref cur, IntPtr.Zero, 0x1, IntPtr.Zero); // CDS_UPDATEREGISTRY
+            var r = ChangeDisplaySettingsEx(device, ref cur, IntPtr.Zero, save ? 0x1u : 0u, IntPtr.Zero); // CDS_UPDATEREGISTRY only once kept
             return r == 0 ? null : r == 1 ? "restart needed" : "Windows refused the mode (" + r + ")";
         }
 

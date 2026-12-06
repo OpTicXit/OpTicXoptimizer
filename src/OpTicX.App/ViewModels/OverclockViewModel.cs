@@ -80,7 +80,7 @@ namespace OpTicX.App.ViewModels
             restoreMine = new RelayCommand(_ => { var __ = RestoreAsync(true); }, _ => gpuState == GpuState.Ready && selectedGpu != null && HasControl(selectedGpu) && hasOriginals && !runner.IsBusy);
             restoreFactory = new RelayCommand(_ => { var __ = RestoreAsync(false); }, _ => gpuState == GpuState.Ready && selectedGpu != null && HasControl(selectedGpu) && !runner.IsBusy);
             Refresh = refresh; StartAfterburner = startAfterburner; ApplyMemoryFixes = applyMemory; UndoMemoryFixes = undoMemory;
-            KeepDisplay = new RelayCommand(_ => { pendingRevert = null; DisplayKeepText = null; Summary = loc.Text("Overclock.Display.Kept"); });
+            KeepDisplay = new RelayCommand(_ => KeepHz());
             StepUp = stepUp; MarkStable = markStable; MarkFailed = markFailed; RestoreMine = restoreMine; RestoreFactory = restoreFactory;
             OpenAfterburnerPage = new RelayCommand(_ => this.openUrl?.Invoke(AfterburnerUrl));
             OpenPower = new RelayCommand(_ => this.openPower?.Invoke());
@@ -442,6 +442,18 @@ namespace OpTicX.App.ViewModels
         public Func<Task> KeepWindow { get; set; } = () => Task.Delay(15000);
         string displayKeep;
         object pendingRevert;
+        string pendingDevice; int pendingHz;
+
+        // «Mantener»: only now is the new rate saved, so a black screen plus a power-off still boots at the old one.
+        void KeepHz()
+        {
+            if (pendingRevert == null) return;
+            pendingRevert = null; DisplayKeepText = null;
+            string err;
+            try { err = ctx.Displays.SetHz(pendingDevice, pendingHz, true); } catch (Exception e) { err = e.Message; }
+            ctx.Log?.Invoke("display | " + pendingDevice + " | keep " + pendingHz + " Hz | " + (err ?? "ok"));
+            Summary = err == null ? loc.Text("Overclock.Display.Kept") : string.Format(loc.Text("Overclock.Display.Failed"), err);
+        }
 
         void RenderDisplays(IEnumerable<DisplayInfo> displays)
         {
@@ -466,19 +478,21 @@ namespace OpTicX.App.ViewModels
             if (pendingRevert != null || ctx.Displays == null) return;
             string err = null, device = d.Device;
             int from = d.Hz, to = d.MaxHz; // copied: the row's object may be re-read meanwhile
-            if (!await Op(() => err = ctx.Displays.SetHz(device, to))) return;
+            if (!await Op(() => err = ctx.Displays.SetHz(device, to, false))) return;
             ctx.Log?.Invoke("display | " + device + " | " + from + " -> " + to + " Hz | " + (err ?? "ok"));
             if (err != null) { Summary = string.Format(loc.Text("Overclock.Display.Failed"), err); return; }
             var token = new object();
-            pendingRevert = token;
+            pendingRevert = token; pendingDevice = device; pendingHz = to;
             DisplayKeepText = string.Format(loc.Text("Overclock.Display.KeepAsk"), to, from);
             foreach (var r in DisplayRows) (r.UseMax as RelayCommand)?.RaiseCanExecuteChanged();
             await KeepWindow();
             if (pendingRevert == token)
             {
                 pendingRevert = null;
-                await Op(() => err = ctx.Displays.SetHz(device, from));
-                Summary = string.Format(loc.Text("Overclock.Display.Reverted"), from);
+                // Not through the runner: it skips work while busy, and this revert must always happen.
+                try { err = ctx.Displays.SetHz(device, from, false); } catch (Exception e) { err = e.Message; }
+                ctx.Log?.Invoke("display | " + device + " | revert " + from + " Hz | " + (err ?? "ok"));
+                Summary = err == null ? string.Format(loc.Text("Overclock.Display.Reverted"), from) : string.Format(loc.Text("Overclock.Display.Failed"), err);
             }
             DisplayKeepText = null;
             await AnalyzeAsync(false);

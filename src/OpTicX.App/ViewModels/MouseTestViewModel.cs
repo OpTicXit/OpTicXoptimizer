@@ -115,7 +115,7 @@ namespace OpTicX.App.ViewModels
             {
                 var now = pointer.Read();
                 pointer.Write(speed, accel);
-                before = remember ? now : null;
+                before = remember ? (before ?? now) : null; // a second Apply keeps the user's original values
                 log?.Invoke("mouse | pointer | speed " + now.Speed + " -> " + speed + ", accel " + now.Acceleration + " -> " + accel);
             }
             catch (Exception e) { Error = loc.Text("Mouse.PointerFailed"); log?.Invoke("error | mouse pointer | " + e.Message); }

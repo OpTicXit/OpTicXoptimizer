@@ -27,11 +27,11 @@ public class MouseCheckTests
     }
 
     [Fact]
-    public void Chatter_is_a_press_within_80ms_of_the_same_buttons_release()
+    public void Chatter_is_a_press_within_25ms_of_the_same_buttons_release()
     {
         var c = new MouseCheck();
-        c.Down("Left", 0); c.Up("Left", 60); c.Down("Left", 100); // 40 ms after release: chatter
-        c.Up("Left", 150); c.Down("Left", 400);                    // 250 ms: a normal second click
+        c.Down("Left", 0); c.Up("Left", 60); c.Down("Left", 70);  // 10 ms after release: chatter
+        c.Up("Left", 150); c.Down("Left", 210);                    // 60 ms: a fast double click, not chatter
         c.Down("Right", 410);                                      // other button: not chatter
         Assert.Equal(1, c.Chatter("Left"));
         Assert.Equal(0, c.Chatter("Right"));

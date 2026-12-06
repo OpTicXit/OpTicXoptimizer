@@ -24,6 +24,8 @@ namespace OpTicX.Engine.Tests
             Assert.Equal(VersionVerdict.OlderThanInUse, o.Verdict);
             Assert.Same(used, o.InUse);
             Assert.Equal(VersionVerdict.Only, DriverVersionCompare.Compare(other, all).Verdict);
+            var dup = E("d", "32.0.15.7665", DriverStatus.OldVersion, month: 7);
+            Assert.Equal(VersionVerdict.SameAsInUse, DriverVersionCompare.Compare(dup, new[] { used, dup }).Verdict);
         }
 
         [Fact]

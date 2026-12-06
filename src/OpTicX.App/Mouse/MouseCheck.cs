@@ -7,7 +7,7 @@ namespace OpTicX.App.Mouse
     // second press a few ms after release, which games read as a double click).
     public class MouseCheck
     {
-        public const long ChatterMs = 80;
+        public const long ChatterMs = 25; // real switch bounce is ~5-30 ms; fast human double clicks are slower
         public static readonly string[] All = { "Left", "Right", "Middle", "XButton1", "XButton2", "WheelUp", "WheelDown" };
         readonly HashSet<string> seen = new HashSet<string>();
         readonly Dictionary<string, long> lastUp = new Dictionary<string, long>();

@@ -148,7 +148,7 @@ namespace OpTicX.Engine.SystemAccess
         static bool LoadFrom(params string[] paths)
         {
             foreach (var p in paths)
-                if (!string.IsNullOrEmpty(p) && File.Exists(p) && LoadLibraryExW(p, IntPtr.Zero, 0) != IntPtr.Zero) return true;
+                if (!string.IsNullOrEmpty(p) && File.Exists(p) && LoadLibraryExW(p, IntPtr.Zero, 0x900) != IntPtr.Zero) return true;
             return false;
         }
 
@@ -262,7 +262,7 @@ namespace OpTicX.Engine.SystemAccess
                         {
                             var info = (AdapterInfo)Marshal.PtrToStructure(buf + i * size, typeof(AdapterInfo));
                             // One entry per display output: keep one per physical card (bus number), AMD only.
-                            if (info.VendorId == 1002 && info.Present != 0 && buses.Add(info.BusNumber))
+                            if ((info.VendorId == 1002 || info.VendorId == 0x1002) && info.Present != 0 && buses.Add(info.BusNumber))
                                 a.adapters.Add(new KeyValuePair<int, string>(info.AdapterIndex, info.AdapterName));
                         }
                     }

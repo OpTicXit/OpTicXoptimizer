@@ -190,7 +190,7 @@
     <sys:String x:Key="Mouse.Btn.WheelDown">Wheel down</sys:String>
     <sys:String x:Key="Mouse.ChatterTitle">Double click from wear</sys:String>
     <sys:String x:Key="Mouse.ChatterNone">No ghost double clicks. Do about 20 normal clicks with each button to check.</sys:String>
-    <sys:String x:Key="Mouse.ChatterFound">Possible switch wear: {0}. A click arrived twice within 80 ms. Clean the button with air or replace the switch; if it is under warranty, claim it.</sys:String>
+    <sys:String x:Key="Mouse.ChatterFound">Possible switch wear: {0}. A click arrived twice within 25 ms. Clean the button with air or replace the switch; if it is under warranty, claim it.</sys:String>
     <sys:String x:Key="Mouse.DevicesTitle">Mice Windows sees</sys:String>
     <sys:String x:Key="Mouse.NoDevices">Windows doesn't show any mouse.</sys:String>
     <sys:String x:Key="Mouse.DeviceProblem">Windows reports a problem</sys:String>
@@ -216,6 +216,8 @@
     <sys:String x:Key="Drivers.Rec.Only">leave it as is. For a newer version, use the maker's website.</sys:String>
     <sys:String x:Key="Drivers.Rec.InUseNewest">keep this one. The old versions can be removed to free space.</sys:String>
     <sys:String x:Key="Drivers.Rec.InUseNewerSaved">if everything works, stay with the one you use. If you have problems, install the new one from the maker's website; Windows may not have picked it because it isn't for your exact model.</sys:String>
+    <sys:String x:Key="Drivers.Cmp.SameAsInUse">Duplicate copy: it is the same version as the one you use.</sys:String>
+    <sys:String x:Key="Drivers.Rec.SameAsInUse">it can be removed; the one you use does not change.</sys:String>
     <sys:String x:Key="Drivers.Rec.OlderThanInUse">it can be removed. Keep it only if the new one gives you problems and you want to go back.</sys:String>
     <sys:String x:Key="Drivers.Rec.NewerThanInUse">don't remove it if you may switch to it. Before switching, check on the maker's website that it's for your model.</sys:String>
     <sys:String x:Key="Drivers.Rec.NotComparable">leave it as is.</sys:String>

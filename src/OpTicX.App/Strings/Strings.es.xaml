@@ -190,7 +190,7 @@
     <sys:String x:Key="Mouse.Btn.WheelDown">Rueda abajo</sys:String>
     <sys:String x:Key="Mouse.ChatterTitle">Doble clic por desgaste</sys:String>
     <sys:String x:Key="Mouse.ChatterNone">Sin dobles clics fantasma. Haz unos 20 clics normales con cada botón para comprobarlo.</sys:String>
-    <sys:String x:Key="Mouse.ChatterFound">Posible desgaste del interruptor: {0}. Un clic llegó dos veces en menos de 80 ms. Limpia el botón con aire o cambia el interruptor; si tiene garantía, reclámala.</sys:String>
+    <sys:String x:Key="Mouse.ChatterFound">Posible desgaste del interruptor: {0}. Un clic llegó dos veces en menos de 25 ms. Limpia el botón con aire o cambia el interruptor; si tiene garantía, reclámala.</sys:String>
     <sys:String x:Key="Mouse.DevicesTitle">Ratones que ve Windows</sys:String>
     <sys:String x:Key="Mouse.NoDevices">Windows no muestra ningún ratón.</sys:String>
     <sys:String x:Key="Mouse.DeviceProblem">Windows indica un problema</sys:String>
@@ -216,6 +216,8 @@
     <sys:String x:Key="Drivers.Rec.Only">déjalo como está. Para una versión más nueva, usa la web del fabricante.</sys:String>
     <sys:String x:Key="Drivers.Rec.InUseNewest">quédate con esta. Las versiones antiguas se pueden borrar para liberar espacio.</sys:String>
     <sys:String x:Key="Drivers.Rec.InUseNewerSaved">si todo va bien, sigue con la que usas. Si tienes fallos, instala la nueva desde la web del fabricante; Windows quizá no la eligió porque no es para tu modelo exacto.</sys:String>
+    <sys:String x:Key="Drivers.Cmp.SameAsInUse">Copia repetida: es la misma versión que la que usas.</sys:String>
+    <sys:String x:Key="Drivers.Rec.SameAsInUse">se puede borrar; la que usas no cambia.</sys:String>
     <sys:String x:Key="Drivers.Rec.OlderThanInUse">se puede borrar. Guárdala solo si la nueva te da problemas y quieres volver atrás.</sys:String>
     <sys:String x:Key="Drivers.Rec.NewerThanInUse">no la borres si quizá quieras pasar a ella. Antes de cambiar, comprueba en la web del fabricante que sirve para tu modelo.</sys:String>
     <sys:String x:Key="Drivers.Rec.NotComparable">déjalo como está.</sys:String>

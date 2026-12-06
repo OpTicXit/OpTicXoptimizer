@@ -86,6 +86,7 @@ namespace OpTicX.App.ViewModels
                     case VersionVerdict.InUseNewest: return string.Format(loc.Text("Drivers.Cmp.InUseNewest"), comparison.Others.Count + 1);
                     case VersionVerdict.InUseNewerSaved: return string.Format(loc.Text("Drivers.Cmp.InUseNewerSaved"), Ver(comparison.Newest));
                     case VersionVerdict.OlderThanInUse: return string.Format(loc.Text("Drivers.Cmp.OlderThanInUse"), Ver(comparison.InUse), Months(comparison.InUse));
+                    case VersionVerdict.SameAsInUse: return loc.Text("Drivers.Cmp.SameAsInUse");
                     case VersionVerdict.NewerThanInUse: return string.Format(loc.Text("Drivers.Cmp.NewerThanInUse"), Ver(comparison.InUse));
                     case VersionVerdict.NotComparable: return loc.Text("Drivers.Cmp.NotComparable");
                     default: return loc.Text("Drivers.Cmp.Only");

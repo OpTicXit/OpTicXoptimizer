@@ -707,7 +707,7 @@ public class OverclockViewModelTests : IDisposable
         public List<DisplayInfo> Items = new List<DisplayInfo>();
         public List<string> Sets = new List<string>();
         public IReadOnlyList<DisplayInfo> List() => Items;
-        public string SetHz(string device, int hz) { Sets.Add(device + "@" + hz); Items.Single(d => d.Device == device).Hz = hz; return null; }
+        public string SetHz(string device, int hz, bool save) { Sets.Add(device + "@" + hz + (save ? "!" : "")); Items.Single(d => d.Device == device).Hz = hz; return null; }
     }
 
     static FakeDisplays TwoDisplays() => new FakeDisplays { Items = new List<DisplayInfo>
@@ -746,7 +746,7 @@ public class OverclockViewModelTests : IDisposable
         vm.DisplayRows[0].UseMax.Execute(null);
         vm.KeepDisplay.Execute(null);
         wait2.SetResult(true);
-        Assert.Equal(new[] { "D1@144", "D1@60", "D1@144" }, d.Sets);
+        Assert.Equal(new[] { "D1@144", "D1@60", "D1@144", "D1@144!" }, d.Sets); // saved only when kept
         Assert.False(vm.DisplayRows[0].CanRaise); // re-read: now at the maximum
     }
 }
