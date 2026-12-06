@@ -84,7 +84,7 @@ public class OverclockViewModelTests : IDisposable
         },
     };
 
-    OverclockViewModel Vm(HardwareInfo hw, bool? confirmAnswer = true)
+    OverclockViewModel Vm(HardwareInfo hw, bool? confirmAnswer = true, OpTicX.Engine.SystemAccess.LiveReadings live = null)
     {
         hardware.Info = hw;
         var factory = new Func<TweakDefinition, IReadOnlyList<IChange>>(t => sysmain != null && t.Id == "sysmain-off" ? new IChange[] { sysmain } : new IChange[0]);
@@ -100,7 +100,26 @@ public class OverclockViewModelTests : IDisposable
         loc.Resource = k => k == "Overclock.YourPc" ? "PC: {0}" : k == "Overclock.Cores" ? "{0} cores" : k == "Overclock.Ram.Module" ? "{0} module {1}"
             : k == "Overclock.RestoreFailed" || k == "Overclock.RevertNotApplied" || k == "Overclock.CrashNotReverted" ? k + " {0}" : k;
         return new OverclockViewModel(ctx, runner, loc, confirmAnswer == null ? (Func<string, bool>)null : m => { asked++; return confirmAnswer.Value; },
-            () => battery, urls.Add, started.Add, null, () => exe);
+            () => battery, urls.Add, started.Add, null, () => exe, live);
+    }
+
+    [Fact]
+    public void Overclock_ShownHidden_StartsAndStopsLive()
+    {
+        var live = new OpTicX.Engine.SystemAccess.LiveReadings(new FakeCounters(), () => new List<OpTicX.Engine.SystemAccess.DriveUsage>(), (_, a) => new MemoryStream());
+        var vm = Vm(Athlon(), live: live);
+        vm.OnShown(); Assert.True(live.IsRunning);
+        vm.OnHidden(); Assert.False(live.IsRunning);
+        Assert.Equal("—", vm.LiveCpuText);
+        Assert.Contains("AMD Athlon Silver 3050U", vm.CpuSpec);
+    }
+
+    [Fact]
+    public void Overclock_NullLive_DoesNotThrow()
+    {
+        var vm = Vm(Athlon());
+        vm.OnShown(); vm.OnHidden();
+        Assert.Equal("—", vm.LiveGpuText);
     }
 
     static GpuControlRowViewModel Row(OverclockViewModel vm, string id) => vm.GpuRows.First(r => r.Id == id);

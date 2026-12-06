@@ -19,6 +19,15 @@ public class MouseTestViewModelTests
         for (var i = 0; i < (int)hz; i++) vm.OnEvent((long)(i / hz * Stopwatch.Frequency));
     }
 
+    [Fact]
+    public void BeforeMeasuring_ShowsDashesNotZeros()
+    {
+        var vm = Make("es");
+        Assert.Equal("—", vm.HzText); Assert.Equal("—", vm.PeakText); Assert.Equal("—", vm.JitterText);
+        Run(vm, 1000);
+        Assert.EndsWith(" Hz", vm.HzText); Assert.EndsWith(" µs", vm.JitterText);
+    }
+
     [Theory]
     [InlineData("es", 8000, "Tu ratón llega a ~8000 Hz")]
     [InlineData("en", 8000, "Your mouse reaches ~8000 Hz")]

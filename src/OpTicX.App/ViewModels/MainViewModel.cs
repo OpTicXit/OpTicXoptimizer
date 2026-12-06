@@ -1,14 +1,19 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
+using System.Linq;
 using System.Windows.Input;
 using OpTicX.App.Infrastructure;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Engine;
+using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.App.ViewModels
 {
     public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings }
+
+    public enum SystemState { Stable, Review, Error }
 
     public class MainViewModel : ObservableObject
     {
@@ -22,12 +27,20 @@ namespace OpTicX.App.ViewModels
         MouseTestViewModel mouse;
         readonly OperationRunner runner = new OperationRunner();
         readonly Func<string, bool> confirm;
+        readonly Func<LiveReadings> liveFactory;
+        readonly string userName;
+        LiveReadings live; // one per app, owned here (Overclock shares it later)
 
-        public MainViewModel(Func<CliContext> loadContext, Localizer localizer, Func<string, bool> confirm = null)
+        public MainViewModel(Func<CliContext> loadContext, Localizer localizer, Func<string, bool> confirm = null, Func<LiveReadings> liveFactory = null, string userName = null)
         {
             this.confirm = confirm;
+            this.userName = userName ?? Environment.UserName;
+            this.liveFactory = liveFactory ?? (() => new LiveReadings(new WindowsCounters(), null));
             Localizer = localizer;
-            Settings = new SettingsViewModel(localizer, s => Context?.Log?.Invoke(s));
+            // Context loads below; the callbacks read it lazily so Settings stays usable when the catalog failed.
+            Settings = new SettingsViewModel(localizer, s => Context?.Log?.Invoke(s), IsAdministrator, WindowsBuild(), confirm,
+                () => Context == null ? 1 : Cli.Run(new[] { "--revert-all" }, Context, System.IO.TextWriter.Null),
+                key => Toast?.Invoke(localizer.Text(key)), () => { catalog?.RefreshAll.Execute(null); power?.Reload.Execute(null); }, runner); // Power caches values read from the system
             var errors = new List<string>();
             try
             {
@@ -39,6 +52,32 @@ namespace OpTicX.App.ViewModels
             LoadErrors = errors;
             IsLoaded = errors.Count == 0;
             Navigate = new RelayCommand(p => CurrentPage = (Page)p, p => IsLoaded);
+            Search = new RelayCommand(_ => { Catalog.Search = SearchText; Catalog.Filter = CatalogFilter.All; CurrentPage = Page.Catalog; }, _ => IsLoaded);
+            OpenNotifications = new RelayCommand(_ =>
+            {
+                Catalog.Filter = Catalog.Rows.Any(r => r.Status == RowStatus.Error) ? CatalogFilter.Error : CatalogFilter.RevertedByWindows;
+                CurrentPage = Page.Catalog;
+            }, _ => IsLoaded);
+            OpenSettings = new RelayCommand(_ => CurrentPage = Page.Settings);
+        }
+
+        // The window shows this text as a toast.
+        public event Action<string> Toast;
+
+        static bool IsAdministrator()
+        {
+            try { using (var id = System.Security.Principal.WindowsIdentity.GetCurrent()) return new System.Security.Principal.WindowsPrincipal(id).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator); }
+            catch { return false; }
+        }
+
+        static int WindowsBuild()
+        {
+            try
+            {
+                using (var k = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64).OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
+                    return int.TryParse(k?.GetValue("CurrentBuildNumber") as string, out var b) ? b : 0;
+            }
+            catch { return 0; }
         }
 
         public CliContext Context { get; }
@@ -47,20 +86,80 @@ namespace OpTicX.App.ViewModels
         public bool IsLoaded { get; }
         public IReadOnlyList<string> LoadErrors { get; }
         public ICommand Navigate { get; }
+        public ICommand Search { get; }
+        public ICommand OpenNotifications { get; }
+        public ICommand OpenSettings { get; }
+
+        string searchText = "";
+        public string SearchText { get => searchText; set => Set(ref searchText, value ?? ""); }
+
+        // Error beats Review beats Stable; read from the shared catalog rows (built on first read, only once loaded).
+        public SystemState State => !IsLoaded ? SystemState.Stable
+            : Catalog.Rows.Any(r => r.Status == RowStatus.Error) ? SystemState.Error
+            : Catalog.Rows.Any(r => r.Status == RowStatus.RevertedByWindows) ? SystemState.Review : SystemState.Stable;
+        public int NotificationCount => !IsLoaded ? 0 : Catalog.Rows.Count(r => r.Status == RowStatus.Error || r.Status == RowStatus.RevertedByWindows);
+        public string Version { get; } = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
 
         public Page CurrentPage
         {
             get => currentPage;
-            private set { if (Set(ref currentPage, value)) { if (value == Page.Home) home?.Refresh(); Raise(nameof(CurrentContent)); } }
+            private set { if (Set(ref currentPage, value)) { if (value == Page.Home) home?.Refresh(); Raise(nameof(CurrentContent)); UpdateLive(); } }
         }
 
         // Catalog, Home and Profiles are built on first visit (they read system state) and share the catalog rows.
-        CatalogViewModel Catalog => catalog ?? (catalog = new CatalogViewModel(Context, Localizer, runner, confirm));
+        public CatalogViewModel Catalog => catalog ?? (catalog = BuildCatalog());
+
+        void OpenReview(string id)
+        {
+            CurrentPage = Page.Profiles;
+            (CurrentContent as ProfilesViewModel)?.OpenReviewFor(id);
+        }
+
+        // Product name and build from the registry (read only); null when unreadable.
+        static string WindowsName()
+        {
+            using (var k = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64).OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
+                return FormatWindowsName(k?.GetValue("ProductName") as string, k?.GetValue("CurrentBuildNumber") as string);
+        }
+
+        // The registry ProductName still says "Windows 10" on Windows 11 (build 22000 and later).
+        public static string FormatWindowsName(string name, string build)
+        {
+            if (name == null) return null;
+            if (int.TryParse(build, out var b) && b >= 22000) name = name.Replace("Windows 10", "Windows 11");
+            return build == null ? name : name + " (" + build + ")";
+        }
+
+        // Called by the window when it is minimised / restored.
+        // One owner for sampling: it runs while Home or Overclock is shown and the window is not minimised.
+        bool paused;
+        public void PauseLive() { paused = true; UpdateLive(); }
+        public void ResumeLive() { paused = false; UpdateLive(); }
+
+        void UpdateLive()
+        {
+            var wanted = !paused && (currentPage == Page.Home || currentPage == Page.Overclock);
+            if (wanted)
+            {
+                var content = CurrentContent; // builds the page's view model so it shares the one LiveReadings
+                if (content is HomeViewModel h) h.OnShown(); else (content as OverclockViewModel)?.OnShown();
+            }
+            else live?.Stop();
+        }
+
+        CatalogViewModel BuildCatalog()
+        {
+            var c = new CatalogViewModel(Context, Localizer, runner, confirm);
+            foreach (var r in c.Rows)
+                r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status)) { Raise(nameof(State)); Raise(nameof(NotificationCount)); } };
+            return c;
+        }
 
         public object CurrentContent =>
             currentPage == Page.Settings ? Settings
             : currentPage == Page.Catalog && IsLoaded ? Catalog
-            : currentPage == Page.Home && IsLoaded ? home ?? (home = new HomeViewModel(Catalog.Rows, Context.ProfileFile, Localizer, () => Navigate.Execute(Page.Profiles)))
+            : currentPage == Page.Home && IsLoaded ? home ?? (home = new HomeViewModel(Catalog.Rows, Context.ProfileFile, Localizer, () => Navigate.Execute(Page.Profiles), OpenReview,
+                    live ?? (live = liveFactory()), Context.Activity, Context.Hardware, WindowsName, userName))
             : currentPage == Page.Profiles && IsLoaded ? profiles ?? (profiles = new ProfilesViewModel(Catalog.Rows, Context, runner, Localizer))
             : currentPage == Page.Mouse && IsLoaded ? mouse ?? (mouse = new MouseTestViewModel(Localizer, s => Context?.Log?.Invoke(s)))
             : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer))
@@ -68,7 +167,7 @@ namespace OpTicX.App.ViewModels
                 ? drivers ?? (drivers = new DriversViewModel(Context.DriverStore, Context.DriverNotes, Context.DriverCleaner, runner, Localizer, confirm))
             : currentPage == Page.Overclock && IsLoaded && Context.Hardware != null && Context.OverclockContent != null
                 ? overclock ?? (overclock = new OverclockViewModel(Context, runner, Localizer, confirm, PowerStatus.OnBattery,
-                    url => Process.Start(url), path => Process.Start(path), () => Navigate.Execute(Page.Power)))
+                    url => Process.Start(url), path => Process.Start(path), () => Navigate.Execute(Page.Power), null, live ?? (live = liveFactory())))
             : null;
     }
 }

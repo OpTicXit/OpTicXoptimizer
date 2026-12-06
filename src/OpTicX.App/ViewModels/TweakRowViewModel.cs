@@ -25,12 +25,12 @@ namespace OpTicX.App.ViewModels
             this.confirm = confirm;
             Tweak = tweak; this.ctx = ctx; this.loc = loc; this.runner = runner;
             var toggle = new RelayCommand(async _ => await ToggleAsync(), _ => CanAct && !runner.IsBusy);
-            var revert = new RelayCommand(async _ => await RunAsync(() => ctx.Engine.Revert(tweak)), _ => CanAct && !runner.IsBusy);
+            var revert = new RelayCommand(async _ => await RunAsync(() => ctx.Engine.Revert(tweak), ActivityKind.Revert), _ => CanAct && !runner.IsBusy);
             var restore = new RelayCommand(async _ => await RestoreDefaultsAsync(), _ => CanAct && !runner.IsBusy);
             Toggle = toggle; Revert = revert; RestoreDefaults = restore;
             runner.PropertyChanged += (s, e) => { toggle.RaiseCanExecuteChanged(); revert.RaiseCanExecuteChanged(); restore.RaiseCanExecuteChanged(); };
             OpenSource = new RelayCommand(_ => OpenFirstSource(), _ => tweak.Sources != null && tweak.Sources.Count > 0);
-            loc.LanguageChanged += (s, e) => { Raise(nameof(Name)); Raise(nameof(Does)); Raise(nameof(Tradeoff)); Raise(nameof(NotCompatibleText)); };
+            loc.LanguageChanged += (s, e) => { Raise(nameof(Name)); Raise(nameof(Does)); Raise(nameof(Tradeoff)); Raise(nameof(NotCompatibleText)); Raise(nameof(ReasonLine)); };
             Refresh();
         }
 
@@ -39,14 +39,17 @@ namespace OpTicX.App.ViewModels
         public string Does => loc.Pick(Tweak.Does);
         public string Tradeoff => Tweak.Tradeoff == null ? "" : loc.Pick(Tweak.Tradeoff);
         public string Category => Tweak.Category;
+        public string CategoryGlyph => CatalogViewModel.CategoryIcon(Tweak.Category);
         // Raw id (low|medium|high); the view maps it to a localized label.
         public string Risk => Tweak.Risk;
         public bool IsAction => Tweak.Type == "action";
         // Tamper Protection can't be switched off by script, so those functions are skipped, not "incompatible".
         public string NotCompatibleText => loc.Text(Tweak.Conditions != null && Tweak.Conditions.Contains("tamper-off") ? "Catalog.SkippedTamper" : "Status.NotCompatible");
+        // Visible explanation for a NotCompatible row: the tamper skip text, or the build/condition reason.
+        public string ReasonLine => status != RowStatus.NotCompatible ? "" : Tweak.Conditions != null && Tweak.Conditions.Contains("tamper-off") ? NotCompatibleText : IncompatibleReason ?? "";
         public bool HasTradeoff => !string.IsNullOrEmpty(Tradeoff);
 
-        public RowStatus Status { get => status; private set { if (Set(ref status, value)) { Raise(nameof(IsOn)); } } }
+        public RowStatus Status { get => status; private set { if (Set(ref status, value)) { Raise(nameof(IsOn)); Raise(nameof(ReasonLine)); } } }
         public string ErrorMessage { get => errorMessage; private set { if (Set(ref errorMessage, value)) Raise(nameof(HasError)); } }
         public bool HasError => errorMessage != null;
         public string IncompatibleReason { get; private set; }
@@ -68,7 +71,7 @@ namespace OpTicX.App.ViewModels
                 var state = ctx.Engine.Detect(Tweak);
                 ErrorMessage = null;
                 IncompatibleReason = state == TweakState.NotCompatible ? Reason() : null;
-                Raise(nameof(IncompatibleReason));
+                Raise(nameof(IncompatibleReason)); Raise(nameof(ReasonLine));
                 Status = state == TweakState.NotCompatible ? RowStatus.NotCompatible
                     : (state == TweakState.NotApplied || state == TweakState.Partial) && ctx.Engine.HasOriginals(Tweak) ? RowStatus.RevertedByWindows
                     : state == TweakState.Applied ? RowStatus.Applied
@@ -92,14 +95,14 @@ namespace OpTicX.App.ViewModels
                 Raise(nameof(IsOn)); // flips the switch back
                 return Task.CompletedTask;
             }
-            return RunAsync(() => { if (revert) ctx.Engine.Revert(Tweak); else ctx.Engine.Apply(Tweak); });
+            return RunAsync(() => { if (revert) ctx.Engine.Revert(Tweak); else ctx.Engine.Apply(Tweak); }, revert ? ActivityKind.Revert : ActivityKind.Apply);
         }
 
-        public Task RestoreDefaultsAsync() => RunAsync(() => ctx.Engine.RestoreDefaults(Tweak));
+        public Task RestoreDefaultsAsync() => RunAsync(() => ctx.Engine.RestoreDefaults(Tweak), ActivityKind.Revert);
 
         // Runs through the shared runner, then re-reads the state; a failure only marks this row
         // and the switch keeps following the detected state.
-        async Task RunAsync(Action work)
+        async Task RunAsync(Action work, ActivityKind kind)
         {
             if (!CanAct || runner.IsBusy) { Raise(nameof(IsOn)); return; } // resets a switch the user already flipped
             string error = null;
@@ -109,6 +112,7 @@ namespace OpTicX.App.ViewModels
                 ctx.Log?.Invoke("error | " + Tweak.Id + " | " + e.Message);
                 error = e.Message;
             }
+            ctx.Activity?.Append(kind, Tweak.Id, error == null);
             Refresh();
             if (error != null) ErrorMessage = error;
             Raise(nameof(IsOn));

@@ -61,6 +61,14 @@ namespace OpTicX.App.ViewModels
         }
 
         public ICollectionView Rows => view;
+        public IReadOnlyDictionary<DriverStatus, int> CountsByStatus { get; private set; } = CountsOf(new DriverRowViewModel[0]);
+        public int InUseCount => CountsByStatus[DriverStatus.InUse];
+        public int WindowsCount => CountsByStatus[DriverStatus.Windows];
+        public int OldVersionCount => CountsByStatus[DriverStatus.OldVersion];
+        public int UnusedCount => CountsByStatus[DriverStatus.Unused];
+
+        static IReadOnlyDictionary<DriverStatus, int> CountsOf(IEnumerable<DriverRowViewModel> rows) =>
+            Enum.GetValues(typeof(DriverStatus)).Cast<DriverStatus>().ToDictionary(s => s, s => rows.Count(r => r.Entry.Status == s));
         public ObservableCollection<DriverBackupRowViewModel> Backups { get; } = new ObservableCollection<DriverBackupRowViewModel>();
         public ICommand Reload { get; }
         public ICommand DeleteMarked { get; }
@@ -123,6 +131,8 @@ namespace OpTicX.App.ViewModels
                 Backups.Clear();
                 foreach (var b in backupRows) Backups.Add(b);
                 OnMarkedChanged();
+                CountsByStatus = CountsOf(rows);
+                foreach (var n in new[] { nameof(CountsByStatus), nameof(InUseCount), nameof(WindowsCount), nameof(OldVersionCount), nameof(UnusedCount) }) Raise(n);
                 LoadError = "";
             }
             catch (Exception e) { LoadError = e.Message; }

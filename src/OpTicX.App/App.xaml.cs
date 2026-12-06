@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using OpTicX.Engine.Install;
 using System.Windows;
+using OpTicX.App.Controls;
 using OpTicX.App.Infrastructure;
 using OpTicX.App.ViewModels;
 using OpTicX.Engine.Engine;
@@ -27,23 +28,20 @@ namespace OpTicX.App
             var localizer = new Localizer(settings, CultureInfo.CurrentUICulture);
             ApplyLanguage(localizer.Language);
             localizer.LanguageChanged += (s, a) => ApplyLanguage(localizer.Language);
-            if (e.Args.Contains("--uninstall")) { RunUninstall(); Shutdown(); return; }
+            if (e.Args.Contains("--uninstall")) { ShutdownMode = ShutdownMode.OnExplicitShutdown; RunUninstall(); Shutdown(); return; }
             localizer.Resource = k => TryFindResource(k) as string;
             vm = new MainViewModel(() => CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")), localizer,
-                msg => MessageBox.Show(msg, "OpTicXoptimizer", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes);
+                msg => ConfirmDialog.Ask(MainWindow, msg, T("Dialog.Yes"), T("Dialog.No")));
             new MainWindow { DataContext = vm }.Show();
         }
+
+        string T(string k) => TryFindResource(k) as string ?? k;
 
         void RunUninstall()
         {
             Action<string> log = m => { try { CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")).Log?.Invoke(m); } catch { } };
-            string T(string k) => TryFindResource(k) as string ?? k;
             UninstallFlow.Run(
-                () =>
-                {
-                    var r = MessageBox.Show(T("Uninstall.Ask"), "OpTicXoptimizer", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
-                    return r == MessageBoxResult.Yes ? UninstallChoice.RevertAndUninstall : r == MessageBoxResult.No ? UninstallChoice.UninstallOnly : UninstallChoice.Cancel;
-                },
+                () => ConfirmDialog.AskUninstall(null, T("Uninstall.Ask")),
                 () =>
                 {
                     try { return Cli.Run(new[] { "--revert-all" }, CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")), TextWriter.Null); }

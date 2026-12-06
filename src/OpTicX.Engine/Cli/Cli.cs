@@ -38,6 +38,7 @@ namespace OpTicX.Engine.Engine
         public string BootGuardFile; // result of the last --boot-guard run
         public string DesktopDir; // where --finish writes the install notes
         public InstallNotesText NotesText;
+        public ActivityLog Activity; // optional: recent-activity list shown by the app
 
         static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer");
         public static readonly string DefaultSessionFile = Path.Combine(DataDir, "playbook-session.txt");
@@ -80,6 +81,7 @@ namespace OpTicX.Engine.Engine
                 Commands = commands,
                 EnsureDataDir = SecureDataDirectory.Ensure,
                 Installer = Installer.CreateDefault(),
+                Activity = new ActivityLog(Path.Combine(dir, "activity.txt"), SecureDataDirectory.Ensure),
             }.WithDrivers(registry, notesDir).WithOverclock(notesDir);
         }
 
@@ -164,7 +166,13 @@ namespace OpTicX.Engine.Engine
                     catch (Exception e) { Report(ctx, output, "ERROR: " + e.Message); return 1; }
                     return 0;
                 case "--finish":
-                    return Finish(ctx, output, Value(a, "--lang"));
+                    {
+                        var finishRc = Finish(ctx, output, Value(a, "--lang"));
+                        string target = null;
+                        try { if (File.Exists(ctx.ProfileFile)) target = File.ReadAllText(ctx.ProfileFile).Trim(); } catch { }
+                        ctx.Activity?.Append(ActivityKind.PlaybookInstall, string.IsNullOrEmpty(target) ? "?" : target, finishRc == 0);
+                        return finishRc;
+                    }
                 case "--prepare":
                     // First, so a failing prepare never leaves an earlier profile's session behind.
                     try { if (File.Exists(ctx.SessionFile)) File.Delete(ctx.SessionFile); }
@@ -203,7 +211,9 @@ namespace OpTicX.Engine.Engine
                         catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); }
                     }
                     // Only functions with a saved original: never touches what OpTicX did not change.
-                    return Math.Max(revertRc, ForEach(ctx, output, t => true, t => { if (ctx.Engine.HasOriginals(t)) ctx.Engine.RevertSaved(t); }));
+                    revertRc = Math.Max(revertRc, ForEach(ctx, output, t => true, t => { if (ctx.Engine.HasOriginals(t)) ctx.Engine.RevertSaved(t); }));
+                    ctx.Activity?.Append(ActivityKind.RevertAll, "all", revertRc == 0);
+                    return revertRc;
                 default: // --detect
                     var rc = 0;
                     foreach (var t in Toggles(ctx).OrderBy(t => t.Id, StringComparer.Ordinal))

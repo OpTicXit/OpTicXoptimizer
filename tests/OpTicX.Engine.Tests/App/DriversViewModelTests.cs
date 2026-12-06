@@ -12,6 +12,7 @@ using OpTicX.Engine.SystemAccess;
 using OpTicX.Engine.Tests.Fakes;
 using Xunit;
 
+[Collection("ApplicationCurrent")] // MainWindowSmokeTests creates an Application; DriversViewModel posts to Application.Current.
 public class DriversViewModelTests : IDisposable
 {
     const string Pk = @"HKLM\SYSTEM\DriverDatabase\DriverPackages\";
@@ -126,6 +127,12 @@ public class DriversViewModelTests : IDisposable
         Assert.Equal("Versión vieja", old.StatusText);
         Assert.Equal("03/2026", old.DateText);
         Assert.Equal("1.0.0.0", old.VersionText);
+    }
+
+    [Fact] public void CountsByStatus_MatchEntries()
+    {
+        var c = Vm().CountsByStatus;
+        Assert.Equal(new[] { 1, 0, 1, 0 }, new[] { c[DriverStatus.InUse], c[DriverStatus.Windows], c[DriverStatus.OldVersion], c[DriverStatus.Unused] });
     }
 
     [Fact] public void Only_old_and_unused_filter()

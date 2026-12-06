@@ -46,6 +46,7 @@ public class ReviewFixture : AppRowsFixture
         ctx = LastContext;
         ctx.System = new SystemInfo(22631, laptop, new List<string>());
         ctx.ProfileFile = ProfilePath;
+        ctx.Activity = new ActivityLog(Path.Combine(dir, "activity.txt"));
         ctx.DesktopDir = Path.Combine(dir, "desktop");
         Directory.CreateDirectory(ctx.DesktopDir);
         ctx.NotesText = NotesText;
@@ -81,6 +82,17 @@ public class ReviewViewModelTests : ReviewFixture
         r.Apply.Execute(null);
         Assert.Equal(1, r.Result.Applied);
         Assert.Equal("0", fakes["o"].Value);
+    }
+
+    [Fact]
+    public void Review_WritesOneProfileChangeActivity()
+    {
+        var r = Review("torneo", Def("a", "torneo"), Def("b", "torneo"));
+        r.Apply.Execute(null);
+        var e = Assert.Single(LastContext.Activity.ReadLast(10), x => x.Kind == ActivityKind.ProfileChange);
+        Assert.Equal("torneo", e.Target);
+        Assert.True(e.Ok);
+        Assert.Equal("2 aplicadas, 0 revertidas", e.Detail);
     }
 
     [Fact]
@@ -304,6 +316,27 @@ public class ReviewViewModelTests : ReviewFixture
         Assert.Empty(r.Result.Errors);
         foreach (var d in defs)
             Assert.Equal(d.Profiles.Contains(to) ? TweakState.Applied : TweakState.NotApplied, ctx.Engine.Detect(d));
+    }
+
+    [Theory]
+    [MemberData(nameof(Pairs))]
+    public void Preview_MatchesReviewSelection(string from, string to)
+    {
+        var defs = Ladder.Select((p, i) => new TweakDefinition
+        {
+            Id = "f" + i, Category = "c", Risk = "low", Type = "toggle",
+            Profiles = Ladder.Skip(i).ToList(),
+            Name = new LocalizedText { Es = "f" + i, En = "f" + i }, Does = new LocalizedText { Es = "x", En = "x" },
+        }).ToArray();
+        var rows = RowsWithCtx(out var ctx, defs);
+        foreach (var d in defs.Where(d => d.Profiles.Contains(from))) ctx.Engine.Apply(d);
+        foreach (var row in rows) row.Refresh();
+        var r = new ReviewViewModel(to, rows, ctx, runner, loc, opened.Add);
+        var pvm = new ProfilesViewModel(rows, ctx, runner, loc) { SelectedPreview = to };
+        var items = r.Items.Cast<ReviewItemViewModel>().ToList();
+        Assert.Equal(items.Where(i => !i.IsRevert).Select(i => i.Row.Tweak.Id).OrderBy(x => x), pvm.Preview.ToApply.Select(x => x.Tweak.Id).OrderBy(x => x));
+        Assert.Equal(items.Where(i => i.IsRevert).Select(i => i.Row.Tweak.Id).OrderBy(x => x), pvm.Preview.ToRevert.Select(x => x.Tweak.Id).OrderBy(x => x));
+        Assert.Equal(r.NotRevertable.OrderBy(x => x), pvm.Preview.NotRevertable.Select(x => x.Name).OrderBy(x => x));
     }
 
     [Fact]

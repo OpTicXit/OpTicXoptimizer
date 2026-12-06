@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using OpTicX.App.Infrastructure;
 using OpTicX.Engine.Catalog;
 using Xunit;
@@ -46,5 +47,29 @@ public class LocalizerTests
     {
         var l = new Localizer(TempFile(), new CultureInfo("es-ES"));
         Assert.Equal("x", l.Pick(new LocalizedText { Es = null, En = "x" }));
+    }
+
+    static System.Collections.Generic.Dictionary<string, string> Strs(string lang)
+    {
+        var d = new System.Collections.Generic.Dictionary<string, string>();
+        Sta.Run(() =>
+        {
+            foreach (System.Collections.DictionaryEntry e in Sta.Load("Strings/Strings." + lang + ".xaml")) d[(string)e.Key] = e.Value as string;
+        });
+        return d;
+    }
+
+    [Fact]
+    public void Strings_EsAndEnHaveSameKeys()
+    {
+        var es = Strs("es").Keys.ToList(); var en = Strs("en").Keys.ToList();
+        Assert.Empty(es.Except(en)); Assert.Empty(en.Except(es));
+    }
+
+    [Fact]
+    public void Strings_NoEmptyValues()
+    {
+        foreach (var lang in new[] { "es", "en" })
+            Assert.Empty(Strs(lang).Where(kv => string.IsNullOrWhiteSpace(kv.Value)).Select(kv => lang + ":" + kv.Key));
     }
 }

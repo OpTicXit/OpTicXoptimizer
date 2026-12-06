@@ -50,6 +50,7 @@ namespace OpTicX.Engine.Tests
                 Log = _log.Add,
                 SessionFile = Path.Combine(_dir, "session", "playbook-session.txt"),
                 Commands = _cmd, Registry = new FakeRegistry(),
+                Activity = new ActivityLog(Path.Combine(_dir, "activity.txt")),
             };
         }
 
@@ -204,6 +205,24 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("0", _changes["a-id"].Value);
             Assert.Equal(0, Run(out _, "--revert-all"));
             Assert.Equal("1", _changes["a-id"].Value);
+        }
+
+        [Fact] public void RevertAll_WritesRevertAllActivity()
+        {
+            Assert.Equal(0, Run(out _, "--revert-all"));
+            var e = Assert.Single(_ctx.Activity.ReadLast(5));
+            Assert.Equal(ActivityKind.RevertAll, e.Kind);
+            Assert.True(e.Ok);
+        }
+
+        [Fact] public void Finish_WritesPlaybookInstallActivity()
+        {
+            ArmFinish("competitivo");
+            Assert.Equal(0, Run(out _, "--finish", "--lang", "es"));
+            var e = Assert.Single(_ctx.Activity.ReadLast(5));
+            Assert.Equal(ActivityKind.PlaybookInstall, e.Kind);
+            Assert.Equal("competitivo", e.Target);
+            Assert.True(e.Ok);
         }
 
         [Fact] public void RevertAll_LeavesAppliedWithoutBackupAlone()

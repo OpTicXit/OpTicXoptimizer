@@ -1,13 +1,21 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Input;
+using OpTicX.Engine.Engine;
+using OpTicX.Engine.Overclock;
+using OpTicX.Engine.SystemAccess;
 using OpTicX.App.Infrastructure;
 using OpTicX.App.Profiles;
 
 namespace OpTicX.App.ViewModels
 {
+    public class InfoLine { public string LabelKey { get; set; } public string Value { get; set; } }
+
     public class HomeViewModel : ObservableObject
     {
         readonly IReadOnlyList<TweakRowViewModel> rows;
@@ -17,12 +25,96 @@ namespace OpTicX.App.ViewModels
         int applied, notApplied, reverted;
         bool customized;
 
-        public HomeViewModel(IEnumerable<TweakRowViewModel> rows, string profileFile, Localizer loc, Action goToProfiles)
+        const string Dash = "\u2014";
+        readonly ActivityLog activity;
+        readonly IHardwareSource hardware;
+        readonly Func<string> windowsName;
+        readonly Action goToProfiles;
+        readonly Action<string> openReview;
+        readonly SynchronizationContext ui = SynchronizationContext.Current;
+        long totalRam;
+        HardwareInfo lastHw;
+        IReadOnlyList<InfoLine> system;
+        int gaugeApplied, gaugeTotal;
+        string cpuText = Dash, gpuText = Dash, ramText = Dash;
+        IReadOnlyList<double> cpuPoints = new double[0], gpuPoints = new double[0], ramPoints = new double[0];
+
+        public HomeViewModel(IEnumerable<TweakRowViewModel> rows, string profileFile, Localizer loc, Action goToProfiles,
+            Action<string> openReview, LiveReadings live, ActivityLog activity, IHardwareSource hardware,
+            Func<string> windowsName, string userName)
         {
             this.rows = rows.ToList(); this.profileFile = profileFile; this.loc = loc;
+            this.goToProfiles = goToProfiles; this.openReview = openReview; Live = live; this.activity = activity;
+            this.hardware = hardware; this.windowsName = windowsName; UserName = userName;
             ChangeProfile = new RelayCommand(_ => goToProfiles());
-            loc.LanguageChanged += (s, e) => Raise(nameof(ProfileLabel));
+            Optimize = new RelayCommand(_ => { if (profileId != null) openReview(profileId); else goToProfiles(); });
+            loc.LanguageChanged += (s, e) => { Raise(nameof(ProfileLabel)); Raise(nameof(GaugeCaption)); Raise(nameof(Greeting)); Raise(nameof(StateText)); };
+            Live.Sampled += (s, e) => OnUi(ApplySample);
+            system = BuildSystem(null);
+            var done = new TaskCompletionSource<bool>();
+            SystemLoaded = done.Task; // completes after the UI update, not before
+            Task.Run(() => { try { return hardware?.Read(); } catch { return null; } })
+                .ContinueWith(t => OnUi(() => { lastHw = t.Result; totalRam = t.Result?.TotalRamBytes ?? 0; System = BuildSystem(t.Result); ApplySample(); done.SetResult(true); }));
             Refresh();
+        }
+
+        void OnUi(Action a) { if (ui != null) ui.Post(_ => a(), null); else a(); }
+
+        public string UserName { get; }
+        public string Greeting => string.Format(loc.Text("Home.Hello"), UserName);
+        string stateKey = "Stable";
+        public string StateText => loc.Text("Home.State." + stateKey);
+        public LiveReadings Live { get; }
+        public ICommand Optimize { get; }
+        public Task SystemLoaded { get; }
+        public IReadOnlyList<InfoLine> System { get => system; private set => Set(ref system, value); }
+        public IReadOnlyList<ActivityEntry> Recent { get; private set; } = new List<ActivityEntry>();
+        public IReadOnlyList<DriveUsage> Drives { get; private set; } = new List<DriveUsage>();
+        public int GaugeApplied { get => gaugeApplied; private set => Set(ref gaugeApplied, value); }
+        public int GaugeTotal { get => gaugeTotal; private set => Set(ref gaugeTotal, value); }
+        public double GaugeValue => gaugeTotal == 0 ? 0 : (double)gaugeApplied / gaugeTotal;
+        public string GaugeLabel => gaugeTotal == 0 ? Dash : gaugeApplied + "/" + gaugeTotal;
+        public string GaugeCaption => string.Format(loc.Text("Home.GaugeCaption"), ProfileLabel, gaugeApplied, gaugeTotal);
+        public string CpuText { get => cpuText; private set => Set(ref cpuText, value); }
+        public string GpuText { get => gpuText; private set => Set(ref gpuText, value); }
+        public string RamText { get => ramText; private set => Set(ref ramText, value); }
+        public IReadOnlyList<double> CpuPoints { get => cpuPoints; private set => Set(ref cpuPoints, value); }
+        public IReadOnlyList<double> GpuPoints { get => gpuPoints; private set => Set(ref gpuPoints, value); }
+        public IReadOnlyList<double> RamPoints { get => ramPoints; private set => Set(ref ramPoints, value); }
+
+        public void OnShown() { Live.Start(); Refresh(); }
+        public void OnHidden() => Live.Stop();
+
+        void ApplySample()
+        {
+            var h = Live.History;
+            CpuPoints = h.Where(x => x.Cpu.HasValue).Select(x => Clamp(x.Cpu.Value / 100)).ToList();
+            GpuPoints = h.Where(x => x.Gpu.HasValue).Select(x => Clamp(x.Gpu.Value / 100)).ToList();
+            RamPoints = totalRam > 0 ? h.Where(x => x.AvailableRam.HasValue).Select(x => Clamp(1 - (double)x.AvailableRam.Value / totalRam)).ToList() : new List<double>();
+            var l = Live.Last;
+            CpuText = l?.Cpu == null ? Dash : l.Cpu.Value.ToString("0", Inv) + " %";
+            GpuText = l?.Gpu == null ? Dash : l.Gpu.Value.ToString("0", Inv) + " %";
+            RamText = l?.AvailableRam == null || totalRam <= 0 ? Dash : (Clamp(1 - (double)l.AvailableRam.Value / totalRam) * 100).ToString("0", Inv) + " %";
+        }
+
+        static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+        static double Clamp(double v) => Math.Max(0, Math.Min(1, v));
+        static string Gb(long b) => (b / 1073741824.0).ToString("0.#", Inv) + " GB";
+
+        IReadOnlyList<InfoLine> BuildSystem(HardwareInfo hw)
+        {
+            string win = null; try { win = windowsName?.Invoke(); } catch { }
+            var c = hw?.Cpu;
+            var gpus = hw?.Gpus?.Where(g => !string.IsNullOrEmpty(g.Name)).Select(g => g.Name).ToList();
+            var cDrive = Drives.FirstOrDefault(d => d.Name != null && d.Name.StartsWith("C", StringComparison.OrdinalIgnoreCase));
+            return new List<InfoLine>
+            {
+                new InfoLine { LabelKey = "Home.Sys.Windows", Value = string.IsNullOrEmpty(win) ? Dash : win },
+                new InfoLine { LabelKey = "Home.Sys.Cpu", Value = string.IsNullOrEmpty(c?.Name) ? Dash : c.Name.Trim() + (c.Cores > 0 ? " (" + c.Cores + "/" + c.Threads + ")" : "") },
+                new InfoLine { LabelKey = "Home.Sys.Ram", Value = hw == null || hw.TotalRamBytes <= 0 ? Dash : Gb(hw.TotalRamBytes) },
+                new InfoLine { LabelKey = "Home.Sys.Gpu", Value = gpus == null || gpus.Count == 0 ? Dash : string.Join(", ", gpus) },
+                new InfoLine { LabelKey = "Home.Sys.Drive", Value = cDrive == null ? Dash : Gb(cDrive.TotalBytes - cDrive.FreeBytes) + " / " + Gb(cDrive.TotalBytes) },
+            };
         }
 
         public string ProfileId { get => profileId; private set { if (Set(ref profileId, value)) Raise(nameof(ProfileLabel)); } }
@@ -55,6 +147,15 @@ namespace OpTicX.App.ViewModels
             AppliedCount = rows.Count(r => r.Status == RowStatus.Applied);
             NotAppliedCount = rows.Count(r => r.Status == RowStatus.NotApplied);
             RevertedByWindowsCount = rows.Count(r => r.Status == RowStatus.RevertedByWindows);
+            stateKey = rows.Any(r => r.Status == RowStatus.Error) ? "Error" : rows.Any(r => r.Status == RowStatus.RevertedByWindows) ? "Review" : "Stable";
+            Raise(nameof(StateText));
+            var members = id == null ? new List<TweakRowViewModel>() : ProfileMath.Members(rows, id).ToList();
+            GaugeTotal = members.Count;
+            GaugeApplied = members.Count(r => r.Status == RowStatus.Applied);
+            Raise(nameof(GaugeValue)); Raise(nameof(GaugeLabel)); Raise(nameof(GaugeCaption));
+            Recent = activity?.ReadLast(5) ?? new List<ActivityEntry>(); Raise(nameof(Recent));
+            Drives = Live.Drives(); Raise(nameof(Drives));
+            if (system != null) System = BuildSystem(lastHw);
         }
     }
 }

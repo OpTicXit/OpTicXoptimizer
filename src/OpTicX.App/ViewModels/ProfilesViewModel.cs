@@ -1,18 +1,27 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Windows.Input;
 using OpTicX.App.Infrastructure;
+using OpTicX.App.Profiles;
 using OpTicX.Engine.Engine;
 
 namespace OpTicX.App.ViewModels
 {
     // Keys are string-resource keys the view resolves per language.
-    public class ProfileCard
+    public class ProfileCard : ObservableObject
     {
+        bool isActive;
         public string Id { get; set; }
         public string NameKey { get; set; }
         public string DescKey { get; set; }
+        public string BenefitsKey { get; set; }
+        public string Icon { get; set; }
+        public int Count { get; set; }
+        public bool IsActive { get => isActive; set => Set(ref isActive, value); }
+        bool isSelected;
+        public bool IsSelected { get => isSelected; set => Set(ref isSelected, value); }
     }
 
     public class ProfilesViewModel : ObservableObject
@@ -25,17 +34,57 @@ namespace OpTicX.App.ViewModels
         readonly RelayCommand confirm;
         string warningProfile, confirmText = "";
         ReviewViewModel review;
+        string selectedPreview;
+        ProfilePreview preview;
+        static readonly Dictionary<string, string> Icons = new Dictionary<string, string>
+        {
+            ["seguro"] = "", ["competitivo"] = "", ["extremo"] = "", ["torneo"] = "", ["hardcore"] = "",
+        };
 
         public ProfilesViewModel(IEnumerable<TweakRowViewModel> rows, CliContext ctx, OperationRunner runner, Localizer loc)
         {
             this.rows = rows.ToList(); this.ctx = ctx; this.runner = runner; this.loc = loc;
+            Cards = ProfileNames.Ids.Select(i => new ProfileCard
+            {
+                Id = i, NameKey = "Profile." + i, DescKey = "Prof.Desc." + i, BenefitsKey = "Prof.Benefits." + i,
+                Icon = Icons.TryGetValue(i, out var g) ? g : "", Count = ProfileMath.Members(this.rows, i).Count(),
+            }).ToList();
             Choose = new RelayCommand(p => ChooseProfile((string)p));
+            Customize = new RelayCommand(p => ChooseProfile((string)p));
+            SelectPreview = new RelayCommand(p => SelectedPreview = (string)p);
             confirm = new RelayCommand(_ => OpenReview(warningProfile), _ => ShowWarning && (!NeedsTypedConfirmation || TypedOk()));
             CancelWarning = new RelayCommand(_ => { WarningProfile = null; ConfirmText = ""; });
+            var active = ReadActive();
+            foreach (var c in Cards) c.IsActive = c.Id == active;
+            SelectedPreview = Cards.Any(c => c.Id == active) ? active : Cards[0].Id;
+        }
+
+        string ReadActive()
+        {
+            try { return ctx.ProfileFile != null && File.Exists(ctx.ProfileFile) ? File.ReadAllText(ctx.ProfileFile).Trim() : null; }
+            catch { return null; }
+        }
+
+        void RefreshPreview()
+        {
+            foreach (var c in Cards) c.IsSelected = c.Id == selectedPreview;
+            Preview = selectedPreview == null ? null : ProfileMath.Plan(rows, ctx, selectedPreview);
         }
 
         public Localizer Localizer => loc;
-        public IReadOnlyList<ProfileCard> Cards { get; } = ProfileNames.Ids.Select(i => new ProfileCard { Id = i, NameKey = "Profile." + i, DescKey = "Prof.Desc." + i }).ToList();
+        public IReadOnlyList<ProfileCard> Cards { get; }
+        public ICommand SelectPreview { get; }
+        // Every checkbox is already shown in the review, so Customize opens the same review as Activate (warnings included).
+        public ICommand Activate => Choose;
+        public ICommand Customize { get; }
+        public string SelectedPreview
+        {
+            get => selectedPreview;
+            set { if (Set(ref selectedPreview, value)) { RefreshPreview(); Raise(nameof(SelectedPreviewNameKey)); } }
+        }
+        public ProfilePreview Preview { get => preview; private set { if (Set(ref preview, value)) Raise(nameof(HasPreview)); } }
+        public string SelectedPreviewNameKey => "Profile." + selectedPreview;
+        public bool HasPreview => preview != null;
         public string WarningKey => "Warn." + warningProfile;
         public string WarningNameKey => "Profile." + warningProfile;
         public ICommand Choose { get; }
@@ -54,6 +103,9 @@ namespace OpTicX.App.ViewModels
 
         bool TypedOk() => string.Equals(confirmText.Trim(), "Hardcore", StringComparison.OrdinalIgnoreCase);
 
+        // Same path as picking the card: warnings included.
+        public void OpenReviewFor(string id) => ChooseProfile(id);
+
         void ChooseProfile(string id)
         {
             Review = null;
@@ -67,7 +119,13 @@ namespace OpTicX.App.ViewModels
             WarningProfile = null;
             ConfirmText = "";
             var r = new ReviewViewModel(id, rows, ctx, runner, loc);
-            r.Closed += (s, e) => { if (Review == r) Review = null; };
+            r.Closed += (s, e) =>
+            {
+                if (Review == r) Review = null;
+                var active = ReadActive();
+                foreach (var c in Cards) c.IsActive = c.Id == active;
+                RefreshPreview(); // statuses changed if it was applied
+            };
             Review = r;
         }
     }

@@ -1,0 +1,85 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using OpTicX.App.Infrastructure;
+using OpTicX.App.ViewModels;
+using Xunit;
+
+// Opt-in (OPTICX_SCREENSHOTS=1): renders every page at four window sizes with fake data into docs/redesign-screens.
+[Collection("ApplicationCurrent")]
+public class ScreenshotRender
+{
+    static void Wait(int ms)
+    {
+        var end = System.DateTime.UtcNow.AddMilliseconds(ms);
+        while (System.DateTime.UtcNow < end)
+        {
+            var f = new System.Windows.Threading.DispatcherFrame();
+            System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new System.Action(() => f.Continue = false));
+            System.Windows.Threading.Dispatcher.PushFrame(f);
+            System.Threading.Thread.Sleep(30);
+        }
+    }
+
+    static IEnumerable<T> Descend<T>(System.Windows.DependencyObject d) where T : System.Windows.DependencyObject
+    {
+        for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(d); i++)
+        {
+            var c = System.Windows.Media.VisualTreeHelper.GetChild(d, i);
+            if (c is T t) yield return t;
+            foreach (var x in Descend<T>(c)) yield return x;
+        }
+    }
+
+    static string OutDir()
+    {
+        var d = new DirectoryInfo(System.AppDomain.CurrentDomain.BaseDirectory);
+        while (d != null && !Directory.Exists(Path.Combine(d.FullName, "docs"))) d = d.Parent;
+        return Path.Combine(d.FullName, "docs", "redesign-screens");
+    }
+
+    [Fact]
+    public void Render_AllPagesAtAllSizes() => Sta.Run(() =>
+    {
+        if (System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS") != "1") return;
+        var outDir = OutDir(); Directory.CreateDirectory(outDir);
+        var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+        try
+        {
+            app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Theme.xaml"));
+            app.Resources.MergedDictionaries.Add(Sta.Load("Strings/Strings.es.xaml"));
+            System.Threading.SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(System.Windows.Threading.Dispatcher.CurrentDispatcher));
+            var dir = Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName());
+            var loc = new Localizer(Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("es-ES"));
+            loc.Resource = k => app.TryFindResource(k) as string;
+            var vm = new MainViewModel(() => MainWindowSmokeTests.FakeCtx(dir), loc,
+                liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(new OpTicX.Engine.Tests.Fakes.FakeCounters(), () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => new MemoryStream()), userName: "Usuario");
+            vm.Settings.UserFolder = @"C:\Users\Usuario\AppData\Local\OpTicXoptimizer"; // neutral, never the real user path
+            var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
+            w.Show(); Wait(300);
+            var names = new Dictionary<Page, string> { { Page.Home, "inicio" }, { Page.Catalog, "optimizacion" }, { Page.Profiles, "perfiles" }, { Page.Power, "energia" }, { Page.Drivers, "controladores" }, { Page.Overclock, "overclock" }, { Page.Mouse, "raton" }, { Page.Settings, "ajustes" } };
+            foreach (var kv in names)
+            {
+                vm.Navigate.Execute(kv.Key);
+                Wait(900);
+                foreach (var ex in Descend<System.Windows.Controls.Expander>(w)) ex.IsExpanded = true;
+                Wait(900);
+                foreach (var s in new[] { new[] { 1920, 1080 }, new[] { 1600, 900 }, new[] { 1366, 768 }, new[] { 1024, 640 } })
+                {
+                    w.Width = s[0]; w.Height = s[1]; w.UpdateLayout(); Wait(400);
+                    var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap((int)w.ActualWidth, (int)w.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                    rtb.Render(w);
+                    var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                    enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
+                    using (var fs = File.Create(Path.Combine(outDir, kv.Value + "-" + s[0] + "x" + s[1] + ".png"))) enc.Save(fs);
+                }
+            }
+            w.Close();
+        }
+        finally
+        {
+            app.Shutdown();
+            System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown();
+        }
+    });
+}

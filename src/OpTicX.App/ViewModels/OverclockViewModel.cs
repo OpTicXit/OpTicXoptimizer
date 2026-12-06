@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -10,6 +12,7 @@ using OpTicX.App.Infrastructure;
 using OpTicX.Engine.Changes;
 using OpTicX.Engine.Engine;
 using OpTicX.Engine.Overclock;
+using OpTicX.Engine.SystemAccess;
 using OpTicX.Engine.Overclock.Macm;
 
 namespace OpTicX.App.ViewModels
@@ -56,8 +59,10 @@ namespace OpTicX.App.ViewModels
         IReadOnlyList<MacmGpu> gpus = new MacmGpu[0];
 
         public OverclockViewModel(CliContext ctx, OperationRunner runner, Localizer loc, Func<string, bool> confirm, Func<bool> onBattery,
-            Action<string> openUrl, Action<string> startProcess, Action openPower = null, Func<string> findAfterburner = null)
+            Action<string> openUrl, Action<string> startProcess, Action openPower = null, Func<string> findAfterburner = null, LiveReadings live = null)
         {
+            Live = live; ui = SynchronizationContext.Current;
+            if (live != null) live.Sampled += (s, e) => OnUi(ApplySample);
             this.ctx = ctx; this.runner = runner; this.loc = loc; this.confirm = confirm; this.onBattery = onBattery;
             this.openUrl = openUrl; this.startProcess = startProcess; this.openPower = openPower;
             this.findAfterburner = findAfterburner ?? (() => AfterburnerInstall.FindExe(ctx.Registry, File.Exists));
@@ -85,6 +90,54 @@ namespace OpTicX.App.ViewModels
                 whenIdle = (s, e) => { if (runner.IsBusy) return; runner.PropertyChanged -= whenIdle; var __ = AnalyzeAsync(true); };
                 runner.PropertyChanged += whenIdle;
             }
+        }
+
+        // ---- live panels (the one LiveReadings is owned by MainViewModel, which starts/stops it) ----
+        const string Dash = "—";
+        static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+        readonly SynchronizationContext ui;
+        long totalRam;
+        string cpuSpec = Dash, gpuSpec = Dash, ramSpec = Dash, liveCpu = Dash, liveGpu = Dash, liveRam = Dash;
+        IReadOnlyList<double> cpuPoints = new double[0], gpuPoints = new double[0], ramPoints = new double[0];
+        public LiveReadings Live { get; }
+        public string CpuSpec { get => cpuSpec; private set => Set(ref cpuSpec, value); }
+        public string GpuSpec { get => gpuSpec; private set => Set(ref gpuSpec, value); }
+        public string RamSpec { get => ramSpec; private set => Set(ref ramSpec, value); }
+        public string LiveCpuText { get => liveCpu; private set => Set(ref liveCpu, value); }
+        public string LiveGpuText { get => liveGpu; private set => Set(ref liveGpu, value); }
+        public string LiveRamText { get => liveRam; private set => Set(ref liveRam, value); }
+        public IReadOnlyList<double> LiveCpuPoints { get => cpuPoints; private set => Set(ref cpuPoints, value); }
+        public IReadOnlyList<double> LiveGpuPoints { get => gpuPoints; private set => Set(ref gpuPoints, value); }
+        public IReadOnlyList<double> LiveRamPoints { get => ramPoints; private set => Set(ref ramPoints, value); }
+
+        public void OnShown() => Live?.Start();
+        public void OnHidden() => Live?.Stop();
+
+        void OnUi(Action a) { if (ui != null) ui.Post(_ => a(), null); else a(); }
+        static double Clamp(double v) => Math.Max(0, Math.Min(1, v));
+
+        void ApplySample()
+        {
+            var h = Live.History;
+            LiveCpuPoints = h.Where(x => x.Cpu.HasValue).Select(x => Clamp(x.Cpu.Value / 100)).ToList();
+            LiveGpuPoints = h.Where(x => x.Gpu.HasValue).Select(x => Clamp(x.Gpu.Value / 100)).ToList();
+            LiveRamPoints = totalRam > 0 ? h.Where(x => x.AvailableRam.HasValue).Select(x => Clamp(1 - (double)x.AvailableRam.Value / totalRam)).ToList() : new List<double>();
+            var l = Live.Last;
+            LiveCpuText = l?.Cpu == null ? Dash : l.Cpu.Value.ToString("0", Inv) + " %";
+            LiveGpuText = l?.Gpu == null ? Dash : l.Gpu.Value.ToString("0", Inv) + " %";
+            LiveRamText = l?.AvailableRam == null ? Dash : (l.AvailableRam.Value / 1073741824.0).ToString("0.0", Inv) + " GB";
+        }
+
+        void RenderSpecs(HardwareInfo hw, double gb)
+        {
+            totalRam = hw.TotalRamBytes;
+            var c = hw.Cpu;
+            CpuSpec = string.IsNullOrWhiteSpace(c?.Name) ? Dash : c.Name.Trim() + (c.Cores > 0 ? " (" + c.Cores + "/" + c.Threads + ")" : "");
+            var g = hw.Gpus.Where(x => !string.IsNullOrEmpty(x.Name)).Select(x => x.Name).ToList();
+            GpuSpec = g.Count == 0 ? Dash : string.Join(", ", g);
+            var speed = hw.Ram.Select(m => m.ConfiguredMts > 0 ? m.ConfiguredMts : m.SpeedMts).FirstOrDefault(x => x > 0);
+            RamSpec = hw.TotalRamBytes <= 0 ? Dash : gb + " GB" + (hw.Ram.Count > 0 ? " · " + hw.Ram.Count + " × " + (hw.Ram[0].FormFactor == 12 ? "SO-DIMM" : "DIMM") : "") + (speed > 0 ? " · " + speed + " MT/s" : "");
+            if (Live != null) ApplySample();
         }
 
         public ICommand Refresh { get; }
@@ -221,6 +274,7 @@ namespace OpTicX.App.ViewModels
             if (hw.Gpus.Count > 0) parts.Add(string.Join(", ", hw.Gpus.Select(g => g.Name)));
             SummaryLine = string.Format(loc.Text("Overclock.YourPc"), string.Join(" · ", parts));
 
+            RenderSpecs(hw, gb);
             CpuText = cpu + " · " + loc.Text("Overclock.Cpu." + s.Verdict);
             TurboText = loc.Text(s.PlanOn ? "Overclock.Turbo.On" : "Overclock.Turbo.Off");
             var brand = Brand(hw.Board);

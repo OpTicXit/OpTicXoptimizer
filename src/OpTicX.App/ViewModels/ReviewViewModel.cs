@@ -37,16 +37,11 @@ namespace OpTicX.App.ViewModels
         {
             Profile = profile; this.ctx = ctx; this.runner = runner; this.loc = loc;
             this.openFile = openFile ?? OpenWithShell;
-            var all = rows.ToList();
-            var members = new HashSet<TweakRowViewModel>(ProfileMath.Members(all, profile));
+            var plan = ProfileMath.Plan(rows, ctx, profile);
             bool Warn(TweakRowViewModel r) => ctx.System != null && Compatibility.NeedsLaptopWarning(r.Tweak, ctx.System);
-            // Only what OpTicX saved an original for is reverted; an unreadable tweak is left out.
-            bool Saved(TweakRowViewModel r) { try { return ctx.Engine.HasOriginals(r.Tweak); } catch { return false; } }
-            bool AppliedNonMember(TweakRowViewModel r) => r.Tweak.Type == "toggle" && !members.Contains(r) && (r.Status == RowStatus.Applied || r.Status == RowStatus.Partial);
-            NotRevertable = all.Where(r => AppliedNonMember(r) && !Saved(r)).Select(r => r.Name).ToList();
-            items = members.Where(r => r.Status != RowStatus.Applied).Select(r => new ReviewItemViewModel(r, false, Warn(r), loc))
-                .Concat(all.Where(r => AppliedNonMember(r) && Saved(r))
-                    .Select(r => new ReviewItemViewModel(r, true, Warn(r), loc))).ToList();
+            NotRevertable = plan.NotRevertable.Select(r => r.Name).ToList();
+            items = plan.ToApply.Select(r => new ReviewItemViewModel(r, false, Warn(r), loc))
+                .Concat(plan.ToRevert.Select(r => new ReviewItemViewModel(r, true, Warn(r), loc))).ToList();
             ToApplyCount = items.Count(i => !i.IsRevert);
             ToRevertCount = items.Count(i => i.IsRevert);
             foreach (var i in items)
@@ -135,6 +130,7 @@ namespace OpTicX.App.ViewModels
             });
             // Back on the caller's (UI) thread: row status changes refresh bound views.
             foreach (var r in items.Select(i => i.Row)) r.Refresh();
+            ctx.Activity?.Append(ActivityKind.ProfileChange, Profile, res.Errors.Count == 0, res.Applied + " aplicadas, " + res.Reverted + " revertidas");
             Result = res;
         }
     }

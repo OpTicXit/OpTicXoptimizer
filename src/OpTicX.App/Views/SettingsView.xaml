@@ -1,23 +1,94 @@
 <UserControl x:Class="OpTicX.App.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <StackPanel>
-        <TextBlock Text="{DynamicResource Settings.Title}" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,12"/>
-        <Border Style="{StaticResource Card}">
-            <StackPanel>
-                <TextBlock Text="{DynamicResource Settings.Language}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
-                <StackPanel Orientation="Horizontal">
-                    <Button Content="{DynamicResource Lang.Es}" Style="{StaticResource LangButton}" Margin="0,0,8,0"
-                            CommandParameter="es" AutomationProperties.Name="{DynamicResource Lang.Es}"/>
-                    <Button Content="{DynamicResource Lang.En}" Style="{StaticResource LangButton}"
-                            CommandParameter="en" AutomationProperties.Name="{DynamicResource Lang.En}"/>
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:OpTicX.App.Controls">
+    <UserControl.Resources>
+        <Style x:Key="Caption" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource CardTitle}">
+            <Setter Property="Margin" Value="0,16,0,8"/>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel>
+            <TextBlock Text="{DynamicResource Settings.Title}" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="{DynamicResource Settings.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,0"/>
+
+            <!-- General -->
+            <TextBlock Text="{DynamicResource Settings.General}" Style="{StaticResource SectionTitle}"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource Settings.Language}" Style="{StaticResource Caption}" Margin="0,0,0,8"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="{DynamicResource Lang.Es}" Style="{StaticResource LangButton}" Margin="0,0,8,0"
+                                CommandParameter="es" AutomationProperties.Name="{DynamicResource Lang.Es}"/>
+                        <Button Content="{DynamicResource Lang.En}" Style="{StaticResource LangButton}"
+                                CommandParameter="en" AutomationProperties.Name="{DynamicResource Lang.En}"/>
+                    </StackPanel>
                 </StackPanel>
-                <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Margin="0,16,0,0">
-                    <Run Text="{DynamicResource Settings.Version}"/> <Run Text="{Binding Version, Mode=OneWay}"/>
-                </TextBlock>
-                <Button Content="{DynamicResource Settings.OpenLog}" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0"
-                        Command="{Binding OpenLog}" AutomationProperties.Name="{DynamicResource Settings.OpenLog}"/>
-            </StackPanel>
-        </Border>
-    </StackPanel>
+            </Border>
+            <WrapPanel Margin="0,12,0,0">
+                <ctl:PendingCard Title="{DynamicResource Settings.Startup}" Icon="&#xE7E8;" Width="260" Margin="0,0,12,0"/>
+                <ctl:PendingCard Title="{DynamicResource Settings.WindowBehavior}" Icon="&#xE737;" Width="260"/>
+            </WrapPanel>
+
+            <!-- Apariencia -->
+            <TextBlock Text="{DynamicResource Settings.Appearance}" Style="{StaticResource SectionTitle}"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource Settings.Theme}" Style="{StaticResource Caption}"/>
+                    <TextBlock Text="{DynamicResource Settings.ThemeDark}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Aplicación -->
+            <TextBlock Text="{DynamicResource Settings.App}" Style="{StaticResource SectionTitle}"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Caption}">
+                        <Run Text="{DynamicResource Settings.Version}"/> <Run Text="{Binding Version, Mode=OneWay}"/>
+                    </TextBlock>
+                    <TextBlock Text="{DynamicResource Settings.About}" Style="{StaticResource CardTitle}" Margin="0,12,0,4"/>
+                    <TextBlock Text="{DynamicResource Settings.AboutText}" Style="{StaticResource Caption}"/>
+                    <Button Content="{DynamicResource Settings.OpenLog}" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0"
+                            Command="{Binding OpenLog}" AutomationProperties.Name="{DynamicResource Settings.OpenLog}"/>
+                </StackPanel>
+            </Border>
+            <ctl:PendingCard Title="{DynamicResource Drivers.CheckUpdates}" Icon="&#xE895;" Width="260" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+
+            <!-- Seguridad -->
+            <TextBlock Text="{DynamicResource Settings.Security}" Style="{StaticResource SectionTitle}"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource Settings.SecurityText}" Style="{StaticResource Caption}"/>
+                    <Button Content="{DynamicResource Settings.RevertAll}" Style="{StaticResource DangerButton}" HorizontalAlignment="Left" Margin="0,12,0,0"
+                            Command="{Binding RevertAll}" AutomationProperties.Name="{DynamicResource Settings.RevertAll}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Sistema -->
+            <TextBlock Text="{DynamicResource Settings.System}" Style="{StaticResource SectionTitle}"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Caption}">
+                        <Run Text="{DynamicResource Settings.Admin}"/>: <Run Text="{Binding AdminText, Mode=OneWay}"/>
+                    </TextBlock>
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0">
+                        <Run Text="{DynamicResource Settings.Build}"/>: <Run Text="{Binding WindowsBuild, Mode=OneWay}"/>
+                    </TextBlock>
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0">
+                        <Run Text="{DynamicResource Settings.DataFolder}"/>: <Run Text="{Binding DataFolder, Mode=OneWay}"/>
+                    </TextBlock>
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0">
+                        <Run Text="{DynamicResource Settings.UserFolder}"/>: <Run Text="{Binding UserFolder, Mode=OneWay}"/>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <!-- Anchor for "Personalización de Windows" (plan 11): no visible content yet. -->
+            <ContentControl x:Name="WindowsPersonalizationAnchor" Visibility="Collapsed"/>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>
