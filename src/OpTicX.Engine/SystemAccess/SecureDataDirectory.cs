@@ -50,7 +50,43 @@ namespace OpTicX.Engine.SystemAccess
                 return id.IsSystem || new WindowsPrincipal(id).IsInRole(WindowsBuiltInRole.Administrator);
         }
 
-        public static void Ensure(string path) => Ensure(path, IsElevated());
+        public static void Ensure(string path)
+        {
+            var elevated = IsElevated();
+            if (elevated) UseAdministratorsAsDefaultOwner();
+            Ensure(path, elevated);
+        }
+
+        // An elevated token may make the user the owner of new files (AME Wizard's currentUserElevated does), and a
+        // user-owned file fails IsTrusted, so the next run moved it aside (session, profile and backups were lost).
+        // Making Administrators the default owner, as the "Default owner" UAC policy does, keeps our own files trusted.
+        public static bool UseAdministratorsAsDefaultOwner()
+        {
+            if (!OpenProcessToken(GetCurrentProcess(), TokenAdjustDefault | TokenQuery, out var token)) return false;
+            var sid = new byte[AdminsSid.BinaryLength];
+            AdminsSid.GetBinaryForm(sid, 0);
+            var pSid = System.Runtime.InteropServices.Marshal.AllocHGlobal(sid.Length);
+            var pOwner = System.Runtime.InteropServices.Marshal.AllocHGlobal(IntPtr.Size);
+            try
+            {
+                System.Runtime.InteropServices.Marshal.Copy(sid, 0, pSid, sid.Length);
+                System.Runtime.InteropServices.Marshal.WriteIntPtr(pOwner, pSid);
+                return SetTokenInformation(token, TokenOwnerClass, pOwner, IntPtr.Size);
+            }
+            finally
+            {
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(pOwner);
+                System.Runtime.InteropServices.Marshal.FreeHGlobal(pSid);
+                CloseHandle(token);
+            }
+        }
+
+        const uint TokenAdjustDefault = 0x0080, TokenQuery = 0x0008;
+        const int TokenOwnerClass = 4;
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)] static extern bool CloseHandle(IntPtr h);
+        [System.Runtime.InteropServices.DllImport("advapi32.dll", SetLastError = true)] static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+        [System.Runtime.InteropServices.DllImport("advapi32.dll", SetLastError = true)] static extern bool SetTokenInformation(IntPtr token, int infoClass, IntPtr info, int length);
 
         // Creates the folder with BuildSecurity(), or checks an existing one; resets an untrusted one when elevated.
         static void EnsureFolder(string path, bool elevated)

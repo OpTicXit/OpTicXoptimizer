@@ -27,6 +27,10 @@ namespace OpTicX.Engine.Tests
             return s;
         }
 
+        // Only an elevated token can make Administrators its default owner; a normal one is refused without throwing.
+        [Fact] public void DefaultOwner_OnlyWhenElevated() =>
+            Assert.Equal(SecureDataDirectory.IsElevated(), SecureDataDirectory.UseAdministratorsAsDefaultOwner());
+
         [Fact] public void BuildSecurity_IsTrusted() => Assert.True(SecureDataDirectory.IsTrusted(SecureDataDirectory.BuildSecurity()));
 
         [Fact] public void BuildSecurity_ProtectedOwnerAdminsThreeRules()
