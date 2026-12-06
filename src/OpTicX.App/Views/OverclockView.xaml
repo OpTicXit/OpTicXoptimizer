@@ -96,10 +96,26 @@
                         </StackPanel>
                     </Border>
                 </Grid>
-                <UniformGrid Columns="2" Margin="0,0,0,8">
-                    <ctl:PendingCard Title="{DynamicResource Overclock.Temperature}" Icon="&#xE9CA;" Margin="0,0,6,0"/>
-                    <ctl:PendingCard Title="{DynamicResource Overclock.Clocks}" Icon="&#xE9D9;" Margin="6,0,0,0"/>
-                </UniformGrid>
+                <!-- Live sensors (read-only, from Windows and the graphics drivers); a missing one says why. -->
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,6,0" Padding="12,8">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Temperature}"/>
+                            <ItemsControl ItemsSource="{Binding LiveTempLines}" IsTabStop="False" Margin="0,4,0,0">
+                                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,0" Padding="12,8">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Clocks}"/>
+                            <ItemsControl ItemsSource="{Binding LiveClockLines}" IsTabStop="False" Margin="0,4,0,0">
+                                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </Grid>
                 <!-- Graphics card -->
                 <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12,8">
                     <StackPanel>

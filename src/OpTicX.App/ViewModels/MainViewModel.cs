@@ -37,7 +37,7 @@ namespace OpTicX.App.ViewModels
         {
             this.confirm = confirm;
             this.userName = userName ?? Environment.UserName;
-            this.liveFactory = liveFactory ?? (() => new LiveReadings(new WindowsCounters(), null));
+            this.liveFactory = liveFactory ?? (() => new LiveReadings(new WindowsCounters(), null, null, new WindowsSensors()));
             Localizer = localizer;
             // Context loads below; the callbacks read it lazily so Settings stays usable when the catalog failed.
             Settings = new SettingsViewModel(localizer, s => Context?.Log?.Invoke(s), IsAdministrator, WindowsBuild(), confirm,

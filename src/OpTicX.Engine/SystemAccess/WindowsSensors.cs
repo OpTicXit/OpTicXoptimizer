@@ -1,0 +1,293 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Management;
+using System.Runtime.InteropServices;
+using System.Text;
+using Microsoft.Win32;
+
+namespace OpTicX.Engine.SystemAccess
+{
+    public class GpuSensors
+    {
+        public string Name;
+        public double? TempC, HotspotC, FanPercent, FanRpm, PowerW, CoreMhz, MemMhz, LoadPercent;
+        public long? VramUsedBytes, VramTotalBytes;
+    }
+
+    public class DiskSensors { public string Name; public double? TempC, WearPercent; }
+
+    public class SensorSnapshot
+    {
+        public double? CpuMhz, CpuTempC;
+        public List<GpuSensors> Gpus = new List<GpuSensors>();
+        public List<DiskSensors> Disks = new List<DiskSensors>();
+    }
+
+    public interface ISensorReader { SensorSnapshot Read(); }
+
+    /// <summary>
+    /// Read-only sensors from what Windows and the graphics drivers already ship: no extra driver, nothing written.
+    /// CPU clock (performance counter), CPU temperature (ACPI thermal zones, often only on laptops),
+    /// NVIDIA (nvml.dll from the driver), AMD (atiadlxx.dll from the driver), disks (Windows storage WMI, every 30 s).
+    /// A missing source stays null; each one fails on its own.
+    /// </summary>
+    public class WindowsSensors : ISensorReader, IDisposable
+    {
+        static readonly TimeSpan DiskEvery = TimeSpan.FromSeconds(30), Retry = TimeSpan.FromMinutes(1);
+        readonly object _gate = new object();
+        PerformanceCounter _perf;
+        List<PerformanceCounter> _zones;
+        double _baseMhz = -1;
+        DateTime _cpuFailed = DateTime.MinValue, _zonesFailed = DateTime.MinValue, _disksAt = DateTime.MinValue;
+        List<DiskSensors> _disks = new List<DiskSensors>();
+        Nvml _nvml; bool _nvmlTried;
+        Adl _adl; bool _adlTried;
+
+        public SensorSnapshot Read()
+        {
+            lock (_gate)
+            {
+                var s = new SensorSnapshot { CpuMhz = CpuMhz(), CpuTempC = CpuTemp() };
+                if (!_nvmlTried) { _nvmlTried = true; _nvml = Nvml.TryOpen(); }
+                if (_nvml != null) try { s.Gpus.AddRange(_nvml.Read()); } catch { _nvml.Dispose(); _nvml = null; }
+                if (!_adlTried) { _adlTried = true; _adl = Adl.TryOpen(); }
+                if (_adl != null) try { s.Gpus.AddRange(_adl.Read()); } catch { _adl.Dispose(); _adl = null; }
+                if (DateTime.UtcNow - _disksAt >= DiskEvery) { _disksAt = DateTime.UtcNow; _disks = ReadDisks(); }
+                s.Disks.AddRange(_disks);
+                return s;
+            }
+        }
+
+        double? CpuMhz()
+        {
+            if (_baseMhz < 0)
+            {
+                try { _baseMhz = Convert.ToDouble(Registry.GetValue(@"HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0", "~MHz", 0)); }
+                catch { _baseMhz = 0; }
+            }
+            if (_baseMhz <= 0) return null;
+            if (_perf == null)
+            {
+                if (DateTime.UtcNow - _cpuFailed < Retry) return null;
+                try { _perf = new PerformanceCounter("Processor Information", "% Processor Performance", "_Total", true); _perf.NextValue(); }
+                catch { _cpuFailed = DateTime.UtcNow; return null; }
+            }
+            try { var p = _perf.NextValue(); return p > 0 && p < 1000 ? Math.Round(_baseMhz * p / 100) : (double?)null; }
+            catch { _perf.Dispose(); _perf = null; _cpuFailed = DateTime.UtcNow; return null; }
+        }
+
+        double? CpuTemp()
+        {
+            if (_zones == null)
+            {
+                if (DateTime.UtcNow - _zonesFailed < Retry) return null;
+                try
+                {
+                    _zones = new PerformanceCounterCategory("Thermal Zone Information").GetInstanceNames()
+                        .Select(n => new PerformanceCounter("Thermal Zone Information", "Temperature", n, true)).ToList();
+                }
+                catch { _zonesFailed = DateTime.UtcNow; return null; }
+            }
+            double? best = null;
+            foreach (var z in _zones)
+            {
+                try
+                {
+                    var c = z.NextValue() - 273.15; // Kelvin
+                    if (c > 5 && c < 125 && (best == null || c > best)) best = Math.Round(c);
+                }
+                catch { }
+            }
+            return best;
+        }
+
+        static List<DiskSensors> ReadDisks()
+        {
+            var list = new List<DiskSensors>();
+            try
+            {
+                var scope = new ManagementScope(@"\\.\root\Microsoft\Windows\Storage");
+                var names = new Dictionary<string, string>();
+                using (var q = new ManagementObjectSearcher(scope, new ObjectQuery("SELECT DeviceId, FriendlyName FROM MSFT_PhysicalDisk")))
+                    foreach (ManagementObject o in q.Get()) using (o) names[Convert.ToString(o["DeviceId"])] = Convert.ToString(o["FriendlyName"]);
+                using (var q = new ManagementObjectSearcher(scope, new ObjectQuery("SELECT DeviceId, Temperature, Wear FROM MSFT_StorageReliabilityCounter")))
+                    foreach (ManagementObject o in q.Get())
+                        using (o)
+                        {
+                            var id = Convert.ToString(o["DeviceId"]);
+                            var t = o["Temperature"] == null ? (double?)null : Convert.ToDouble(o["Temperature"]);
+                            var w = o["Wear"] == null ? (double?)null : Convert.ToDouble(o["Wear"]);
+                            list.Add(new DiskSensors
+                            {
+                                Name = names.TryGetValue(id, out var n) && !string.IsNullOrWhiteSpace(n) ? n.Trim() : "Disk " + id,
+                                TempC = t > 0 && t < 120 ? t : null,
+                                WearPercent = w >= 0 && w <= 100 ? w : null,
+                            });
+                        }
+            }
+            catch { } // needs admin and the storage provider; missing = no disk sensors
+            return list;
+        }
+
+        public void Dispose()
+        {
+            lock (_gate)
+            {
+                _perf?.Dispose(); _perf = null;
+                if (_zones != null) foreach (var z in _zones) z.Dispose();
+                _zones = null;
+                _nvml?.Dispose(); _nvml = null;
+                _adl?.Dispose(); _adl = null;
+            }
+        }
+
+        // Loads a driver DLL only from its known folder, never from the search path (the app runs elevated).
+        static bool LoadFrom(params string[] paths)
+        {
+            foreach (var p in paths)
+                if (!string.IsNullOrEmpty(p) && File.Exists(p) && LoadLibraryExW(p, IntPtr.Zero, 0) != IntPtr.Zero) return true;
+            return false;
+        }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern IntPtr LoadLibraryExW(string path, IntPtr file, uint flags);
+
+        static string Sys32(string f) => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), f);
+
+        /// <summary>NVIDIA Management Library, shipped with every NVIDIA driver.</summary>
+        sealed class Nvml : IDisposable
+        {
+            [StructLayout(LayoutKind.Sequential)] struct Util { public uint Gpu, Memory; }
+            [StructLayout(LayoutKind.Sequential)] struct Mem { public ulong Total, Free, Used; }
+            [DllImport("nvml.dll")] static extern int nvmlInit_v2();
+            [DllImport("nvml.dll")] static extern int nvmlShutdown();
+            [DllImport("nvml.dll")] static extern int nvmlDeviceGetCount_v2(out uint count);
+            [DllImport("nvml.dll")] static extern int nvmlDeviceGetHandleByIndex_v2(uint i, out IntPtr dev);
+            [DllImport("nvml.dll", CharSet = CharSet.Ansi)] static extern int nvmlDeviceGetName(IntPtr dev, StringBuilder name, uint len);
+            [DllImport("nvml.dll")] static extern int nvmlDeviceGetTemperature(IntPtr dev, int sensor, out uint t);
+            [DllImport("nvml.dll")] static extern int nvmlDeviceGetFanSpeed(IntPtr dev, out uint pct);
+            [DllImport("nvml.dll")] static extern int nvmlDeviceGetPowerUsage(IntPtr dev, out uint mw);
+            [DllImport("nvml.dll")] static extern int nvmlDeviceGetClockInfo(IntPtr dev, int type, out uint mhz);
+            [DllImport("nvml.dll")] static extern int nvmlDeviceGetUtilizationRates(IntPtr dev, out Util u);
+            [DllImport("nvml.dll")] static extern int nvmlDeviceGetMemoryInfo(IntPtr dev, out Mem m);
+
+            public static Nvml TryOpen()
+            {
+                try
+                {
+                    var pf = Environment.GetEnvironmentVariable("ProgramW6432") ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+                    if (!LoadFrom(Sys32("nvml.dll"), Path.Combine(pf, @"NVIDIA Corporation\NVSMI\nvml.dll"))) return null;
+                    return nvmlInit_v2() == 0 ? new Nvml() : null;
+                }
+                catch { return null; }
+            }
+
+            public IEnumerable<GpuSensors> Read()
+            {
+                if (nvmlDeviceGetCount_v2(out var n) != 0) yield break;
+                for (uint i = 0; i < n && i < 16; i++)
+                {
+                    if (nvmlDeviceGetHandleByIndex_v2(i, out var d) != 0) continue;
+                    var g = new GpuSensors();
+                    var sb = new StringBuilder(96);
+                    g.Name = nvmlDeviceGetName(d, sb, 96) == 0 ? sb.ToString() : "NVIDIA";
+                    if (nvmlDeviceGetTemperature(d, 0, out var t) == 0) g.TempC = t;
+                    if (nvmlDeviceGetFanSpeed(d, out var f) == 0) g.FanPercent = f;
+                    if (nvmlDeviceGetPowerUsage(d, out var mw) == 0) g.PowerW = Math.Round(mw / 1000.0);
+                    if (nvmlDeviceGetClockInfo(d, 0, out var c) == 0) g.CoreMhz = c; // graphics
+                    if (nvmlDeviceGetClockInfo(d, 2, out var m) == 0) g.MemMhz = m; // memory
+                    if (nvmlDeviceGetUtilizationRates(d, out var u) == 0) g.LoadPercent = u.Gpu;
+                    if (nvmlDeviceGetMemoryInfo(d, out var mem) == 0) { g.VramUsedBytes = (long)mem.Used; g.VramTotalBytes = (long)mem.Total; }
+                    yield return g;
+                }
+            }
+
+            public void Dispose() { try { nvmlShutdown(); } catch { } }
+        }
+
+        /// <summary>AMD Display Library, shipped with every AMD driver. Reads the PM log sensors (RDNA and newer).</summary>
+        sealed class Adl : IDisposable
+        {
+            delegate IntPtr Alloc(int size);
+            static readonly Alloc AllocKeep = s => Marshal.AllocCoTaskMem(s); // ADL keeps this pointer: never collected
+            // ADLSensorType indexes from the ADL SDK (adl_defines.h).
+            const int GfxClk = 1, MemClk = 2, TempEdge = 8, FanRpm = 14, FanPct = 15, Activity = 19, AsicPower = 23, Hotspot = 27;
+
+            [StructLayout(LayoutKind.Sequential)] struct Sensor { public int Supported, Value; }
+            [StructLayout(LayoutKind.Sequential)]
+            struct PmLog { public int Size; [MarshalAs(UnmanagedType.ByValArray, SizeConst = 256)] public Sensor[] Sensors; }
+            [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+            struct AdapterInfo
+            {
+                public int Size, AdapterIndex;
+                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string Udid;
+                public int BusNumber, DeviceNumber, FunctionNumber, VendorId;
+                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string AdapterName;
+                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string DisplayName;
+                public int Present, Exist;
+                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string DriverPath;
+                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string DriverPathExt;
+                [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string PnpString;
+                public int OsDisplayIndex;
+            }
+
+            [DllImport("atiadlxx.dll")] static extern int ADL2_Main_Control_Create(Alloc alloc, int connectedOnly, out IntPtr ctx);
+            [DllImport("atiadlxx.dll")] static extern int ADL2_Main_Control_Destroy(IntPtr ctx);
+            [DllImport("atiadlxx.dll")] static extern int ADL2_Adapter_NumberOfAdapters_Get(IntPtr ctx, out int n);
+            [DllImport("atiadlxx.dll")] static extern int ADL2_Adapter_AdapterInfo_Get(IntPtr ctx, IntPtr info, int size);
+            [DllImport("atiadlxx.dll")] static extern int ADL2_New_QueryPMLogData_Get(IntPtr ctx, int adapter, ref PmLog log);
+
+            readonly IntPtr ctx;
+            readonly List<KeyValuePair<int, string>> adapters = new List<KeyValuePair<int, string>>();
+            Adl(IntPtr c) { ctx = c; }
+
+            public static Adl TryOpen()
+            {
+                try
+                {
+                    if (!LoadFrom(Sys32("atiadlxx.dll"))) return null;
+                    if (ADL2_Main_Control_Create(AllocKeep, 1, out var c) != 0) return null;
+                    var a = new Adl(c);
+                    if (ADL2_Adapter_NumberOfAdapters_Get(c, out var n) != 0 || n <= 0 || n > 64) { a.Dispose(); return null; }
+                    var size = Marshal.SizeOf(typeof(AdapterInfo));
+                    var buf = Marshal.AllocHGlobal(size * n);
+                    try
+                    {
+                        if (ADL2_Adapter_AdapterInfo_Get(c, buf, size * n) != 0) { a.Dispose(); return null; }
+                        var buses = new HashSet<int>();
+                        for (var i = 0; i < n; i++)
+                        {
+                            var info = (AdapterInfo)Marshal.PtrToStructure(buf + i * size, typeof(AdapterInfo));
+                            // One entry per display output: keep one per physical card (bus number), AMD only.
+                            if (info.VendorId == 1002 && info.Present != 0 && buses.Add(info.BusNumber))
+                                a.adapters.Add(new KeyValuePair<int, string>(info.AdapterIndex, info.AdapterName));
+                        }
+                    }
+                    finally { Marshal.FreeHGlobal(buf); }
+                    return a;
+                }
+                catch { return null; }
+            }
+
+            public IEnumerable<GpuSensors> Read()
+            {
+                foreach (var a in adapters)
+                {
+                    var log = new PmLog { Size = Marshal.SizeOf(typeof(PmLog)), Sensors = new Sensor[256] };
+                    if (ADL2_New_QueryPMLogData_Get(ctx, a.Key, ref log) != 0) continue; // older or integrated GPUs: no PM log
+                    double? V(int k) => log.Sensors[k].Supported != 0 ? log.Sensors[k].Value : (double?)null;
+                    yield return new GpuSensors
+                    {
+                        Name = a.Value?.Trim(), TempC = V(TempEdge), HotspotC = V(Hotspot), FanRpm = V(FanRpm), FanPercent = V(FanPct),
+                        PowerW = V(AsicPower), CoreMhz = V(GfxClk), MemMhz = V(MemClk), LoadPercent = V(Activity),
+                    };
+                }
+            }
+
+            public void Dispose() { try { ADL2_Main_Control_Destroy(ctx); } catch { } }
+        }
+    }
+}

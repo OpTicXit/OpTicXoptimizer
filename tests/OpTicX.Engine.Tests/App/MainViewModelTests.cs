@@ -397,7 +397,7 @@ public class MainWindowSmokeTests : System.IDisposable
             Assert.Contains(texts, t => t.StartsWith("Consulta las capacidades"));
             Assert.Contains(texts, t => t.StartsWith("Fake CPU 9000"));
             Assert.Contains(texts, t => t == "—" || t.EndsWith(" %"));
-            Assert.Contains("Temperatura", Descend<OpTicX.App.Controls.PendingCard>(w).Select(c => c.Title));
+            Assert.Contains("Temperatura", texts); // live sensor card title (no longer a pending placeholder)
             // Mouse: header and the four pending cards.
             vm.Navigate.Execute(Page.Mouse);
             w.UpdateLayout(); Pump();

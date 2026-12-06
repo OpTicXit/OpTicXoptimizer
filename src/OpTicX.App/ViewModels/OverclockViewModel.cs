@@ -106,6 +106,9 @@ namespace OpTicX.App.ViewModels
         public string LiveCpuText { get => liveCpu; private set => Set(ref liveCpu, value); }
         public string LiveGpuText { get => liveGpu; private set => Set(ref liveGpu, value); }
         public string LiveRamText { get => liveRam; private set => Set(ref liveRam, value); }
+        public IReadOnlyList<string> LiveTempLines { get => tempLines; private set => Set(ref tempLines, value); }
+        public IReadOnlyList<string> LiveClockLines { get => clockLines; private set => Set(ref clockLines, value); }
+        IReadOnlyList<string> tempLines = new string[0], clockLines = new string[0];
         public IReadOnlyList<double> LiveCpuPoints { get => cpuPoints; private set => Set(ref cpuPoints, value); }
         public IReadOnlyList<double> LiveGpuPoints { get => gpuPoints; private set => Set(ref gpuPoints, value); }
         public IReadOnlyList<double> LiveRamPoints { get => ramPoints; private set => Set(ref ramPoints, value); }
@@ -126,6 +129,8 @@ namespace OpTicX.App.ViewModels
             LiveCpuText = l?.Cpu == null ? Dash : l.Cpu.Value.ToString("0", Inv) + " %";
             LiveGpuText = l?.Gpu == null ? Dash : l.Gpu.Value.ToString("0", Inv) + " %";
             LiveRamText = l?.AvailableRam == null ? Dash : (l.AvailableRam.Value / 1073741824.0).ToString("0.0", Inv) + " GB";
+            LiveTempLines = SensorLines.Temps(l?.Sensors, loc.Text);
+            LiveClockLines = SensorLines.Clocks(l?.Sensors, loc.Text);
         }
 
         void RenderSpecs(HardwareInfo hw, double gb)

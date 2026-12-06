@@ -10,7 +10,7 @@ namespace OpTicX.Engine.SystemAccess
 
     public class DriveUsage { public string Name { get; set; } public long TotalBytes { get; set; } public long FreeBytes { get; set; } }
 
-    public class LiveSample { public DateTime At; public double? Cpu; public double? Gpu; public long? AvailableRam; }
+    public class LiveSample { public DateTime At; public double? Cpu; public double? Gpu; public long? AvailableRam; public SensorSnapshot Sensors; }
 
     /// <summary>Samples read-only counters once a second. Sampled is raised on a thread-pool thread.</summary>
     public class LiveReadings : IDisposable
@@ -19,6 +19,7 @@ namespace OpTicX.Engine.SystemAccess
         private readonly ILiveCounters _counters;
         private readonly Func<IReadOnlyList<DriveUsage>> _drives;
         private readonly Func<TimeSpan, Action, IDisposable> _timerFactory;
+        private readonly ISensorReader _sensors;
         private readonly object _gate = new object();
         private readonly List<LiveSample> _history = new List<LiveSample>();
         private IDisposable _timer;
@@ -27,8 +28,9 @@ namespace OpTicX.Engine.SystemAccess
         private bool _warmed; // the first counter read after creation covers almost no time, so it is dropped
 
         public LiveReadings(ILiveCounters counters, Func<IReadOnlyList<DriveUsage>> drives,
-            Func<TimeSpan, Action, IDisposable> timer = null)
+            Func<TimeSpan, Action, IDisposable> timer = null, ISensorReader sensors = null)
         {
+            _sensors = sensors;
             _counters = counters;
             _drives = drives ?? DefaultDrives;
             _timerFactory = timer ?? DefaultTimer;
@@ -59,6 +61,7 @@ namespace OpTicX.Engine.SystemAccess
         {
             Stop();
             (_counters as IDisposable)?.Dispose();
+            (_sensors as IDisposable)?.Dispose();
         }
 
         public void Stop()
@@ -89,6 +92,7 @@ namespace OpTicX.Engine.SystemAccess
                 Gpu = Safe(_counters.GpuPercent),
                 AvailableRam = Safe(_counters.AvailableRamBytes),
             };
+            if (_sensors != null) try { s.Sensors = _sensors.Read(); } catch { }
             lock (_gate)
             {
                 if (!_running) return;

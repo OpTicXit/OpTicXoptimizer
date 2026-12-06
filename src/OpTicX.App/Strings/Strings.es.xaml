@@ -296,6 +296,16 @@
     <sys:String x:Key="Overclock.Subtitle">Consulta las capacidades y el comportamiento de tu hardware</sys:String>
     <sys:String x:Key="Overclock.Temperature">Temperatura</sys:String>
     <sys:String x:Key="Overclock.Clocks">Frecuencias actuales</sys:String>
+    <sys:String x:Key="Live.Waiting">Leyendo sensores…</sys:String>
+    <sys:String x:Key="Live.NoCpuTemp">temperatura no disponible en este equipo (Windows no la publica sin un driver de la placa)</sys:String>
+    <sys:String x:Key="Live.NoGpuSensors">Gráfica: sensores no disponibles (solo NVIDIA y AMD con su driver instalado)</sys:String>
+    <sys:String x:Key="Live.NoDiskSensors">Discos: temperatura no disponible en este equipo</sys:String>
+    <sys:String x:Key="Live.Hotspot">punto caliente</sys:String>
+    <sys:String x:Key="Live.Core">núcleo</sys:String>
+    <sys:String x:Key="Live.Memory">memoria</sys:String>
+    <sys:String x:Key="Live.Fan">ventilador</sys:String>
+    <sys:String x:Key="Live.Load">uso</sys:String>
+    <sys:String x:Key="Live.Wear">desgaste</sys:String>
     <sys:String x:Key="Mouse.Subtitle">Personaliza la precisión, velocidad y comportamiento de tu dispositivo</sys:String>
     <sys:String x:Key="Mouse.Pointer">Velocidad del puntero</sys:String>
     <sys:String x:Key="Mouse.Precision">Precisión</sys:String>
