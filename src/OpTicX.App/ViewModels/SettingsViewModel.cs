@@ -41,7 +41,7 @@ namespace OpTicX.App.ViewModels
         public string AdminText => loc.Text(IsAdmin ? "Settings.AdminYes" : "Settings.AdminNo");
         public int WindowsBuild { get; }
         public string DataFolder { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer");
-        public string UserFolder { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpTicXoptimizer");
+        public string UserFolder { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpTicXoptimizer");
         public ICommand SetLanguage { get; }
         public ICommand OpenLog { get; }
         public ICommand RevertAll { get; }

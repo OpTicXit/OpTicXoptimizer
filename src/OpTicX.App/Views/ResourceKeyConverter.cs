@@ -14,6 +14,19 @@ namespace OpTicX.App.Views
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) => throw new NotSupportedException();
     }
 
+    // "N funciones" / "1 función": singular key when the count is 1; values[1] (language) only retriggers.
+    public class CountLabelConverter : IMultiValueConverter
+    {
+        public static readonly CountLabelConverter Instance = new CountLabelConverter();
+        public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
+        {
+            var n = values[0] is int i ? i : 0;
+            var key = n == 1 ? "Prof.Function" : "Prof.Functions";
+            return n.ToString(CultureInfo.InvariantCulture) + " " + (Application.Current?.TryFindResource(key) as string ?? key);
+        }
+        public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) => throw new NotSupportedException();
+    }
+
     // Profile name plus its state as text (active / selected) for screen readers.
     public class ProfileStateNameConverter : IMultiValueConverter
     {

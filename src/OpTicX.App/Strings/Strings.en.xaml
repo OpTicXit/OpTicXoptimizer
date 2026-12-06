@@ -85,6 +85,7 @@
     <sys:String x:Key="Prof.Benefits.torneo">Removes Defender, SmartScreen, UAC prompts and automatic updates. The Store and Game Pass keep working.</sys:String>
     <sys:String x:Key="Prof.Benefits.hardcore">Also removes full UAC and Windows Update. The Store and Game Pass may stop working.</sys:String>
     <sys:String x:Key="Prof.Active">Active</sys:String>
+    <sys:String x:Key="Prof.Function">function</sys:String>
     <sys:String x:Key="Prof.Functions">functions</sys:String>
     <sys:String x:Key="Prof.WhatChanges">What will change</sys:String>
     <sys:String x:Key="Prof.ToApply">Will be applied</sys:String>

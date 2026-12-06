@@ -24,6 +24,7 @@ namespace OpTicX.Engine.SystemAccess
         private IDisposable _timer;
         private bool _running;
         private bool _busy;
+        private bool _warmed; // the first counter read after creation covers almost no time, so it is dropped
 
         public LiveReadings(ILiveCounters counters, Func<IReadOnlyList<DriveUsage>> drives,
             Func<TimeSpan, Action, IDisposable> timer = null)
@@ -75,6 +76,12 @@ namespace OpTicX.Engine.SystemAccess
 
         private void TickCore()
         {
+            if (!_warmed)
+            {
+                Safe(_counters.CpuPercent); Safe(_counters.GpuPercent);
+                lock (_gate) _warmed = true;
+                return;
+            }
             var s = new LiveSample
             {
                 At = DateTime.Now,

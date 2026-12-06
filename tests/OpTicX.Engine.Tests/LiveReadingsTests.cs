@@ -23,12 +23,23 @@ namespace OpTicX.Engine.Tests
         }
 
         [Fact]
+        public void FirstReadIsDiscarded()
+        {
+            var c = new FakeCounters();
+            var r = Make(c, out var timers);
+            r.Start(); timers[0].Fire();
+            Assert.Empty(r.History); // the first counter read covers almost no time
+            timers[0].Fire();
+            Assert.Single(r.History);
+        }
+
+        [Fact]
         public void Start_SamplesImmediatelyAndOnTick()
         {
             var c = new FakeCounters();
             var r = Make(c, out var timers);
             int raised = 0; r.Sampled += (s, e) => raised++;
-            r.Start();
+            r.Start(); timers[0].Fire(); // first read is the dropped warm-up
             Assert.Empty(r.History); // nothing on the caller's thread
             timers[0].Fire(); timers[0].Fire();
             Assert.Equal(2, r.History.Count);
@@ -44,7 +55,7 @@ namespace OpTicX.Engine.Tests
         {
             var c = new FakeCounters();
             var r = Make(c, out var timers);
-            r.Start(); timers[0].Fire();
+            r.Start(); timers[0].Fire(); timers[0].Fire(); // first read is the dropped warm-up
             for (int i = 1; i <= 70; i++) { c.Cpu = i; timers[0].Fire(); }
             Assert.Equal(60, r.History.Count);
             Assert.Equal(70, r.History[59].Cpu);
@@ -56,7 +67,7 @@ namespace OpTicX.Engine.Tests
         {
             var c = new FakeCounters { GpuThrows = true };
             var r = Make(c, out var timers);
-            r.Start(); timers[0].Fire();
+            r.Start(); timers[0].Fire(); timers[0].Fire(); // first read is the dropped warm-up
             Assert.Null(r.Last.Gpu);
             Assert.Equal(10, r.Last.Cpu);
             Assert.True(r.IsRunning);
@@ -67,7 +78,7 @@ namespace OpTicX.Engine.Tests
         {
             var c = new FakeCounters();
             var r = Make(c, out var timers);
-            r.Start(); r.Start(); timers[0].Fire();
+            r.Start(); r.Start(); timers[0].Fire(); timers[0].Fire(); // first read is the dropped warm-up
             Assert.Single(timers);
             r.Stop(); r.Stop();
             Assert.True(timers[0].Disposed);
@@ -81,7 +92,7 @@ namespace OpTicX.Engine.Tests
         {
             var r = Make(new FakeCounters(), out var timers);
             r.Sampled += (s, e) => throw new InvalidOperationException("x");
-            r.Start();
+            r.Start(); timers[0].Fire(); // first read is the dropped warm-up
             timers[0].Fire();
             Assert.Single(r.History);
         }

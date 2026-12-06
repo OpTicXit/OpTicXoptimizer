@@ -37,9 +37,10 @@ namespace OpTicX.App.ViewModels
             private set { if (Set(ref running, value)) { ((RelayCommand)Start).RaiseCanExecuteChanged(); ((RelayCommand)Stop).RaiseCanExecuteChanged(); } }
         }
 
-        public string HzText => Math.Round(Stats.Hz).ToString("0", CultureInfo.InvariantCulture) + " Hz";
-        public string PeakText => Math.Round(Stats.PeakHz).ToString("0", CultureInfo.InvariantCulture) + " Hz";
-        public string JitterText => Stats.JitterMicroseconds.ToString("0", CultureInfo.InvariantCulture) + " µs";
+        // "—" until something was measured: never show 0 Hz / 0 µs for a mouse nobody moved.
+        public string HzText => Stats.Samples < 2 ? "—" : Math.Round(Stats.Hz).ToString("0", CultureInfo.InvariantCulture) + " Hz";
+        public string PeakText => Stats.Samples < 2 || Stats.PeakHz <= 0 ? "—" : Math.Round(Stats.PeakHz).ToString("0", CultureInfo.InvariantCulture) + " Hz";
+        public string JitterText => Stats.Samples < 2 ? "—" : Stats.JitterMicroseconds.ToString("0", CultureInfo.InvariantCulture) + " µs";
 
         public string Verdict
         {

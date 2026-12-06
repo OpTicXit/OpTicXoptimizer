@@ -40,7 +40,7 @@ namespace OpTicX.App.ViewModels
             // Context loads below; the callbacks read it lazily so Settings stays usable when the catalog failed.
             Settings = new SettingsViewModel(localizer, s => Context?.Log?.Invoke(s), IsAdministrator, WindowsBuild(), confirm,
                 () => Context == null ? 1 : Cli.Run(new[] { "--revert-all" }, Context, System.IO.TextWriter.Null),
-                key => Toast?.Invoke(localizer.Text(key)), () => catalog?.RefreshAll.Execute(null), runner);
+                key => Toast?.Invoke(localizer.Text(key)), () => { catalog?.RefreshAll.Execute(null); power?.Reload.Execute(null); }, runner); // Power caches values read from the system
             var errors = new List<string>();
             try
             {
@@ -119,10 +119,15 @@ namespace OpTicX.App.ViewModels
         static string WindowsName()
         {
             using (var k = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64).OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
-            {
-                var name = k?.GetValue("ProductName") as string; var build = k?.GetValue("CurrentBuildNumber") as string;
-                return name == null ? null : build == null ? name : name + " (" + build + ")";
-            }
+                return FormatWindowsName(k?.GetValue("ProductName") as string, k?.GetValue("CurrentBuildNumber") as string);
+        }
+
+        // The registry ProductName still says "Windows 10" on Windows 11 (build 22000 and later).
+        public static string FormatWindowsName(string name, string build)
+        {
+            if (name == null) return null;
+            if (int.TryParse(build, out var b) && b >= 22000) name = name.Replace("Windows 10", "Windows 11");
+            return build == null ? name : name + " (" + build + ")";
         }
 
         // Called by the window when it is minimised / restored.

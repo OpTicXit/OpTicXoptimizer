@@ -19,9 +19,21 @@ namespace OpTicX.App.Controls
         static void OnSmooth(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (!(d is ButtonBase b) || !(bool)e.NewValue) return;
-            EventHandler h = (s, a) => Update(b);
-            DependencyPropertyDescriptor.FromProperty(UIElement.IsMouseOverProperty, typeof(UIElement)).AddValueChanged(b, h);
-            DependencyPropertyDescriptor.FromProperty(ButtonBase.IsPressedProperty, typeof(ButtonBase)).AddValueChanged(b, h);
+            var h = new Hooks(b);
+            if (b.IsLoaded) h.Attach();
+            b.Loaded += (s2, a2) => h.Attach();
+            b.Unloaded += (s2, a2) => h.Detach();
+        }
+
+        // Value-changed hooks live in a static table, so they exist only while the button is in the tree.
+        sealed class Hooks
+        {
+            readonly ButtonBase b; readonly EventHandler h; bool on;
+            static readonly DependencyPropertyDescriptor Over = DependencyPropertyDescriptor.FromProperty(UIElement.IsMouseOverProperty, typeof(UIElement));
+            static readonly DependencyPropertyDescriptor Pressed = DependencyPropertyDescriptor.FromProperty(ButtonBase.IsPressedProperty, typeof(ButtonBase));
+            public Hooks(ButtonBase b) { this.b = b; h = (s, a) => Update(b); }
+            public void Attach() { if (on) return; on = true; Over.AddValueChanged(b, h); Pressed.AddValueChanged(b, h); }
+            public void Detach() { if (!on) return; on = false; Over.RemoveValueChanged(b, h); Pressed.RemoveValueChanged(b, h); }
         }
 
         static void Update(ButtonBase b)

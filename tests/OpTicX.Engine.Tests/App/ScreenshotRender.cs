@@ -54,6 +54,7 @@ public class ScreenshotRender
             loc.Resource = k => app.TryFindResource(k) as string;
             var vm = new MainViewModel(() => MainWindowSmokeTests.FakeCtx(dir), loc,
                 liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(new OpTicX.Engine.Tests.Fakes.FakeCounters(), () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => new MemoryStream()), userName: "Usuario");
+            vm.Settings.UserFolder = @"C:\Users\Usuario\AppData\Local\OpTicXoptimizer"; // neutral, never the real user path
             var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
             w.Show(); Wait(300);
             var names = new Dictionary<Page, string> { { Page.Home, "inicio" }, { Page.Catalog, "optimizacion" }, { Page.Profiles, "perfiles" }, { Page.Power, "energia" }, { Page.Drivers, "controladores" }, { Page.Overclock, "overclock" }, { Page.Mouse, "raton" }, { Page.Settings, "ajustes" } };
@@ -66,7 +67,7 @@ public class ScreenshotRender
                 foreach (var s in new[] { new[] { 1920, 1080 }, new[] { 1600, 900 }, new[] { 1366, 768 }, new[] { 1024, 640 } })
                 {
                     w.Width = s[0]; w.Height = s[1]; w.UpdateLayout(); Wait(400);
-                    var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(s[0], s[1], 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                    var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap((int)w.ActualWidth, (int)w.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
                     rtb.Render(w);
                     var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
                     enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));

@@ -46,6 +46,30 @@ public class ControlsTests
     public void CommonAndDialogKeysExist(string lang) => AssertKeys(lang, "Common.Pending", "Dialog.Yes", "Dialog.No", "Dialog.Cancel");
 
     [Fact]
+    public void SmoothButton_DetachedFromTree_CanBeCollected() => Sta.Run(() =>
+    {
+        void Idle() => System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        WeakReference Make()
+        {
+            var b = new System.Windows.Controls.Button();
+            OpTicX.App.Controls.Fx.SetSmooth(b, true);
+            var w = new System.Windows.Window { Content = b, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000 };
+            w.Show(); Idle(); w.Content = null; w.Close(); Idle(); // Loaded then Unloaded
+            return new WeakReference(b);
+        }
+        var wr = Make();
+        for (int i = 0; i < 5 && wr.IsAlive; i++) { GC.Collect(); GC.WaitForPendingFinalizers(); }
+        Assert.False(wr.IsAlive);
+    });
+
+    [Theory]
+    [InlineData("Windows 10 Pro", "26300", "Windows 11 Pro (26300)")]
+    [InlineData("Windows 10 Pro", "19045", "Windows 10 Pro (19045)")]
+    [InlineData("Windows 10 Home", null, "Windows 10 Home")]
+    public void WindowsName_UsesBuildToTellWindows11(string name, string build, string expected) =>
+        Assert.Equal(expected, OpTicX.App.ViewModels.MainViewModel.FormatWindowsName(name, build));
+
+    [Fact]
     public void StatusTag_ResolvesTextAndColourFromKeys() => Sta.Run(() =>
     {
         var t = new StatusTag();
