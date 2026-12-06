@@ -35,6 +35,7 @@ namespace OpTicX.Engine.Tests
                 ["torneo"] = new PageText { Description = L("torneo"), TopLine = L("tor top"), BottomLine = L("tor bottom"), Link = "windowsdefender://threatsettings" },
                 ["hardcore"] = new PageText { Description = L("hardcore"), TopLine = L("hc top") },
                 ["hardcore-confirm"] = new PageText { Description = L("confirm"), TopLine = L("confirm top"), Option = L("confirm option") },
+                ["wallpaper"] = new PageText { Description = L("wall"), TopLine = L("wall top"), Option = L("wall option") },
             },
             Groups = groups.ToDictionary(g => g.group, g => new GroupText { Page = g.page, Text = L(g.group) }),
             Status = new StatusText { Install = L("installing"), Apply = new LocalizedText { Es = "Aplicando {0}", En = "Applying {0}" } },
@@ -234,6 +235,13 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("--finish --lang " + lang, S(fin, "args"));
             Assert.Equal("log", S((YamlMappingNode)fin.Children[new YamlScalarNode("handleExitCodes")], "!0"));
             Assert.DoesNotContain("Overhaul", g.Conf);
+            // The wallpaper box: its own checked page, read by --want-wallpaper right before --finish.
+            var want = runs[runs.Count - 2];
+            Assert.Equal("--want-wallpaper", S(want, "args"));
+            Assert.Equal(PlaybookGenerator.WallpaperOption, S(want, "option"));
+            var page = System.Xml.Linq.XDocument.Parse(g.Conf).Descendants("CheckboxPage").Single(p => p.Descendants("Name").Any(n => n.Value == PlaybookGenerator.WallpaperOption));
+            Assert.Null(page.Attribute("DependsOn"));
+            Assert.Equal("true", (string)page.Descendants("CheckboxOption").Single().Attribute("IsChecked"));
         }
 
         [Fact]
@@ -251,7 +259,7 @@ namespace OpTicX.Engine.Tests
             var args = runs.Select(r => S(r, "args")).ToList();
             Assert.Equal(new[] { "--install", "--begin", "--boot-guard" }, args.Take(3));
             Assert.Equal("--finish --lang en", args.Last());
-            Assert.Equal(1 + 1 + 1 + 5 + 5 + 4 + 1, runs.Count); // install, begin, boot-guard, 5 prepares, network x5, print x4, finish
+            Assert.Equal(1 + 1 + 1 + 5 + 5 + 4 + 1 + 1, runs.Count); // install, begin, boot-guard, 5 prepares, network x5, print x4, want-wallpaper, finish
             Assert.Equal("writeStatus", actions[0].tag);
             Assert.Equal("halt", S((YamlMappingNode)runs[0].Children[new YamlScalarNode("handleExitCodes")], "!0"));
             var apply = runs.Single(r => S(r, "args") == "--apply-group services-print --profile competitivo");

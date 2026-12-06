@@ -70,6 +70,13 @@ pages:
       en: "Hardcore is not for everyday use. If you leave the box unticked, the app is installed but no setting is applied."
     option: { es: "Sí, entiendo lo que pierdo y quiero aplicar Hardcore", en: "Yes, I understand what I lose and want to apply Hardcore" }
 
+  wallpaper:
+    description: { es: "Fondo de pantalla de OpTicX", en: "OpTicX wallpaper" }
+    top-line:
+      es: "Se pone al terminar la instalación. Tu fondo actual se guarda y lo puedes recuperar en OpTicX, Ajustes."
+      en: "It is set when the install finishes. Your current wallpaper is saved and you can get it back in OpTicX, Settings."
+    option: { es: "Poner el fondo de OpTicX", en: "Set the OpTicX wallpaper" }
+
 # One checkbox per group: short warning shown in the review or warning page.
 groups:
   gaming-capture:

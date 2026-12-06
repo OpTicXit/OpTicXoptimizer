@@ -77,6 +77,24 @@ before-opticx-text:
 reboot-text:
   es: Reinicia el equipo para que todos los cambios surtan efecto.
   en: Restart the PC so all changes take effect.
+wallpaper:
+  es: Fondo de pantalla
+  en: Wallpaper
+wallpaper-applied:
+  es: Se puso el fondo de OpTicX. Tu fondo anterior está guardado; lo recuperas en OpTicX, Ajustes, Personalización de Windows, "Restaurar mi fondo anterior".
+  en: The OpTicX wallpaper was set. Your previous wallpaper is saved; get it back in OpTicX, Settings, Windows personalization, "Restore my previous wallpaper".
+wallpaper-declined:
+  es: No se cambió el fondo de pantalla (la casilla estaba desmarcada).
+  en: The wallpaper was not changed (the box was unticked).
+wallpaper-kept:
+  es: No se cambió el fondo de pantalla porque elegiste conservar tu fondo personalizado.
+  en: The wallpaper was not changed because you chose to keep your own wallpaper.
+wallpaper-missing:
+  es: No se cambió el fondo de pantalla porque faltan sus archivos. El resto de la instalación no se ve afectado.
+  en: The wallpaper was not changed because its files are missing. The rest of the install is not affected.
+wallpaper-failed:
+  es: No se pudo poner el fondo de pantalla; Windows no lo aceptó. Tu fondo sigue igual.
+  en: The wallpaper could not be set; Windows refused it. Your wallpaper is unchanged.
 profiles:
   seguro:
     es: Seguro
