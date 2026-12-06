@@ -30,7 +30,7 @@ namespace OpTicX.App.ViewModels
             Toggle = toggle; Revert = revert; RestoreDefaults = restore;
             runner.PropertyChanged += (s, e) => { toggle.RaiseCanExecuteChanged(); revert.RaiseCanExecuteChanged(); restore.RaiseCanExecuteChanged(); };
             OpenSource = new RelayCommand(_ => OpenFirstSource(), _ => tweak.Sources != null && tweak.Sources.Count > 0);
-            loc.LanguageChanged += (s, e) => { Raise(nameof(Name)); Raise(nameof(Does)); Raise(nameof(Tradeoff)); Raise(nameof(NotCompatibleText)); };
+            loc.LanguageChanged += (s, e) => { Raise(nameof(Name)); Raise(nameof(Does)); Raise(nameof(Tradeoff)); Raise(nameof(NotCompatibleText)); Raise(nameof(ReasonLine)); };
             Refresh();
         }
 
@@ -45,9 +45,11 @@ namespace OpTicX.App.ViewModels
         public bool IsAction => Tweak.Type == "action";
         // Tamper Protection can't be switched off by script, so those functions are skipped, not "incompatible".
         public string NotCompatibleText => loc.Text(Tweak.Conditions != null && Tweak.Conditions.Contains("tamper-off") ? "Catalog.SkippedTamper" : "Status.NotCompatible");
+        // Visible explanation for a NotCompatible row: the tamper skip text, or the build/condition reason.
+        public string ReasonLine => status != RowStatus.NotCompatible ? "" : Tweak.Conditions != null && Tweak.Conditions.Contains("tamper-off") ? NotCompatibleText : IncompatibleReason ?? "";
         public bool HasTradeoff => !string.IsNullOrEmpty(Tradeoff);
 
-        public RowStatus Status { get => status; private set { if (Set(ref status, value)) { Raise(nameof(IsOn)); } } }
+        public RowStatus Status { get => status; private set { if (Set(ref status, value)) { Raise(nameof(IsOn)); Raise(nameof(ReasonLine)); } } }
         public string ErrorMessage { get => errorMessage; private set { if (Set(ref errorMessage, value)) Raise(nameof(HasError)); } }
         public bool HasError => errorMessage != null;
         public string IncompatibleReason { get; private set; }
@@ -69,7 +71,7 @@ namespace OpTicX.App.ViewModels
                 var state = ctx.Engine.Detect(Tweak);
                 ErrorMessage = null;
                 IncompatibleReason = state == TweakState.NotCompatible ? Reason() : null;
-                Raise(nameof(IncompatibleReason));
+                Raise(nameof(IncompatibleReason)); Raise(nameof(ReasonLine));
                 Status = state == TweakState.NotCompatible ? RowStatus.NotCompatible
                     : (state == TweakState.NotApplied || state == TweakState.Partial) && ctx.Engine.HasOriginals(Tweak) ? RowStatus.RevertedByWindows
                     : state == TweakState.Applied ? RowStatus.Applied

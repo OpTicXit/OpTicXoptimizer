@@ -286,4 +286,13 @@
     <sys:String x:Key="Cat.FilterReverted">Revertidas por Windows</sys:String>
     <sys:String x:Key="Cat.FilterError">Error</sys:String>
     <sys:String x:Key="Cat.MoreInfo">Más información</sys:String>
+    <sys:String x:Key="Cat.Name.apps">Aplicaciones</sys:String>
+    <sys:String x:Key="Cat.Name.gaming">Gaming</sys:String>
+    <sys:String x:Key="Cat.Name.input">Entrada</sys:String>
+    <sys:String x:Key="Cat.Name.network">Red</sys:String>
+    <sys:String x:Key="Cat.Name.power">Energía</sys:String>
+    <sys:String x:Key="Cat.Name.privacy">Privacidad</sys:String>
+    <sys:String x:Key="Cat.Name.security">Seguridad</sys:String>
+    <sys:String x:Key="Cat.Name.services">Servicios</sys:String>
+    <sys:String x:Key="Cat.Name.system">Sistema</sys:String>
 </ResourceDictionary>

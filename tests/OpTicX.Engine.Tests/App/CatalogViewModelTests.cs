@@ -134,6 +134,17 @@ public class CatalogViewModelTests : IDisposable
 
     // "Se omite" already says why; the reason line must not show the Windows build range.
     [Fact]
+    public void TamperSkipped_ReasonLineIsVisibleText_OtherRowsHaveNone()
+    {
+        loc.Resource = k => k;
+        var d = Def("a", "A", "A");
+        d.Conditions = new List<string> { "tamper-off" };
+        compatible["a"] = false;
+        Assert.Equal("Catalog.SkippedTamper", Row(d).ReasonLine);
+        Assert.Equal("", Row(Def("b", "B", "B")).ReasonLine);
+    }
+
+    [Fact]
     public void TamperSkipped_ReasonHasNoBuildText()
     {
         var d = Def("a", "A", "A");

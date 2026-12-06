@@ -119,11 +119,14 @@
             </ItemsControl.Template>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Button Style="{StaticResource CategoryPill}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding}" Margin="0,0,6,6">
+                    <Button Style="{StaticResource CategoryPill}" CommandParameter="{Binding}" Margin="0,0,6,6">
+                        <AutomationProperties.Name>
+                            <MultiBinding Converter="{x:Static views:CategoryLabelConverter.Instance}"><Binding Path="."/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding>
+                        </AutomationProperties.Name>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock FontFamily="Segoe MDL2 Assets" Margin="0,0,6,0" VerticalAlignment="Center"
                                        Text="{Binding Path=., Converter={x:Static views:CategoryGlyphConverter.Instance}}"/>
-                            <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+                            <TextBlock VerticalAlignment="Center" x:Name="Lbl"><TextBlock.Text><MultiBinding Converter="{x:Static views:CategoryLabelConverter.Instance}"><Binding Path="."/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>
                         </StackPanel>
                     </Button>
                 </DataTemplate>
@@ -146,7 +149,7 @@
                         <GroupStyle.HeaderTemplate>
                             <DataTemplate>
                                 <TextBlock Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" Margin="0,12,0,6">
-                                    <Run Text="{Binding Name, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding ItemCount, Mode=OneWay}"/>
+                                    <Run><Run.Text><MultiBinding Converter="{x:Static views:CategoryLabelConverter.Instance}"><Binding Path="Name" Mode="OneWay"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></Run.Text></Run><Run Text=" · "/><Run Text="{Binding ItemCount, Mode=OneWay}"/>
                                 </TextBlock>
                             </DataTemplate>
                         </GroupStyle.HeaderTemplate>
@@ -165,7 +168,11 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{Binding CategoryGlyph}" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{StaticResource AccentBrush}"
-                                               VerticalAlignment="Center" Margin="0,0,16,0" ToolTip="{Binding Category}"/>
+                                               VerticalAlignment="Center" Margin="0,0,16,0" >
+                                        <TextBlock.ToolTip><TextBlock>
+                                            <TextBlock.Text><MultiBinding Converter="{x:Static views:CategoryLabelConverter.Instance}"><Binding Path="Category"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text>
+                                        </TextBlock></TextBlock.ToolTip>
+                                    </TextBlock>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"/>
                                         <TextBlock Text="{Binding Does}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
@@ -174,7 +181,7 @@
                                             <TextBlock Text="{DynamicResource Cat.MoreInfo}" FontSize="12" Foreground="{StaticResource AccentBrush}"/>
                                         </ToggleButton>
                                     </StackPanel>
-                                    <ctl:StatusTag Grid.Column="2" Status="{Binding Status}" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="{Binding NotCompatibleText}"/>
+                                    <ctl:StatusTag Grid.Column="2" Status="{Binding Status}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                     <ctl:RiskBadge Grid.Column="3" Risk="{Binding Risk}" VerticalAlignment="Center" Margin="0,0,16,0"/>
                                     <CheckBox Grid.Column="4" VerticalAlignment="Center"
                                               IsChecked="{Binding IsOn, Mode=OneWay}" Command="{Binding Toggle}"
@@ -188,7 +195,7 @@
                                     <Button Grid.Column="4" Style="{StaticResource AccentButton}" Content="{DynamicResource Cat.Run}" Command="{Binding Toggle}"
                                             AutomationProperties.Name="{Binding Name}" Visibility="{Binding IsAction, Converter={StaticResource B2V}}"/>
                                 </Grid>
-                                <TextBlock Style="{StaticResource ReasonText}" Text="{Binding IncompatibleReason}"/>
+                                <TextBlock Style="{StaticResource ReasonText}" Text="{Binding ReasonLine}"/>
                                 <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ErrorMessage}"/>
                                 <StackPanel Visibility="{Binding IsExpanded, Converter={StaticResource B2V}}" Margin="0,8,0,0">
                                     <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Cat.Does}"/>

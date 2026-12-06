@@ -14,7 +14,7 @@ public class MainViewModelTests
 
     static TweakDefinition Valid() => new TweakDefinition
     {
-        Id = "t1", Group = "g", Category = "c", Risk = "low", Type = "toggle",
+        Id = "t1", Group = "g", Category = "gaming", Risk = "low", Type = "toggle",
         Profiles = new List<string> { "seguro", "competitivo", "extremo", "torneo", "hardcore" },
         Name = new LocalizedText { Es = "n", En = "n" },
         Does = new LocalizedText { Es = "d", En = "d" },
@@ -289,7 +289,9 @@ public class MainWindowSmokeTests : System.IDisposable
             app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Theme.xaml"));
             app.Resources.MergedDictionaries.Add(Sta.Load("Strings/Strings.es.xaml"));
             var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opticx-" + System.IO.Path.GetRandomFileName());
-            var vm = new MainViewModel(() => FakeCtx(dir), new Localizer(System.IO.Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("es-ES")),
+            var loc = new Localizer(System.IO.Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("es-ES"));
+            loc.Resource = k => app.TryFindResource(k) as string; // as App.xaml wires it
+            var vm = new MainViewModel(() => FakeCtx(dir), loc,
                 liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(new OpTicX.Engine.Tests.Fakes.FakeCounters(), () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => new System.IO.MemoryStream()));
             var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
             w.Show(); w.UpdateLayout();
@@ -317,11 +319,12 @@ public class MainWindowSmokeTests : System.IDisposable
             Assert.Contains("Centro de optimización", texts);
             Assert.Contains(texts, t => t.StartsWith("Explora, administra y aplica"));
             Assert.Contains("n", texts);            // tweak name from the fake catalog
+            Assert.Contains(texts, t => t.StartsWith("Se omite"));  // tamper-off row: visible reason
             Assert.Contains("No aplicada", texts);  // status tag
             Assert.Contains("Riesgo bajo", texts);  // risk badge
             var names = Descend<System.Windows.Controls.Button>(w).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)).ToList();
-            foreach (var n in new[] { "Todas", "Aplicadas", "No aplicadas", "Riesgo alto", "Revertidas por Windows", "Error", "c" })
-                Assert.Contains(n, names);
+            foreach (var n in new[] { "Todas", "Aplicadas", "No aplicadas", "Riesgo alto", "Revertidas por Windows", "Error", "Gaming", "Seguridad" })
+                Assert.True(names.Contains(n), n + " not in " + string.Join("|", names));
             w.Close();
             Assert.Empty(listener.Msgs);
         }
@@ -344,10 +347,16 @@ public class MainWindowSmokeTests : System.IDisposable
     {
         var def = new TweakDefinition
         {
-            Id = "t1", Group = "g", Category = "c", Risk = "low", Type = "toggle",
+            Id = "t1", Group = "g", Category = "gaming", Risk = "low", Type = "toggle",
             Profiles = new List<string> { "seguro", "competitivo", "extremo", "torneo", "hardcore" }, // valid catalog, so Home really renders
             Name = new LocalizedText { Es = "n", En = "n" }, Does = new LocalizedText { Es = "d", En = "d" }, Tradeoff = new LocalizedText(),
             Changes = new List<ChangeSpec> { new ChangeSpec { Registry = new RegistrySpec { Path = @"HKCU\Software\X", Name = "v", Kind = "dword", Applied = "0", Default = "1" } } }
+        };
+        var tamper = new TweakDefinition
+        {
+            Id = "t2", Group = "g", Category = "security", Risk = "low", Type = "toggle", Conditions = new List<string> { "tamper-off" },
+            Profiles = def.Profiles, Name = new LocalizedText { Es = "m", En = "m" }, Does = new LocalizedText { Es = "d", En = "d" }, Tradeoff = new LocalizedText(),
+            Changes = new List<ChangeSpec> { new ChangeSpec { Registry = new RegistrySpec { Path = @"HKCU\Software\X", Name = "w", Kind = "dword", Applied = "0", Default = "1" } } }
         };
         var fake = new OpTicX.Engine.Tests.Fakes.FakeChange("k", "7", "0", "1");
         var log = new OpTicX.Engine.Engine.ActivityLog(System.IO.Path.Combine(dir, "activity.txt"));
@@ -355,9 +364,9 @@ public class MainWindowSmokeTests : System.IDisposable
         return new CliContext
         {
             Activity = log,
-            Catalog = new Catalog { Tweaks = new List<TweakDefinition> { def } },
+            Catalog = new Catalog { Tweaks = new List<TweakDefinition> { def, tamper } },
             Engine = new TweakEngine(new OpTicX.Engine.Backup.BackupStore(System.IO.Path.Combine(dir, "m.json"), System.IO.Path.Combine(dir, "u.json")),
-                t => new OpTicX.Engine.Changes.IChange[] { fake }, t => true, s => { }, () => false),
+                t => new OpTicX.Engine.Changes.IChange[] { fake }, t => t.Id != "t2", s => { }, () => false),
         };
     }
 }
