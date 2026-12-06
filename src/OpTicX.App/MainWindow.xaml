@@ -110,6 +110,20 @@
                     </Style>
                 </TextBlock.Style>
             </TextBlock>
+            <!-- Update check: always reachable from the sidebar footer -->
+            <Button DockPanel.Dock="Bottom" Command="{Binding Updates.Check}" Style="{StaticResource SecondaryButton}" Margin="12,8,12,0" HorizontalAlignment="Stretch"
+                    ToolTip="{Binding Updates.StatusText}" AutomationProperties.Name="{DynamicResource Update.Check}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE895;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" VerticalAlignment="Center"/>
+                    <TextBlock Text="{DynamicResource Update.Check}" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </Button>
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="16,12,16,20" Height="32">
                 <Image Source="{StaticResource Brand.IsotypeSketch}" Width="28" Height="28"/>
                 <TextBlock x:Name="Brand" Text="OpTicX" Foreground="{StaticResource TextBrush}" FontSize="18" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center">
@@ -212,7 +226,25 @@
                 </StackPanel>
             </Grid>
             <Grid Grid.Row="1" Margin="24,8,24,24">
-                <ContentControl x:Name="Page" Content="{Binding CurrentContent}" IsTabStop="False" RenderTransformOrigin="0.5,0.5">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <!-- New version banner, on Inicio only -->
+                <Border Margin="0,0,0,12" Padding="16,10">
+                    <Border.Style>
+                        <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding ShowUpdateBanner}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{DynamicResource Update.InstallNow}" Command="{Binding Updates.Install}" Style="{StaticResource PrimaryButton}"
+                                AutomationProperties.Name="{DynamicResource Update.InstallNow}"/>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock Text="{Binding Updates.AvailableText}" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="{Binding Updates.StatusText}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <ContentControl Grid.Row="1" x:Name="Page" Content="{Binding CurrentContent}" IsTabStop="False" RenderTransformOrigin="0.5,0.5">
                     <ContentControl.RenderTransform><TranslateTransform x:Name="PageSlide"/></ContentControl.RenderTransform>
                     <ContentControl.Style>
                         <Style TargetType="ContentControl">
@@ -222,7 +254,7 @@
                         </Style>
                     </ContentControl.Style>
                 </ContentControl>
-                <views:LoadErrorView>
+                <views:LoadErrorView Grid.Row="1">
                     <views:LoadErrorView.Style>
                         <Style TargetType="views:LoadErrorView">
                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -232,7 +264,7 @@
                         </Style>
                     </views:LoadErrorView.Style>
                 </views:LoadErrorView>
-                <ctl:ToastHost x:Name="Toasts" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+                <ctl:ToastHost Grid.RowSpan="2" x:Name="Toasts" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
             </Grid>
         </Grid>
     </Grid>

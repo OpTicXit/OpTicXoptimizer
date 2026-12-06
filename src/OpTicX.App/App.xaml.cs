@@ -31,8 +31,33 @@ namespace OpTicX.App
             if (e.Args.Contains("--uninstall")) { ShutdownMode = ShutdownMode.OnExplicitShutdown; RunUninstall(); Shutdown(); return; }
             localizer.Resource = k => TryFindResource(k) as string;
             vm = new MainViewModel(() => CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")), localizer,
-                msg => ConfirmDialog.Ask(MainWindow, msg, T("Dialog.Yes"), T("Dialog.No")));
+                msg => ConfirmDialog.Ask(MainWindow, msg, T("Dialog.Yes"), T("Dialog.No")),
+                startSelfUpdate: StartSelfUpdate);
             new MainWindow { DataContext = vm }.Show();
+            vm.OnStartupArgs(e.Args);
+            var updates = vm.Updates;
+            _ = System.Threading.Tasks.Task.Delay(3000).ContinueWith(_ => updates.CheckAsync(true), System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
+        }
+
+        // Runs the new version's CLI from a temp copy (it replaces the install folder), then closes the app.
+        void StartSelfUpdate(string staging)
+        {
+            var temp = Path.Combine(Path.GetTempPath(), "OpTicX-update-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(temp);
+            foreach (var f in Directory.GetFiles(staging))
+            {
+                var name = Path.GetFileName(f);
+                if (name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || name.StartsWith("OpTicX.Cli.exe", StringComparison.OrdinalIgnoreCase))
+                    File.Copy(f, Path.Combine(temp, name), true);
+            }
+            var args = "--self-update \"" + staging + "\" --wait " + System.Diagnostics.Process.GetCurrentProcess().Id;
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.Combine(temp, "OpTicX.Cli.exe"), args)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WorkingDirectory = temp,
+            })?.Dispose();
+            Shutdown();
         }
 
         string T(string k) => TryFindResource(k) as string ?? k;

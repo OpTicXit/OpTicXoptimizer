@@ -357,4 +357,19 @@
     <sys:String x:Key="Drivers.Title">Centro de controladores</sys:String>
     <sys:String x:Key="Drivers.Subtitle">Consulta el estado de los controladores de tus dispositivos</sys:String>
     <sys:String x:Key="Drivers.CheckUpdates">Buscar actualizaciones</sys:String>
+    <sys:String x:Key="Update.Check">Buscar actualizaciones</sys:String>
+    <sys:String x:Key="Update.Checking">Buscando una versión nueva…</sys:String>
+    <sys:String x:Key="Update.UpToDate">Ya tienes la última versión.</sys:String>
+    <sys:String x:Key="Update.CheckFailed">No se pudo comprobar. Revisa la conexión a internet.</sys:String>
+    <sys:String x:Key="Update.Available">Hay una versión nueva de OpTicX ({0}).</sys:String>
+    <sys:String x:Key="Update.InstallNow">Instalar ahora</sys:String>
+    <sys:String x:Key="Update.Installing">Descargando y comprobando la firma…</sys:String>
+    <sys:String x:Key="Update.Rejected.signature">La actualización no está firmada por OpTicX; no se instaló nada.</sys:String>
+    <sys:String x:Key="Update.Rejected.hash">El archivo descargado no coincide con el publicado; no se instaló nada.</sys:String>
+    <sys:String x:Key="Update.Rejected.version">La actualización no corresponde a la versión anunciada; no se instaló nada.</sys:String>
+    <sys:String x:Key="Update.Rejected.zip">El paquete de la actualización está dañado; no se instaló nada.</sys:String>
+    <sys:String x:Key="Update.DownloadFailed">No se pudo descargar la actualización. Inténtalo más tarde.</sys:String>
+    <sys:String x:Key="Update.Done">OpTicX se actualizó a la versión {0}. Revisa abajo lo que falta aplicar en el equipo.</sys:String>
+    <sys:String x:Key="Update.Failed">No se pudo actualizar; sigues con la versión anterior.</sys:String>
+    <sys:String x:Key="Update.NothingForPc">No hay nada que actualizar en el equipo.</sys:String>
 </ResourceDictionary>
