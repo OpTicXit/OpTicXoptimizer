@@ -124,7 +124,8 @@ namespace OpTicX.App.ViewModels
                         var match = notes.Find(e.Provider, key);
                         var classNote = notes.ClassNote(key);
                         var vendorNote = notes.VendorNote(e.Provider);
-                        made.Add(() => new DriverRowViewModel(e, match, classNote, vendorNote, winName, loc, OnMarkedChanged));
+                        var cmp = DriverVersionCompare.Compare(e, entries);
+                        made.Add(() => new DriverRowViewModel(e, match, classNote, vendorNote, winName, loc, OnMarkedChanged, cmp));
                     }
                     backups = cleaner.ListBackups();
                 });

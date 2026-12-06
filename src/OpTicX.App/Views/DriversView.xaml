@@ -159,6 +159,15 @@
                                     <TextBlock TextWrapping="Wrap" Text="{Binding Summary}"/>
                                     <TextBlock Style="{StaticResource OptionalMuted}" Margin="0,4,0,0" Text="{Binding BrandSummary}"/>
                                     <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="{Binding NotesLevelText}"/>
+                                    <!-- This version against the other copies of the same driver on this PC, and what to do. -->
+                                    <Border Margin="0,8,0,0" Padding="10,6" CornerRadius="6" BorderThickness="1" BorderBrush="{StaticResource AccentBrush}">
+                                        <StackPanel>
+                                            <TextBlock TextWrapping="Wrap" Text="{Binding CompareText}"/>
+                                            <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0" Text="{Binding OtherVersions}"
+                                                       Visibility="{Binding HasOtherVersions, Converter={StaticResource B2V}}"/>
+                                            <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,4,0,0" Foreground="{StaticResource AccentBrush}" Text="{Binding RecommendationText}"/>
+                                        </StackPanel>
+                                    </Border>
                                     <Grid Margin="0,8,0,0">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
