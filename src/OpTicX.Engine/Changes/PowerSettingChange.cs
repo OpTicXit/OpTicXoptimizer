@@ -59,15 +59,26 @@ namespace OpTicX.Engine.Changes
             if (Opticx && !PowerSchemeChange.OpticxExists(_runner))
             {
                 // Read-only: the value the plan would start with once copied (High performance, else Balanced).
-                var r = _runner.Run("powercfg.exe", "/query " + PowerSchemeChange.HighGuid + query);
-                output = r.ExitCode == 0 ? r.Output ?? "" : Powercfg("/query " + PowerSchemeChange.BalancedGuid + query);
+                output = Hidden(PowerSchemeChange.HighGuid + query);
+                if (output == null)
+                {
+                    var r = _runner.Run("powercfg.exe", "/query " + PowerSchemeChange.HighGuid + query);
+                    output = r.ExitCode == 0 ? r.Output ?? "" : Hidden(PowerSchemeChange.BalancedGuid + query) ?? Powercfg("/query " + PowerSchemeChange.BalancedGuid + query);
+                }
             }
-            else output = Powercfg("/query " + Target + query);
+            else output = Hidden(Target + query) ?? Powercfg("/query " + Target + query);
             // Range settings list min/max/increment as 0x values before the AC and DC indexes.
             var hex = HexRx.Matches(output).Cast<Match>().ToArray();
             if (hex.Length < 2) throw new InvalidOperationException("No AC/DC index in powercfg output");
             var m = hex[hex.Length - (ac ? 2 : 1)].Value;
             return uint.Parse(m.Substring(2), NumberStyles.HexNumber, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture);
+        }
+
+        // "/query" leaves hidden settings out (no AC/DC lines); "/qh" includes them. Null when /qh fails or shows no index.
+        string Hidden(string args)
+        {
+            var r = _runner.Run("powercfg.exe", "/qh " + args);
+            return r.ExitCode == 0 && HexRx.Matches(r.Output ?? "").Count >= 2 ? r.Output : null;
         }
 
         public void Write(string value)

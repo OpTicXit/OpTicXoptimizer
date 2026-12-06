@@ -72,6 +72,8 @@ namespace OpTicX.Engine.Power
 
         static Exception Fail(uint rc) { return new Win32Exception((int)rc); }
 
+        const uint MaxItems = 256;
+
         static void Ok(uint rc) { if (rc != ERROR_SUCCESS) throw Fail(rc); }
 
         static List<Guid> Enumerate(IntPtr scheme, IntPtr sub, uint access)
@@ -82,6 +84,7 @@ namespace OpTicX.Engine.Power
             {
                 for (uint i = 0; ; i++)
                 {
+                    if (i >= MaxItems) throw new InvalidOperationException("more than " + MaxItems + " entries; list cut");
                     uint size = 16;
                     var rc = PowerEnumerate(IntPtr.Zero, scheme, sub, access, i, buf, ref size);
                     if (rc == ERROR_NO_MORE_ITEMS) break;
@@ -166,11 +169,16 @@ namespace OpTicX.Engine.Power
             }
 
             var options = new List<PowerOption>();
+            // A setting with a min and a max is a range: on build 26300 it also answers every option index without end.
+            uint min, max;
+            var isRange = PowerReadValueMin(IntPtr.Zero, subp, setp, out min) == ERROR_SUCCESS && PowerReadValueMax(IntPtr.Zero, subp, setp, out max) == ERROR_SUCCESS;
             var buf = Marshal.AllocHGlobal(4);
             try
             {
-                for (uint i = 0; ; i++)
+                for (uint i = 0; !isRange; i++)
                 {
+                    // Some builds answer every index with the same value: without a cap this loop never ends.
+                    if (i >= MaxItems) { errs.Add("setting " + set + ": more than " + MaxItems + " options; list cut"); break; }
                     uint type, size = 4;
                     if (PowerReadPossibleValue(IntPtr.Zero, subp, setp, out type, i, buf, ref size) != ERROR_SUCCESS || type != REG_DWORD) break;
                     var value = (uint)Marshal.ReadInt32(buf);

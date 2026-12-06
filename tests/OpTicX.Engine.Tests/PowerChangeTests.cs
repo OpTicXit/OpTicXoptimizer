@@ -92,6 +92,14 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("2", Setting("dc").ReadCurrent());
         }
 
+        // Regression (build 26300): /query lists a hidden setting with no AC/DC lines; /qh has them.
+        [Fact] public void Setting_Read_HiddenSetting_UsesQh()
+        {
+            Set("/query SCHEME_CURRENT " + Sub + " " + Min, "Power Scheme GUID: x (Balanced)");
+            Set("/qh SCHEME_CURRENT " + Sub + " " + Min, Fixture("powercfg-query-range-es.txt"));
+            Assert.Equal("5", Setting("ac").ReadCurrent());
+        }
+
         [Fact] public void Setting_Write_Dc_UsesSetDcValueIndex_ThenSetActive()
         {
             Setting("dc").Write("50");
