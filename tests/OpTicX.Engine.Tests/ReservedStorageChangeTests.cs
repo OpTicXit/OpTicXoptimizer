@@ -27,6 +27,17 @@ namespace OpTicX.Engine.Tests
         }
         [Fact] public void Read_Disabled()
         { Output(0, "Reserved storage state: 0 (Disabled)"); Assert.Equal("disabled", Rs().ReadCurrent()); }
+
+        // Regression: DISM on build 26300 prints a sentence and version lines, no "state: N".
+        [Theory]
+        [InlineData("Reserved storage is enabled.", "enabled")]
+        [InlineData("Reserved storage is disabled.", "disabled")]
+        [InlineData("El almacenamiento reservado está deshabilitado.", "disabled")]
+        public void Read_SentenceForm(string sentence, string expected)
+        {
+            Output(0, "Deployment Image Servicing and Management tool\r\nVersion: 10.0.26100.9549\r\n\r\nImage Version: 10.0.26300.9974\r\n\r\n" + sentence + "\r\nThe operation completed successfully.");
+            Assert.Equal(expected, Rs().ReadCurrent());
+        }
         [Fact] public void Read_Unparseable_Throws()
         { Output(0, "garbage"); Assert.Throws<InvalidOperationException>(() => Rs().ReadCurrent()); }
 

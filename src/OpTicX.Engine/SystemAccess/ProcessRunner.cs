@@ -19,8 +19,11 @@ namespace OpTicX.Engine.SystemAccess
         public static Encoding OutputEncoding { get { return Encoding.GetEncoding((int)GetOEMCP()); } }
 
         // A bare name runs from System32, never from the working directory or PATH.
+        // PowerShell is the exception: it lives in System32\WindowsPowerShell\v1.0, not in System32 itself.
         public static string ResolveExe(string exe) =>
-            string.IsNullOrEmpty(Path.GetDirectoryName(exe)) ? Path.Combine(Environment.SystemDirectory, exe) : exe;
+            !string.IsNullOrEmpty(Path.GetDirectoryName(exe)) ? exe
+            : string.Equals(exe, "powershell.exe", StringComparison.OrdinalIgnoreCase) ? Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", exe)
+            : Path.Combine(Environment.SystemDirectory, exe);
 
         public CommandResult Run(string exe, string args)
         {

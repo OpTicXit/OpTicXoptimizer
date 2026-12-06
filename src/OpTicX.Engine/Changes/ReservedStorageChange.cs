@@ -9,6 +9,7 @@ namespace OpTicX.Engine.Changes
     {
         // Matches the "state: 1 (Enabled)" shape; the state digit is locale-independent, the word is not.
         static readonly Regex State = new Regex(@":\s*([01])\b", RegexOptions.Compiled);
+        static readonly Regex Word = new Regex(@"\b(?:(disabled|deshabilitado)|(enabled|habilitado))\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         readonly ReservedStorageSpec _spec;
         readonly ICommandRunner _runner;
 
@@ -25,8 +26,11 @@ namespace OpTicX.Engine.Changes
             var r = _runner.Run("dism.exe", "/Online /Get-ReservedStorageState");
             if (r.ExitCode != 0) throw new InvalidOperationException("dism failed (" + r.ExitCode + "): " + r.Output);
             var m = State.Match(r.Output ?? "");
-            if (!m.Success) throw new InvalidOperationException("cannot parse reserved storage state: " + r.Output);
-            return m.Groups[1].Value == "1" ? "enabled" : "disabled";
+            if (m.Success) return m.Groups[1].Value == "1" ? "enabled" : "disabled";
+            // Newer DISM (build 26300) writes a sentence instead: "Reserved storage is enabled."
+            var w = Word.Match(r.Output ?? "");
+            if (!w.Success) throw new InvalidOperationException("cannot parse reserved storage state: " + r.Output);
+            return w.Groups[1].Success ? "disabled" : "enabled";
         }
 
         public void Write(string value)

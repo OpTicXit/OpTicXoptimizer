@@ -13,6 +13,14 @@ namespace OpTicX.Engine.Tests
 
         [Fact] public void OutputEncoding_IsOemCodePage() => Assert.Equal((int)GetOEMCP(), ProcessRunner.OutputEncoding.CodePage);
 
+        // Regression: System32\powershell.exe does not exist, so every appx and Defender read failed with "file not found".
+        [Fact] public void ResolveExe_PowerShell_ExistsInItsOwnFolder()
+        {
+            var p = ProcessRunner.ResolveExe("powershell.exe");
+            Assert.Equal(Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"), p);
+            Assert.True(File.Exists(p));
+        }
+
         [Fact] public void ResolveExe_BareName_UsesSystemDirectory() =>
             Assert.Equal(Path.Combine(Environment.SystemDirectory, "bcdedit.exe"), ProcessRunner.ResolveExe("bcdedit.exe"));
 
