@@ -73,8 +73,12 @@
                      AutomationProperties.Name="{DynamicResource Drivers.Search}" ToolTip="{DynamicResource Drivers.Search}"/>
             <CheckBox Margin="0,0,12,6" VerticalAlignment="Center" Foreground="{StaticResource TextBrush}" IsChecked="{Binding OnlyOldAndUnused}"
                       Content="{DynamicResource Drivers.OnlyOld}" AutomationProperties.Name="{DynamicResource Drivers.OnlyOld}"/>
-            <Button Style="{StaticResource SecondaryButton}" Margin="0,0,0,6" Content="{DynamicResource Drivers.Refresh}" Command="{Binding Reload}"
+            <Button Style="{StaticResource SecondaryButton}" Margin="0,0,12,6" Content="{DynamicResource Drivers.Refresh}" Command="{Binding Reload}"
                     AutomationProperties.Name="{DynamicResource Drivers.Refresh}"/>
+            <Button Style="{StaticResource SecondaryButton}" Margin="0,0,12,6" Content="{DynamicResource Drivers.MarkAll}" Command="{Binding MarkAll}"
+                    AutomationProperties.Name="{DynamicResource Drivers.MarkAll}" ToolTip="{DynamicResource Drivers.MarkAllHint}"/>
+            <Button Style="{StaticResource SecondaryButton}" Margin="0,0,0,6" Content="{DynamicResource Drivers.ClearMarks}" Command="{Binding ClearMarks}"
+                    AutomationProperties.Name="{DynamicResource Drivers.ClearMarks}"/>
         </WrapPanel>
         <!-- Bottom: progress, result, backups and the delete button. -->
         <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">

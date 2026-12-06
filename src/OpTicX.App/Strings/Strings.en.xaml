@@ -159,6 +159,9 @@
     <sys:String x:Key="Drivers.Intro">Every driver on this PC, with its pros and cons. Only drivers no device uses can be removed, and a backup is saved first.</sys:String>
     <sys:String x:Key="Drivers.Search">Search…</sys:String>
     <sys:String x:Key="Drivers.OnlyOld">Only old and unused</sys:String>
+    <sys:String x:Key="Drivers.MarkAll">Mark all</sys:String>
+    <sys:String x:Key="Drivers.MarkAllHint">Marks every driver in the list that can be removed.</sys:String>
+    <sys:String x:Key="Drivers.ClearMarks">Unmark all</sys:String>
     <sys:String x:Key="Drivers.Refresh">Refresh</sys:String>
     <sys:String x:Key="Drivers.DeleteMarked">Remove selected ({0})</sys:String>
     <sys:String x:Key="Drivers.ConfirmDelete">These drivers will be removed. A backup of each one is saved first and a restore point is created.</sys:String>

@@ -39,6 +39,9 @@ namespace OpTicX.App.ViewModels
             restore = new RelayCommand(p => { var __ = RestoreAsync((DriverBackupRowViewModel)p); }, p => p is DriverBackupRowViewModel && !runner.IsBusy);
             deleteBackup = new RelayCommand(p => { var __ = DeleteBackupAsync((DriverBackupRowViewModel)p); }, p => p is DriverBackupRowViewModel && !runner.IsBusy);
             Reload = reload; DeleteMarked = deleteMarked; Restore = restore; DeleteBackup = deleteBackup;
+            // Only the rows the filter shows: "Solo viejos y sin uso" + Marcar todos = every removable old/unused driver.
+            MarkAll = new RelayCommand(_ => { foreach (var r in view.Cast<DriverRowViewModel>().Where(r => r.CanMark).ToList()) r.IsMarked = true; });
+            ClearMarks = new RelayCommand(_ => { foreach (var r in items.Where(r => r.IsMarked).ToList()) r.IsMarked = false; });
             runner.PropertyChanged += (s, e) =>
             {
                 reload.RaiseCanExecuteChanged(); deleteMarked.RaiseCanExecuteChanged(); restore.RaiseCanExecuteChanged(); deleteBackup.RaiseCanExecuteChanged();
@@ -74,6 +77,8 @@ namespace OpTicX.App.ViewModels
         public ICommand DeleteMarked { get; }
         public ICommand Restore { get; }
         public ICommand DeleteBackup { get; }
+        public ICommand MarkAll { get; }
+        public ICommand ClearMarks { get; }
 
         public string Search { get => search; set { if (Set(ref search, value ?? "")) view.Refresh(); } }
         public bool OnlyOldAndUnused { get => onlyOldAndUnused; set { if (Set(ref onlyOldAndUnused, value)) view.Refresh(); } }

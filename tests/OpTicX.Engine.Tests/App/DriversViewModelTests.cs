@@ -169,6 +169,17 @@ public class DriversViewModelTests : IDisposable
         Assert.Equal("Otros", Visible(Vm()).Single(x => x.Name == "Thing").GroupName);
     }
 
+    [Fact] public void Mark_all_marks_only_removable_visible_rows_and_clear_unmarks()
+    {
+        var v = Vm();
+        v.MarkAll.Execute(null);
+        Assert.Equal(Visible(v).Count(r => r.CanMark), v.MarkedCount);
+        Assert.True(v.MarkedCount > 0);
+        Assert.All(Visible(v).Where(r => !r.CanMark), r => Assert.False(r.IsMarked));
+        v.ClearMarks.Execute(null);
+        Assert.Equal(0, v.MarkedCount);
+    }
+
     DriversViewModel MarkOld(Func<string, bool> confirm)
     {
         var v = Vm(confirm);

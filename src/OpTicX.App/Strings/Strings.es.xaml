@@ -159,6 +159,9 @@
     <sys:String x:Key="Drivers.Intro">Todos los drivers de este PC, con sus ventajas y desventajas. Solo se pueden borrar drivers que no usa ningún dispositivo; antes se guarda una copia.</sys:String>
     <sys:String x:Key="Drivers.Search">Buscar…</sys:String>
     <sys:String x:Key="Drivers.OnlyOld">Solo viejos y sin uso</sys:String>
+    <sys:String x:Key="Drivers.MarkAll">Marcar todos</sys:String>
+    <sys:String x:Key="Drivers.MarkAllHint">Marca todos los drivers de la lista que se pueden borrar.</sys:String>
+    <sys:String x:Key="Drivers.ClearMarks">Desmarcar todos</sys:String>
     <sys:String x:Key="Drivers.Refresh">Actualizar</sys:String>
     <sys:String x:Key="Drivers.DeleteMarked">Borrar marcados ({0})</sys:String>
     <sys:String x:Key="Drivers.ConfirmDelete">Se van a borrar estos drivers. Antes se guarda una copia de cada uno y se crea un punto de restauración.</sys:String>
