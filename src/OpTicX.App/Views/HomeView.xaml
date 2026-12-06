@@ -33,7 +33,7 @@
                 <StackPanel>
                     <DockPanel>
                         <ctl:RingGauge DockPanel.Dock="Left" Width="140" Height="140" Margin="0,0,16,0"
-                                       Value="{Binding GaugeValue}" Label="{Binding GaugeLabel}" Caption="{Binding GaugeCaption}"
+                                       Value="{Binding GaugeValue}" Label="{Binding GaugeLabel}"
                                        AutomationProperties.Name="{Binding GaugeCaption}"/>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding GaugeCaption}" TextWrapping="Wrap" Foreground="{StaticResource Text.Primary}"/>

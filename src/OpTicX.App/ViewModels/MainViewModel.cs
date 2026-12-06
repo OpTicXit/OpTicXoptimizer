@@ -28,11 +28,13 @@ namespace OpTicX.App.ViewModels
         readonly OperationRunner runner = new OperationRunner();
         readonly Func<string, bool> confirm;
         readonly Func<LiveReadings> liveFactory;
+        readonly string userName;
         LiveReadings live; // one per app, owned here (Overclock shares it later)
 
-        public MainViewModel(Func<CliContext> loadContext, Localizer localizer, Func<string, bool> confirm = null, Func<LiveReadings> liveFactory = null)
+        public MainViewModel(Func<CliContext> loadContext, Localizer localizer, Func<string, bool> confirm = null, Func<LiveReadings> liveFactory = null, string userName = null)
         {
             this.confirm = confirm;
+            this.userName = userName ?? Environment.UserName;
             this.liveFactory = liveFactory ?? (() => new LiveReadings(new WindowsCounters(), null));
             Localizer = localizer;
             // Context loads below; the callbacks read it lazily so Settings stays usable when the catalog failed.
@@ -152,7 +154,7 @@ namespace OpTicX.App.ViewModels
             currentPage == Page.Settings ? Settings
             : currentPage == Page.Catalog && IsLoaded ? Catalog
             : currentPage == Page.Home && IsLoaded ? home ?? (home = new HomeViewModel(Catalog.Rows, Context.ProfileFile, Localizer, () => Navigate.Execute(Page.Profiles), OpenReview,
-                    live ?? (live = liveFactory()), Context.Activity, Context.Hardware, WindowsName, Environment.UserName))
+                    live ?? (live = liveFactory()), Context.Activity, Context.Hardware, WindowsName, userName))
             : currentPage == Page.Profiles && IsLoaded ? profiles ?? (profiles = new ProfilesViewModel(Catalog.Rows, Context, runner, Localizer))
             : currentPage == Page.Mouse && IsLoaded ? mouse ?? (mouse = new MouseTestViewModel(Localizer, s => Context?.Log?.Invoke(s)))
             : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer))

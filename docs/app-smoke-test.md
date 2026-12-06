@@ -233,3 +233,14 @@ Pruebas en el PC real de lo que añade el playbook: arreglo del menú de arranqu
 4. **Cambio de perfil**: cambia de Hardcore a Seguro y de Seguro a Torneo desde la app y comprueba en el Catálogo que el estado coincide. La pantalla de cambio lista lo que no se puede revertir y reescribe las notas.
 5. **El arreglo de arranque no se revierte**: tras `--revert-all` o desinstalar, `bootmenupolicy` sigue en `standard` y WinRE sigue activo (`reagentc /info`).
 
+
+## 19. Rediseño de la interfaz (plan 9)
+
+Comprobaciones en el PC real (Athlon Silver, 4 GB) con la interfaz nueva. Las capturas de `docs/redesign-screens/` usan datos de prueba; aquí se mira lo que son lecturas de verdad.
+
+1. **Lecturas en vivo**: con Inicio abierto, CPU, RAM y GPU muestran valores reales (o «—» si no se pueden leer) y el uso de CPU de OpTicX en el Administrador de tareas se mantiene bajo en el Athlon.
+2. **El muestreo se detiene**: al cambiar de pantalla, el uso de CPU de OpTicX baja a casi cero (comprobar en el Administrador de tareas con Inicio, Overclock y Ratón).
+3. **Tamaños y escala**: la ventana a 1366x768 y con escala de pantalla al 125 % y al 150 % no recorta texto, no tapa botones ni muestra barras horizontales; a menos de 1200 px la barra lateral queda solo con iconos.
+4. **Confirmaciones**: siguen apareciendo todas (riesgo alto, Defender, UAC/Windows Update, restaurar todo, borrar drivers, cambio de perfil).
+5. **Revertir todo desde Ajustes**: pide confirmación, revierte lo aplicado y Catálogo e Inicio quedan al día.
+6. **Actividad reciente**: tras instalar la playbook, Inicio muestra la instalación en «Actividad reciente».

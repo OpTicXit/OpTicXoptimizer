@@ -454,7 +454,7 @@ public class MainWindowSmokeTests : System.IDisposable
         }
     }
 
-    static CliContext FakeCtx(string dir)
+    internal static CliContext FakeCtx(string dir)
     {
         var def = new TweakDefinition
         {
