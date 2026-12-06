@@ -28,7 +28,7 @@ namespace OpTicX.App
             var localizer = new Localizer(settings, CultureInfo.CurrentUICulture);
             ApplyLanguage(localizer.Language);
             localizer.LanguageChanged += (s, a) => ApplyLanguage(localizer.Language);
-            if (e.Args.Contains("--uninstall")) { RunUninstall(); Shutdown(); return; }
+            if (e.Args.Contains("--uninstall")) { ShutdownMode = ShutdownMode.OnExplicitShutdown; RunUninstall(); Shutdown(); return; }
             localizer.Resource = k => TryFindResource(k) as string;
             vm = new MainViewModel(() => CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")), localizer,
                 msg => ConfirmDialog.Ask(MainWindow, msg, T("Dialog.Yes"), T("Dialog.No")));

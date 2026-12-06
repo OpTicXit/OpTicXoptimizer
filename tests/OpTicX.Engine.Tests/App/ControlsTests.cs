@@ -68,3 +68,37 @@ public class ControlsTests
         Assert.Equal("hola", h.Content);
     });
 }
+
+public class ConfirmDialogTests
+{
+    static void Click(ConfirmDialog d, string name) =>
+        ((System.Windows.Controls.Primitives.ButtonBase)d.FindName(name)).RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+
+    // Esc presses whichever button has IsCancel.
+    static void Esc(ConfirmDialog d) { foreach (var n in new[] { "Yes", "No", "Cancel" }) if (((System.Windows.Controls.Button)d.FindName(n)).IsCancel) { Click(d, n); return; } }
+
+    [Fact] public void Ask_Yes_IsTrue() => Sta.Run(() => { var d = ConfirmDialog.CreateAsk(null, "m", "Y", "N"); Click(d, "Yes"); Assert.True(d.Accepted); });
+    [Fact] public void Ask_No_IsFalse() => Sta.Run(() => { var d = ConfirmDialog.CreateAsk(null, "m", "Y", "N"); Click(d, "No"); Assert.False(d.Accepted); });
+    [Fact] public void Ask_Esc_IsFalse() => Sta.Run(() => { var d = ConfirmDialog.CreateAsk(null, "m", "Y", "N"); Esc(d); Assert.False(d.Accepted); });
+    [Fact] public void Ask_ClosedWithoutChoice_IsFalse() => Sta.Run(() => Assert.False(ConfirmDialog.CreateAsk(null, "m", "Y", "N").Accepted));
+
+    [Fact] public void Uninstall_Yes() => Sta.Run(() => { var d = ConfirmDialog.CreateUninstall(null, "m"); Click(d, "Yes"); Assert.Equal(OpTicX.App.Infrastructure.UninstallChoice.RevertAndUninstall, d.Choice); });
+    [Fact] public void Uninstall_No() => Sta.Run(() => { var d = ConfirmDialog.CreateUninstall(null, "m"); Click(d, "No"); Assert.Equal(OpTicX.App.Infrastructure.UninstallChoice.UninstallOnly, d.Choice); });
+    [Fact] public void Uninstall_Esc_IsCancel() => Sta.Run(() => { var d = ConfirmDialog.CreateUninstall(null, "m"); Esc(d); Assert.Equal(OpTicX.App.Infrastructure.UninstallChoice.Cancel, d.Choice); });
+    [Fact] public void Uninstall_ClosedWithoutChoice_IsCancel() => Sta.Run(() => Assert.Equal(OpTicX.App.Infrastructure.UninstallChoice.Cancel, ConfirmDialog.CreateUninstall(null, "m").Choice));
+}
+
+public class FxTests
+{
+    [Fact] public void Target_PressBeatsHoverBeatsRest() { Assert.True(Fx.Target(true, true) > Fx.Target(true, false)); Assert.True(Fx.Target(true, false) > Fx.Target(false, false)); Assert.Equal(0, Fx.Target(false, false)); }
+
+    [Fact] public void ButtonTemplate_HasOverlayAndSmoothStyle() => Sta.Run(() =>
+    {
+        var theme = Sta.Load("Theme/Theme.xaml");
+        var b = new System.Windows.Controls.Button();
+        b.Resources.MergedDictionaries.Add(theme);
+        Assert.True(Fx.GetSmooth(b));
+        b.ApplyTemplate();
+        Assert.NotNull(b.Template.FindName("Overlay", b));
+    });
+}

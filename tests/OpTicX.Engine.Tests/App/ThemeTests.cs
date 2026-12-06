@@ -85,4 +85,20 @@ public class ThemeTests
             try { Assert.True(c.ApplyTemplate(), "template did not apply"); } catch (Exception e) { throw new Exception(c.GetType().Name + ": " + e.Message, e); }
         }
     });
+
+    [Theory]
+    [InlineData("BackgroundBrush", "Bg.Main")]
+    [InlineData("SidebarBrush", "Bg.Secondary")]
+    [InlineData("CardBrush", "Bg.Card")]
+    [InlineData("TextBrush", "Text.Primary")]
+    [InlineData("TextSecondaryBrush", "Text.Secondary")]
+    [InlineData("AccentBrush", "Accent.Cyan")]
+    [InlineData("WarnBrush", "State.Warning")]
+    [InlineData("SwitchOffBrush", "Bg.Elevated")]
+    [InlineData("OnAccentBrush", "Bg.Main")]
+    public void OldAliasBrush_EqualsNewKey(string old, string key) => Sta.Run(() =>
+    {
+        var d = Sta.Load("Theme/Theme.xaml");
+        Assert.Equal(((SolidColorBrush)d[key]).Color, ((SolidColorBrush)d[old]).Color);
+    });
 }
