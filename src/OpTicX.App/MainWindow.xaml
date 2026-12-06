@@ -252,6 +252,34 @@
                         </Style>
                     </views:LoadErrorView.Style>
                 </views:LoadErrorView>
+                <!-- Welcome: first open after the playbook (welcome.txt written by the finish step), shown once. -->
+                <Grid Grid.RowSpan="2" Background="#CC080D1B">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Style.Triggers><DataTrigger Binding="{Binding Welcome}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Border Style="{StaticResource Card}" DataContext="{Binding Welcome}" MaxWidth="560" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28">
+                        <StackPanel>
+                            <Image Source="{StaticResource Brand.LogoDark}" Height="40" HorizontalAlignment="Left"/>
+                            <TextBlock Text="{DynamicResource Welcome.Title}" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Margin="0,18,0,4"/>
+                            <TextBlock Text="{Binding Headline}" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
+                            <StackPanel Margin="0,14,0,0">
+                                <TextBlock Foreground="{StaticResource TextSecondaryBrush}"><Run Text="{DynamicResource Welcome.Profile}"/> <Run Text="{Binding ProfileText, Mode=OneWay}"/></TextBlock>
+                                <TextBlock Text="{Binding CountsText}" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding BootText}" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding WallpaperText}" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <WrapPanel Margin="0,20,0,0">
+                                <Button Content="{DynamicResource Welcome.Explore}" Command="{Binding Explore}" Style="{StaticResource PrimaryButton}" Margin="0,0,8,8" AutomationProperties.Name="{DynamicResource Welcome.Explore}"/>
+                                <Button Content="{DynamicResource Welcome.Personalize}" Command="{Binding Personalize}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" AutomationProperties.Name="{DynamicResource Welcome.Personalize}"/>
+                                <Button Content="{DynamicResource Welcome.Status}" Command="{Binding Status}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" AutomationProperties.Name="{DynamicResource Welcome.Status}"/>
+                                <Button Content="{DynamicResource Welcome.Notes}" Command="{Binding OpenNotes}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" AutomationProperties.Name="{DynamicResource Welcome.Notes}"/>
+                            </WrapPanel>
+                            <Button Content="{DynamicResource Welcome.Close}" Command="{Binding Close}" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" AutomationProperties.Name="{DynamicResource Welcome.Close}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
                 <ctl:ToastHost Grid.RowSpan="2" x:Name="Toasts" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
             </Grid>
         </Grid>

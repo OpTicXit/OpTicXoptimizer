@@ -253,3 +253,15 @@ Comprobaciones en el PC real (Athlon Silver, 4 GB) con la interfaz nueva. Las ca
 4. **Actualizar**: con una versión de prueba más nueva publicada, aparece la campana con 1 y la franja en Inicio; «Instalar ahora» cierra la app, la vuelve a abrir en la versión nueva y muestra «Actualizar el equipo» (la revisión del perfil instalado).
 5. **Firma inválida**: un Release con `update.json.sig` cambiado muestra «La actualización no está firmada por OpTicX; no se instaló nada.» y la app sigue en su versión.
 6. **Copia de las claves**: las dos claves privadas de `%USERPROFILE%\.opticx` están copiadas en un USB.
+
+## 21. Marca, fondo de pantalla y bienvenida (planes 10 y 11)
+
+1. **Icono y carga**: el ejecutable, la ventana, la barra de tareas y el acceso directo del escritorio muestran el isotipo «Cristal X»; al abrir la app aparece la pantalla de carga con el logo.
+2. **Fondo con la playbook**: con la casilla «Poner el fondo de OpTicX» marcada, al terminar la instalación el fondo es el de OpTicX (relleno, sin bandas ni bordes negros) y existe `%LocalAppData%\OpTicXoptimizer\wallpaper-backup\previous.txt`. Las notas del escritorio tienen la sección «Fondo de pantalla».
+3. **Casilla desmarcada**: el fondo no cambia y las notas lo dicen.
+4. **Restaurar**: Ajustes → Personalización de Windows → «Restaurar mi fondo anterior» devuelve el fondo de antes; el botón queda desactivado después.
+5. **Conservar mi fondo**: con la casilla marcada, «Aplicar fondo de OpTicX» queda desactivado y una nueva instalación de la playbook no cambia el fondo.
+6. **Reinicio**: tras reiniciar el fondo sigue siendo el mismo.
+7. **Revertir todo / desinstalar**: devuelven también el fondo anterior.
+8. **Bienvenida**: la primera vez que se abre la app tras la playbook aparece «¡Bienvenido a OpTicX!» con el perfil y los números reales; si hubo errores o falló el arranque, no dice que todo fue bien. La segunda vez ya no aparece.
+9. **Fluidez**: en el Athlon, la bienvenida y Ajustes abren sin tirones.
