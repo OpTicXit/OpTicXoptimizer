@@ -6,3 +6,5 @@ obj/
 TestResults/
 analisis/
 out/
+*.private.xml
+update-private*.xml

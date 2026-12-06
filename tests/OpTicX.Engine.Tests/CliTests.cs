@@ -496,7 +496,7 @@ namespace OpTicX.Engine.Tests
         {
             var file = Path.Combine(_dir, "not-a-dir");
             File.WriteAllText(file, "x");
-            _ctx.Installer = new OpTicX.Engine.Install.Installer(new FakeRegistry(), new FakeShortcuts(), file, _dir, d => { });
+            _ctx.Installer = new OpTicX.Engine.Install.Installer(new FakeRegistry(), new FakeShortcuts(), file, _dir, _dir, d => { });
             Assert.True(Cli.ValidateArgs(new[] { "--install" }));
             Assert.Equal(1, Run(out var output, "--install"));
             Assert.Contains("ERROR:", output);

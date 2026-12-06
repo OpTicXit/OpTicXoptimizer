@@ -10,7 +10,7 @@ namespace OpTicX.Engine.Tests
     public class InstallerTests : IDisposable
     {
         private readonly string _root = Path.Combine(Path.GetTempPath(), "opticx-inst-" + Guid.NewGuid().ToString("N"));
-        private readonly string _src, _dst, _menu;
+        private readonly string _src, _dst, _menu, _desk;
         private readonly FakeRegistry _reg = new FakeRegistry();
         private readonly FakeShortcuts _links = new FakeShortcuts();
         private readonly List<string> _scheduled = new List<string>();
@@ -21,13 +21,14 @@ namespace OpTicX.Engine.Tests
             _src = Path.Combine(_root, "src");
             _dst = Path.Combine(_root, "dst");
             _menu = Path.Combine(_root, "menu");
+            _desk = Path.Combine(_root, "desk");
             Directory.CreateDirectory(Path.Combine(_src, "catalog"));
             Directory.CreateDirectory(Path.Combine(_src, "catalog-notes"));
             Directory.CreateDirectory(_menu);
             File.WriteAllText(Path.Combine(_src, "OpTicXoptimizer.exe"), "x");
             File.WriteAllText(Path.Combine(_src, "catalog", "a.yml"), "a");
             File.WriteAllText(Path.Combine(_src, "catalog-notes", "p.yml"), "p");
-            _inst = new Installer(_reg, _links, _dst, _menu, _scheduled.Add);
+            _inst = new Installer(_reg, _links, _dst, _menu, _desk, _scheduled.Add);
         }
 
         public void Dispose() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
@@ -46,6 +47,15 @@ namespace OpTicX.Engine.Tests
             Assert.Equal(1, Reg("NoModify"));
             Assert.Equal(1, Reg("NoRepair"));
             Assert.Equal("OpTicXoptimizer menu", Reg("DisplayName"));
+        }
+
+        [Fact] public void Install_CreatesDesktopShortcut_UninstallDeletesIt()
+        {
+            var lnk = Path.Combine(_desk, "OpTicX.lnk");
+            _inst.Install(_src);
+            Assert.Equal(Exe, _links.Links[lnk]);
+            _inst.Uninstall();
+            Assert.False(_links.Links.ContainsKey(lnk));
         }
 
         [Fact] public void Install_ReplacesCatalogFolders()
