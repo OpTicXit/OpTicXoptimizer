@@ -79,7 +79,7 @@ namespace OpTicX.App.ViewModels
         public Page CurrentPage
         {
             get => currentPage;
-            private set { if (Set(ref currentPage, value)) { if (value == Page.Home) home?.Refresh(); else home?.OnHidden(); Raise(nameof(CurrentContent)); if (value == Page.Home) home?.OnShown(); } }
+            private set { if (Set(ref currentPage, value)) { if (value == Page.Home) home?.Refresh(); Raise(nameof(CurrentContent)); UpdateLive(); } }
         }
 
         // Catalog, Home and Profiles are built on first visit (they read system state) and share the catalog rows.
@@ -102,8 +102,21 @@ namespace OpTicX.App.ViewModels
         }
 
         // Called by the window when it is minimised / restored.
-        public void PauseLive() => home?.OnHidden();
-        public void ResumeLive() { if (currentPage == Page.Home) home?.OnShown(); }
+        // One owner for sampling: it runs while Home or Overclock is shown and the window is not minimised.
+        bool paused;
+        public void PauseLive() { paused = true; UpdateLive(); }
+        public void ResumeLive() { paused = false; UpdateLive(); }
+
+        void UpdateLive()
+        {
+            var wanted = !paused && (currentPage == Page.Home || currentPage == Page.Overclock);
+            if (wanted)
+            {
+                var content = CurrentContent; // builds the page's view model so it shares the one LiveReadings
+                if (content is HomeViewModel h) h.OnShown(); else (content as OverclockViewModel)?.OnShown();
+            }
+            else live?.Stop();
+        }
 
         CatalogViewModel BuildCatalog()
         {
@@ -125,7 +138,7 @@ namespace OpTicX.App.ViewModels
                 ? drivers ?? (drivers = new DriversViewModel(Context.DriverStore, Context.DriverNotes, Context.DriverCleaner, runner, Localizer, confirm))
             : currentPage == Page.Overclock && IsLoaded && Context.Hardware != null && Context.OverclockContent != null
                 ? overclock ?? (overclock = new OverclockViewModel(Context, runner, Localizer, confirm, PowerStatus.OnBattery,
-                    url => Process.Start(url), path => Process.Start(path), () => Navigate.Execute(Page.Power)))
+                    url => Process.Start(url), path => Process.Start(path), () => Navigate.Execute(Page.Power), null, live ?? (live = liveFactory())))
             : null;
     }
 }

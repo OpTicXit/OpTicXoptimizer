@@ -25,6 +25,28 @@ public class MainViewModelTests
     static CliContext Ctx(TweakDefinition t) => new CliContext { Catalog = new Catalog { Tweaks = new List<TweakDefinition> { t } } };
 
     [Fact]
+    public void Navigate_AwayFromLiveScreen_StopsSampling()
+    {
+        var live = new OpTicX.Engine.SystemAccess.LiveReadings(new OpTicX.Engine.Tests.Fakes.FakeCounters(), () => new List<OpTicX.Engine.SystemAccess.DriveUsage>(), (_, a) => new MemoryStream());
+        var vm = new MainViewModel(() => LiveCtx(), Loc(), liveFactory: () => live);
+        var _ = vm.CurrentContent; vm.ResumeLive();
+        Assert.True(live.IsRunning);
+        vm.Navigate.Execute(Page.Overclock); Assert.True(live.IsRunning);   // Home -> Overclock keeps sampling
+        vm.PauseLive(); Assert.False(live.IsRunning);                      // minimise
+        vm.ResumeLive(); Assert.True(live.IsRunning);
+        vm.Navigate.Execute(Page.Catalog); Assert.False(live.IsRunning);   // Overclock -> Catalog stops
+        vm.Navigate.Execute(Page.Home); Assert.True(live.IsRunning);
+        vm.Navigate.Execute(Page.Catalog); Assert.False(live.IsRunning);
+    }
+
+    static CliContext LiveCtx()
+    {
+        var c = Ctx(Valid());
+        c.Hardware = new FakeHw(); c.OverclockContent = new OpTicX.Engine.Overclock.OverclockContent();
+        return c;
+    }
+
+    [Fact]
     public void Main_ValidCatalog_Loaded()
     {
         var vm = new MainViewModel(() => Ctx(Valid()), Loc());
@@ -365,6 +387,21 @@ public class MainWindowSmokeTests : System.IDisposable
             Assert.Contains("En uso", texts);
             Assert.Contains("AMD Radeon", texts);
             Assert.Contains("Buscar actualizaciones", Descend<OpTicX.App.Controls.PendingCard>(w).Select(c => c.Title));
+            // Overclock: header, spec from the fake hardware, live value or dash, pending temperature card.
+            vm.Navigate.Execute(Page.Overclock);
+            texts = PumpUntil(w, "Fake CPU 9000");
+            Assert.Contains("Control avanzado de hardware", texts);
+            Assert.Contains(texts, t => t.StartsWith("Consulta las capacidades"));
+            Assert.Contains(texts, t => t.StartsWith("Fake CPU 9000"));
+            Assert.Contains(texts, t => t == "—" || t.EndsWith(" %"));
+            Assert.Contains("Temperatura", Descend<OpTicX.App.Controls.PendingCard>(w).Select(c => c.Title));
+            // Mouse: header and the four pending cards.
+            vm.Navigate.Execute(Page.Mouse);
+            w.UpdateLayout(); Pump();
+            texts = new List<string>(); CollectText(w, texts);
+            Assert.Contains("Centro de configuración del ratón", texts);
+            var titles = Descend<OpTicX.App.Controls.PendingCard>(w).Select(c => c.Title).ToList();
+            foreach (var n in new[] { "Velocidad del puntero", "Precisión", "Desplazamiento", "Botones" }) Assert.Contains(n, titles);
             w.Close();
             Assert.Empty(listener.Msgs);
         }
@@ -442,6 +479,7 @@ public class MainWindowSmokeTests : System.IDisposable
         reg.Values[OpTicX.Engine.Tests.Fakes.FakeRegistry.K(Pk, "Version")] = blob;
         return new CliContext
         {
+            Hardware = new FakeHw(), OverclockContent = new OpTicX.Engine.Overclock.OverclockContent(),
             PowerSettings = new FakePowerReader(),
             DriverStore = new OpTicX.Engine.Drivers.DriverStoreReader(reg),
             DriverNotes = OpTicX.Engine.Drivers.DriverNotes.From(new OpTicX.Engine.Drivers.DriverNotesData()),
@@ -454,4 +492,16 @@ public class MainWindowSmokeTests : System.IDisposable
                 t => new OpTicX.Engine.Changes.IChange[] { fake }, t => t.Id != "t2", s => { }, () => false),
         };
     }
+}
+
+class FakeHw : OpTicX.Engine.Overclock.IHardwareSource
+{
+    public OpTicX.Engine.Overclock.HardwareInfo Read() => new OpTicX.Engine.Overclock.HardwareInfo
+    {
+        TotalRamBytes = 8L << 30,
+        Cpu = new OpTicX.Engine.Overclock.CpuInfo { Name = "Fake CPU 9000", Manufacturer = "AuthenticAMD", Cores = 4, Threads = 8 },
+        Board = new OpTicX.Engine.Overclock.BoardInfo { Manufacturer = "X", Product = "Y" },
+        Ram = new List<OpTicX.Engine.Overclock.RamModule> { new OpTicX.Engine.Overclock.RamModule { CapacityBytes = 8L << 30, SmbiosMemoryType = 26, FormFactor = 8, SpeedMts = 3200, ConfiguredMts = 3200 } },
+        Gpus = new List<OpTicX.Engine.Overclock.GpuInfo> { new OpTicX.Engine.Overclock.GpuInfo { Name = "Fake GPU", Vendor = "amd" } },
+    };
 }

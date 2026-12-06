@@ -113,7 +113,7 @@
     <sys:String x:Key="Power.Hide">Hide again</sys:String>
     <sys:String x:Key="Power.Show">Show</sys:String>
     <sys:String x:Key="Nav.Mouse">Mouse</sys:String>
-    <sys:String x:Key="Mouse.Title">Mouse tester</sys:String>
+    <sys:String x:Key="Mouse.Title">Mouse settings center</sys:String>
     <sys:String x:Key="Mouse.Intro">Measures the real Hz reaching Windows and their variation while you move the mouse. It only reads, it changes nothing.</sys:String>
     <sys:String x:Key="Mouse.Start">Start measuring</sys:String>
     <sys:String x:Key="Mouse.Stop">Stop</sys:String>
@@ -171,7 +171,7 @@
     <sys:String x:Key="Drivers.RestoreFailed">The driver couldn't be restored.</sys:String>
     <sys:String x:Key="Drivers.Loading">Loading drivers…</sys:String>
     <sys:String x:Key="Nav.Overclock">Overclock</sys:String>
-    <sys:String x:Key="Overclock.Title">Overclock</sys:String>
+    <sys:String x:Key="Overclock.Title">Advanced hardware control</sys:String>
     <sys:String x:Key="Overclock.Refresh">Refresh</sys:String>
     <sys:String x:Key="Overclock.Analyzing">Analyzing your PC…</sys:String>
     <sys:String x:Key="Overclock.YourPc">Your PC: {0}</sys:String>
@@ -250,6 +250,14 @@
     <sys:String x:Key="Overclock.Result.NothingToRestore">there is no saved value to go back to, or Afterburner no longer offers that setting.</sys:String>
     <sys:String x:Key="Overclock.StepResetByRestart">The PC restarted: the step under test was removed on its own; step up again if you want to test it.</sys:String>
     <sys:String x:Key="Overclock.Mem.ConfirmUndo">Before the fix, the page file was turned off or memory compression was off. Undo puts it back that way, and with little RAM apps and games can close for lack of memory. Undo anyway?</sys:String>
+    <sys:String x:Key="Overclock.Subtitle">See the capabilities and behaviour of your hardware</sys:String>
+    <sys:String x:Key="Overclock.Temperature">Temperature</sys:String>
+    <sys:String x:Key="Overclock.Clocks">Current clocks</sys:String>
+    <sys:String x:Key="Mouse.Subtitle">Tune the precision, speed and behaviour of your device</sys:String>
+    <sys:String x:Key="Mouse.Pointer">Pointer speed</sys:String>
+    <sys:String x:Key="Mouse.Precision">Precision</sys:String>
+    <sys:String x:Key="Mouse.Scroll">Scrolling</sys:String>
+    <sys:String x:Key="Mouse.Buttons">Buttons</sys:String>
     <sys:String x:Key="Common.Pending">Coming soon</sys:String>
     <sys:String x:Key="Dialog.Yes">Yes</sys:String>
     <sys:String x:Key="Dialog.No">No</sys:String>

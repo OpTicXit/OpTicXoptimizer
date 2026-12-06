@@ -113,7 +113,7 @@
     <sys:String x:Key="Power.Hide">Ocultar de nuevo</sys:String>
     <sys:String x:Key="Power.Show">Mostrar</sys:String>
     <sys:String x:Key="Nav.Mouse">Ratón</sys:String>
-    <sys:String x:Key="Mouse.Title">Probador de ratón</sys:String>
+    <sys:String x:Key="Mouse.Title">Centro de configuración del ratón</sys:String>
     <sys:String x:Key="Mouse.Intro">Mide los Hz reales que llegan a Windows y su variación mientras mueves el ratón. Solo lee, no cambia nada.</sys:String>
     <sys:String x:Key="Mouse.Start">Empezar a medir</sys:String>
     <sys:String x:Key="Mouse.Stop">Parar</sys:String>
@@ -171,7 +171,7 @@
     <sys:String x:Key="Drivers.RestoreFailed">No se pudo restaurar el driver.</sys:String>
     <sys:String x:Key="Drivers.Loading">Cargando drivers…</sys:String>
     <sys:String x:Key="Nav.Overclock">Overclock</sys:String>
-    <sys:String x:Key="Overclock.Title">Overclock</sys:String>
+    <sys:String x:Key="Overclock.Title">Control avanzado de hardware</sys:String>
     <sys:String x:Key="Overclock.Refresh">Actualizar</sys:String>
     <sys:String x:Key="Overclock.Analyzing">Analizando tu PC…</sys:String>
     <sys:String x:Key="Overclock.YourPc">Tu PC: {0}</sys:String>
@@ -250,6 +250,14 @@
     <sys:String x:Key="Overclock.Result.NothingToRestore">no hay un valor guardado al que volver, o Afterburner ya no ofrece ese ajuste.</sys:String>
     <sys:String x:Key="Overclock.StepResetByRestart">Se reinició el PC: el paso en prueba se quitó solo; vuelve a subirlo si quieres probarlo.</sys:String>
     <sys:String x:Key="Overclock.Mem.ConfirmUndo">Antes de aplicar, el archivo de paginación estaba desactivado o la compresión de memoria apagada. Deshacer lo vuelve a dejar así, y con poca RAM las apps y los juegos se pueden cerrar por falta de memoria. ¿Deshacer igualmente?</sys:String>
+    <sys:String x:Key="Overclock.Subtitle">Consulta las capacidades y el comportamiento de tu hardware</sys:String>
+    <sys:String x:Key="Overclock.Temperature">Temperatura</sys:String>
+    <sys:String x:Key="Overclock.Clocks">Frecuencias actuales</sys:String>
+    <sys:String x:Key="Mouse.Subtitle">Personaliza la precisión, velocidad y comportamiento de tu dispositivo</sys:String>
+    <sys:String x:Key="Mouse.Pointer">Velocidad del puntero</sys:String>
+    <sys:String x:Key="Mouse.Precision">Precisión</sys:String>
+    <sys:String x:Key="Mouse.Scroll">Desplazamiento</sys:String>
+    <sys:String x:Key="Mouse.Buttons">Botones</sys:String>
     <sys:String x:Key="Common.Pending">Pendiente</sys:String>
     <sys:String x:Key="Dialog.Yes">Sí</sys:String>
     <sys:String x:Key="Dialog.No">No</sys:String>
