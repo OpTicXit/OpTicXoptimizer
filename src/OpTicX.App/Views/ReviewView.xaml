@@ -86,7 +86,8 @@
                 <TextBlock Text="{DynamicResource Rev.NoRestorePoint}" Foreground="{StaticResource WarnBrush}"
                            Visibility="{Binding NoRestorePoint, Converter={StaticResource B2V}}"/>
                 <TextBlock Text="{DynamicResource Rev.Reboot}" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                <TextBlock Text="{DynamicResource Rev.NotesWritten}" TextWrapping="Wrap"/>
+                <TextBlock Text="{DynamicResource Rev.NotesWritten}" TextWrapping="Wrap"
+                           Visibility="{Binding Result.NotesWritten, Converter={StaticResource B2V}}"/>
                 <TextBlock Text="{DynamicResource Rev.Errors}" Foreground="{StaticResource WarnBrush}" Margin="0,6,0,0"
                            Visibility="{Binding HasErrors, Converter={StaticResource B2V}}"/>
                 <ItemsControl ItemsSource="{Binding Result.Errors}" IsTabStop="False">

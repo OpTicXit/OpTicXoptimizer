@@ -47,7 +47,8 @@ namespace OpTicX.Engine.Install
         public static BootGuardResult Run(ICommandRunner runner, Action<string> log)
         {
             var res = new BootGuardResult();
-            log = log ?? (_ => { });
+            var l = log; // a failing log (disk, ACL) must never skip the recovery step
+            log = m => { try { l?.Invoke(m); } catch { } };
             try
             {
                 var bcd = new BcdChange(new BcdSpec { Element = "bootmenupolicy" }, runner);

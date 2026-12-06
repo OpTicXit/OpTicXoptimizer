@@ -247,6 +247,7 @@ public class ReviewViewModelTests : ReviewFixture
         Assert.True(File.Exists(path));
         Assert.Equal(new[] { path }, opened);
         Assert.Empty(r.Result.Errors);
+        Assert.True(r.Result.NotesWritten);
     }
 
     [Fact]
@@ -260,6 +261,7 @@ public class ReviewViewModelTests : ReviewFixture
         Assert.Equal(1, r.Result.Applied);
         Assert.StartsWith("notes: ", Assert.Single(r.Result.Errors));
         Assert.Empty(opened);
+        Assert.False(r.Result.NotesWritten);
     }
 
     class AppxLikeChange : FakeChange

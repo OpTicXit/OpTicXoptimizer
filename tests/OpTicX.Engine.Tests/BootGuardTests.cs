@@ -51,6 +51,15 @@ namespace OpTicX.Engine.Tests
             Assert.Contains(f.Calls, c => c.Key == "reagentc.exe" && c.Value == "/enable");
         }
 
+        [Fact] public void ThrowingLog_DoesNotStopRecovery()
+        {
+            var f = Fake("bootmenupolicy Standard");
+            var r = BootGuard.Run(f, m => throw new IOException("disk"));
+            Assert.Equal(BootOutcome.Ok, r.Menu);
+            Assert.Equal(BootOutcome.Ok, r.Recovery);
+            Assert.Contains(f.Calls, c => c.Key == "reagentc.exe" && c.Value == "/enable");
+        }
+
         [Fact] public void ReagentcExit0_IsOk() => Assert.Equal(BootOutcome.Ok, BootGuard.Run(Fake(""), null).Recovery);
 
         [Fact] public void ReagentcExit2_IsFailed()

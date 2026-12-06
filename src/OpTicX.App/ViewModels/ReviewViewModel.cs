@@ -20,6 +20,7 @@ namespace OpTicX.App.ViewModels
         public int Reverted;
         public List<string> Errors = new List<string>();
         public bool RestorePointCreated;
+        public bool NotesWritten;
     }
 
     public class ReviewViewModel : ObservableObject
@@ -85,10 +86,10 @@ namespace OpTicX.App.ViewModels
         bool Es => loc != null && loc.Language == "es";
         public string ApplyText => string.Format(Es ? "Aplicar {0} de {1}" : "Apply {0} of {1}", CheckedCount, TotalCount);
 
-        static void OpenWithShell(string path)
+        void OpenWithShell(string path)
         {
             try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
-            catch (Exception) { /* the notes are already on the desktop; opening them is a courtesy */ }
+            catch (Exception e) { (ctx.Log ?? (s => { }))("error | notes-open | " + e.Message); } // the notes are already on the desktop; opening them is a courtesy
         }
 
         async Task ApplyAsync()
@@ -126,7 +127,9 @@ namespace OpTicX.App.ViewModels
                 {
                     var lang = loc?.Language ?? "es";
                     var text = InstallNotes.Render(ctx.Catalog, ctx.Engine, ctx.System, Profile, lang, null, DateTime.Now, ctx.NotesText);
-                    openFile(InstallNotes.Write(ctx.DesktopDir, lang, text, ctx.NotesText));
+                    var notesPath = InstallNotes.Write(ctx.DesktopDir, lang, text, ctx.NotesText);
+                    res.NotesWritten = true;
+                    openFile(notesPath);
                 }
                 catch (Exception e) { log("error | notes | " + e.Message); res.Errors.Add("notes: " + e.Message); }
             });

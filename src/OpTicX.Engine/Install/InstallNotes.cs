@@ -111,11 +111,11 @@ namespace OpTicX.Engine.Install
                 }
             }
 
-            var apps = states.Where(p => p.Value == TweakState.Applied && IsAppx(p.Key)).ToList();
+            var apps = states.Where(p => On(p.Value) && IsAppx(p.Key) && InProfile(p.Key)).ToList();
             if (apps.Count > 0)
             {
                 Section(T(text.AppsRemoved, lang));
-                foreach (var p in apps) Line("* " + Name(p.Key));
+                foreach (var p in apps) Line("* " + Name(p.Key) + (p.Value == TweakState.Partial ? " (" + T(text.Partial, lang) + ")" : ""));
             }
 
             var other = applied.Where(p => !InProfile(p.Key)).ToList();
@@ -163,7 +163,7 @@ namespace OpTicX.Engine.Install
             var mine = lang == "en" ? "en" : "es";
             var other = mine == "en" ? "es" : "en";
             var otherFile = Path.Combine(desktopDir, T(text.FileName, other));
-            if (File.Exists(otherFile)) File.Delete(otherFile);
+            try { if (File.Exists(otherFile)) File.Delete(otherFile); } catch { } // best effort: the notes must still be written
             var path = Path.Combine(desktopDir, T(text.FileName, mine));
             File.WriteAllText(path, content, new UTF8Encoding(true));
             return path;

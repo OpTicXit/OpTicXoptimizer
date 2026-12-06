@@ -231,4 +231,5 @@ Pruebas en el PC real de lo que añade el playbook: arreglo del menú de arranqu
 3. **Notas tras el reinicio**: tras reiniciar, las notas (`Notas de OpTicX.txt` en el escritorio) se abren solas una vez y coinciden con lo que muestra el Catálogo.
    - Al iniciar sesión por segunda vez no se vuelven a abrir.
 4. **Cambio de perfil**: cambia de Hardcore a Seguro y de Seguro a Torneo desde la app y comprueba en el Catálogo que el estado coincide. La pantalla de cambio lista lo que no se puede revertir y reescribe las notas.
+5. **El arreglo de arranque no se revierte**: tras `--revert-all` o desinstalar, `bootmenupolicy` sigue en `standard` y WinRE sigue activo (`reagentc /info`).
 

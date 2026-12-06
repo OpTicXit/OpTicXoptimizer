@@ -86,6 +86,34 @@ namespace OpTicX.Engine.Tests
             Assert.Contains("N-app", s);
         }
 
+        [Fact] public void AppxOutsideProfile_NotInAppsRemoved()
+        {
+            var cat = new Catalog.Catalog { Tweaks = { Tweak("app", "apps", new[] { "otro" }, appx: true) } };
+            var s = Render(cat, new Dictionary<string, IChange> { ["app"] = On() }, "competitivo");
+            Assert.DoesNotContain("N-app", s);
+        }
+
+        [Fact] public void AppxPartial_InProfile_ListedInAppsRemovedWithPartialLabel()
+        {
+            var cat = new Catalog.Catalog { Tweaks = { Tweak("app", "apps", new[] { "competitivo" }, appx: true) } };
+            var backup = new BackupStore(Path.Combine(_dir, "m.json"), Path.Combine(_dir, "u.json"));
+            var engine = new TweakEngine(backup, t => new IChange[] { On(), Off() }, t => true, s => { }, () => false);
+            var s2 = InstallNotes.Render(cat, engine, new SystemInfo(19045, false, new List<string>()), "competitivo", "es", null, DateTime.Now, Text);
+            Assert.Contains("APPS", s2);
+            Assert.Contains("N-app (parcial)", s2);
+        }
+
+        [Fact] public void Write_OtherLanguageFileLocked_StillWritesNotes()
+        {
+            var en = Path.Combine(_dir, "Notes.txt");
+            File.WriteAllText(en, "old");
+            using (new FileStream(en, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                var path = InstallNotes.Write(_dir, "es", "hola", Text);
+                Assert.True(File.Exists(path));
+            }
+        }
+
         [Fact] public void NotCompatible_WithTamperCondition_ShowsTamperReason()
         {
             var cat = new Catalog.Catalog { Tweaks = { Tweak("d", "security", new[] { "competitivo" }, cond: new[] { "tamper-off" }) } };
