@@ -30,6 +30,7 @@ Se prueba en el PC real del autor: un equipo de 4 GB con AMD Athlon Silver. Ante
 - [ ] Reinstalar conserva las copias de los valores originales.
 - [ ] Reinstalar con la app abierta: `--install` sale con 1 y el playbook se detiene.
 - [ ] Desinstalar y dejar abierto el mensaje final más de 10 s: al cerrarlo, la carpeta desaparece igualmente.
+- [ ] La guarda de arranque (`--boot-guard`) se ejecuta en cada instalación; si falla, la instalación continúa y solo queda en el registro. Nunca se revierte.
 
 ## Por verificar en el PC de prueba (plan 4)
 

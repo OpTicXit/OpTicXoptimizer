@@ -1,0 +1,123 @@
+# OpTicX install notes: the text of the notes file left on the desktop after installing.
+file-name:
+  es: Notas de OpTicX.txt
+  en: OpTicX notes.txt
+title:
+  es: Notas de la instalación de OpTicX
+  en: OpTicX installation notes
+profile-label:
+  es: "Perfil"
+  en: "Profile"
+date-label:
+  es: "Fecha"
+  en: "Date"
+windows-label:
+  es: "Windows (compilación)"
+  en: "Windows (build)"
+unknown-profile:
+  es: no se pudo saber qué perfil se eligió
+  en: could not tell which profile was chosen
+applied:
+  es: Cambios aplicados
+  en: Applied changes
+apps-removed:
+  es: Aplicaciones quitadas
+  en: Apps removed
+other-active:
+  es: Otros ajustes activos (fuera del perfil)
+  en: Other active settings (outside the profile)
+skipped:
+  es: No aplicado
+  en: Not applied
+boot:
+  es: Arranque y recuperación
+  en: Boot and recovery
+undo:
+  es: Cómo deshacer
+  en: How to undo
+reboot:
+  es: Reinicio
+  en: Restart
+not-compatible:
+  es: no es compatible con este equipo
+  en: not compatible with this PC
+tamper:
+  es: requiere desactivar la Protección contra alteraciones de Windows Security
+  en: needs Windows Security Tamper Protection to be turned off
+not-applied:
+  es: no quedó aplicado
+  en: was not applied
+partial:
+  es: aplicado solo en parte
+  en: only partly applied
+error:
+  es: error al comprobarlo
+  en: error while checking it
+menu-ok:
+  es: El menú de arranque ya estaba en modo estándar.
+  en: The boot menu was already in standard mode.
+menu-fixed:
+  es: El menú de arranque estaba en modo clásico y se pasó a modo estándar.
+  en: The boot menu was in legacy mode and was switched to standard mode.
+menu-failed:
+  es: No se pudo revisar el menú de arranque.
+  en: The boot menu could not be checked.
+recovery-ok:
+  es: El entorno de recuperación de Windows está activo.
+  en: The Windows recovery environment is on.
+recovery-failed:
+  es: No se pudo activar el entorno de recuperación de Windows.
+  en: The Windows recovery environment could not be turned on.
+undo-text:
+  es: Para deshacer un cambio o todos, abre OpTicX y usa las páginas Catálogo y Perfiles.
+  en: To undo one change or all of them, open OpTicX and use the Catalog and Profiles pages.
+before-opticx-text:
+  es: Al revertir, el equipo vuelve a como estaba antes de OpTicX. Si antes instalaste otro playbook, sus cambios se quedan.
+  en: Reverting returns the PC to how it was before OpTicX. If you installed another playbook earlier, its changes stay.
+reboot-text:
+  es: Reinicia el equipo para que todos los cambios surtan efecto.
+  en: Restart the PC so all changes take effect.
+profiles:
+  seguro:
+    es: Seguro
+    en: Safe
+  competitivo:
+    es: Competitivo
+    en: Competitive
+  extremo:
+    es: Extremo
+    en: Extreme
+  torneo:
+    es: Torneo
+    en: Tournament
+  hardcore:
+    es: Hardcore
+    en: Hardcore
+categories:
+  gaming:
+    es: Juegos
+    en: Gaming
+  input:
+    es: Ratón y teclado
+    en: Mouse and keyboard
+  network:
+    es: Red
+    en: Network
+  power:
+    es: Energía
+    en: Power
+  system:
+    es: Sistema
+    en: System
+  services:
+    es: Servicios
+    en: Services
+  privacy:
+    es: Privacidad
+    en: Privacy
+  security:
+    es: Seguridad
+    en: Security
+  apps:
+    es: Aplicaciones
+    en: Apps

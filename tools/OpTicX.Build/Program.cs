@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using OpTicX.Engine.Catalog;
+using OpTicX.Engine.Install;
 using OpTicX.Engine.Drivers;
 using OpTicX.Engine.Overclock;
 
@@ -36,7 +37,8 @@ namespace OpTicX.Build
                 var review = Path.Combine(root, "docs", "catalogo-revision.md");
                 var driverNotes = DriverNotes.Load(Path.Combine(root, "catalog-notes", "driver-notes.yml")).Data;
                 var overclock = OverclockContent.Load(Path.Combine(root, "catalog-notes", "overclock.yml"));
-                File.WriteAllText(review, CatalogReview.Render(catalog, text) + CatalogReview.RenderDriverNotes(driverNotes) + CatalogReview.RenderOverclock(overclock), Utf8);
+                var installNotes = InstallNotesText.Load(Path.Combine(root, "catalog-notes", "install-notes.yml"));
+                File.WriteAllText(review, CatalogReview.Render(catalog, text) + CatalogReview.RenderDriverNotes(driverNotes) + CatalogReview.RenderOverclock(overclock) + CatalogReview.RenderInstallNotes(installNotes), Utf8);
                 Console.WriteLine("Creado: " + review);
                 return 0;
             }

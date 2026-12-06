@@ -26,6 +26,25 @@ namespace OpTicX.Engine.Tests
         }.Where(s => s != null);
 
         [Fact]
+        public void InstallNotesText_RealFile_HasEsAndEnForEveryKey_AllProfilesAndCategories()
+        {
+            var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
+            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "OpTicX.sln"))) dir = dir.Parent;
+            Assert.NotNull(dir);
+            var text = OpTicX.Engine.Install.InstallNotesText.Load(Path.Combine(dir.FullName, "catalog-notes", "install-notes.yml"));
+            // Reflection over every LocalizedText property proves each kebab-case key (file-name, ...) bound.
+            var all = typeof(OpTicX.Engine.Install.InstallNotesText).GetProperties()
+                .Where(p => p.PropertyType == typeof(LocalizedText)).Select(p => (p.Name, (LocalizedText)p.GetValue(text))).ToList();
+            Assert.Equal(26, all.Count);
+            foreach (var (name, t) in all) Assert.True(t != null && !string.IsNullOrWhiteSpace(t.Es) && !string.IsNullOrWhiteSpace(t.En), name);
+            Assert.Equal("Notas de OpTicX.txt", text.FileName.Es);
+            Assert.Equal("OpTicX notes.txt", text.FileName.En);
+            foreach (var id in new[] { "seguro", "competitivo", "extremo", "torneo", "hardcore" }) Assert.Contains(id, text.Profiles.Keys);
+            foreach (var t in text.Profiles.Values.Concat(text.Categories.Values)) Assert.False(string.IsNullOrWhiteSpace(t.Es) || string.IsNullOrWhiteSpace(t.En));
+            foreach (var c in Load().Tweaks.Select(t => t.Category).Distinct()) Assert.Contains(c, text.Categories.Keys);
+        }
+
+        [Fact]
         public void RealCatalog_LoadsAndIsValid()
         {
             var cat = Load();

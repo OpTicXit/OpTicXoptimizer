@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
@@ -9,6 +10,7 @@ using System.Windows.Input;
 using OpTicX.App.Infrastructure;
 using OpTicX.App.Profiles;
 using OpTicX.Engine.Engine;
+using OpTicX.Engine.Install;
 
 namespace OpTicX.App.ViewModels
 {
@@ -18,6 +20,7 @@ namespace OpTicX.App.ViewModels
         public int Reverted;
         public List<string> Errors = new List<string>();
         public bool RestorePointCreated;
+        public bool NotesWritten;
     }
 
     public class ReviewViewModel : ObservableObject
@@ -25,20 +28,24 @@ namespace OpTicX.App.ViewModels
         readonly CliContext ctx;
         readonly OperationRunner runner;
         readonly Localizer loc;
+        readonly Action<string> openFile;
         readonly List<ReviewItemViewModel> items;
         readonly RelayCommand apply;
         ReviewResult result;
 
-        public ReviewViewModel(string profile, IEnumerable<TweakRowViewModel> rows, CliContext ctx, OperationRunner runner, Localizer loc = null)
+        public ReviewViewModel(string profile, IEnumerable<TweakRowViewModel> rows, CliContext ctx, OperationRunner runner, Localizer loc = null, Action<string> openFile = null)
         {
             Profile = profile; this.ctx = ctx; this.runner = runner; this.loc = loc;
+            this.openFile = openFile ?? OpenWithShell;
             var all = rows.ToList();
             var members = new HashSet<TweakRowViewModel>(ProfileMath.Members(all, profile));
             bool Warn(TweakRowViewModel r) => ctx.System != null && Compatibility.NeedsLaptopWarning(r.Tweak, ctx.System);
             // Only what OpTicX saved an original for is reverted; an unreadable tweak is left out.
             bool Saved(TweakRowViewModel r) { try { return ctx.Engine.HasOriginals(r.Tweak); } catch { return false; } }
+            bool AppliedNonMember(TweakRowViewModel r) => r.Tweak.Type == "toggle" && !members.Contains(r) && (r.Status == RowStatus.Applied || r.Status == RowStatus.Partial);
+            NotRevertable = all.Where(r => AppliedNonMember(r) && !Saved(r)).Select(r => r.Name).ToList();
             items = members.Where(r => r.Status != RowStatus.Applied).Select(r => new ReviewItemViewModel(r, false, Warn(r), loc))
-                .Concat(all.Where(r => r.Tweak.Type == "toggle" && !members.Contains(r) && (r.Status == RowStatus.Applied || r.Status == RowStatus.Partial) && Saved(r))
+                .Concat(all.Where(r => AppliedNonMember(r) && Saved(r))
                     .Select(r => new ReviewItemViewModel(r, true, Warn(r), loc))).ToList();
             ToApplyCount = items.Count(i => !i.IsRevert);
             ToRevertCount = items.Count(i => i.IsRevert);
@@ -60,6 +67,9 @@ namespace OpTicX.App.ViewModels
         public string Profile { get; }
         public string ProfileLabel => ProfileNames.Label(Profile, loc?.Language ?? "en");
         public ICollectionView Items { get; }
+        // Applied outside the profile but with no saved original: shown, never reverted.
+        public IReadOnlyList<string> NotRevertable { get; }
+        public bool HasNotRevertable => NotRevertable.Count > 0;
         public int ToApplyCount { get; }
         public int ToRevertCount { get; }
         public int TotalCount => items.Count;
@@ -75,6 +85,12 @@ namespace OpTicX.App.ViewModels
         public string CountsText => string.Format(Es ? "Se aplican {0} · se revierten {1}" : "{0} to apply · {1} to revert", ToApplyCount, ToRevertCount);
         bool Es => loc != null && loc.Language == "es";
         public string ApplyText => string.Format(Es ? "Aplicar {0} de {1}" : "Apply {0} of {1}", CheckedCount, TotalCount);
+
+        void OpenWithShell(string path)
+        {
+            try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
+            catch (Exception e) { (ctx.Log ?? (s => { }))("error | notes-open | " + e.Message); } // the notes are already on the desktop; opening them is a courtesy
+        }
 
         async Task ApplyAsync()
         {
@@ -107,6 +123,15 @@ namespace OpTicX.App.ViewModels
                     File.WriteAllText(ctx.ProfileFile, Profile);
                 }
                 catch (Exception e) { res.Errors.Add("profile: " + e.Message); }
+                try
+                {
+                    var lang = loc?.Language ?? "es";
+                    var text = InstallNotes.Render(ctx.Catalog, ctx.Engine, ctx.System, Profile, lang, null, DateTime.Now, ctx.NotesText);
+                    var notesPath = InstallNotes.Write(ctx.DesktopDir, lang, text, ctx.NotesText);
+                    res.NotesWritten = true;
+                    openFile(notesPath);
+                }
+                catch (Exception e) { log("error | notes | " + e.Message); res.Errors.Add("notes: " + e.Message); }
             });
             // Back on the caller's (UI) thread: row status changes refresh bound views.
             foreach (var r in items.Select(i => i.Row)) r.Refresh();

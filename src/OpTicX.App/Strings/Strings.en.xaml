@@ -72,6 +72,9 @@
     <sys:String x:Key="Rev.DoneApplied">Applied</sys:String>
     <sys:String x:Key="Rev.DoneReverted">Reverted</sys:String>
     <sys:String x:Key="Rev.NoRestorePoint">The restore point could not be created.</sys:String>
+    <sys:String x:Key="Rev.NotRevertable">Can't be reverted automatically (no saved original):</sys:String>
+    <sys:String x:Key="Rev.Reboot">Restart the PC so every change takes effect.</sys:String>
+    <sys:String x:Key="Rev.NotesWritten">The OpTicX notes on your desktop were updated.</sys:String>
     <sys:String x:Key="Rev.Errors">Errors</sys:String>
     <sys:String x:Key="Rev.Item">Include in the change</sys:String>
     <sys:String x:Key="Lang.Es">Español</sys:String>

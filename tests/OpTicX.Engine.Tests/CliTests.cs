@@ -63,6 +63,30 @@ namespace OpTicX.Engine.Tests
                 Changes = new List<ChangeSpec> { new ChangeSpec { Registry = new RegistrySpec { Path = @"HKCU\x", Name = id, Kind = "dword", Applied = "0", Default = "1" } } },
             };
 
+        [Fact] public void BootGuard_WritesResultFile_AndReturns0()
+        {
+            _ctx.BootGuardFile = Path.Combine(_dir, "bg", "boot-guard.txt");
+            _cmd.Results["bcdedit.exe /enum {current}"] = new CommandResult { ExitCode = 0, Output = "bootmenupolicy Legacy" };
+            Assert.Equal(0, Run(out _, "--boot-guard"));
+            var r = OpTicX.Engine.Install.BootGuardResult.Load(_ctx.BootGuardFile);
+            Assert.Equal(OpTicX.Engine.Install.BootOutcome.Fixed, r.Menu);
+            Assert.Equal(OpTicX.Engine.Install.BootOutcome.Ok, r.Recovery);
+        }
+
+        [Fact] public void BootGuard_Failure_Returns1_AndStillWritesFile()
+        {
+            _ctx.BootGuardFile = Path.Combine(_dir, "bg", "boot-guard.txt");
+            _cmd.Results["reagentc.exe /enable"] = new CommandResult { ExitCode = 2, Output = "" };
+            Assert.Equal(1, Run(out _, "--boot-guard"));
+            Assert.Equal(OpTicX.Engine.Install.BootOutcome.Failed, OpTicX.Engine.Install.BootGuardResult.Load(_ctx.BootGuardFile).Recovery);
+        }
+
+        [Fact] public void BootGuard_ValidateArgs()
+        {
+            Assert.True(Cli.ValidateArgs(new[] { "--boot-guard" }));
+            Assert.False(Cli.ValidateArgs(new[] { "--boot-guard", "--profile", "x" }));
+        }
+
         private int Run(out string output, params string[] args)
         {
             var w = new StringWriter();
@@ -223,9 +247,82 @@ namespace OpTicX.Engine.Tests
             Assert.Equal(0, _changes["a-id"].Writes);
         }
 
+        const string RunOnceKey = @"HKCU\Software\Microsoft\Windows\CurrentVersion\RunOnce";
+
+        private FakeRegistry ArmFinish(string profile = "competitivo")
+        {
+            var reg = new FakeRegistry();
+            var root = new DirectoryInfo(Directory.GetCurrentDirectory());
+            while (root != null && !File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;
+            _ctx.NotesText = OpTicX.Engine.Install.InstallNotesText.Load(Path.Combine(root.FullName, "catalog-notes", "install-notes.yml"));
+            _ctx.DesktopDir = Path.Combine(_dir, "desktop");
+            Directory.CreateDirectory(_ctx.DesktopDir);
+            _ctx.Registry = reg;
+            _ctx.BootGuardFile = Path.Combine(_dir, "boot-guard.txt");
+            new OpTicX.Engine.Install.BootGuardResult { Menu = OpTicX.Engine.Install.BootOutcome.Ok, Recovery = OpTicX.Engine.Install.BootOutcome.Ok }.Save(_ctx.BootGuardFile);
+            Directory.CreateDirectory(Path.GetDirectoryName(_ctx.ProfileFile));
+            File.WriteAllText(_ctx.ProfileFile, profile);
+            SetSession(profile);
+            return reg;
+        }
+
+        [Fact] public void Finish_WritesNotesToDesktop_AndRunOnce()
+        {
+            var reg = ArmFinish();
+            Assert.Equal(0, Run(out _, "--finish", "--lang", "es"));
+            var path = Path.Combine(_ctx.DesktopDir, "Notas de OpTicX.txt");
+            Assert.True(File.Exists(path));
+            Assert.Equal("notepad.exe \"" + path + "\"", reg.Values[FakeRegistry.K(RunOnceKey, "OpTicXNotes")]);
+            Assert.False(File.Exists(_ctx.BootGuardFile));
+            Assert.False(File.Exists(_ctx.SessionFile));
+        }
+
+        [Fact] public void Finish_LangEn_WritesEnglishFile()
+        {
+            ArmFinish();
+            Assert.Equal(0, Run(out _, "--finish", "--lang", "en"));
+            Assert.True(File.Exists(Path.Combine(_ctx.DesktopDir, "OpTicX notes.txt")));
+            Assert.False(File.Exists(Path.Combine(_ctx.DesktopDir, "Notas de OpTicX.txt")));
+        }
+
+        [Fact] public void Finish_NoLang_UsesUiCultureFallback()
+        {
+            var saved = System.Threading.Thread.CurrentThread.CurrentUICulture;
+            try
+            {
+                ArmFinish();
+                System.Threading.Thread.CurrentThread.CurrentUICulture = new System.Globalization.CultureInfo("es-ES");
+                Assert.Equal(0, Run(out _, "--finish"));
+                Assert.True(File.Exists(Path.Combine(_ctx.DesktopDir, "Notas de OpTicX.txt")));
+                System.Threading.Thread.CurrentThread.CurrentUICulture = new System.Globalization.CultureInfo("en-US");
+                Assert.Equal(0, Run(out _, "--finish"));
+                Assert.True(File.Exists(Path.Combine(_ctx.DesktopDir, "OpTicX notes.txt")));
+            }
+            finally { System.Threading.Thread.CurrentThread.CurrentUICulture = saved; }
+        }
+
+        [Fact] public void Finish_DesktopLocked_Returns1_AndStillDeletesSession()
+        {
+            ArmFinish();
+            using (new FileStream(Path.Combine(_ctx.DesktopDir, "Notas de OpTicX.txt"), FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                Assert.Equal(1, Run(out var output, "--finish", "--lang", "es"));
+                Assert.Contains("ERROR", output);
+            }
+            Assert.False(File.Exists(_ctx.SessionFile));
+        }
+
+        [Fact] public void Finish_ValidateArgs()
+        {
+            Assert.True(Cli.ValidateArgs(new[] { "--finish" }));
+            Assert.True(Cli.ValidateArgs(new[] { "--finish", "--lang", "es" }));
+            Assert.True(Cli.ValidateArgs(new[] { "--finish", "--lang", "en" }));
+            Assert.False(Cli.ValidateArgs(new[] { "--finish", "--lang", "fr" }));
+        }
+
         [Fact] public void Finish_DeletesSession()
         {
-            SetSession("seguro");
+            ArmFinish("seguro");
             Assert.Equal(0, Run(out _, "--finish"));
             Assert.False(File.Exists(_ctx.SessionFile));
         }

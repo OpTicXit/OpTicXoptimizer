@@ -219,6 +219,23 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("--prepare --profile torneo", prepares[1]); // a stale second-page choice loses to the first page
         }
 
+        [Theory]
+        [InlineData("es")]
+        [InlineData("en")]
+        public void Generate_BootGuardAfterBegin_AndFinishWithLang_BothLogOnly(string lang)
+        {
+            var g = PlaybookGenerator.Generate(Cat(T("a", "network", "seguro")), Text(("network", "review")), lang, "1");
+            var runs = Actions(g.MainYml).Where(a => a.tag == "run").Select(a => a.body).ToList();
+            var guard = runs.Single(r => S(r, "args") == "--boot-guard");
+            Assert.Equal(runs.FindIndex(r => S(r, "args") == "--begin") + 1, runs.IndexOf(guard));
+            Assert.False(guard.Children.ContainsKey(new YamlScalarNode("option")));
+            Assert.Equal("log", S((YamlMappingNode)guard.Children[new YamlScalarNode("handleExitCodes")], "!0"));
+            var fin = runs.Last();
+            Assert.Equal("--finish --lang " + lang, S(fin, "args"));
+            Assert.Equal("log", S((YamlMappingNode)fin.Children[new YamlScalarNode("handleExitCodes")], "!0"));
+            Assert.DoesNotContain("Overhaul", g.Conf);
+        }
+
         [Fact]
         public void Generate_AllRunsElevatedFromExecutables()
         {
@@ -232,9 +249,9 @@ namespace OpTicX.Engine.Tests
                 Assert.Equal("true", S(r, "exeDir"));
             });
             var args = runs.Select(r => S(r, "args")).ToList();
-            Assert.Equal(new[] { "--install", "--begin" }, args.Take(2));
-            Assert.Equal("--finish", args.Last());
-            Assert.Equal(1 + 1 + 5 + 5 + 4 + 1, runs.Count); // install, begin, 5 prepares, network x5, print x4, finish
+            Assert.Equal(new[] { "--install", "--begin", "--boot-guard" }, args.Take(3));
+            Assert.Equal("--finish --lang en", args.Last());
+            Assert.Equal(1 + 1 + 1 + 5 + 5 + 4 + 1, runs.Count); // install, begin, boot-guard, 5 prepares, network x5, print x4, finish
             Assert.Equal("writeStatus", actions[0].tag);
             Assert.Equal("halt", S((YamlMappingNode)runs[0].Children[new YamlScalarNode("handleExitCodes")], "!0"));
             var apply = runs.Single(r => S(r, "args") == "--apply-group services-print --profile competitivo");
