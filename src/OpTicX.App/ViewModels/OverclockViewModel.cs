@@ -125,7 +125,7 @@ namespace OpTicX.App.ViewModels
 
         void ApplySample()
         {
-            var h = Live.History;
+            var h = Live.Recent(60);
             LiveCpuPoints = h.Where(x => x.Cpu.HasValue).Select(x => Clamp(x.Cpu.Value / 100)).ToList();
             LiveGpuPoints = h.Where(x => x.Gpu.HasValue).Select(x => Clamp(x.Gpu.Value / 100)).ToList();
             LiveRamPoints = totalRam > 0 ? h.Where(x => x.AvailableRam.HasValue).Select(x => Clamp(1 - (double)x.AvailableRam.Value / totalRam)).ToList() : new List<double>();

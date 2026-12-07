@@ -15,7 +15,7 @@ namespace OpTicX.Engine.SystemAccess
     /// <summary>Samples read-only counters once a second. Sampled is raised on a thread-pool thread.</summary>
     public class LiveReadings : IDisposable
     {
-        private const int MaxHistory = 60;
+        private const int MaxHistory = 300; // 5 minutes for the Live monitor; Home and Overclock draw Recent(60)
         private readonly ILiveCounters _counters;
         private readonly Func<IReadOnlyList<DriveUsage>> _drives;
         private readonly Func<TimeSpan, Action, IDisposable> _timerFactory;
@@ -40,6 +40,7 @@ namespace OpTicX.Engine.SystemAccess
 
         public LiveSample Last { get { lock (_gate) return _history.Count == 0 ? null : _history[_history.Count - 1]; } }
         public IReadOnlyList<LiveSample> History { get { lock (_gate) return _history.ToList(); } }
+        public IReadOnlyList<LiveSample> Recent(int n) { lock (_gate) return _history.Skip(Math.Max(0, _history.Count - n)).ToList(); }
         public bool IsRunning { get { lock (_gate) return _running; } }
 
         public IReadOnlyList<DriveUsage> Drives()

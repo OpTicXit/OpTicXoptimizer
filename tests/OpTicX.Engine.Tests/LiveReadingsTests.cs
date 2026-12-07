@@ -51,15 +51,19 @@ namespace OpTicX.Engine.Tests
         }
 
         [Fact]
-        public void History_KeepsLast60()
+        public void History_KeepsLast300_RecentGivesTail()
         {
             var c = new FakeCounters();
             var r = Make(c, out var timers);
             r.Start(); timers[0].Fire(); timers[0].Fire(); // first read is the dropped warm-up
-            for (int i = 1; i <= 70; i++) { c.Cpu = i; timers[0].Fire(); }
-            Assert.Equal(60, r.History.Count);
-            Assert.Equal(70, r.History[59].Cpu);
+            for (int i = 1; i <= 310; i++) { c.Cpu = i; timers[0].Fire(); }
+            Assert.Equal(300, r.History.Count);
+            Assert.Equal(310, r.History[299].Cpu);
             Assert.Equal(11, r.History[0].Cpu);
+            var tail = r.Recent(60);
+            Assert.Equal(60, tail.Count);
+            Assert.Equal(251, tail[0].Cpu);
+            Assert.Equal(310, tail[59].Cpu);
         }
 
         [Fact]
