@@ -102,6 +102,25 @@ public class UpdateViewModelTests
         Assert.Same(vm.Updates, vm.Settings.Updates);
     }
 
+    [Fact]
+    public async Task Main_UpdateBanner_ShowsOnEveryPage_UntilNotNow_AndANewCheckBringsItBack()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName());
+        var vm = new MainViewModel(() => MainWindowSmokeTests.FakeCtx(dir), Loc(),
+            updateChecker: () => Checker(FakeUpdateSource.Full("v0.3.0", "0.3.0")));
+        Assert.False(vm.ShowUpdateBanner);
+        await vm.Updates.CheckAsync(true);
+        vm.Navigate.Execute(Page.Drivers);
+        Assert.True(vm.ShowUpdateBanner);
+        vm.HideUpdateBanner.Execute(null);
+        Assert.False(vm.ShowUpdateBanner);
+        vm.Navigate.Execute(Page.Home);
+        Assert.False(vm.ShowUpdateBanner);
+        Assert.Equal(1, vm.NotificationCount); // still offered by the bell and Ajustes
+        await vm.Updates.CheckAsync(false); // "Buscar actualizaciones"
+        Assert.True(vm.ShowUpdateBanner);
+    }
+
     static async Task WaitFor(Func<bool> cond)
     {
         for (var i = 0; i < 200 && !cond(); i++) await Task.Delay(10);

@@ -327,7 +327,7 @@
             </Grid>
             <Grid Grid.Row="1" Margin="24,8,24,24">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                <!-- New version banner, on Inicio only -->
+                <!-- New version banner, on every page until "Ahora no" -->
                 <Border Margin="0,0,0,12" Padding="16,10">
                     <Border.Style>
                         <Style TargetType="Border" BasedOn="{StaticResource Card}">
@@ -338,6 +338,8 @@
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Content="{DynamicResource Update.InstallNow}" Command="{Binding Updates.Install}" Style="{StaticResource PrimaryButton}"
                                 AutomationProperties.Name="{DynamicResource Update.InstallNow}"/>
+                        <Button DockPanel.Dock="Right" Content="{DynamicResource Update.Later}" Command="{Binding HideUpdateBanner}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
+                                AutomationProperties.Name="{DynamicResource Update.Later}"/>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
                             <TextBlock Text="{Binding Updates.AvailableText}" Style="{StaticResource CardTitle}"/>
                             <TextBlock Text="{Binding Updates.StatusText}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>

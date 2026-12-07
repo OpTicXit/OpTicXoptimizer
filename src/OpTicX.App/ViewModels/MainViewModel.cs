@@ -64,7 +64,7 @@ namespace OpTicX.App.ViewModels
             Search = new RelayCommand(_ => { Catalog.Search = SearchText; Catalog.Filter = CatalogFilter.All; CurrentPage = Page.Catalog; }, _ => IsLoaded);
             OpenNotifications = new RelayCommand(_ =>
             {
-                if (Updates.HasUpdate && !Catalog.Rows.Any(r => r.Status == RowStatus.Error || r.Status == RowStatus.RevertedByWindows)) { CurrentPage = Page.Home; return; }
+                if (Updates.HasUpdate && !Catalog.Rows.Any(r => r.Status == RowStatus.Error || r.Status == RowStatus.RevertedByWindows)) { UpdateBannerHidden = false; CurrentPage = Page.Home; return; }
                 Catalog.Filter = Catalog.Rows.Any(r => r.Status == RowStatus.Error) ? CatalogFilter.Error : CatalogFilter.RevertedByWindows;
                 CurrentPage = Page.Catalog;
             }, _ => IsLoaded);
@@ -74,7 +74,9 @@ namespace OpTicX.App.ViewModels
                 updateChecker ?? (() => new UpdateChecker(new GitHubUpdateSource(), current)),
                 stageUpdate ?? (u => new UpdateInstaller(new GitHubUpdateSource(), UpdateInstaller.DefaultUpdatesRoot, UpdateSignature.EmbeddedPublicKeys(), SecureDataDirectory.Ensure).Stage(u)),
                 startSelfUpdate ?? (_ => { }), runner, localizer, t => Toast?.Invoke(t), s => Context?.Log?.Invoke(s));
-            Updates.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(UpdateViewModel.HasUpdate)) { Raise(nameof(NotificationCount)); Raise(nameof(ShowUpdateBanner)); } };
+            // A new check result (startup or "Buscar actualizaciones") shows the banner again after "Ahora no".
+            Updates.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(UpdateViewModel.HasUpdate)) { Raise(nameof(NotificationCount)); UpdateBannerHidden = false; } };
+            HideUpdateBanner = new RelayCommand(_ => UpdateBannerHidden = true);
             Settings.Updates = Updates;
             if (Context?.Wallpaper != null)
                 Settings.Personalization = new PersonalizationViewModel(Context.Wallpaper, Context.WallpaperSource, localizer, t => Toast?.Invoke(t));
@@ -112,7 +114,11 @@ namespace OpTicX.App.ViewModels
         }
 
         public UpdateViewModel Updates { get; }
-        public bool ShowUpdateBanner => Updates.HasUpdate && currentPage == Page.Home;
+        // The banner shows on every page until "Ahora no"; the bell and Ajustes still offer the update.
+        public bool ShowUpdateBanner => Updates.HasUpdate && !updateBannerHidden;
+        bool updateBannerHidden;
+        bool UpdateBannerHidden { get => updateBannerHidden; set { updateBannerHidden = value; Raise(nameof(ShowUpdateBanner)); } }
+        public ICommand HideUpdateBanner { get; }
 
         // Start-up arguments from the self-update hand-off.
         public void OnStartupArgs(string[] args)
@@ -191,7 +197,7 @@ namespace OpTicX.App.ViewModels
         public Page CurrentPage
         {
             get => currentPage;
-            private set { if (Set(ref currentPage, value)) { if (value == Page.Home) home?.Refresh(); RaiseStatus(); Raise(nameof(CurrentContent)); Raise(nameof(ShowUpdateBanner)); UpdateLive(); } }
+            private set { if (Set(ref currentPage, value)) { if (value == Page.Home) home?.Refresh(); RaiseStatus(); Raise(nameof(CurrentContent)); UpdateLive(); } }
         }
 
         // Catalog, Home and Profiles are built on first visit (they read system state) and share the catalog rows.

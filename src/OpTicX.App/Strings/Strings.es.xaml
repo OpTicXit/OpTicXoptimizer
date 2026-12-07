@@ -472,6 +472,7 @@
     <sys:String x:Key="Update.UpToDate">Ya tienes la última versión.</sys:String>
     <sys:String x:Key="Update.CheckFailed">No se pudo comprobar. Revisa la conexión a internet.</sys:String>
     <sys:String x:Key="Update.Available">Hay una versión nueva de OpTicX ({0}).</sys:String>
+    <sys:String x:Key="Update.Later">Ahora no</sys:String>
     <sys:String x:Key="Update.InstallNow">Instalar ahora</sys:String>
     <sys:String x:Key="Update.Installing">Descargando y comprobando la firma…</sys:String>
     <sys:String x:Key="Update.Rejected.signature">La actualización no está firmada por OpTicX; no se instaló nada.</sys:String>
