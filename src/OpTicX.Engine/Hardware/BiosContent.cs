@@ -34,7 +34,8 @@ namespace OpTicX.Engine.Hardware
                 var c = new DeserializerBuilder().WithNamingConvention(HyphenatedNamingConvention.Instance).Build()
                     .Deserialize<BiosContent>(File.ReadAllText(file));
                 if (c?.Items == null) return Empty;
-                c.Items = c.Items.Where(i => i != null && !string.IsNullOrEmpty(i.Id)).ToList();
+                // An item missing any text is dropped: the page would have nothing to show for it.
+                c.Items = c.Items.Where(i => i != null && !string.IsNullOrEmpty(i.Id) && new[] { i.Name, i.What, i.Advice, i.Where }.All(t => t != null)).ToList();
                 return c;
             }
             catch (Exception) { return Empty; }

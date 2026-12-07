@@ -51,16 +51,14 @@ namespace OpTicX.App.ViewModels
             ui = SynchronizationContext.Current;
             RebootToFirmware = new RelayCommand(_ => Reboot(), _ => CanReboot);
             OpenGuide = new RelayCommand(_ => openOverclock?.Invoke());
-            Refresh = new RelayCommand(_ => Load(), _ => !loading);
             loc.LanguageChanged += (s, e) => Render();
             Load();
         }
 
         public RelayCommand RebootToFirmware { get; }
         public ICommand OpenGuide { get; }
-        public RelayCommand Refresh { get; }
         public Task LoadTask { get; private set; }
-        public bool IsLoading { get => loading; private set { if (Set(ref loading, value)) Refresh?.RaiseCanExecuteChanged(); } }
+        public bool IsLoading { get => loading; private set => Set(ref loading, value); }
         public FirmwareInfo Info { get => info; private set { if (Set(ref info, value)) RaiseInfo(); } }
         public IReadOnlyList<BiosItemRow> Items { get => items; private set => Set(ref items, value); }
         public bool CanReboot => info?.Uefi == true;
@@ -81,7 +79,6 @@ namespace OpTicX.App.ViewModels
         {
             foreach (var p in new[] { nameof(Board), nameof(Bios), nameof(BiosDate), nameof(BootMode), nameof(SecureBoot), nameof(CanReboot) }) Raise(p);
             RebootToFirmware?.RaiseCanExecuteChanged(); // RelayCommand is not hooked to CommandManager
-            Refresh?.RaiseCanExecuteChanged();
         }
 
         void Post(Action a) { if (ui != null) ui.Post(_ => a(), null); else a(); }

@@ -9,8 +9,8 @@ items:
       es: Sin perfil, la RAM arranca a una velocidad segura y más baja que la que pone en el módulo.
       en: Without a profile, RAM starts at a safe speed that is lower than the one printed on the module.
     advice:
-      es: Actívalo y elige el primer perfil. Es la mejora más grande y segura que se puede hacer en la BIOS.
-      en: Turn it on and choose the first profile. It is the biggest and safest gain you can make in the BIOS.
+      es: Actívalo y elige el primer perfil. Suele ser la mejora más notable de la BIOS. Si el PC se vuelve inestable, prueba el segundo perfil o desactívalo.
+      en: Turn it on and choose the first profile. It is usually the most noticeable gain in the BIOS. If the PC becomes unstable, try the second profile or turn it off.
     where:
       es: Suele estar en la pantalla principal o en el menú de overclock (AI Tweaker, OC, Tweaker u OC Tweaker).
       en: It is usually on the main screen or in the overclocking menu (AI Tweaker, OC, Tweaker or OC Tweaker).
@@ -19,11 +19,11 @@ items:
       es: Arranque seguro y TPM 2.0
       en: Secure Boot and TPM 2.0
     what:
-      es: Impiden que arranque software no firmado antes que Windows. Windows 11 y algunos antitrampas de juegos en línea los piden.
-      en: They stop unsigned software from starting before Windows. Windows 11 and some online game anti-cheats require them.
+      es: El arranque seguro impide que arranque software no firmado antes que Windows; el TPM guarda claves de cifrado y de inicio de sesión. Windows 11 los necesita y algunos antitrampas de juegos en línea exigen tenerlos activados.
+      en: Secure Boot stops unsigned software from starting before Windows; the TPM stores encryption and sign-in keys. Windows 11 needs them and some online game anti-cheats require them to be on.
     advice:
-      es: Déjalos activados. Si un juego se queja de que faltan, actívalos en la BIOS.
-      en: Keep them on. If a game complains that they are missing, turn them on in the BIOS.
+      es: Déjalos activados. Si un juego se queja de que faltan, actívalos en la BIOS. El estado de esta fila solo comprueba el arranque seguro.
+      en: Keep them on. If a game complains that they are missing, turn them on in the BIOS. The state on this row only checks Secure Boot.
     where:
       es: Arranque seguro suele estar en Boot o Security. El TPM aparece como fTPM (AMD) o PTT (Intel), en Advanced o Security.
       en: Secure Boot is usually under Boot or Security. The TPM shows up as fTPM (AMD) or PTT (Intel), under Advanced or Security.

@@ -19,13 +19,13 @@ namespace OpTicX.App.Monitor
     public class GpuMetrics
     {
         public string Name { get; set; }
-        public Metric Load { get; set; }
-        public Metric Temp { get; set; }
-        public Metric Hotspot { get; set; }
-        public Metric Core { get; set; }
-        public Metric Mem { get; set; }
-        public Metric Power { get; set; }
-        public Metric Fan { get; set; }
+        public Metric Load { get; set; } = new Metric();
+        public Metric Temp { get; set; } = new Metric();
+        public Metric Hotspot { get; set; } = new Metric();
+        public Metric Core { get; set; } = new Metric();
+        public Metric Mem { get; set; } = new Metric();
+        public Metric Power { get; set; } = new Metric();
+        public Metric Fan { get; set; } = new Metric();
         public string Vram { get; set; } = MonitorSeries.Dash;
     }
 

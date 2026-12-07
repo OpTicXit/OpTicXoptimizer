@@ -38,6 +38,8 @@ namespace OpTicX.Engine.Hardware
             Wmi("SELECT Manufacturer, SMBIOSBIOSVersion, ReleaseDate FROM Win32_BIOS", o =>
             { f.BiosMaker = Str(o, "Manufacturer"); f.BiosVersion = Str(o, "SMBIOSBIOSVersion"); f.BiosDate = FirmwareInfo.ParseWmiDate(Str(o, "ReleaseDate")); });
             Wmi("SELECT VirtualizationFirmwareEnabled FROM Win32_Processor", o => { if (o["VirtualizationFirmwareEnabled"] is bool b) f.Virtualization = b; });
+            // With a hypervisor running (Hyper-V, WSL2, VBS / Memory integrity) the processor reports false although it is on in the BIOS.
+            Wmi("SELECT HypervisorPresent FROM Win32_ComputerSystem", o => { if (o["HypervisorPresent"] is bool h && h) f.Virtualization = true; });
             ReadFlags(f);
             return f;
         }

@@ -60,6 +60,14 @@ public class BiosTests
             }
     }
 
+    [Fact] public void BiosContent_ItemWithMissingText_IsDropped()
+    {
+        var f = Path.Combine(Path.GetTempPath(), "bios-" + Guid.NewGuid() + ".yml");
+        File.WriteAllText(f, string.Join("\n", "items:", "  - id: a", "    name: { es: n, en: n }", "    what: { es: w, en: w }", "    advice: { es: a, en: a }",
+            "    where: { es: x, en: x }", "  - id: b", "    name: { es: n, en: n }"));
+        try { Assert.Equal(new[] { "a" }, BiosContent.Load(f).Items.Select(i => i.Id).ToArray()); } finally { File.Delete(f); }
+    }
+
     [Fact] public void BiosContent_MissingFile_IsEmpty()
     {
         Assert.Empty(BiosContent.Load(Path.Combine(Path.GetTempPath(), "nope-" + Guid.NewGuid() + ".yml")).Items);

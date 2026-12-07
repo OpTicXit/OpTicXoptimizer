@@ -51,6 +51,8 @@ public class MonitorSeriesTests
         Assert.Single(f.Gpus);
         Assert.Null(f.Gpus[0].Name);
         Assert.Equal("40 %", f.Gpus[0].Load.Value);
+        foreach (var m in new[] { f.Gpus[0].Temp, f.Gpus[0].Hotspot, f.Gpus[0].Core, f.Gpus[0].Mem, f.Gpus[0].Power, f.Gpus[0].Fan })
+        { Assert.NotNull(m); Assert.False(m.HasData); Assert.Equal("—", m.Value); } // hidden rows, never blank ones
     }
 
     [Fact] public void Series_MissingSamplesSkipped()
