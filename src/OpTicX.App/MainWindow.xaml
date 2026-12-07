@@ -292,6 +292,34 @@
                         </StackPanel>
                     </Border>
                 </Grid>
+                <!-- First-run guide: a card over the real page; never blocks it and never applies anything. -->
+                <Border Grid.Row="1" DataContext="{Binding Guide}" Width="380" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                        Margin="0,0,28,28" Padding="20" BorderBrush="{StaticResource Accent.Primary}" AutomationProperties.Name="{Binding Title}">
+                    <Border.Style>
+                        <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding IsOpen}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.6" Color="#000000"/></Border.Effect>
+                    <StackPanel>
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Counter}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource Nav.Guide}" Style="{StaticResource SectionLabel}" Foreground="{StaticResource Accent.Light}"/>
+                        </DockPanel>
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource CardTitle}" FontSize="18" Margin="0,8,0,6"/>
+                        <TextBlock Text="{Binding Body}" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="20"/>
+                        <DockPanel Margin="0,16,0,0">
+                            <Button DockPanel.Dock="Left" Content="{DynamicResource Guide.Skip}" Command="{Binding Skip}" Style="{StaticResource SecondaryButton}" Background="Transparent" BorderBrush="Transparent"
+                                    Padding="4,8" AutomationProperties.Name="{DynamicResource Guide.Skip}"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="{DynamicResource Guide.Back}" Command="{Binding Back}" IsEnabled="{Binding CanGoBack}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
+                                        AutomationProperties.Name="{DynamicResource Guide.Back}"/>
+                                <Button Content="{Binding NextText}" Command="{Binding Next}" Style="{StaticResource PrimaryButton}" AutomationProperties.Name="{Binding NextText}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
                 <ctl:ToastHost Grid.RowSpan="2" x:Name="Toasts" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
             </Grid>
         </Grid>

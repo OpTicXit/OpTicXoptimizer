@@ -58,6 +58,11 @@ public class ScreenshotRender
             vm.Settings.UserFolder = @"C:\Users\Usuario\AppData\Local\OpTicXoptimizer"; // neutral, never the real user path
             var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
             w.Show(); Wait(300);
+            if (vm.Guide.IsOpen) { vm.Guide.Next.Execute(null); vm.Guide.Next.Execute(null); Wait(900); w.Width = 1366; w.Height = 768; w.UpdateLayout(); Wait(400);
+                var g = new System.Windows.Media.Imaging.RenderTargetBitmap(1366, 768, 96, 96, System.Windows.Media.PixelFormats.Pbgra32); g.Render(w);
+                var ge = new System.Windows.Media.Imaging.PngBitmapEncoder(); ge.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(g));
+                using (var fs = File.Create(Path.Combine(outDir, "guia-1366x768.png"))) ge.Save(fs);
+                vm.Guide.Skip.Execute(null); }
             var names = new Dictionary<Page, string> { { Page.Home, "inicio" }, { Page.Catalog, "optimizacion" }, { Page.Profiles, "perfiles" }, { Page.Power, "energia" }, { Page.Drivers, "controladores" }, { Page.Overclock, "overclock" }, { Page.Mouse, "raton" }, { Page.Settings, "ajustes" } };
             foreach (var kv in names)
             {

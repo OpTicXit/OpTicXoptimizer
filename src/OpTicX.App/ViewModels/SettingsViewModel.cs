@@ -47,6 +47,7 @@ namespace OpTicX.App.ViewModels
         public string DataFolder { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer");
         public string UserFolder { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpTicXoptimizer");
         public ICommand SetLanguage { get; }
+        public ICommand ReplayGuide { get; set; }
         public ICommand OpenLog { get; }
         public ICommand RevertAll { get; }
 

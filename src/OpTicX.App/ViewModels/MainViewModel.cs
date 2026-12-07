@@ -72,8 +72,16 @@ namespace OpTicX.App.ViewModels
             if (Context?.Wallpaper != null)
                 Settings.Personalization = new PersonalizationViewModel(Context.Wallpaper, Context.WallpaperSource, localizer, t => Toast?.Invoke(t));
             Welcome = WelcomeViewModel.TryLoad(Context?.WelcomeFile, localizer, p => { if (IsLoaded || p == Page.Settings) CurrentPage = p; }, OpenInstallNotes,
-                () => Welcome = null, s => Context?.Log?.Invoke(s));
+                () => { Welcome = null; if (guideAfterWelcome) { guideAfterWelcome = false; Guide.Open(); } }, s => Context?.Log?.Invoke(s));
+            // The tour lives next to the welcome marker; it opens once, after the welcome panel when there is one.
+            var guideMarker = string.IsNullOrEmpty(Context?.WelcomeFile) ? null : System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Context.WelcomeFile), "guide-seen.txt");
+            Guide = new GuideViewModel(guideMarker, localizer, p => { if (IsLoaded || p == Page.Settings) CurrentPage = p; }, s => Context?.Log?.Invoke(s));
+            Settings.ReplayGuide = new RelayCommand(_ => Guide.Open());
+            if (GuideViewModel.ShouldShow(guideMarker)) { if (Welcome == null) Guide.Open(); else guideAfterWelcome = true; }
         }
+
+        bool guideAfterWelcome;
+        public GuideViewModel Guide { get; }
 
         WelcomeViewModel welcome;
         public WelcomeViewModel Welcome { get => welcome; private set => Set(ref welcome, value); }

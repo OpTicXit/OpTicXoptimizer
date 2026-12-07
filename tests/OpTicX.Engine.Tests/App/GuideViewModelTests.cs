@@ -1,0 +1,73 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using OpTicX.App.Infrastructure;
+using OpTicX.App.ViewModels;
+using Xunit;
+
+public class GuideViewModelTests
+{
+    readonly string dir = Path.Combine(Path.GetTempPath(), "opticx-guide-" + Path.GetRandomFileName());
+    readonly List<Page> visited = new List<Page>();
+
+    GuideViewModel Make(string marker)
+    {
+        var loc = new Localizer(Path.Combine(dir, "language.txt"), new CultureInfo("es-ES"));
+        return new GuideViewModel(marker, loc, p => visited.Add(p));
+    }
+
+    string Marker => Path.Combine(dir, "guide-seen.txt");
+
+    [Fact]
+    public void ShowsOnlyWhileNoMarker()
+    {
+        Assert.True(GuideViewModel.ShouldShow(Marker));
+        Assert.False(GuideViewModel.ShouldShow(null));
+        Directory.CreateDirectory(dir); File.WriteAllText(Marker, "x");
+        Assert.False(GuideViewModel.ShouldShow(Marker));
+    }
+
+    [Fact]
+    public void Next_OpensEachStepPage_AndFinishWritesMarker()
+    {
+        var g = Make(Marker);
+        g.Open();
+        Assert.True(g.IsOpen); Assert.Equal(0, g.Index); Assert.False(g.CanGoBack);
+        Assert.Equal("1 / " + GuideViewModel.Count, g.Counter);
+        Assert.Equal("Guide.Welcome.Title", g.Title);
+        Assert.Empty(visited); // the opening step stays on the current page
+        g.Next.Execute(null);
+        Assert.Equal(new[] { Page.Home }, visited);
+        while (!g.IsLast) g.Next.Execute(null);
+        Assert.Equal(Page.Settings, visited[visited.Count - 1]);
+        Assert.Equal("Guide.Finish", g.NextText);
+        g.Next.Execute(null);
+        Assert.False(g.IsOpen);
+        Assert.True(File.Exists(Marker));
+    }
+
+    [Fact]
+    public void Back_OnFirstStepDoesNothing_SkipClosesAndRemembers()
+    {
+        var g = Make(Marker);
+        g.Open();
+        g.Back.Execute(null);
+        Assert.Equal(0, g.Index);
+        g.Next.Execute(null); g.Next.Execute(null); g.Back.Execute(null);
+        Assert.Equal(1, g.Index);
+        g.Skip.Execute(null);
+        Assert.False(g.IsOpen);
+        Assert.False(GuideViewModel.ShouldShow(Marker));
+        g.Open(); // Settings can start it again
+        Assert.True(g.IsOpen); Assert.Equal(0, g.Index);
+    }
+
+    [Fact]
+    public void UnwritableMarker_DoesNotThrow()
+    {
+        var g = Make("Z:\\no\\such\\drive\\" + new string('x', 300) + "\\guide.txt");
+        g.Open();
+        g.Skip.Execute(null);
+        Assert.False(g.IsOpen);
+    }
+}

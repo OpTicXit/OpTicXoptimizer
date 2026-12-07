@@ -28,6 +28,9 @@
                         <Button Content="{DynamicResource Lang.En}" Style="{StaticResource LangButton}"
                                 CommandParameter="en" AutomationProperties.Name="{DynamicResource Lang.En}"/>
                     </StackPanel>
+                    <TextBlock Text="{DynamicResource Guide.ReplayInfo}" Style="{StaticResource Caption}" Margin="0,16,0,8"/>
+                    <Button Content="{DynamicResource Guide.Replay}" Command="{Binding ReplayGuide}" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left"
+                            AutomationProperties.Name="{DynamicResource Guide.Replay}"/>
                 </StackPanel>
             </Border>
             <WrapPanel Margin="0,12,0,0">
