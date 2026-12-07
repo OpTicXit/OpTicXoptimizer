@@ -34,6 +34,8 @@ namespace OpTicX.Engine.Engine
         public IHardwareSource Hardware;
         public IDisplayModes Displays;
         public OverclockContent OverclockContent;
+        public global::OpTicX.Engine.Hardware.IFirmwareSource Firmware;
+        public global::OpTicX.Engine.Hardware.BiosContent BiosContent;
         public MacmClient Macm;
         public GpuStepper GpuStepper;
         public string BootGuardFile; // result of the last --boot-guard run
@@ -108,6 +110,8 @@ namespace OpTicX.Engine.Engine
             Hardware = new WmiHardwareSource();
             Displays = new WindowsDisplayModes();
             OverclockContent = OverclockContent.Load(Path.Combine(notesDir, "overclock.yml"));
+            Firmware = new global::OpTicX.Engine.Hardware.WindowsFirmwareSource(Registry ?? new WindowsRegistry());
+            BiosContent = global::OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(notesDir, "bios.yml"));
             Macm = new MacmClient(() => MappedMacmView.TryOpen(), Log);
             GpuStepper = new GpuStepper(Macm, new EventLogStability(Log), Path.Combine(DataDir, "overclock-state.yml"), Log, () => DateTime.UtcNow);
             return this;

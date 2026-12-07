@@ -36,7 +36,8 @@ namespace OpTicX.App.ViewModels
         readonly Func<LiveReadings> liveFactory;
         readonly string userName;
         LiveReadings live;
-        MonitorViewModel monitor; // one per app, owned here (Overclock shares it later)
+        MonitorViewModel monitor;
+        BiosViewModel bios; // one per app, owned here (Overclock shares it later)
 
         public MainViewModel(Func<CliContext> loadContext, Localizer localizer, Func<string, bool> confirm = null, Func<LiveReadings> liveFactory = null, string userName = null,
             Func<UpdateChecker> updateChecker = null, Func<AvailableUpdate, string> stageUpdate = null, Action<string> startSelfUpdate = null)
@@ -259,6 +260,8 @@ namespace OpTicX.App.ViewModels
             : currentPage == Page.Network && IsLoaded ? network ?? (network = new NetworkViewModel(Catalog.Rows, Localizer, NetworkReader, Pinger,
                     Context.Commands, t => Toast?.Invoke(t)))
             : currentPage == Page.Monitor && IsLoaded ? monitor ?? (monitor = new MonitorViewModel(live ?? (live = liveFactory()), () => Context.System?.TotalRamBytes ?? 0, Localizer))
+            : currentPage == Page.Bios && IsLoaded ? bios ?? (bios = new BiosViewModel(Context.Firmware, Context.Hardware, Context.OverclockContent, Context.BiosContent, Context.Commands,
+                    confirm, () => Navigate.Execute(Page.Overclock), Localizer, t => Toast?.Invoke(t), null))
             : currentPage == Page.Mouse && IsLoaded ? mouse ?? (mouse = new MouseTestViewModel(Localizer, s => Context?.Log?.Invoke(s)))
             : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer))
             : currentPage == Page.Drivers && IsLoaded && Context.DriverStore != null && Context.DriverNotes != null && Context.DriverCleaner != null

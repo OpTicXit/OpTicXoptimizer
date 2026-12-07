@@ -1,0 +1,100 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using OpTicX.App.Infrastructure;
+using OpTicX.App.ViewModels;
+using OpTicX.Engine.Catalog;
+using OpTicX.Engine.Hardware;
+using OpTicX.Engine.Overclock;
+using OpTicX.Engine.SystemAccess;
+using OpTicX.Engine.Tests.Fakes;
+using Xunit;
+
+public class BiosViewModelTests
+{
+    class FakeFw : IFirmwareSource { public FirmwareInfo Info; public FirmwareInfo Read() => Info; }
+    class NoHw : IHardwareSource { public HardwareInfo Read() => new HardwareInfo(); }
+
+    readonly FakeCommandRunner run = new FakeCommandRunner();
+    readonly List<string> toasts = new List<string>();
+    readonly List<string> asked = new List<string>();
+    bool answer = true;
+
+    static Localizer Loc() => new Localizer(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opticx-" + System.IO.Path.GetRandomFileName(), "language.txt"), new System.Globalization.CultureInfo("en-US"));
+
+    static LocalizedText T(string s) => new LocalizedText { Es = s, En = s };
+
+    BiosViewModel Make(FirmwareInfo fw)
+    {
+        System.Threading.SynchronizationContext.SetSynchronizationContext(null);
+        var content = new BiosContent { Items = new[] { "xmp-expo", "secure-boot", "resizable-bar" }.Select(id => new BiosItem { Id = id, Name = T(id), What = T("w"), Advice = T("a"), Where = T("x") }).ToList() };
+        var vm = new BiosViewModel(new FakeFw { Info = fw }, new NoHw(), null, content, run, q => { asked.Add(q); return answer; }, null, Loc(), toasts.Add, () => new DateTime(2026, 12, 7));
+        Assert.True(vm.LoadTask.Wait(10000));
+        return vm;
+    }
+
+    string[] Calls() => run.Calls.Select(c => c.Key + "|" + c.Value).ToArray();
+
+    [Fact] public void Bios_Reboot_Confirmed_RunsShutdownFw()
+    {
+        var vm = Make(new FirmwareInfo { Uefi = true });
+        Assert.True(vm.RebootToFirmware.CanExecute(null));
+        vm.RebootToFirmware.Execute(null);
+        Assert.Single(asked);
+        Assert.Equal(new[] { "shutdown.exe|/r /fw /t 5" }, Calls());
+        Assert.Empty(toasts);
+    }
+
+    [Fact] public void Bios_Reboot_Declined_RunsNothing()
+    {
+        answer = false;
+        var vm = Make(new FirmwareInfo { Uefi = true });
+        vm.RebootToFirmware.Execute(null);
+        Assert.Single(asked);
+        Assert.Empty(run.Calls);
+    }
+
+    [Theory, InlineData(false), InlineData(null)]
+    public void Bios_Reboot_LegacyOrUnknown_CannotExecute_AndRunsNothing(bool? uefi)
+    {
+        var vm = Make(new FirmwareInfo { Uefi = uefi });
+        Assert.False(vm.RebootToFirmware.CanExecute(null));
+        vm.RebootToFirmware.Execute(null);
+        Assert.Empty(asked);
+        Assert.Empty(run.Calls);
+    }
+
+    [Fact] public void Bios_Reboot_Fails_ShowsToast()
+    {
+        run.Default = new CommandResult { ExitCode = 1, Output = "denied" };
+        var vm = Make(new FirmwareInfo { Uefi = true });
+        vm.RebootToFirmware.Execute(null);
+        Assert.Single(toasts);
+        Assert.Contains("denied", toasts[0]);
+    }
+
+    [Fact] public void Bios_Items_StatesFromFirmware_AndMissingValuesAreDashes()
+    {
+        var vm = Make(new FirmwareInfo { SecureBoot = false, BoardMaker = "ASUS" });
+        Assert.Equal(new[] { "xmp-expo", "secure-boot", "resizable-bar" }, vm.Items.Select(i => i.Id).ToArray());
+        Assert.Equal(BiosState.Unknown, vm.Items[0].State); // no RAM modules read
+        Assert.True(vm.Items[0].HasGuide);
+        Assert.Equal(BiosState.Check, vm.Items[1].State);
+        Assert.Equal(BiosState.Unknown, vm.Items[2].State);
+        Assert.Equal("ASUS", vm.Board);
+        Assert.Equal("—", vm.Bios);
+        Assert.Equal("—", vm.BiosDate);
+        Assert.Equal("—", vm.BootMode);
+    }
+
+    [Fact] public void Bios_FirmwareThrows_PageStillLoads()
+    {
+        System.Threading.SynchronizationContext.SetSynchronizationContext(null);
+        var vm = new BiosViewModel(new Throwing(), null, null, null, run, q => true, null, Loc(), toasts.Add, null);
+        Assert.True(vm.LoadTask.Wait(10000));
+        Assert.False(vm.CanReboot);
+        Assert.Empty(vm.Items);
+    }
+
+    class Throwing : IFirmwareSource { public FirmwareInfo Read() => throw new InvalidOperationException("wmi"); }
+}

@@ -53,6 +53,14 @@ public class MainViewModelTests
         Assert.False(live.IsRunning);
     }
 
+    [Fact]
+    public void Main_BiosPage_IsNotSoon()
+    {
+        var vm = new MainViewModel(() => LiveCtx(), Loc());
+        vm.Navigate.Execute(Page.Bios);
+        Assert.IsType<BiosViewModel>(vm.CurrentContent);
+    }
+
     static CliContext LiveCtx()
     {
         var c = Ctx(Valid());

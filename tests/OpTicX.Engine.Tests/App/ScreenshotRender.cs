@@ -54,7 +54,7 @@ public class ScreenshotRender
             var loc = new Localizer(Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("es-ES"));
             loc.Resource = k => app.TryFindResource(k) as string;
             var counters = new OpTicX.Engine.Tests.Fakes.FakeCounters(); var sensors = new FakeSensors(); System.Action liveTick = null;
-            var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30); return c; }, loc,
+            var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30); c.Firmware = new FakeFirmware(); c.BiosContent = OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(RepoRoot(), "catalog-notes", "bios.yml")); return c; }, loc,
                 liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(counters, () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => { liveTick = a; return new MemoryStream(); }, sensors), userName: "Usuario");
             vm.Settings.UserFolder = @"C:\Users\Usuario\AppData\Local\OpTicXoptimizer"; // neutral, never the real user path
             var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
@@ -100,6 +100,7 @@ public class ScreenshotRender
             vm.Navigate.Execute(Page.Monitor); Wait(300);
             for (int i = 0; i < 180; i++) { counters.Cpu = 25 + 20 * System.Math.Sin(i / 9.0); counters.Gpu = 60 + 25 * System.Math.Sin(i / 14.0); counters.Ram = (5L << 30) + (i % 40) * (20L << 20); liveTick?.Invoke(); }
             Wait(900); Shot("monitor");
+            vm.Navigate.Execute(Page.Bios); Wait(1200); Shot("bios");
             w.Width = 1366; w.Height = 768; w.UpdateLayout(); w.IsCompact = true; vm.Navigate.Execute(Page.Home); Wait(600); Shot("menu-plegado"); w.IsCompact = false;
             w.Close();
         }
@@ -125,6 +126,19 @@ public class ScreenshotRender
             s.Disks.Add(new OpTicX.Engine.SystemAccess.DiskSensors { Name = "Samsung SSD 980 1TB", TempC = 41, WearPercent = 3 });
             return s;
         }
+    }
+
+    class FakeFirmware : OpTicX.Engine.Hardware.IFirmwareSource
+    {
+        public OpTicX.Engine.Hardware.FirmwareInfo Read() => new OpTicX.Engine.Hardware.FirmwareInfo { BoardMaker = "ASUSTeK COMPUTER INC.", BoardModel = "TUF GAMING B550-PLUS",
+            BiosMaker = "American Megatrends Inc.", BiosVersion = "2803", BiosDate = new System.DateTime(2023, 4, 12), Uefi = true, SecureBoot = false, Virtualization = true };
+    }
+
+    static string RepoRoot()
+    {
+        var root = new DirectoryInfo(Directory.GetCurrentDirectory());
+        while (root != null && !File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;
+        return root.FullName;
     }
 
     class FakeNet : OpTicX.App.Network.INetworkReader

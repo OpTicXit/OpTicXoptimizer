@@ -567,8 +567,6 @@
     <sys:String x:Key="Soon.Services.Body">La lista de servicios con lo que hace cada uno, cuáles se pueden pasar a manual sin romper nada y una copia del estado original.</sys:String>
     <sys:String x:Key="Soon.Debloat.Subtitle">Aplicaciones preinstaladas.</sys:String>
     <sys:String x:Key="Soon.Debloat.Body">Quitar aplicaciones que vienen con Windows y no usas, con aviso de las que conviene conservar.</sys:String>
-    <sys:String x:Key="Soon.Bios.Subtitle">Ajustes de la placa base.</sys:String>
-    <sys:String x:Key="Soon.Bios.Body">Una guía de los ajustes de la BIOS que más influyen en el rendimiento, según tu placa. Solo explica: la BIOS se cambia a mano.</sys:String>
     <sys:String x:Key="Soon.Cleanup.Subtitle">Espacio en disco.</sys:String>
     <sys:String x:Key="Soon.Cleanup.Body">Archivos temporales, cachés y restos de actualizaciones, con el espacio que libera cada uno antes de borrar.</sys:String>
     <sys:String x:Key="Soon.Diagnostics.Subtitle">Comprobaciones del equipo.</sys:String>
@@ -626,4 +624,26 @@
     <sys:String x:Key="Monitor.Peak">máx.</sys:String>
     <sys:String x:Key="Monitor.Drives">Unidades</sys:String>
     <sys:String x:Key="Monitor.Free">{0} GB libres de {1} GB</sys:String>
+    <sys:String x:Key="Bios.Subtitle">Datos de tu placa y los ajustes de la BIOS que más importan. Aquí solo se explica: la BIOS se cambia a mano.</sys:String>
+    <sys:String x:Key="Bios.Board.Title">Tu placa</sys:String>
+    <sys:String x:Key="Bios.Board">Placa base</sys:String>
+    <sys:String x:Key="Bios.Version">BIOS</sys:String>
+    <sys:String x:Key="Bios.Date">Fecha de la BIOS</sys:String>
+    <sys:String x:Key="Bios.Mode">Modo de arranque</sys:String>
+    <sys:String x:Key="Bios.Mode.Uefi">UEFI</sys:String>
+    <sys:String x:Key="Bios.Mode.Legacy">Heredado (CSM)</sys:String>
+    <sys:String x:Key="Bios.SecureBoot">Arranque seguro</sys:String>
+    <sys:String x:Key="Bios.On">Activado</sys:String>
+    <sys:String x:Key="Bios.Off">Desactivado</sys:String>
+    <sys:String x:Key="Bios.Reboot">Reiniciar en la BIOS</sys:String>
+    <sys:String x:Key="Bios.Reboot.Hint">Reinicia el PC y entra directamente en la BIOS. Solo funciona en modo UEFI.</sys:String>
+    <sys:String x:Key="Bios.Reboot.Confirm">El PC se reiniciará en 5 segundos y entrará en la BIOS. Guarda lo que tengas abierto antes de seguir. ¿Reiniciar ahora?</sys:String>
+    <sys:String x:Key="Bios.Reboot.Failed">No se pudo reiniciar en la BIOS.</sys:String>
+    <sys:String x:Key="Bios.Items.Title">Ajustes que importan</sys:String>
+    <sys:String x:Key="Bios.Items.Hint">Los nombres de los menús cambian según la placa y la versión de la BIOS.</sys:String>
+    <sys:String x:Key="Bios.State.Good">Bien</sys:String>
+    <sys:String x:Key="Bios.State.Check">Revisar</sys:String>
+    <sys:String x:Key="Bios.State.Unknown">No se puede saber</sys:String>
+    <sys:String x:Key="Bios.Guide">Ver guía</sys:String>
+    <sys:String x:Key="Bios.Where">Dónde está:</sys:String>
 </ResourceDictionary>

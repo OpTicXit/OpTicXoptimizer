@@ -19,6 +19,7 @@
         <DataTemplate DataType="{x:Type vm:SoonViewModel}"><views:SoonView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:NetworkViewModel}"><views:NetworkView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:MonitorViewModel}"><views:MonitorView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:BiosViewModel}"><views:BiosView/></DataTemplate>
         <!-- Nav row: icon + label (label hidden when the sidebar is compact); gradient bar on the active row. -->
         <DataTemplate x:Key="NavContent">
             <Grid>
@@ -237,7 +238,7 @@
                         AutomationProperties.Name="{DynamicResource Nav.Drivers}"/>
                 <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Mouse}" Content="{DynamicResource Nav.Mouse}" Tag="&#xE962;"
                         AutomationProperties.Name="{DynamicResource Nav.Mouse}"/>
-                <Button Style="{StaticResource NavSoonRow}" CommandParameter="{x:Static vm:Page.Bios}" Content="{DynamicResource Nav.Bios}" Tag="&#xE950;"
+                <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Bios}" Content="{DynamicResource Nav.Bios}" Tag="&#xE950;"
                         AutomationProperties.Name="{DynamicResource Nav.Bios}"/>
                 <TextBlock Style="{StaticResource NavSection}" Text="{DynamicResource Nav.Section.System}"/>
                 <Button Style="{StaticResource NavSoonRow}" CommandParameter="{x:Static vm:Page.Cleanup}" Content="{DynamicResource Nav.Cleanup}" Tag="&#xE74D;"
