@@ -16,6 +16,9 @@ namespace OpTicX.App.ViewModels
 {
     public class InfoLine { public string LabelKey { get; set; } public string Value { get; set; } }
 
+    /// <summary>One Home arc card: temperature when a sensor gives it, otherwise usage.</summary>
+    public class Meter { public string Title { get; set; } public string Model { get; set; } public double Value { get; set; } public string Big { get; set; } public string Unit { get; set; } public string Caption { get; set; } public string Label => string.IsNullOrEmpty(Unit) ? Big : Big + " " + Unit; }
+
     public class HomeViewModel : ObservableObject
     {
         readonly IReadOnlyList<TweakRowViewModel> rows;
@@ -82,6 +85,31 @@ namespace OpTicX.App.ViewModels
         public IReadOnlyList<double> GpuPoints { get => gpuPoints; private set => Set(ref gpuPoints, value); }
         public IReadOnlyList<double> RamPoints { get => ramPoints; private set => Set(ref ramPoints, value); }
         IReadOnlyList<string> tempLines = new string[0];
+        public IReadOnlyList<Meter> Meters { get => meters; private set => Set(ref meters, value); }
+        IReadOnlyList<Meter> meters = BuildMeters(null, null, 0, null, k => k);
+
+        public static IReadOnlyList<Meter> BuildMeters(LiveSample l, HardwareInfo hw, long totalRam, DriveUsage c, Func<string, string> t)
+        {
+            Meter M(string title, string model, double? temp, double? pct, string useKey)
+            {
+                var m = new Meter { Title = title, Model = string.IsNullOrWhiteSpace(model) ? Dash : model.Trim() };
+                if (temp.HasValue) { m.Value = Clamp(temp.Value / 100); m.Big = temp.Value.ToString("0", Inv); m.Unit = "°C"; m.Caption = t("Home.Meter.Temp"); }
+                else if (pct.HasValue) { m.Value = Clamp(pct.Value / 100); m.Big = pct.Value.ToString("0", Inv); m.Unit = "%"; m.Caption = t(useKey); }
+                else { m.Big = Dash; m.Unit = ""; m.Caption = t(useKey); }
+                return m;
+            }
+            var gs = l?.Sensors?.Gpus?.FirstOrDefault();
+            double? ram = l?.AvailableRam == null || totalRam <= 0 ? (double?)null : Clamp(1 - (double)l.AvailableRam.Value / totalRam) * 100;
+            double? disk = c == null || c.TotalBytes <= 0 ? (double?)null : 100.0 * (c.TotalBytes - c.FreeBytes) / c.TotalBytes;
+            return new List<Meter>
+            {
+                M("CPU", hw?.Cpu?.Name, l?.Sensors?.CpuTempC, l?.Cpu, "Home.Meter.Use"),
+                M("GPU", hw?.Gpus?.FirstOrDefault(g => !string.IsNullOrEmpty(g.Name))?.Name ?? gs?.Name, gs?.TempC, l?.Gpu, "Home.Meter.Use"),
+                M("RAM", hw == null || hw.TotalRamBytes <= 0 ? null : Gb(hw.TotalRamBytes), null, ram, "Home.Meter.Use"),
+                M(t("Home.Meter.Disk"), c == null ? null : "C: · " + Gb(c.TotalBytes), null, disk, "Home.Meter.Used"),
+            };
+        }
+
         public IReadOnlyList<string> TempLines { get => tempLines; private set => Set(ref tempLines, value); }
         public HomeToolsViewModel Tools { get; set; }
 
@@ -98,6 +126,7 @@ namespace OpTicX.App.ViewModels
             CpuText = l?.Cpu == null ? Dash : l.Cpu.Value.ToString("0", Inv) + " %";
             GpuText = l?.Gpu == null ? Dash : l.Gpu.Value.ToString("0", Inv) + " %";
             TempLines = SensorLines.Temps(l?.Sensors, loc.Text);
+            Meters = BuildMeters(l, lastHw, totalRam, Drives.FirstOrDefault(d => d.Name != null && d.Name.StartsWith("C", StringComparison.OrdinalIgnoreCase)), loc.Text);
             RamText = l?.AvailableRam == null || totalRam <= 0 ? Dash : (Clamp(1 - (double)l.AvailableRam.Value / totalRam) * 100).ToString("0", Inv) + " %";
         }
 

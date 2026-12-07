@@ -403,6 +403,10 @@
     <sys:String x:Key="Home.Tool.Cleaner">Limpieza de archivos</sys:String>
     <sys:String x:Key="Home.Tool.Processes">Gestor de procesos</sys:String>
     <sys:String x:Key="Home.Tool.Startup">Gestor de inicio</sys:String>
+    <sys:String x:Key="Home.Meter.Temp">Temperatura</sys:String>
+    <sys:String x:Key="Home.Meter.Use">Uso</sys:String>
+    <sys:String x:Key="Home.Meter.Used">Ocupado</sys:String>
+    <sys:String x:Key="Home.Meter.Disk">Disco</sys:String>
     <sys:String x:Key="Home.Tool.Temperature">Temperatura</sys:String>
     <sys:String x:Key="Home.Clean.Info">Archivos temporales de Windows y de las apps con más de un día. Los que estén en uso se dejan.</sys:String>
     <sys:String x:Key="Home.Clean.Scan">Analizar</sys:String>

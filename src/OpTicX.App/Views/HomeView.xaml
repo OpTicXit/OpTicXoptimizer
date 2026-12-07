@@ -27,6 +27,27 @@
         <TextBlock Text="{Binding Greeting}" Style="{StaticResource PageTitle}"/>
         <TextBlock Text="{Binding StateText}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,16"/>
 
+        <!-- Arc cards (IQON): temperature when a sensor gives it, otherwise usage. -->
+        <ItemsControl ItemsSource="{Binding Meters}" Margin="-6,0,-6,10" Focusable="False">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource Card}" Margin="6,0,6,6">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Title}" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="{Binding Model}" Style="{StaticResource Secondary}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTip="{Binding Model}"/>
+                            <ctl:RingGauge Ticks="36" Width="130" Height="130" Margin="0,10,0,-14" HorizontalAlignment="Center"
+                                           Value="{Binding Value}" Label="{Binding Label}" Caption="{Binding Caption}">
+                                <AutomationProperties.Name>
+                                    <MultiBinding StringFormat="{}{0}: {1} {2}"><Binding Path="Title"/><Binding Path="Label"/><Binding Path="Caption"/></MultiBinding>
+                                </AutomationProperties.Name>
+                            </ctl:RingGauge>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
         <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <Border Style="{StaticResource Card}" Margin="0,0,8,0">

@@ -36,6 +36,21 @@ public class HomeViewModelTests : AppRowsFixture
     }
 
     [Fact]
+    public void Meters_UseTemperatureWhenKnown_ElseUsage()
+    {
+        var hwi = new HardwareInfo { Cpu = new CpuInfo { Name = "CPU X" }, Gpus = new List<GpuInfo> { new GpuInfo { Name = "GPU Y" } }, TotalRamBytes = 8L << 30 };
+        var c = new DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 25L << 30 };
+        var sample = new LiveSample { Cpu = 30, Gpu = 50, AvailableRam = 2L << 30, Sensors = new SensorSnapshot { CpuTempC = 61.4 } };
+        var m = HomeViewModel.BuildMeters(sample, hwi, hwi.TotalRamBytes, c, k => k);
+        Assert.Equal(new[] { "CPU", "GPU", "RAM", "Home.Meter.Disk" }, m.Select(x => x.Title));
+        Assert.Equal("61", m[0].Big); Assert.Equal("°C", m[0].Unit); Assert.Equal("Home.Meter.Temp", m[0].Caption); Assert.Equal("CPU X", m[0].Model);
+        Assert.Equal("50", m[1].Big); Assert.Equal("%", m[1].Unit); Assert.Equal(0.5, m[1].Value, 3);
+        Assert.Equal("75", m[2].Big); Assert.Equal("75", m[3].Big);
+        var empty = HomeViewModel.BuildMeters(null, null, 0, null, k => k);
+        Assert.All(empty, x => { Assert.Equal("—", x.Big); Assert.Equal(0, x.Value); });
+    }
+
+    [Fact]
     public async Task Gauge_ExcludesNotCompatible()
     {
         incompatible.Add("d");

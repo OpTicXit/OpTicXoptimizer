@@ -403,6 +403,10 @@
     <sys:String x:Key="Home.Tool.Cleaner">File cleanup</sys:String>
     <sys:String x:Key="Home.Tool.Processes">Process manager</sys:String>
     <sys:String x:Key="Home.Tool.Startup">Startup manager</sys:String>
+    <sys:String x:Key="Home.Meter.Temp">Temperature</sys:String>
+    <sys:String x:Key="Home.Meter.Use">Usage</sys:String>
+    <sys:String x:Key="Home.Meter.Used">Used</sys:String>
+    <sys:String x:Key="Home.Meter.Disk">Disk</sys:String>
     <sys:String x:Key="Home.Tool.Temperature">Temperature</sys:String>
     <sys:String x:Key="Home.Clean.Info">Temporary files from Windows and apps older than a day. Files in use are left alone.</sys:String>
     <sys:String x:Key="Home.Clean.Scan">Analyze</sys:String>

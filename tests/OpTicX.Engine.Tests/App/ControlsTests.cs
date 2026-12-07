@@ -16,6 +16,16 @@ public class ControlsTests
     });
 
     [Fact]
+    public void RingGauge_TickArc_Renders() => Sta.Run(() =>
+    {
+        var g = new RingGauge { Ticks = 40, Value = 0.6, Label = "61 °C", Caption = "Temp", Width = 140, Height = 140 };
+        g.Measure(new System.Windows.Size(140, 140)); g.Arrange(new System.Windows.Rect(0, 0, 140, 140));
+        var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap(140, 140, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        bmp.Render(g);
+        Assert.Throws<ArgumentException>(() => g.Ticks = -1);
+    });
+
+    [Fact]
     public void PendingCard_AutomationNameSaysPending() => Sta.Run(() =>
     {
         var c = new PendingCard();
