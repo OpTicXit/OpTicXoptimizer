@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <Version>0.6.1</Version>
+    <Version>0.6.2</Version>
     <!-- Keeps the build folder (and the Windows user name in it) out of the published binaries. -->
     <PathMap>$(MSBuildThisFileDirectory)=.\</PathMap>
   </PropertyGroup>
