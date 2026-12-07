@@ -18,6 +18,7 @@
         <DataTemplate DataType="{x:Type vm:MouseTestViewModel}"><views:MouseTestView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:SoonViewModel}"><views:SoonView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:NetworkViewModel}"><views:NetworkView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:MonitorViewModel}"><views:MonitorView/></DataTemplate>
         <!-- Nav row: icon + label (label hidden when the sidebar is compact); gradient bar on the active row. -->
         <DataTemplate x:Key="NavContent">
             <Grid>
@@ -228,7 +229,7 @@
                 <Button Style="{StaticResource NavSoonRow}" CommandParameter="{x:Static vm:Page.Debloat}" Content="{DynamicResource Nav.Debloat}" Tag="&#xE7B8;"
                         AutomationProperties.Name="{DynamicResource Nav.Debloat}"/>
                 <TextBlock Style="{StaticResource NavSection}" Text="{DynamicResource Nav.Section.Hardware}"/>
-                <Button Style="{StaticResource NavSoonRow}" CommandParameter="{x:Static vm:Page.Monitor}" Content="{DynamicResource Nav.Monitor}" Tag="&#xE7F4;"
+                <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Monitor}" Content="{DynamicResource Nav.Monitor}" Tag="&#xE7F4;"
                         AutomationProperties.Name="{DynamicResource Nav.Monitor}"/>
                 <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Overclock}" Content="{DynamicResource Nav.Overclock}" Tag="&#xE945;"
                         AutomationProperties.Name="{DynamicResource Nav.Overclock}"/>

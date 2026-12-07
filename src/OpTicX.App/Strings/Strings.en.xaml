@@ -567,8 +567,6 @@
     <sys:String x:Key="Soon.Services.Body">The list of services with what each one does, which ones can go to manual without breaking anything, and a copy of the original state.</sys:String>
     <sys:String x:Key="Soon.Debloat.Subtitle">Preinstalled apps.</sys:String>
     <sys:String x:Key="Soon.Debloat.Body">Remove apps that ship with Windows and you do not use, with a warning on the ones worth keeping.</sys:String>
-    <sys:String x:Key="Soon.Monitor.Subtitle">CPU and GPU in real time.</sys:String>
-    <sys:String x:Key="Soon.Monitor.Body">Temperatures, clocks, power and load with graphs of the last few minutes, refreshed every second.</sys:String>
     <sys:String x:Key="Soon.Bios.Subtitle">Motherboard settings.</sys:String>
     <sys:String x:Key="Soon.Bios.Body">A guide to the BIOS settings that matter most for performance on your board. It only explains: the BIOS is changed by hand.</sys:String>
     <sys:String x:Key="Soon.Cleanup.Subtitle">Disk space.</sys:String>
@@ -610,4 +608,22 @@
     <sys:String x:Key="Net.Flush.Done">DNS cache flushed.</sys:String>
     <sys:String x:Key="Net.Flush.Failed">Couldn't flush the DNS cache.</sys:String>
     <sys:String x:Key="Net.Tweaks">Network settings</sys:String>
+    <sys:String x:Key="Monitor.Subtitle">CPU, graphics, memory and disks in real time. The graphs show the last 5 minutes.</sys:String>
+    <sys:String x:Key="Monitor.Cpu">Processor</sys:String>
+    <sys:String x:Key="Monitor.Gpu">Graphics</sys:String>
+    <sys:String x:Key="Monitor.Ram">Memory</sys:String>
+    <sys:String x:Key="Monitor.Disks">Disks</sys:String>
+    <sys:String x:Key="Monitor.Load">Load</sys:String>
+    <sys:String x:Key="Monitor.Clock">Clock</sys:String>
+    <sys:String x:Key="Monitor.Temp">Temperature</sys:String>
+    <sys:String x:Key="Monitor.Hotspot">Hotspot</sys:String>
+    <sys:String x:Key="Monitor.Core">Core clock</sys:String>
+    <sys:String x:Key="Monitor.Mem">Memory clock</sys:String>
+    <sys:String x:Key="Monitor.Power">Power</sys:String>
+    <sys:String x:Key="Monitor.Fan">Fan</sys:String>
+    <sys:String x:Key="Monitor.Vram">Video memory</sys:String>
+    <sys:String x:Key="Monitor.Used">In use</sys:String>
+    <sys:String x:Key="Monitor.Peak">max</sys:String>
+    <sys:String x:Key="Monitor.Drives">Drives</sys:String>
+    <sys:String x:Key="Monitor.Free">{0} GB free of {1} GB</sys:String>
 </ResourceDictionary>

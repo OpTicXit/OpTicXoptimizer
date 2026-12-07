@@ -39,6 +39,20 @@ public class MainViewModelTests
         vm.Navigate.Execute(Page.Catalog); Assert.False(live.IsRunning);
     }
 
+    [Fact]
+    public void Main_MonitorPage_IsNotSoon_AndLeavingItStopsLive()
+    {
+        var live = new OpTicX.Engine.SystemAccess.LiveReadings(new OpTicX.Engine.Tests.Fakes.FakeCounters(), () => new List<OpTicX.Engine.SystemAccess.DriveUsage>(), (_, a) => new MemoryStream());
+        var vm = new MainViewModel(() => LiveCtx(), Loc(), liveFactory: () => live);
+        vm.Navigate.Execute(Page.Catalog);
+        Assert.False(live.IsRunning);
+        vm.Navigate.Execute(Page.Monitor);
+        Assert.IsType<MonitorViewModel>(vm.CurrentContent);
+        Assert.True(live.IsRunning);
+        vm.Navigate.Execute(Page.Network);
+        Assert.False(live.IsRunning);
+    }
+
     static CliContext LiveCtx()
     {
         var c = Ctx(Valid());

@@ -53,8 +53,9 @@ public class ScreenshotRender
             var dir = Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName());
             var loc = new Localizer(Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("es-ES"));
             loc.Resource = k => app.TryFindResource(k) as string;
-            var vm = new MainViewModel(() => MainWindowSmokeTests.FakeCtx(dir), loc,
-                liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(new OpTicX.Engine.Tests.Fakes.FakeCounters(), () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => new MemoryStream()), userName: "Usuario");
+            var counters = new OpTicX.Engine.Tests.Fakes.FakeCounters(); var sensors = new FakeSensors(); System.Action liveTick = null;
+            var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30); return c; }, loc,
+                liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(counters, () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => { liveTick = a; return new MemoryStream(); }, sensors), userName: "Usuario");
             vm.Settings.UserFolder = @"C:\Users\Usuario\AppData\Local\OpTicXoptimizer"; // neutral, never the real user path
             var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
             w.Show(); Wait(300);
@@ -96,6 +97,9 @@ public class ScreenshotRender
             vm.Navigate.Execute(Page.Privacy); Wait(600); Shot("pronto");
             vm.NetworkReader = new FakeNet();
             vm.Navigate.Execute(Page.Network); Wait(900); Shot("red");
+            vm.Navigate.Execute(Page.Monitor); Wait(300);
+            for (int i = 0; i < 180; i++) { counters.Cpu = 25 + 20 * System.Math.Sin(i / 9.0); counters.Gpu = 60 + 25 * System.Math.Sin(i / 14.0); counters.Ram = (5L << 30) + (i % 40) * (20L << 20); liveTick?.Invoke(); }
+            Wait(900); Shot("monitor");
             w.Width = 1366; w.Height = 768; w.UpdateLayout(); w.IsCompact = true; vm.Navigate.Execute(Page.Home); Wait(600); Shot("menu-plegado"); w.IsCompact = false;
             w.Close();
         }
@@ -105,6 +109,23 @@ public class ScreenshotRender
             System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown();
         }
     });
+
+    // Fake sensors for the monitor shot: a dedicated GPU with full sensors, an integrated one with temperature only, one disk.
+    class FakeSensors : OpTicX.Engine.SystemAccess.ISensorReader
+    {
+        int i;
+        public OpTicX.Engine.SystemAccess.SensorSnapshot Read()
+        {
+            i++;
+            var s = new OpTicX.Engine.SystemAccess.SensorSnapshot { CpuMhz = 3600 + 600 * System.Math.Sin(i / 7.0), CpuTempC = 55 + 12 * System.Math.Sin(i / 11.0) };
+            s.Gpus.Add(new OpTicX.Engine.SystemAccess.GpuSensors { Name = "NVIDIA GeForce RTX 4060", TempC = 62 + 8 * System.Math.Sin(i / 13.0), HotspotC = 74 + 8 * System.Math.Sin(i / 13.0),
+                CoreMhz = 2400 + 200 * System.Math.Sin(i / 5.0), MemMhz = 8500, PowerW = 95 + 25 * System.Math.Sin(i / 6.0), FanPercent = 45 + 10 * System.Math.Sin(i / 20.0),
+                LoadPercent = 70 + 25 * System.Math.Sin(i / 14.0), VramUsedBytes = 5L << 30, VramTotalBytes = 8L << 30 });
+            s.Gpus.Add(new OpTicX.Engine.SystemAccess.GpuSensors { Name = "AMD Radeon Graphics", TempC = 48 + 4 * System.Math.Sin(i / 9.0) });
+            s.Disks.Add(new OpTicX.Engine.SystemAccess.DiskSensors { Name = "Samsung SSD 980 1TB", TempC = 41, WearPercent = 3 });
+            return s;
+        }
+    }
 
     class FakeNet : OpTicX.App.Network.INetworkReader
     {

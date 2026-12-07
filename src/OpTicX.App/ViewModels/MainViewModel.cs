@@ -35,7 +35,8 @@ namespace OpTicX.App.ViewModels
         readonly Func<string, bool> confirm;
         readonly Func<LiveReadings> liveFactory;
         readonly string userName;
-        LiveReadings live; // one per app, owned here (Overclock shares it later)
+        LiveReadings live;
+        MonitorViewModel monitor; // one per app, owned here (Overclock shares it later)
 
         public MainViewModel(Func<CliContext> loadContext, Localizer localizer, Func<string, bool> confirm = null, Func<LiveReadings> liveFactory = null, string userName = null,
             Func<UpdateChecker> updateChecker = null, Func<AvailableUpdate, string> stageUpdate = null, Action<string> startSelfUpdate = null)
@@ -217,18 +218,20 @@ namespace OpTicX.App.ViewModels
         }
 
         // Called by the window when it is minimised / restored.
-        // One owner for sampling: it runs while Home or Overclock is shown and the window is not minimised.
+        // One owner for sampling: it runs while Home, Overclock or the Live monitor is shown and the window is not minimised.
         bool paused;
         public void PauseLive() { paused = true; UpdateLive(); }
         public void ResumeLive() { paused = false; UpdateLive(); }
 
         void UpdateLive()
         {
-            var wanted = !paused && (currentPage == Page.Home || currentPage == Page.Overclock);
+            var wanted = !paused && (currentPage == Page.Home || currentPage == Page.Overclock || currentPage == Page.Monitor);
             if (wanted)
             {
                 var content = CurrentContent; // builds the page's view model so it shares the one LiveReadings
-                if (content is HomeViewModel h) h.OnShown(); else (content as OverclockViewModel)?.OnShown();
+                if (content is HomeViewModel h) h.OnShown();
+                else if (content is MonitorViewModel m) m.OnShown();
+                else (content as OverclockViewModel)?.OnShown();
             }
             else live?.Stop();
         }
@@ -255,6 +258,7 @@ namespace OpTicX.App.ViewModels
             : currentPage == Page.Profiles && IsLoaded ? profiles ?? (profiles = new ProfilesViewModel(Catalog.Rows, Context, runner, Localizer, WindowsName))
             : currentPage == Page.Network && IsLoaded ? network ?? (network = new NetworkViewModel(Catalog.Rows, Localizer, NetworkReader, Pinger,
                     Context.Commands, t => Toast?.Invoke(t)))
+            : currentPage == Page.Monitor && IsLoaded ? monitor ?? (monitor = new MonitorViewModel(live ?? (live = liveFactory()), () => Context.System?.TotalRamBytes ?? 0, Localizer))
             : currentPage == Page.Mouse && IsLoaded ? mouse ?? (mouse = new MouseTestViewModel(Localizer, s => Context?.Log?.Invoke(s)))
             : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer))
             : currentPage == Page.Drivers && IsLoaded && Context.DriverStore != null && Context.DriverNotes != null && Context.DriverCleaner != null
