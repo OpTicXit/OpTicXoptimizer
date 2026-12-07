@@ -148,7 +148,7 @@
                     <GroupStyle>
                         <GroupStyle.HeaderTemplate>
                             <DataTemplate>
-                                <TextBlock Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" Margin="0,12,0,6">
+                                <TextBlock Style="{StaticResource SectionLabel}" FontSize="12" Margin="2,16,0,6">
                                     <Run><Run.Text><MultiBinding Converter="{x:Static views:CategoryLabelConverter.Instance}"><Binding Path="Name" Mode="OneWay"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></Run.Text></Run><Run Text=" · "/><Run Text="{Binding ItemCount, Mode=OneWay}"/>
                                 </TextBlock>
                             </DataTemplate>

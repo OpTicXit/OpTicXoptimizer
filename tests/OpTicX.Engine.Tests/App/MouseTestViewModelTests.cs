@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -17,6 +18,26 @@ public class MouseTestViewModelTests
     {
         vm.Start.Execute(null);
         for (var i = 0; i < (int)hz; i++) vm.OnEvent((long)(i / hz * Stopwatch.Frequency));
+    }
+
+    [Fact]
+    public void HzValue_IsLogScale_125To1000()
+    {
+        Assert.Equal(0, Make("es").HzValue);
+        var a = Make("es"); Run(a, 1000); Assert.InRange(a.HzValue, 0.97, 1.0);
+        var b = Make("es"); Run(b, 125); Assert.InRange(b.HzValue, 0.22, 0.28);
+    }
+
+    [Fact]
+    public void Spots_LightUpOnlyWhatWasPressed()
+    {
+        var vm = Make("es");
+        Assert.Equal(6, vm.Spots.Count);
+        Assert.All(vm.Spots, s => Assert.False(s.Seen));
+        vm.ButtonDown("Left", 0); vm.WheelMoved(-120);
+        Assert.Equal(new[] { 1, 6 }, vm.Spots.Where(s => s.Seen).Select(s => s.Number));
+        vm.ResetCheck.Execute(null);
+        Assert.All(vm.Spots, s => Assert.False(s.Seen));
     }
 
     [Fact]

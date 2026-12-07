@@ -189,6 +189,7 @@
     <sys:String x:Key="Mouse.Btn.Middle">Rueda (clic)</sys:String>
     <sys:String x:Key="Mouse.Btn.XButton1">Lateral atrás</sys:String>
     <sys:String x:Key="Mouse.Btn.XButton2">Lateral adelante</sys:String>
+    <sys:String x:Key="Mouse.Btn.Wheel">Rueda</sys:String>
     <sys:String x:Key="Mouse.Btn.WheelUp">Rueda arriba</sys:String>
     <sys:String x:Key="Mouse.Btn.WheelDown">Rueda abajo</sys:String>
     <sys:String x:Key="Mouse.ChatterTitle">Doble clic por desgaste</sys:String>

@@ -76,6 +76,18 @@ public class ScreenshotRender
                     using (var fs = File.Create(Path.Combine(outDir, kv.Value + "-" + s[0] + "x" + s[1] + ".png"))) enc.Save(fs);
                 }
             }
+            // Extra shots at 1366x768: the mouse check with two buttons pressed.
+            void Shot(string name)
+            {
+                w.Width = 1366; w.Height = 768; w.UpdateLayout(); Wait(400);
+                var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap((int)w.ActualWidth, (int)w.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                rtb.Render(w);
+                var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
+                using (var fs = File.Create(Path.Combine(outDir, name + "-1366x768.png"))) enc.Save(fs);
+            }
+            vm.Navigate.Execute(Page.Mouse); Wait(600);
+            if (vm.CurrentContent is MouseTestViewModel m) { m.ShowCheck = true; m.ButtonDown("Left", 0); m.WheelMoved(120); Wait(600); Shot("raton-chequeo"); m.ShowCheck = false; }
             w.Close();
         }
         finally

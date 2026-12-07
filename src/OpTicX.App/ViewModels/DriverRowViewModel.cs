@@ -25,6 +25,7 @@ namespace OpTicX.App.ViewModels
         }
 
         public DriverEntry Entry { get; }
+        public DriverStatus Status => Entry.Status; // DriverEntry has fields; bindings need a property
 
         // Called by DriversViewModel for the current rows only.
         public void OnLanguageChanged()

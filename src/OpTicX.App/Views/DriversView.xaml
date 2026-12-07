@@ -5,6 +5,16 @@
              xmlns:ctl="clr-namespace:OpTicX.App.Controls">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="B2V"/>
+        <!-- Version and status in the colour of the status (green in use, amber old, red unused); the word says it too. -->
+        <Style x:Key="ByStatus" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="InUse"><Setter Property="Foreground" Value="{StaticResource State.Success}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="OldVersion"><Setter Property="Foreground" Value="{StaticResource State.Warning}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Unused"><Setter Property="Foreground" Value="{StaticResource State.Error}"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="LegendDot" TargetType="Ellipse"><Setter Property="Width" Value="8"/><Setter Property="Height" Value="8"/><Setter Property="Margin" Value="0,0,6,0"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
         <Style x:Key="Collapsible" TargetType="Expander">
             <Setter Property="IsExpanded" Value="False"/>
             <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
@@ -84,6 +94,12 @@
         <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
             <TextBlock Style="{StaticResource Muted}" Text="{Binding ProgressText}"/>
             <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Text="{Binding Summary}"/>
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <Ellipse Style="{StaticResource LegendDot}" Fill="{StaticResource State.Success}"/><TextBlock Text="{DynamicResource Drivers.Status.InUse}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,16,0"/>
+                <Ellipse Style="{StaticResource LegendDot}" Fill="{StaticResource Text.Secondary}"/><TextBlock Text="{DynamicResource Drivers.Status.Windows}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,16,0"/>
+                <Ellipse Style="{StaticResource LegendDot}" Fill="{StaticResource State.Warning}"/><TextBlock Text="{DynamicResource Drivers.Status.OldVersion}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,16,0"/>
+                <Ellipse Style="{StaticResource LegendDot}" Fill="{StaticResource State.Error}"/><TextBlock Text="{DynamicResource Drivers.Status.Unused}" Foreground="{StaticResource TextSecondaryBrush}"/>
+            </StackPanel>
             <TextBlock Margin="0,12,0,0" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Drivers.Backups}"/>
             <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Drivers.BackupsNote}"/>
             <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" Focusable="False">
@@ -125,7 +141,7 @@
                                         <ControlTemplate TargetType="GroupItem">
                                             <Expander Style="{StaticResource Collapsible}" AutomationProperties.Name="{Binding Name}">
                                                 <Expander.Header>
-                                                    <TextBlock FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}">
+                                                    <TextBlock Style="{StaticResource SectionLabel}" FontSize="12">
                                                         <Run Text="{Binding Name, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding ItemCount, Mode=OneWay}"/>
                                                     </TextBlock>
                                                 </Expander.Header>
@@ -150,9 +166,9 @@
                                                   AutomationProperties.Name="{Binding Name}"/>
                                         <TextBlock VerticalAlignment="Center" Margin="0,0,12,0" FontWeight="SemiBold" Text="{Binding Name}"/>
                                         <TextBlock VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding Provider}"/>
-                                        <TextBlock VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding VersionText}"/>
                                         <TextBlock VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding DateText}"/>
-                                        <TextBlock VerticalAlignment="Center" Foreground="{StaticResource AccentBrush}" Text="{Binding StatusText}"/>
+                                        <TextBlock VerticalAlignment="Center" Margin="0,0,12,0" Style="{StaticResource ByStatus}" FontWeight="SemiBold" Text="{Binding VersionText}"/>
+                                        <TextBlock VerticalAlignment="Center" Style="{StaticResource ByStatus}" Text="{Binding StatusText}"/>
                                     </WrapPanel>
                                 </Expander.Header>
                                 <StackPanel Margin="0,8,0,0">

@@ -22,6 +22,9 @@
                                     <Button HorizontalContentAlignment="Stretch" Command="{Binding DataContext.SelectPreview, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Id}">
                                         <Button.Style>
                                             <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+                                                <!-- Flat inside the card (no card-in-card); the chosen profile gets a violet frame. -->
+                                                <Setter Property="Background" Value="Transparent"/>
+                                                <Setter Property="BorderBrush" Value="Transparent"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                                         <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
@@ -36,7 +39,7 @@
                                                         Visibility="{Binding IsActive, Converter={StaticResource B2V}}">
                                                     <TextBlock Text="{DynamicResource Prof.Active}" FontSize="12" Foreground="{StaticResource AccentBrush}"/>
                                                 </Border>
-                                                <TextBlock Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Left"/>
+                                                <TextBlock Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" FontSize="28" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Left"/>
                                             </DockPanel>
                                             <TextBlock FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0" Foreground="{StaticResource TextBrush}"><TextBlock.Text><MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}"><Binding Path="NameKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>
                                             <TextBlock Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,4,0,0"><TextBlock.Text><MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}"><Binding Path="DescKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>

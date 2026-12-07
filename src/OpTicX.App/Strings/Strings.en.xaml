@@ -189,6 +189,7 @@
     <sys:String x:Key="Mouse.Btn.Middle">Wheel (click)</sys:String>
     <sys:String x:Key="Mouse.Btn.XButton1">Side back</sys:String>
     <sys:String x:Key="Mouse.Btn.XButton2">Side forward</sys:String>
+    <sys:String x:Key="Mouse.Btn.Wheel">Wheel</sys:String>
     <sys:String x:Key="Mouse.Btn.WheelUp">Wheel up</sys:String>
     <sys:String x:Key="Mouse.Btn.WheelDown">Wheel down</sys:String>
     <sys:String x:Key="Mouse.ChatterTitle">Double click from wear</sys:String>

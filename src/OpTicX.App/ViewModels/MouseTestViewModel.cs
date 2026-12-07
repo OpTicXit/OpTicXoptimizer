@@ -10,6 +10,14 @@ using OpTicX.App.Mouse;
 namespace OpTicX.App.ViewModels
 {
     // Polling-rate tester. Events come from RawMouseHook; the view refreshes the numbers on a timer, not per event.
+    /// <summary>A numbered callout on the drawn mouse: badge centre (X1,Y1), line to the button at (X2,Y2).</summary>
+    public class MouseSpot
+    {
+        public int Number { get; set; } public string Label { get; set; } public bool Seen { get; set; }
+        public double X1 { get; set; } public double Y1 { get; set; } public double X2 { get; set; } public double Y2 { get; set; }
+        public double BadgeLeft => X1 - 11; public double BadgeTop => Y1 - 11;
+    }
+
     public class MouseTestViewModel : ObservableObject
     {
         readonly Localizer loc;
@@ -76,9 +84,12 @@ namespace OpTicX.App.ViewModels
 
         public void OnEvent(long ticks) { if (running) Stats.Add(ticks); }
 
+        // 125 Hz = 1/4 of the ring, 250 = 1/2, 500 = 3/4, 1000 Hz or more = full.
+        public double HzValue => Stats.Samples < 2 || Stats.Hz <= 62.5 ? 0 : Math.Min(1, Math.Log(Stats.Hz / 62.5, 2) / 4);
+
         public void Refresh()
         {
-            Raise(nameof(HzText)); Raise(nameof(PeakText)); Raise(nameof(JitterText)); Raise(nameof(Verdict));
+            Raise(nameof(HzValue)); Raise(nameof(HzText)); Raise(nameof(PeakText)); Raise(nameof(JitterText)); Raise(nameof(Verdict));
         }
     
         // Two parts: Gaming (polling rate, pointer settings) and Chequeo (buttons, chatter, devices).
@@ -137,8 +148,26 @@ namespace OpTicX.App.ViewModels
         public void ButtonUp(string button, long ms) => Check.Up(button, ms);
         public void WheelMoved(int delta) { Check.Wheel(delta); RefreshCheck(); }
 
+        public IReadOnlyList<MouseSpot> Spots { get => spots; private set => Set(ref spots, value); }
+        IReadOnlyList<MouseSpot> spots = new MouseSpot[0];
+
+        IReadOnlyList<MouseSpot> BuildSpots()
+        {
+            MouseSpot S(int n, string key, bool seen, double x1, double y1, double x2, double y2) => new MouseSpot { Number = n, Label = loc.Text("Mouse.Btn." + key), Seen = seen, X1 = x1, Y1 = y1, X2 = x2, Y2 = y2 };
+            return new List<MouseSpot>
+            {
+                S(1, "Left", Check.Seen("Left"), 40, 50, 118, 60),
+                S(2, "Right", Check.Seen("Right"), 260, 50, 182, 60),
+                S(3, "Middle", Check.Seen("Middle"), 260, 95, 152, 50),
+                S(4, "XButton2", Check.Seen("XButton2"), 40, 120, 89, 131),
+                S(5, "XButton1", Check.Seen("XButton1"), 40, 170, 89, 159),
+                S(6, "Wheel", Check.Seen("WheelUp") || Check.Seen("WheelDown"), 260, 140, 157, 70),
+            };
+        }
+
         public void RefreshCheck()
         {
+            Spots = BuildSpots();
             ButtonLines = MouseCheck.All.Select(b => (Check.Seen(b) ? "✓ " : "○ ") + loc.Text("Mouse.Btn." + b)
                 + (Check.Presses(b) > 0 ? " · " + Check.Presses(b) : "")).ToList();
             var bad = Check.Chattering.ToList();

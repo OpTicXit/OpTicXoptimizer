@@ -200,7 +200,7 @@
                     <DataTemplate DataType="{x:Type vm:PowerGroup}">
                         <Expander Style="{StaticResource Collapsible}" AutomationProperties.Name="{Binding Title}">
                             <Expander.Header>
-                                <TextBlock FontWeight="SemiBold" FontSize="16" Foreground="{StaticResource TextBrush}">
+                                <TextBlock Style="{StaticResource SectionLabel}" FontSize="13" Foreground="{StaticResource TextBrush}">
                                     <Run Text="{Binding Title, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Rows.Count, Mode=OneWay}"/>
                                 </TextBlock>
                             </Expander.Header>
