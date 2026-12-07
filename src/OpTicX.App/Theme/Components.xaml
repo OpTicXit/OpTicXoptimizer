@@ -20,6 +20,11 @@
         <Setter Property="TextWrapping" Value="NoWrap"/>
     </Style>
 
+    <!-- Small label above a page title: the sidebar section the page belongs to. -->
+    <Style x:Key="PageEyebrow" TargetType="TextBlock" BasedOn="{StaticResource SectionLabel}">
+        <Setter Property="Foreground" Value="{StaticResource Accent.Light}"/>
+        <Setter Property="Margin" Value="0,0,0,4"/>
+    </Style>
     <Style x:Key="PageTitle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="24"/>
         <Setter Property="FontWeight" Value="SemiBold"/>

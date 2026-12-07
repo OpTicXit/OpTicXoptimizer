@@ -93,6 +93,8 @@ public class ScreenshotRender
             }
             vm.Navigate.Execute(Page.Mouse); Wait(600);
             if (vm.CurrentContent is MouseTestViewModel m) { m.ShowCheck = true; m.ButtonDown("Left", 0); m.WheelMoved(120); Wait(600); Shot("raton-chequeo"); m.ShowCheck = false; }
+            vm.Navigate.Execute(Page.Network); Wait(600); Shot("pronto");
+            w.Width = 1366; w.Height = 768; w.UpdateLayout(); w.IsCompact = true; vm.Navigate.Execute(Page.Home); Wait(600); Shot("menu-plegado"); w.IsCompact = false;
             w.Close();
         }
         finally

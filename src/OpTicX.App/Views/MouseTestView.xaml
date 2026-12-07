@@ -15,6 +15,7 @@
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel>
+            <TextBlock Text="{DynamicResource Nav.Section.Hardware}" Style="{StaticResource PageEyebrow}"/>
             <TextBlock Text="{DynamicResource Mouse.Title}" Style="{StaticResource PageTitle}"/>
             <TextBlock Text="{DynamicResource Mouse.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,8"/>
             <TextBlock Text="{DynamicResource Mouse.Intro}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,12"/>

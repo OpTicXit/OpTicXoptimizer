@@ -16,6 +16,7 @@
         <DataTemplate DataType="{x:Type vm:DriversViewModel}"><views:DriversView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:OverclockViewModel}"><views:OverclockView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:MouseTestViewModel}"><views:MouseTestView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SoonViewModel}"><views:SoonView/></DataTemplate>
         <!-- Nav row: icon + label (label hidden when the sidebar is compact); gradient bar on the active row. -->
         <DataTemplate x:Key="NavContent">
             <Grid>
@@ -63,6 +64,38 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+        <!-- A section with no features yet: same row plus a «PRONTO» tag (hidden when compact). -->
+        <DataTemplate x:Key="NavSoonContent">
+            <DockPanel>
+                <Border x:Name="Tag" DockPanel.Dock="Right" CornerRadius="5" Padding="6,1" Margin="6,0,0,0" VerticalAlignment="Center" Background="{StaticResource AccentBackgroundBrush}">
+                    <TextBlock Text="{DynamicResource Nav.Soon}" Style="{StaticResource SectionLabel}" FontSize="10" Foreground="{StaticResource Accent.Light}"/>
+                </Border>
+                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource NavContent}"/>
+            </DockPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter TargetName="Tag" Property="Visibility" Value="Collapsed"/></DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <Style x:Key="NavSoonRow" TargetType="Button" BasedOn="{StaticResource NavRow}">
+            <Setter Property="ContentTemplate" Value="{StaticResource NavSoonContent}"/>
+            <Setter Property="AutomationProperties.HelpText" Value="{DynamicResource Soon.Tag}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        </Style>
+        <!-- Hidden when the sidebar is compact. -->
+        <Style x:Key="WideOnly" TargetType="FrameworkElement">
+            <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+        </Style>
+        <Style x:Key="SideCardLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
+        <Style x:Key="SideCardValue" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
         <!-- Sidebar group label; hidden when the sidebar is compact. -->
         <Style x:Key="NavSection" TargetType="TextBlock" BasedOn="{StaticResource SectionLabel}">
             <Setter Property="Margin" Value="20,14,12,4"/>
@@ -93,7 +126,7 @@
         <DockPanel Background="{StaticResource SidebarBrush}">
             <DockPanel.Style>
                 <Style TargetType="DockPanel">
-                    <Setter Property="Width" Value="220"/>
+                    <Setter Property="Width" Value="236"/>
                     <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="Width" Value="64"/></DataTrigger></Style.Triggers>
                 </Style>
             </DockPanel.Style>
@@ -118,21 +151,63 @@
                     </TextBlock>
                 </StackPanel>
             </Button>
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="16,12,16,20" Height="32">
-                <Image Source="{StaticResource Brand.Isotype}" Width="28" Height="28"/>
-                <TextBlock x:Name="Brand" Text="OpTicX" Foreground="{StaticResource TextBrush}" FontSize="18" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                            <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+            <DockPanel DockPanel.Dock="Top" Margin="16,12,12,12" Height="32">
+                <!-- Collapse/expand: the user's choice wins over the width rule until the next click. -->
+                <Button x:Name="CollapseToggle" DockPanel.Dock="Right" Width="28" Height="28" Click="OnToggleCompact"
+                        ToolTip="{DynamicResource Nav.Collapse}" AutomationProperties.Name="{DynamicResource Nav.Collapse}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource BarIcon}">
+                            <Setter Property="Content" Value="&#xE76B;"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="Content" Value="&#xE76C;"/><Setter Property="HorizontalAlignment" Value="Center"/></DataTrigger></Style.Triggers>
                         </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-            </StackPanel>
+                    </Button.Style>
+                </Button>
+                <StackPanel Orientation="Horizontal" Style="{StaticResource WideOnly}">
+                    <Image Source="{StaticResource Brand.Isotype}" Width="28" Height="28"/>
+                    <TextBlock x:Name="Brand" Text="OpTicX" Foreground="{StaticResource TextBrush}" FontSize="18" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </DockPanel>
             <!-- Settings sits at the foot, above the update check, as in the references. -->
             <Button DockPanel.Dock="Bottom" Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Settings}" Content="{DynamicResource Nav.Settings}" Tag="&#xE713;"
                     AutomationProperties.Name="{DynamicResource Nav.Settings}"/>
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-            <StackPanel>
+            <!-- What the shell knows without reading the system again: profile, applied tweaks, state. -->
+            <Border DockPanel.Dock="Bottom" Margin="12,8,12,4" Padding="12,10" CornerRadius="10" Background="{StaticResource Bg.Card}" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="1">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                    <TextBlock Text="{DynamicResource SideCard.Profile}" Style="{StaticResource SideCardLabel}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding ActiveProfileText}" Style="{StaticResource SideCardValue}" Margin="8,0,0,0"/>
+                    <TextBlock Grid.Row="1" Text="{DynamicResource SideCard.Applied}" Style="{StaticResource SideCardLabel}" Margin="0,4,0,0"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding AppliedOfText}" Style="{StaticResource SideCardValue}" Margin="8,4,0,0"/>
+                    <TextBlock Grid.Row="2" Text="{DynamicResource SideCard.State}" Style="{StaticResource SideCardLabel}" Margin="0,4,0,0"/>
+                    <TextBlock Grid.Row="2" Grid.Column="1" Margin="8,4,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource SideCardValue}">
+                                <Setter Property="Foreground" Value="{StaticResource State.Success}"/>
+                                <Setter Property="Text" Value="{DynamicResource Shell.State.Stable}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding State}" Value="Review"><Setter Property="Text" Value="{DynamicResource Shell.State.Review}"/><Setter Property="Foreground" Value="{StaticResource State.Warning}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding State}" Value="Error"><Setter Property="Text" Value="{DynamicResource Shell.State.Error}"/><Setter Property="Foreground" Value="{StaticResource State.Error}"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Border>
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <!-- Compact: 64 px has no room for a scrollbar; the wheel and Tab still scroll. -->
+                <ScrollViewer.Style>
+                    <Style TargetType="ScrollViewer">
+                        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="VerticalScrollBarVisibility" Value="Hidden"/></DataTrigger></Style.Triggers>
+                    </Style>
+                </ScrollViewer.Style>
+            <StackPanel Margin="0,0,0,8">
                 <TextBlock Style="{StaticResource NavSection}" Text="{DynamicResource Nav.Section.General}"/>
                 <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Home}" Content="{DynamicResource Nav.Home}" Tag="&#xE80F;"
                         AutomationProperties.Name="{DynamicResource Nav.Home}"/>
@@ -143,18 +218,37 @@
                         AutomationProperties.Name="{DynamicResource Nav.Catalog}"/>
                 <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Power}" Content="{DynamicResource Nav.Power}" Tag="&#xE7E8;"
                         AutomationProperties.Name="{DynamicResource Nav.Power}"/>
-                <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Drivers}" Content="{DynamicResource Nav.Drivers}" Tag="&#xE772;"
-                        AutomationProperties.Name="{DynamicResource Nav.Drivers}"/>
+                <Button Style="{StaticResource NavSoonRow}" CommandParameter="{x:Static vm:Page.Network}" Content="{DynamicResource Nav.Network}" Tag="&#xE701;"
+                        AutomationProperties.Name="{DynamicResource Nav.Network}"/>
+                <Button Style="{StaticResource NavSoonRow}" CommandParameter="{x:Static vm:Page.Privacy}" Content="{DynamicResource Nav.Privacy}" Tag="&#xE72E;"
+                        AutomationProperties.Name="{DynamicResource Nav.Privacy}"/>
+                <Button Style="{StaticResource NavSoonRow}" CommandParameter="{x:Static vm:Page.Services}" Content="{DynamicResource Nav.Services}" Tag="&#xE912;"
+                        AutomationProperties.Name="{DynamicResource Nav.Services}"/>
+                <Button Style="{StaticResource NavSoonRow}" CommandParameter="{x:Static vm:Page.Debloat}" Content="{DynamicResource Nav.Debloat}" Tag="&#xE7B8;"
+                        AutomationProperties.Name="{DynamicResource Nav.Debloat}"/>
                 <TextBlock Style="{StaticResource NavSection}" Text="{DynamicResource Nav.Section.Hardware}"/>
+                <Button Style="{StaticResource NavSoonRow}" CommandParameter="{x:Static vm:Page.Monitor}" Content="{DynamicResource Nav.Monitor}" Tag="&#xE7F4;"
+                        AutomationProperties.Name="{DynamicResource Nav.Monitor}"/>
                 <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Overclock}" Content="{DynamicResource Nav.Overclock}" Tag="&#xE945;"
                         AutomationProperties.Name="{DynamicResource Nav.Overclock}"/>
+                <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Drivers}" Content="{DynamicResource Nav.Drivers}" Tag="&#xE772;"
+                        AutomationProperties.Name="{DynamicResource Nav.Drivers}"/>
                 <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Mouse}" Content="{DynamicResource Nav.Mouse}" Tag="&#xE962;"
                         AutomationProperties.Name="{DynamicResource Nav.Mouse}"/>
+                <Button Style="{StaticResource NavSoonRow}" CommandParameter="{x:Static vm:Page.Bios}" Content="{DynamicResource Nav.Bios}" Tag="&#xE950;"
+                        AutomationProperties.Name="{DynamicResource Nav.Bios}"/>
+                <TextBlock Style="{StaticResource NavSection}" Text="{DynamicResource Nav.Section.System}"/>
+                <Button Style="{StaticResource NavSoonRow}" CommandParameter="{x:Static vm:Page.Cleanup}" Content="{DynamicResource Nav.Cleanup}" Tag="&#xE74D;"
+                        AutomationProperties.Name="{DynamicResource Nav.Cleanup}"/>
+                <Button Style="{StaticResource NavSoonRow}" CommandParameter="{x:Static vm:Page.Diagnostics}" Content="{DynamicResource Nav.Diagnostics}" Tag="&#xE9D9;"
+                        AutomationProperties.Name="{DynamicResource Nav.Diagnostics}"/>
+                <Button Style="{StaticResource NavSoonRow}" CommandParameter="{x:Static vm:Page.Log}" Content="{DynamicResource Nav.Log}" Tag="&#xE81C;"
+                        AutomationProperties.Name="{DynamicResource Nav.Log}"/>
             </StackPanel>
             </ScrollViewer>
         </DockPanel>
         <Grid Grid.Column="1">
-            <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
             <Grid Margin="24,0,8,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
@@ -174,9 +268,10 @@
                     </TextBlock>
                 </Grid>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
-                    <Border CornerRadius="12" Padding="10,4" AutomationProperties.Name="{Binding Text, ElementName=StateText}" Background="{StaticResource Bg.Elevated}" BorderThickness="1" BorderBrush="{StaticResource State.Success}">
+                    <Border CornerRadius="12" Padding="10,4" AutomationProperties.Name="{Binding Text, ElementName=StateText}" Background="{StaticResource Bg.Elevated}" BorderThickness="1">
                         <Border.Style>
                             <Style TargetType="Border">
+                                <Setter Property="BorderBrush" Value="{StaticResource State.Success}"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding State}" Value="Review"><Setter Property="BorderBrush" Value="{StaticResource State.Warning}"/></DataTrigger>
                                     <DataTrigger Binding="{Binding State}" Value="Error"><Setter Property="BorderBrush" Value="{StaticResource State.Error}"/></DataTrigger>
@@ -184,9 +279,10 @@
                             </Style>
                         </Border.Style>
                         <StackPanel Orientation="Horizontal">
-                            <Ellipse Width="8" Height="8" Fill="{StaticResource State.Success}" VerticalAlignment="Center">
+                            <Ellipse Width="8" Height="8" VerticalAlignment="Center">
                                 <Ellipse.Style>
                                     <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="{StaticResource State.Success}"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding State}" Value="Review"><Setter Property="Fill" Value="{StaticResource State.Warning}"/></DataTrigger>
                                             <DataTrigger Binding="{Binding State}" Value="Error"><Setter Property="Fill" Value="{StaticResource State.Error}"/></DataTrigger>
@@ -194,9 +290,10 @@
                                     </Style>
                                 </Ellipse.Style>
                             </Ellipse>
-                            <TextBlock x:Name="StateText" Margin="8,0,0,0" FontSize="12" TextWrapping="NoWrap" Text="{DynamicResource Shell.State.Stable}">
+                            <TextBlock x:Name="StateText" Margin="8,0,0,0" FontSize="12" TextWrapping="NoWrap">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                        <Setter Property="Text" Value="{DynamicResource Shell.State.Stable}"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding State}" Value="Review"><Setter Property="Text" Value="{DynamicResource Shell.State.Review}"/></DataTrigger>
                                             <DataTrigger Binding="{Binding State}" Value="Error"><Setter Property="Text" Value="{DynamicResource Shell.State.Error}"/></DataTrigger>
@@ -322,6 +419,28 @@
                 </Border>
                 <ctl:ToastHost Grid.RowSpan="2" x:Name="Toasts" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
             </Grid>
+            <!-- Status bar: what is applied, and the way back from anywhere (Revertir todo asks first). -->
+            <Border Grid.Row="2" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="0,1,0,0" Background="{StaticResource SidebarBrush}" Padding="24,8">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Command="{Binding RevertAll}" Style="{StaticResource DangerButton}" Padding="14,6" AutomationProperties.Name="{DynamicResource Settings.RevertAll}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7A7;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource Settings.RevertAll}" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="8" Height="8" VerticalAlignment="Center">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{StaticResource State.Success}"/>
+                                    <Style.Triggers><DataTrigger Binding="{Binding AppliedCount}" Value="0"><Setter Property="Fill" Value="{StaticResource TextSecondaryBrush}"/></DataTrigger></Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="{Binding StatusText}" Margin="10,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
         </Grid>
     </Grid>
 </Window>

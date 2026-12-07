@@ -11,13 +11,37 @@
         <StackPanel>
             <!-- Profile cards -->
             <StackPanel Visibility="{Binding ShowCards, Converter={StaticResource B2V}}">
+                <TextBlock Text="{DynamicResource Nav.Section.General}" Style="{StaticResource PageEyebrow}"/>
                 <TextBlock Text="{DynamicResource Profiles.Title}" Style="{StaticResource PageTitle}"/>
                 <TextBlock Text="{DynamicResource Profiles.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,16"/>
-                <ItemsControl ItemsSource="{Binding Cards}" IsTabStop="False">
-                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="280"/></Grid.ColumnDefinitions>
+                <!-- Side panel: the PC at a glance (JINSHI Tweaks). -->
+                <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,12" VerticalAlignment="Top">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource Accent.Light}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="{DynamicResource Home.System}" Style="{StaticResource CardTitle}"/>
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Hardware}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,4">
+                                        <TextBlock Style="{StaticResource SectionLabel}">
+                                            <TextBlock.Text><MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}"><Binding Path="LabelKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Value}" Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Cards}" IsTabStop="False" Margin="-6,0,0,0">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:ProfileCard}">
-                            <Border Style="{StaticResource Card}" Width="248" Margin="0,0,12,12" Padding="12">
+                            <Border Style="{StaticResource Card}" Margin="6,0,6,12" Padding="12">
                                 <StackPanel>
                                     <Button HorizontalContentAlignment="Stretch" Command="{Binding DataContext.SelectPreview, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Id}">
                                         <Button.Style>
@@ -52,21 +76,23 @@
                                             </MultiBinding>
                                         </AutomationProperties.Name>
                                     </Button>
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <Button Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Content="{DynamicResource Prof.Activate}"
+                                    <Grid Margin="0,8,0,0">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <Button Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Padding="16,10" Content="{DynamicResource Prof.Activate}"
                                                 Command="{Binding DataContext.Activate, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Id}">
                                             <AutomationProperties.Name><MultiBinding Converter="{x:Static views:ActionNameConverter.Instance}"><Binding Source="Prof.Activate"/><Binding Path="NameKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></AutomationProperties.Name>
                                         </Button>
-                                        <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Prof.Customize}"
+                                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Padding="14,10" Content="{DynamicResource Prof.Customize}"
                                                 Command="{Binding DataContext.Customize, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Id}">
                                             <AutomationProperties.Name><MultiBinding Converter="{x:Static views:ActionNameConverter.Instance}"><Binding Source="Prof.Customize"/><Binding Path="NameKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></AutomationProperties.Name>
                                         </Button>
-                                    </StackPanel>
+                                    </Grid>
                                 </StackPanel>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                </Grid>
                 <TextBlock Text="{DynamicResource Prof.TorneoVsHardcore1}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,0"/>
                 <TextBlock Text="{DynamicResource Prof.TorneoVsHardcore2}" Foreground="{StaticResource TextSecondaryBrush}"/>
 

@@ -41,8 +41,17 @@ namespace OpTicX.App.ViewModels
             ["seguro"] = "", ["competitivo"] = "", ["extremo"] = "", ["torneo"] = "", ["hardcore"] = "",
         };
 
-        public ProfilesViewModel(IEnumerable<TweakRowViewModel> rows, CliContext ctx, OperationRunner runner, Localizer loc)
+        public ProfilesViewModel(IEnumerable<TweakRowViewModel> rows, CliContext ctx, OperationRunner runner, Localizer loc, Func<string> windowsName = null)
         {
+            // Side panel (JINSHI-style): the PC at a glance, read once off the UI thread.
+            Hardware = HomeViewModel.HardwareLines(null, null);
+            var ui = System.Threading.SynchronizationContext.Current;
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                string win = null; try { win = windowsName?.Invoke(); } catch { }
+                OpTicX.Engine.Overclock.HardwareInfo hw = null; try { hw = ctx?.Hardware?.Read(); } catch { }
+                return HomeViewModel.HardwareLines(hw, win);
+            }).ContinueWith(t => { void set() { Hardware = t.Result; Raise(nameof(Hardware)); } if (ui != null) ui.Post(_ => set(), null); else set(); });
             this.rows = rows.ToList(); this.ctx = ctx; this.runner = runner; this.loc = loc;
             Cards = ProfileNames.Ids.Select(i => new ProfileCard
             {
@@ -73,6 +82,7 @@ namespace OpTicX.App.ViewModels
 
         public Localizer Localizer => loc;
         public IReadOnlyList<ProfileCard> Cards { get; }
+        public IReadOnlyList<InfoLine> Hardware { get; private set; }
         public ICommand SelectPreview { get; }
         // Every checkbox is already shown in the review, so Customize opens the same review as Activate (warnings included).
         public ICommand Activate => Choose;

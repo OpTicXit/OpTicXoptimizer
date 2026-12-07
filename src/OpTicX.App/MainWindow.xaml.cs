@@ -9,13 +9,14 @@ namespace OpTicX.App
     public partial class MainWindow : Window
     {
         public static readonly DependencyProperty IsCompactProperty = DependencyProperty.Register(nameof(IsCompact), typeof(bool), typeof(MainWindow));
-        // Sidebar shows icons only below 1200 px of window width.
+        // Sidebar shows icons only below 1200 px of window width, unless the user chose with the collapse button.
+        bool? userCompact;
         public bool IsCompact { get => (bool)GetValue(IsCompactProperty); set => SetValue(IsCompactProperty, value); }
 
         public MainWindow()
         {
             InitializeComponent();
-            SizeChanged += (s, e) => IsCompact = ActualWidth < 1200;
+            SizeChanged += (s, e) => IsCompact = userCompact ?? ActualWidth < 1200;
             // A maximized chrome window overhangs the screen by its resize border.
             StateChanged += (s, e) => Frame.Margin = WindowState == WindowState.Maximized ? new Thickness(SystemParameters.WindowResizeBorderThickness.Left + 1) : new Thickness(0);
             // Live readings run only while Home is visible and the window is not minimised.
@@ -54,6 +55,8 @@ namespace OpTicX.App
             Page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, d));
             PageSlide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(8, 0, d) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
         }
+
+        void OnToggleCompact(object s, RoutedEventArgs e) { userCompact = !IsCompact; IsCompact = userCompact.Value; }
 
         void OnMinimize(object s, RoutedEventArgs e) => WindowState = WindowState.Minimized;
         void OnMaximize(object s, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;

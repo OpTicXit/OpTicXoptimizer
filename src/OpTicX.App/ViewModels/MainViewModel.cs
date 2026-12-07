@@ -12,7 +12,8 @@ using OpTicX.Engine.Update;
 
 namespace OpTicX.App.ViewModels
 {
-    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings }
+    // After Settings: sidebar sections shown as «Próximamente» (SoonViewModel).
+    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings, Network, Privacy, Services, Debloat, Monitor, Bios, Cleanup, Diagnostics, Log }
 
     public enum SystemState { Stable, Review, Error }
 
@@ -77,6 +78,8 @@ namespace OpTicX.App.ViewModels
             var guideMarker = string.IsNullOrEmpty(Context?.WelcomeFile) ? null : System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Context.WelcomeFile), "guide-seen.txt");
             Guide = new GuideViewModel(guideMarker, localizer, p => { if (IsLoaded || p == Page.Settings) CurrentPage = p; }, s => Context?.Log?.Invoke(s));
             Settings.ReplayGuide = new RelayCommand(_ => Guide.Open());
+            RevertAll = Settings.RevertAll;
+            localizer.LanguageChanged += (s, e) => RaiseStatus();
             // A broken catalog keeps the first run for later.
             if (IsLoaded && GuideViewModel.ShouldShow(guideMarker)) { if (Welcome == null) Guide.Open(); else guideAfterWelcome = true; }
         }
@@ -146,6 +149,28 @@ namespace OpTicX.App.ViewModels
         public ICommand Search { get; }
         public ICommand OpenNotifications { get; }
         public ICommand OpenSettings { get; }
+        public ICommand RevertAll { get; }
+
+        // Status bar and sidebar card.
+        public int AppliedCount => !IsLoaded ? 0 : Catalog.Rows.Count(r => r.IsOn);
+        public int TotalCount => !IsLoaded ? 0 : Catalog.Rows.Count;
+        public string StatusText => AppliedCount == 0 ? Localizer.Text("Bar.None") : string.Format(Localizer.Text("Bar.Applied"), AppliedCount);
+        public string AppliedOfText => string.Format(Localizer.Text("Bar.AppliedOf"), AppliedCount, TotalCount);
+        public string ActiveProfileText
+        {
+            get
+            {
+                try
+                {
+                    var f = Context?.ProfileFile;
+                    var id = f != null && System.IO.File.Exists(f) ? System.IO.File.ReadAllText(f).Trim() : null;
+                    return string.IsNullOrEmpty(id) ? "—" : ProfileNames.Label(id, Localizer.Language);
+                }
+                catch { return "—"; }
+            }
+        }
+
+        void RaiseStatus() { foreach (var n in new[] { nameof(AppliedCount), nameof(TotalCount), nameof(StatusText), nameof(AppliedOfText), nameof(ActiveProfileText) }) Raise(n); }
 
         string searchText = "";
         public string SearchText { get => searchText; set => Set(ref searchText, value ?? ""); }
@@ -160,7 +185,7 @@ namespace OpTicX.App.ViewModels
         public Page CurrentPage
         {
             get => currentPage;
-            private set { if (Set(ref currentPage, value)) { if (value == Page.Home) home?.Refresh(); Raise(nameof(CurrentContent)); Raise(nameof(ShowUpdateBanner)); UpdateLive(); } }
+            private set { if (Set(ref currentPage, value)) { if (value == Page.Home) home?.Refresh(); RaiseStatus(); Raise(nameof(CurrentContent)); Raise(nameof(ShowUpdateBanner)); UpdateLive(); } }
         }
 
         // Catalog, Home and Profiles are built on first visit (they read system state) and share the catalog rows.
@@ -204,22 +229,26 @@ namespace OpTicX.App.ViewModels
             else live?.Stop();
         }
 
+        readonly Dictionary<Page, SoonViewModel> soon = new Dictionary<Page, SoonViewModel>();
+        SoonViewModel Soon(Page p) => soon.TryGetValue(p, out var v) ? v : soon[p] = new SoonViewModel(p, Localizer);
+
         CatalogViewModel BuildCatalog()
         {
             var c = new CatalogViewModel(Context, Localizer, runner, confirm);
             foreach (var r in c.Rows)
-                r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status)) { Raise(nameof(State)); Raise(nameof(NotificationCount)); } };
+                r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status)) { Raise(nameof(State)); Raise(nameof(NotificationCount)); RaiseStatus(); } };
             return c;
         }
 
         public object CurrentContent =>
             currentPage == Page.Settings ? Settings
+            : SoonViewModel.IsSoon(currentPage) && IsLoaded ? Soon(currentPage)
             : currentPage == Page.Catalog && IsLoaded ? Catalog
             : currentPage == Page.Home && IsLoaded ? home ?? (home = new HomeViewModel(Catalog.Rows, Context.ProfileFile, Localizer, () => Navigate.Execute(Page.Profiles), OpenReview,
                     live ?? (live = liveFactory()), Context.Activity, Context.Hardware, WindowsName, userName)
                     { Tools = new HomeToolsViewModel(Localizer, confirm, s => Context?.Log?.Invoke(s), new OpTicX.Engine.Tools.TempCleaner(OpTicX.Engine.Tools.TempCleaner.DefaultFolders()),
                         new OpTicX.Engine.Tools.WindowsProcessList(), new OpTicX.Engine.Tools.WindowsStartupItems()) })
-            : currentPage == Page.Profiles && IsLoaded ? profiles ?? (profiles = new ProfilesViewModel(Catalog.Rows, Context, runner, Localizer))
+            : currentPage == Page.Profiles && IsLoaded ? profiles ?? (profiles = new ProfilesViewModel(Catalog.Rows, Context, runner, Localizer, WindowsName))
             : currentPage == Page.Mouse && IsLoaded ? mouse ?? (mouse = new MouseTestViewModel(Localizer, s => Context?.Log?.Invoke(s)))
             : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer))
             : currentPage == Page.Drivers && IsLoaded && Context.DriverStore != null && Context.DriverNotes != null && Context.DriverCleaner != null

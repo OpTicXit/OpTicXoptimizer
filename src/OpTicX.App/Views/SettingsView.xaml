@@ -14,6 +14,7 @@
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel>
+            <TextBlock Text="{DynamicResource Nav.Section.System}" Style="{StaticResource PageEyebrow}"/>
             <TextBlock Text="{DynamicResource Settings.Title}" Style="{StaticResource PageTitle}"/>
             <TextBlock Text="{DynamicResource Settings.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,0"/>
 

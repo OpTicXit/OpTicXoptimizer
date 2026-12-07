@@ -107,8 +107,17 @@
     </DataTemplate>
     </UserControl.Resources>
     <DockPanel>
-        <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Power.Title}" Style="{StaticResource PageTitle}"/>
-        <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Power.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,16"/>
+        <!-- Header: the page's main action sits top-right (JINSHI «Apply Recommended»). -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PrimaryButton}" Content="{DynamicResource Power.Recommend}" Command="{Binding ApplyRecommended}"
+                    ToolTip="{DynamicResource Power.RecommendHint}" AutomationProperties.Name="{DynamicResource Power.Recommend}"
+                    AutomationProperties.HelpText="{DynamicResource Power.RecommendHint}"/>
+            <StackPanel>
+                <TextBlock Text="{DynamicResource Nav.Section.Optimize}" Style="{StaticResource PageEyebrow}"/>
+                <TextBlock Text="{DynamicResource Power.Title}" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="{DynamicResource Power.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,0"/>
+            </StackPanel>
+        </DockPanel>
         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
             <Border Style="{StaticResource Card}" Width="320" Margin="0,0,12,12" Padding="16">
                 <StackPanel>
@@ -135,9 +144,6 @@
                     AutomationProperties.Name="{DynamicResource Cat.Refresh}"/>
             <Button Style="{StaticResource SecondaryButton}" Margin="0,0,12,6" Content="{DynamicResource Power.RestoreAll}" Command="{Binding RestoreAll}"
                     AutomationProperties.Name="{DynamicResource Power.RestoreAll}"/>
-            <Button Style="{StaticResource AccentButton}" Margin="0,0,0,6" Content="{DynamicResource Power.Recommend}" Command="{Binding ApplyRecommended}"
-                    ToolTip="{DynamicResource Power.RecommendHint}" AutomationProperties.Name="{DynamicResource Power.Recommend}"
-                    AutomationProperties.HelpText="{DynamicResource Power.RecommendHint}"/>
         </WrapPanel>
         <!-- "Aplicar valores recomendados": the analysis and the list of changes, nothing written until confirmed. -->
         <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Margin="0,0,0,8" Padding="16,12"

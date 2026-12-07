@@ -88,6 +88,26 @@ public class MainViewModelTests
     }
 
     [Fact]
+    public void Main_StatusBar_CountsAppliedRows_AndSoonPagesOpen()
+    {
+        var vm = new MainViewModel(() => Ctx(Valid()), Loc());
+        Assert.Equal(vm.Catalog.Rows.Count(r => r.IsOn), vm.AppliedCount);
+        Assert.Equal(vm.AppliedCount == 0 ? "Bar.None" : "Bar.Applied", vm.StatusText); // keys: the Localizer has no resources here
+        Assert.NotNull(vm.RevertAll);
+        vm.Navigate.Execute(Page.Network);
+        Assert.IsType<SoonViewModel>(vm.CurrentContent);
+        Assert.Same(vm.CurrentContent, ((System.Func<object>)(() => { vm.Navigate.Execute(Page.Home); vm.Navigate.Execute(Page.Network); return vm.CurrentContent; }))());
+    }
+
+    [Fact]
+    public void Main_NotLoaded_SoonPagesDoNotOpen()
+    {
+        var vm = new MainViewModel(() => throw new DirectoryNotFoundException("catalog"), Loc());
+        Assert.False(vm.Navigate.CanExecute(Page.Network));
+        Assert.Equal("Bar.None", vm.StatusText);
+    }
+
+    [Fact]
     public void Main_NotLoaded_NavigateHasNoEffect()
     {
         var vm = new MainViewModel(() => throw new DirectoryNotFoundException("catalog"), Loc());
@@ -323,7 +343,9 @@ public class MainWindowSmokeTests : System.IDisposable
             Pump();
             var buttons = Descend<System.Windows.Controls.Button>(w).ToList();
             var nav = buttons.Where(b => b.CommandParameter is Page).ToList();
-            Assert.Equal(8 + 6, nav.Count); // sidebar + the six tool buttons on Home
+            Assert.Equal(17, nav.Count); // every Page has its sidebar row (Home's duplicate tool row is gone)
+            foreach (var n in new[] { "Red", "Privacidad", "Servicios", "Debloat", "Monitor en vivo", "BIOS", "Limpieza", "Diagnóstico", "Registro", "Revertir todo", "Plegar o desplegar el menú" })
+                Assert.Contains(buttons, b => System.Windows.Automation.AutomationProperties.GetName(b) == n);
             Assert.All(nav, b => Assert.False(string.IsNullOrEmpty(System.Windows.Automation.AutomationProperties.GetName(b))));
             Assert.Equal(1280, w.Width);
             foreach (var n in new[] { "Minimizar", "Maximizar o restaurar", "Cerrar", "Notificaciones", "Abrir ajustes" })

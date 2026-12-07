@@ -9,7 +9,11 @@
         <!-- Active filter pill: accent background. -->
         <Style x:Key="FilterPill" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
             <Setter Property="Command" Value="{Binding DataContext.SetFilter, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
-            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="FontSize" Value="12"/>
             <Style.Triggers>
                 <DataTrigger Value="True">
                     <DataTrigger.Binding>
@@ -74,22 +78,26 @@
     </UserControl.Resources>
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <TextBlock Text="{DynamicResource Nav.Section.Optimize}" Style="{StaticResource PageEyebrow}"/>
             <TextBlock Text="{DynamicResource Catalog.Title}" Style="{StaticResource PageTitle}"/>
             <TextBlock Text="{DynamicResource Catalog.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,0"/>
         </StackPanel>
-        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-            <TextBox Width="200" Margin="0,0,12,6" VerticalContentAlignment="Center"
+        <!-- One toolbar: search, status segments, profile, refresh, language. -->
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <TextBox Width="220" Height="34" Margin="0,0,10,8" VerticalContentAlignment="Center"
                      Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
                      AutomationProperties.Name="{DynamicResource Cat.Search}" ToolTip="{DynamicResource Cat.Search}"/>
-            <WrapPanel Margin="0,0,6,6">
-                <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterAll}" CommandParameter="{x:Static vm:CatalogFilter.All}" AutomationProperties.Name="{DynamicResource Cat.FilterAll}"/>
-                <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterApplied}" CommandParameter="{x:Static vm:CatalogFilter.Applied}" AutomationProperties.Name="{DynamicResource Cat.FilterApplied}"/>
-                <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterHighRisk}" CommandParameter="{x:Static vm:CatalogFilter.HighRisk}" AutomationProperties.Name="{DynamicResource Cat.FilterHighRisk}"/>
-                            <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterNotApplied}" CommandParameter="{x:Static vm:CatalogFilter.NotApplied}" AutomationProperties.Name="{DynamicResource Cat.FilterNotApplied}"/>
-                <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterReverted}" CommandParameter="{x:Static vm:CatalogFilter.RevertedByWindows}" AutomationProperties.Name="{DynamicResource Cat.FilterReverted}"/>
-                <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterError}" CommandParameter="{x:Static vm:CatalogFilter.Error}" AutomationProperties.Name="{DynamicResource Cat.FilterError}"/>
-            </WrapPanel>
-            <ComboBox Width="170" Margin="0,0,12,6" ItemsSource="{Binding ProfileOptions}" SelectedItem="{Binding SelectedProfile}"
+            <Border Margin="0,0,10,8" Padding="3" CornerRadius="10" Background="{StaticResource Bg.Card}" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="1">
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterAll}" CommandParameter="{x:Static vm:CatalogFilter.All}" AutomationProperties.Name="{DynamicResource Cat.FilterAll}"/>
+                    <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterApplied}" CommandParameter="{x:Static vm:CatalogFilter.Applied}" AutomationProperties.Name="{DynamicResource Cat.FilterApplied}"/>
+                    <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterHighRisk}" CommandParameter="{x:Static vm:CatalogFilter.HighRisk}" AutomationProperties.Name="{DynamicResource Cat.FilterHighRisk}"/>
+                                <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterNotApplied}" CommandParameter="{x:Static vm:CatalogFilter.NotApplied}" AutomationProperties.Name="{DynamicResource Cat.FilterNotApplied}"/>
+                    <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterReverted}" CommandParameter="{x:Static vm:CatalogFilter.RevertedByWindows}" AutomationProperties.Name="{DynamicResource Cat.FilterReverted}"/>
+                    <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterError}" CommandParameter="{x:Static vm:CatalogFilter.Error}" AutomationProperties.Name="{DynamicResource Cat.FilterError}"/>
+                </StackPanel>
+            </Border>
+            <ComboBox Width="170" Height="34" Margin="0,0,10,8" VerticalContentAlignment="Center" ItemsSource="{Binding ProfileOptions}" SelectedItem="{Binding SelectedProfile}"
                       AutomationProperties.Name="{DynamicResource Cat.Profile}">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
@@ -104,11 +112,11 @@
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
-            <Button Style="{StaticResource SecondaryButton}" Margin="0,0,12,6" Content="{DynamicResource Cat.Refresh}" Command="{Binding RefreshAll}"
-                    AutomationProperties.Name="{DynamicResource Cat.Refresh}"/>
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                <Button Style="{StaticResource LangButton}" Content="{DynamicResource Lang.EsShort}" CommandParameter="es" Margin="0,0,4,0" AutomationProperties.Name="{DynamicResource Lang.Es}"/>
-                <Button Style="{StaticResource LangButton}" Content="{DynamicResource Lang.EnShort}" CommandParameter="en" AutomationProperties.Name="{DynamicResource Lang.En}"/>
+            <Button Style="{StaticResource SecondaryButton}" Margin="0,0,0,8" Width="34" Height="34" Padding="0" Command="{Binding RefreshAll}"
+                    FontFamily="{StaticResource IconFont}" Content="&#xE72C;" ToolTip="{DynamicResource Cat.Refresh}" AutomationProperties.Name="{DynamicResource Cat.Refresh}"/>
+            <StackPanel Orientation="Horizontal" Margin="10,0,0,8">
+                <Button Style="{StaticResource LangButton}" Content="{DynamicResource Lang.EsShort}" CommandParameter="es" Height="34" Margin="0,0,4,0" AutomationProperties.Name="{DynamicResource Lang.Es}"/>
+                <Button Style="{StaticResource LangButton}" Content="{DynamicResource Lang.EnShort}" CommandParameter="en" Height="34" AutomationProperties.Name="{DynamicResource Lang.En}"/>
             </StackPanel>
         </WrapPanel>
         <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Categories}" Margin="0,0,0,8" IsTabStop="False">
@@ -119,7 +127,7 @@
             </ItemsControl.Template>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Button Style="{StaticResource CategoryPill}" CommandParameter="{Binding}" Margin="0,0,6,6">
+                    <Button Style="{StaticResource CategoryPill}" CommandParameter="{Binding}" Margin="0,0,6,6" BorderBrush="{StaticResource Border.Subtle}">
                         <AutomationProperties.Name>
                             <MultiBinding Converter="{x:Static views:CategoryLabelConverter.Instance}"><Binding Path="."/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding>
                         </AutomationProperties.Name>
@@ -145,19 +153,37 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
             <ItemsControl x:Name="List" ItemsSource="{Binding View}" IsTabStop="False">
                 <ItemsControl.GroupStyle>
+                    <!-- Each group is one card: header strip with icon, then the rows separated by a hairline. -->
                     <GroupStyle>
-                        <GroupStyle.HeaderTemplate>
-                            <DataTemplate>
-                                <TextBlock Style="{StaticResource SectionLabel}" FontSize="12" Margin="2,16,0,6">
-                                    <Run><Run.Text><MultiBinding Converter="{x:Static views:CategoryLabelConverter.Instance}"><Binding Path="Name" Mode="OneWay"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></Run.Text></Run><Run Text=" · "/><Run Text="{Binding ItemCount, Mode=OneWay}"/>
-                                </TextBlock>
-                            </DataTemplate>
-                        </GroupStyle.HeaderTemplate>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="GroupItem">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="GroupItem">
+                                            <Border Style="{StaticResource Card}" Padding="0" Margin="0,0,0,14" ClipToBounds="True">
+                                                <StackPanel>
+                                                    <Border Background="{StaticResource Bg.Secondary}" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="0,0,0,1" Padding="16,10" CornerRadius="12,12,0,0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{StaticResource Text.Secondary}" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                                       Text="{Binding Name, Converter={x:Static views:CategoryGlyphConverter.Instance}}"/>
+                                                            <TextBlock Style="{StaticResource SectionLabel}" FontSize="12" VerticalAlignment="Center">
+                                                                <Run><Run.Text><MultiBinding Converter="{x:Static views:CategoryLabelConverter.Instance}"><Binding Path="Name" Mode="OneWay"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></Run.Text></Run><Run Text=" · "/><Run Text="{Binding ItemCount, Mode=OneWay}"/>
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <ItemsPresenter/>
+                                                </StackPanel>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
                     </GroupStyle>
                 </ItemsControl.GroupStyle>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:TweakRowViewModel}">
-                        <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="16,12">
+                        <Border Padding="16,12" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="0,1,0,0" Margin="0,-1,0,0">
                             <StackPanel>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -167,12 +193,6 @@
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding CategoryGlyph}" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{StaticResource AccentBrush}"
-                                               VerticalAlignment="Center" Margin="0,0,16,0" >
-                                        <TextBlock.ToolTip><TextBlock>
-                                            <TextBlock.Text><MultiBinding Converter="{x:Static views:CategoryLabelConverter.Instance}"><Binding Path="Category"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text>
-                                        </TextBlock></TextBlock.ToolTip>
-                                    </TextBlock>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"/>
                                         <TextBlock Text="{Binding Does}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>

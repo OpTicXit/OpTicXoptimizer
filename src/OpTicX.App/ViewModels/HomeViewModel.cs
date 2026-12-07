@@ -138,16 +138,23 @@ namespace OpTicX.App.ViewModels
         IReadOnlyList<InfoLine> BuildSystem(HardwareInfo hw)
         {
             string win = null; try { win = windowsName?.Invoke(); } catch { }
+            var cDrive = Drives.FirstOrDefault(d => d.Name != null && d.Name.StartsWith("C", StringComparison.OrdinalIgnoreCase));
+            var lines = HardwareLines(hw, win);
+            lines.Add(new InfoLine { LabelKey = "Home.Sys.Drive", Value = cDrive == null ? Dash : Gb(cDrive.TotalBytes - cDrive.FreeBytes) + " / " + Gb(cDrive.TotalBytes) });
+            return lines;
+        }
+
+        /// <summary>Windows, processor, memory and graphics lines; a dash for what is unknown. Shared with the Profiles side panel.</summary>
+        public static List<InfoLine> HardwareLines(HardwareInfo hw, string windows)
+        {
             var c = hw?.Cpu;
             var gpus = hw?.Gpus?.Where(g => !string.IsNullOrEmpty(g.Name)).Select(g => g.Name).ToList();
-            var cDrive = Drives.FirstOrDefault(d => d.Name != null && d.Name.StartsWith("C", StringComparison.OrdinalIgnoreCase));
             return new List<InfoLine>
             {
-                new InfoLine { LabelKey = "Home.Sys.Windows", Value = string.IsNullOrEmpty(win) ? Dash : win },
+                new InfoLine { LabelKey = "Home.Sys.Windows", Value = string.IsNullOrEmpty(windows) ? Dash : windows },
                 new InfoLine { LabelKey = "Home.Sys.Cpu", Value = string.IsNullOrEmpty(c?.Name) ? Dash : c.Name.Trim() + (c.Cores > 0 ? " (" + c.Cores + "/" + c.Threads + ")" : "") },
                 new InfoLine { LabelKey = "Home.Sys.Ram", Value = hw == null || hw.TotalRamBytes <= 0 ? Dash : Gb(hw.TotalRamBytes) },
                 new InfoLine { LabelKey = "Home.Sys.Gpu", Value = gpus == null || gpus.Count == 0 ? Dash : string.Join(", ", gpus) },
-                new InfoLine { LabelKey = "Home.Sys.Drive", Value = cDrive == null ? Dash : Gb(cDrive.TotalBytes - cDrive.FreeBytes) + " / " + Gb(cDrive.TotalBytes) },
             };
         }
 

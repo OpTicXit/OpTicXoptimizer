@@ -47,6 +47,7 @@
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
     <DockPanel MinHeight="560">
+        <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Nav.Section.Hardware}" Style="{StaticResource PageEyebrow}"/>
         <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Drivers.Title}" Style="{StaticResource PageTitle}"/>
         <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Drivers.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,8"/>
         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">

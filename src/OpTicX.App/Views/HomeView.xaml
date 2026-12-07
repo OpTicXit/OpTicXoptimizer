@@ -16,14 +16,10 @@
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
         </Style>
-        <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
-            <Setter Property="Margin" Value="0,0,8,8"/>
-            <Setter Property="Padding" Value="12,8"/>
-            <Setter Property="MinWidth" Value="120"/>
-            <Setter Property="Command" Value="{Binding DataContext.Navigate, RelativeSource={RelativeSource AncestorType=Window}}"/>
-        </Style>
     </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
     <StackPanel>
+        <TextBlock Text="{DynamicResource Nav.Section.General}" Style="{StaticResource PageEyebrow}"/>
         <TextBlock Text="{Binding Greeting}" Style="{StaticResource PageTitle}"/>
         <TextBlock Text="{Binding StateText}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,16"/>
 
@@ -47,6 +43,31 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
+
+        <!-- System strip (Hardware Monitor): one cell per fact, read once. -->
+        <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource Accent.Light}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="{DynamicResource Home.System}" Style="{StaticResource CardTitle}"/>
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding System}" Margin="-4,0" Focusable="False">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="4,0" Padding="12,10" CornerRadius="8" Background="{StaticResource Bg.Secondary}" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SectionLabel}">
+                                        <TextBlock.Text><MultiBinding Converter="{StaticResource ResKey}"><Binding Path="LabelKey"/><Binding Path="DataContext.ProfileLabel" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding Value}" FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}" TextWrapping="Wrap" Margin="0,4,0,0" ToolTip="{Binding Value}"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
 
         <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -87,20 +108,8 @@
 
             <Border Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,0">
                 <StackPanel>
-                    <TextBlock Text="{DynamicResource Home.System}" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
-                    <ItemsControl ItemsSource="{Binding System}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <DockPanel Margin="0,2">
-                                    <TextBlock DockPanel.Dock="Left" Width="96" Style="{StaticResource Secondary}">
-                                        <TextBlock.Text><MultiBinding Converter="{StaticResource ResKey}"><Binding Path="LabelKey"/><Binding Path="DataContext.ProfileLabel" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text>
-                                    </TextBlock>
-                                    <TextBlock Text="{Binding Value}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Text.Primary}" ToolTip="{Binding Value}"/>
-                                </DockPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <Grid Margin="0,12,0,0">
+                    <TextBlock Text="{DynamicResource Home.LiveTitle}" Style="{StaticResource CardTitle}" Margin="0,0,0,12"/>
+                    <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                         <StackPanel Margin="0,0,8,0">
                             <TextBlock Text="{DynamicResource Home.Live.Cpu}" Style="{StaticResource Secondary}"/>
@@ -123,14 +132,6 @@
         </Grid>
 
         <TextBlock Text="{DynamicResource Home.Tools}" Style="{StaticResource CardTitle}" Margin="0,20,0,8"/>
-        <WrapPanel>
-            <Button Style="{StaticResource ToolButton}" CommandParameter="{x:Static vm:Page.Catalog}" Content="{DynamicResource Nav.Catalog}" AutomationProperties.Name="{DynamicResource Nav.Catalog}"/>
-            <Button Style="{StaticResource ToolButton}" CommandParameter="{x:Static vm:Page.Profiles}" Content="{DynamicResource Nav.Profiles}" AutomationProperties.Name="{DynamicResource Nav.Profiles}"/>
-            <Button Style="{StaticResource ToolButton}" CommandParameter="{x:Static vm:Page.Power}" Content="{DynamicResource Nav.Power}" AutomationProperties.Name="{DynamicResource Nav.Power}"/>
-            <Button Style="{StaticResource ToolButton}" CommandParameter="{x:Static vm:Page.Drivers}" Content="{DynamicResource Nav.Drivers}" AutomationProperties.Name="{DynamicResource Nav.Drivers}"/>
-            <Button Style="{StaticResource ToolButton}" CommandParameter="{x:Static vm:Page.Overclock}" Content="{DynamicResource Nav.Overclock}" AutomationProperties.Name="{DynamicResource Nav.Overclock}"/>
-            <Button Style="{StaticResource ToolButton}" CommandParameter="{x:Static vm:Page.Mouse}" Content="{DynamicResource Nav.Mouse}" AutomationProperties.Name="{DynamicResource Nav.Mouse}"/>
-        </WrapPanel>
         <UniformGrid Columns="2" Margin="0,4,0,0">
             <Border Style="{StaticResource Card}" Margin="0,0,8,16">
                 <StackPanel>
@@ -258,4 +259,5 @@
             </Border>
         </Grid>
     </StackPanel>
+    </ScrollViewer>
 </UserControl>
