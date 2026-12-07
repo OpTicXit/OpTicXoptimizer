@@ -14,7 +14,7 @@ dotnet run --project tools/OpTicX.Build -- --render-brand
 | Archivo | Uso |
 |---|---|
 | `OpTicX.ico` (16, 20, 24, 32, 40, 48, 64, 256) | Icono del ejecutable (`ApplicationIcon`), de la ventana y de los accesos directos |
-| `splash.png` | Pantalla de carga de la app (`SplashScreen`) |
+| `splash.png` | Imagen fija del logo; la app ya no la usa al arrancar (la intro es `IntroWindow`, animada) |
 | `png/isotype-<n>.png` (16 a 512; plano hasta 24) | Isotipo suelto para documentos y la web |
 | `png/isotype-white-512.png`, `png/isotype-black-512.png` | Versiones monocromas |
 | `png/logo-dark.png`, `png/logo-light.png` | Logotipo para fondo oscuro y claro |

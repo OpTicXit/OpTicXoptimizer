@@ -1,0 +1,57 @@
+using System;
+using System.Windows;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+using OpTicX.App.Controls;
+
+namespace OpTicX.App.Views
+{
+    // Startup intro. Finished fires once: when the animation ends, or at once on a click or a key.
+    public partial class IntroWindow : Window
+    {
+        public event EventHandler Finished;
+        readonly Storyboard play;
+        bool done;
+
+        public IntroWindow()
+        {
+            InitializeComponent();
+            play = (Storyboard)Resources["Play"];
+            play.Completed += (s, e) => Finish();
+            Loaded += (s, e) => Start();
+            MouseDown += (s, e) => Finish();
+            KeyDown += (s, e) => Finish();
+        }
+
+        void Start()
+        {
+            play.Begin(this, true);
+            if (Motion.Enabled) return;
+            // Animations off in Windows: show the finished logo briefly instead.
+            play.SkipToFill(this);
+            var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+            t.Tick += (s, e) => { t.Stop(); Finish(); };
+            t.Start();
+        }
+
+        // For screenshots: freezes the animation at a given moment.
+        public void ShowFrame(TimeSpan at) { play.Begin(this, true); play.Pause(this); play.Seek(this, at, TimeSeekOrigin.BeginTime); }
+
+        void Finish()
+        {
+            if (done) return;
+            done = true;
+            play.SkipToFill(this);
+            Finished?.Invoke(this, EventArgs.Empty);
+        }
+
+        // Fades out over whatever opened beneath, then closes.
+        public void FadeOutAndClose()
+        {
+            if (!Motion.Enabled) { Close(); return; }
+            var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(250));
+            fade.Completed += (s, e) => Close();
+            BeginAnimation(OpacityProperty, fade);
+        }
+    }
+}

@@ -32,13 +32,23 @@ namespace OpTicX.App
             localizer.LanguageChanged += (s, a) => ApplyLanguage(localizer.Language);
             if (e.Args.Contains("--uninstall")) { ShutdownMode = ShutdownMode.OnExplicitShutdown; RunUninstall(); Shutdown(); return; }
             localizer.Resource = k => TryFindResource(k) as string;
-            vm = new MainViewModel(() => CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")), localizer,
-                msg => ConfirmDialog.Ask(MainWindow, msg, T("Dialog.Yes"), T("Dialog.No")),
-                startSelfUpdate: StartSelfUpdate);
-            new MainWindow { DataContext = vm }.Show();
-            vm.OnStartupArgs(e.Args);
-            var updates = vm.Updates;
-            _ = System.Threading.Tasks.Task.Delay(3000).ContinueWith(_ => updates.CheckAsync(true), System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
+            var intro = new Views.IntroWindow();
+            MainWindow = null; // the intro is not the app's window: dialogs and the startup-failure check use the real one
+            intro.Finished += (s, a) =>
+            {
+                try
+                {
+                    vm = new MainViewModel(() => CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")), localizer,
+                        msg => ConfirmDialog.Ask(MainWindow, msg, T("Dialog.Yes"), T("Dialog.No")),
+                        startSelfUpdate: StartSelfUpdate);
+                    new MainWindow { DataContext = vm }.Show();
+                    vm.OnStartupArgs(e.Args);
+                    var updates = vm.Updates;
+                    _ = System.Threading.Tasks.Task.Delay(3000).ContinueWith(_ => updates.CheckAsync(true), System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
+                }
+                finally { intro.FadeOutAndClose(); }
+            };
+            intro.Show();
         }
 
         // Runs the new version's CLI from the admin-only updates folder (never %TEMP%: the elevated runner
