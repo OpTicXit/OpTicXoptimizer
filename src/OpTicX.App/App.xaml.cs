@@ -34,11 +34,14 @@ namespace OpTicX.App
             localizer.Resource = k => TryFindResource(k) as string;
             var intro = new Views.IntroWindow();
             MainWindow = null; // the intro is not the app's window: dialogs and the startup-failure check use the real one
-            intro.Finished += (s, a) =>
+            // The catalog and system detection load in the background while the intro plays, so its spinner keeps turning.
+            var context = System.Threading.Tasks.Task.Run(() => CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")));
+            intro.Finished += async (s, a) =>
             {
                 try
                 {
-                    vm = new MainViewModel(() => CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")), localizer,
+                    try { await context; } catch { } // a failure surfaces below, through MainViewModel's load-error page
+                    vm = new MainViewModel(() => context.GetAwaiter().GetResult(), localizer,
                         msg => ConfirmDialog.Ask(MainWindow, msg, T("Dialog.Yes"), T("Dialog.No")),
                         startSelfUpdate: StartSelfUpdate);
                     new MainWindow { DataContext = vm }.Show();

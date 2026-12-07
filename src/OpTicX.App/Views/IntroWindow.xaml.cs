@@ -25,6 +25,7 @@ namespace OpTicX.App.Views
 
         void Start()
         {
+            ((Storyboard)Resources["Spin"]).Begin(this, true); // spins even with Windows animations off: it is the "still loading" signal
             play.Begin(this, true);
             if (Motion.Enabled) return;
             // Animations off in Windows: show the finished logo briefly instead.

@@ -45,6 +45,10 @@
             <!-- One light sweep across the panel. -->
             <DoubleAnimation Storyboard.TargetName="SweepMove" Storyboard.TargetProperty="X" From="-200" To="700" BeginTime="0:0:1.3" Duration="0:0:0.6"><DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
         </Storyboard>
+        <!-- Loading spinner: turns until the intro closes, so a slow start never looks like a hang. -->
+        <Storyboard x:Key="Spin">
+            <DoubleAnimation Storyboard.TargetName="SpinTurn" Storyboard.TargetProperty="Angle" From="0" To="360" Duration="0:0:0.9" RepeatBehavior="Forever"/>
+        </Storyboard>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -102,6 +106,17 @@
                     </Path>
                 </Canvas>
             </Viewbox>
+            <Ellipse Width="24" Height="24" Margin="0,0,16,14" HorizontalAlignment="Right" VerticalAlignment="Bottom" StrokeThickness="3" Stroke="#1FFFFFFF"/>
+            <Ellipse Width="24" Height="24" Margin="0,0,16,14" HorizontalAlignment="Right" VerticalAlignment="Bottom" StrokeThickness="3"
+                     StrokeDashArray="7 13" StrokeDashCap="Round" RenderTransformOrigin="0.5,0.5" AutomationProperties.Name="Cargando / Loading">
+                <Ellipse.Stroke>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#08C9F5" Offset="0"/>
+                        <GradientStop Color="#7655F7" Offset="1"/>
+                    </LinearGradientBrush>
+                </Ellipse.Stroke>
+                <Ellipse.RenderTransform><RotateTransform x:Name="SpinTurn"/></Ellipse.RenderTransform>
+            </Ellipse>
             <Rectangle Width="120" HorizontalAlignment="Left" IsHitTestVisible="False">
                 <Rectangle.RenderTransform>
                     <TransformGroup>
