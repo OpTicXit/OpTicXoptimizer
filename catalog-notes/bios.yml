@@ -1,0 +1,81 @@
+# BIOS page: the settings that matter, in display order. The app only explains; nothing is changed from Windows.
+# Menu names change with the board maker and the BIOS version, so "where" gives the usual place, not an exact path.
+items:
+  - id: xmp-expo
+    name:
+      es: Perfil de memoria (XMP / EXPO)
+      en: Memory profile (XMP / EXPO)
+    what:
+      es: Sin perfil, la RAM arranca a una velocidad segura y más baja que la que pone en el módulo.
+      en: Without a profile, RAM starts at a safe speed that is lower than the one printed on the module.
+    advice:
+      es: Actívalo y elige el primer perfil. Es la mejora más grande y segura que se puede hacer en la BIOS.
+      en: Turn it on and choose the first profile. It is the biggest and safest gain you can make in the BIOS.
+    where:
+      es: Suele estar en la pantalla principal o en el menú de overclock (AI Tweaker, OC, Tweaker u OC Tweaker).
+      en: It is usually on the main screen or in the overclocking menu (AI Tweaker, OC, Tweaker or OC Tweaker).
+  - id: secure-boot
+    name:
+      es: Arranque seguro y TPM 2.0
+      en: Secure Boot and TPM 2.0
+    what:
+      es: Impiden que arranque software no firmado antes que Windows. Windows 11 y algunos antitrampas de juegos en línea los piden.
+      en: They stop unsigned software from starting before Windows. Windows 11 and some online game anti-cheats require them.
+    advice:
+      es: Déjalos activados. Si un juego se queja de que faltan, actívalos en la BIOS.
+      en: Keep them on. If a game complains that they are missing, turn them on in the BIOS.
+    where:
+      es: Arranque seguro suele estar en Boot o Security. El TPM aparece como fTPM (AMD) o PTT (Intel), en Advanced o Security.
+      en: Secure Boot is usually under Boot or Security. The TPM shows up as fTPM (AMD) or PTT (Intel), under Advanced or Security.
+  - id: uefi
+    name:
+      es: Modo de arranque UEFI
+      en: UEFI boot mode
+    what:
+      es: El modo moderno de arranque. El modo heredado (CSM o Legacy) no permite el arranque seguro.
+      en: The modern way to boot. Legacy mode (CSM) does not allow Secure Boot.
+    advice:
+      es: Usa UEFI. No cambies de modo con Windows ya instalado sin convertir antes el disco, porque dejaría de arrancar.
+      en: Use UEFI. Do not switch modes with Windows already installed without converting the disk first, or it will stop booting.
+    where:
+      es: En Boot, la opción CSM (o Launch CSM) desactivada significa UEFI.
+      en: Under Boot, the CSM (or Launch CSM) option turned off means UEFI.
+  - id: virtualization
+    name:
+      es: Virtualización (VT-x / SVM)
+      en: Virtualization (VT-x / SVM)
+    what:
+      es: Permite máquinas virtuales. La usan WSL, el Subsistema de Android y funciones de seguridad de Windows.
+      en: It allows virtual machines. WSL, Android apps and some Windows security features use it.
+    advice:
+      es: Déjala activada. Desactivarla no da más FPS en un PC normal.
+      en: Keep it on. Turning it off does not add FPS on a normal PC.
+    where:
+      es: Intel Virtualization Technology (VT-x) o SVM Mode (AMD), en Advanced → CPU Configuration.
+      en: Intel Virtualization Technology (VT-x) or SVM Mode (AMD), under Advanced → CPU Configuration.
+  - id: resizable-bar
+    name:
+      es: Resizable BAR / Above 4G Decoding
+      en: Resizable BAR / Above 4G Decoding
+    what:
+      es: Deja que el procesador acceda a toda la memoria de la tarjeta gráfica a la vez. En algunos juegos da unos pocos FPS más.
+      en: It lets the processor reach all of the graphics card's memory at once. In some games it adds a few FPS.
+    advice:
+      es: Actívalo si tu gráfica y tu procesador lo admiten (en general, de 2020 en adelante). Necesita el modo UEFI. Windows no permite comprobarlo desde aquí.
+      en: Turn it on if your graphics card and processor support it (generally from 2020 on). It needs UEFI mode. Windows does not let us check it from here.
+    where:
+      es: Primero Above 4G Decoding y luego Re-Size BAR Support, normalmente en Advanced → PCI Subsystem Settings.
+      en: First Above 4G Decoding, then Re-Size BAR Support, usually under Advanced → PCI Subsystem Settings.
+  - id: bios-update
+    name:
+      es: Versión de la BIOS
+      en: BIOS version
+    what:
+      es: Las actualizaciones corrigen fallos, mejoran la compatibilidad con la memoria y a veces arreglan problemas de seguridad o de voltaje.
+      en: Updates fix bugs, improve memory compatibility and sometimes fix security or voltage problems.
+    advice:
+      es: Si tu BIOS tiene más de dos años, mira si hay una más nueva en la web del fabricante de tu placa. No cortes la corriente mientras se actualiza.
+      en: If your BIOS is more than two years old, check for a newer one on your board maker's website. Do not cut the power while it updates.
+    where:
+      es: La herramienta de actualización está dentro de la BIOS (EZ Flash, M-Flash, Q-Flash o Instant Flash) y lee el archivo desde un USB.
+      en: The update tool is inside the BIOS (EZ Flash, M-Flash, Q-Flash or Instant Flash) and reads the file from a USB stick.
