@@ -36,6 +36,9 @@ namespace OpTicX.Engine.Changes
                 else if (c.PowerAttributes != null) list.AddRange(ExpandPowerAttributes());
                 else if (c.ReservedStorage != null) list.Add(new ReservedStorageChange(c.ReservedStorage, _runner));
                 else if (c.PnpDevice != null) list.AddRange(ExpandPnpDevice(c.PnpDevice));
+                else if (c.TcpipInterface != null) list.AddRange(Interfaces().Select(g => new RegistryChange(new RegistrySpec
+                    { Path = DnsChange.InterfacesRoot + "\\" + g, Name = c.TcpipInterface.Name, Kind = c.TcpipInterface.Kind, Applied = c.TcpipInterface.Applied, Default = c.TcpipInterface.Default }, _reg)));
+                else if (c.Dns != null) list.AddRange(ExpandDns(c.Dns));
                 else throw new InvalidOperationException("ChangeSpec in tweak " + t.Id + " has no spec set");
             }
             return list;
@@ -70,6 +73,39 @@ namespace OpTicX.Engine.Changes
                     catch (Exception e) when (Unreadable(e)) { continue; }
                     yield return new PowerAttributeChange(g, s, _reg);
                 }
+        }
+
+        // Tcpip interface keys that hold an IPv4 address (DHCP or static), sorted; unreadable keys are skipped.
+        IEnumerable<string> Interfaces()
+        {
+            var found = new List<string>();
+            foreach (var g in SafeSubKeys(DnsChange.InterfacesRoot))
+            {
+                try
+                {
+                    var p = DnsChange.InterfacesRoot + "\\" + g;
+                    var dhcp = _reg.GetValue(p, "DhcpIPAddress") as string;
+                    var fixedIps = _reg.GetValue(p, "IPAddress") as string[];
+                    if (HasIp(dhcp) || (fixedIps != null && fixedIps.Any(HasIp))) found.Add(g);
+                }
+                catch (Exception e) when (Unreadable(e)) { }
+            }
+            found.Sort(StringComparer.OrdinalIgnoreCase);
+            return found;
+        }
+
+        static bool HasIp(string ip) { return !string.IsNullOrWhiteSpace(ip) && ip.Trim() != "0.0.0.0"; }
+
+        // Only interfaces netsh can name (they have a connection name).
+        IEnumerable<IChange> ExpandDns(DnsSpec d)
+        {
+            foreach (var g in Interfaces())
+            {
+                string name = null;
+                try { name = _reg.GetValue(DnsChange.ConnectionRoot + "\\" + g + "\\Connection", "Name") as string; }
+                catch (Exception e) when (Unreadable(e)) { }
+                if (!string.IsNullOrWhiteSpace(name)) yield return new DnsChange(g, name, d.Servers, _reg, _runner);
+            }
         }
 
         IEnumerable<IChange> ExpandPnpDevice(PnpDeviceSpec d)

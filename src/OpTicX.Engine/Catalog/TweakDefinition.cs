@@ -34,6 +34,10 @@ namespace OpTicX.Engine.Catalog
 
     // Disables/enables every present device whose HardwareID contains one of these substrings (pnputil).
     public class PnpDeviceSpec { public List<string> HardwareIds { get; set; } }
+    // One registry value under every Tcpip interface key that has an address.
+    public class TcpipInterfaceSpec { public string Name { get; set; } public string Kind { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    // IPv4 DNS servers, in order, set on every connected interface.
+    public class DnsSpec { public List<string> Servers { get; set; } }
 
     // Exactly one member is non-null.
     public class ChangeSpec
@@ -50,6 +54,8 @@ namespace OpTicX.Engine.Catalog
         public DefenderExclusionSpec DefenderExclusion { get; set; }
         public ReservedStorageSpec ReservedStorage { get; set; }
         public PnpDeviceSpec PnpDevice { get; set; }
+        public TcpipInterfaceSpec TcpipInterface { get; set; }
+        public DnsSpec Dns { get; set; }
     }
 
     public class TweakDefinition

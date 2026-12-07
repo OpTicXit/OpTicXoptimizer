@@ -64,7 +64,7 @@ namespace OpTicX.Engine.Catalog
                 var tweakKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var c in changes)
                 {
-                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device, c.PowerAttributes, c.Appx, c.DefenderExclusion, c.ReservedStorage, c.PnpDevice }.Where(x => x != null).ToList();
+                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device, c.PowerAttributes, c.Appx, c.DefenderExclusion, c.ReservedStorage, c.PnpDevice, c.TcpipInterface, c.Dns }.Where(x => x != null).ToList();
                     if (specs.Count != 1) { err("change must have exactly one change type"); continue; }
 
                     string applied, def, key;
@@ -136,6 +136,23 @@ namespace OpTicX.Engine.Catalog
                         if (ids.Count == 0 || ids.Any(h => Blank(h) || h.Any(char.IsWhiteSpace))) err("pnp-device needs non-empty hardware-ids without spaces");
                         valueOk = v => v == "disabled" || v == "enabled";
                         valueError = "pnp-device value must be disabled or enabled";
+                    }
+                    else if (c.TcpipInterface != null)
+                    {
+                        var r = c.TcpipInterface;
+                        applied = r.Applied; def = r.Default; key = "tcpip-interface:" + r.Name;
+                        if (Blank(r.Name)) err("missing tcpip-interface name");
+                        if (r.Kind != "dword") err("bad tcpip-interface kind '" + r.Kind + "' (dword)");
+                        valueOk = v => v == Absent || CanonicalUInt(v);
+                        valueError = "tcpip-interface value is not <absent> or a canonical decimal";
+                    }
+                    else if (c.Dns != null)
+                    {
+                        var ips = c.Dns.Servers ?? new List<string>();
+                        applied = string.Join(",", ips); def = Absent; key = "dns";
+                        if (ips.Count < 1 || ips.Count > 2 || ips.Any(i => !Changes.DnsChange.IsIpv4(i))) err("dns needs 1 or 2 IPv4 servers");
+                        valueOk = v => true;
+                        valueError = "";
                     }
                     else if (c.PowerAttributes != null)
                     {
