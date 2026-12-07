@@ -196,7 +196,9 @@ namespace OpTicX.Engine.Catalog
 
                     if (tweakKeys.Add(key))
                     {
-                        if (keyOwner.TryGetValue(key, out var owner) && owner != id) err("change key '" + key + "' is also used by tweak '" + owner + "'");
+                        // The DNS providers share their target on purpose: the Network page keeps only one on, and the Catalog hides them.
+                        if (c.Dns != null) { }
+                        else if (keyOwner.TryGetValue(key, out var owner) && owner != id) err("change key '" + key + "' is also used by tweak '" + owner + "'");
                         else keyOwner[key] = id;
                     }
                 }

@@ -1,0 +1,14 @@
+id: dns-cloudflare
+group: dns-cloudflare
+category: dns
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Usar el DNS de Cloudflare", en: "Use Cloudflare DNS" }
+does:     { es: "Cambia los servidores DNS (IPv4) de tus tarjetas de red conectadas a los de Cloudflare: 1.1.1.1 y 1.0.0.1. El DNS traduce los nombres de las webs a direcciones; uno más rápido puede acortar lo que tarda en empezar a cargar una página.", en: "Sets the DNS servers (IPv4) of your connected network adapters to Cloudflare's: 1.1.1.1 and 1.0.0.1. DNS turns website names into addresses; a faster one can shorten how long a page takes to start loading." }
+tradeoff: { es: "Cloudflare ve los nombres de las webs que visitas en vez de tu proveedor de internet. Si tu red usa nombres internos (empresa, NAS), pueden dejar de resolverse. Al revertir vuelves a lo que tenías.", en: "Cloudflare sees the names of the websites you visit instead of your internet provider. If your network uses internal names (work, NAS), they may stop resolving. Reverting brings back what you had." }
+type: toggle
+changes:
+  - dns: { servers: ['1.1.1.1', '1.0.0.1'] }
+evidence: { status: pending, notes: "" }
+sources: ["https://developers.cloudflare.com/1.1.1.1/", "https://learn.microsoft.com/windows-server/networking/technologies/netsh/netsh-contexts"]

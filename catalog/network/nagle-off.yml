@@ -1,0 +1,15 @@
+id: nagle-off
+group: nagle
+category: network
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar el algoritmo de Nagle", en: "Turn off Nagle's algorithm" }
+does:     { es: "Hace que Windows envíe cada paquete TCP al momento y confirme cada uno recibido, en vez de agruparlos. Se aplica en cada tarjeta de red con dirección. Puede bajar algo el retardo en juegos antiguos; la mayoría de juegos actuales ya lo hacen por su cuenta.", en: "Makes Windows send each TCP packet right away and acknowledge each one it receives, instead of batching them. It is set on every network adapter that has an address. It may lower lag a little in older games; most current games already do this themselves." }
+tradeoff: { es: "Más paquetes pequeños en la red; en descargas grandes no ganas nada. Un adaptador que conectes después no lo recibe hasta que vuelvas a aplicarlo.", en: "More small packets on the network; large downloads gain nothing. An adapter you connect later doesn't get it until you apply it again." }
+type: toggle
+changes:
+  - tcpip-interface: { name: TcpAckFrequency, kind: dword, applied: '1', default: '<absent>' }
+  - tcpip-interface: { name: TCPNoDelay, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/troubleshoot/windows-client/networking/tcpip-and-nbt-configuration-parameters"]

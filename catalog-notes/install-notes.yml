@@ -121,6 +121,9 @@ categories:
   network:
     es: Red
     en: Network
+  dns:
+    es: DNS
+    en: DNS
   power:
     es: Energía
     en: Power
