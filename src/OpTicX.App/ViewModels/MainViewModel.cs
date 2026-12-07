@@ -21,6 +21,10 @@ namespace OpTicX.App.ViewModels
     {
         Page currentPage = Page.Home;
         CatalogViewModel catalog;
+        NetworkViewModel network;
+        // Replaced by tests and screenshots so they never read the real network.
+        public Network.INetworkReader NetworkReader { get; set; } = new Network.WindowsNetworkReader();
+        public Network.IPinger Pinger { get; set; } = new Network.WindowsPinger();
         HomeViewModel home;
         ProfilesViewModel profiles;
         PowerViewModel power;
@@ -249,6 +253,8 @@ namespace OpTicX.App.ViewModels
                     { Tools = new HomeToolsViewModel(Localizer, confirm, s => Context?.Log?.Invoke(s), new OpTicX.Engine.Tools.TempCleaner(OpTicX.Engine.Tools.TempCleaner.DefaultFolders()),
                         new OpTicX.Engine.Tools.WindowsProcessList(), new OpTicX.Engine.Tools.WindowsStartupItems()) })
             : currentPage == Page.Profiles && IsLoaded ? profiles ?? (profiles = new ProfilesViewModel(Catalog.Rows, Context, runner, Localizer, WindowsName))
+            : currentPage == Page.Network && IsLoaded ? network ?? (network = new NetworkViewModel(Catalog.Rows, Localizer, NetworkReader, Pinger,
+                    Context.Commands, t => Toast?.Invoke(t)))
             : currentPage == Page.Mouse && IsLoaded ? mouse ?? (mouse = new MouseTestViewModel(Localizer, s => Context?.Log?.Invoke(s)))
             : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer))
             : currentPage == Page.Drivers && IsLoaded && Context.DriverStore != null && Context.DriverNotes != null && Context.DriverCleaner != null

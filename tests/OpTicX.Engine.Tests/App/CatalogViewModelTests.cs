@@ -409,4 +409,13 @@ public class CatalogViewModelTests : IDisposable
         c.ProfileFilter = null;
         Assert.Null(c.SelectedProfile.Id);
     }
+
+    [Fact]
+    public void Catalog_HidesDnsCategory()
+    {
+        var c = Cat(Def("a", "A", "A", cat: "network"), Def("d", "D", "D", cat: "dns"));
+        Assert.Equal(new[] { "a" }, Ids(c));
+        Assert.Equal(new[] { "network" }, c.Categories);
+        Assert.Equal(2, c.Rows.Count); // still there for Revert all and the Network page
+    }
 }

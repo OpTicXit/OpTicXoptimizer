@@ -94,16 +94,16 @@ public class MainViewModelTests
         Assert.Equal(vm.Catalog.Rows.Count(r => r.IsOn), vm.AppliedCount);
         Assert.Equal(vm.AppliedCount == 0 ? "Bar.None" : "Bar.Applied", vm.StatusText); // keys: the Localizer has no resources here
         Assert.NotNull(vm.RevertAll);
-        vm.Navigate.Execute(Page.Network);
+        vm.Navigate.Execute(Page.Privacy);
         Assert.IsType<SoonViewModel>(vm.CurrentContent);
-        Assert.Same(vm.CurrentContent, ((System.Func<object>)(() => { vm.Navigate.Execute(Page.Home); vm.Navigate.Execute(Page.Network); return vm.CurrentContent; }))());
+        Assert.Same(vm.CurrentContent, ((System.Func<object>)(() => { vm.Navigate.Execute(Page.Home); vm.Navigate.Execute(Page.Privacy); return vm.CurrentContent; }))());
     }
 
     [Fact]
     public void Main_NotLoaded_SoonPagesDoNotOpen()
     {
         var vm = new MainViewModel(() => throw new DirectoryNotFoundException("catalog"), Loc());
-        Assert.False(vm.Navigate.CanExecute(Page.Network));
+        Assert.False(vm.Navigate.CanExecute(Page.Privacy));
         Assert.Equal("Bar.None", vm.StatusText);
     }
 

@@ -93,7 +93,9 @@ public class ScreenshotRender
             }
             vm.Navigate.Execute(Page.Mouse); Wait(600);
             if (vm.CurrentContent is MouseTestViewModel m) { m.ShowCheck = true; m.ButtonDown("Left", 0); m.WheelMoved(120); Wait(600); Shot("raton-chequeo"); m.ShowCheck = false; }
-            vm.Navigate.Execute(Page.Network); Wait(600); Shot("pronto");
+            vm.Navigate.Execute(Page.Privacy); Wait(600); Shot("pronto");
+            vm.NetworkReader = new FakeNet();
+            vm.Navigate.Execute(Page.Network); Wait(900); Shot("red");
             w.Width = 1366; w.Height = 768; w.UpdateLayout(); w.IsCompact = true; vm.Navigate.Execute(Page.Home); Wait(600); Shot("menu-plegado"); w.IsCompact = false;
             w.Close();
         }
@@ -103,4 +105,9 @@ public class ScreenshotRender
             System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown();
         }
     });
+
+    class FakeNet : OpTicX.App.Network.INetworkReader
+    {
+        public OpTicX.App.Network.NetworkSnapshot Read() => new OpTicX.App.Network.NetworkSnapshot { Name = "Ethernet", Kind = "cable", SpeedMbps = 1000, Ipv4 = "192.168.1.20", Dns = "192.168.1.1" };
+    }
 }

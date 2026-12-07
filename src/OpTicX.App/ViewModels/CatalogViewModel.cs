@@ -33,7 +33,7 @@ namespace OpTicX.App.ViewModels
             Localizer = loc;
             ProfileOptions = new[] { new ProfileOption { LabelKey = "Cat.ProfileAll" } }
                 .Concat(CatalogValidator.KnownProfiles.Select(p => new ProfileOption { Id = p, LabelKey = "Profile." + p })).ToList();
-            Categories = ctx.Catalog.Tweaks.Select(t => t.Category).Where(c => c != null).Distinct().ToList();
+            Categories = ctx.Catalog.Tweaks.Select(t => t.Category).Where(c => c != null && c != HiddenCategory).Distinct().ToList();
             Rows = new ObservableCollection<TweakRowViewModel>(ctx.Catalog.Tweaks.Select(t => new TweakRowViewModel(t, ctx, loc, runner, confirm)));
             view = new ListCollectionView(Rows) { Filter = Matches };
             view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(TweakRowViewModel.Category)));
@@ -60,6 +60,8 @@ namespace OpTicX.App.ViewModels
             get => ProfileOptions.First(o => o.Id == profileFilter);
             set => ProfileFilter = value?.Id;
         }
+        // DNS providers are picked one at a time on the Network page; two on at once would fight over the same servers.
+        public const string HiddenCategory = "dns";
         public ICommand RefreshAll { get; }
         public ICommand SetFilter { get; }
         public ICommand SetLanguage { get; }
@@ -94,6 +96,7 @@ namespace OpTicX.App.ViewModels
         bool Matches(object o)
         {
             var r = (TweakRowViewModel)o;
+            if (r.Category == HiddenCategory) return false;
             if (search.Length > 0 && r.Name.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0
                 && r.Does.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0) return false;
             if (filter == CatalogFilter.Applied && !r.IsOn) return false;

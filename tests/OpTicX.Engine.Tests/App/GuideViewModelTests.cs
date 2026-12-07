@@ -78,7 +78,7 @@ public class SoonPagesTests
     public void EverySoonPage_HasHeaderAndBody_AndRealPagesAreNotSoon()
     {
         var loc = new OpTicX.App.Infrastructure.Localizer(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opticx-soon", "language.txt"), new System.Globalization.CultureInfo("es-ES"));
-        var soon = new[] { Page.Network, Page.Privacy, Page.Services, Page.Debloat, Page.Monitor, Page.Bios, Page.Cleanup, Page.Diagnostics, Page.Log };
+        var soon = new[] { Page.Privacy, Page.Services, Page.Debloat, Page.Monitor, Page.Bios, Page.Cleanup, Page.Diagnostics, Page.Log };
         foreach (var p in soon)
         {
             Assert.True(SoonViewModel.IsSoon(p));
@@ -88,7 +88,7 @@ public class SoonPagesTests
             Assert.StartsWith("Nav.Section.", v.Section);
             Assert.DoesNotContain("Nav.Section.\0", v.Section + "\0"); // every soon page has a section
         }
-        foreach (var p in new[] { Page.Home, Page.Catalog, Page.Profiles, Page.Power, Page.Drivers, Page.Overclock, Page.Mouse, Page.Settings })
+        foreach (var p in new[] { Page.Network, Page.Home, Page.Catalog, Page.Profiles, Page.Power, Page.Drivers, Page.Overclock, Page.Mouse, Page.Settings })
             Assert.False(SoonViewModel.IsSoon(p));
     }
 }

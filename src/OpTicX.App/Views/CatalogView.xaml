@@ -42,39 +42,6 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
-        <Style x:Key="ReasonText" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
-            <Setter Property="Margin" Value="0,4,0,0"/>
-            <Setter Property="Visibility" Value="Collapsed"/>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding Status}" Value="NotCompatible"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="ErrorText" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource WarnBrush}"/>
-            <Setter Property="Margin" Value="0,4,0,0"/>
-            <Setter Property="Visibility" Value="Collapsed"/>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding HasError}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-            </Style.Triggers>
-        </Style>
-        <Style x:Key="ExpandToggle" TargetType="ToggleButton">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-            <Setter Property="HorizontalContentAlignment" Value="Left"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ToggleButton">
-                        <Border x:Name="Box" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="4" Padding="2">
-                            <ContentPresenter/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource TextBrush}"/></Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </UserControl.Resources>
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
@@ -151,7 +118,7 @@
             </TextBlock.Style>
         </TextBlock>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-            <ItemsControl x:Name="List" ItemsSource="{Binding View}" IsTabStop="False">
+            <ItemsControl x:Name="List" ItemsSource="{Binding View}" IsTabStop="False" ItemTemplate="{StaticResource TweakRowTemplate}">
                 <ItemsControl.GroupStyle>
                     <!-- Each group is one card: header strip with icon, then the rows separated by a hairline. -->
                     <GroupStyle>
@@ -181,62 +148,6 @@
                         </GroupStyle.ContainerStyle>
                     </GroupStyle>
                 </ItemsControl.GroupStyle>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="{x:Type vm:TweakRowViewModel}">
-                        <Border Padding="16,12" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="0,1,0,0" Margin="0,-1,0,0">
-                            <StackPanel>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"/>
-                                        <TextBlock Text="{Binding Does}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                        <ToggleButton Style="{StaticResource ExpandToggle}" IsChecked="{Binding IsExpanded}" HorizontalAlignment="Left" Margin="0,4,0,0"
-                                                      AutomationProperties.Name="{DynamicResource Cat.Details}" AutomationProperties.HelpText="{Binding Name}" ToolTip="{DynamicResource Cat.Details}">
-                                            <TextBlock Text="{DynamicResource Cat.MoreInfo}" FontSize="12" Foreground="{StaticResource AccentBrush}"/>
-                                        </ToggleButton>
-                                    </StackPanel>
-                                    <ctl:StatusTag Grid.Column="2" Status="{Binding Status}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <ctl:RiskBadge Grid.Column="3" Risk="{Binding Risk}" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                                    <CheckBox Grid.Column="4" VerticalAlignment="Center"
-                                              IsChecked="{Binding IsOn, Mode=OneWay}" Command="{Binding Toggle}"
-                                              AutomationProperties.Name="{Binding Name}">
-                                        <CheckBox.Style>
-                                            <Style TargetType="CheckBox" BasedOn="{StaticResource ToggleSwitch}">
-                                                <Style.Triggers><DataTrigger Binding="{Binding IsAction}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
-                                            </Style>
-                                        </CheckBox.Style>
-                                    </CheckBox>
-                                    <Button Grid.Column="4" Style="{StaticResource AccentButton}" Content="{DynamicResource Cat.Run}" Command="{Binding Toggle}"
-                                            AutomationProperties.Name="{Binding Name}" Visibility="{Binding IsAction, Converter={StaticResource B2V}}"/>
-                                </Grid>
-                                <TextBlock Style="{StaticResource ReasonText}" Text="{Binding ReasonLine}"/>
-                                <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ErrorMessage}"/>
-                                <StackPanel Visibility="{Binding IsExpanded, Converter={StaticResource B2V}}" Margin="0,8,0,0">
-                                    <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Cat.Does}"/>
-                                    <TextBlock Text="{Binding Does}" Margin="0,0,0,8"/>
-                                    <StackPanel Visibility="{Binding HasTradeoff, Converter={StaticResource B2V}}">
-                                        <TextBlock Foreground="{StaticResource WarnBrush}" Text="{DynamicResource Cat.Tradeoff}"/>
-                                        <TextBlock Foreground="{StaticResource WarnBrush}" Text="{Binding Tradeoff}" Margin="0,0,0,8"/>
-                                    </StackPanel>
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.RevertOriginal}" Command="{Binding Revert}" Margin="0,0,8,0"
-                                                AutomationProperties.Name="{DynamicResource Cat.RevertOriginal}"/>
-                                        <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.WindowsDefault}" Command="{Binding RestoreDefaults}" Margin="0,0,8,0"
-                                                AutomationProperties.Name="{DynamicResource Cat.WindowsDefault}"/>
-                                        <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.Source}" Command="{Binding OpenSource}"
-                                                AutomationProperties.Name="{DynamicResource Cat.Source}"/>
-                                    </StackPanel>
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
             </ItemsControl>
         </ScrollViewer>
     </DockPanel>

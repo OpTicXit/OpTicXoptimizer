@@ -20,7 +20,7 @@ namespace OpTicX.App.ViewModels
         {
             switch (p)
             {
-                case Page.Network: case Page.Privacy: case Page.Services: case Page.Debloat: return "Optimize";
+                case Page.Privacy: case Page.Services: case Page.Debloat: return "Optimize";
                 case Page.Monitor: case Page.Bios: return "Hardware";
                 case Page.Cleanup: case Page.Diagnostics: case Page.Log: return "System";
                 default: return null;

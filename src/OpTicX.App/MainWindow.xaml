@@ -17,6 +17,7 @@
         <DataTemplate DataType="{x:Type vm:OverclockViewModel}"><views:OverclockView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:MouseTestViewModel}"><views:MouseTestView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:SoonViewModel}"><views:SoonView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:NetworkViewModel}"><views:NetworkView/></DataTemplate>
         <!-- Nav row: icon + label (label hidden when the sidebar is compact); gradient bar on the active row. -->
         <DataTemplate x:Key="NavContent">
             <Grid>
@@ -218,7 +219,7 @@
                         AutomationProperties.Name="{DynamicResource Nav.Catalog}"/>
                 <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Power}" Content="{DynamicResource Nav.Power}" Tag="&#xE7E8;"
                         AutomationProperties.Name="{DynamicResource Nav.Power}"/>
-                <Button Style="{StaticResource NavSoonRow}" CommandParameter="{x:Static vm:Page.Network}" Content="{DynamicResource Nav.Network}" Tag="&#xE701;"
+                <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Network}" Content="{DynamicResource Nav.Network}" Tag="&#xE701;"
                         AutomationProperties.Name="{DynamicResource Nav.Network}"/>
                 <Button Style="{StaticResource NavSoonRow}" CommandParameter="{x:Static vm:Page.Privacy}" Content="{DynamicResource Nav.Privacy}" Tag="&#xE72E;"
                         AutomationProperties.Name="{DynamicResource Nav.Privacy}"/>
