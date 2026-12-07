@@ -21,7 +21,7 @@ namespace OpTicX.App.Controls
         public void Show(string text, ToastKind kind)
         {
             Content = text;
-            SetResourceReference(BorderBrushProperty, kind == ToastKind.Success ? "State.Success" : kind == ToastKind.Warning ? "State.Warning" : kind == ToastKind.Error ? "State.Error" : "Accent.Blue");
+            SetResourceReference(BorderBrushProperty, kind == ToastKind.Success ? "State.Success" : kind == ToastKind.Warning ? "State.Warning" : kind == ToastKind.Error ? "State.Error" : "Accent.Primary");
             Visibility = Visibility.Visible;
             _timer.Stop(); _timer.Start();
         }

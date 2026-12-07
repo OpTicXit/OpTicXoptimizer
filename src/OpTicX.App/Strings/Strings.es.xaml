@@ -152,6 +152,9 @@
     <sys:String x:Key="Power.ResetDc">Restablecer batería</sys:String>
     <sys:String x:Key="Power.Hide">Ocultar de nuevo</sys:String>
     <sys:String x:Key="Power.Show">Mostrar</sys:String>
+    <sys:String x:Key="Nav.Section.General">General</sys:String>
+    <sys:String x:Key="Nav.Section.Optimize">Optimizar</sys:String>
+    <sys:String x:Key="Nav.Section.Hardware">Hardware</sys:String>
     <sys:String x:Key="Nav.Mouse">Ratón</sys:String>
     <sys:String x:Key="Mouse.Title">Centro de configuración del ratón</sys:String>
     <sys:String x:Key="Mouse.Intro">Mide los Hz reales que llegan a Windows y su variación mientras mueves el ratón. Solo lee, no cambia nada.</sys:String>

@@ -71,7 +71,7 @@
                 <TextBlock Text="{DynamicResource Wall.Title}" Style="{StaticResource SectionTitle}"/>
                 <Border Style="{StaticResource Card}">
                     <DockPanel>
-                        <Border DockPanel.Dock="Left" Width="240" Height="135" CornerRadius="6" ClipToBounds="True" Margin="0,0,16,0" Background="#080D1B">
+                        <Border DockPanel.Dock="Left" Width="240" Height="135" CornerRadius="6" ClipToBounds="True" Margin="0,0,16,0" Background="#0B0A12">
                             <Image Source="{Binding PreviewPath, TargetNullValue={x:Null}}" Stretch="UniformToFill"/>
                         </Border>
                         <StackPanel>

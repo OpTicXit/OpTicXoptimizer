@@ -65,7 +65,8 @@ public class ScreenshotRender
                 Wait(900);
                 foreach (var ex in Descend<System.Windows.Controls.Expander>(w)) ex.IsExpanded = true;
                 Wait(900);
-                foreach (var s in new[] { new[] { 1920, 1080 }, new[] { 1600, 900 }, new[] { 1366, 768 }, new[] { 1024, 640 } })
+                var sizes = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_QUICK") == "1" ? new[] { new[] { 1366, 768 } } : new[] { new[] { 1920, 1080 }, new[] { 1600, 900 }, new[] { 1366, 768 }, new[] { 1024, 640 } };
+                foreach (var s in sizes)
                 {
                     w.Width = s[0]; w.Height = s[1]; w.UpdateLayout(); Wait(400);
                     var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap((int)w.ActualWidth, (int)w.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);

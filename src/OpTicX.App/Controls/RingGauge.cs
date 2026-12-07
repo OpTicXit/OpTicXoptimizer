@@ -49,7 +49,7 @@ namespace OpTicX.App.Controls
             double shown = (double)GetValue(ShownProperty);
             if (shown > 0.001)
             {
-                var pen = new Pen(Find("Brand.Gradient", Brushes.DeepSkyBlue), thick) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+                var pen = new Pen(Find("Accent.Gradient", Brushes.DeepSkyBlue), thick) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
                 if (shown >= 0.999) dc.DrawEllipse(null, pen, c, r, r);
                 else
                 {

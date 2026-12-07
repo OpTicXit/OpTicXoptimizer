@@ -26,18 +26,18 @@ public static class Sta
 public class ThemeTests
 {
     [Theory]
-    [InlineData("Bg.Main", "#FF080D1B")]
-    [InlineData("Bg.Secondary", "#FF0D1630")]
-    [InlineData("Bg.Card", "#FF111B32")]
-    [InlineData("Bg.Elevated", "#FF172442")]
-    [InlineData("Accent.Blue", "#FF168BFF")]
-    [InlineData("Accent.Cyan", "#FF08C9F5")]
-    [InlineData("Accent.Violet", "#FF7655F7")]
+    [InlineData("Bg.Main", "#FF0B0A12")]
+    [InlineData("Bg.Secondary", "#FF100E1A")]
+    [InlineData("Bg.Card", "#FF15131F")]
+    [InlineData("Bg.Elevated", "#FF1C1A29")]
+    [InlineData("Accent.Primary", "#FF7C5CFF")]
+    [InlineData("Accent.Light", "#FFA18BFF")]
+    [InlineData("Accent.Pink", "#FFD46BFF")]
     [InlineData("State.Success", "#FF16D995")]
     [InlineData("State.Warning", "#FFFFC857")]
     [InlineData("State.Error", "#FFFF5575")]
-    [InlineData("Text.Primary", "#FFF4F7FF")]
-    [InlineData("Text.Secondary", "#FF9EABC7")]
+    [InlineData("Text.Primary", "#FFF3F1FA")]
+    [InlineData("Text.Secondary", "#FF9A96AE")]
     public void Palette_ExactColors(string key, string color) => Sta.Run(() =>
         Assert.Equal(color, ((SolidColorBrush)Sta.Load("Theme/Theme.xaml")[key]).Color.ToString()));
 
@@ -107,10 +107,10 @@ public class ThemeTests
     [InlineData("CardBrush", "Bg.Card")]
     [InlineData("TextBrush", "Text.Primary")]
     [InlineData("TextSecondaryBrush", "Text.Secondary")]
-    [InlineData("AccentBrush", "Accent.Cyan")]
+    [InlineData("AccentBrush", "Accent.Light")]
     [InlineData("WarnBrush", "State.Warning")]
     [InlineData("SwitchOffBrush", "Bg.Elevated")]
-    [InlineData("OnAccentBrush", "Bg.Main")]
+    [InlineData("OnAccentBrush", "Text.Primary")]
     public void OldAliasBrush_EqualsNewKey(string old, string key) => Sta.Run(() =>
     {
         var d = Sta.Load("Theme/Theme.xaml");

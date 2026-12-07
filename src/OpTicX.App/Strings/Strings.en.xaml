@@ -152,6 +152,9 @@
     <sys:String x:Key="Power.ResetDc">Reset battery</sys:String>
     <sys:String x:Key="Power.Hide">Hide again</sys:String>
     <sys:String x:Key="Power.Show">Show</sys:String>
+    <sys:String x:Key="Nav.Section.General">General</sys:String>
+    <sys:String x:Key="Nav.Section.Optimize">Optimize</sys:String>
+    <sys:String x:Key="Nav.Section.Hardware">Hardware</sys:String>
     <sys:String x:Key="Nav.Mouse">Mouse</sys:String>
     <sys:String x:Key="Mouse.Title">Mouse settings center</sys:String>
     <sys:String x:Key="Mouse.Intro">Measures the real Hz reaching Windows and their variation while you move the mouse. It only reads, it changes nothing.</sys:String>

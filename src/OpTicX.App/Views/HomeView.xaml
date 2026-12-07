@@ -38,7 +38,7 @@
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding GaugeCaption}" TextWrapping="Wrap" Foreground="{StaticResource Text.Primary}"/>
                             <TextBlock Text="{DynamicResource Home.CurrentProfile}" Style="{StaticResource Secondary}" Margin="0,12,0,0"/>
-                            <TextBlock Text="{Binding ProfileLabel}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Accent.Cyan}"
+                            <TextBlock Text="{Binding ProfileLabel}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Accent.Light}"
                                        AutomationProperties.Name="{Binding ProfileLabel}"/>
                             <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,8,0,0"
                                     Content="{DynamicResource Home.ChangeProfile}" Command="{Binding ChangeProfile}"
@@ -84,17 +84,17 @@
                         <StackPanel Margin="0,0,8,0">
                             <TextBlock Text="{DynamicResource Home.Live.Cpu}" Style="{StaticResource Secondary}"/>
                             <TextBlock Text="{Binding CpuText}" AutomationProperties.Name="{Binding CpuText}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}"/>
-                            <ctl:Sparkline Height="32" Points="{Binding CpuPoints}" Stroke="{StaticResource Accent.Cyan}"/>
+                            <ctl:Sparkline Height="32" Points="{Binding CpuPoints}" Stroke="{StaticResource Accent.Light}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Margin="4,0">
                             <TextBlock Text="{DynamicResource Home.Live.Ram}" Style="{StaticResource Secondary}"/>
                             <TextBlock Text="{Binding RamText}" AutomationProperties.Name="{Binding RamText}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}"/>
-                            <ctl:Sparkline Height="32" Points="{Binding RamPoints}" Stroke="{StaticResource Accent.Blue}"/>
+                            <ctl:Sparkline Height="32" Points="{Binding RamPoints}" Stroke="{StaticResource Accent.Primary}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="2" Margin="8,0,0,0">
                             <TextBlock Text="{DynamicResource Home.Live.Gpu}" Style="{StaticResource Secondary}"/>
                             <TextBlock Text="{Binding GpuText}" AutomationProperties.Name="{Binding GpuText}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}"/>
-                            <ctl:Sparkline Height="32" Points="{Binding GpuPoints}" Stroke="{StaticResource Accent.Violet}"/>
+                            <ctl:Sparkline Height="32" Points="{Binding GpuPoints}" Stroke="{StaticResource Accent.Pink}"/>
                         </StackPanel>
                     </Grid>
                 </StackPanel>
@@ -187,7 +187,7 @@
                                     </DockPanel>
                                     <!-- Reversed fill: the bar shows free space from the right, so the left part is used. -->
                                     <ProgressBar Height="6" Margin="0,4,0,0" AutomationProperties.Name="{Binding Name}" Maximum="{Binding TotalBytes}" Value="{Binding FreeBytes, Mode=OneWay}" FlowDirection="RightToLeft"
-                                                 Foreground="{StaticResource Accent.Blue}" Background="{StaticResource Bg.Elevated}" BorderThickness="0"/>
+                                                 Foreground="{StaticResource Accent.Primary}" Background="{StaticResource Bg.Elevated}" BorderThickness="0"/>
                                 </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

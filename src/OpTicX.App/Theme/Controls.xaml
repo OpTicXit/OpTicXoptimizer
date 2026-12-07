@@ -36,8 +36,8 @@
         <Setter Property="Template" Value="{StaticResource ButtonTemplate}"/>
     </Style>
     <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="{StaticResource Brand.Gradient}"/>
-        <Setter Property="Foreground" Value="{StaticResource Bg.Main}"/>
+        <Setter Property="Background" Value="{StaticResource Accent.Gradient}"/>
+        <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
         <Setter Property="BorderBrush" Value="Transparent"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
@@ -59,7 +59,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Track" Property="Background" Value="{StaticResource Accent.Blue}"/>
+                            <Setter TargetName="Track" Property="Background" Value="{StaticResource Accent.Primary}"/>
                             <Setter TargetName="Thumb" Property="Fill" Value="{StaticResource Text.Primary}"/>
                             <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
                             <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0"/>
@@ -87,7 +87,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Track" Property="Background" Value="{StaticResource Accent.Blue}"/>
+                            <Setter TargetName="Track" Property="Background" Value="{StaticResource Accent.Primary}"/>
                             <Setter TargetName="Thumb" Property="Fill" Value="{StaticResource Text.Primary}"/>
                             <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
                             <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0"/>
@@ -119,7 +119,7 @@
                     </StackPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Box" Property="Background" Value="{StaticResource Accent.Blue}"/>
+                            <Setter TargetName="Box" Property="Background" Value="{StaticResource Accent.Primary}"/>
                             <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
@@ -142,14 +142,14 @@
                     <StackPanel Orientation="Horizontal" Background="Transparent">
                         <Grid Width="18" Height="18" VerticalAlignment="Center">
                             <Ellipse x:Name="Ring" Fill="{StaticResource Bg.Elevated}" Stroke="{StaticResource Border.Subtle}" StrokeThickness="1"/>
-                            <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{StaticResource Accent.Cyan}" Visibility="Collapsed"/>
+                            <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{StaticResource Accent.Light}" Visibility="Collapsed"/>
                         </Grid>
                         <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
-                            <Setter TargetName="Ring" Property="Stroke" Value="{StaticResource Accent.Cyan}"/>
+                            <Setter TargetName="Ring" Property="Stroke" Value="{StaticResource Accent.Light}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Ring" Property="Stroke" Value="{StaticResource Text.Primary}"/>
@@ -187,7 +187,7 @@
                             <Setter TargetName="Hint" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Accent.Blue}"/>
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Accent.Primary}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Box" Property="Opacity" Value="0.4"/>
@@ -200,7 +200,7 @@
 
     <!-- Slider (horizontal) -->
     <Style TargetType="Slider">
-        <Setter Property="Foreground" Value="{StaticResource Accent.Blue}"/>
+        <Setter Property="Foreground" Value="{StaticResource Accent.Primary}"/>
         <Setter Property="Height" Value="24"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -213,7 +213,7 @@
                                 <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
                                     <RepeatButton.Template>
                                         <ControlTemplate TargetType="RepeatButton">
-                                            <Border Height="4" CornerRadius="2" Background="{StaticResource Accent.Blue}"/>
+                                            <Border Height="4" CornerRadius="2" Background="{StaticResource Accent.Primary}"/>
                                         </ControlTemplate>
                                     </RepeatButton.Template>
                                 </RepeatButton>
@@ -229,7 +229,7 @@
                                 <Thumb Width="16" Height="16">
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
-                                            <Ellipse Fill="{StaticResource Text.Primary}" Stroke="{StaticResource Accent.Blue}" StrokeThickness="2"/>
+                                            <Ellipse Fill="{StaticResource Text.Primary}" Stroke="{StaticResource Accent.Primary}" StrokeThickness="2"/>
                                         </ControlTemplate>
                                     </Thumb.Template>
                                 </Thumb>
@@ -238,7 +238,7 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Focus" Property="BorderBrush" Value="{StaticResource Accent.Cyan}"/>
+                            <Setter TargetName="Focus" Property="BorderBrush" Value="{StaticResource Accent.Light}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.4"/>
@@ -289,7 +289,7 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Accent.Blue}"/>
+                                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Accent.Primary}"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -311,7 +311,7 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="Focus" Property="BorderBrush" Value="{StaticResource Accent.Cyan}"/>
+                            <Setter TargetName="Focus" Property="BorderBrush" Value="{StaticResource Accent.Light}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.4"/>

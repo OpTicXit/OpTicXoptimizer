@@ -20,7 +20,7 @@ namespace OpTicX.App.Controls
         {
             var p = Points;
             if (p == null || p.Count == 0 || ActualWidth <= 2 || ActualHeight <= 2) return;
-            var brush = Stroke ?? TryFindResource("Accent.Cyan") as Brush ?? Brushes.Cyan;
+            var brush = Stroke ?? TryFindResource("Accent.Light") as Brush ?? Brushes.Cyan;
             double h = ActualHeight - 2;
             Point At(int i, int n) => new Point(n == 1 ? (i == 0 ? 0 : ActualWidth) : ActualWidth * i / (n - 1), 1 + h * (1 - Math.Max(0, Math.Min(1, p[Math.Min(i, p.Count - 1)]))));
             int count = p.Count == 1 ? 2 : p.Count; // a single reading draws as a flat line

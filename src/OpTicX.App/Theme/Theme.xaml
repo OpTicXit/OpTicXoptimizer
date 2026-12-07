@@ -9,16 +9,16 @@
     </ResourceDictionary.MergedDictionaries>
 
     <!-- Old key names kept as the new palette (same values as Colors.xaml) so existing views load unchanged. -->
-    <SolidColorBrush x:Key="BackgroundBrush" Color="#080D1B"/>
-    <SolidColorBrush x:Key="SidebarBrush" Color="#0D1630"/>
-    <SolidColorBrush x:Key="CardBrush" Color="#111B32"/>
-    <SolidColorBrush x:Key="TextBrush" Color="#F4F7FF"/>
-    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9EABC7"/>
-    <SolidColorBrush x:Key="AccentBrush" Color="#08C9F5"/>
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#0B0A12"/>
+    <SolidColorBrush x:Key="SidebarBrush" Color="#100E1A"/>
+    <SolidColorBrush x:Key="CardBrush" Color="#15131F"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#F3F1FA"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9A96AE"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#A18BFF"/>
     <SolidColorBrush x:Key="WarnBrush" Color="#FFC857"/>
-    <SolidColorBrush x:Key="SwitchOffBrush" Color="#172442"/>
-    <SolidColorBrush x:Key="OnAccentBrush" Color="#080D1B"/>
-    <SolidColorBrush x:Key="AccentBackgroundBrush" Color="#1F08C9F5"/>
+    <SolidColorBrush x:Key="SwitchOffBrush" Color="#1C1A29"/>
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#F3F1FA"/>
+    <SolidColorBrush x:Key="AccentBackgroundBrush" Color="#2E7C5CFF"/>
     <SolidColorBrush x:Key="WarnBackgroundBrush" Color="#1FFFC857"/>
     <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}"/>
 

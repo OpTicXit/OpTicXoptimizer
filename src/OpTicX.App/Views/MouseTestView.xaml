@@ -54,10 +54,10 @@
                     <!-- Vector mouse drawing -->
                     <Viewbox Height="110" HorizontalAlignment="Left" Margin="24,0,0,0" AutomationProperties.Name="{DynamicResource Mouse.Title}">
                         <Canvas Width="60" Height="90">
-                            <Rectangle Width="56" Height="86" Canvas.Left="2" Canvas.Top="2" RadiusX="26" RadiusY="26" Stroke="{StaticResource Accent.Cyan}" StrokeThickness="2"/>
-                            <Line X1="30" Y1="2" X2="30" Y2="34" Stroke="{StaticResource Accent.Cyan}" StrokeThickness="2"/>
-                            <Line X1="3" Y1="34" X2="57" Y2="34" Stroke="{StaticResource Accent.Cyan}" StrokeThickness="2"/>
-                            <Rectangle Width="8" Height="16" Canvas.Left="26" Canvas.Top="12" RadiusX="4" RadiusY="4" Fill="{StaticResource Accent.Blue}"/>
+                            <Rectangle Width="56" Height="86" Canvas.Left="2" Canvas.Top="2" RadiusX="26" RadiusY="26" Stroke="{StaticResource Accent.Light}" StrokeThickness="2"/>
+                            <Line X1="30" Y1="2" X2="30" Y2="34" Stroke="{StaticResource Accent.Light}" StrokeThickness="2"/>
+                            <Line X1="3" Y1="34" X2="57" Y2="34" Stroke="{StaticResource Accent.Light}" StrokeThickness="2"/>
+                            <Rectangle Width="8" Height="16" Canvas.Left="26" Canvas.Top="12" RadiusX="4" RadiusY="4" Fill="{StaticResource Accent.Primary}"/>
                         </Canvas>
                     </Viewbox>
                     <TextBlock Text="{DynamicResource Mouse.Area}" Style="{StaticResource Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"/>

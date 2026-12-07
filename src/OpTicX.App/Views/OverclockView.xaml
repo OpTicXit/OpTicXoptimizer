@@ -76,7 +76,7 @@
                             <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Cpu}"/>
                             <TextBlock Style="{StaticResource Muted}" Text="{Binding CpuSpec}" AutomationProperties.Name="{Binding CpuSpec}"/>
                             <TextBlock FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0" Text="{Binding LiveCpuText}" AutomationProperties.Name="{Binding LiveCpuText}"/>
-                            <ctl:Sparkline Height="32" Points="{Binding LiveCpuPoints}" Stroke="{StaticResource Accent.Cyan}"/>
+                            <ctl:Sparkline Height="32" Points="{Binding LiveCpuPoints}" Stroke="{StaticResource Accent.Light}"/>
                         </StackPanel>
                     </Border>
                     <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,6,0" Padding="12,8">
@@ -84,7 +84,7 @@
                             <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Gpu}"/>
                             <TextBlock Style="{StaticResource Muted}" Text="{Binding GpuSpec}" AutomationProperties.Name="{Binding GpuSpec}"/>
                             <TextBlock FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0" Text="{Binding LiveGpuText}" AutomationProperties.Name="{Binding LiveGpuText}"/>
-                            <ctl:Sparkline Height="32" Points="{Binding LiveGpuPoints}" Stroke="{StaticResource Accent.Violet}"/>
+                            <ctl:Sparkline Height="32" Points="{Binding LiveGpuPoints}" Stroke="{StaticResource Accent.Pink}"/>
                         </StackPanel>
                     </Border>
                     <Border Grid.Column="2" Style="{StaticResource Card}" Margin="6,0,0,0" Padding="12,8">
@@ -92,7 +92,7 @@
                             <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Ram}"/>
                             <TextBlock Style="{StaticResource Muted}" Text="{Binding RamSpec}" AutomationProperties.Name="{Binding RamSpec}"/>
                             <TextBlock FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0" Text="{Binding LiveRamText}" AutomationProperties.Name="{Binding LiveRamText}"/>
-                            <ctl:Sparkline Height="32" Points="{Binding LiveRamPoints}" Stroke="{StaticResource Accent.Blue}"/>
+                            <ctl:Sparkline Height="32" Points="{Binding LiveRamPoints}" Stroke="{StaticResource Accent.Primary}"/>
                         </StackPanel>
                     </Border>
                 </Grid>
