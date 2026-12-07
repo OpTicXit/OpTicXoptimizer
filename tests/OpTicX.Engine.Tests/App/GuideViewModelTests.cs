@@ -33,7 +33,7 @@ public class GuideViewModelTests
         var g = Make(Marker);
         g.Open();
         Assert.True(g.IsOpen); Assert.Equal(0, g.Index); Assert.False(g.CanGoBack);
-        Assert.Equal("1 / " + GuideViewModel.Count, g.Counter);
+        Assert.Equal("Guide.Counter", g.Counter); // the Localizer without resources returns the key
         Assert.Equal("Guide.Welcome.Title", g.Title);
         Assert.Empty(visited); // the opening step stays on the current page
         g.Next.Execute(null);

@@ -18,6 +18,9 @@ namespace OpTicX.App.ViewModels
         public double BadgeLeft => X1 - 11; public double BadgeTop => Y1 - 11;
     }
 
+    /// <summary>One bar of the Windows pointer-speed scale (1-20); bars up to the current speed are lit.</summary>
+    public class SpeedBar { public double Height { get; set; } public bool Lit { get; set; } }
+
     public class MouseTestViewModel : ObservableObject
     {
         readonly Localizer loc;
@@ -38,6 +41,7 @@ namespace OpTicX.App.ViewModels
             ResetCheck = new RelayCommand(_ => { Check.Reset(); RefreshCheck(); });
             RefreshDevices = new RelayCommand(_ => LoadDevices());
             ReadPointer();
+            loc.LanguageChanged += (s, e) => RefreshCheck();
             LoadDevices();
             ShowGamingTab = new RelayCommand(_ => ShowCheck = false);
             ShowCheckTab = new RelayCommand(_ => ShowCheck = true);
@@ -107,6 +111,10 @@ namespace OpTicX.App.ViewModels
         public string PointerText { get => pointerText; private set => Set(ref pointerText, value); }
         public string PointerVerdict { get => pointerVerdict; private set => Set(ref pointerVerdict, value); }
 
+        public IReadOnlyList<SpeedBar> SpeedBars { get => speedBars; private set => Set(ref speedBars, value); }
+        IReadOnlyList<SpeedBar> speedBars = Bars(0);
+        static IReadOnlyList<SpeedBar> Bars(int speed) => Enumerable.Range(1, 20).Select(i => new SpeedBar { Height = 6 + i * 2, Lit = i <= speed }).ToList();
+
         void ReadPointer()
         {
             try
@@ -115,8 +123,9 @@ namespace OpTicX.App.ViewModels
                 PointerReadable = true;
                 PointerText = string.Format(loc.Text("Mouse.PointerNow"), p.Speed, loc.Text(p.Acceleration ? "Mouse.On" : "Mouse.Off"), p.ScrollLines);
                 PointerVerdict = loc.Text(p.Speed == 10 && !p.Acceleration ? "Mouse.PointerGood" : "Mouse.PointerAdvice");
+                SpeedBars = Bars(p.Speed);
             }
-            catch (Exception e) { PointerReadable = false; PointerText = loc.Text("Mouse.PointerUnreadable"); log?.Invoke("error | mouse pointer | " + e.Message); }
+            catch (Exception e) { PointerReadable = false; SpeedBars = Bars(0); PointerText = loc.Text("Mouse.PointerUnreadable"); log?.Invoke("error | mouse pointer | " + e.Message); }
             Raise(nameof(PointerReadable));
         }
 

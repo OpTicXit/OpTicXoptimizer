@@ -15,7 +15,7 @@ namespace OpTicX.App.ViewModels
         static readonly (Page? Page, string Key)[] Steps =
         {
             (null, "Welcome"), (Page.Home, "Home"), (Page.Profiles, "Profiles"), (Page.Catalog, "Catalog"), (Page.Power, "Power"),
-            (Page.Drivers, "Drivers"), (Page.Overclock, "Overclock"), (Page.Mouse, "Mouse"), (Page.Catalog, "Undo"), (Page.Settings, "Settings"),
+            (Page.Drivers, "Drivers"), (Page.Overclock, "Overclock"), (Page.Mouse, "Mouse"), (Page.Settings, "Undo"), (Page.Settings, "Settings"),
         };
 
         readonly string marker;
@@ -52,7 +52,7 @@ namespace OpTicX.App.ViewModels
         public Page? StepPage => Steps[index].Page;
         public string Title => loc.Text("Guide." + Steps[index].Key + ".Title");
         public string Body => loc.Text("Guide." + Steps[index].Key + ".Body");
-        public string Counter => (index + 1) + " / " + Steps.Length;
+        public string Counter => string.Format(loc.Text("Guide.Counter"), index + 1, Steps.Length);
         public string NextText => loc.Text(IsLast ? "Guide.Finish" : "Guide.Next");
 
         public void Open() { IsOpen = true; Show(0); }

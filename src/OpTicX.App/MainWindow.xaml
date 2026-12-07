@@ -293,8 +293,8 @@
                     </Border>
                 </Grid>
                 <!-- First-run guide: a card over the real page; never blocks it and never applies anything. -->
-                <Border Grid.Row="1" DataContext="{Binding Guide}" Width="380" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                        Margin="0,0,28,28" Padding="20" BorderBrush="{StaticResource Accent.Primary}" AutomationProperties.Name="{Binding Title}">
+                <Border Grid.Row="1" DataContext="{Binding Guide}" Width="380" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                        Margin="28,0,0,28" Padding="20" BorderBrush="{StaticResource Accent.Primary}" AutomationProperties.Name="{Binding Title}">
                     <Border.Style>
                         <Style TargetType="Border" BasedOn="{StaticResource Card}">
                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -315,7 +315,7 @@
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                 <Button Content="{DynamicResource Guide.Back}" Command="{Binding Back}" IsEnabled="{Binding CanGoBack}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
                                         AutomationProperties.Name="{DynamicResource Guide.Back}"/>
-                                <Button Content="{Binding NextText}" Command="{Binding Next}" Style="{StaticResource PrimaryButton}" AutomationProperties.Name="{Binding NextText}"/>
+                                <Button x:Name="GuideNext" Content="{Binding NextText}" Command="{Binding Next}" Style="{StaticResource PrimaryButton}" AutomationProperties.Name="{Binding NextText}"/>
                             </StackPanel>
                         </DockPanel>
                     </StackPanel>

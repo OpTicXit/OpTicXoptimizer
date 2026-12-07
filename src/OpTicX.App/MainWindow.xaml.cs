@@ -25,9 +25,22 @@ namespace OpTicX.App
                 if (WindowState == WindowState.Minimized) (DataContext as ViewModels.MainViewModel)?.PauseLive();
                 else (DataContext as ViewModels.MainViewModel)?.ResumeLive();
             };
+            PreviewKeyDown += (s, e) =>
+            {
+                if (e.Key == System.Windows.Input.Key.Escape && DataContext is ViewModels.MainViewModel g && g.Guide.IsOpen) { g.Guide.Skip.Execute(null); e.Handled = true; }
+            };
             DataContextChanged += (s, e) =>
             {
-                if (e.NewValue is ViewModels.MainViewModel m) m.Toast += t => Toasts.Show(t, ToastKind.Info);
+                if (e.NewValue is ViewModels.MainViewModel m)
+                {
+                    m.Toast += t => Toasts.Show(t, ToastKind.Info);
+                    // Guide keyboard path: focus «Siguiente» when it opens; Esc skips it.
+                    m.Guide.PropertyChanged += (_, a) =>
+                    {
+                        if (a.PropertyName == nameof(ViewModels.GuideViewModel.IsOpen) && m.Guide.IsOpen)
+                            Dispatcher.BeginInvoke(new System.Action(() => GuideNext.Focus()), System.Windows.Threading.DispatcherPriority.Input);
+                    };
+                }
                 if (e.NewValue is INotifyPropertyChanged n)
                     n.PropertyChanged += (_, a) => { if (a.PropertyName == "CurrentContent") PlayPageTransition(); };
             };

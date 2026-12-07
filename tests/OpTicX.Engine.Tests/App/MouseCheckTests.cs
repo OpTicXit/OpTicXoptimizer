@@ -27,6 +27,15 @@ public class MouseCheckTests
     }
 
     [Fact]
+    public void SpeedBars_LightUpToTheWindowsSpeed()
+    {
+        var vm = Vm(new FakePointer());
+        Assert.Equal(20, vm.SpeedBars.Count);
+        Assert.Equal(14, vm.SpeedBars.Count(b => b.Lit));
+        Assert.True(vm.SpeedBars[19].Height > vm.SpeedBars[0].Height);
+    }
+
+    [Fact]
     public void Chatter_is_a_press_within_25ms_of_the_same_buttons_release()
     {
         var c = new MouseCheck();

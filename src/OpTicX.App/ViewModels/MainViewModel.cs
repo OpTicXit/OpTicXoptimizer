@@ -77,7 +77,8 @@ namespace OpTicX.App.ViewModels
             var guideMarker = string.IsNullOrEmpty(Context?.WelcomeFile) ? null : System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Context.WelcomeFile), "guide-seen.txt");
             Guide = new GuideViewModel(guideMarker, localizer, p => { if (IsLoaded || p == Page.Settings) CurrentPage = p; }, s => Context?.Log?.Invoke(s));
             Settings.ReplayGuide = new RelayCommand(_ => Guide.Open());
-            if (GuideViewModel.ShouldShow(guideMarker)) { if (Welcome == null) Guide.Open(); else guideAfterWelcome = true; }
+            // A broken catalog keeps the first run for later.
+            if (IsLoaded && GuideViewModel.ShouldShow(guideMarker)) { if (Welcome == null) Guide.Open(); else guideAfterWelcome = true; }
         }
 
         bool guideAfterWelcome;

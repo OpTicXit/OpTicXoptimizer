@@ -23,10 +23,10 @@
         <GradientStop Color="#168BFF" Offset="0.5"/>
         <GradientStop Color="#7655F7" Offset="1"/>
     </LinearGradientBrush>
-    <!-- Violet: primary button, active-nav bar, gauges. -->
+    <!-- Violet: primary button, active-nav bar, filled tabs. Dark enough for white text (>= 4.5:1). -->
     <LinearGradientBrush x:Key="Accent.Gradient" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#6A4BF5" Offset="0"/>
-        <GradientStop Color="#9B82FF" Offset="1"/>
+        <GradientStop Color="#5B3DE8" Offset="0"/>
+        <GradientStop Color="#6A4BF5" Offset="1"/>
     </LinearGradientBrush>
 
     <!-- Card: flat fill, a faint top highlight on the border. -->

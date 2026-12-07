@@ -49,6 +49,7 @@ namespace OpTicX.App.ViewModels
             this.rows = rows.ToList(); this.profileFile = profileFile; this.loc = loc;
             this.goToProfiles = goToProfiles; this.openReview = openReview; Live = live; this.activity = activity;
             this.hardware = hardware; this.windowsName = windowsName; UserName = userName;
+            meters = BuildMeters(null, null, 0, null, loc.Text);
             ChangeProfile = new RelayCommand(_ => goToProfiles());
             Optimize = new RelayCommand(_ => { if (profileId != null) openReview(profileId); else goToProfiles(); });
             loc.LanguageChanged += (s, e) => { Raise(nameof(ProfileLabel)); Raise(nameof(GaugeCaption)); Raise(nameof(Greeting)); Raise(nameof(StateText)); };
@@ -86,7 +87,7 @@ namespace OpTicX.App.ViewModels
         public IReadOnlyList<double> RamPoints { get => ramPoints; private set => Set(ref ramPoints, value); }
         IReadOnlyList<string> tempLines = new string[0];
         public IReadOnlyList<Meter> Meters { get => meters; private set => Set(ref meters, value); }
-        IReadOnlyList<Meter> meters = BuildMeters(null, null, 0, null, k => k);
+        IReadOnlyList<Meter> meters;
 
         public static IReadOnlyList<Meter> BuildMeters(LiveSample l, HardwareInfo hw, long totalRam, DriveUsage c, Func<string, string> t)
         {

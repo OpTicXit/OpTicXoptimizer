@@ -47,7 +47,7 @@ namespace OpTicX.App.Controls
         {
             int n = Math.Max(2, Ticks);
             double r = size / 2 - 2, len = Math.Max(6, size * 0.11), shown = (double)GetValue(ShownProperty);
-            var off = new Pen(Find("Bg.Elevated", Brushes.DimGray), 3) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+            var off = new Pen(new SolidColorBrush(Color.FromRgb(0x3A, 0x35, 0x55)), 3) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
             Color lo = Color.FromRgb(0x6A, 0x4B, 0xF5), hi = Color.FromRgb(0xD4, 0x6B, 0xFF);
             for (int i = 0; i < n; i++)
             {

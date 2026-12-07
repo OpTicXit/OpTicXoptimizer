@@ -520,6 +520,7 @@
     <sys:String x:Key="Welcome.NoNotes">The install notes were not found on the desktop.</sys:String>
     <sys:String x:Key="Welcome.Partial">The install finished, but some profile functions are not applied (unticked boxes or failures). The install notes say which:</sys:String>
     <sys:String x:Key="Nav.Guide">Guide</sys:String>
+    <sys:String x:Key="Guide.Counter">{0} of {1}</sys:String>
     <sys:String x:Key="Guide.Next">Next</sys:String>
     <sys:String x:Key="Guide.Back">Back</sys:String>
     <sys:String x:Key="Guide.Skip">Skip guide</sys:String>
@@ -541,9 +542,9 @@
     <sys:String x:Key="Guide.Overclock.Title">Overclock</sys:String>
     <sys:String x:Key="Guide.Overclock.Body">Live readings of your hardware, monitor refresh rate and BIOS guides. A refresh-rate change runs as a short trial and goes back by itself unless you press "Keep".</sys:String>
     <sys:String x:Key="Guide.Mouse.Title">Mouse</sys:String>
-    <sys:String x:Key="Guide.Mouse.Body">In Gaming you measure your mouse's real Hz and set the pointer for games. In Check you press every button over the drawing to see they all work and none double-clicks by itself.</sys:String>
+    <sys:String x:Key="Guide.Mouse.Body">In Gaming you measure your mouse's real Hz and set the pointer for games. In Check and maintenance you press every button over the drawing to see they all work and none double-clicks by itself.</sys:String>
     <sys:String x:Key="Guide.Undo.Title">You can always undo</sys:String>
     <sys:String x:Key="Guide.Undo.Body">Every setting keeps how it was before. Turn it off with its switch, or use "Revert all" in Settings to put Windows back as it was. The activity log records everything that changed.</sys:String>
     <sys:String x:Key="Guide.Settings.Title">Settings and updates</sys:String>
-    <sys:String x:Key="Guide.Settings.Body">Language, wallpaper, log and "Revert all". "Check for updates", bottom left, installs new signed versions. This guide opens again from here.</sys:String>
+    <sys:String x:Key="Guide.Settings.Body">Language and wallpaper. "Check for updates", bottom left, installs new signed versions. This guide opens again from here.</sys:String>
 </ResourceDictionary>

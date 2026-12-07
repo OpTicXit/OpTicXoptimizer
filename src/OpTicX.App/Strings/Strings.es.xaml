@@ -520,6 +520,7 @@
     <sys:String x:Key="Welcome.NoNotes">No se encontraron las notas de instalación en el escritorio.</sys:String>
     <sys:String x:Key="Welcome.Partial">La instalación terminó, pero algunas funciones del perfil no están aplicadas (casillas desmarcadas o fallos). Las notas de instalación dicen cuáles:</sys:String>
     <sys:String x:Key="Nav.Guide">Guía</sys:String>
+    <sys:String x:Key="Guide.Counter">{0} de {1}</sys:String>
     <sys:String x:Key="Guide.Next">Siguiente</sys:String>
     <sys:String x:Key="Guide.Back">Atrás</sys:String>
     <sys:String x:Key="Guide.Skip">Saltar guía</sys:String>
@@ -541,9 +542,9 @@
     <sys:String x:Key="Guide.Overclock.Title">Overclock</sys:String>
     <sys:String x:Key="Guide.Overclock.Body">Lecturas en vivo de tu hardware, frecuencia del monitor y guías para la BIOS. Los cambios de Hz se prueban unos segundos y vuelven solos si no pulsas «Mantener».</sys:String>
     <sys:String x:Key="Guide.Mouse.Title">Ratón</sys:String>
-    <sys:String x:Key="Guide.Mouse.Body">En Gaming mides los Hz reales de tu ratón y ajustas el puntero para jugar. En Chequeo pulsas cada botón sobre el dibujo para ver que todos funcionan y que ninguno hace doble clic solo.</sys:String>
+    <sys:String x:Key="Guide.Mouse.Body">En Gaming mides los Hz reales de tu ratón y ajustas el puntero para jugar. En Chequeo y mantenimiento pulsas cada botón sobre el dibujo para ver que todos funcionan y que ninguno hace doble clic solo.</sys:String>
     <sys:String x:Key="Guide.Undo.Title">Deshacer siempre es posible</sys:String>
     <sys:String x:Key="Guide.Undo.Body">Cada ajuste guarda cómo estaba antes. Apágalo con su interruptor o usa «Revertir todo» en Ajustes para volver a como estaba Windows. El registro de actividad apunta todo lo que se cambió.</sys:String>
     <sys:String x:Key="Guide.Settings.Title">Ajustes y actualizaciones</sys:String>
-    <sys:String x:Key="Guide.Settings.Body">Idioma, fondo de pantalla, registro y «Revertir todo». Con «Buscar actualizaciones», abajo a la izquierda, instalas versiones nuevas firmadas. Esta guía se vuelve a abrir desde aquí.</sys:String>
+    <sys:String x:Key="Guide.Settings.Body">Idioma y fondo de pantalla. Con «Buscar actualizaciones», abajo a la izquierda, instalas versiones nuevas firmadas. Esta guía se vuelve a abrir desde aquí.</sys:String>
 </ResourceDictionary>

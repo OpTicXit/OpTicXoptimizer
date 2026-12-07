@@ -22,14 +22,14 @@
                 <Button Margin="0,0,8,0" Content="{DynamicResource Mouse.TabGaming}" Command="{Binding ShowGamingTab}" AutomationProperties.Name="{DynamicResource Mouse.TabGaming}">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
-                            <Style.Triggers><DataTrigger Binding="{Binding ShowGaming}" Value="True"><Setter Property="Background" Value="{StaticResource Accent.Primary}"/></DataTrigger></Style.Triggers>
+                            <Style.Triggers><DataTrigger Binding="{Binding ShowGaming}" Value="True"><Setter Property="Background" Value="{StaticResource Accent.Gradient}"/></DataTrigger></Style.Triggers>
                         </Style>
                     </Button.Style>
                 </Button>
                 <Button Content="{DynamicResource Mouse.TabCheck}" Command="{Binding ShowCheckTab}" AutomationProperties.Name="{DynamicResource Mouse.TabCheck}">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
-                            <Style.Triggers><DataTrigger Binding="{Binding ShowCheck}" Value="True"><Setter Property="Background" Value="{StaticResource Accent.Primary}"/></DataTrigger></Style.Triggers>
+                            <Style.Triggers><DataTrigger Binding="{Binding ShowCheck}" Value="True"><Setter Property="Background" Value="{StaticResource Accent.Gradient}"/></DataTrigger></Style.Triggers>
                         </Style>
                     </Button.Style>
                 </Button>
@@ -80,6 +80,16 @@
                 <StackPanel>
                     <TextBlock Text="{DynamicResource Mouse.Pointer}" FontWeight="SemiBold"/>
                     <TextBlock Text="{Binding PointerText}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <!-- Windows pointer speed 1-20 as bars (shown only; nothing is written to the mouse). -->
+                    <ItemsControl ItemsSource="{Binding SpeedBars}" IsTabStop="False" Margin="0,8,0,0" HorizontalAlignment="Left" AutomationProperties.Name="{Binding PointerText}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="Bar" Width="8" Height="{Binding Height}" CornerRadius="2" Margin="0,0,4,0" VerticalAlignment="Bottom" Background="{StaticResource Border.Subtle}"/>
+                                <DataTemplate.Triggers><DataTrigger Binding="{Binding Lit}" Value="True"><Setter TargetName="Bar" Property="Background" Value="{StaticResource Accent.Primary}"/></DataTrigger></DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                     <TextBlock Text="{Binding PointerVerdict}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                     <WrapPanel Margin="0,8,0,0">
                         <Button Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Content="{DynamicResource Mouse.ApplyGaming}" Command="{Binding ApplyGaming}"
@@ -131,7 +141,7 @@
                                             </Canvas>
                                             <DataTemplate.Triggers>
                                                 <DataTrigger Binding="{Binding Seen}" Value="True">
-                                                    <Setter TargetName="Badge" Property="Background" Value="{StaticResource Accent.Primary}"/>
+                                                    <Setter TargetName="Badge" Property="Background" Value="{StaticResource Accent.Gradient}"/>
                                                     <Setter TargetName="Badge" Property="BorderBrush" Value="{StaticResource Accent.Light}"/>
                                                     <Setter TargetName="Lead" Property="Stroke" Value="{StaticResource Accent.Light}"/>
                                                     <Setter TargetName="Dot" Property="Fill" Value="{StaticResource Accent.Light}"/>
