@@ -151,6 +151,7 @@ namespace OpTicX.Engine.Catalog
                         var ips = c.Dns.Servers ?? new List<string>();
                         applied = string.Join(",", ips); def = Absent; key = "dns";
                         if (ips.Count < 1 || ips.Count > 2 || ips.Any(i => !Changes.DnsChange.IsIpv4(i))) err("dns needs 1 or 2 IPv4 servers");
+                        if (t.Category != "dns") err("dns changes belong in category dns (shown only as the Network page's one-at-a-time picker)");
                         valueOk = v => true;
                         valueError = "";
                     }

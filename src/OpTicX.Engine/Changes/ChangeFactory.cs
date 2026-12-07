@@ -14,10 +14,15 @@ namespace OpTicX.Engine.Changes
         readonly ITaskScheduler _sched;
 
         readonly ICommandRunner _trustedRunner;
+        readonly Func<IEnumerable<string>> _presentInterfaces;
 
         // trustedRunner runs services marked trusted-installer; null falls back to the normal runner.
-        public ChangeFactory(IRegistry registry, ICommandRunner runner, ITaskScheduler scheduler, ICommandRunner trustedRunner = null)
-        { _reg = registry; _runner = runner; _sched = scheduler; _trustedRunner = trustedRunner; }
+        // presentInterfaces: GUIDs of the adapters Windows has now; null = NetworkInterface.GetAllNetworkInterfaces().
+        public ChangeFactory(IRegistry registry, ICommandRunner runner, ITaskScheduler scheduler, ICommandRunner trustedRunner = null, Func<IEnumerable<string>> presentInterfaces = null)
+        {
+            _reg = registry; _runner = runner; _sched = scheduler; _trustedRunner = trustedRunner;
+            _presentInterfaces = presentInterfaces ?? (() => System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().Select(n => n.Id));
+        }
 
         public IReadOnlyList<IChange> Create(TweakDefinition t)
         {
@@ -79,8 +84,11 @@ namespace OpTicX.Engine.Changes
         IEnumerable<string> Interfaces()
         {
             var found = new List<string>();
+            // Keys of removed adapters (old dongles, VPNs) stay behind with their cached address; netsh fails on them.
+            var present = new HashSet<string>(_presentInterfaces(), StringComparer.OrdinalIgnoreCase);
             foreach (var g in SafeSubKeys(DnsChange.InterfacesRoot))
             {
+                if (!present.Contains(g)) continue;
                 try
                 {
                     var p = DnsChange.InterfacesRoot + "\\" + g;
@@ -104,7 +112,7 @@ namespace OpTicX.Engine.Changes
                 string name = null;
                 try { name = _reg.GetValue(DnsChange.ConnectionRoot + "\\" + g + "\\Connection", "Name") as string; }
                 catch (Exception e) when (Unreadable(e)) { }
-                if (!string.IsNullOrWhiteSpace(name)) yield return new DnsChange(g, name, d.Servers, _reg, _runner);
+                if (!string.IsNullOrWhiteSpace(name) && name.IndexOf('"') < 0) yield return new DnsChange(g, name, d.Servers, _reg, _runner);
             }
         }
 

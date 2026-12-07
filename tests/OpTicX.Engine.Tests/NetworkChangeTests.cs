@@ -17,6 +17,8 @@ public class NetworkChangeTests
     const string Conn = DnsChange.ConnectionRoot + "\\";
     readonly FakeRegistry _reg = new FakeRegistry();
     readonly FakeCommandRunner _run = new FakeCommandRunner();
+    bool FailAdd;
+    string[] Present = { "{A}", "{B}", "{C}", "{D}", "{E}" };
 
     void Iface(string guid, string dhcp = null, string[] fixedIps = null, string name = null)
     {
@@ -38,7 +40,7 @@ public class NetworkChangeTests
         Iface("{C}", dhcp: "0.0.0.0", fixedIps: new[] { "0.0.0.0" }, name: "Unplugged");
         Iface("{D}", dhcp: "10.1.1.1"); // no connection name
         Iface("{E}");
-        var list = new ChangeFactory(_reg, _run, null).Create(Dns("1.1.1.1", "1.0.0.1"));
+        var list = new ChangeFactory(_reg, _run, null, null, () => Present).Create(Dns("1.1.1.1", "1.0.0.1"));
         Assert.Equal(new[] { "dns:{A}", "dns:{B}" }, list.Select(c => c.Key).ToArray());
         Assert.All(list, c => Assert.Equal("1.1.1.1,1.0.0.1", c.AppliedValue));
     }
@@ -86,17 +88,18 @@ public class NetworkChangeTests
     {
         var dir = Path.Combine(Path.GetTempPath(), "opticx-net-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
-        var factory = new ChangeFactory(_reg, new NetshFake(_reg, _run), null);
+        var factory = new ChangeFactory(_reg, new NetshFake(_reg, _run, this), null, null, () => Present);
         return new TweakEngine(new BackupStore(Path.Combine(dir, "m.json"), Path.Combine(dir, "u.json")), factory.Create, t => true, s => { }, () => false);
     }
 
     class NetshFake : ICommandRunner
     {
-        readonly FakeRegistry reg; readonly FakeCommandRunner log;
-        public NetshFake(FakeRegistry r, FakeCommandRunner l) { reg = r; log = l; }
+        readonly FakeRegistry reg; readonly FakeCommandRunner log; readonly NetworkChangeTests owner;
+        public NetshFake(FakeRegistry r, FakeCommandRunner l, NetworkChangeTests o) { reg = r; log = l; owner = o; }
         public CommandResult Run(string exe, string args)
         {
             log.Run(exe, args);
+            if (owner.FailAdd && args.Contains(" add ")) return new CommandResult { ExitCode = 1, Output = "x" };
             var p = Root + "{A}";
             var cur = reg.GetValue(p, "NameServer") as string ?? "";
             string ip(string a) => a.Split(new[] { "address=" }, StringSplitOptions.None)[1].Split(' ')[0];
@@ -148,7 +151,7 @@ public class NetworkChangeTests
         Iface("{C}");
         var t = new TweakDefinition { Id = "n", Type = "toggle", Changes = new List<ChangeSpec> { new ChangeSpec {
             TcpipInterface = new TcpipInterfaceSpec { Name = "TcpAckFrequency", Kind = "dword", Applied = "1", Default = Values.Absent } } } };
-        var list = new ChangeFactory(_reg, _run, null).Create(t);
+        var list = new ChangeFactory(_reg, _run, null, null, () => Present).Create(t);
         Assert.Equal(new[] { "registry:" + Root + "{A}\\TcpAckFrequency", "registry:" + Root + "{B}\\TcpAckFrequency" }, list.Select(c => c.Key).ToArray());
     }
 
@@ -158,6 +161,34 @@ public class NetworkChangeTests
         Assert.False(DnsChange.IsIpv4("2606:4700::1111"));
         Assert.False(DnsChange.IsIpv4("1.1.1.1 & x"));
         Assert.True(DnsChange.IsIpv4("149.112.112.112"));
+    }
+
+    [Fact] public void Dns_SkipsInterfacesOfRemovedAdapters_AndNamesWithQuotes()
+    {
+        Iface("{A}", dhcp: "10.0.0.2", name: "Ethernet");
+        Iface("{OLD}", dhcp: "10.0.0.9", name: "Old dongle");
+        Iface("{B}", dhcp: "10.0.0.3", name: "bad\" name");
+        var list = new ChangeFactory(_reg, _run, null, null, () => new[] { "{A}", "{B}" }).Create(Dns("1.1.1.1"));
+        Assert.Equal(new[] { "dns:{A}" }, list.Select(c => c.Key).ToArray());
+    }
+
+    [Fact] public void Dns_WriteAbsent_OnStaticIpAdapter_Throws_AndRunsNothing()
+    {
+        _reg.SetValue(Root + "{A}", "EnableDHCP", 0, RegistryValueKind.DWord);
+        Assert.Throws<InvalidOperationException>(() => Change().Write(Values.Absent));
+        Assert.Empty(_run.Calls);
+    }
+
+    [Fact] public void Dns_SecondNetshCallFails_KeepsTheOriginalBackup()
+    {
+        Iface("{A}", dhcp: "10.0.0.2", name: "Ethernet");
+        _reg.SetValue(Root + "{A}", "NameServer", "192.168.1.1", RegistryValueKind.String);
+        var e = Engine();
+        FailAdd = true;
+        Assert.Throws<InvalidOperationException>(() => e.Apply(Dns("1.1.1.1", "1.0.0.1")));
+        FailAdd = false;
+        e.RevertSaved(Dns("1.1.1.1", "1.0.0.1"));
+        Assert.Equal("192.168.1.1", _reg.GetValue(Root + "{A}", "NameServer"));
     }
 
     string[] Calls() => _run.Calls.Select(c => c.Key + "|" + c.Value).ToArray();

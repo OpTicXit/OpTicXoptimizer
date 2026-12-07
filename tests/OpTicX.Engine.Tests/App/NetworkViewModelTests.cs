@@ -89,6 +89,8 @@ public class NetworkViewModelTests : IDisposable
         await vm.SelectDnsAsync("dns-cloudflare");
         Assert.Equal("1.1.1.1,1.0.0.1", adapter.Dns);
         Assert.Equal("dns-cloudflare", Selected(vm));
+        // The providers share one saved original: the others must not read as reverted by Windows.
+        Assert.Equal(RowStatus.NotApplied, rows.Single(r => r.Tweak.Id == "dns-google").Status);
         await vm.SelectDnsAsync("dns-google");
         Assert.Equal(new[] { "1.1.1.1,1.0.0.1", "192.168.1.1", "8.8.8.8,8.8.4.4" }, adapter.Writes);
         Assert.Equal("dns-google", Selected(vm));
@@ -111,7 +113,7 @@ public class NetworkViewModelTests : IDisposable
     {
         reader.Next = null;
         var vm = Vm();
-        SpinWait.SpinUntil(() => !vm.IsLoading, 2000);
+        Assert.True(vm.LoadTask.Wait(10000));
         Assert.False(vm.HasConnection);
         Assert.Equal("—", vm.SpeedText);
     }
@@ -120,7 +122,7 @@ public class NetworkViewModelTests : IDisposable
     {
         reader.Next = new NetworkSnapshot { Name = "Ethernet", Kind = "cable", SpeedMbps = 1000, Ipv4 = "10.0.0.2", Dns = "1.1.1.1" };
         var vm = Vm();
-        SpinWait.SpinUntil(() => !vm.IsLoading, 2000);
+        Assert.True(vm.LoadTask.Wait(10000));
         Assert.True(vm.HasConnection);
         Assert.Equal("Net.Kind.Cable", vm.KindText);
         Assert.Equal("1 Gb/s", vm.SpeedText);

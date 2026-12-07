@@ -73,7 +73,8 @@ namespace OpTicX.App.ViewModels
                 IncompatibleReason = state == TweakState.NotCompatible ? Reason() : null;
                 Raise(nameof(IncompatibleReason)); Raise(nameof(ReasonLine));
                 Status = state == TweakState.NotCompatible ? RowStatus.NotCompatible
-                    : (state == TweakState.NotApplied || state == TweakState.Partial) && ctx.Engine.HasOriginals(Tweak) ? RowStatus.RevertedByWindows
+                                        // DNS providers share their saved originals, so a saved value says nothing about this one.
+                    : (state == TweakState.NotApplied || state == TweakState.Partial) && Tweak.Category != CatalogViewModel.HiddenCategory && ctx.Engine.HasOriginals(Tweak) ? RowStatus.RevertedByWindows
                     : state == TweakState.Applied ? RowStatus.Applied
                     : state == TweakState.Partial ? RowStatus.Partial : RowStatus.NotApplied;
             }

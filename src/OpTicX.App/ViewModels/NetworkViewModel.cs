@@ -61,7 +61,7 @@ namespace OpTicX.App.ViewModels
                     Servers = string.Join(" · ", r.Tweak.Changes.Where(c => c.Dns != null).SelectMany(c => c.Dns.Servers)),
                 })).ToList();
             foreach (var o in DnsOptions.Where(o => o.Row != null))
-                o.Row.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status)) SyncSelection(); };
+                o.Row.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status) || e.PropertyName == nameof(TweakRowViewModel.ErrorMessage)) SyncSelection(); };
             loc.LanguageChanged += (s, e) => { DnsOptions[0].Label = loc.Text("Net.Dns.Auto"); DnsOptions[0].Servers = loc.Text("Net.Dns.AutoHint"); Raise(nameof(DnsOptions)); Raise(nameof(KindText)); Raise(nameof(SpeedText)); };
             SyncSelection();
 
@@ -75,6 +75,8 @@ namespace OpTicX.App.ViewModels
         public Localizer Localizer => loc;
         public IReadOnlyList<TweakRowViewModel> Rows { get; }
         public IReadOnlyList<DnsOption> DnsOptions { get; }
+        // The Catalog hides the DNS rows, so their failure is shown here.
+        public string DnsError => DnsOptions.Select(o => o.Row?.ErrorMessage).FirstOrDefault(e => e != null);
         public ICommand Refresh { get; }
         public ICommand Select { get; }
         public ICommand FlushDns { get; }
@@ -82,6 +84,8 @@ namespace OpTicX.App.ViewModels
 
         public NetworkSnapshot Snapshot { get => snapshot; private set { if (Set(ref snapshot, value)) { Raise(nameof(HasConnection)); Raise(nameof(KindText)); Raise(nameof(SpeedText)); } } }
         public bool HasConnection => snapshot != null;
+        // Completes once the last read is shown (tests wait on it).
+        public Task LoadTask { get; private set; }
         public bool IsLoading { get => loading; private set => Set(ref loading, value); }
         public string KindText => snapshot == null ? "" : loc.Text(snapshot.Kind == "wifi" ? "Net.Kind.Wifi" : snapshot.Kind == "cable" ? "Net.Kind.Cable" : "Net.Kind.Other");
         public string SpeedText => snapshot == null || snapshot.SpeedMbps <= 0 ? "—"
@@ -95,14 +99,17 @@ namespace OpTicX.App.ViewModels
         void Load()
         {
             IsLoading = true;
+            var done = new TaskCompletionSource<bool>();
+            LoadTask = done.Task;
             Task.Run(() => { try { return reader.Read(); } catch { return null; } })
-                .ContinueWith(t => Post(() => { Snapshot = t.Result; IsLoading = false; CommandManager.InvalidateRequerySuggested(); }));
+                .ContinueWith(t => Post(() => { Snapshot = t.Result; IsLoading = false; CommandManager.InvalidateRequerySuggested(); done.TrySetResult(true); }));
         }
 
         void SyncSelection()
         {
             var on = DnsOptions.FirstOrDefault(o => o.Row != null && o.Row.IsOn);
             foreach (var o in DnsOptions) o.IsSelected = o == (on ?? DnsOptions[0]);
+            Raise(nameof(DnsError));
         }
 
         // One provider at a time: the one on is reverted first, so the saved original stays the user's own servers.
@@ -116,7 +123,7 @@ namespace OpTicX.App.ViewModels
                 if (current != null)
                 {
                     await current.Row.ToggleAsync();
-                    if (current.Row.IsOn) return; // revert failed: the row shows the error, nothing else changes
+                    if (current.Row.IsOn || current.Row.HasError) return; // revert failed: DnsError shows it, nothing else changes
                 }
                 var target = DnsOptions.FirstOrDefault(o => o.Id == id && o.Row != null);
                 if (target != null) await target.Row.ToggleAsync();

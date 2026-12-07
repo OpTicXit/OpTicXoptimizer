@@ -55,7 +55,13 @@ namespace OpTicX.Engine.Engine
                 var hadBackup = _backup.TryGet(c.Scope, c.Key, out _);
                 _backup.SaveIfAbsent(c.Scope, c.Key, current);
                 try { Write("apply", t, c, current, c.AppliedValue); }
-                catch { if (!hadBackup) _backup.Remove(c.Scope, c.Key); throw; }
+                catch
+                {
+                    // A write that failed halfway (e.g. netsh's second call) still changed the value: keep the original.
+                    string after; try { after = c.ReadCurrent(); } catch { after = null; }
+                    if (!hadBackup && after == current) _backup.Remove(c.Scope, c.Key);
+                    throw;
+                }
             }
             return true;
         }

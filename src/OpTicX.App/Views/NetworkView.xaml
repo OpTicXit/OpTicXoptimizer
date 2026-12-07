@@ -119,6 +119,13 @@
                         <TextBlock Text="{DynamicResource Net.Dns.Title}" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
                     </DockPanel>
                     <TextBlock Text="{DynamicResource Net.Dns.Hint}" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                    <TextBlock Text="{Binding DnsError}" Foreground="{StaticResource WarnBrush}" TextWrapping="Wrap" Margin="0,0,0,8">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers><DataTrigger Binding="{Binding DnsError}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                     <ItemsControl ItemsSource="{Binding DnsOptions}" IsTabStop="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
