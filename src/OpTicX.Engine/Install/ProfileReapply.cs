@@ -1,0 +1,74 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using OpTicX.Engine.Engine;
+
+namespace OpTicX.Engine.Install
+{
+    public class ReapplyResult
+    {
+        public int Applied;
+        public List<string> Errors = new List<string>();
+        public bool RestartRequested;
+    }
+
+    // After an important update, the saved profile is applied again (what the user has on, nothing they left
+    // unticked), the boot guard runs, and Windows restarts.
+    public static class ProfileReapply
+    {
+        // Raise this when a release must re-apply every user's profile.
+        public static readonly Version RequiredSince = new Version(0, 6, 4);
+
+        public static bool IsDue(string profileFile, string markerFile, Version requiredSince)
+        {
+            try
+            {
+                if (profileFile == null || !File.Exists(profileFile) || File.ReadAllText(profileFile).Trim().Length == 0) return false;
+                Version done;
+                return markerFile == null || !File.Exists(markerFile) || !Version.TryParse(File.ReadAllText(markerFile).Trim(), out done) || done < requiredSince;
+            }
+            catch { return false; } // unreadable profile: never restart the PC on a guess
+        }
+
+        public static void MarkDone(string markerFile, Version current, Action<string> ensureDir = null)
+        {
+            (ensureDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(markerFile));
+            File.WriteAllText(markerFile, current.ToString(3));
+        }
+
+        // Never throws. The marker is written before the restart so a failure can never cause a restart loop.
+        public static ReapplyResult Run(CliContext ctx, Version current, string restartText)
+        {
+            var res = new ReapplyResult();
+            Action<string> log = m => { try { ctx.Log?.Invoke(m); } catch { } };
+            string profile = null;
+            try
+            {
+                try { profile = File.ReadAllText(ctx.ProfileFile).Trim(); } catch (Exception e) { res.Errors.Add("profile: " + e.Message); }
+                foreach (var t in ctx.Catalog.Tweaks.Where(t => t.Type == "toggle"))
+                {
+                    try { if (ctx.Engine.HasOriginals(t) && ctx.Engine.Apply(t)) res.Applied++; }
+                    catch (Exception e) { res.Errors.Add(t.Id + ": " + e.Message); log("error | reapply | " + t.Id + " | " + e.Message); }
+                }
+                try { BootGuard.Run(ctx.Commands, ctx.Registry, log); }
+                catch (Exception e) { res.Errors.Add("boot-guard: " + e.Message); }
+            }
+            finally
+            {
+                try { MarkDone(ctx.ReapplyFile, current, ctx.EnsureDataDir); }
+                catch (Exception e) { res.Errors.Add("marker: " + e.Message); log("error | reapply | marker | " + e.Message); }
+            }
+            try { ctx.Activity?.Append(ActivityKind.ProfileChange, string.IsNullOrEmpty(profile) ? "?" : profile, res.Errors.Count == 0, res.Applied + " reaplicadas"); } catch { }
+            log("reapply | " + current.ToString(3) + " | applied " + res.Applied + " | errors " + res.Errors.Count);
+            try
+            {
+                var r = ctx.Commands.Run("shutdown.exe", "/r /t 5 /c \"" + (restartText ?? "").Replace("\"", "'") + "\"");
+                res.RestartRequested = r.ExitCode == 0;
+                if (r.ExitCode != 0) res.Errors.Add("shutdown exit " + r.ExitCode);
+            }
+            catch (Exception e) { res.Errors.Add("shutdown: " + e.Message); }
+            return res;
+        }
+    }
+}

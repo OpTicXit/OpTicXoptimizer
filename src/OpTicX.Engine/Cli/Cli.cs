@@ -45,11 +45,13 @@ namespace OpTicX.Engine.Engine
         public OpTicX.Engine.Wallpaper.WallpaperStore Wallpaper; // optional: OpTicX wallpaper and the user's previous one
         public string WallpaperSource; // folder with the three official wallpapers (next to the exe)
         public string WelcomeFile; // per-user marker --finish leaves for the app's welcome panel
+        public string ReapplyFile; // last version that applied the profile (see ProfileReapply)
 
         static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer");
         public static readonly string DefaultSessionFile = Path.Combine(DataDir, "playbook-session.txt");
         public static readonly string DefaultLogFile = Path.Combine(DataDir, "log.txt");
         public static readonly string DefaultBootGuardFile = Path.Combine(DataDir, "boot-guard.txt");
+        public static readonly string DefaultReapplyFile = Path.Combine(DataDir, "reapplied.txt");
         public static readonly string DefaultWelcomeFile = Path.Combine(OpTicX.Engine.Wallpaper.WallpaperStore.DefaultUserDir, "welcome.txt");
 
         // Minimal context for --boot-guard: no catalog, no WMI.
@@ -92,6 +94,7 @@ namespace OpTicX.Engine.Engine
                 Wallpaper = OpTicX.Engine.Wallpaper.WallpaperStore.CreateDefault(log),
                 WallpaperSource = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "wallpaper"),
                 WelcomeFile = DefaultWelcomeFile,
+                ReapplyFile = DefaultReapplyFile,
             }.WithDrivers(registry, notesDir).WithOverclock(notesDir);
         }
 
@@ -304,6 +307,9 @@ namespace OpTicX.Engine.Engine
                 var path = InstallNotes.Write(ctx.DesktopDir, lang, text, ctx.NotesText);
                 ctx.Registry.SetValue(@"HKCU\Software\Microsoft\Windows\CurrentVersion\RunOnce", "OpTicXNotes", "notepad.exe \"" + path + "\"", Microsoft.Win32.RegistryValueKind.String);
                 if (ctx.BootGuardFile != null && File.Exists(ctx.BootGuardFile)) File.Delete(ctx.BootGuardFile);
+                // This install already carries every fix: no important-update re-apply on the next app start.
+                try { if (ctx.ReapplyFile != null) ProfileReapply.MarkDone(ctx.ReapplyFile, typeof(ProfileReapply).Assembly.GetName().Version, ctx.EnsureDataDir); }
+                catch (Exception e) { ctx.Log?.Invoke("error | reapply marker | " + e.Message); }
             }
             catch (Exception e) { Report(ctx, output, "ERROR: " + e.Message); return 1; }
             return 0;

@@ -1,3 +1,5 @@
+using System.Linq;
+using OpTicX.Engine.Install;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -595,6 +597,73 @@ namespace OpTicX.Engine.Tests
             var path = Path.Combine(_dir, "logs", "log.txt");
             new FileLog(path).Write("hello");
             Assert.Matches(@"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \| hello" + Environment.NewLine + "$", File.ReadAllText(path));
+        }
+
+        // --- ProfileReapply (important update) ---
+        class ThrowingChange : FakeChange
+        {
+            public ThrowingChange() : base("a", "1", "0", "1") { } // not at the applied value, so the re-apply must write
+            public override void Write(string value) => throw new InvalidOperationException("boom");
+        }
+
+        string Marker => Path.Combine(_dir, "data", "reapplied.txt");
+        void Profile(string text) { Directory.CreateDirectory(Path.GetDirectoryName(_ctx.ProfileFile)); File.WriteAllText(_ctx.ProfileFile, text); }
+
+        [Fact] public void IsDue_NoProfileFile_False() => Assert.False(ProfileReapply.IsDue(_ctx.ProfileFile, Marker, new Version(0, 6, 4)));
+
+        [Fact] public void IsDue_EmptyProfile_False() { Profile("  "); Assert.False(ProfileReapply.IsDue(_ctx.ProfileFile, Marker, new Version(0, 6, 4))); }
+
+        [Theory]
+        [InlineData(null, true)]
+        [InlineData("0.6.3", true)]
+        [InlineData("0.6.4", false)]
+        [InlineData("0.7.0", false)]
+        [InlineData("x", true)]
+        public void IsDue_ByMarker(string marker, bool due)
+        {
+            Profile("competitivo");
+            if (marker != null) { Directory.CreateDirectory(Path.GetDirectoryName(Marker)); File.WriteAllText(Marker, marker); }
+            Assert.Equal(due, ProfileReapply.IsDue(_ctx.ProfileFile, Marker, new Version(0, 6, 4)));
+        }
+
+        [Fact] public void Reapply_OnlyTweaksWithOriginals_RunsGuard_MarksThenRestarts()
+        {
+            Profile("competitivo");
+            _ctx.ReapplyFile = Marker;
+            _ctx.Engine.Apply(_ctx.Catalog.Tweaks.First(t => t.Id == "a-id"));
+            _changes["a-id"].Value = "1"; // Windows put it back: the re-apply writes it again
+            var r = ProfileReapply.Run(_ctx, new Version(0, 6, 4), "msg");
+            Assert.Equal(1, r.Applied);
+            Assert.Empty(r.Errors);
+            Assert.Equal("0", _changes["a-id"].Value);
+            Assert.Equal("1", _changes["b-id"].Value); // never applied by the user: left alone
+            Assert.Contains(_cmd.Calls, c => c.Key == "reagentc.exe" && c.Value == "/enable");
+            Assert.Contains(_cmd.Calls, c => c.Key == "shutdown.exe" && c.Value == "/r /t 5 /c \"msg\"");
+            Assert.True(r.RestartRequested);
+            Assert.Equal("0.6.4", File.ReadAllText(Marker).Trim());
+            var e = _ctx.Activity.ReadLast(1).Single();
+            Assert.Equal(ActivityKind.ProfileChange, e.Kind);
+            Assert.Equal("competitivo", e.Target);
+        }
+
+        [Fact] public void Reapply_ApplyThrows_StillMarksAndRestarts()
+        {
+            Profile("competitivo");
+            _ctx.ReapplyFile = Marker;
+            _ctx.Engine.Apply(_ctx.Catalog.Tweaks.First(t => t.Id == "a-id"));
+            _changes["a-id"] = new ThrowingChange();
+            var r = ProfileReapply.Run(_ctx, new Version(0, 6, 4), "msg");
+            Assert.NotEmpty(r.Errors);
+            Assert.True(r.RestartRequested);
+            Assert.Equal("0.6.4", File.ReadAllText(Marker).Trim());
+        }
+
+        [Fact] public void Finish_MarksCurrentVersion()
+        {
+            _ctx.ReapplyFile = Marker;
+            ArmFinish("competitivo");
+            Assert.Equal(0, Run(out _, "--finish", "--lang", "es"));
+            Assert.Equal(typeof(ProfileReapply).Assembly.GetName().Version.ToString(3), File.ReadAllText(Marker).Trim());
         }
     }
 }
