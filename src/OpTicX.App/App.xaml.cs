@@ -45,6 +45,7 @@ namespace OpTicX.App
                         msg => ConfirmDialog.Ask(MainWindow, msg, T("Dialog.Yes"), T("Dialog.No")),
                         startSelfUpdate: StartSelfUpdate);
                     new MainWindow { DataContext = vm }.Show();
+                    if (await vm.RunImportantUpdateAsync()) return; // Windows restarts in a few seconds
                     vm.OnStartupArgs(e.Args);
                     var updates = vm.Updates;
                     _ = System.Threading.Tasks.Task.Delay(3000).ContinueWith(_ => updates.CheckAsync(true), System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());

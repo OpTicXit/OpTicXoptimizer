@@ -67,6 +67,19 @@ public class ReviewViewModelTests : ReviewFixture
         r.Items.Cast<ReviewItemViewModel>().Single(i => i.Row.Tweak.Id == id);
 
     [Fact]
+    public void ReviewApply_RunsBootGuard_AndMarksVersion()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("a", "torneo"));
+        var cmd = new FakeCommandRunner();
+        ctx.Commands = cmd;
+        ctx.Registry = new FakeRegistry();
+        ctx.ReapplyFile = Path.Combine(dir, "data", "reapplied.txt");
+        new ReviewViewModel("torneo", rows, ctx, runner, loc, opened.Add).Apply.Execute(null);
+        Assert.Contains(cmd.Calls, c => c.Key == "reagentc.exe" && c.Value == "/enable");
+        Assert.Equal(typeof(ReviewViewModel).Assembly.GetName().Version.ToString(3), File.ReadAllText(ctx.ReapplyFile).Trim());
+    }
+
+    [Fact]
     public void Review_OptInItem_UncheckedByDefault()
     {
         var r = Review("torneo", Def("a", "torneo"), Def("o", "torneo", optIn: true));

@@ -473,6 +473,8 @@
     <sys:String x:Key="Update.CheckFailed">Could not check. Check your internet connection.</sys:String>
     <sys:String x:Key="Update.Available">A new version of OpTicX is available ({0}).</sys:String>
     <sys:String x:Key="Update.Later">Not now</sys:String>
+    <sys:String x:Key="Reapply.Running">Applying the important update to your {0} profile…</sys:String>
+    <sys:String x:Key="Reapply.Restart">OpTicX applied an important update. The PC restarts in 5 seconds.</sys:String>
     <sys:String x:Key="Update.InstallNow">Install now</sys:String>
     <sys:String x:Key="Update.Installing">Downloading and checking the signature…</sys:String>
     <sys:String x:Key="Update.Rejected.signature">The update is not signed by OpTicX; nothing was installed.</sys:String>

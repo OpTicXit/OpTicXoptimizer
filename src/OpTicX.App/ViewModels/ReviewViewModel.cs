@@ -118,6 +118,10 @@ namespace OpTicX.App.ViewModels
                     File.WriteAllText(ctx.ProfileFile, Profile);
                 }
                 catch (Exception e) { res.Errors.Add("profile: " + e.Message); }
+                // Every profile apply keeps the boot menu, WinRE and the Recovery page usable (as the playbook does).
+                try { BootGuard.Run(ctx.Commands, ctx.Registry, log); } catch (Exception e) { log("error | boot-guard | " + e.Message); }
+                try { if (ctx.ReapplyFile != null) ProfileReapply.MarkDone(ctx.ReapplyFile, typeof(ReviewViewModel).Assembly.GetName().Version, ctx.EnsureDataDir); }
+                catch (Exception e) { log("error | reapply marker | " + e.Message); }
                 try
                 {
                     var lang = loc?.Language ?? "es";

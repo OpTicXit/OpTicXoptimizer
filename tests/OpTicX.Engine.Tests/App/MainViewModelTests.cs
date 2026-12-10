@@ -12,6 +12,38 @@ public class MainViewModelTests
 {
     static Localizer Loc() => new Localizer(Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName(), "language.txt"), new CultureInfo("en-US"));
 
+    static MainViewModel ImportantUpdateVm(string profile, string marker, List<string> calls)
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName());
+        Directory.CreateDirectory(dir);
+        var ctx = MainWindowSmokeTests.FakeCtx(dir);
+        ctx.ReapplyFile = Path.Combine(dir, "reapplied.txt");
+        if (profile != null) File.WriteAllText(ctx.ProfileFile, profile);
+        if (marker != null) File.WriteAllText(ctx.ReapplyFile, marker);
+        return new MainViewModel(() => ctx, Loc(), reapply: (c, v, text) => { calls.Add(v.ToString(3) + "|" + text); return new OpTicX.Engine.Install.ReapplyResult { RestartRequested = true }; });
+    }
+
+    [Fact]
+    public async System.Threading.Tasks.Task ImportantUpdate_Due_RunsReapplyOnce_AndAsksForRestart()
+    {
+        var calls = new List<string>();
+        var vm = ImportantUpdateVm("competitivo", "0.6.3", calls);
+        Assert.True(await vm.RunImportantUpdateAsync());
+        Assert.Single(calls);
+        Assert.EndsWith("|Reapply.Restart", calls[0]); // no resources loaded: the key comes back
+    }
+
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("competitivo", "0.6.4")]
+    public async System.Threading.Tasks.Task ImportantUpdate_NotDue_DoesNothing(string profile, string marker)
+    {
+        var calls = new List<string>();
+        var vm = ImportantUpdateVm(profile, marker, calls);
+        Assert.False(await vm.RunImportantUpdateAsync());
+        Assert.Empty(calls);
+    }
+
     static TweakDefinition Valid() => new TweakDefinition
     {
         Id = "t1", Group = "g", Category = "gaming", Risk = "low", Type = "toggle",

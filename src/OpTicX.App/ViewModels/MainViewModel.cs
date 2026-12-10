@@ -1,3 +1,5 @@
+using OpTicX.Engine.Install;
+using System.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -40,9 +42,11 @@ namespace OpTicX.App.ViewModels
         BiosViewModel bios; // one per app, owned here (Overclock shares it later)
 
         public MainViewModel(Func<CliContext> loadContext, Localizer localizer, Func<string, bool> confirm = null, Func<LiveReadings> liveFactory = null, string userName = null,
-            Func<UpdateChecker> updateChecker = null, Func<AvailableUpdate, string> stageUpdate = null, Action<string> startSelfUpdate = null)
+            Func<UpdateChecker> updateChecker = null, Func<AvailableUpdate, string> stageUpdate = null, Action<string> startSelfUpdate = null,
+            Func<CliContext, Version, string, ReapplyResult> reapply = null)
         {
             this.confirm = confirm;
+            this.reapply = reapply ?? ProfileReapply.Run;
             this.userName = userName ?? Environment.UserName;
             this.liveFactory = liveFactory ?? (() => new LiveReadings(new WindowsCounters(), null, null, new WindowsSensors()));
             Localizer = localizer;
@@ -119,6 +123,20 @@ namespace OpTicX.App.ViewModels
         bool updateBannerHidden;
         bool UpdateBannerHidden { get => updateBannerHidden; set { updateBannerHidden = value; Raise(nameof(ShowUpdateBanner)); } }
         public ICommand HideUpdateBanner { get; }
+
+        readonly Func<CliContext, Version, string, ReapplyResult> reapply;
+
+        // Important update: re-applies the saved profile once and restarts Windows. True when a restart was asked for.
+        public async Task<bool> RunImportantUpdateAsync()
+        {
+            if (!IsLoaded || Context.ReapplyFile == null || !ProfileReapply.IsDue(Context.ProfileFile, Context.ReapplyFile, ProfileReapply.RequiredSince)) return false;
+            Toast?.Invoke(string.Format(Localizer.Text("Reapply.Running"), ActiveProfileText));
+            ReapplyResult res = null;
+            var current = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+            var text = Localizer.Text("Reapply.Restart");
+            await runner.RunAsync(() => res = reapply(Context, current, text));
+            return res != null && res.RestartRequested;
+        }
 
         // Start-up arguments from the self-update hand-off.
         public void OnStartupArgs(string[] args)
