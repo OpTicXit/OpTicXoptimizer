@@ -232,6 +232,12 @@ Pruebas en el PC real de lo que añade el playbook: arreglo del menú de arranqu
    - Al iniciar sesión por segunda vez no se vuelven a abrir.
 4. **Cambio de perfil**: cambia de Hardcore a Seguro y de Seguro a Torneo desde la app y comprueba en el Catálogo que el estado coincide. La pantalla de cambio lista lo que no se puede revertir y reescribe las notas.
 5. **El arreglo de arranque no se revierte**: tras `--revert-all` o desinstalar, `bootmenupolicy` sigue en `standard` y WinRE sigue activo (`reagentc /info`).
+6. **Recuperación visible (0.6.4)**: pon a mano `SettingsPageVisibility` = `hide:recovery` en `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer` y aplica un perfil desde la app. Comprueba que en Windows Update › Opciones avanzadas › Recuperación se abre la página y que funciona «Restablecer este PC» (llega a la primera pantalla y cancelas).
+7. **Actualización importante**: actualiza desde la app una 0.6.3 que tenga perfil puesto. Comprueba:
+   - que vuelve a aplicar el perfil;
+   - que avisa y reinicia el equipo una sola vez;
+   - que al abrirla después no repite nada;
+   - que en Actividad aparece «Cambio de perfil».
 
 
 ## 19. Rediseño de la interfaz (plan 9)
