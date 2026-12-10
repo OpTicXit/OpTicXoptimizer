@@ -328,7 +328,7 @@ namespace OpTicX.Engine.Engine
 
         static int BootGuardRun(CliContext ctx, TextWriter output)
         {
-            var res = BootGuard.Run(ctx.Commands, ctx.Log);
+            var res = BootGuard.Run(ctx.Commands, ctx.Registry, ctx.Log);
             try
             {
                 (ctx.EnsureDataDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(ctx.BootGuardFile));

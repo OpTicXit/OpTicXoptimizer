@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.IO;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Changes;
@@ -44,7 +45,7 @@ namespace OpTicX.Engine.Install
     // Not a catalog tweak: saves no original and nothing reverts it.
     public static class BootGuard
     {
-        public static BootGuardResult Run(ICommandRunner runner, Action<string> log)
+        public static BootGuardResult Run(ICommandRunner runner, IRegistry registry, Action<string> log)
         {
             var res = new BootGuardResult();
             var l = log; // a failing log (disk, ACL) must never skip the recovery step
@@ -58,6 +59,25 @@ namespace OpTicX.Engine.Install
             catch (Exception e) { res.Menu = BootOutcome.Failed; Add(res, e.Message); }
             log("boot-guard | menu | " + res.Menu);
 
+            // Recovery page first: a policy (ours before 0.6.4, Atlas, others) can hide it from Settings.
+            var page = BootOutcome.Ok;
+            foreach (var hive in new[] { "HKLM", "HKCU" })
+            {
+                try
+                {
+                    var path = hive + @"\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer";
+                    if (registry == null || registry.GetValueKind(path, PageValue) != Microsoft.Win32.RegistryValueKind.String) continue;
+                    var value = registry.GetValue(path, PageValue) as string;
+                    var fixedValue = WithRecoveryVisible(value);
+                    if (fixedValue == value) continue;
+                    if (fixedValue == null) registry.DeleteValue(path, PageValue);
+                    else registry.SetValue(path, PageValue, fixedValue, Microsoft.Win32.RegistryValueKind.String);
+                    if (page == BootOutcome.Ok) page = BootOutcome.Fixed;
+                }
+                catch (Exception e) { page = BootOutcome.Failed; Add(res, e.Message); }
+            }
+            log("boot-guard | page | " + page);
+
             try
             {
                 var r = runner.Run("reagentc.exe", "/enable"); // judged by exit code only: its text is localized
@@ -65,8 +85,31 @@ namespace OpTicX.Engine.Install
                 if (r.ExitCode != 0) Add(res, "reagentc exit " + r.ExitCode);
             }
             catch (Exception e) { res.Recovery = BootOutcome.Failed; Add(res, e.Message); }
+            if (page == BootOutcome.Failed) res.Recovery = BootOutcome.Failed;
             log("boot-guard | recovery | " + res.Recovery);
             return res;
+        }
+
+        const string PageValue = "SettingsPageVisibility";
+
+        // "hide:a;recovery" loses the recovery token (null when nothing is left: delete the value);
+        // "showonly:a" gains it. Any other value is returned as is.
+        public static string WithRecoveryVisible(string value)
+        {
+            if (value == null) return null;
+            var colon = value.IndexOf(':');
+            if (colon < 0) return value;
+            var mode = value.Substring(0, colon).Trim().ToLowerInvariant();
+            var pages = value.Substring(colon + 1).Split(';').Select(p => p.Trim()).Where(p => p.Length > 0).ToList();
+            var has = pages.Any(p => p.Equals("recovery", StringComparison.OrdinalIgnoreCase));
+            if (mode == "hide")
+            {
+                if (!has) return value;
+                pages.RemoveAll(p => p.Equals("recovery", StringComparison.OrdinalIgnoreCase));
+                return pages.Count == 0 ? null : "hide:" + string.Join(";", pages);
+            }
+            if (mode == "showonly") return has ? value : value.TrimEnd(';', ' ') + ";recovery";
+            return value;
         }
 
         static void Add(BootGuardResult r, string text) { r.Detail = r.Detail.Length == 0 ? text : r.Detail + "; " + text; }
