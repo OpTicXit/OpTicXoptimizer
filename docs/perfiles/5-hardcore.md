@@ -28,7 +28,7 @@ Origen: **M** = visto en MiniOS · **N** = nuevo (propuesta).
 |---|---|---|---|---|---|
 | UAC completo | `EnableLUA=0`: desaparece UAC. Todo corre como administrador. Requiere reinicio. | **Las apps de la Tienda (app Xbox, Game Pass, Calculadora, Fotos…) pueden negarse a abrir.** Cualquier programa tiene control total del PC. | Ninguno | Muy alto | M |
 | Windows Update desactivado | Desactiva `wuauserv` y `UsoSvc` y fija la pausa hasta 2099, como MiniOS. `WaaSMedicSvc` está protegido y no se toca: Windows puede reactivarlos (la app lo muestra como "revertido por Windows"). | Ningún parche ni a mano. **La Tienda y Game Pass pueden fallar al instalar o actualizar juegos.** | Mínimo | Muy alto | M |
-| Ocultar Seguridad y Recuperación en Configuración | `SettingsPageVisibility="hide:windowsdefender;recovery"`. | No ves en Configuración que estás desprotegido, ni tienes a mano "Restablecer este PC". | Ninguno | Alto | M |
+| Ocultar Seguridad de Windows en Configuración | `SettingsPageVisibility="hide:windowsdefender"`. Recuperación sigue visible. | No ves en Configuración que estás desprotegido. | Ninguno | Alto | M |
 
 ### Marcados por defecto (decidido)
 

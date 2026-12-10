@@ -225,7 +225,7 @@ groups:
     text: { es: "Windows Update desactivado: ningún parche, ni a mano; la Tienda y Game Pass pueden fallar", en: "Windows Update off: no patches, not even by hand; the Store and Game Pass may fail" }
   settings-pages:
     page: hardcore
-    text: { es: "Ocultar Seguridad y Recuperación en Configuración (Rendimiento: ninguno)", en: "Hide Security and Recovery in Settings (Performance: none)" }
+    text: { es: "Ocultar Seguridad de Windows en Configuración (Rendimiento: ninguno)", en: "Hide Windows Security in Settings (Performance: none)" }
   telemetry-tasks-off:
     page: review
     text: { es: "Tareas de recopilación de datos apagadas: menos datos de diagnóstico para informar de problemas a Microsoft", en: "Data-collection tasks off: less diagnostic data for reporting problems to Microsoft" }
