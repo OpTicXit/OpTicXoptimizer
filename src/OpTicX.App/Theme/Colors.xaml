@@ -74,9 +74,9 @@
         <GradientStop Color="#00000000" Offset="1"/>
     </RadialGradientBrush>
 
-    <!-- First installed font of each list wins. Mono: readings, versions, addresses. -->
-    <FontFamily x:Key="Font.Body">Inter, Segoe UI</FontFamily>
-    <FontFamily x:Key="Font.Title">Plus Jakarta Sans, Inter, Segoe UI Variable Display, Segoe UI</FontFamily>
-    <FontFamily x:Key="Font.Mono">JetBrains Mono, Cascadia Mono, Consolas</FontFamily>
+    <!-- Our own copies in Fonts/, then the Windows ones. Mono: readings, versions, addresses. -->
+    <FontFamily x:Key="Font.Body">/OpTicXoptimizer;component/Fonts/#Inter, Segoe UI</FontFamily>
+    <FontFamily x:Key="Font.Title">/OpTicXoptimizer;component/Fonts/#Plus Jakarta Sans, /OpTicXoptimizer;component/Fonts/#Inter, Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="Font.Mono">/OpTicXoptimizer;component/Fonts/#JetBrains Mono, Cascadia Mono, Consolas</FontFamily>
     <FontFamily x:Key="IconFont">Segoe MDL2 Assets</FontFamily>
 </ResourceDictionary>

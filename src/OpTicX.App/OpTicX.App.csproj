@@ -17,6 +17,8 @@
     <Page Include="..\..\assets\brand\Brand.xaml" Link="Theme\Brand.xaml" />
     <!-- The official wallpapers ship next to the app; the playbook and Ajustes copy them to the user's folder. -->
     <Resource Include="Analysis\load.ps" />
+    <!-- The OFL asks for each licence to travel with its font. -->
+    <Resource Include="Fonts\*" />
     <Content Include="..\..\assets\brand\wallpaper\*.jpg" Link="wallpaper\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

@@ -133,6 +133,8 @@ OpTicXoptimizer modifica la configuración de Windows. Crea un punto de restaura
 
 Todos los derechos reservados. Puedes leer el código, pero no copiarlo, modificarlo ni redistribuirlo sin permiso por escrito del autor. Ver [LICENSE](LICENSE).
 
+Las fuentes Inter, JetBrains Mono y Plus Jakarta Sans son de sus autores y se incluyen con la licencia SIL Open Font License 1.1 (ver [sus textos](src/OpTicX.App/Fonts)).
+
 ## Actualizaciones
 
 La app busca versiones nuevas en los Releases de este repositorio al abrirse y con el botón «Buscar actualizaciones». Solo instala paquetes firmados con la clave de OpTicX.

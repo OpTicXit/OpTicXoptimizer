@@ -26,6 +26,23 @@ public static class Sta
 public class ThemeTests
 {
     [Theory]
+    [InlineData("Font.Body", "Normal", "Inter-Regular.ttf")]
+    [InlineData("Font.Body", "SemiBold", "Inter-SemiBold.ttf")]
+    [InlineData("Font.Body", "Bold", "Inter-Bold.ttf")]
+    [InlineData("Font.Title", "SemiBold", "PlusJakartaSans-SemiBold.ttf")]
+    [InlineData("Font.Title", "Bold", "PlusJakartaSans-Bold.ttf")]
+    [InlineData("Font.Mono", "Normal", "JetBrainsMono-Regular.ttf")]
+    [InlineData("Font.Mono", "SemiBold", "JetBrainsMono-Bold.ttf")]
+    public void Fonts_ComeFromTheApp(string key, string weight, string file) => Sta.Run(() =>
+    {
+        var family = (FontFamily)Sta.Load("Theme/Colors.xaml")[key];
+        var face = new Typeface(family, FontStyles.Normal, (FontWeight)new FontWeightConverter().ConvertFromString(weight), FontStretches.Normal);
+        Assert.True(face.TryGetGlyphTypeface(out var glyphs));
+        Assert.EndsWith(file, glyphs.FontUri.ToString(), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(StyleSimulations.None, glyphs.StyleSimulations);
+    });
+
+    [Theory]
     [InlineData("Bg.Main", "#FF08090E")]
     [InlineData("Bg.Secondary", "#FF0B0C14")]
     [InlineData("Bg.Card", "#FF11131E")]
