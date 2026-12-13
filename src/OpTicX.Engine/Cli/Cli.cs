@@ -46,6 +46,7 @@ namespace OpTicX.Engine.Engine
         public OpTicX.Engine.Tools.IDiagnostics Diagnostics;
         public Func<string, OpTicX.Engine.Tools.InterruptUse> InterruptUse; // what Windows gave one PCI device
         public Func<System.Collections.Generic.IReadOnlyList<CpuCore>> Cores;
+        public OpTicX.Engine.Tools.FrameMeter Frames;
         public string LogFile;
         public string ServicePresetFile; // services the Basic/Advanced cards turned off
         public string RamTargetFile; // RAM speed before the user went to the BIOS to raise it
@@ -142,6 +143,7 @@ namespace OpTicX.Engine.Engine
             Diagnostics = new OpTicX.Engine.Tools.WindowsDiagnostics();
             InterruptUse = OpTicX.Engine.Tools.Interrupts.FromWindows;
             Cores = CpuTopology.Read;
+            Frames = OpTicX.Engine.Tools.FrameMeter.FromWindows(Path.Combine(DataDir, "fps.txt"), SecureDataDirectory.Ensure);
             LogFile = DefaultLogFile;
             ServicePresetFile = Path.Combine(DataDir, "services-preset.txt");
             return this;

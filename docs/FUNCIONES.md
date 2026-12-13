@@ -2113,6 +2113,13 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 - Lista de juegos con su gráfica: Windows decide, ahorro o alto rendimiento. Es la misma lista de Configuración, Pantalla, Gráficos.
 - **Modifica:** el valor de cada juego en `HKCU\Software\Microsoft\DirectX\UserGpuPreferences`. «Revertir todo» lo deshace.
 
+### Medidor de FPS
+
+- Mide un minuto de un juego antes y después de un cambio: FPS medios, 1 % bajo (media del 1 % de fotogramas más lentos) y variación entre fotogramas.
+- Lee los avisos que Windows ya publica con cada fotograma (DXGI, D3D9 y el núcleo gráfico, para Vulkan y OpenGL). No entra en el juego.
+- Resultado: mejora, sin efecto, empeora o mixto. Solo cuenta una diferencia del 3 % o más, y más si las medidas varían más entre sí. Con menos de 3 medidas por lado sale como provisional.
+- No cambia nada en Windows. Guarda las medidas en `%ProgramData%\OpTicXoptimizer\fps.txt` y no las envía.
+
 ### Privacidad
 
 - Las opciones de privacidad agrupadas: datos que se envían, buscador, voz y escritura, publicidad e IA.
@@ -2375,7 +2382,6 @@ Ninguna de estas está hoy en OpTicX; se ha buscado en el catálogo y en el moto
 
 | Idea | Por qué | Riesgo | Qué necesita |
 |---|---|---|---|
-| **Medidor de antes y después** (FPS medios, 1 % bajo y variación entre fotogramas) | Las 119 opciones están sin medir. Sin esto no se sabe cuáles ayudan, cuáles no hacen nada y cuáles empeoran | Ninguno: solo lee | Código nuevo: leer los eventos de fotogramas de Windows |
 | **Medidor de latencia de drivers** (DPC e ISR) | Encuentra el driver que causa tirones o cortes de sonido. Ningún ajuste del registro arregla eso | Ninguno: solo lee | Código nuevo: eventos del núcleo de Windows |
 | **Modo juego por partida** | Aplicar el plan de energía y la prioridad al abrir el juego y devolverlo al cerrarlo. Quita el calor y el consumo el resto del día | Medio | Código nuevo: la app tendría que quedarse en segundo plano |
 | **Perfil del driver de NVIDIA** (latencia baja, energía, caché de sombreadores) | Hoy solo damos instrucciones | Medio | Código nuevo: la interfaz oficial de NVIDIA, con copia del perfil |

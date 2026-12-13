@@ -21,6 +21,7 @@
         <DataTemplate DataType="{x:Type vm:CleanupViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:GameGpuViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:InterruptsViewModel}"><views:ToolPageView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:FpsViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:RepairsViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:DiagnosticsViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:LogViewModel}"><views:ToolPageView/></DataTemplate>
@@ -259,6 +260,8 @@
                             AutomationProperties.Name="{DynamicResource Nav.Network}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.GameGpu}" Content="{DynamicResource Nav.GameGpu}" Tag="&#xE7FC;"
                             AutomationProperties.Name="{DynamicResource Nav.GameGpu}"/>
+                    <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Fps}" Content="{DynamicResource Nav.Fps}" Tag="&#xE916;"
+                            AutomationProperties.Name="{DynamicResource Nav.Fps}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Privacy}" Content="{DynamicResource Nav.Privacy}" Tag="&#xE72E;"
                             AutomationProperties.Name="{DynamicResource Nav.Privacy}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Services}" Content="{DynamicResource Nav.Services}" Tag="&#xE912;"

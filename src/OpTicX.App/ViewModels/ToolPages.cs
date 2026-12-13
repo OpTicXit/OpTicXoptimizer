@@ -344,6 +344,103 @@ namespace OpTicX.App.ViewModels
         }, () => Message = T("GameGpu.Done"));
     }
 
+    /// <summary>Measures a game before and after a change and says whether it helped. Reads the frames Windows already announces; nothing goes into the game.</summary>
+    public class FpsViewModel : ToolPageViewModel
+    {
+        readonly CliContext ctx;
+        FrameTest test = new FrameTest();
+
+        public FpsViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm)
+            : base(Page.Fps, "Optimize", loc, runner, confirm) { this.ctx = ctx; }
+
+        public override IReadOnlyList<ToolAction> Actions
+        {
+            get
+            {
+                var list = new List<ToolAction>();
+                if (ctx.Frames == null) return list;
+                var before = test.Before.Count < FrameTest.WantedRuns && test.After.Count == 0;
+                list.Add(Act("Fps.Before", () => Measure(false), before));
+                if (test.Before.Count > 0) { list.Add(Act("Fps.After", () => Measure(true), !before)); list.Add(Act("Fps.Reset", Reset)); }
+                return list;
+            }
+        }
+
+        protected override void Load() { test = ctx.Frames?.Load() ?? test; Raise(nameof(Actions)); Render(); }
+
+        void Measure(bool after)
+        {
+            var problem = FrameProblem.None;
+            Run(T("Fps.GoToGame", FrameMeter.CountdownSeconds), () => problem = ctx.Frames.Measure(test, after, () => Message = T("Fps.Measuring", FrameMeter.RunSeconds)), () =>
+            {
+                Message = problem == FrameProblem.None ? T("Fps.Done") : T("Fps.Problem." + problem, test.Game);
+                Raise(nameof(Actions));
+            });
+        }
+
+        void Reset()
+        {
+            if (!Ask(T("Fps.Reset.Confirm", test.Game))) return;
+            Change(new FrameTest());
+        }
+
+        void Change(FrameTest next) => Run(T("Tool.Working"), () => { ctx.Frames.Save(next); test = next; }, () => Raise(nameof(Actions)));
+
+        void Remove(FrameRun run)
+        {
+            var next = new FrameTest { Game = test.Game };
+            next.Before.AddRange(test.Before.Where(r => r != run));
+            next.After.AddRange(test.After.Where(r => r != run));
+            Change(next);
+        }
+
+        static string N(double v) => v.ToString("0.0", CultureInfo.CurrentCulture);
+
+        protected override IEnumerable<ToolRow> Build()
+        {
+            if (test.Before.Count + test.After.Count == 0)
+            {
+                foreach (var i in new[] { 1, 2, 3 }) yield return new ToolRow { Id = "how" + i, Title = T("Fps.How." + i), Note = T("Fps.How." + i + ".Note") };
+                yield break;
+            }
+            var v = test.Verdict;
+            yield return new ToolRow
+            {
+                Id = "verdict", Title = test.Game, State = T("Fps.Verdict." + v), StateKind = v == FrameVerdict.Better ? ToolState.Good : v == FrameVerdict.Worse ? ToolState.Bad : v == FrameVerdict.Mixed ? ToolState.Warn : ToolState.None,
+                Note = T("Fps.Verdict." + v + ".Note"), Warning = v == FrameVerdict.Pending || test.Enough ? "" : T("Fps.Few", FrameTest.WantedRuns),
+            };
+            if (v != FrameVerdict.Pending)
+            {
+                yield return Compare("Fps.Average", r => r.Fps, true);
+                yield return Compare("Fps.Low", r => r.Low, true);
+                yield return Compare("Fps.Jitter", r => r.Jitter, false);
+            }
+            foreach (var side in new[] { new { Key = "Fps.Runs.Before", Runs = test.Before }, new { Key = "Fps.Runs.After", Runs = test.After } })
+            {
+                if (side.Runs.Count == 0) continue;
+                yield return new ToolRow { IsHeader = true, Title = T(side.Key) };
+                for (var i = 0; i < side.Runs.Count; i++)
+                {
+                    var run = side.Runs[i];
+                    yield return new ToolRow { Id = side.Key + i, Title = T("Fps.Run", i + 1, N(run.Fps)), Note = T("Fps.Run.Note", N(run.Low), N(run.Jitter)), Detail = run.At.ToString("g", CultureInfo.CurrentCulture), Actions = new[] { Act("Fps.Remove", () => Remove(run)) } };
+                }
+            }
+        }
+
+        // The jitter only informs: the verdict comes from the other two.
+        ToolRow Compare(string key, Func<FrameRun, double> what, bool judged)
+        {
+            double change = test.Change(what), margin = test.Margin(what);
+            var known = !double.IsNaN(change) && !double.IsInfinity(change);
+            return new ToolRow
+            {
+                Id = key, Title = T(key), Note = T(key + ".Note"), State = known ? change.ToString("+0.0;-0.0;0.0", CultureInfo.CurrentCulture) + " %" : "",
+                StateKind = !judged || Math.Abs(change) < margin ? ToolState.None : change > 0 ? ToolState.Good : ToolState.Bad,
+                Detail = T("Fps.FromTo", N(FrameTest.Median(test.Before.Select(what))), N(FrameTest.Median(test.After.Select(what)))) + (judged ? " " + T("Fps.Margin", N(margin)) : ""),
+            };
+        }
+    }
+
     /// <summary>How each device calls the processor (shared line or MSI) and which core answers. Every change asks first and needs a restore point.</summary>
     public class InterruptsViewModel : ToolPageViewModel
     {

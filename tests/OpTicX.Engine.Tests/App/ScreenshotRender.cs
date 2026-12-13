@@ -138,7 +138,7 @@ public class ScreenshotRender
             vm.Navigate.Execute(Page.Mouse); Wait(600);
             if (vm.CurrentContent is MouseTestViewModel m) { m.ShowCheck = true; m.ButtonDown("Left", 0); m.WheelMoved(120); Wait(600); Shot("raton-chequeo"); m.ShowCheck = false; }
             foreach (var kv in new Dictionary<Page, string> { { Page.Privacy, "privacidad" }, { Page.Services, "servicios" }, { Page.Debloat, "debloat" }, { Page.Programs, "programas" }, { Page.Cleanup, "limpieza" },
-                { Page.Repairs, "arreglos" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Interrupts, "interrupciones" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
+                { Page.Repairs, "arreglos" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Fps, "medidor-fps" }, { Page.Interrupts, "interrupciones" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
             { vm.Navigate.Execute(kv.Key); Wait(900); Shot(kv.Value); }
             vm.NetworkReader = new FakeNet();
             vm.Navigate.Execute(Page.Network); Wait(900); Shot("red");
@@ -193,6 +193,9 @@ public class ScreenshotRender
             ("A", "High Definition Audio Controller", "{4d36e96c-e325-11ce-bfc1-08002be10318}"), ("D", "Standard NVM Express Controller", "{4d36e97b-e325-11ce-bfc1-08002be10318}") })
         { c.Registry.SetValue(Pci + id + @"\1", "ClassGUID", guid, Microsoft.Win32.RegistryValueKind.String); c.Registry.SetValue(Pci + id + @"\1", "FriendlyName", name, Microsoft.Win32.RegistryValueKind.String); }
         c.InterruptUse = id => new OpTicX.Engine.Tools.InterruptUse { Support = 3, Irqs = { id.Contains(@"\A\") ? 17u : 4294967273u } };
+        var fps = new OpTicX.Engine.Tools.FrameTest { Game = "game" };
+        foreach (var v in new[] { 118.2, 121.4, 119.9 }) { fps.Before.Add(new OpTicX.Engine.Tools.FrameRun { At = new System.DateTime(2026, 1, 2, 18, 30, 0), Fps = v, Low = v * 0.61, Jitter = 1.4 }); fps.After.Add(new OpTicX.Engine.Tools.FrameRun { At = new System.DateTime(2026, 1, 2, 19, 10, 0), Fps = v + 7, Low = v * 0.67, Jitter = 1.1 }); }
+        c.Frames = new OpTicX.Engine.Tools.FrameMeter { FilePath = Path.Combine(Path.GetTempPath(), "opticx-fps-shot.txt") }; c.Frames.Save(fps);
         c.Cores = () => Enumerable.Range(0, 8).Select(i => new OpTicX.Engine.SystemAccess.CpuCore { Index = i, First = i < 4 ? i * 2 : i + 4, Threads = i < 4 ? 2 : 1, Efficiency = i < 4 ? 1 : 0 }).ToList();
         c.Services = new FakeServices(); c.Diagnostics = new FakeDiag(); c.Repairs = OpTicX.Engine.Tools.Repairs.All(quiet, quiet, reg);
         c.CleanAreas = OpTicX.Engine.Tools.Cleaner.DefaultAreas(quiet, reg).Select((a, i) => new OpTicX.Engine.Tools.CleanArea { Id = a.Id, OnByDefault = a.OnByDefault, Scan = () => new OpTicX.Engine.Tools.CleanResult { Files = 120 * (i + 1), Bytes = (i + 1) * (310L << 20) }, Clean = () => new OpTicX.Engine.Tools.CleanResult() }).ToList();

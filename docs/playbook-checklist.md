@@ -55,6 +55,13 @@ Anota el valor o el resultado real de cada punto; si no coincide, abre una tarea
 - [ ] Las apps quitadas con `currentUserElevated` son las del usuario que inició sesión, no las del administrador.
 - [ ] Valores por defecto de `EnableWebContentEvaluation`, `hypervisorlaunchtype` y del inicio rápido (fast shutdown) en una instalación limpia.
 
+## Medidor de FPS
+
+- [ ] Con un juego DirectX 11 o 12, uno DirectX 9 y uno Vulkan: los FPS medios coinciden con los de RTSS o PresentMon en el mismo minuto.
+- [ ] Repetir 3 + 3 medidas sin cambiar nada: el resultado es «Sin efecto».
+- [ ] Se oyen los pitidos con el juego a pantalla completa, y volver a OpTicX cancela la medida.
+- [ ] Cerrar OpTicX a mitad de una medida y volver a medir funciona.
+
 ## Rendimiento en el Athlon
 
 - [ ] Tiempo desde abrir la app hasta ver el catálogo con todos los estados (Detect), y lo que tarda "Actualizar". Anota ambos.
