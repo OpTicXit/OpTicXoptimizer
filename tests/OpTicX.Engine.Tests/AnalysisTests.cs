@@ -62,7 +62,7 @@ namespace OpTicX.Engine.Tests
             var r = new AnalysisRecorder(AnalysisMode.Short);
             r.Add(S(3, 95), false);
             Assert.Equal(AnalysisStop.CpuTooHot, r.Stop); Assert.Equal(ThermalState.Hot, r.Result("h", Now).Cpu);
-            r = new AnalysisRecorder(AnalysisMode.Short); r.Add(S(3, 40, 90, 87), false);
+            r = new AnalysisRecorder(AnalysisMode.Short); r.Add(S(3, 40, 90, 98.9), false); Assert.Equal(AnalysisStop.None, r.Stop); r.Add(S(3, 40, 90, 99), false);
             Assert.Equal(AnalysisStop.GpuTooHot, r.Stop); Assert.Equal(ThermalState.Hot, r.Result("h", Now).Gpu);
             r = new AnalysisRecorder(AnalysisMode.Short); r.Add(S(3, 40), true);
             Assert.Equal(AnalysisStop.Unplugged, r.Stop); Assert.Null(r.Result("h", Now));

@@ -416,6 +416,8 @@ public class MainWindowSmokeTests : System.IDisposable
             foreach (var n in new[] { "Mostrar procesos" }) // Home tools, no longer placeholders
                 Assert.Contains(buttons, b => System.Windows.Automation.AutomationProperties.GetName(b) == n);
             Assert.DoesNotContain(Descend<OpTicX.App.Controls.PendingCard>(w), c => c.Title == "Gestor de procesos");
+            var dead = ScreenshotRender.WheelDeadPoints(app, out var tried);
+            Assert.True(tried > 500 && dead.Count == 0, tried + " tried, dead " + dead.Count + ": " + string.Join(" ; ", dead.GroupBy(d => d.Split(' ')[0]).Select(g => g.Key + " " + g.Count() + " e.g. " + g.First() + " | " + g.Last())));
             // Catalog page: rendered title, row name, status/risk tags and every filter pill.
             vm.Navigate.Execute(Page.Catalog);
             w.UpdateLayout(); Pump();

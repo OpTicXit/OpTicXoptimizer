@@ -38,6 +38,48 @@ public class ScreenshotRender
         return Path.Combine(d.FullName, "docs", "redesign-screens");
     }
 
+    /// <summary>Turns the wheel at many points of every page and lists where nothing moved although the page has more below.
+    /// Runs inside MainWindowSmokeTests: one Application per test process.</summary>
+    internal static List<string> WheelDeadPoints(System.Windows.Application app, out int tried)
+    {
+        var dead = new List<string>(); tried = 0;
+        var dir = Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName());
+        var loc = new Localizer(Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("es-ES")) { Resource = k => app.TryFindResource(k) as string };
+        var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); FakeTools(c, dir); c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30); c.Firmware = new FakeFirmware(); c.BiosContent = OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(RepoRoot(), "catalog-notes", "bios.yml")); return c; }, loc,
+            liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(new OpTicX.Engine.Tests.Fakes.FakeCounters(), () => new List<OpTicX.Engine.SystemAccess.DriveUsage>(), (_, a) => new MemoryStream(), new FakeSensors())) { NetworkReader = new FakeNet() };
+        var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0, Width = 1300, Height = 640 };
+        w.Show(); Wait(200);
+        if (vm.Guide.IsOpen) vm.Guide.Skip.Execute(null);
+        foreach (Page page in System.Enum.GetValues(typeof(Page)))
+        {
+            vm.Navigate.Execute(page); Wait(500); w.UpdateLayout();
+            var host = (System.Windows.FrameworkElement)w.FindName("Page");
+            List<System.Windows.Controls.ScrollViewer> Bars() => Descend<System.Windows.Controls.ScrollViewer>(host).Where(b => b.IsVisible && b.ScrollableHeight > 1).ToList();
+            foreach (var b in Descend<System.Windows.Controls.Primitives.ButtonBase>(host).Where(b => b.IsVisible && b.IsEnabled && b.ActualWidth > 0 && !(b is System.Windows.Controls.Primitives.RepeatButton)))
+            {
+                var c = b.TranslatePoint(new System.Windows.Point(b.ActualWidth / 2, b.ActualHeight / 2), host);
+                if (c.Y > host.ActualHeight - 60 || c.Y < 0) continue;
+                var at = w.InputHitTest(host.TranslatePoint(c, w)) as System.Windows.Media.Visual;
+                if (at is System.Windows.Controls.ScrollViewer && !at.IsDescendantOf(b)) dead.Add(page + " click " + System.Windows.Automation.AutomationProperties.GetName(b));
+            }
+            if (Bars().Count == 0) continue;
+            var o = host.TranslatePoint(new System.Windows.Point(0, 0), w);
+            for (var y = 5.0; y < host.ActualHeight; y += 23) for (var x = 5.0; x < host.ActualWidth; x += 61)
+            {
+                foreach (var b in Bars()) b.ScrollToTop(); w.UpdateLayout();
+                if (!(w.InputHitTest(new System.Windows.Point(o.X + x, o.Y + y)) is System.Windows.UIElement hit)) continue;
+                tried++;
+                var e = new System.Windows.Input.MouseWheelEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, -120) { RoutedEvent = System.Windows.UIElement.PreviewMouseWheelEvent };
+                hit.RaiseEvent(e);
+                if (!e.Handled) { e = new System.Windows.Input.MouseWheelEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, -120) { RoutedEvent = System.Windows.UIElement.MouseWheelEvent }; hit.RaiseEvent(e); }
+                w.UpdateLayout();
+                if (Bars().All(b => b.VerticalOffset < 1)) dead.Add(page + " " + x + "," + y + " " + hit.GetType().Name);
+            }
+        }
+        w.Close();
+        return dead;
+    }
+
     [Fact]
     public void Render_AllPagesAtAllSizes() => Sta.Run(() =>
     {

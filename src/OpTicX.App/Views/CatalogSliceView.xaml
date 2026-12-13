@@ -50,8 +50,9 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding StartupTab, Converter={StaticResource RowB2V}}" DataContext="{Binding Startup}">
-                <StackPanel>
+            <!-- DataContext goes inside: on the ScrollViewer it would break its own Visibility and leave an invisible layer over the page. -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding StartupTab, Converter={StaticResource RowB2V}}">
+                <StackPanel DataContext="{Binding Startup}">
                     <TextBlock Text="{Binding StartupText}" Style="{StaticResource Line}" Margin="0,0,0,10"/>
                     <ItemsControl ItemsSource="{Binding StartupRows}" IsTabStop="False">
                         <ItemsControl.ItemTemplate>

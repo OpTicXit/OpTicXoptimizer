@@ -397,7 +397,7 @@
                     <Button Style="{StaticResource CloseIcon}" Content="&#xE8BB;" Click="OnClose" AutomationProperties.Name="{DynamicResource Shell.Close}"/>
                 </StackPanel>
             </Grid>
-            <Grid Grid.Row="1" Margin="24,8,24,24">
+            <Grid x:Name="PageArea" Grid.Row="1" Margin="24,8,24,24" Background="Transparent">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                 <!-- New version banner, on every page until "Ahora no" -->
                 <Border Margin="0,0,0,12" Padding="16,10">

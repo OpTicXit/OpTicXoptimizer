@@ -674,7 +674,7 @@
     <sys:String x:Key="Analysis.Play">Mientras juego</sys:String>
     <sys:String x:Key="Analysis.PlayHint">Mide mientras juegas. Necesita al menos 5 minutos de partida.</sys:String>
     <sys:String x:Key="Analysis.StopButton">Parar</sys:String>
-    <sys:String x:Key="Analysis.ShortConfirm">La prueba dura 90 segundos y pone el procesador y la gráfica a plena carga: subirán la temperatura y el ruido. Se para sola si el procesador llega a 95 °C, la gráfica a 87 °C o el PC se queda sin cargador. Cierra los juegos y guarda tu trabajo. ¿Empezar?</sys:String>
+    <sys:String x:Key="Analysis.ShortConfirm">La prueba dura 90 segundos y pone el procesador y la gráfica a plena carga: subirán la temperatura y el ruido. Se para sola si el procesador llega a 95 °C, la gráfica a 99 °C o el PC se queda sin cargador. Cierra los juegos y guarda tu trabajo. ¿Empezar?</sys:String>
     <sys:String x:Key="Analysis.Running">Analizando tu PC</sys:String>
     <sys:String x:Key="Analysis.Idle">Midiendo en reposo. Quedan {0} s.</sys:String>
     <sys:String x:Key="Analysis.Loading">Midiendo con carga. Quedan {0} s.</sys:String>
@@ -683,7 +683,7 @@
     <sys:String x:Key="Analysis.Battery">Enchufa el PC para analizarlo.</sys:String>
     <sys:String x:Key="Analysis.Stop.Finished">Análisis terminado. Los límites de Energía y Overclock ya usan este resultado.</sys:String>
     <sys:String x:Key="Analysis.Stop.CpuTooHot">Prueba detenida: el procesador llegó a 95 °C. El PC queda como «caliente».</sys:String>
-    <sys:String x:Key="Analysis.Stop.GpuTooHot">Prueba detenida: la gráfica llegó a 87 °C. Queda como «caliente».</sys:String>
+    <sys:String x:Key="Analysis.Stop.GpuTooHot">Prueba detenida: la gráfica llegó a 99 °C. Queda como «caliente».</sys:String>
     <sys:String x:Key="Analysis.Stop.Unplugged">Prueba detenida: el PC se desenchufó. No se guardó nada.</sys:String>
     <sys:String x:Key="Analysis.Stop.Cancelled">Prueba detenida sin datos suficientes. No se guardó nada.</sys:String>
     <sys:String x:Key="Overclock.Column.Limit">Límite OpTicXit</sys:String>
