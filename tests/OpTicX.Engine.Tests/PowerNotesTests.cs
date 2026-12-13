@@ -71,11 +71,18 @@ namespace OpTicX.Engine.Tests
                 if (n.Apply?.Laptop != null) Assert.True(n.Apply.Laptop == "skip" || uint.TryParse(n.Apply.Laptop, out _), g);
             }
             Assert.True(count >= 170, count.ToString());
-            // Safety: the button keeps processor idle states on and Windows' throttling on automatic.
-            Assert.True(notes.TryGet("5d76a2ca-e8c0-402f-a133-2158492d58ad", out var idle)); Assert.Equal(0u, idle.Apply.Ac);
-            Assert.True(notes.TryGet("3b04d4fd-1cc7-4f23-ab1c-d1337819c4bb", out var thr)); Assert.Equal(2u, thr.Apply.Ac);
-            Assert.True(notes.TryGet("94d3a615-a899-4ac5-ae2b-e4d8f634367f", out var cool)); Assert.Equal(1u, cool.Apply.Ac); // index 1 = Active
-            Assert.True(notes.TryGet("0cc5b647-c1df-4637-891a-dec35c318583", out var park)); Assert.Equal("skip", park.Apply.Laptop);
+            // The author's setup (2026-12-13), the same on laptops.
+            foreach (var kv in new System.Collections.Generic.Dictionary<string, uint>
+            {
+                ["36687f9e-e3a5-4dbf-b1dc-15eb381c6863"] = 0, ["893dee8e-2bef-41e0-89c6-b55d0929964c"] = 100, ["0cc5b647-c1df-4637-891a-dec35c318583"] = 100,
+                ["be337238-0d82-4146-a960-4f3749d470c7"] = 2, ["5d76a2ca-e8c0-402f-a133-2158492d58ad"] = 1, ["3b04d4fd-1cc7-4f23-ab1c-d1337819c4bb"] = 1,
+                ["93b8b6dc-0698-4d1c-9ee4-0644e900c85d"] = 2, ["06cadf0e-64ed-448a-8927-ce7bf90eb35d"] = 0, ["12a0ab44-fe28-4fa9-b3bd-4b64f44960a6"] = 10,
+                ["40fbefc7-2e9d-4d25-a185-0cfd8574bac6"] = 0, ["465e1f50-b610-473a-ab58-00d1077dc419"] = 3, ["71021b41-c749-4d21-be74-a00f335d582b"] = 1,
+                ["943c8cb6-6f93-4227-ad87-e9a3feec08d1"] = 95, ["4b92d758-5a24-4851-a470-815d78aee119"] = 50, ["7b224883-b3cc-4d79-819f-8374152cbe7c"] = 60,
+                ["d6ba4903-386f-4c2c-8adb-5c21b3328d25"] = 0, ["94d3a615-a899-4ac5-ae2b-e4d8f634367f"] = 1,
+                ["75b0ae3f-bce0-45a7-8c89-c9611c25e100"] = 0, // no cap: a fixed MHz value would slow other processors down
+            })
+            { Assert.True(notes.TryGet(kv.Key, out var v), kv.Key); Assert.Equal(kv.Value, v.Apply.Ac); Assert.Null(v.Apply.Laptop); }
         }
 }
 }

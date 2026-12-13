@@ -133,7 +133,7 @@
     <sys:String x:Key="Power.RecommendHint">Analyzes your PC and sets each setting to its recommended value for top performance. It shows you the list before changing anything.</sys:String>
     <sys:String x:Key="Power.RecommendTitle">Recommended values for your PC</sys:String>
     <sys:String x:Key="Power.RecommendAnalyzed">PC analyzed:</sys:String>
-    <sys:String x:Key="Power.RecommendSafety">Only plugged-in values change: battery values are left alone. Processor idle states and Windows' temperature protection stay on, and laptops get gentler values so they don't run hot at idle. 'Restore all' undoes it.</sys:String>
+    <sys:String x:Key="Power.RecommendSafety">Only plugged-in values change: battery values are left alone. The processor stops going idle: temperature, noise and power use go up, and Task Manager may always show it at 100 %. If your PC already runs hot, it may perform worse. 'Restore all' undoes it.</sys:String>
     <sys:String x:Key="Power.RecommendConfirm1">This changes</sys:String>
     <sys:String x:Key="Power.RecommendConfirm2">settings:</sys:String>
     <sys:String x:Key="Power.RecommendNothing">Your PC already has every recommended value.</sys:String>
@@ -637,11 +637,10 @@
     <sys:String x:Key="Update.RestartWarning">Installing it applies your {0} profile again and restarts the PC. Save your work before installing.</sys:String>
     <sys:String x:Key="Update.RestartMaybe">The PC may need to restart when it finishes. Save your work before installing.</sys:String>
     <sys:String x:Key="Update.InstallAndRestart">Install and restart</sys:String>
-    <sys:String x:Key="Power.SkipUnknown">Windows does not report its value on this PC</sys:String>
     <sys:String x:Key="Power.Option.Windows">Windows recommended</sys:String>
     <sys:String x:Key="Power.Option.Windows.Body">The Balanced plan with Windows own values. Less heat, noise and power use.</sys:String>
     <sys:String x:Key="Power.Option.Opticx">OpTicXit Power plan</sys:String>
-    <sys:String x:Key="Power.Option.Opticx.Body">The most this PC can take, based on its analysis. More performance, more power use and heat.</sys:String>
+    <sys:String x:Key="Power.Option.Opticx.Body">OpTicX's top performance setup, with every core awake and no idle. More power use, heat and noise.</sys:String>
     <sys:String x:Key="Power.Preview">See changes</sys:String>
     <sys:String x:Key="Power.Active">In use</sys:String>
     <sys:String x:Key="Power.CompareTitle">Comparison while plugged in</sys:String>
@@ -652,12 +651,9 @@
     <sys:String x:Key="Power.Col.Why">Reason</sys:String>
     <sys:String x:Key="Power.OneByOne">Every setting, one by one</sys:String>
     <sys:String x:Key="Power.Why.note">Same on every PC</sys:String>
-    <sys:String x:Key="Power.Why.ColdDesktop">Your PC stays cool: full speed</sys:String>
-    <sys:String x:Key="Power.Why.WarmDesktop">Warm or not analyzed: slightly gentler</sys:String>
-    <sys:String x:Key="Power.Why.Laptop">Laptop: gentler so it does not overheat</sys:String>
-    <sys:String x:Key="Power.Why.Hot">Runs hot or has no reading: Windows value</sys:String>
+    <sys:String x:Key="Power.Why.laptop">Value for laptops</sys:String>
     <sys:String x:Key="Analysis.None">This PC has not been analyzed</sys:String>
-    <sys:String x:Key="Analysis.NoneDetail">Measures the temperature under load to work out the Power and Overclock limits. Until then, careful values are used.</sys:String>
+    <sys:String x:Key="Analysis.NoneDetail">Measures the temperature under load to work out the Overclock limits. Until then, careful values are used.</sys:String>
     <sys:String x:Key="Analysis.Title">Analysis: {0}, processor {1}</sys:String>
     <sys:String x:Key="Thermal.NoData">with no temperature reading</sys:String>
     <sys:String x:Key="Thermal.Cold">cool</sys:String>
@@ -666,8 +662,8 @@
     <sys:String x:Key="Analysis.AtLoad">{0} °C under load</sys:String>
     <sys:String x:Key="Analysis.NoReading">no reading</sys:String>
     <sys:String x:Key="Analysis.Done">Done on {0}</sys:String>
-    <sys:String x:Key="Analysis.CpuNoDataDesktop">Windows gives no reliable processor temperature on this PC, so middle values are used.</sys:String>
-    <sys:String x:Key="Analysis.CpuNoDataLaptop">Windows gives no reliable processor temperature on this laptop, so the gentlest values are used.</sys:String>
+    <sys:String x:Key="Analysis.CpuNoDataDesktop">Windows gives no reliable processor temperature on this PC.</sys:String>
+    <sys:String x:Key="Analysis.CpuNoDataLaptop">Windows gives no reliable processor temperature on this laptop, so it is treated as «hot».</sys:String>
     <sys:String x:Key="Analysis.GpuNoData">The graphics card did not work hard enough or gives no temperature. Try «While I play».</sys:String>
     <sys:String x:Key="Analysis.Short">Short test</sys:String>
     <sys:String x:Key="Analysis.ShortHint">90 seconds: 30 idle and 60 with the processor and graphics card fully loaded.</sys:String>
@@ -681,7 +677,7 @@
     <sys:String x:Key="Analysis.PlayLeft">Play as usual. About {0} min of gameplay left.</sys:String>
     <sys:String x:Key="Analysis.PlayReady">There is enough data: press «Stop» whenever you like.</sys:String>
     <sys:String x:Key="Analysis.Battery">Plug the PC in to analyze it.</sys:String>
-    <sys:String x:Key="Analysis.Stop.Finished">Analysis finished. The Power and Overclock limits now use this result.</sys:String>
+    <sys:String x:Key="Analysis.Stop.Finished">Analysis finished. The Overclock limits now use this result.</sys:String>
     <sys:String x:Key="Analysis.Stop.CpuTooHot">Test stopped: the processor reached 100 °C. The PC is marked as «hot».</sys:String>
     <sys:String x:Key="Analysis.Stop.GpuTooHot">Test stopped: the graphics card reached 99 °C. It is marked as «hot».</sys:String>
     <sys:String x:Key="Analysis.Stop.Unplugged">Test stopped: the PC was unplugged. Nothing was saved.</sys:String>

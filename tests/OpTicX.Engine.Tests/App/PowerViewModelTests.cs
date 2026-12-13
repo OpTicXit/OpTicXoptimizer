@@ -391,7 +391,7 @@ public class PowerViewModelTests : IDisposable
     const string RecommendNotes =
         SetUsb + ":\n  apply: { ac: 0 }\n" +
         SetMin + ":\n  apply: { ac: 100, laptop: skip }\n" +
-        SetBoost + ":\n  apply: { ac: 4 }\n";
+        SetBoost + ":\n  apply: { ac: 2 }\n";
 
     static OpTicX.Engine.Overclock.HardwareInfo Pc(bool laptop) => new OpTicX.Engine.Overclock.HardwareInfo
     {
@@ -433,7 +433,7 @@ public class PowerViewModelTests : IDisposable
         v.ApplyRecommended.Execute(null);
         Assert.Contains("Power.Laptop", v.RecommendAnalysis);
         Assert.Equal(1, v.RecommendCount);
-        Assert.Contains("Minimum cores: Power.SkipUnknown", v.RecommendSkipped); // no reading on a laptop = hot: Windows' value, unknown here
+        Assert.Contains("Minimum cores: Power.SkipLaptop", v.RecommendSkipped);
     }
 
     [Fact]

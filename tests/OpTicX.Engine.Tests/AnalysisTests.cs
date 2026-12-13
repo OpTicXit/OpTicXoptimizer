@@ -86,47 +86,12 @@ namespace OpTicX.Engine.Tests
         }
 
         [Theory]
-        [InlineData(null, false, PowerColumn.WarmDesktop)]
-        [InlineData(null, true, PowerColumn.Hot)]
-        [InlineData(ThermalState.Cold, false, PowerColumn.ColdDesktop)]
-        [InlineData(ThermalState.Cold, true, PowerColumn.Laptop)]
-        [InlineData(ThermalState.Hot, false, PowerColumn.Hot)]
-        public void PowerColumn_WithoutReading_IsNeverCold(ThermalState? cpu, bool laptop, PowerColumn expected) =>
-            Assert.Equal(expected, PowerLimits.Column(cpu == null ? null : new PcAnalysis { Cpu = cpu.Value }, laptop));
-
-        [Fact]
-        public void PowerLimits_SetTheCatalogValues_AndCanBeRepeated()
-        {
-            var spec = new OpTicX.Engine.Catalog.PowerSettingSpec { Scheme = "opticx", Mode = "ac", Subgroup = "s", Setting = "36687f9e-e3a5-4dbf-b1dc-15eb381c6863", Applied = "0", Default = "45" };
-            var cat = new OpTicX.Engine.Catalog.Catalog { Tweaks = { new OpTicX.Engine.Catalog.TweakDefinition { Changes = new System.Collections.Generic.List<OpTicX.Engine.Catalog.ChangeSpec> { new OpTicX.Engine.Catalog.ChangeSpec { PowerSetting = spec } } } } };
-            PowerLimits.ApplyTo(cat, PowerColumn.Hot, (a, b) => 33); Assert.Equal("33", spec.Applied);
-            PowerLimits.ApplyTo(cat, PowerColumn.Hot, (a, b) => null); Assert.Equal("45", spec.Applied);
-            PowerLimits.ApplyTo(cat, PowerColumn.Laptop, null); Assert.Equal("25", spec.Applied);
-            PowerLimits.ApplyTo(cat, PowerColumn.ColdDesktop, null); Assert.Equal("0", spec.Applied);
-        }
-
-        // 0.7.0 refused to open: on these PCs the best value is the Windows one, and the validator took it for a catalog mistake.
-        [Theory]
-        [InlineData(PowerColumn.ColdDesktop)]
-        [InlineData(PowerColumn.WarmDesktop)]
-        [InlineData(PowerColumn.Laptop)]
-        [InlineData(PowerColumn.Hot)]
-        public void RealCatalog_IsValidOnEveryKindOfPc(PowerColumn column)
-        {
-            var root = new DirectoryInfo(AppContext.BaseDirectory); while (!File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;
-            var cat = OpTicX.Engine.Catalog.CatalogLoader.LoadFromDirectory(Path.Combine(root.FullName, "catalog"));
-            var specs = cat.Tweaks.SelectMany(t => t.Changes ?? new System.Collections.Generic.List<OpTicX.Engine.Catalog.ChangeSpec>()).Select(c => c.PowerSetting).Where(s => s != null).ToList();
-            // Windows' value: unknown, the same as the catalog default, or anything else.
-            foreach (var windows in new Func<string, string, uint?>[] { null, (g, s) => uint.Parse(specs.First(x => x.Setting == s).Default), (g, s) => 0, (g, s) => 100 })
-            {
-                PowerLimits.ApplyTo(cat, column, windows);
-                Assert.Empty(OpTicX.Engine.Catalog.CatalogValidator.Validate(cat));
-                Assert.True(new OpTicX.App.ViewModels.MainViewModel(() => new OpTicX.Engine.Engine.CliContext { Catalog = cat }, new OpTicX.App.Infrastructure.Localizer(Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName(), "language.txt"), new System.Globalization.CultureInfo("en-US"))).IsLoaded);
-            }
-            // The same value written in the catalog file is still a mistake.
-            var bad = specs.First(x => x.Setting.StartsWith("36687f9e")); bad.ForThisPc = false; bad.Applied = bad.Default;
-            Assert.Single(OpTicX.Engine.Catalog.CatalogValidator.Validate(cat));
-        }
+        [InlineData(null, false, false)]
+        [InlineData(null, true, true)]
+        [InlineData(ThermalState.Cold, true, false)]
+        [InlineData(ThermalState.Hot, false, true)]
+        public void CpuHot_LaptopWithoutReading_CountsAsHot(ThermalState? cpu, bool laptop, bool expected) =>
+            Assert.Equal(expected, PowerLimits.CpuHot(cpu == null ? null : new PcAnalysis { Cpu = cpu.Value }, laptop));
 
         [Fact]
         public void Store_ExpiresByAge_HardwareAndDamage()

@@ -133,7 +133,7 @@
     <sys:String x:Key="Power.RecommendHint">Analiza tu equipo y pone cada ajuste en su valor recomendado para el máximo rendimiento. Antes de cambiar nada te enseña la lista.</sys:String>
     <sys:String x:Key="Power.RecommendTitle">Valores recomendados para tu equipo</sys:String>
     <sys:String x:Key="Power.RecommendAnalyzed">Equipo analizado:</sys:String>
-    <sys:String x:Key="Power.RecommendSafety">Solo se cambian los valores con el PC enchufado: los de batería no se tocan. Los reposos del procesador y la protección por temperatura de Windows se dejan activados, y en portátiles se usan valores más suaves para que no se calienten en reposo. «Restaurar todo» lo deshace.</sys:String>
+    <sys:String x:Key="Power.RecommendSafety">Solo se cambian los valores con el PC enchufado: los de batería no se tocan. El procesador deja de entrar en reposo: sube la temperatura, el ruido y el consumo, y el Administrador de tareas puede mostrarlo siempre al 100 %. Si tu PC ya se calienta, puede rendir menos. «Restaurar todo» lo deshace.</sys:String>
     <sys:String x:Key="Power.RecommendConfirm1">Se van a cambiar</sys:String>
     <sys:String x:Key="Power.RecommendConfirm2">ajustes:</sys:String>
     <sys:String x:Key="Power.RecommendNothing">Tu equipo ya tiene todos los valores recomendados.</sys:String>
@@ -637,11 +637,10 @@
     <sys:String x:Key="Update.RestartWarning">Al instalarla se aplica otra vez tu perfil {0} y el PC se reinicia. Guarda tu trabajo antes de instalar.</sys:String>
     <sys:String x:Key="Update.RestartMaybe">Puede que el PC tenga que reiniciarse al terminar. Guarda tu trabajo antes de instalar.</sys:String>
     <sys:String x:Key="Update.InstallAndRestart">Instalar y reiniciar</sys:String>
-    <sys:String x:Key="Power.SkipUnknown">Windows no dice su valor en este equipo</sys:String>
     <sys:String x:Key="Power.Option.Windows">Recomendado de Windows</sys:String>
     <sys:String x:Key="Power.Option.Windows.Body">El plan Equilibrado con los valores de fábrica de Windows. Menos calor, ruido y consumo.</sys:String>
     <sys:String x:Key="Power.Option.Opticx">OpTicXit Power plan</sys:String>
-    <sys:String x:Key="Power.Option.Opticx.Body">El máximo que este PC aguanta según su análisis. Más rendimiento, más consumo y calor.</sys:String>
+    <sys:String x:Key="Power.Option.Opticx.Body">La configuración de máximo rendimiento de OpTicX, con todos los núcleos despiertos y sin reposo. Más consumo, calor y ruido.</sys:String>
     <sys:String x:Key="Power.Preview">Ver cambios</sys:String>
     <sys:String x:Key="Power.Active">En uso</sys:String>
     <sys:String x:Key="Power.CompareTitle">Comparación con el PC enchufado</sys:String>
@@ -652,12 +651,9 @@
     <sys:String x:Key="Power.Col.Why">Motivo</sys:String>
     <sys:String x:Key="Power.OneByOne">Todos los ajustes, uno a uno</sys:String>
     <sys:String x:Key="Power.Why.note">Igual en todos los PC</sys:String>
-    <sys:String x:Key="Power.Why.ColdDesktop">Tu PC se mantiene frío: al máximo</sys:String>
-    <sys:String x:Key="Power.Why.WarmDesktop">PC templado o sin analizar: algo más suave</sys:String>
-    <sys:String x:Key="Power.Why.Laptop">Portátil: más suave para no calentarse</sys:String>
-    <sys:String x:Key="Power.Why.Hot">Se calienta o no hay lectura: valor de Windows</sys:String>
+    <sys:String x:Key="Power.Why.laptop">Valor para portátiles</sys:String>
     <sys:String x:Key="Analysis.None">Este PC no está analizado</sys:String>
-    <sys:String x:Key="Analysis.NoneDetail">Mide la temperatura con carga para calcular los límites de Energía y Overclock. Mientras tanto se usan valores prudentes.</sys:String>
+    <sys:String x:Key="Analysis.NoneDetail">Mide la temperatura con carga para calcular los límites de Overclock. Mientras tanto se usan valores prudentes.</sys:String>
     <sys:String x:Key="Analysis.Title">Análisis: {0}, procesador {1}</sys:String>
     <sys:String x:Key="Thermal.NoData">sin lectura de temperatura</sys:String>
     <sys:String x:Key="Thermal.Cold">frío</sys:String>
@@ -666,8 +662,8 @@
     <sys:String x:Key="Analysis.AtLoad">{0} °C con carga</sys:String>
     <sys:String x:Key="Analysis.NoReading">sin lectura</sys:String>
     <sys:String x:Key="Analysis.Done">Hecho el {0}</sys:String>
-    <sys:String x:Key="Analysis.CpuNoDataDesktop">Windows no da una temperatura fiable del procesador en este PC, así que se usan valores intermedios.</sys:String>
-    <sys:String x:Key="Analysis.CpuNoDataLaptop">Windows no da una temperatura fiable del procesador en este portátil, así que se usan los valores más suaves.</sys:String>
+    <sys:String x:Key="Analysis.CpuNoDataDesktop">Windows no da una temperatura fiable del procesador en este PC.</sys:String>
+    <sys:String x:Key="Analysis.CpuNoDataLaptop">Windows no da una temperatura fiable del procesador en este portátil, así que se trata como «caliente».</sys:String>
     <sys:String x:Key="Analysis.GpuNoData">La gráfica no llegó a trabajar o no da su temperatura. Prueba «Mientras juego».</sys:String>
     <sys:String x:Key="Analysis.Short">Prueba corta</sys:String>
     <sys:String x:Key="Analysis.ShortHint">90 segundos: 30 en reposo y 60 con el procesador y la gráfica a plena carga.</sys:String>
@@ -681,7 +677,7 @@
     <sys:String x:Key="Analysis.PlayLeft">Juega con normalidad. Faltan unos {0} min de partida.</sys:String>
     <sys:String x:Key="Analysis.PlayReady">Ya hay datos suficientes: pulsa «Parar» cuando quieras.</sys:String>
     <sys:String x:Key="Analysis.Battery">Enchufa el PC para analizarlo.</sys:String>
-    <sys:String x:Key="Analysis.Stop.Finished">Análisis terminado. Los límites de Energía y Overclock ya usan este resultado.</sys:String>
+    <sys:String x:Key="Analysis.Stop.Finished">Análisis terminado. Los límites de Overclock ya usan este resultado.</sys:String>
     <sys:String x:Key="Analysis.Stop.CpuTooHot">Prueba detenida: el procesador llegó a 100 °C. El PC queda como «caliente».</sys:String>
     <sys:String x:Key="Analysis.Stop.GpuTooHot">Prueba detenida: la gráfica llegó a 99 °C. Queda como «caliente».</sys:String>
     <sys:String x:Key="Analysis.Stop.Unplugged">Prueba detenida: el PC se desenchufó. No se guardó nada.</sys:String>

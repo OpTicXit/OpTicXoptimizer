@@ -56,7 +56,6 @@ namespace OpTicX.Engine.Engine
         public string WelcomeFile; // per-user marker --finish leaves for the app's welcome panel
         public OpTicX.Engine.Analysis.AnalysisStore Analyses; // optional: the last load test of this PC
         public OpTicX.Engine.Analysis.PcAnalysis Analysis { get; private set; } // null = never measured, or expired
-        public Func<string, string, uint?> WindowsAc; // Windows' own plugged-in value of a power setting
         public string ReapplyFile; // last version that applied the profile (see ProfileReapply)
 
         static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer");
@@ -66,13 +65,7 @@ namespace OpTicX.Engine.Engine
         public static readonly string DefaultReapplyFile = Path.Combine(DataDir, "reapplied.txt");
         public static readonly string DefaultWelcomeFile = Path.Combine(OpTicX.Engine.Wallpaper.WallpaperStore.DefaultUserDir, "welcome.txt");
 
-        // The limits of this PC: profiles, the playbook and the Power page all use them.
-        public PowerColumn PowerColumn => PowerLimits.Column(Analysis, System?.IsLaptop ?? false);
-        public void UseAnalysis(OpTicX.Engine.Analysis.PcAnalysis a)
-        {
-            Analysis = a;
-            if (Catalog != null) PowerLimits.ApplyTo(Catalog, PowerColumn, WindowsAc);
-        }
+        public void UseAnalysis(OpTicX.Engine.Analysis.PcAnalysis a) => Analysis = a;
 
         // Minimal context for --boot-guard: no catalog, no WMI.
         public static CliContext ForBootGuard() => new CliContext
@@ -100,7 +93,7 @@ namespace OpTicX.Engine.Engine
                 System = sys,
                 Engine = new TweakEngine(BackupStore.CreateDefault(), factory.Create, t => Compatibility.IsCompatible(t, sys)
                     // Never turn CPU idle states off on a PC that already runs hot; what is already on can still be seen and undone.
-                    && (t.Id != "cpu-idle-off" || ctx.PowerColumn != PowerColumn.Hot || ctx.Engine.HasOriginals(t)), log),
+                    && (t.Id != "cpu-idle-off" || !PowerLimits.CpuHot(ctx.Analysis, sys.IsLaptop) || ctx.Engine.HasOriginals(t)), log),
                 CreateRestorePoint = RestorePoint.TryCreate,
                 ProfileFile = Path.Combine(dir, "profile.txt"),
                 SessionFile = DefaultSessionFile,
@@ -120,7 +113,6 @@ namespace OpTicX.Engine.Engine
                 WelcomeFile = DefaultWelcomeFile,
                 ReapplyFile = DefaultReapplyFile,
                 Analyses = new OpTicX.Engine.Analysis.AnalysisStore(Path.Combine(dir, "analysis.json"), SecureDataDirectory.Ensure),
-                WindowsAc = PowrProfReader.WindowsAc,
             }.WithDrivers(registry, notesDir).WithOverclock(notesDir).WithTools(notesDir);
             ctx.UseAnalysis(ctx.Analyses.Load(() => OpTicX.Engine.Analysis.PcAnalysis.HardwareId(ctx.Hardware.Read()), DateTime.UtcNow));
             return ctx;

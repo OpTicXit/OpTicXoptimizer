@@ -4,8 +4,8 @@ using System.Linq;
 
 namespace OpTicX.Engine.Power
 {
-    public class PowerRecommendation { public PowerSettingInfo Setting; public uint Value; public string Reason; } // "note" (same on every PC) | a PowerColumn name | "windows"
-    public class PowerSkip { public PowerSettingInfo Setting; public string Reason; } // "laptop" | "invalid" | "unknown"
+    public class PowerRecommendation { public PowerSettingInfo Setting; public uint Value; public string Reason; } // "note" (same on every PC) | "laptop" | "windows"
+    public class PowerSkip { public PowerSettingInfo Setting; public string Reason; } // "laptop" | "invalid"
 
     public class PowerRecommendationPlan
     {
@@ -19,25 +19,20 @@ namespace OpTicX.Engine.Power
     // (an option it lists or inside its range).
     public static class PowerRecommendations
     {
-        public static PowerRecommendationPlan Build(IEnumerable<PowerSettingInfo> settings, PowerNotes notes, PowerColumn column)
+        public static PowerRecommendationPlan Build(IEnumerable<PowerSettingInfo> settings, PowerNotes notes, bool laptop)
         {
             var plan = new PowerRecommendationPlan();
-            var gentle = column == PowerColumn.Laptop || column == PowerColumn.Hot;
             foreach (var s in settings ?? new PowerSettingInfo[0])
             {
                 if (notes == null || !notes.TryGet(s.SettingGuid, out var n) || n.Apply == null) continue;
                 uint value = n.Apply.Ac;
                 var reason = "note";
-                if (PowerLimits.TryGet(s.SettingGuid, column, out var computed))
-                {
-                    if (!(computed ?? s.AcWindows).HasValue) { plan.Skipped.Add(new PowerSkip { Setting = s, Reason = "unknown" }); continue; }
-                    value = (computed ?? s.AcWindows).Value; reason = column.ToString();
-                }
-                else if (gentle && !string.IsNullOrEmpty(n.Apply.Laptop))
+                if (laptop && !string.IsNullOrEmpty(n.Apply.Laptop))
                 {
                     if (n.Apply.Laptop == "skip") { plan.Skipped.Add(new PowerSkip { Setting = s, Reason = "laptop" }); continue; }
                     if (!uint.TryParse(n.Apply.Laptop, NumberStyles.None, CultureInfo.InvariantCulture, out value))
                     { plan.Skipped.Add(new PowerSkip { Setting = s, Reason = "invalid" }); continue; }
+                    reason = "laptop";
                 }
                 if (!Accepts(s, value)) { plan.Skipped.Add(new PowerSkip { Setting = s, Reason = "invalid" }); continue; }
                 Add(plan, s, value, reason);

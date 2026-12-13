@@ -41,6 +41,7 @@ Seguro activa el plan "OpTicX Alto rendimiento" (copia de Alto rendimiento, o de
 | Administración de energía de estado de vínculo (PCIe) | Desactivado | Competitivo | Más consumo |
 | Deshabilitar inactividad del procesador (`IDLEDISABLE`) | Sí, **desmarcado por defecto** | Torneo | Mucha más temperatura y consumo siempre |
 
+- **Página Energía (2026-12-13):** «OpTicXit Power plan» aplica además la configuración completa del autor (`catalog-notes/power-notes.yml`), igual en portátiles: sin reposo del procesador, umbrales 0 %/10 %, núcleos de rendimiento primero. Los perfiles no desactivan el reposo, salvo la opción desmarcada de Torneo.
 - **En portátiles solo se cambian los valores "enchufado" (AC).** Los de batería (DC) quedan como estaban, salvo que el usuario los cambie en la app.
 - Antes de publicar: probar cada valor en Intel, AMD y en un procesador híbrido (núcleos P y E).
 

@@ -152,7 +152,7 @@ namespace OpTicX.App.ViewModels
             var settings = items.Select(r => r.Info).ToList();
             var laptop = (ctx.System?.IsLaptop ?? false) || (analyzedHardware?.IsLaptop ?? false);
             var windows = PowerRecommendations.BuildWindows(settings).Targets.ToDictionary(t => t.Setting, t => t.Value);
-            Compare = PowerRecommendations.Build(settings, notes, PowerLimits.Column(ctx.Analysis, laptop)).Targets.Select(t => new PowerCompareRow
+            Compare = PowerRecommendations.Build(settings, notes, laptop).Targets.Select(t => new PowerCompareRow
             {
                 Name = t.Setting.Name,
                 Now = PowerSettingRowViewModel.ValueText(t.Setting, t.Setting.Ac),
@@ -288,7 +288,7 @@ namespace OpTicX.App.ViewModels
         PowerRecommendationPlan BuildPlan(bool laptop)
         {
             var settings = reader.ReadAll(out _);
-            return windowsOption ? PowerRecommendations.BuildWindows(settings) : PowerRecommendations.Build(settings, notes, PowerLimits.Column(ctx.Analysis, laptop));
+            return windowsOption ? PowerRecommendations.BuildWindows(settings) : PowerRecommendations.Build(settings, notes, laptop);
         }
 
         void BuildRecommendTexts()
@@ -306,7 +306,7 @@ namespace OpTicX.App.ViewModels
                 .Select(c => c.Setting.Name + ": " + PowerSettingRowViewModel.ValueText(c.Setting, c.Setting.Ac) + " → " + PowerSettingRowViewModel.ValueText(c.Setting, c.Value))
                 .ToList();
             RecommendSkipped = recommendPlan.Skipped
-                .Select(k => k.Setting.Name + ": " + loc.Text(k.Reason == "laptop" ? "Power.SkipLaptop" : k.Reason == "unknown" ? "Power.SkipUnknown" : "Power.SkipInvalid"))
+                .Select(k => k.Setting.Name + ": " + loc.Text(k.Reason == "laptop" ? "Power.SkipLaptop" : "Power.SkipInvalid"))
                 .ToList();
         }
 

@@ -180,8 +180,9 @@ d502f7ee-1dc7-4efd-a55d-f04b6f5c0545: # Deep Sleep Enabled/Disabled
   risk: low
 d6ba4903-386f-4c2c-8adb-5c21b3328d25: # Unparked time trigger
   text: { es: "Tiempo que espera Windows antes de pasar interrupciones a un núcleo recién despertado.", en: "How long Windows waits before moving interrupts to a core that just woke up." }
-  recommended: { es: "Déjalo como está (valor de Windows)", en: "Leave it as is (Windows value)" }
+  recommended: { es: "0 ms", en: "0 ms" }
   risk: low
+  apply: { ac: 0 }
 ee12f906-d277-404b-b6da-e5fa1a576df5: # PCIe ASPM
   text: { es: "Evita que los enlaces PCIe (tarjeta gráfica, SSD) entren en ahorro y luego tarden en despertar. Pierdes algo de ahorro, más consumo.", en: "Stops PCIe links (graphics card, SSD) from entering power saving and then being slow to wake. You lose some savings, with higher power use." }
   recommended: { es: "Desactivado", en: "Off" }
@@ -327,20 +328,20 @@ d4c1d4c8-d5cc-43d3-b83e-fc51215cb04d: # Allow sleep with remote opens
   recommended: { es: "A tu gusto: no cambia el rendimiento", en: "Your choice: it doesn't change performance" }
   risk: low
 893dee8e-2bef-41e0-89c6-b55d0929964c: # Minimum processor state
-  text: { es: "Velocidad mínima del procesador. Al 100 % no baja de velocidad en reposo y responde al instante. En portátiles se deja como está para no calentarlos en reposo.", en: "Lowest processor speed. At 100 % it never slows down at idle and responds right away. On laptops it's left as is so they don't run hot at idle." }
-  recommended: { es: "100 % en sobremesa", en: "100 % on desktops" }
+  text: { es: "Velocidad mínima del procesador. Al 100 % no baja de velocidad en reposo y responde al instante.", en: "Lowest processor speed. At 100 % it never slows down at idle and responds right away." }
+  recommended: { es: "100 %", en: "100 %" }
   risk: low
-  apply: { ac: 100, laptop: 'skip' }
+  apply: { ac: 100 }
 893dee8e-2bef-41e0-89c6-b55d0929964d: # Min state class 1
   text: { es: "Lo mismo que «Estado mínimo del procesador», pero para los núcleos de eficiencia (clase 1) de los procesadores híbridos, como los E-cores de Intel. En procesadores sin esos núcleos no hace nada.", en: "Same as 'Minimum processor state', but for the efficiency cores (class 1) of hybrid processors, such as Intel E-cores. On processors without those cores it does nothing." }
-  recommended: { es: "100 % en sobremesa", en: "100 % on desktops" }
+  recommended: { es: "100 %", en: "100 %" }
   risk: low
-  apply: { ac: 100, laptop: 'skip' }
+  apply: { ac: 100 }
 893dee8e-2bef-41e0-89c6-b55d0929964e: # Min state class 2
   text: { es: "Lo mismo que «Estado mínimo del procesador», pero para los núcleos de bajo consumo (clase 2) de algunos procesadores híbridos. En procesadores sin esos núcleos no hace nada.", en: "Same as 'Minimum processor state', but for the low power cores (class 2) of some hybrid processors. On processors without those cores it does nothing." }
-  recommended: { es: "100 % en sobremesa", en: "100 % on desktops" }
+  recommended: { es: "100 %", en: "100 %" }
   risk: low
-  apply: { ac: 100, laptop: 'skip' }
+  apply: { ac: 100 }
 bc5038f7-23e0-4960-96da-33abaf5935ec: # Maximum processor state
   text: { es: "Velocidad máxima que puede usar el procesador. Menos de 100 % lo limita.", en: "Highest speed the processor may use. Below 100 % limits it." }
   recommended: { es: "100 %", en: "100 %" }
@@ -372,40 +373,40 @@ bc5038f7-23e0-4960-96da-33abaf5935ee: # Max state class 2
   risk: low
   apply: { ac: 0 }
 be337238-0d82-4146-a960-4f3749d470c7: # PERFBOOSTMODE
-  text: { es: "Hace que el procesador suba a su frecuencia máxima más rápido y más a menudo. Pierdes margen térmico, más temperatura. En portátiles se usa el modo eficiente para no calentarlos de más.", en: "Makes the CPU reach its top clock faster and more often. You lose thermal headroom, so it runs hotter. On laptops the efficient mode is used so they don't run too hot." }
-  recommended: { es: "Agresivo (portátil: Eficiente agresivo)", en: "Aggressive (laptop: Efficient aggressive)" }
+  text: { es: "Hace que el procesador suba a su frecuencia máxima más rápido y más a menudo. Pierdes margen térmico, más temperatura.", en: "Makes the CPU reach its top clock faster and more often. You lose thermal headroom, so it runs hotter." }
+  recommended: { es: "Agresivo", en: "Aggressive" }
   risk: medium
-  apply: { ac: 2, laptop: '4' }
+  apply: { ac: 2 }
 45bcc044-d885-43e2-8605-ee0ec6e96b59: # Processor performance boost policy
   text: { es: "Cuánto usa el procesador el turbo. 100 % es el máximo.", en: "How much the processor uses turbo. 100 % is the most." }
   recommended: { es: "100 %", en: "100 %" }
   risk: low
   apply: { ac: 100 }
 36687f9e-e3a5-4dbf-b1dc-15eb381c6863: # PERFEPP
-  text: { es: "Le dice al procesador que priorice el rendimiento sobre el ahorro de energía (0 = todo rendimiento). Pierdes eficiencia, más consumo. En portátiles se deja un poco de margen.", en: "Tells the CPU to favor performance over saving power (0 = all performance). You lose efficiency, with higher power use. On laptops a little headroom is kept." }
-  recommended: { es: "0 (portátil: 20)", en: "0 (laptop: 20)" }
+  text: { es: "Le dice al procesador que priorice el rendimiento sobre el ahorro de energía (0 = todo rendimiento). Pierdes eficiencia, más consumo.", en: "Tells the CPU to favor performance over saving power (0 = all performance). You lose efficiency, with higher power use." }
+  recommended: { es: "0", en: "0" }
   risk: low
-  apply: { ac: 0, laptop: '20' }
+  apply: { ac: 0 }
 36687f9e-e3a5-4dbf-b1dc-15eb381c6864: # EPP class 1
   text: { es: "Lo mismo que «Preferencia de rendimiento energético», pero para los núcleos de eficiencia (clase 1) de los procesadores híbridos, como los E-cores de Intel. En procesadores sin esos núcleos no hace nada.", en: "Same as 'Energy performance preference', but for the efficiency cores (class 1) of hybrid processors, such as Intel E-cores. On processors without those cores it does nothing." }
-  recommended: { es: "0 (portátil: 20)", en: "0 (laptop: 20)" }
+  recommended: { es: "0", en: "0" }
   risk: low
-  apply: { ac: 0, laptop: '20' }
+  apply: { ac: 0 }
 36687f9e-e3a5-4dbf-b1dc-15eb381c6865: # EPP class 2
   text: { es: "Lo mismo que «Preferencia de rendimiento energético», pero para los núcleos de bajo consumo (clase 2) de algunos procesadores híbridos. En procesadores sin esos núcleos no hace nada.", en: "Same as 'Energy performance preference', but for the low power cores (class 2) of some hybrid processors. On processors without those cores it does nothing." }
-  recommended: { es: "0 (portátil: 20)", en: "0 (laptop: 20)" }
+  recommended: { es: "0", en: "0" }
   risk: low
-  apply: { ac: 0, laptop: '20' }
+  apply: { ac: 0 }
 0cc5b647-c1df-4637-891a-dec35c318583: # CPMINCORES
   text: { es: "Mantiene todos los núcleos del procesador activos para que el juego no espere a que despierten. Pierdes algo de ahorro, más consumo en reposo.", en: "Keeps every CPU core awake so the game never waits for cores to wake up. You lose some savings, with higher idle power use." }
   recommended: { es: "100 %", en: "100 %" }
   risk: low
-  apply: { ac: 100, laptop: 'skip' }
+  apply: { ac: 100 }
 0cc5b647-c1df-4637-891a-dec35c318584: # Min cores class 1
   text: { es: "Lo mismo que «Núcleos mínimos sin estacionar», pero para los núcleos de eficiencia (clase 1) de los procesadores híbridos, como los E-cores de Intel. En procesadores sin esos núcleos no hace nada.", en: "Same as 'Core parking min cores', but for the efficiency cores (class 1) of hybrid processors, such as Intel E-cores. On processors without those cores it does nothing." }
-  recommended: { es: "100 % en sobremesa", en: "100 % on desktops" }
+  recommended: { es: "100 %", en: "100 %" }
   risk: low
-  apply: { ac: 100, laptop: 'skip' }
+  apply: { ac: 100 }
 ea062031-0e34-4ff1-9b6d-eb1059334028: # Core parking max cores
   text: { es: "Máximo de núcleos que pueden estar despiertos. Menos de 100 % deja núcleos sin usar.", en: "Most cores that may be awake. Below 100 % leaves cores unused." }
   recommended: { es: "100 %", en: "100 %" }
@@ -417,10 +418,10 @@ ea062031-0e34-4ff1-9b6d-eb1059334029: # Max cores class 1
   risk: low
   apply: { ac: 100 }
 5d76a2ca-e8c0-402f-a133-2158492d58ad: # IDLEDISABLE
-  text: { es: "Impide que el procesador entre en estados de reposo, para la máxima respuesta posible. Pierdes mucho, con mucha más temperatura y consumo siempre. El botón deja el reposo activado para proteger el procesador.", en: "Prevents the CPU from entering idle states, for the fastest possible response. You lose a lot, with much higher temperature and power use all the time. The button keeps idle on to protect the processor." }
-  recommended: { es: "Reposo activado", en: "Enable idle" }
+  text: { es: "Impide que el procesador entre en estados de reposo, para la máxima respuesta posible. Pierdes mucho, con mucha más temperatura y consumo siempre. «OpTicXit Power plan» lo activa solo con el PC enchufado. Si tu PC se calienta, puede bajar el turbo: devuélvelo a «Reposo activado».", en: "Prevents the CPU from entering idle states, for the fastest possible response. You lose a lot, with much higher temperature and power use all the time. «OpTicXit Power plan» turns it on only while plugged in. If your PC runs hot, turbo may drop: set it back to 'Enable idle'." }
+  recommended: { es: "Reposo desactivado con el PC enchufado", en: "Idle off while plugged in" }
   risk: high
-  apply: { ac: 0 }
+  apply: { ac: 1 }
 94d3a615-a899-4ac5-ae2b-e4d8f634367f: # System cooling policy
   text: { es: "«Activa» sube los ventiladores antes de bajar la velocidad del procesador; «Pasiva» lo frena primero. Activa da más rendimiento y protege igual.", en: "'Active' speeds up the fans before slowing the processor; 'Passive' slows it first. Active gives more performance and protects just as well." }
   recommended: { es: "Activa", en: "Active" }
@@ -428,9 +429,9 @@ ea062031-0e34-4ff1-9b6d-eb1059334029: # Max cores class 1
   apply: { ac: 1 }
 3b04d4fd-1cc7-4f23-ab1c-d1337819c4bb: # Allow Throttle States
   text: { es: "Permite al procesador bajar su ritmo de forma forzada, por ejemplo al calentarse. En automático es la protección de Windows.", en: "Lets the processor forcibly slow its pace, for example when it gets hot. Automatic is the Windows protection." }
-  recommended: { es: "Automático", en: "Automatic" }
+  recommended: { es: "Activado", en: "On" }
   risk: low
-  apply: { ac: 2 }
+  apply: { ac: 1 }
 4e4450b3-6179-4e91-b8f1-5bb9938f81a1: # Processor duty cycling
   text: { es: "Apaga y enciende el procesador a intervalos para ahorrar. Desactivado evita tirones.", en: "Turns the processor on and off at intervals to save power. Disabled avoids stutters." }
   recommended: { es: "Desactivado", en: "Disabled" }
@@ -443,13 +444,14 @@ ea062031-0e34-4ff1-9b6d-eb1059334029: # Max cores class 1
   apply: { ac: 2, laptop: 'skip' }
 465e1f50-b610-473a-ab58-00d1077dc419: # Increase policy class 1
   text: { es: "Lo mismo que «Directiva de aumento de rendimiento», pero para los núcleos de eficiencia (clase 1) de los procesadores híbridos, como los E-cores de Intel. En procesadores sin esos núcleos no hace nada.", en: "Same as 'Performance increase policy', but for the efficiency cores (class 1) of hybrid processors, such as Intel E-cores. On processors without those cores it does nothing." }
-  recommended: { es: "Déjalo como está (valor de Windows)", en: "Leave it as is (Windows value)" }
+  recommended: { es: "IdealAggressive", en: "IdealAggressive" }
   risk: low
+  apply: { ac: 3 }
 40fbefc7-2e9d-4d25-a185-0cfd8574bac6: # Processor performance decrease policy
-  text: { es: "Cómo baja la velocidad cuando hay menos trabajo. «Single» baja poco a poco y evita caídas bruscas en juegos.", en: "How speed drops when there's less work. 'Single' lowers it step by step and avoids sudden drops in games." }
-  recommended: { es: "Single en sobremesa", en: "Single on desktops" }
+  text: { es: "Cómo baja la velocidad cuando hay menos trabajo. «Ideal» pasa a la velocidad justa; «Single» baja poco a poco.", en: "How speed drops when there's less work. 'Ideal' goes to the right speed; 'Single' lowers it step by step." }
+  recommended: { es: "Ideal", en: "Ideal" }
   risk: low
-  apply: { ac: 1, laptop: 'skip' }
+  apply: { ac: 0 }
 40fbefc7-2e9d-4d25-a185-0cfd8574bac7: # Decrease policy class 1
   text: { es: "Lo mismo que «Directiva de reducción de rendimiento», pero para los núcleos de eficiencia (clase 1) de los procesadores híbridos, como los E-cores de Intel. En procesadores sin esos núcleos no hace nada.", en: "Same as 'Performance decrease policy', but for the efficiency cores (class 1) of hybrid processors, such as Intel E-cores. On processors without those cores it does nothing." }
   recommended: { es: "Déjalo como está (valor de Windows)", en: "Leave it as is (Windows value)" }
@@ -473,16 +475,18 @@ d8edeb9b-95cf-4f95-a73c-b061973693c9: # Decrease time class 1
   risk: low
 06cadf0e-64ed-448a-8927-ce7bf90eb35d: # Processor performance increase threshold
   text: { es: "Uso del procesador a partir del cual Windows sube la velocidad.", en: "Processor use above which Windows raises speed." }
-  recommended: { es: "Déjalo como está (valor de Windows)", en: "Leave it as is (Windows value)" }
+  recommended: { es: "0 %", en: "0 %" }
   risk: low
+  apply: { ac: 0 }
 06cadf0e-64ed-448a-8927-ce7bf90eb35e: # Increase threshold class 1
   text: { es: "Lo mismo que «Umbral de aumento de rendimiento», pero para los núcleos de eficiencia (clase 1) de los procesadores híbridos, como los E-cores de Intel. En procesadores sin esos núcleos no hace nada.", en: "Same as 'Performance increase threshold', but for the efficiency cores (class 1) of hybrid processors, such as Intel E-cores. On processors without those cores it does nothing." }
   recommended: { es: "Déjalo como está (valor de Windows)", en: "Leave it as is (Windows value)" }
   risk: low
 12a0ab44-fe28-4fa9-b3bd-4b64f44960a6: # Processor performance decrease threshold
   text: { es: "Uso del procesador por debajo del cual Windows baja la velocidad.", en: "Processor use below which Windows lowers speed." }
-  recommended: { es: "Déjalo como está (valor de Windows)", en: "Leave it as is (Windows value)" }
+  recommended: { es: "10 %", en: "10 %" }
   risk: low
+  apply: { ac: 10 }
 12a0ab44-fe28-4fa9-b3bd-4b64f44960a7: # Decrease threshold class 1
   text: { es: "Lo mismo que «Umbral de reducción de rendimiento», pero para los núcleos de eficiencia (clase 1) de los procesadores híbridos, como los E-cores de Intel. En procesadores sin esos núcleos no hace nada.", en: "Same as 'Performance decrease threshold', but for the efficiency cores (class 1) of hybrid processors, such as Intel E-cores. On processors without those cores it does nothing." }
   recommended: { es: "Déjalo como está (valor de Windows)", en: "Leave it as is (Windows value)" }
@@ -529,8 +533,9 @@ f735a673-2066-4f80-a0c5-ddee0cf1bf5d: # Parking concurrency headroom
   risk: low
 943c8cb6-6f93-4227-ad87-e9a3feec08d1: # Parking overutilization threshold
   text: { es: "Uso a partir del cual un núcleo se considera sobrecargado.", en: "Use above which a core counts as overloaded." }
-  recommended: { es: "Déjalo como está (valor de Windows)", en: "Leave it as is (Windows value)" }
+  recommended: { es: "95 %", en: "95 %" }
   risk: low
+  apply: { ac: 95 }
 2ddd5a84-5a71-437e-912a-db0b8c788732: # Parking increase time
   text: { es: "Intervalos antes de despertar más núcleos.", en: "Intervals before waking more cores." }
   recommended: { es: "Déjalo como está (valor de Windows)", en: "Leave it as is (Windows value)" }
@@ -545,8 +550,9 @@ c7be0679-2817-4d69-9d02-519a537ed0c6: # Parking increase policy
   risk: low
 71021b41-c749-4d21-be74-a00f335d582b: # Parking decrease policy
   text: { es: "Cuántos núcleos estaciona Windows de golpe.", en: "How many cores Windows parks at once." }
-  recommended: { es: "Déjalo como está (valor de Windows)", en: "Leave it as is (Windows value)" }
+  recommended: { es: "Un solo núcleo", en: "Single core" }
   risk: low
+  apply: { ac: 1 }
 447235c7-6a8d-4cc0-8e24-9eaf70b96e2b: # Parked performance state
   text: { es: "Velocidad que mantienen los núcleos estacionados.", en: "Speed parked cores keep." }
   recommended: { es: "Déjalo como está (valor de Windows)", en: "Leave it as is (Windows value)" }
@@ -561,12 +567,14 @@ e0007330-f589-42ed-a401-5ddb10e785d3: # Parking utility distribution
   risk: low
 4b92d758-5a24-4851-a470-815d78aee119: # Idle demote threshold
   text: { es: "Uso por debajo del cual el procesador pasa a un reposo más ligero.", en: "Use below which the processor moves to a lighter idle state." }
-  recommended: { es: "Déjalo como está (valor de Windows)", en: "Leave it as is (Windows value)" }
+  recommended: { es: "50 %", en: "50 %" }
   risk: low
+  apply: { ac: 50 }
 7b224883-b3cc-4d79-819f-8374152cbe7c: # Idle promote threshold
   text: { es: "Uso por debajo del cual el procesador pasa a un reposo más profundo.", en: "Use below which the processor moves to a deeper idle state." }
-  recommended: { es: "Déjalo como está (valor de Windows)", en: "Leave it as is (Windows value)" }
+  recommended: { es: "60 %", en: "60 %" }
   risk: low
+  apply: { ac: 60 }
 6c2993b0-8f48-481f-bcc6-00dd2742aa06: # Idle threshold scaling
   text: { es: "Ajusta los umbrales de reposo según la velocidad actual.", en: "Scales the idle thresholds with the current speed." }
   recommended: { es: "Déjalo como está (valor de Windows)", en: "Leave it as is (Windows value)" }
@@ -725,9 +733,9 @@ d92998c2-6a48-49ca-85d4-8cceec294570: # Short vs long thread threshold
   risk: low
 93b8b6dc-0698-4d1c-9ee4-0644e900c85d: # Heterogeneous thread scheduling policy
   text: { es: "En procesadores híbridos, qué núcleos usan los procesos largos. «Automático» deja decidir a Windows y al procesador.", en: "On hybrid processors, which cores long-running work uses. 'Automatic' lets Windows and the processor decide." }
-  recommended: { es: "Automático", en: "Automatic" }
+  recommended: { es: "Preferir los núcleos de rendimiento", en: "Prefer performance cores" }
   risk: low
-  apply: { ac: 5 }
+  apply: { ac: 2 }
 bae08b81-2d5e-4688-ad6a-13243356654b: # Heterogeneous short thread scheduling policy
   text: { es: "En procesadores híbridos, qué núcleos usan los procesos cortos.", en: "On hybrid processors, which cores short-running work uses." }
   recommended: { es: "Automático", en: "Automatic" }
