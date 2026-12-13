@@ -153,8 +153,11 @@ namespace OpTicX.App.ViewModels
         public string ChatterText { get => chatterText; private set => Set(ref chatterText, value); }
         public IReadOnlyList<string> DeviceLines { get => deviceLines; private set => Set(ref deviceLines, value); }
 
-        public void ButtonDown(string button, long ms) { Check.Down(button, ms); RefreshCheck(); }
-        public void ButtonUp(string button, long ms) => Check.Up(button, ms);
+        public void ButtonDown(string button, long ms) { Check.Down(button, ms); Held = button; RefreshCheck(); }
+        public void ButtonUp(string button, long ms) { Check.Up(button, ms); Held = null; }
+        string held;
+        /// <summary>The button down right now: its zone on the drawing turns cyan.</summary>
+        public string Held { get => held; set => Set(ref held, value); }
         public void WheelMoved(int delta) { Check.Wheel(delta); RefreshCheck(); }
 
         public IReadOnlyList<MouseSpot> Spots { get => spots; private set => Set(ref spots, value); }

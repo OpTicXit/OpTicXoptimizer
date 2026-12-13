@@ -10,17 +10,17 @@
     </ResourceDictionary.MergedDictionaries>
 
     <!-- Old key names kept as the new palette (same values as Colors.xaml) so existing views load unchanged. -->
-    <SolidColorBrush x:Key="BackgroundBrush" Color="#0B0A12"/>
-    <SolidColorBrush x:Key="SidebarBrush" Color="#100E1A"/>
-    <SolidColorBrush x:Key="CardBrush" Color="#15131F"/>
-    <SolidColorBrush x:Key="TextBrush" Color="#F3F1FA"/>
-    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9A96AE"/>
-    <SolidColorBrush x:Key="AccentBrush" Color="#A18BFF"/>
-    <SolidColorBrush x:Key="WarnBrush" Color="#FFC857"/>
-    <SolidColorBrush x:Key="SwitchOffBrush" Color="#1C1A29"/>
-    <SolidColorBrush x:Key="OnAccentBrush" Color="#F3F1FA"/>
-    <SolidColorBrush x:Key="AccentBackgroundBrush" Color="#2E7C5CFF"/>
-    <SolidColorBrush x:Key="WarnBackgroundBrush" Color="#1FFFC857"/>
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#08090E"/>
+    <SolidColorBrush x:Key="SidebarBrush" Color="#0B0C14"/>
+    <SolidColorBrush x:Key="CardBrush" Color="#11131E"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#F4F5FB"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9AA0B8"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#A78BFA"/>
+    <SolidColorBrush x:Key="WarnBrush" Color="#F59E0B"/>
+    <SolidColorBrush x:Key="SwitchOffBrush" Color="#1A1D2C"/>
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#F4F5FB"/>
+    <SolidColorBrush x:Key="AccentBackgroundBrush" Color="#2E8B5CF6"/>
+    <SolidColorBrush x:Key="WarnBackgroundBrush" Color="#1FF59E0B"/>
     <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}"/>
 
     <Style TargetType="TextBlock">
@@ -30,12 +30,15 @@
 
     <Style x:Key="Pill" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource AccentBackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="#408B5CF6"/>
+        <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="10"/>
         <Setter Property="Padding" Value="8,2"/>
         <Setter Property="TextElement.Foreground" Value="{StaticResource AccentBrush}"/>
     </Style>
 <Style x:Key="WarnPill" TargetType="Border" BasedOn="{StaticResource Pill}">
         <Setter Property="Background" Value="{StaticResource WarnBackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="#40F59E0B"/>
         <Setter Property="TextElement.Foreground" Value="{StaticResource WarnBrush}"/>
     </Style>
 
@@ -103,8 +106,10 @@
         <Setter Property="ctl:ColumnsPanel.Wide" Value="{Binding IsExpanded}"/>
     </Style>
     <Style x:Key="Tag" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource Bg.Elevated}"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Background" Value="#14FFFFFF"/>
+        <Setter Property="BorderBrush" Value="#1AFFFFFF"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="10"/>
         <Setter Property="Padding" Value="8,2"/>
         <Setter Property="Margin" Value="0,0,6,4"/>
     </Style>
@@ -119,18 +124,19 @@
     </Style>
     <!-- Catalog card: icon, name, what it does, switch and tags; open, it takes the full row with what you gain and lose. -->
     <DataTemplate x:Key="TweakCardTemplate" DataType="{x:Type vm:TweakRowViewModel}">
-        <Border Style="{StaticResource Card}" Padding="16,14">
+        <Grid Background="Transparent" ctl:Fx.Lift="True">
+        <Border Style="{StaticResource HoverCard}" Padding="16,14">
             <DockPanel>
                 <Grid DockPanel.Dock="Top">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <TextBlock FontFamily="{StaticResource IconFont}" FontSize="16" Text="{Binding CategoryGlyph}" Foreground="{StaticResource Accent.Light}" Margin="0,2,12,0"/>
-                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                    <Border Style="{StaticResource IconTile}"><TextBlock Text="{Binding CategoryGlyph}" Style="{StaticResource IconTileGlyph}"/></Border>
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <CheckBox Grid.Column="2" VerticalAlignment="Top" IsChecked="{Binding IsOn, Mode=OneWay}" Command="{Binding Toggle}"
                               Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="{Binding Name}" Visibility="{Binding HasSwitch, Converter={StaticResource RowB2V}}"/>
                     <Button Grid.Column="2" VerticalAlignment="Top" Style="{StaticResource AccentButton}" Content="{DynamicResource Cat.Run}" Command="{Binding Toggle}"
                             AutomationProperties.Name="{Binding Name}" Visibility="{Binding IsAction, Converter={StaticResource RowB2V}}"/>
                 </Grid>
-                <DockPanel DockPanel.Dock="Bottom" Margin="28,10,0,0">
+                <DockPanel DockPanel.Dock="Bottom" Margin="46,10,0,0">
                     <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ExpandToggle}" IsChecked="{Binding IsExpanded}" VerticalAlignment="Bottom"
                                   AutomationProperties.Name="{DynamicResource Cat.Details}" AutomationProperties.HelpText="{Binding Name}" ToolTip="{DynamicResource Cat.Details}">
                         <TextBlock Text="{DynamicResource Cat.MoreInfo}" FontSize="12" Foreground="{StaticResource AccentBrush}"/>
@@ -144,7 +150,7 @@
                         <Border Style="{StaticResource Tag}" Visibility="{Binding IsNew, Converter={StaticResource RowB2V}}"><TextBlock FontSize="11" Text="{DynamicResource Nav.New}" Foreground="{StaticResource AccentBrush}"/></Border>
                     </WrapPanel>
                 </DockPanel>
-                <StackPanel Margin="28,4,0,0">
+                <StackPanel Margin="46,2,0,0">
                     <TextBlock Text="{Binding Does}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" MaxHeight="50" TextWrapping="Wrap" TextTrimming="CharacterEllipsis">
                         <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Style.Triggers><DataTrigger Binding="{Binding IsExpanded}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
                     </TextBlock>
@@ -172,6 +178,7 @@
                 </StackPanel>
             </DockPanel>
         </Border>
+        </Grid>
     </DataTemplate>
     <DataTemplate x:Key="TweakRowTemplate" DataType="{x:Type vm:TweakRowViewModel}">
         <Border Padding="16,12" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="0,1,0,0" Margin="0,-1,0,0">

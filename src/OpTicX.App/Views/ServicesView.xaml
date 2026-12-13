@@ -122,7 +122,7 @@
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type vm:ToolRow}">
-            <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,12,8">
+            <Border Style="{StaticResource HoverCard}" Padding="16,12" Margin="0,0,12,8">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0" IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=UserControl}}">
                         <ItemsControl ItemsSource="{Binding Actions}" IsTabStop="False">
@@ -139,10 +139,11 @@
                             <TextBlock Text="{DynamicResource Services.Locked}" Foreground="{StaticResource TextSecondaryBrush}"/>
                         </StackPanel>
                     </StackPanel>
+                    <Border Style="{StaticResource IconTile}" VerticalAlignment="Center"><TextBlock Text="&#xE912;" Style="{StaticResource IconTileGlyph}"/></Border>
                     <StackPanel VerticalAlignment="Center">
                         <WrapPanel>
                             <TextBlock Text="{Binding Title}" ToolTip="{Binding Id}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,0,10,0"/>
-                            <Border Background="{StaticResource Bg.Elevated}" CornerRadius="6" Padding="8,2">
+                            <Border Style="{StaticResource Tag}" Margin="0">
                                 <TextBlock Text="{Binding State}" FontSize="12">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">

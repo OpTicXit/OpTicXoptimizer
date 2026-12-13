@@ -79,11 +79,11 @@
                             <TextBlock Grid.Row="1" Style="{StaticResource InfoLabel}" Text="{DynamicResource Net.Type}"/>
                             <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource InfoValue}" Text="{Binding KindText}"/>
                             <TextBlock Grid.Row="2" Style="{StaticResource InfoLabel}" Text="{DynamicResource Net.Speed}"/>
-                            <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource InfoValue}" Text="{Binding SpeedText}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource InfoValue}" FontFamily="{StaticResource Font.Mono}" Text="{Binding SpeedText}"/>
                             <TextBlock Grid.Row="3" Style="{StaticResource InfoLabel}" Text="{DynamicResource Net.Ip}"/>
-                            <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource InfoValue}" Text="{Binding Snapshot.Ipv4}"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource InfoValue}" FontFamily="{StaticResource Font.Mono}" Text="{Binding Snapshot.Ipv4}"/>
                             <TextBlock Grid.Row="4" Style="{StaticResource InfoLabel}" Text="{DynamicResource Net.DnsNow}"/>
-                            <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource InfoValue}" Text="{Binding Snapshot.Dns}"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource InfoValue}" FontFamily="{StaticResource Font.Mono}" Text="{Binding Snapshot.Dns}"/>
                         </Grid>
                     </StackPanel>
                 </Border>

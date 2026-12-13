@@ -51,7 +51,7 @@
         </StackPanel>
         <!-- One toolbar: search, status segments, profile, refresh, language. -->
         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-            <TextBox Width="220" Height="34" Margin="0,0,10,8" VerticalContentAlignment="Center"
+            <TextBox Width="140" Height="34" Margin="0,0,10,8" VerticalContentAlignment="Center"
                      Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
                      AutomationProperties.Name="{DynamicResource Cat.Search}" ToolTip="{DynamicResource Cat.Search}"/>
             <Border Margin="0,0,10,8" Padding="3" CornerRadius="10" Background="{StaticResource Bg.Card}" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="1">
@@ -65,7 +65,7 @@
                     <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterError}" CommandParameter="{x:Static vm:CatalogFilter.Error}" AutomationProperties.Name="{DynamicResource Cat.FilterError}"/>
                 </StackPanel>
             </Border>
-            <ComboBox Width="170" Height="34" Margin="0,0,10,8" VerticalContentAlignment="Center" ItemsSource="{Binding ProfileOptions}" SelectedItem="{Binding SelectedProfile}"
+            <ComboBox Width="150" Height="34" Margin="0,0,10,8" VerticalContentAlignment="Center" ItemsSource="{Binding ProfileOptions}" SelectedItem="{Binding SelectedProfile}"
                       AutomationProperties.Name="{DynamicResource Cat.Profile}">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
@@ -82,7 +82,7 @@
             </ComboBox>
             <Button Style="{StaticResource SecondaryButton}" Margin="0,0,0,8" Width="34" Height="34" Padding="0" Command="{Binding RefreshAll}"
                     FontFamily="{StaticResource IconFont}" Content="&#xE72C;" ToolTip="{DynamicResource Cat.Refresh}" AutomationProperties.Name="{DynamicResource Cat.Refresh}"/>
-            <StackPanel Orientation="Horizontal" Margin="10,0,0,8">
+            <StackPanel Orientation="Horizontal" Margin="8,0,0,8">
                 <Button Style="{StaticResource LangButton}" Content="{DynamicResource Lang.EsShort}" CommandParameter="es" Height="34" Margin="0,0,4,0" AutomationProperties.Name="{DynamicResource Lang.Es}"/>
                 <Button Style="{StaticResource LangButton}" Content="{DynamicResource Lang.EnShort}" CommandParameter="en" Height="34" AutomationProperties.Name="{DynamicResource Lang.En}"/>
             </StackPanel>

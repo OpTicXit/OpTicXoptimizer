@@ -9,8 +9,9 @@
         <views:ActivityKindConverter x:Key="Kind"/>
         <views:ResourceKeyConverter x:Key="ResKey"/>
         <Style x:Key="CounterNumber" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="32"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontFamily" Value="{StaticResource Font.Title}"/>
+            <Setter Property="FontSize" Value="30"/>
+            <Setter Property="FontWeight" Value="Bold"/>
         </Style>
         <Style x:Key="Secondary" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12"/>
@@ -24,36 +25,57 @@
         <TextBlock Text="{Binding StateText}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,16"/>
 
         <!-- Arc cards (IQON): temperature when a sensor gives it, otherwise usage. -->
-        <ItemsControl ItemsSource="{Binding Meters}" Margin="-6,0,-6,10" Focusable="False">
+        <ItemsControl ItemsSource="{Binding Meters}" Margin="-6,0,-6,10" Focusable="False" AlternationCount="4">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
                     <Border Style="{StaticResource Card}" Margin="6,0,6,6">
+                        <Grid>
+                        <Control x:Name="Glow" Style="{StaticResource TopGlow}" Foreground="{StaticResource Accent.Cyan}"/>
                         <StackPanel>
                             <TextBlock Text="{Binding Title}" Style="{StaticResource CardTitle}"/>
                             <TextBlock Text="{Binding Model}" Style="{StaticResource Secondary}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTip="{Binding Model}"/>
-                            <ctl:RingGauge Ticks="36" Width="130" Height="130" Margin="0,10,0,-14" HorizontalAlignment="Center"
+                            <ctl:RingGauge x:Name="Gauge" Open="True" Width="156" Height="156" Margin="0,8,0,-26" HorizontalAlignment="Center"
                                            Value="{Binding Value}" Label="{Binding Label}" Caption="{Binding Caption}">
                                 <AutomationProperties.Name>
                                     <MultiBinding StringFormat="{}{0}: {1} {2}"><Binding Path="Title"/><Binding Path="Label"/><Binding Path="Caption"/></MultiBinding>
                                 </AutomationProperties.Name>
                             </ctl:RingGauge>
                         </StackPanel>
+                        </Grid>
                     </Border>
+                    <!-- One colour per part, always in this order: CPU, GPU, RAM, disk. -->
+                    <DataTemplate.Triggers>
+                        <Trigger Property="ItemsControl.AlternationIndex" Value="0"><Setter TargetName="Gauge" Property="To" Value="#6366F1"/></Trigger>
+                        <Trigger Property="ItemsControl.AlternationIndex" Value="1"><Setter TargetName="Glow" Property="Foreground" Value="{StaticResource Accent.Primary}"/><Setter TargetName="Gauge" Property="From" Value="#6366F1"/><Setter TargetName="Gauge" Property="To" Value="#A855F7"/></Trigger>
+                        <Trigger Property="ItemsControl.AlternationIndex" Value="2"><Setter TargetName="Glow" Property="Foreground" Value="{StaticResource Accent.Indigo}"/><Setter TargetName="Gauge" Property="From" Value="#3B82F6"/><Setter TargetName="Gauge" Property="To" Value="#818CF8"/></Trigger>
+                        <Trigger Property="ItemsControl.AlternationIndex" Value="3"><Setter TargetName="Glow" Property="Foreground" Value="{StaticResource Accent.Pink}"/><Setter TargetName="Gauge" Property="From" Value="#8B5CF6"/><Setter TargetName="Gauge" Property="To" Value="#D46BFF"/></Trigger>
+                    </DataTemplate.Triggers>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
 
         <!-- Facts worth a look; no score. -->
-        <Border Style="{StaticResource Card}" Margin="0,0,0,16">
-            <StackPanel>
+        <Border Margin="0,0,0,16">
+            <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                    <Setter Property="Background" Value="#14F59E0B"/><Setter Property="BorderBrush" Value="#40F59E0B"/>
+                    <Style.Triggers><DataTrigger Binding="{Binding NothingToReview}" Value="True"><Setter Property="Background" Value="{StaticResource Card.Fill}"/><Setter Property="BorderBrush" Value="{StaticResource Card.Border}"/></DataTrigger></Style.Triggers>
+                </Style>
+            </Border.Style>
+            <Grid>
+            <!-- Amber edge, only with something to review. -->
+            <Border Width="3" HorizontalAlignment="Left" Margin="-10,0,0,0" CornerRadius="1.5">
+                <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{StaticResource State.Warning}"/><Style.Triggers><DataTrigger Binding="{Binding NothingToReview}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style>
+            </Border>
+            <StackPanel Margin="4,0,0,0">
                 <TextBlock Text="{DynamicResource Home.Review}" Style="{StaticResource CardTitle}" Margin="0,0,0,6"/>
                 <TextBlock Text="{DynamicResource Home.Review.None}" Style="{StaticResource Secondary}" Visibility="{Binding NothingToReview, Converter={StaticResource RowB2V}}"/>
                 <ItemsControl ItemsSource="{Binding Review}" Focusable="False">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <DockPanel Margin="0,4">
-                                <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Padding="12,4" Margin="12,0,0,0" Content="{DynamicResource Home.Review.Open}" Command="{Binding Open}"
+                                <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Background="#26F59E0B" BorderBrush="#59F59E0B" Foreground="#FCD34D" FontWeight="SemiBold" Padding="18,5" Margin="12,0,0,0" Content="{DynamicResource Home.Review.Open}" Command="{Binding Open}"
                                         Visibility="{Binding HasPage, Converter={StaticResource RowB2V}}" AutomationProperties.Name="{DynamicResource Home.Review.Open}" AutomationProperties.HelpText="{Binding Text}"/>
                                 <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource State.Warning}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                 <TextBlock Text="{Binding Text}" Foreground="{StaticResource Text.Primary}" TextWrapping="Wrap" VerticalAlignment="Center"/>
@@ -62,6 +84,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </StackPanel>
+            </Grid>
         </Border>
 
         <!-- System strip (Hardware Monitor): one cell per fact, read once. -->
@@ -75,7 +98,7 @@
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Margin="4,0" Padding="12,10" CornerRadius="8" Background="{StaticResource Bg.Secondary}" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="1">
+                            <Border Margin="4,0" Padding="12,10" CornerRadius="10" Background="#0AFFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1">
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource SectionLabel}">
                                         <TextBlock.Text><MultiBinding Converter="{StaticResource ResKey}"><Binding Path="LabelKey"/><Binding Path="DataContext.ProfileLabel" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text>
@@ -128,24 +151,27 @@
 
             <Border Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,0">
                 <StackPanel>
-                    <TextBlock Text="{DynamicResource Home.LiveTitle}" Style="{StaticResource CardTitle}" Margin="0,0,0,12"/>
-                    <Grid>
+                    <TextBlock Text="{DynamicResource Home.LiveTitle}" Style="{StaticResource CardTitle}" Margin="0,0,0,10"/>
+                    <Grid Margin="0,0,0,10">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <StackPanel Margin="0,0,8,0">
-                            <TextBlock Text="{DynamicResource Home.Live.Cpu}" Style="{StaticResource Secondary}"/>
-                            <TextBlock Text="{Binding CpuText}" AutomationProperties.Name="{Binding CpuText}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}"/>
-                            <ctl:Sparkline Height="32" Points="{Binding CpuPoints}" Stroke="{StaticResource Accent.Light}"/>
+                        <StackPanel Grid.Column="0" Margin="0">
+                            <StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="{StaticResource Accent.Cyan}" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBlock Text="{DynamicResource Home.Live.Cpu}" Style="{StaticResource Secondary}"/></StackPanel>
+                            <TextBlock Text="{Binding CpuText}" AutomationProperties.Name="{Binding CpuText}" FontFamily="{StaticResource Font.Title}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Text.Primary}"/>
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Margin="4,0">
-                            <TextBlock Text="{DynamicResource Home.Live.Ram}" Style="{StaticResource Secondary}"/>
-                            <TextBlock Text="{Binding RamText}" AutomationProperties.Name="{Binding RamText}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}"/>
-                            <ctl:Sparkline Height="32" Points="{Binding RamPoints}" Stroke="{StaticResource Accent.Primary}"/>
+                        <StackPanel Grid.Column="1" Margin="0">
+                            <StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="{StaticResource Accent.Pink}" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBlock Text="{DynamicResource Home.Live.Ram}" Style="{StaticResource Secondary}"/></StackPanel>
+                            <TextBlock Text="{Binding RamText}" AutomationProperties.Name="{Binding RamText}" FontFamily="{StaticResource Font.Title}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Text.Primary}"/>
                         </StackPanel>
-                        <StackPanel Grid.Column="2" Margin="8,0,0,0">
-                            <TextBlock Text="{DynamicResource Home.Live.Gpu}" Style="{StaticResource Secondary}"/>
-                            <TextBlock Text="{Binding GpuText}" AutomationProperties.Name="{Binding GpuText}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Text.Primary}"/>
-                            <ctl:Sparkline Height="32" Points="{Binding GpuPoints}" Stroke="{StaticResource Accent.Pink}"/>
+                        <StackPanel Grid.Column="2" Margin="0">
+                            <StackPanel Orientation="Horizontal"><Ellipse Width="8" Height="8" Fill="{StaticResource Accent.Primary}" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBlock Text="{DynamicResource Home.Live.Gpu}" Style="{StaticResource Secondary}"/></StackPanel>
+                            <TextBlock Text="{Binding GpuText}" AutomationProperties.Name="{Binding GpuText}" FontFamily="{StaticResource Font.Title}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Text.Primary}"/>
                         </StackPanel>
+                    </Grid>
+                    <Grid Height="150" ClipToBounds="True">
+                        <ctl:Sparkline Grid="True"/>
+                        <ctl:Sparkline Points="{Binding RamPoints}" Stroke="{StaticResource Accent.Pink}"/>
+                        <ctl:Sparkline Points="{Binding GpuPoints}" Stroke="{StaticResource Accent.Primary}"/>
+                        <ctl:Sparkline Points="{Binding CpuPoints}" Stroke="{StaticResource Accent.Cyan}"/>
                     </Grid>
                 </StackPanel>
             </Border>
@@ -197,7 +223,7 @@
                                     </DockPanel>
                                     <!-- Reversed fill: the bar shows free space from the right, so the left part is used. -->
                                     <ProgressBar Height="6" Margin="0,4,0,0" AutomationProperties.Name="{Binding Name}" Maximum="{Binding TotalBytes}" Value="{Binding FreeBytes, Mode=OneWay}" FlowDirection="RightToLeft"
-                                                 Foreground="{StaticResource Accent.Primary}" Background="{StaticResource Bg.Elevated}" BorderThickness="0"/>
+                                                 />
                                 </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

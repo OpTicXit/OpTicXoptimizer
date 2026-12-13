@@ -23,6 +23,7 @@ namespace OpTicX.App.ViewModels
         public BiosState State { get; set; }
         public string StateText { get; set; }
         public string Category { get; set; }
+        public string Icon => Category == "memory" ? "\uE964" : Category == "graphics" ? "\uE7F4" : Category == "boot" ? "\uE7E8" : Category == "power" ? "\uE945" : Category == "cpu" ? "\uE950" : "\uE713";
         public string Risk { get; set; }
         public bool IsHighRisk => Risk == "high";
         public string Benefit { get; set; } = "";

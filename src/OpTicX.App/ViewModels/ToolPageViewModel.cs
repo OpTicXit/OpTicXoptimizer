@@ -20,6 +20,8 @@ namespace OpTicX.App.ViewModels
         public string Id { get; set; }
         public bool IsHeader { get; set; }
         public string Title { get; set; }
+        /// <summary>First letter of the title: the tile of a row whose page has no icon of its own.</summary>
+        public string Initial => string.IsNullOrEmpty(Title) ? "" : System.Globalization.StringInfo.GetNextTextElement(Title).ToUpper(System.Globalization.CultureInfo.CurrentCulture);
         public string Detail { get; set; } = "";
         public string Note { get; set; } = "";
         public string Warning { get; set; } = "";
@@ -60,6 +62,10 @@ namespace OpTicX.App.ViewModels
         protected string T(string key, params object[] args) => args.Length == 0 ? Loc.Text(key) : string.Format(Loc.Text(key), args);
         public string Section => T("Nav.Section." + section);
         public string Title => T("Nav." + page);
+        /// <summary>The log's detail is a date and a registry path: technical font.</summary>
+        public bool TechnicalDetail => page == Page.Log;
+        /// <summary>Icon on every row's tile; null = the row's first letter (programs).</summary>
+        public string RowIcon => page == Page.Cleanup ? "\uE74D" : page == Page.Repairs ? "\uE90F" : page == Page.Diagnostics ? "\uE9D9" : page == Page.Log ? "\uE81C" : null;
         public string Subtitle => T("Tool." + page);
         public string Message { get => message; protected set => Set(ref message, value ?? ""); }
         public bool IsIdle => !runner.IsBusy;

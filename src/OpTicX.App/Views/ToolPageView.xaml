@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="clr-namespace:OpTicX.App.Views"
-             xmlns:vm="clr-namespace:OpTicX.App.ViewModels">
+             xmlns:vm="clr-namespace:OpTicX.App.ViewModels"
+             xmlns:ctl="clr-namespace:OpTicX.App.Controls">
     <UserControl.Resources>
         <Style x:Key="Line" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
@@ -84,11 +85,11 @@
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type vm:ToolRow}">
-                    <Grid Margin="0,0,12,8">
+                    <Grid Margin="0,0,12,8" Background="Transparent" ctl:Fx.Lift="True">
                         <TextBlock Text="{Binding Title}" Style="{StaticResource SectionLabel}" FontSize="12" Margin="0,10,0,2" Visibility="{Binding IsHeader, Converter={StaticResource RowB2V}}"/>
                         <Border Padding="16,12">
                             <Border.Style>
-                                <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                                <Style TargetType="Border" BasedOn="{StaticResource HoverCard}">
                                     <Style.Triggers><DataTrigger Binding="{Binding IsHeader}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
                                 </Style>
                             </Border.Style>
@@ -98,12 +99,34 @@
                                           IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=UserControl}}" AutomationProperties.Name="{Binding Title}"/>
                                 <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,14,0"
                                            Visibility="{Binding Locked, Converter={StaticResource RowB2V}}"/>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <DockPanel Grid.Column="1">
+                                <Border Style="{StaticResource IconTile}" VerticalAlignment="Center">
+                                    <TextBlock>
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource IconTileGlyph}">
+                                                <Setter Property="Text" Value="{Binding DataContext.RowIcon, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding DataContext.RowIcon, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="{x:Null}">
+                                                        <Setter Property="Text" Value="{Binding Initial}"/><Setter Property="FontFamily" Value="{StaticResource Font.Title}"/><Setter Property="FontWeight" Value="Bold"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
                                     <TextBlock Text="{Binding Note}" Style="{StaticResource Line}"/>
                                     <TextBlock Text="{Binding Warning}" Style="{StaticResource Line}" Foreground="{StaticResource WarnBrush}"/>
-                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Line}" FontSize="12"/>
+                                    <TextBlock Text="{Binding Detail}" FontSize="12">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource Line}">
+                                                <Style.Triggers><DataTrigger Binding="{Binding DataContext.TechnicalDetail, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True"><Setter Property="FontFamily" Value="{StaticResource Font.Mono}"/></DataTrigger></Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                 </StackPanel>
+                                </DockPanel>
                                 <TextBlock Grid.Column="2" Text="{Binding State}" VerticalAlignment="Center" Margin="16,0,0,0" FontWeight="SemiBold" MaxWidth="240" TextWrapping="Wrap" TextAlignment="Right">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">

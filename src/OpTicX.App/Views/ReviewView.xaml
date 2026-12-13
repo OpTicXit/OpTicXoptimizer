@@ -4,7 +4,7 @@
              xmlns:vm="clr-namespace:OpTicX.App.ViewModels">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="B2V"/>
-        <Style x:Key="Collapsible" TargetType="Expander">
+        <Style x:Key="Collapsible" TargetType="Expander" BasedOn="{StaticResource {x:Type Expander}}">
             <Setter Property="IsExpanded" Value="True"/>
             <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
             <Setter Property="Margin" Value="0,8,0,0"/>

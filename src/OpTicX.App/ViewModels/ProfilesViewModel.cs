@@ -18,6 +18,7 @@ namespace OpTicX.App.ViewModels
         public string DescKey { get; set; }
         public string BenefitsKey { get; set; }
         public string Icon { get; set; }
+        public int Balance { get; set; } // 1 = keeps every protection, 5 = all for speed; drawn as a bar, same order as the profiles
         public int Count { get; set; }
         public bool IsActive { get => isActive; set => Set(ref isActive, value); }
         bool isSelected;
@@ -53,9 +54,9 @@ namespace OpTicX.App.ViewModels
                 return HomeViewModel.HardwareLines(hw, win);
             }).ContinueWith(t => { void set() { Hardware = t.Result; Raise(nameof(Hardware)); } if (ui != null) ui.Post(_ => set(), null); else set(); });
             this.rows = rows.ToList(); this.ctx = ctx; this.runner = runner; this.loc = loc;
-            Cards = ProfileNames.Ids.Select(i => new ProfileCard
+            Cards = ProfileNames.Ids.Select((i, n) => new ProfileCard
             {
-                Id = i, NameKey = "Profile." + i, DescKey = "Prof.Desc." + i, BenefitsKey = "Prof.Benefits." + i,
+                Id = i, Balance = n + 1, NameKey = "Profile." + i, DescKey = "Prof.Desc." + i, BenefitsKey = "Prof.Benefits." + i,
                 Icon = Icons.TryGetValue(i, out var g) ? g : "", Count = ProfileMath.Members(this.rows, i).Count(),
             }).ToList();
             Choose = new RelayCommand(p => ChooseProfile((string)p));

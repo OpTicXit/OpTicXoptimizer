@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Windows.Input;
 using OpTicX.App.Infrastructure;
 
@@ -47,6 +49,8 @@ namespace OpTicX.App.ViewModels
         public ICommand Skip { get; }
         public bool IsOpen { get => open; private set => Set(ref open, value); }
         public int Index => index;
+        /// <summary>One entry per step, true up to the current one: the progress bar.</summary>
+        public IReadOnlyList<bool> Segments => Enumerable.Range(0, Steps.Length).Select(i => i <= index).ToList();
         public bool IsLast => index == Steps.Length - 1;
         public bool CanGoBack => index > 0;
         public Page? StepPage => Steps[index].Page;
@@ -67,7 +71,7 @@ namespace OpTicX.App.ViewModels
 
         void RaiseText()
         {
-            foreach (var n in new[] { nameof(Index), nameof(IsLast), nameof(CanGoBack), nameof(StepPage), nameof(Title), nameof(Body), nameof(Counter), nameof(NextText) }) Raise(n);
+            foreach (var n in new[] { nameof(Index), nameof(Segments), nameof(IsLast), nameof(CanGoBack), nameof(StepPage), nameof(Title), nameof(Body), nameof(Counter), nameof(NextText) }) Raise(n);
         }
 
         void Finish()

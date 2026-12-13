@@ -2,9 +2,16 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:OpTicX.App.ViewModels"
-             xmlns:views="clr-namespace:OpTicX.App.Views">
+             xmlns:views="clr-namespace:OpTicX.App.Views"
+             xmlns:ctl="clr-namespace:OpTicX.App.Controls">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="B2V"/>
+        <!-- One colour per profile, calm to hot. -->
+        <LinearGradientBrush x:Key="Prof.seguro" EndPoint="1,0"><GradientStop Color="#10B981" Offset="0"/><GradientStop Color="#06B6D4" Offset="1"/></LinearGradientBrush>
+        <LinearGradientBrush x:Key="Prof.competitivo" EndPoint="1,0"><GradientStop Color="#6366F1" Offset="0"/><GradientStop Color="#8B5CF6" Offset="1"/></LinearGradientBrush>
+        <LinearGradientBrush x:Key="Prof.extremo" EndPoint="1,0"><GradientStop Color="#F59E0B" Offset="0"/><GradientStop Color="#F97316" Offset="1"/></LinearGradientBrush>
+        <LinearGradientBrush x:Key="Prof.torneo" EndPoint="1,0"><GradientStop Color="#EC4899" Offset="0"/><GradientStop Color="#E11D48" Offset="1"/></LinearGradientBrush>
+        <LinearGradientBrush x:Key="Prof.hardcore" EndPoint="1,0"><GradientStop Color="#EF4444" Offset="0"/><GradientStop Color="#B91C1C" Offset="1"/></LinearGradientBrush>
         <DataTemplate DataType="{x:Type vm:ReviewViewModel}"><views:ReviewView/></DataTemplate>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
@@ -41,7 +48,10 @@
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:ProfileCard}">
-                            <Border Style="{StaticResource Card}" Margin="6,0,6,12" Padding="12">
+                            <Grid Background="Transparent" ctl:Fx.Lift="True">
+                            <Border Style="{StaticResource HoverCard}" Margin="6,0,6,12" Padding="12">
+                                <Grid>
+                                <Control x:Name="Glow" Style="{StaticResource TopGlow}" Margin="-13,-13,-13,0" Foreground="#10B981"/>
                                 <StackPanel>
                                     <Button HorizontalContentAlignment="Stretch" Command="{Binding DataContext.SelectPreview, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Id}">
                                         <Button.Style>
@@ -59,16 +69,26 @@
                                         </Button.Style>
                                         <StackPanel Margin="4">
                                             <DockPanel>
-                                                <Border DockPanel.Dock="Right" CornerRadius="8" Padding="8,2" Background="{StaticResource AccentBackgroundBrush}" VerticalAlignment="Top"
+                                                <Border DockPanel.Dock="Right" Style="{StaticResource Pill}" VerticalAlignment="Top"
                                                         Visibility="{Binding IsActive, Converter={StaticResource B2V}}">
                                                     <TextBlock Text="{DynamicResource Prof.Active}" FontSize="12" Foreground="{StaticResource AccentBrush}"/>
                                                 </Border>
-                                                <TextBlock Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" FontSize="28" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Left"/>
+                                                <Grid Width="46" Height="46" HorizontalAlignment="Left">
+                                                    <Border CornerRadius="12" Background="{Binding Foreground, ElementName=Glow}" Opacity="0.15"/>
+                                                    <Border CornerRadius="12" BorderThickness="1" BorderBrush="{Binding Foreground, ElementName=Glow}" Opacity="0.35"/>
+                                                    <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource IconFont}" FontSize="22" Foreground="{Binding Foreground, ElementName=Glow}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Grid>
                                             </DockPanel>
-                                            <TextBlock FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0" Foreground="{StaticResource TextBrush}"><TextBlock.Text><MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}"><Binding Path="NameKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>
+                                            <TextBlock FontFamily="{StaticResource Font.Title}" FontSize="17" FontWeight="Bold" Margin="0,10,0,0" Foreground="{StaticResource TextBrush}"><TextBlock.Text><MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}"><Binding Path="NameKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>
                                             <TextBlock Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,4,0,0"><TextBlock.Text><MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}"><Binding Path="DescKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>
                                             <TextBlock Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0"><TextBlock.Text><MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}"><Binding Path="BenefitsKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>
                                             <TextBlock Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,8,0,0"><TextBlock.Text><MultiBinding Converter="{x:Static views:CountLabelConverter.Instance}"><Binding Path="Count"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>
+                                            <!-- Where the profile sits between security and performance. -->
+                                            <DockPanel Margin="0,12,0,0">
+                                                <TextBlock DockPanel.Dock="Right" Text="{DynamicResource Prof.Performance}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                <TextBlock Text="{DynamicResource Prof.Security}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            </DockPanel>
+                                            <ProgressBar Margin="0,5,0,0" Maximum="5" Value="{Binding Balance, Mode=OneWay}" Foreground="{Binding Tag, ElementName=Glow}" AutomationProperties.Name="{DynamicResource Prof.Balance}"/>
                                         </StackPanel>
                                         <AutomationProperties.Name>
                                             <MultiBinding Converter="{x:Static views:ProfileStateNameConverter.Instance}">
@@ -88,7 +108,16 @@
                                         </Button>
                                     </Grid>
                                 </StackPanel>
+                                </Grid>
                             </Border>
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Id}" Value="seguro"><Setter TargetName="Glow" Property="Foreground" Value="#10B981"/><Setter TargetName="Glow" Property="Tag" Value="{StaticResource Prof.seguro}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Id}" Value="competitivo"><Setter TargetName="Glow" Property="Foreground" Value="#8B5CF6"/><Setter TargetName="Glow" Property="Tag" Value="{StaticResource Prof.competitivo}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Id}" Value="extremo"><Setter TargetName="Glow" Property="Foreground" Value="#F59E0B"/><Setter TargetName="Glow" Property="Tag" Value="{StaticResource Prof.extremo}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Id}" Value="torneo"><Setter TargetName="Glow" Property="Foreground" Value="#EC4899"/><Setter TargetName="Glow" Property="Tag" Value="{StaticResource Prof.torneo}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Id}" Value="hardcore"><Setter TargetName="Glow" Property="Foreground" Value="#EF4444"/><Setter TargetName="Glow" Property="Tag" Value="{StaticResource Prof.hardcore}"/></DataTrigger>
+                            </DataTemplate.Triggers>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>

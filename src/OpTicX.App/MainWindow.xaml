@@ -4,7 +4,7 @@
         xmlns:vm="clr-namespace:OpTicX.App.ViewModels"
         xmlns:views="clr-namespace:OpTicX.App.Views"
         xmlns:ctl="clr-namespace:OpTicX.App.Controls"
-        x:Name="Root"
+        x:Name="Root" FontFamily="{StaticResource Font.Body}"
         Title="OpTicXoptimizer menu" Width="1280" Height="760" MinWidth="1024" MinHeight="640"
         Background="{StaticResource BackgroundBrush}" Foreground="{StaticResource TextBrush}">
     <Window.Resources>
@@ -29,7 +29,7 @@
         <!-- Nav row: icon + label (label hidden when the sidebar is compact); gradient bar on the active row. -->
         <DataTemplate x:Key="NavContent">
             <Grid>
-                <Border x:Name="Badge" HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="5" Padding="6,1" Background="{StaticResource AccentBackgroundBrush}">
+                <Border x:Name="Badge" Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="8" Padding="7,1">
                     <TextBlock x:Name="BadgeText" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Accent.Light}">
                         <TextBlock.Text>
                             <MultiBinding Converter="{x:Static views:BadgeConverter.Instance}">
@@ -39,10 +39,13 @@
                         </TextBlock.Text>
                     </TextBlock>
                 </Border>
-                <Border x:Name="Bar" Width="3" Height="20" CornerRadius="2" HorizontalAlignment="Left" Margin="-9,0,0,0" Background="{StaticResource Accent.Gradient}" Visibility="Collapsed"/>
+                <Grid x:Name="Bar" HorizontalAlignment="Left" Margin="-17,-6,0,-6" Width="11" Visibility="Collapsed" IsHitTestVisible="False">
+                    <Border Background="{StaticResource Accent.Primary}" CornerRadius="5" Opacity="0.25"/>
+                    <Border Width="3" Margin="0,3" CornerRadius="1.5" Background="{StaticResource Accent.Light}"/>
+                </Grid>
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" FontFamily="{StaticResource IconFont}" FontSize="16" Width="24" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="Label" Text="{Binding}" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+                    <TextBlock x:Name="Icon" Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" FontFamily="{StaticResource IconFont}" FontSize="16" Width="24" VerticalAlignment="Center" Foreground="{StaticResource Text.Secondary}"/>
+                    <TextBlock x:Name="Label" Text="{Binding}" Margin="10,0,0,0" VerticalAlignment="Center" TextWrapping="NoWrap" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                 </StackPanel>
             </Grid>
             <DataTemplate.Triggers>
@@ -59,6 +62,7 @@
                         </MultiBinding>
                     </DataTrigger.Binding>
                     <Setter TargetName="Bar" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="Icon" Property="Foreground" Value="{StaticResource Accent.Light}"/>
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -70,6 +74,9 @@
             <Setter Property="Margin" Value="8,1"/>
             <Setter Property="Padding" Value="12,9"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#C3C7DA"/>
+            <Setter Property="ToolTipService.InitialShowDelay" Value="200"/>
+            <Setter Property="ToolTipService.Placement" Value="Right"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True">
                     <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}"/>
@@ -82,7 +89,8 @@
                         </MultiBinding>
                     </DataTrigger.Binding>
                     <Setter Property="Background" Value="{StaticResource AccentBackgroundBrush}"/>
-                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                    <Setter Property="BorderBrush" Value="#268B5CF6"/>
+                    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
                 </DataTrigger>
             </Style.Triggers>
         </Style>
@@ -90,18 +98,10 @@
         <Style x:Key="WideOnly" TargetType="FrameworkElement">
             <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
         </Style>
-        <Style x:Key="SideCardLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
-            <Setter Property="FontSize" Value="11"/>
+        <Style x:Key="WideOnlyText" TargetType="TextBlock">
+            <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
         </Style>
-        <Style x:Key="SideCardValue" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-            <Setter Property="FontSize" Value="11"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="HorizontalAlignment" Value="Right"/>
-            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-        </Style>
-        <!-- Sidebar group header: click to fold. Compact sidebar: no headers, every row visible. -->
+        <!-- Sidebar group header: click to fold (the arrow shows on hover and while folded). Compact sidebar: a thin separator, every row visible. -->
         <Style x:Key="NavSection" TargetType="ToggleButton">
             <Setter Property="IsChecked" Value="True"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -111,18 +111,25 @@
                     <ControlTemplate TargetType="ToggleButton">
                         <Border x:Name="Frame" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" CornerRadius="6" Margin="8,10,8,2" Padding="11,3,12,3">
                             <DockPanel>
-                                <TextBlock x:Name="Arrow" DockPanel.Dock="Right" Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="9" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="Arrow" DockPanel.Dock="Right" Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="9" Opacity="0" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                                 <TextBlock Text="{TemplateBinding Content}" Style="{StaticResource SectionLabel}"/>
                             </DockPanel>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="False"><Setter TargetName="Arrow" Property="Text" Value="&#xE76C;"/></Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource Accent.Primary}"/></Trigger>
+                            <Trigger Property="IsChecked" Value="False"><Setter TargetName="Arrow" Property="Text" Value="&#xE76C;"/><Setter TargetName="Arrow" Property="Opacity" Value="1"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Arrow" Property="Opacity" Value="1"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Arrow" Property="Opacity" Value="1"/><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource Accent.Primary}"/></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-            <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True">
+                    <Setter Property="IsHitTestVisible" Value="False"/>
+                    <Setter Property="Focusable" Value="False"/>
+                    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton"><Border Height="1" Margin="18,8" Background="#14FFFFFF"/></ControlTemplate></Setter.Value></Setter>
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
         <!-- Top bar icon button (bell, gear, window controls). -->
         <Style x:Key="BarIcon" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
@@ -132,6 +139,7 @@
             <Setter Property="Width" Value="36"/>
             <Setter Property="Height" Value="32"/>
             <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
         </Style>
         <Style x:Key="CloseIcon" TargetType="Button" BasedOn="{StaticResource BarIcon}">
@@ -139,89 +147,70 @@
         </Style>
     </Window.Resources>
     <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+        <WindowChrome CaptionHeight="50" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
     </WindowChrome.WindowChrome>
     <Grid x:Name="Frame">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
-        <DockPanel Background="{StaticResource SidebarBrush}">
+        <!-- Ambient light behind everything; cards are translucent over it. -->
+        <Border Grid.ColumnSpan="2" Background="{StaticResource Ambient.Violet}" IsHitTestVisible="False"/>
+        <Border Grid.ColumnSpan="2" Background="{StaticResource Ambient.Cyan}" IsHitTestVisible="False"/>
+        <Border Grid.ColumnSpan="2" Background="{StaticResource Ambient.Dots}" IsHitTestVisible="False"/>
+        <DockPanel Background="#8C08090E">
             <DockPanel.Style>
                 <Style TargetType="DockPanel">
                     <Setter Property="Width" Value="236"/>
                     <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="Width" Value="64"/></DataTrigger></Style.Triggers>
                 </Style>
             </DockPanel.Style>
-            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Version, StringFormat=v{0}}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="16,8,16,12" HorizontalAlignment="Left">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                        <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
-            <!-- Update check: always reachable from the sidebar footer -->
-            <Button DockPanel.Dock="Bottom" Command="{Binding Updates.Check}" Style="{StaticResource SecondaryButton}" Margin="12,8,12,0" HorizontalAlignment="Stretch"
-                    ToolTip="{Binding Updates.StatusText}" AutomationProperties.Name="{DynamicResource Update.Check}">
+            <Border DockPanel.Dock="Right" Width="1" Background="#12FFFFFF"/>
+            <Grid DockPanel.Dock="Top" Margin="16,12,12,8">
+                <!-- Wide: logo and name, collapse button at the right. Compact: logo centred, the button under it. -->
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE895;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" VerticalAlignment="Center"/>
-                    <TextBlock Text="{DynamicResource Update.Check}" Margin="8,0,0,0" VerticalAlignment="Center">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                                <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="HorizontalAlignment" Value="Left"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,3,36"/></DataTrigger></Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <Image Source="{StaticResource Brand.Isotype}" Width="30" Height="30"/>
+                    <TextBlock x:Name="Brand" Text="OpTicX" Style="{StaticResource WideOnlyText}" Foreground="{StaticResource TextBrush}" FontFamily="{StaticResource Font.Title}" FontSize="20" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
-            </Button>
-            <DockPanel DockPanel.Dock="Top" Margin="16,12,12,12" Height="32">
                 <!-- Collapse/expand: the user's choice wins over the width rule until the next click. -->
-                <Button x:Name="CollapseToggle" DockPanel.Dock="Right" Width="28" Height="28" Click="OnToggleCompact"
+                <Button x:Name="CollapseToggle" Width="28" Height="28" Click="OnToggleCompact"
                         ToolTip="{DynamicResource Nav.Collapse}" AutomationProperties.Name="{DynamicResource Nav.Collapse}">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource BarIcon}">
                             <Setter Property="Content" Value="&#xE76B;"/>
-                            <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="Content" Value="&#xE76C;"/><Setter Property="HorizontalAlignment" Value="Center"/></DataTrigger></Style.Triggers>
+                            <Setter Property="FontSize" Value="12"/>
+                            <Setter Property="HorizontalAlignment" Value="Right"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="Content" Value="&#xE76C;"/><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="VerticalAlignment" Value="Bottom"/><Setter Property="Margin" Value="0,0,3,0"/></DataTrigger></Style.Triggers>
                         </Style>
                     </Button.Style>
                 </Button>
-                <StackPanel Orientation="Horizontal" Style="{StaticResource WideOnly}">
-                    <Image Source="{StaticResource Brand.Isotype}" Width="28" Height="28"/>
-                    <TextBlock x:Name="Brand" Text="OpTicX" Foreground="{StaticResource TextBrush}" FontSize="18" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+            </Grid>
+            <!-- Foot: settings, update check, and how much is applied. -->
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,12">
+                <Border Height="1" Background="#12FFFFFF" Margin="16,0,16,8"/>
+                <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Settings}" Content="{DynamicResource Nav.Settings}" Tag="&#xE713;"
+                        AutomationProperties.Name="{DynamicResource Nav.Settings}"/>
+                <Button Command="{Binding Updates.Check}" Style="{StaticResource MenuRow}" Margin="8,1" BorderBrush="Transparent"
+                        ToolTip="{Binding Updates.StatusText}" AutomationProperties.Name="{DynamicResource Update.Check}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE895;" FontFamily="{StaticResource IconFont}" FontSize="16" Width="24" Foreground="{StaticResource Text.Secondary}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{DynamicResource Update.Check}" Style="{StaticResource WideOnlyText}" Margin="10,0,0,0" Foreground="#C3C7DA" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <StackPanel Margin="20,10,20,0" Style="{StaticResource WideOnly}">
+                    <ProgressBar Height="4" Maximum="{Binding TotalCount, Mode=OneWay}" Value="{Binding AppliedCount, Mode=OneWay}" AutomationProperties.Name="{Binding AppliedOfText}"/>
+                    <DockPanel Margin="0,8,0,0">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Version, StringFormat=v{0}}" FontFamily="{StaticResource Font.Mono}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <TextBlock Text="{Binding AppliedOfText}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="NoWrap"/>
+                    </DockPanel>
                 </StackPanel>
-            </DockPanel>
-            <!-- Settings sits at the foot, above the update check, as in the references. -->
-            <Button DockPanel.Dock="Bottom" Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Settings}" Content="{DynamicResource Nav.Settings}" Tag="&#xE713;"
-                    AutomationProperties.Name="{DynamicResource Nav.Settings}"/>
-            <!-- What the shell knows without reading the system again: profile, applied tweaks, state. -->
-            <Border DockPanel.Dock="Bottom" Margin="12,8,12,4" Padding="12,10" CornerRadius="10" Background="{StaticResource Bg.Card}" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="1">
-                <Border.Style>
-                    <Style TargetType="Border">
-                        <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
-                    </Style>
-                </Border.Style>
-                <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-                    <TextBlock Text="{DynamicResource SideCard.Profile}" Style="{StaticResource SideCardLabel}"/>
-                    <TextBlock Grid.Column="1" Text="{Binding ActiveProfileText}" Style="{StaticResource SideCardValue}" Margin="8,0,0,0"/>
-                    <TextBlock Grid.Row="1" Text="{DynamicResource SideCard.Applied}" Style="{StaticResource SideCardLabel}" Margin="0,4,0,0"/>
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding AppliedOfText}" Style="{StaticResource SideCardValue}" Margin="8,4,0,0"/>
-                    <TextBlock Grid.Row="2" Text="{DynamicResource SideCard.State}" Style="{StaticResource SideCardLabel}" Margin="0,4,0,0"/>
-                    <TextBlock Grid.Row="2" Grid.Column="1" Margin="8,4,0,0">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock" BasedOn="{StaticResource SideCardValue}">
-                                <Setter Property="Foreground" Value="{StaticResource State.Success}"/>
-                                <Setter Property="Text" Value="{DynamicResource Shell.State.Stable}"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding State}" Value="Review"><Setter Property="Text" Value="{DynamicResource Shell.State.Review}"/><Setter Property="Foreground" Value="{StaticResource State.Warning}"/></DataTrigger>
-                                    <DataTrigger Binding="{Binding State}" Value="Error"><Setter Property="Text" Value="{DynamicResource Shell.State.Error}"/><Setter Property="Foreground" Value="{StaticResource State.Error}"/></DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                </Grid>
-            </Border>
+            </StackPanel>
             <ScrollViewer HorizontalScrollBarVisibility="Disabled" Focusable="False">
                 <!-- Compact: 64 px has no room for a scrollbar; the wheel and Tab still scroll. -->
                 <ScrollViewer.Style>
@@ -323,17 +312,22 @@
             </ScrollViewer>
         </DockPanel>
         <Grid Grid.Column="1">
-            <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <Border Height="1" VerticalAlignment="Bottom" Background="#12FFFFFF"/>
             <Grid Margin="24,0,8,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <Grid Width="320" HorizontalAlignment="Left" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
-                    <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Height="32" Padding="10,0" VerticalContentAlignment="Center"
+                <Grid Width="360" HorizontalAlignment="Left" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Height="34" Padding="34,0,62,0" VerticalContentAlignment="Center"
                              AutomationProperties.Name="{DynamicResource Shell.Search}">
                         <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding Search}"/></TextBox.InputBindings>
                     </TextBox>
-                    <TextBlock Text="{DynamicResource Shell.Search}" Foreground="{StaticResource TextSecondaryBrush}" Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" TextWrapping="NoWrap">
+                    <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="12,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,7,0" CornerRadius="5" Padding="6,1,6,2" Background="#12FFFFFF" BorderBrush="#1CFFFFFF" BorderThickness="1" IsHitTestVisible="False">
+                        <TextBlock Text="Ctrl+K" FontFamily="{StaticResource Font.Mono}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="NoWrap"/>
+                    </Border>
+                    <TextBlock Text="{DynamicResource Shell.Search}" Foreground="{StaticResource TextSecondaryBrush}" Margin="36,0,62,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" IsHitTestVisible="False" TextWrapping="NoWrap">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -343,41 +337,29 @@
                     </TextBlock>
                 </Grid>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
-                    <Border CornerRadius="12" Padding="10,4" AutomationProperties.Name="{Binding Text, ElementName=StateText}" Background="{StaticResource Bg.Elevated}" BorderThickness="1">
-                        <Border.Style>
-                            <Style TargetType="Border">
-                                <Setter Property="BorderBrush" Value="{StaticResource State.Success}"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding State}" Value="Review"><Setter Property="BorderBrush" Value="{StaticResource State.Warning}"/></DataTrigger>
-                                    <DataTrigger Binding="{Binding State}" Value="Error"><Setter Property="BorderBrush" Value="{StaticResource State.Error}"/></DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Border.Style>
-                        <StackPanel Orientation="Horizontal">
-                            <Ellipse Width="8" Height="8" VerticalAlignment="Center">
-                                <Ellipse.Style>
-                                    <Style TargetType="Ellipse">
-                                        <Setter Property="Fill" Value="{StaticResource State.Success}"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding State}" Value="Review"><Setter Property="Fill" Value="{StaticResource State.Warning}"/></DataTrigger>
-                                            <DataTrigger Binding="{Binding State}" Value="Error"><Setter Property="Fill" Value="{StaticResource State.Error}"/></DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Ellipse.Style>
-                            </Ellipse>
-                            <TextBlock x:Name="StateText" Margin="8,0,0,0" FontSize="12" TextWrapping="NoWrap">
+                    <!-- State pill: every part takes the colour of StateText. -->
+                    <Grid Height="28">
+                        <Border CornerRadius="14" AutomationProperties.Name="{Binding Text, ElementName=StateText}" Background="{Binding Foreground, ElementName=StateText}" Opacity="0.14"/>
+                        <Border CornerRadius="14" BorderThickness="1" BorderBrush="{Binding Foreground, ElementName=StateText}" Opacity="0.3"/>
+                        <StackPanel Orientation="Horizontal" Margin="12,0,14,0" VerticalAlignment="Center">
+                            <Grid Width="8" Height="8" VerticalAlignment="Center">
+                                <Ellipse x:Name="StateHalo" Margin="-4" Opacity="0.25" Fill="{Binding Foreground, ElementName=StateText}"/>
+                                <Ellipse Fill="{Binding Foreground, ElementName=StateText}"/>
+                            </Grid>
+                            <TextBlock x:Name="StateText" Margin="9,0,0,1" FontSize="12" FontWeight="SemiBold" TextWrapping="NoWrap">
                                 <TextBlock.Style>
-                                    <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                    <Style TargetType="TextBlock">
                                         <Setter Property="Text" Value="{DynamicResource Shell.State.Stable}"/>
+                                        <Setter Property="Foreground" Value="#34D399"/>
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding State}" Value="Review"><Setter Property="Text" Value="{DynamicResource Shell.State.Review}"/></DataTrigger>
-                                            <DataTrigger Binding="{Binding State}" Value="Error"><Setter Property="Text" Value="{DynamicResource Shell.State.Error}"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding State}" Value="Review"><Setter Property="Text" Value="{DynamicResource Shell.State.Review}"/><Setter Property="Foreground" Value="#FBBF24"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding State}" Value="Error"><Setter Property="Text" Value="{DynamicResource Shell.State.Error}"/><Setter Property="Foreground" Value="#F87171"/></DataTrigger>
                                         </Style.Triggers>
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
                         </StackPanel>
-                    </Border>
+                    </Grid>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Grid>
@@ -391,13 +373,14 @@
                             <TextBlock Text="{Binding NotificationCount}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource OnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="NoWrap"/>
                         </Border>
                     </Grid>
-                    <Button Style="{StaticResource BarIcon}" Content="&#xE713;" Command="{Binding OpenSettings}" AutomationProperties.Name="{DynamicResource Shell.OpenSettings}" Margin="4,0,12,0"/>
-                    <Button Style="{StaticResource BarIcon}" Content="&#xE921;" Click="OnMinimize" AutomationProperties.Name="{DynamicResource Shell.Minimize}"/>
-                    <Button Style="{StaticResource BarIcon}" Content="&#xE922;" Click="OnMaximize" AutomationProperties.Name="{DynamicResource Shell.Maximize}"/>
-                    <Button Style="{StaticResource CloseIcon}" Content="&#xE8BB;" Click="OnClose" AutomationProperties.Name="{DynamicResource Shell.Close}"/>
+                    <Button Style="{StaticResource BarIcon}" Content="&#xE713;" Command="{Binding OpenSettings}" AutomationProperties.Name="{DynamicResource Shell.OpenSettings}" Margin="4,0,0,0"/>
+                    <Border Width="1" Height="20" Background="#1CFFFFFF" Margin="10,0"/>
+                    <Button Style="{StaticResource BarIcon}" FontSize="10" Content="&#xE921;" Click="OnMinimize" AutomationProperties.Name="{DynamicResource Shell.Minimize}"/>
+                    <Button Style="{StaticResource BarIcon}" FontSize="10" Content="&#xE922;" Click="OnMaximize" AutomationProperties.Name="{DynamicResource Shell.Maximize}"/>
+                    <Button Style="{StaticResource CloseIcon}" FontSize="10" Content="&#xE8BB;" Click="OnClose" AutomationProperties.Name="{DynamicResource Shell.Close}"/>
                 </StackPanel>
             </Grid>
-            <Grid x:Name="PageArea" Grid.Row="1" Margin="24,8,24,24" Background="Transparent">
+            <Grid x:Name="PageArea" Grid.Row="1" Margin="24,18,24,18" Background="Transparent">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                 <!-- New version banner, on every page until "Ahora no" -->
                 <Border Margin="0,0,0,12" Padding="16,10">
@@ -427,6 +410,12 @@
                         <Style TargetType="ContentControl">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsLoaded}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                <!-- Out of focus behind the news, and behind the guide's opening step (the other steps explain the page itself). -->
+                                <DataTrigger Binding="{Binding News.IsOpen}" Value="True"><Setter Property="Effect"><Setter.Value><BlurEffect Radius="8"/></Setter.Value></Setter></DataTrigger>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions><Condition Binding="{Binding Guide.IsOpen}" Value="True"/><Condition Binding="{Binding Guide.StepPage}" Value="{x:Null}"/></MultiDataTrigger.Conditions>
+                                    <Setter Property="Effect"><Setter.Value><BlurEffect Radius="8"/></Setter.Value></Setter>
+                                </MultiDataTrigger>
                             </Style.Triggers>
                         </Style>
                     </ContentControl.Style>
@@ -442,16 +431,16 @@
                     </views:LoadErrorView.Style>
                 </views:LoadErrorView>
                 <!-- Welcome: first open after the playbook (welcome.txt written by the finish step), shown once. -->
-                <Grid Grid.RowSpan="2" Background="#CC0B0A12">
+                <Grid Grid.RowSpan="2" Background="#D905060A">
                     <Grid.Style>
                         <Style TargetType="Grid">
                             <Style.Triggers><DataTrigger Binding="{Binding Welcome}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
                         </Style>
                     </Grid.Style>
-                    <Border Style="{StaticResource Card}" DataContext="{Binding Welcome}" MaxWidth="560" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28">
+                    <Border Style="{StaticResource OverlayCard}" DataContext="{Binding Welcome}" MaxWidth="560" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="28">
                         <StackPanel>
                             <Image Source="{StaticResource Brand.LogoDark}" Height="40" HorizontalAlignment="Left"/>
-                            <TextBlock Text="{DynamicResource Welcome.Title}" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Margin="0,18,0,4"/>
+                            <TextBlock Text="{DynamicResource Welcome.Title}" Style="{StaticResource PageTitle}" Margin="0,18,0,4"/>
                             <TextBlock Text="{Binding Headline}" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
                             <StackPanel Margin="0,14,0,0">
                                 <TextBlock Foreground="{StaticResource TextSecondaryBrush}"><Run Text="{DynamicResource Welcome.Profile}"/> <Run Text="{Binding ProfileText, Mode=OneWay}"/></TextBlock>
@@ -469,69 +458,15 @@
                         </StackPanel>
                     </Border>
                 </Grid>
-                <!-- First-run guide: a card over the real page; never blocks it and never applies anything. -->
-                <Border Grid.Row="1" DataContext="{Binding Guide}" Width="380" HorizontalAlignment="Left" VerticalAlignment="Bottom"
-                        Margin="28,0,0,28" Padding="20" BorderBrush="{StaticResource Accent.Primary}" AutomationProperties.Name="{Binding Title}">
-                    <Border.Style>
-                        <Style TargetType="Border" BasedOn="{StaticResource Card}">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers><DataTrigger Binding="{Binding IsOpen}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
-                        </Style>
-                    </Border.Style>
-                    <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.6" Color="#000000"/></Border.Effect>
-                    <StackPanel>
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding Counter}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center"/>
-                            <TextBlock Text="{DynamicResource Nav.Guide}" Style="{StaticResource SectionLabel}" Foreground="{StaticResource Accent.Light}"/>
-                        </DockPanel>
-                        <TextBlock Text="{Binding Title}" Style="{StaticResource CardTitle}" FontSize="18" Margin="0,8,0,6"/>
-                        <TextBlock Text="{Binding Body}" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="20"/>
-                        <DockPanel Margin="0,16,0,0">
-                            <Button DockPanel.Dock="Left" Content="{DynamicResource Guide.Skip}" Command="{Binding Skip}" Style="{StaticResource SecondaryButton}" Background="Transparent" BorderBrush="Transparent"
-                                    Padding="4,8" AutomationProperties.Name="{DynamicResource Guide.Skip}"/>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Button Content="{DynamicResource Guide.Back}" Command="{Binding Back}" IsEnabled="{Binding CanGoBack}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
-                                        AutomationProperties.Name="{DynamicResource Guide.Back}"/>
-                                <Button x:Name="GuideNext" Content="{Binding NextText}" Command="{Binding Next}" Style="{StaticResource PrimaryButton}" AutomationProperties.Name="{Binding NextText}"/>
-                            </StackPanel>
-                        </DockPanel>
-                    </StackPanel>
-                </Border>
-                <!-- What changed: once after an update. -->
-                <Border Grid.Row="1" DataContext="{Binding News}" Width="520" MaxHeight="560" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24" BorderBrush="{StaticResource Accent.Primary}"
-                        AutomationProperties.Name="{Binding Title}">
-                    <Border.Style>
-                        <Style TargetType="Border" BasedOn="{StaticResource Card}">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers><DataTrigger Binding="{Binding IsOpen}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
-                        </Style>
-                    </Border.Style>
-                    <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.6" Color="#000000"/></Border.Effect>
-                    <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="{Binding Title}" Style="{StaticResource CardTitle}" FontSize="18" Margin="0,0,0,10"/>
-                        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                <Button Content="{DynamicResource News.Open}" Command="{Binding OpenRelease}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" AutomationProperties.Name="{DynamicResource News.Open}"/>
-                                <Button Content="{DynamicResource News.Close}" Command="{Binding Close}" Style="{StaticResource PrimaryButton}" AutomationProperties.Name="{DynamicResource News.Close}"/>
-                            </StackPanel>
-                            <CheckBox Content="{DynamicResource News.Never}" IsChecked="{Binding DontShowAgain}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-                        </DockPanel>
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                            <ItemsControl ItemsSource="{Binding Lines}" IsTabStop="False">
-                                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"/></DataTemplate></ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </DockPanel>
-                </Border>
                 <ctl:ToastHost Grid.RowSpan="2" x:Name="Toasts" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
             </Grid>
             <!-- Status bar: what is applied, and the way back from anywhere (Revertir todo asks first). -->
-            <Border Grid.Row="2" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="0,1,0,0" Background="{StaticResource SidebarBrush}" Padding="24,8">
+            <Border Grid.Row="2" BorderBrush="#12FFFFFF" BorderThickness="0,1,0,0" Background="#8C08090E" Padding="24,8">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Command="{Binding RevertAll}" Style="{StaticResource DangerButton}" Padding="14,6" AutomationProperties.Name="{DynamicResource Settings.RevertAll}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE7A7;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center"/>
-                            <TextBlock Text="{DynamicResource Settings.RevertAll}" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="&#xE7A7;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            <TextBlock Text="{DynamicResource Settings.RevertAll}" FontWeight="SemiBold" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -545,6 +480,97 @@
                         </Ellipse>
                         <TextBlock Text="{Binding StatusText}" Margin="10,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
                     </StackPanel>
+                </DockPanel>
+            </Border>
+        </Grid>
+        <!-- First-run guide: the page and its menu entry stay lit, the rest dims (SpotGuide). It never blocks the app and never applies anything. -->
+        <Grid Grid.ColumnSpan="2" DataContext="{Binding Guide}">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers><DataTrigger Binding="{Binding IsOpen}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Path x:Name="GuideDim" Fill="#B305060A" IsHitTestVisible="False"/>
+            <Path x:Name="GuideSpot" Stroke="{StaticResource Accent.Cool}" StrokeThickness="1.5" IsHitTestVisible="False"/>
+            <Border Width="400" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,44,84" Style="{StaticResource OverlayCard}" Padding="22" BorderBrush="{StaticResource Accent.Cool}" BorderThickness="1.5" AutomationProperties.Name="{Binding Title}">
+                <StackPanel>
+                    <!-- One segment per step. -->
+                    <ItemsControl ItemsSource="{Binding Segments}" IsTabStop="False" Margin="-2,0,-2,14">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="Seg" Height="4" CornerRadius="2" Margin="2,0" Background="#1CFFFFFF"/>
+                                <DataTemplate.Triggers><DataTrigger Binding="{Binding}" Value="True"><Setter TargetName="Seg" Property="Background" Value="{StaticResource Accent.Cool}"/></DataTrigger></DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Counter}" FontFamily="{StaticResource Font.Mono}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center"/>
+                        <TextBlock Text="{DynamicResource Nav.Guide}" Style="{StaticResource SectionLabel}" Foreground="{StaticResource Accent.Light}"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource CardTitle}" FontSize="18" Margin="0,8,0,6"/>
+                    <TextBlock Text="{Binding Body}" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="20"/>
+                    <DockPanel Margin="0,18,0,0">
+                        <Button DockPanel.Dock="Left" Content="{DynamicResource Guide.Skip}" Command="{Binding Skip}" Style="{StaticResource SecondaryButton}" Background="Transparent" BorderBrush="Transparent"
+                                Padding="4,8" AutomationProperties.Name="{DynamicResource Guide.Skip}"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="{DynamicResource Guide.Back}" Command="{Binding Back}" IsEnabled="{Binding CanGoBack}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0"
+                                    AutomationProperties.Name="{DynamicResource Guide.Back}"/>
+                            <Button x:Name="GuideNext" Content="{Binding NextText}" Command="{Binding Next}" Style="{StaticResource PrimaryButton}" AutomationProperties.Name="{Binding NextText}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <!-- What changed: once after an update. -->
+        <Grid Grid.ColumnSpan="2" DataContext="{Binding News}">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers><DataTrigger Binding="{Binding IsOpen}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Border Background="#A605060A" IsHitTestVisible="False"/>
+            <Border Width="600" MaxHeight="600" Margin="24,64,24,24" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource OverlayCard}" Padding="0" AutomationProperties.Name="{Binding Title}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" CornerRadius="15,15,0,0" Padding="24,20" BorderBrush="#1CFFFFFF" BorderThickness="0,0,0,1">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#3306B6D4" Offset="0"/><GradientStop Color="#476366F1" Offset="0.5"/><GradientStop Color="#1F8B5CF6" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <DockPanel>
+                            <Image Source="{StaticResource Brand.Isotype}" Width="36" Height="36" Margin="0,0,14,0"/>
+                            <Border DockPanel.Dock="Right" Style="{StaticResource Pill}" VerticalAlignment="Center" Padding="10,3"><TextBlock Text="{Binding Version, StringFormat=v{0}}" FontFamily="{StaticResource Font.Mono}" FontSize="12" Foreground="{StaticResource TextBrush}"/></Border>
+                            <TextBlock Text="{Binding Title}" Style="{StaticResource CardTitle}" FontSize="19" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+                    <DockPanel DockPanel.Dock="Bottom" Margin="24,16,24,22">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="{DynamicResource News.Open}" Command="{Binding OpenRelease}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" AutomationProperties.Name="{DynamicResource News.Open}"/>
+                            <Button Content="{DynamicResource News.Close}" Command="{Binding Close}" Style="{StaticResource PrimaryButton}" AutomationProperties.Name="{DynamicResource News.Close}"/>
+                        </StackPanel>
+                        <CheckBox Content="{DynamicResource News.Never}" IsChecked="{Binding DontShowAgain}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Padding="24,14,24,0">
+                        <ItemsControl ItemsSource="{Binding Items}" IsTabStop="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,0,12">
+                                        <Border DockPanel.Dock="Left" Style="{StaticResource IconTile}"><TextBlock Text="{Binding Icon}" Style="{StaticResource IconTileGlyph}"/></Border>
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <Border DockPanel.Dock="Right" Style="{StaticResource Pill}" VerticalAlignment="Top" Margin="10,0,0,0" Padding="7,1"><TextBlock Text="{Binding Tag}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Accent.Light}" TextWrapping="NoWrap"/></Border>
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+                                            </DockPanel>
+                                            <TextBlock Text="{Binding Text}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
                 </DockPanel>
             </Border>
         </Grid>

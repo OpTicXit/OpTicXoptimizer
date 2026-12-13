@@ -33,7 +33,12 @@ namespace OpTicX.App
             PreviewKeyDown += (s, e) =>
             {
                 if (e.Key == System.Windows.Input.Key.Escape && DataContext is ViewModels.MainViewModel g && g.Guide.IsOpen) { g.Guide.Skip.Execute(null); e.Handled = true; }
+                if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control) { SearchBox.Focus(); SearchBox.SelectAll(); e.Handled = true; }
             };
+            // The state dot breathes only while the window is in front: nothing to draw behind a game.
+            Activated += (s, e) => { if (Motion.Enabled) StateHalo.BeginAnimation(OpacityProperty, Breath); };
+            Deactivated += (s, e) => StateHalo.BeginAnimation(OpacityProperty, null);
+            Frame.SizeChanged += (s, e) => SpotGuide();
             PreviewMouseWheel += WheelPastInnerLists;
             MouseWheel += WheelOutsideTheList;
             DataContextChanged += (s, e) =>
@@ -44,6 +49,7 @@ namespace OpTicX.App
                     // Guide keyboard path: focus «Siguiente» when it opens; Esc skips it.
                     m.Guide.PropertyChanged += (_, a) =>
                     {
+                        if (a.PropertyName == nameof(ViewModels.GuideViewModel.Index)) SpotGuide();
                         if (a.PropertyName == nameof(ViewModels.GuideViewModel.IsOpen) && m.Guide.IsOpen)
                             Dispatcher.BeginInvoke(new System.Action(() => GuideNext.Focus()), System.Windows.Threading.DispatcherPriority.Input);
                     };
@@ -51,6 +57,52 @@ namespace OpTicX.App
                 if (e.NewValue is INotifyPropertyChanged n)
                     n.PropertyChanged += (_, a) => { if (a.PropertyName == "CurrentContent") PlayPageTransition(); };
             };
+        }
+
+        static readonly DoubleAnimation Breath = MakeBreath();
+        static DoubleAnimation MakeBreath()
+        {
+            var a = new DoubleAnimation(0.08, 0.45, new Duration(System.TimeSpan.FromMilliseconds(1100))) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase() };
+            Timeline.SetDesiredFrameRate(a, 20);
+            a.Freeze();
+            return a;
+        }
+
+        // Guide: dims the window except the page being explained and its menu entry (the opening step has neither).
+        void SpotGuide()
+        {
+            if (!(DataContext is ViewModels.MainViewModel m) || !m.Guide.IsOpen) return;
+            var page = m.Guide.StepPage;
+            var row = page == null ? null : Buttons(Frame).FirstOrDefault(b => b.IsVisible && Equals(b.CommandParameter, page));
+            row?.BringIntoView();
+            Dispatcher.BeginInvoke(new System.Action(() =>
+            {
+                var holes = new GeometryGroup { FillRule = FillRule.Nonzero };
+                if (page != null)
+                {
+                    holes.Children.Add(Hole(PageArea, 12));
+                    if (row != null) holes.Children.Add(Hole(row, 2));
+                }
+                GuideSpot.Data = holes;
+                GuideDim.Data = new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new Rect(0, 0, Frame.ActualWidth, Frame.ActualHeight)), holes);
+            }), System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+
+        Geometry Hole(FrameworkElement e, double grow)
+        {
+            var r = e.TransformToAncestor(Frame).TransformBounds(new Rect(e.RenderSize));
+            r.Inflate(grow, grow);
+            return new RectangleGeometry(r, 10, 10);
+        }
+
+        static IEnumerable<Button> Buttons(DependencyObject d)
+        {
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++)
+            {
+                var c = VisualTreeHelper.GetChild(d, i);
+                if (c is Button b) yield return b;
+                else foreach (var x in Buttons(c)) yield return x;
+            }
         }
 
         static bool CanScroll(ScrollViewer v, int delta) => delta > 0 ? v.VerticalOffset > 0 : v.VerticalOffset < v.ScrollableHeight;
@@ -100,11 +152,11 @@ namespace OpTicX.App
             }
         }
 
-        // 150 ms fade plus a small slide on page change; nothing when Windows animations are off.
+        // 180 ms fade plus a small slide on page change; nothing when Windows animations are off.
         void PlayPageTransition()
         {
             if (!Motion.Enabled) return;
-            var d = new Duration(System.TimeSpan.FromMilliseconds(150));
+            var d = new Duration(System.TimeSpan.FromMilliseconds(180));
             Page.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, d));
             PageSlide.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(8, 0, d) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
         }

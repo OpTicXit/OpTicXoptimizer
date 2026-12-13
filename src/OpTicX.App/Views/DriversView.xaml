@@ -15,7 +15,7 @@
             </Style.Triggers>
         </Style>
         <Style x:Key="LegendDot" TargetType="Ellipse"><Setter Property="Width" Value="8"/><Setter Property="Height" Value="8"/><Setter Property="Margin" Value="0,0,6,0"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
-        <Style x:Key="Collapsible" TargetType="Expander">
+        <Style x:Key="Collapsible" TargetType="Expander" BasedOn="{StaticResource {x:Type Expander}}">
             <Setter Property="IsExpanded" Value="False"/>
             <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
             <Setter Property="Margin" Value="0,8,0,0"/>
@@ -168,7 +168,7 @@
                                         <TextBlock VerticalAlignment="Center" Margin="0,0,12,0" FontWeight="SemiBold" Text="{Binding Name}"/>
                                         <TextBlock VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding Provider}"/>
                                         <TextBlock VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding DateText}"/>
-                                        <TextBlock VerticalAlignment="Center" Margin="0,0,12,0" Style="{StaticResource ByStatus}" FontWeight="SemiBold" Text="{Binding VersionText}"/>
+                                        <TextBlock VerticalAlignment="Center" Margin="0,0,12,0" Style="{StaticResource ByStatus}" FontWeight="SemiBold" Text="{Binding VersionText}" FontFamily="{StaticResource Font.Mono}"/>
                                         <TextBlock VerticalAlignment="Center" Style="{StaticResource ByStatus}" Text="{Binding StatusText}"/>
                                     </WrapPanel>
                                 </Expander.Header>

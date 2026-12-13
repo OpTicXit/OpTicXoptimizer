@@ -26,40 +26,73 @@
     </ControlTemplate>
 
     <Style TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource Bg.Elevated}"/>
+        <Setter Property="Background" Value="#12FFFFFF"/>
         <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource Border.Subtle}"/>
+        <Setter Property="BorderBrush" Value="#1CFFFFFF"/>
         <Setter Property="Padding" Value="16,8"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="ctl:Fx.Smooth" Value="True"/>
         <Setter Property="Template" Value="{StaticResource ButtonTemplate}"/>
     </Style>
+    <!-- Primary: the glow is a layer behind the box, so the text stays sharp. -->
+    <ControlTemplate x:Key="PrimaryTemplate" TargetType="Button">
+        <Grid x:Name="Box">
+            <Border x:Name="Glow" Background="{StaticResource Accent.Primary}" CornerRadius="9" Margin="3" Opacity="0.75" IsHitTestVisible="False">
+                <Border.Effect><BlurEffect Radius="14"/></Border.Effect>
+            </Border>
+            <Border Background="{TemplateBinding Background}" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="9" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+            </Border>
+            <Border x:Name="Overlay" Background="{StaticResource Text.Primary}" Opacity="0" CornerRadius="9" IsHitTestVisible="False"/>
+            <Border x:Name="Ring" BorderBrush="Transparent" BorderThickness="1" CornerRadius="9" IsHitTestVisible="False"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Glow" Property="Opacity" Value="1"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="{StaticResource Text.Primary}"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Box" Property="Opacity" Value="0.4"/>
+                <Setter TargetName="Glow" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
     <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="{StaticResource Accent.Gradient}"/>
         <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
-        <Setter Property="BorderBrush" Value="Transparent"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Template" Value="{StaticResource PrimaryTemplate}"/>
     </Style>
     <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"/>
+    <!-- Danger: a thin red line at rest; lights up under the mouse or the keyboard. -->
     <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource State.Error}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource State.Error}"/>
+        <Setter Property="Background" Value="#0FEF4444"/>
+        <Setter Property="Foreground" Value="#F87171"/>
+        <Setter Property="BorderBrush" Value="#40EF4444"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="#33EF4444"/><Setter Property="BorderBrush" Value="{StaticResource State.Error}"/><Setter Property="Foreground" Value="#FECACA"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Background" Value="#33EF4444"/><Setter Property="Foreground" Value="#FECACA"/></Trigger>
+        </Style.Triggers>
     </Style>
 
     <!-- Switch -->
     <Style TargetType="ToggleButton">
+        <Setter Property="ctl:Fx.Slide" Value="True"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="Track" Width="36" Height="20" CornerRadius="10" Background="{StaticResource Bg.Elevated}"
-                            BorderBrush="{StaticResource Border.Subtle}" BorderThickness="1">
-                        <Ellipse x:Name="Thumb" Width="12" Height="12" Fill="{StaticResource Text.Secondary}" HorizontalAlignment="Left" Margin="3,0,0,0"/>
-                    </Border>
+                    <Grid Width="40" Height="22">
+                        <!-- Halo without a blur effect: lists show many switches at once. -->
+                        <Border x:Name="Halo" Margin="-3" CornerRadius="14" Background="{StaticResource Accent.Primary}" Opacity="0" IsHitTestVisible="False"/>
+                        <Border x:Name="Track" CornerRadius="11" Background="{StaticResource Bg.Elevated}" BorderBrush="#26FFFFFF" BorderThickness="1">
+                            <Ellipse x:Name="Thumb" Width="14" Height="14" Fill="{StaticResource Text.Secondary}" HorizontalAlignment="Left" Margin="3,0,0,0"/>
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Track" Property="Background" Value="{StaticResource Accent.Primary}"/>
+                            <Setter TargetName="Track" Property="Background" Value="{StaticResource Accent.Gradient}"/>
+                            <Setter TargetName="Halo" Property="Opacity" Value="0.22"/>
                             <Setter TargetName="Thumb" Property="Fill" Value="{StaticResource Text.Primary}"/>
                             <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
                             <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0"/>
@@ -78,16 +111,21 @@
 
     <!-- Old name kept for existing views; same switch look on a CheckBox. -->
     <Style x:Key="ToggleSwitch" TargetType="CheckBox">
+        <Setter Property="ctl:Fx.Slide" Value="True"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
-                    <Border x:Name="Track" Width="36" Height="20" CornerRadius="10" Background="{StaticResource Bg.Elevated}"
-                            BorderBrush="{StaticResource Border.Subtle}" BorderThickness="1">
-                        <Ellipse x:Name="Thumb" Width="12" Height="12" Fill="{StaticResource Text.Secondary}" HorizontalAlignment="Left" Margin="3,0,0,0"/>
-                    </Border>
+                    <Grid Width="40" Height="22">
+                        <!-- Halo without a blur effect: lists show many switches at once. -->
+                        <Border x:Name="Halo" Margin="-3" CornerRadius="14" Background="{StaticResource Accent.Primary}" Opacity="0" IsHitTestVisible="False"/>
+                        <Border x:Name="Track" CornerRadius="11" Background="{StaticResource Bg.Elevated}" BorderBrush="#26FFFFFF" BorderThickness="1">
+                            <Ellipse x:Name="Thumb" Width="14" Height="14" Fill="{StaticResource Text.Secondary}" HorizontalAlignment="Left" Margin="3,0,0,0"/>
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Track" Property="Background" Value="{StaticResource Accent.Primary}"/>
+                            <Setter TargetName="Track" Property="Background" Value="{StaticResource Accent.Gradient}"/>
+                            <Setter TargetName="Halo" Property="Opacity" Value="0.22"/>
                             <Setter TargetName="Thumb" Property="Fill" Value="{StaticResource Text.Primary}"/>
                             <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
                             <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0"/>
@@ -110,8 +148,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <StackPanel Orientation="Horizontal" Background="Transparent">
-                        <Border x:Name="Box" Width="18" Height="18" CornerRadius="4" Background="{StaticResource Bg.Elevated}"
-                                BorderBrush="{StaticResource Border.Subtle}" BorderThickness="1" VerticalAlignment="Center">
+                        <Border x:Name="Box" Width="18" Height="18" CornerRadius="5" Background="#14FFFFFF"
+                                BorderBrush="#47FFFFFF" BorderThickness="1" VerticalAlignment="Center">
                             <TextBlock x:Name="Tick" Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="12" Visibility="Collapsed"
                                        Foreground="{StaticResource Text.Primary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -119,7 +157,7 @@
                     </StackPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Box" Property="Background" Value="{StaticResource Accent.Primary}"/>
+                            <Setter TargetName="Box" Property="Background" Value="{StaticResource Accent.Gradient}"/>
                             <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
@@ -164,10 +202,10 @@
     </Style>
 
     <Style TargetType="TextBox">
-        <Setter Property="Background" Value="{StaticResource Bg.Secondary}"/>
+        <Setter Property="Background" Value="#66080A12"/>
         <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
         <Setter Property="CaretBrush" Value="{StaticResource Text.Primary}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource Border.Subtle}"/>
+        <Setter Property="BorderBrush" Value="#24FFFFFF"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="8,6"/>
         <Setter Property="Template">
@@ -322,11 +360,62 @@
         </Setter>
     </Style>
 
+    <Style TargetType="ProgressBar">
+        <Setter Property="Height" Value="6"/>
+        <Setter Property="Background" Value="#14FFFFFF"/>
+        <Setter Property="Foreground" Value="{StaticResource Accent.Cool}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid>
+                        <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="3"/>
+                        <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="3" HorizontalAlignment="Left"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="Expander">
+        <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Expander">
+                    <DockPanel>
+                        <ToggleButton DockPanel.Dock="Top" IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                      Foreground="{TemplateBinding Foreground}" AutomationProperties.Name="{TemplateBinding AutomationProperties.Name}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="Box" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="6" Padding="2">
+                                        <DockPanel>
+                                            <TextBlock x:Name="Arrow" Text="&#xE76C;" FontFamily="{StaticResource IconFont}" FontSize="10" Width="18" VerticalAlignment="Center" TextAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource Accent.Light}"/>
+                                            <ContentPresenter VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Arrow" Property="Text" Value="&#xE70D;"/></Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Background" Value="#0FFFFFFF"/></Trigger>
+                                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Text.Primary}"/></Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter x:Name="Body" Visibility="Collapsed"/>
+                    </DockPanel>
+                    <ControlTemplate.Triggers><Trigger Property="IsExpanded" Value="True"><Setter TargetName="Body" Property="Visibility" Value="Visible"/></Trigger></ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Slim scroll bars -->
     <Style x:Key="ScrollThumb" TargetType="Thumb">
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="Thumb"><Border CornerRadius="4" Background="{StaticResource Border.Subtle}" Margin="2"/></ControlTemplate>
+                <ControlTemplate TargetType="Thumb">
+                    <Border x:Name="Bar" CornerRadius="3" Background="#24FFFFFF" Margin="2"/>
+                    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bar" Property="Background" Value="{StaticResource Accent.Primary}"/></Trigger></ControlTemplate.Triggers>
+                </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
@@ -338,7 +427,8 @@
         </Setter>
     </Style>
     <Style TargetType="ScrollBar">
-        <Setter Property="Width" Value="10"/>
+        <Setter Property="Width" Value="9"/>
+        <Setter Property="MinWidth" Value="0"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -354,7 +444,8 @@
         <Style.Triggers>
             <Trigger Property="Orientation" Value="Horizontal">
                 <Setter Property="Width" Value="Auto"/>
-                <Setter Property="Height" Value="10"/>
+                <Setter Property="Height" Value="9"/>
+                <Setter Property="MinHeight" Value="0"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="ScrollBar">

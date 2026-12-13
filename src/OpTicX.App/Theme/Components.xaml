@@ -7,8 +7,54 @@
         <Setter Property="Background" Value="{StaticResource Card.Fill}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Card.Border}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="CornerRadius" Value="14"/>
         <Setter Property="Padding" Value="16"/>
+    </Style>
+    <!-- Card inside a list: the border lights up under the mouse; Fx.Lift on its container raises it 2 px. -->
+    <Style x:Key="HoverCard" TargetType="Border" BasedOn="{StaticResource Card}">
+        <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{StaticResource Border.Hot}"/></Trigger></Style.Triggers>
+    </Style>
+    <!-- Card over a dimmed page: opaque, with a deep shadow. -->
+    <Style x:Key="OverlayCard" TargetType="Border" BasedOn="{StaticResource Card}">
+        <Setter Property="Background" Value="{StaticResource Bg.Card}"/>
+        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="Effect"><Setter.Value><DropShadowEffect BlurRadius="40" ShadowDepth="10" Direction="270" Opacity="0.7" Color="#000000"/></Setter.Value></Setter>
+    </Style>
+    <!-- Light on a card's top edge in the Foreground colour. Put it first in a Grid inside the card; the negative margin undoes the card's padding. -->
+    <Style x:Key="TopGlow" TargetType="Control">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="Margin" Value="-17,-17,-17,0"/>
+        <Setter Property="Foreground" Value="{StaticResource Accent.Primary}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Control">
+                    <Grid>
+                        <Border Height="70" Background="{TemplateBinding Foreground}" OpacityMask="{StaticResource Mask.Glow}" Opacity="0.2"/>
+                        <Border Height="2" Margin="10,0" VerticalAlignment="Top" Background="{TemplateBinding Foreground}" OpacityMask="{StaticResource Mask.Line}"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Rounded tile with an icon at the left of a card or row. -->
+    <Style x:Key="IconTile" TargetType="Border">
+        <Setter Property="Width" Value="34"/>
+        <Setter Property="Height" Value="34"/>
+        <Setter Property="CornerRadius" Value="9"/>
+        <Setter Property="Background" Value="#1F8B5CF6"/>
+        <Setter Property="BorderBrush" Value="#338B5CF6"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="Margin" Value="0,0,12,0"/>
+    </Style>
+    <Style x:Key="IconTileGlyph" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="Foreground" Value="{StaticResource Accent.Light}"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
     <!-- Small caps label over a group (sidebar sections, card headers). -->
@@ -16,6 +62,8 @@
         <Setter Property="FontSize" Value="11"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
+        <!-- Only Segoe UI has these small caps. -->
+        <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="Typography.Capitals" Value="AllSmallCaps"/>
         <Setter Property="TextWrapping" Value="NoWrap"/>
     </Style>
@@ -26,8 +74,9 @@
         <Setter Property="Margin" Value="0,0,0,4"/>
     </Style>
     <Style x:Key="PageTitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="24"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontFamily" Value="{StaticResource Font.Title}"/>
+        <Setter Property="FontSize" Value="26"/>
+        <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
     </Style>
     <Style x:Key="PageSubtitle" TargetType="TextBlock">
@@ -35,16 +84,19 @@
         <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
     </Style>
     <Style x:Key="CardTitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontFamily" Value="{StaticResource Font.Title}"/>
+        <Setter Property="FontSize" Value="15"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
     </Style>
 
     <!-- Status text plus colour: the colour never carries the meaning alone. -->
     <ControlTemplate x:Key="TagTemplate" TargetType="ctl:TagBase">
-        <Border BorderBrush="{TemplateBinding Foreground}" BorderThickness="1" CornerRadius="10" Padding="8,2">
-            <TextBlock Text="{TemplateBinding Text}" Foreground="{TemplateBinding Foreground}" FontSize="12" TextWrapping="NoWrap"/>
-        </Border>
+        <Grid>
+            <Border Background="{TemplateBinding Foreground}" CornerRadius="10" Opacity="0.14"/>
+            <Border BorderBrush="{TemplateBinding Foreground}" BorderThickness="1" CornerRadius="10" Opacity="0.3"/>
+            <TextBlock Text="{TemplateBinding Text}" Foreground="{TemplateBinding Foreground}" FontSize="12" TextWrapping="NoWrap" Margin="9,2,9,3"/>
+        </Grid>
     </ControlTemplate>
     <Style TargetType="ctl:StatusTag">
         <Setter Property="IsTabStop" Value="False"/>
@@ -66,7 +118,7 @@
                             <TextBlock Text="{TemplateBinding Icon}" FontFamily="{StaticResource IconFont}" FontSize="24"
                                        Foreground="{StaticResource Text.Secondary}" Margin="0,0,0,8"/>
                             <TextBlock Text="{TemplateBinding Title}" Style="{StaticResource CardTitle}"/>
-                            <Border BorderBrush="{StaticResource Text.Secondary}" BorderThickness="1" CornerRadius="10" Padding="8,2"
+                            <Border Background="#14FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" CornerRadius="10" Padding="8,2"
                                     HorizontalAlignment="Left" Margin="0,8,0,0">
                                 <TextBlock Text="{DynamicResource Common.Pending}" FontSize="12" Foreground="{StaticResource Text.Secondary}" TextWrapping="NoWrap"/>
                             </Border>

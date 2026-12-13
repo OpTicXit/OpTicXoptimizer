@@ -5,9 +5,15 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="B2V"/>
         <Style x:Key="BigNumber" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="32"/>
+            <Setter Property="FontFamily" Value="{StaticResource Font.Title}"/>
+            <Setter Property="FontSize" Value="30"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        </Style>
+        <Style x:Key="Zone" TargetType="Path">
+            <Setter Property="Fill" Value="#14FFFFFF"/>
+            <Setter Property="Stroke" Value="#33FFFFFF"/>
+            <Setter Property="StrokeThickness" Value="1.2"/>
         </Style>
         <Style x:Key="Caption" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
@@ -54,7 +60,7 @@
                 <Grid>
                     <!-- Polling-rate ring: 125 Hz a quarter, 1000 Hz or more full. -->
                     <StackPanel HorizontalAlignment="Left" Margin="12,0,0,0" VerticalAlignment="Center">
-                        <ctl:RingGauge Ticks="32" Width="150" Height="150" Value="{Binding HzValue}" Label="{Binding HzText}" Caption="{DynamicResource Mouse.Rate}"
+                        <ctl:RingGauge Open="True" Width="150" Height="150" Value="{Binding HzValue}" Label="{Binding HzText}" Caption="{DynamicResource Mouse.Rate}"
                                        AutomationProperties.Name="{Binding HzText}"/>
                         <TextBlock Text="125 · 250 · 500 · 1000+" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,-12,0,0"/>
                     </StackPanel>
@@ -114,20 +120,75 @@
                 <TextBlock Text="{DynamicResource Mouse.CheckIntro}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,12"/>
                 <!-- Click every button and turn the wheel inside this area. -->
                 <Border x:Name="CheckArea" Style="{StaticResource Card}" Height="300" Padding="12,8" Margin="0,0,0,12" Background="Transparent" Focusable="True"
-                        MouseDown="CheckArea_MouseDown" MouseUp="CheckArea_MouseUp" MouseWheel="CheckArea_MouseWheel" ContextMenuOpening="CheckArea_ContextMenuOpening"
+                        MouseDown="CheckArea_MouseDown" MouseUp="CheckArea_MouseUp" MouseWheel="CheckArea_MouseWheel" MouseLeave="CheckArea_MouseLeave" ContextMenuOpening="CheckArea_ContextMenuOpening"
                         AutomationProperties.Name="{DynamicResource Mouse.CheckArea}">
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Mouse.CheckArea}" Style="{StaticResource Caption}" HorizontalAlignment="Center" TextWrapping="Wrap"/>
                         <!-- Drawn mouse; each numbered callout lights up once that button was pressed. -->
                         <Viewbox IsHitTestVisible="False">
                             <Grid Width="300" Height="262">
-                                <Path Stroke="{StaticResource Border.Subtle}" StrokeThickness="2" Fill="{StaticResource Bg.Elevated}"
-                                      Data="M150,20 C95,20 90,70 90,110 L90,180 C90,232 120,252 150,252 C180,252 210,232 210,180 L210,110 C210,70 205,20 150,20 Z"/>
-                                <Path Stroke="{StaticResource Border.Subtle}" StrokeThickness="2" Data="M150,20 L150,100 M91,104 C120,96 180,96 209,104"/>
-                                <Rectangle Width="14" Height="32" RadiusX="7" RadiusY="7" Fill="{StaticResource Bg.Main}" Stroke="{StaticResource Accent.Primary}" StrokeThickness="1.5"
-                                           HorizontalAlignment="Left" VerticalAlignment="Top" Margin="143,42,0,0"/>
-                                <Rectangle Width="7" Height="22" RadiusX="3" RadiusY="3" Fill="{StaticResource Border.Subtle}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="86,120,0,0"/>
-                                <Rectangle Width="7" Height="22" RadiusX="3" RadiusY="3" Fill="{StaticResource Border.Subtle}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="86,148,0,0"/>
+                                <!-- Right-handed shell, then one path per button: violet once it worked, cyan while it is down. -->
+                                <Path Data="M150,12 C110,12 94,40 90,84 C88,106 83,122 84,150 C86,206 110,252 152,252 C196,252 217,208 216,156 C215,126 208,108 207,84 C204,40 190,12 150,12 Z" Fill="{StaticResource Accent.Primary}" Opacity="0.35">
+                                    <Path.Effect><BlurEffect Radius="26"/></Path.Effect>
+                                </Path>
+                                <Path Data="M150,12 C110,12 94,40 90,84 C88,106 83,122 84,150 C86,206 110,252 152,252 C196,252 217,208 216,156 C215,126 208,108 207,84 C204,40 190,12 150,12 Z" Stroke="#4DFFFFFF" StrokeThickness="1.5">
+                                    <Path.Fill><LinearGradientBrush StartPoint="0.2,0" EndPoint="0.8,1"><GradientStop Color="#23273B" Offset="0"/><GradientStop Color="#141726" Offset="0.6"/><GradientStop Color="#0D0F1A" Offset="1"/></LinearGradientBrush></Path.Fill>
+                                </Path>
+                                <Path Data="M98,122 C118,112 180,112 203,122 C208,176 196,236 152,238 C112,236 96,178 98,122 Z" Fill="#0AFFFFFF"/>
+                                <Path Data="M112,214 C124,236 178,238 192,212" Stroke="{StaticResource Accent.Cool}" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <Path Data="M146,17 C115,18 100,44 96,86 L94,108 C110,102 128,100 146,100 Z">
+                                    <Path.Style>
+                                        <Style TargetType="Path" BasedOn="{StaticResource Zone}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Spots[0].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="#598B5CF6"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Held}" Value="Left"><Setter Property="Fill" Value="#B306B6D4"/><Setter Property="Stroke" Value="#67E8F9"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                                <Path Data="M154,17 C184,18 198,44 202,86 L204,108 C189,102 171,100 154,100 Z">
+                                    <Path.Style>
+                                        <Style TargetType="Path" BasedOn="{StaticResource Zone}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Spots[1].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="#598B5CF6"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Held}" Value="Right"><Setter Property="Fill" Value="#B306B6D4"/><Setter Property="Stroke" Value="#67E8F9"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                                <Path Data="M87,118 C84,126 83,134 83,143 L91,143 C91,134 92,126 95,119 Z">
+                                    <Path.Style>
+                                        <Style TargetType="Path" BasedOn="{StaticResource Zone}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Spots[3].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="#598B5CF6"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Held}" Value="XButton2"><Setter Property="Fill" Value="#B306B6D4"/><Setter Property="Stroke" Value="#67E8F9"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                                <Path Data="M83,148 C83,157 84,165 86,173 L94,171 C92,163 91,156 91,148 Z">
+                                    <Path.Style>
+                                        <Style TargetType="Path" BasedOn="{StaticResource Zone}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Spots[4].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="#598B5CF6"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Held}" Value="XButton1"><Setter Property="Fill" Value="#B306B6D4"/><Setter Property="Stroke" Value="#67E8F9"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                                <Path Data="M150,34 C156,34 159,38 159,44 L159,74 C159,80 156,84 150,84 C144,84 141,80 141,74 L141,44 C141,38 144,34 150,34 Z">
+                                    <Path.Style>
+                                        <Style TargetType="Path" BasedOn="{StaticResource Zone}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Spots[2].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="#598B5CF6"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Spots[5].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="#598B5CF6"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Held}" Value="Middle"><Setter Property="Fill" Value="#B306B6D4"/><Setter Property="Stroke" Value="#67E8F9"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                                <Path Data="M145,48 L155,48 M145,55 L155,55 M145,62 L155,62 M145,69 L155,69" Stroke="#80FFFFFF" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <Rectangle x:Name="WheelFlash" Opacity="0" Width="18" Height="50" RadiusX="9" RadiusY="9" Fill="{StaticResource Accent.Cyan}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="141,34,0,0"/>
                                 <ItemsControl ItemsSource="{Binding Spots}" IsTabStop="False">
                                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><Canvas/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>

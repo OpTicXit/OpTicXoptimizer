@@ -60,7 +60,12 @@ namespace OpTicX.App.Views
         // Maintenance check: buttons and wheel inside the area (no hook needed; WPF already reports them).
         void CheckArea_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) { CheckArea.Focus(); Vm?.ButtonDown(e.ChangedButton.ToString(), e.Timestamp); e.Handled = true; }
         void CheckArea_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e) { Vm?.ButtonUp(e.ChangedButton.ToString(), e.Timestamp); e.Handled = true; }
-        void CheckArea_MouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e) { Vm?.WheelMoved(e.Delta); e.Handled = true; }
+        void CheckArea_MouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+        {
+            Vm?.WheelMoved(e.Delta); e.Handled = true;
+            if (Controls.Motion.Enabled) WheelFlash.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(450)));
+        }
+        void CheckArea_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e) { if (Vm != null) Vm.Held = null; }
         void CheckArea_ContextMenuOpening(object sender, ContextMenuEventArgs e) => e.Handled = true;
     }
 }

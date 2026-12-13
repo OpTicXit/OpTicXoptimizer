@@ -4,46 +4,51 @@
         Title="OpTicXoptimizer" Width="620" Height="280"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen" ShowInTaskbar="False" Topmost="True">
-    <!-- Intro: the brand logo (geometry from Theme/Brand.xaml) assembles piece by piece. ~1.9 s; a click or a key skips it. -->
+    <!-- Intro: the brand logo (geometry from Theme/Brand.xaml) assembles piece by piece. ~1.7 s; a click or a key skips it. -->
     <Window.Resources>
         <ResourceDictionary>
         <!-- Merged here so the window also works without the app's resources (tests). -->
         <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/OpTicXoptimizer;component/Theme/Brand.xaml"/></ResourceDictionary.MergedDictionaries>
-        <CubicEase x:Key="Out" EasingMode="EaseOut"/>
+        <!-- Close to cubic-bezier(0.16, 1, 0.3, 1). -->
+        <ExponentialEase x:Key="Out" EasingMode="EaseOut" Exponent="6"/>
         <Storyboard x:Key="Play">
             <!-- Panel: fade in and a slight zoom. -->
             <DoubleAnimation Storyboard.TargetName="Panel" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.35" EasingFunction="{StaticResource Out}"/>
             <DoubleAnimation Storyboard.TargetName="PanelScale" Storyboard.TargetProperty="ScaleX" From="0.96" To="1" Duration="0:0:0.45" EasingFunction="{StaticResource Out}"/>
             <DoubleAnimation Storyboard.TargetName="PanelScale" Storyboard.TargetProperty="ScaleY" From="0.96" To="1" Duration="0:0:0.45" EasingFunction="{StaticResource Out}"/>
             <!-- The four facets fly in from their own side, one after another. -->
-            <DoubleAnimation Storyboard.TargetName="FacetTop" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.15" Duration="0:0:0.3"/>
-            <DoubleAnimation Storyboard.TargetName="TopMove" Storyboard.TargetProperty="Y" From="-60" To="0" BeginTime="0:0:0.15" Duration="0:0:0.5"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.4"/></DoubleAnimation.EasingFunction></DoubleAnimation>
-            <DoubleAnimation Storyboard.TargetName="FacetRight" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.25" Duration="0:0:0.3"/>
-            <DoubleAnimation Storyboard.TargetName="RightMove" Storyboard.TargetProperty="X" From="60" To="0" BeginTime="0:0:0.25" Duration="0:0:0.5"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.4"/></DoubleAnimation.EasingFunction></DoubleAnimation>
-            <DoubleAnimation Storyboard.TargetName="FacetBottom" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.35" Duration="0:0:0.3"/>
-            <DoubleAnimation Storyboard.TargetName="BottomMove" Storyboard.TargetProperty="Y" From="60" To="0" BeginTime="0:0:0.35" Duration="0:0:0.5"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.4"/></DoubleAnimation.EasingFunction></DoubleAnimation>
-            <DoubleAnimation Storyboard.TargetName="FacetLeft" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.45" Duration="0:0:0.3"/>
-            <DoubleAnimation Storyboard.TargetName="LeftMove" Storyboard.TargetProperty="X" From="-60" To="0" BeginTime="0:0:0.45" Duration="0:0:0.5"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.4"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="FacetTop" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.10" Duration="0:0:0.25"/>
+            <DoubleAnimation Storyboard.TargetName="TopMove" Storyboard.TargetProperty="Y" From="-60" To="0" BeginTime="0:0:0.10" Duration="0:0:0.45"><DoubleAnimation.EasingFunction><ExponentialEase EasingMode="EaseOut" Exponent="6"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="FacetRight" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.17" Duration="0:0:0.25"/>
+            <DoubleAnimation Storyboard.TargetName="RightMove" Storyboard.TargetProperty="X" From="60" To="0" BeginTime="0:0:0.17" Duration="0:0:0.45"><DoubleAnimation.EasingFunction><ExponentialEase EasingMode="EaseOut" Exponent="6"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="FacetBottom" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.24" Duration="0:0:0.25"/>
+            <DoubleAnimation Storyboard.TargetName="BottomMove" Storyboard.TargetProperty="Y" From="60" To="0" BeginTime="0:0:0.24" Duration="0:0:0.45"><DoubleAnimation.EasingFunction><ExponentialEase EasingMode="EaseOut" Exponent="6"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="FacetLeft" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.31" Duration="0:0:0.25"/>
+            <DoubleAnimation Storyboard.TargetName="LeftMove" Storyboard.TargetProperty="X" From="-60" To="0" BeginTime="0:0:0.31" Duration="0:0:0.45"><DoubleAnimation.EasingFunction><ExponentialEase EasingMode="EaseOut" Exponent="6"/></DoubleAnimation.EasingFunction></DoubleAnimation>
             <!-- When the diamond closes: a blue glow flash that settles. -->
             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity">
-                <LinearDoubleKeyFrame KeyTime="0:0:0.9" Value="0"/>
-                <EasingDoubleKeyFrame KeyTime="0:0:1.05" Value="1" EasingFunction="{StaticResource Out}"/>
-                <EasingDoubleKeyFrame KeyTime="0:0:1.6" Value="0.45" EasingFunction="{StaticResource Out}"/>
+                <LinearDoubleKeyFrame KeyTime="0:0:0.7" Value="0"/>
+                <EasingDoubleKeyFrame KeyTime="0:0:0.85" Value="1" EasingFunction="{StaticResource Out}"/>
+                <EasingDoubleKeyFrame KeyTime="0:0:1.4" Value="0.45" EasingFunction="{StaticResource Out}"/>
             </DoubleAnimationUsingKeyFrames>
             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Glow" Storyboard.TargetProperty="BlurRadius">
-                <LinearDoubleKeyFrame KeyTime="0:0:0.9" Value="0"/>
-                <EasingDoubleKeyFrame KeyTime="0:0:1.05" Value="40" EasingFunction="{StaticResource Out}"/>
-                <EasingDoubleKeyFrame KeyTime="0:0:1.6" Value="18" EasingFunction="{StaticResource Out}"/>
+                <LinearDoubleKeyFrame KeyTime="0:0:0.7" Value="0"/>
+                <EasingDoubleKeyFrame KeyTime="0:0:0.85" Value="40" EasingFunction="{StaticResource Out}"/>
+                <EasingDoubleKeyFrame KeyTime="0:0:1.4" Value="18" EasingFunction="{StaticResource Out}"/>
             </DoubleAnimationUsingKeyFrames>
+            <!-- Ambient halo: opens behind the logo as the last piece fits. -->
+            <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.7" Duration="0:0:0.6" EasingFunction="{StaticResource Out}"/>
+            <DoubleAnimation Storyboard.TargetName="HaloScale" Storyboard.TargetProperty="ScaleX" From="0.5" To="1" BeginTime="0:0:0.7" Duration="0:0:0.9" EasingFunction="{StaticResource Out}"/>
+            <DoubleAnimation Storyboard.TargetName="HaloScale" Storyboard.TargetProperty="ScaleY" From="0.5" To="1" BeginTime="0:0:0.7" Duration="0:0:0.9" EasingFunction="{StaticResource Out}"/>
             <!-- "OpTic" is revealed left to right by moving the edge of its opacity mask. -->
-            <DoubleAnimation Storyboard.TargetName="RevealA" Storyboard.TargetProperty="Offset" From="-0.08" To="1" BeginTime="0:0:0.75" Duration="0:0:0.5" EasingFunction="{StaticResource Out}"/>
-            <DoubleAnimation Storyboard.TargetName="RevealB" Storyboard.TargetProperty="Offset" From="0" To="1.08" BeginTime="0:0:0.75" Duration="0:0:0.5" EasingFunction="{StaticResource Out}"/>
+            <DoubleAnimation Storyboard.TargetName="RevealA" Storyboard.TargetProperty="Offset" From="-0.08" To="1" BeginTime="0:0:0.9" Duration="0:0:0.35" EasingFunction="{StaticResource Out}"/>
+            <DoubleAnimation Storyboard.TargetName="RevealB" Storyboard.TargetProperty="Offset" From="0" To="1.08" BeginTime="0:0:0.9" Duration="0:0:0.35" EasingFunction="{StaticResource Out}"/>
             <!-- The blue X lands last, with a small bounce. -->
             <DoubleAnimation Storyboard.TargetName="LetterX" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:1.15" Duration="0:0:0.15"/>
-            <DoubleAnimation Storyboard.TargetName="XScale" Storyboard.TargetProperty="ScaleX" From="0.3" To="1" BeginTime="0:0:1.15" Duration="0:0:0.45"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.7"/></DoubleAnimation.EasingFunction></DoubleAnimation>
-            <DoubleAnimation Storyboard.TargetName="XScale" Storyboard.TargetProperty="ScaleY" From="0.3" To="1" BeginTime="0:0:1.15" Duration="0:0:0.45"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.7"/></DoubleAnimation.EasingFunction></DoubleAnimation>
-            <!-- One light sweep across the panel. -->
-            <DoubleAnimation Storyboard.TargetName="SweepMove" Storyboard.TargetProperty="X" From="-200" To="700" BeginTime="0:0:1.3" Duration="0:0:0.6"><DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="XScale" Storyboard.TargetProperty="ScaleX" From="0.3" To="1" BeginTime="0:0:1.15" Duration="0:0:0.4"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.7"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="XScale" Storyboard.TargetProperty="ScaleY" From="0.3" To="1" BeginTime="0:0:1.15" Duration="0:0:0.4"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.7"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+            <!-- One thin flash of light across the panel. -->
+            <DoubleAnimation Storyboard.TargetName="SweepMove" Storyboard.TargetProperty="X" From="-200" To="700" BeginTime="0:0:1.35" Duration="0:0:0.35"><DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
         </Storyboard>
         <!-- Loading spinner: turns until the intro closes, so a slow start never looks like a hang. -->
         <Storyboard x:Key="Spin">
@@ -52,16 +57,24 @@
         </ResourceDictionary>
     </Window.Resources>
 
-    <Border x:Name="Panel" Margin="30" CornerRadius="16" BorderThickness="1" BorderBrush="#2A3A66" ClipToBounds="True" Opacity="0" RenderTransformOrigin="0.5,0.5">
+    <Border x:Name="Panel" Margin="30" CornerRadius="16" BorderThickness="1" BorderBrush="#33FFFFFF" ClipToBounds="True" Opacity="0" RenderTransformOrigin="0.5,0.5">
         <Border.RenderTransform><ScaleTransform x:Name="PanelScale" ScaleX="0.96" ScaleY="0.96"/></Border.RenderTransform>
         <Border.Background>
             <RadialGradientBrush Center="0.35,0.5" GradientOrigin="0.35,0.5" RadiusX="0.8" RadiusY="1.2">
-                <GradientStop Color="#12204A" Offset="0"/>
-                <GradientStop Color="#080D1B" Offset="1"/>
+                <GradientStop Color="#1A1840" Offset="0"/>
+                <GradientStop Color="#08090E" Offset="1"/>
             </RadialGradientBrush>
         </Border.Background>
         <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="0" Opacity="0.6" Color="#000000"/></Border.Effect>
         <Grid>
+            <Ellipse x:Name="Halo" Width="420" Height="420" Margin="-98,-100,0,-100" HorizontalAlignment="Left" VerticalAlignment="Center" Opacity="0" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+                <Ellipse.RenderTransform><ScaleTransform x:Name="HaloScale" ScaleX="0.5" ScaleY="0.5"/></Ellipse.RenderTransform>
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#738B5CF6" Offset="0"/><GradientStop Color="#2E06B6D4" Offset="0.45"/><GradientStop Color="#0006B6D4" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
             <Viewbox Width="420" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <!-- Same layout as Brand.LogoDarkDrawing: box 600x130, isotype x1.2 at (0,5), letters at (140,5). -->
                 <Canvas Width="600" Height="130">
@@ -117,7 +130,7 @@
                 </Ellipse.Stroke>
                 <Ellipse.RenderTransform><RotateTransform x:Name="SpinTurn"/></Ellipse.RenderTransform>
             </Ellipse>
-            <Rectangle Width="120" HorizontalAlignment="Left" IsHitTestVisible="False">
+            <Rectangle Width="90" HorizontalAlignment="Left" IsHitTestVisible="False">
                 <Rectangle.RenderTransform>
                     <TransformGroup>
                         <SkewTransform AngleX="-20"/>
@@ -127,7 +140,9 @@
                 <Rectangle.Fill>
                     <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
                         <GradientStop Color="#00FFFFFF" Offset="0"/>
-                        <GradientStop Color="#22FFFFFF" Offset="0.5"/>
+                        <GradientStop Color="#1AC4B5FD" Offset="0.4"/>
+                        <GradientStop Color="#8CFFFFFF" Offset="0.5"/>
+                        <GradientStop Color="#1A67E8F9" Offset="0.6"/>
                         <GradientStop Color="#00FFFFFF" Offset="1"/>
                     </LinearGradientBrush>
                 </Rectangle.Fill>

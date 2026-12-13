@@ -77,6 +77,9 @@
     <sys:String x:Key="Prof.Desc.extremo">Competitive plus CPU mitigations and core isolation turned off. With a warning.</sys:String>
     <sys:String x:Key="Prof.Desc.torneo">Extreme plus Defender, SmartScreen and silent UAC, and peripherals at 8000 Hz. With a warning.</sys:String>
     <sys:String x:Key="Prof.Desc.hardcore">Tournament plus UAC and Windows Update fully off. With a warning and typed confirmation.</sys:String>
+    <sys:String x:Key="Prof.Security">Security</sys:String>
+    <sys:String x:Key="Prof.Performance">Performance</sys:String>
+    <sys:String x:Key="Prof.Balance">Balance between security and performance</sys:String>
     <sys:String x:Key="Profiles.Title">Performance profiles</sys:String>
     <sys:String x:Key="Profiles.Subtitle">Adapt Windows to your needs with predefined settings</sys:String>
     <sys:String x:Key="Prof.Benefits.seguro">Improves capture, network and power without removing anything you use. Fine for laptops too.</sys:String>
@@ -555,10 +558,7 @@
     <sys:String x:Key="Nav.Log">Log</sys:String>
     <sys:String x:Key="Bar.None">No changes applied</sys:String>
     <sys:String x:Key="Bar.Applied">{0} tweaks applied</sys:String>
-    <sys:String x:Key="Bar.AppliedOf">{0} of {1}</sys:String>
-    <sys:String x:Key="SideCard.Profile">Profile</sys:String>
-    <sys:String x:Key="SideCard.Applied">Applied</sys:String>
-    <sys:String x:Key="SideCard.State">State</sys:String>
+    <sys:String x:Key="Bar.AppliedOf">{0} of {1} applied</sys:String>
     <sys:String x:Key="Home.LiveTitle">Live</sys:String>
     <sys:String x:Key="Net.Subtitle">Your connection status, DNS, ping and latency settings.</sys:String>
     <sys:String x:Key="Net.Connection">Your connection</sys:String>
@@ -908,7 +908,12 @@
     <sys:String x:Key="News.Close">Got it</sys:String>
     <sys:String x:Key="News.Open">View on GitHub</sys:String>
     <sys:String x:Key="News.Never">Do not show again</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">• PC analysis: measures temperature and works out the power and overclock limits for your PC.&#10;• Power: choose between the Windows recommendation and the OpTicXit plan, and compare the values.&#10;• New pages: Privacy, Services, Debloat, Programs, Cleanup, Repairs, Diagnostics and Log.&#10;• Catalog: more options and the benefit of each one.&#10;• Home: "To review" warns about heat, low space and errors.&#10;• BIOS: more entries, with benefits, drawbacks and how to go back.&#10;• Updates say before installing whether the PC will restart.</sys:String>
+    <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
+    <sys:String x:Key="News.Lines" xml:space="preserve">hardware|PC analysis|Measures temperature and works out the power and overclock limits for your PC.&#10;improved|Power|Choose between the Windows recommendation and the OpTicXit plan, and compare the values.&#10;new|New pages|Privacy, Services, Debloat, Programs, Cleanup, Repairs, Diagnostics and Log.&#10;improved|Catalog|More options and the benefit of each one.&#10;new|Home|"To review" warns about heat, low space and errors.&#10;bios|BIOS|More entries, with benefits, drawbacks and how to go back.&#10;improved|Updates|They say before installing whether the PC will restart.</sys:String>
+    <sys:String x:Key="News.Tag.new">NEW</sys:String>
+    <sys:String x:Key="News.Tag.improved">IMPROVED</sys:String>
+    <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
+    <sys:String x:Key="News.Tag.bios">BIOS</sys:String>
     <sys:String x:Key="Bios.Cat.all">All</sys:String>
     <sys:String x:Key="Bios.Cat.cpu">Processor</sys:String>
     <sys:String x:Key="Bios.Cat.memory">Memory</sys:String>

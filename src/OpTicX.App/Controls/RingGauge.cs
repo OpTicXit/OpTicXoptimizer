@@ -16,10 +16,16 @@ namespace OpTicX.App.Controls
             new FrameworkPropertyMetadata("", FrameworkPropertyMetadataOptions.AffectsRender));
         public static readonly DependencyProperty CaptionProperty = DependencyProperty.Register(nameof(Caption), typeof(string), typeof(RingGauge),
             new FrameworkPropertyMetadata("", FrameworkPropertyMetadataOptions.AffectsRender));
-        // Ticks > 0: an open 240° arc of radial ticks (lit up to Value) instead of the full ring.
-        public static readonly DependencyProperty TicksProperty = DependencyProperty.Register(nameof(Ticks), typeof(int), typeof(RingGauge),
-            new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.AffectsRender), v => (int)v >= 0 && (int)v <= 200);
-        public int Ticks { get => (int)GetValue(TicksProperty); set => SetValue(TicksProperty, value); }
+        // Open: a 240° arc from From to To with a glow and a lit tip, instead of the full ring.
+        public static readonly DependencyProperty OpenProperty = DependencyProperty.Register(nameof(Open), typeof(bool), typeof(RingGauge),
+            new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+        public static readonly DependencyProperty FromProperty = DependencyProperty.Register(nameof(From), typeof(Color), typeof(RingGauge),
+            new FrameworkPropertyMetadata(Color.FromRgb(0x06, 0xB6, 0xD4), FrameworkPropertyMetadataOptions.AffectsRender));
+        public static readonly DependencyProperty ToProperty = DependencyProperty.Register(nameof(To), typeof(Color), typeof(RingGauge),
+            new FrameworkPropertyMetadata(Color.FromRgb(0x8B, 0x5C, 0xF6), FrameworkPropertyMetadataOptions.AffectsRender));
+        public bool Open { get => (bool)GetValue(OpenProperty); set => SetValue(OpenProperty, value); }
+        public Color From { get => (Color)GetValue(FromProperty); set => SetValue(FromProperty, value); }
+        public Color To { get => (Color)GetValue(ToProperty); set => SetValue(ToProperty, value); }
         static readonly DependencyProperty ShownProperty = DependencyProperty.Register("Shown", typeof(double), typeof(RingGauge),
             new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
@@ -38,29 +44,54 @@ namespace OpTicX.App.Controls
         Brush Find(string key, Brush fallback) => TryFindResource(key) as Brush ?? fallback;
 
         FormattedText Text(string s, double size, Brush b, FontWeight w) =>
-            new FormattedText(s ?? "", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, w, FontStretches.Normal),
+            new FormattedText(s ?? "", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface(TryFindResource("Font.Title") as FontFamily ?? new FontFamily("Segoe UI"), FontStyles.Normal, w, FontStretches.Normal),
                 size, b, VisualTreeHelper.GetDpi(this).PixelsPerDip);
 
         static Color Lerp(Color a, Color b, double t) => Color.FromRgb((byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t));
 
-        void RenderTicks(DrawingContext dc, Point c, double size)
+        static Geometry Arc(Point c, double r, double from, double to)
         {
-            int n = Math.Max(2, Ticks);
-            double r = size / 2 - 2, len = Math.Max(6, size * 0.11), shown = (double)GetValue(ShownProperty);
-            var off = new Pen(new SolidColorBrush(Color.FromRgb(0x3A, 0x35, 0x55)), 3) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-            Color lo = Color.FromRgb(0x6A, 0x4B, 0xF5), hi = Color.FromRgb(0xD4, 0x6B, 0xFF);
-            for (int i = 0; i < n; i++)
+            Point At(double t) { double a = (-120 + 240 * t) * Math.PI / 180; return new Point(c.X + r * Math.Sin(a), c.Y - r * Math.Cos(a)); }
+            var geo = new StreamGeometry();
+            using (var ctx = geo.Open())
             {
-                double t = (double)i / (n - 1), a = (-120 + 240 * t) * Math.PI / 180;
-                var p1 = new Point(c.X + (r - len) * Math.Sin(a), c.Y - (r - len) * Math.Cos(a));
-                var p2 = new Point(c.X + r * Math.Sin(a), c.Y - r * Math.Cos(a));
-                var pen = shown > 0.001 && t <= shown ? new Pen(new SolidColorBrush(Lerp(lo, hi, t)), 3) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round } : off;
-                dc.DrawLine(pen, p1, p2);
+                ctx.BeginFigure(At(from), false, false);
+                ctx.ArcTo(At(to), new Size(r, r), 0, (to - from) * 240 > 180, SweepDirection.Clockwise, true, false);
             }
-            var label = Text(Label, size / 5.5, Find("Text.Primary", Brushes.White), FontWeights.SemiBold);
+            geo.Freeze();
+            return geo;
+        }
+
+        static Pen Round(Color c, double alpha, double thick) =>
+            new Pen(new SolidColorBrush(Color.FromArgb((byte)(255 * alpha), c.R, c.G, c.B)), thick) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+
+        void RenderArc(DrawingContext dc, Point c, double size)
+        {
+            double thick = size * 0.085, r = size / 2 - thick - 2, shown = (double)GetValue(ShownProperty);
+            dc.DrawGeometry(null, Round(Colors.White, 0.07, thick), Arc(c, r, 0, 1));
+            if (shown > 0.001)
+            {
+                // Glow: wider, fainter strokes under the arc; cheaper than a blur effect on every live reading.
+                for (int g = 3; g >= 1; g--) dc.DrawGeometry(null, Round(Lerp(From, To, shown / 2), 0.07, thick + g * size * 0.03), Arc(c, r, 0, shown));
+                // The gradient follows the arc: short flat pieces, rounded only at both ends.
+                int n = Math.Max(1, (int)Math.Ceiling(shown * 60));
+                dc.DrawGeometry(null, Round(From, 1, thick), Arc(c, r, 0, Math.Min(shown, 0.002)));
+                for (int i = 0; i < n; i++)
+                {
+                    double t0 = shown * i / n, t1 = Math.Min(shown, shown * (i + 1) / n + 0.003);
+                    dc.DrawGeometry(null, new Pen(new SolidColorBrush(Lerp(From, To, t0)), thick), Arc(c, r, t0, t1));
+                }
+                double a = (-120 + 240 * shown) * Math.PI / 180;
+                var tip = new Point(c.X + r * Math.Sin(a), c.Y - r * Math.Cos(a));
+                var end = Lerp(From, To, shown);
+                dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(0x38, end.R, end.G, end.B)), null, tip, thick * 1.1, thick * 1.1);
+                dc.DrawEllipse(new SolidColorBrush(end), null, tip, thick / 2, thick / 2);
+                dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(0xE6, 255, 255, 255)), null, tip, thick * 0.22, thick * 0.22);
+            }
+            var label = Text(Label, size / 4.8, Find("Text.Primary", Brushes.White), FontWeights.Bold);
             var caption = Text(Caption, 12, Find("Text.Secondary", Brushes.Gray), FontWeights.Normal);
-            dc.DrawText(label, new Point(c.X - label.Width / 2, c.Y - label.Height / 2));
-            if (!string.IsNullOrEmpty(Caption)) dc.DrawText(caption, new Point(c.X - caption.Width / 2, c.Y + label.Height / 2));
+            dc.DrawText(label, new Point(c.X - label.Width / 2, c.Y - label.Height / 2 - 2));
+            if (!string.IsNullOrEmpty(Caption)) dc.DrawText(caption, new Point(c.X - caption.Width / 2, c.Y + label.Height / 2 + 2));
         }
 
         protected override void OnRender(DrawingContext dc)
@@ -68,7 +99,7 @@ namespace OpTicX.App.Controls
             double size = Math.Min(ActualWidth, ActualHeight);
             if (size <= 8) return;
             var c = new Point(ActualWidth / 2, ActualHeight / 2);
-            if (Ticks > 0) { RenderTicks(dc, c, size); return; }
+            if (Open) { RenderArc(dc, c, size); return; }
             const double thick = 10;
             double r = size / 2 - thick / 2;
             var track = new Pen(Find("Bg.Elevated", Brushes.DimGray), thick);
@@ -76,7 +107,7 @@ namespace OpTicX.App.Controls
             double shown = (double)GetValue(ShownProperty);
             if (shown > 0.001)
             {
-                var pen = new Pen(Find("Accent.Gradient", Brushes.DeepSkyBlue), thick) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+                var pen = new Pen(Find("Accent.Cool", Brushes.DeepSkyBlue), thick) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
                 if (shown >= 0.999) dc.DrawEllipse(null, pen, c, r, r);
                 else
                 {

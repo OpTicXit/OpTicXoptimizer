@@ -16,13 +16,12 @@ public class ControlsTests
     });
 
     [Fact]
-    public void RingGauge_TickArc_Renders() => Sta.Run(() =>
+    public void RingGauge_OpenArc_Renders() => Sta.Run(() =>
     {
-        var g = new RingGauge { Ticks = 40, Value = 0.6, Label = "61 °C", Caption = "Temp", Width = 140, Height = 140 };
+        var g = new RingGauge { Open = true, Value = 0.6, Label = "61 °C", Caption = "Temp", Width = 140, Height = 140 };
         g.Measure(new System.Windows.Size(140, 140)); g.Arrange(new System.Windows.Rect(0, 0, 140, 140));
         var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap(140, 140, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
         bmp.Render(g);
-        Assert.Throws<ArgumentException>(() => g.Ticks = -1);
     });
 
     [Fact]
@@ -87,7 +86,7 @@ public class ControlsTests
         t.Resources.MergedDictionaries.Add(Sta.Load("Strings/Strings.es.xaml"));
         t.Status = RowStatus.Applied;
         Assert.Equal("Aplicada", t.Text);
-        Assert.Equal("#FF16D995", ((System.Windows.Media.SolidColorBrush)t.Foreground).Color.ToString());
+        Assert.Equal("#FF10B981", ((System.Windows.Media.SolidColorBrush)t.Foreground).Color.ToString());
         t.Status = RowStatus.NotCompatible;
         Assert.Equal(0.6, t.Opacity);
     });
