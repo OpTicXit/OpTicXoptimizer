@@ -8,6 +8,7 @@ using OpTicX.App.Infrastructure;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Changes;
 using OpTicX.Engine.Engine;
+using OpTicX.Engine.SystemAccess;
 using OpTicX.Engine.Tools;
 
 namespace OpTicX.App.ViewModels
@@ -341,6 +342,95 @@ namespace OpTicX.App.ViewModels
             try { ctx.Engine.SetValue(GameGpu.Change(exe, ctx.Registry), value, "game-gpu"); ok = true; }
             finally { ctx.Activity?.Append(value == Values.Absent ? ActivityKind.Revert : ActivityKind.Apply, Path.GetFileName(exe), ok, value); Read(); }
         }, () => Message = T("GameGpu.Done"));
+    }
+
+    /// <summary>How each device calls the processor (shared line or MSI) and which core answers. Every change asks first and needs a restore point.</summary>
+    public class InterruptsViewModel : ToolPageViewModel
+    {
+        readonly CliContext ctx;
+        readonly Action catalogChanged;
+        IReadOnlyList<InterruptDevice> devices = new InterruptDevice[0];
+        IReadOnlyList<CpuCore> cores = new CpuCore[0];
+        HashSet<string> changed = new HashSet<string>();
+
+        public InterruptsViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm, Action catalogChanged)
+            : base(Page.Interrupts, "Hardware", loc, runner, confirm) { this.ctx = ctx; this.catalogChanged = catalogChanged; }
+
+        public override IReadOnlyList<ToolAction> Actions => new[] { Act("Tool.Refresh", Load), Act("Interrupts.UndoAll", () => Undo(null)) };
+        protected override void Load() => Run(T("Tool.Loading"), Read);
+
+        void Read()
+        {
+            cores = ctx.Cores?.Invoke() ?? new CpuCore[0];
+            devices = ctx.InterruptUse == null ? new InterruptDevice[0] : Interrupts.List(ctx.Registry, ctx.InterruptUse);
+            changed = new HashSet<string>(devices.Where(d => Interrupts.SavedKeys(ctx.Engine, d.Instance).Count > 0).Select(d => d.Instance));
+        }
+
+        protected override IEnumerable<ToolRow> Build()
+        {
+            if (devices.Count == 0) { yield return new ToolRow { Title = T("Interrupts.None") }; yield break; }
+            foreach (var g in devices.GroupBy(d => d.Kind))
+            {
+                yield return new ToolRow { IsHeader = true, Title = T("Interrupts.Kind." + g.Key) };
+                foreach (var d in g) yield return Row(d);
+            }
+        }
+
+        ToolRow Row(InterruptDevice d)
+        {
+            var row = new ToolRow
+            {
+                Id = d.Instance, Title = d.Name, State = T(d.UsesMsi ? "Interrupts.Msi" : "Interrupts.Line"), StateKind = d.UsesMsi ? ToolState.Good : ToolState.None,
+                Note = T(d.UsesMsi ? "Interrupts.Msi.Note" : d.WaitsForRestart ? "Interrupts.Waits" : d.CanTurnOn ? "Interrupts.Line.Note" : "Interrupts.NoMsi"),
+                Detail = d.UsesMsi ? T("Interrupts.Count", d.Use.Irqs.Count) : "IRQ " + string.Join(", ", d.Use.Irqs),
+            };
+            var own = d.Policy == "4" ? CpuTopology.Processor(d.Mask) : null;
+            if (d.CanMove && cores.Count > 1)
+            {
+                var best = CpuTopology.Best(cores);
+                var slow = cores.Min(c => c.Efficiency) < cores.Max(c => c.Efficiency) ? cores.Min(c => c.Efficiency) : -1;
+                // Core 0 is left out: Windows already sends most of its own work there.
+                var options = cores.Skip(1).Select(c => new ToolOption { Id = c.First.ToString(CultureInfo.InvariantCulture),
+                    Label = T(c == best ? "Interrupts.Core.Best" : c.Efficiency == slow ? "Interrupts.Core.Slow" : "Interrupts.Core", c.Index) }).ToList();
+                options.Insert(0, new ToolOption { Id = "", Label = T("Interrupts.Core.Windows") });
+                var now = d.Policy != "4" ? "" : own?.ToString(CultureInfo.InvariantCulture) ?? "other";
+                if (options.All(o => o.Id != now)) options.Add(new ToolOption { Id = now, Label = T("Interrupts.Core.Other") });
+                row.Options = options;
+                row.Option = options.First(o => o.Id == now);
+                row.Picked = v => { if (v == "other") Render(); else Change(d, v == "" ? "Interrupts.Core.Windows" : "Interrupts.Core.Move", () => Interrupts.Move(ctx.Engine, d.Instance, v == "" ? (int?)null : int.Parse(v, CultureInfo.InvariantCulture), ctx.Registry)); };
+            }
+            var actions = new List<ToolAction>();
+            if (d.CanTurnOn) actions.Add(Act("Interrupts.TurnOn", () => Change(d, "Interrupts.TurnOn", () => Interrupts.TurnOnMsi(ctx.Engine, d.Instance, ctx.Registry))));
+            if (changed.Contains(d.Instance)) actions.Add(Act("Services.Undo", () => Undo(d.Instance)));
+            row.Actions = actions;
+            return row;
+        }
+
+        void Change(InterruptDevice d, string what, Action work)
+        {
+            if (!Ask(T("Interrupts.Confirm", d.Name, T(what), T("Interrupts.Risk." + d.Kind)))) { Render(); return; }
+            var point = false;
+            Run(T("Interrupts.Working"), () =>
+            {
+                // No way back from a PC that does not start without it: nothing is written when it fails.
+                point = ctx.CreateRestorePoint != null && ctx.CreateRestorePoint("OpTicXoptimizer", m => ctx.Log?.Invoke(m));
+                if (!point) return;
+                var ok = false;
+                try { work(); ok = true; }
+                finally { ctx.Activity?.Append(ActivityKind.Apply, d.Name, ok, "interrupts"); Read(); }
+            }, () => { Message = T(point ? "Interrupts.Done" : "Interrupts.NoPoint"); if (point) catalogChanged?.Invoke(); });
+        }
+
+        // instance null = every device.
+        void Undo(string instance)
+        {
+            var count = 0;
+            Run(T("Tool.Working"), () =>
+            {
+                try { foreach (var k in Interrupts.SavedKeys(ctx.Engine, instance)) { Interrupts.Undo(ctx.Engine, k, ctx.Registry); count++; } }
+                finally { if (count > 0) ctx.Activity?.Append(ActivityKind.Revert, "interrupts", true); Read(); }
+            }, () => { Message = T(count == 0 ? "Interrupts.Nothing" : "Interrupts.Done"); if (count > 0) catalogChanged?.Invoke(); });
+        }
     }
 
     public class RepairsViewModel : ToolPageViewModel

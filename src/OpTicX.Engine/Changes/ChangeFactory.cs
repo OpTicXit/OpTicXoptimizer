@@ -15,11 +15,14 @@ namespace OpTicX.Engine.Changes
 
         readonly ICommandRunner _trustedRunner;
         readonly Func<IEnumerable<string>> _presentInterfaces;
+        readonly Lazy<CpuCore> _otherCore;
 
         // trustedRunner runs services marked trusted-installer; null falls back to the normal runner.
         // presentInterfaces: GUIDs of the adapters Windows has now; null = NetworkInterface.GetAllNetworkInterfaces().
-        public ChangeFactory(IRegistry registry, ICommandRunner runner, ITaskScheduler scheduler, ICommandRunner trustedRunner = null, Func<IEnumerable<string>> presentInterfaces = null)
+        // cores: null = this PC's.
+        public ChangeFactory(IRegistry registry, ICommandRunner runner, ITaskScheduler scheduler, ICommandRunner trustedRunner = null, Func<IEnumerable<string>> presentInterfaces = null, Func<IReadOnlyList<CpuCore>> cores = null)
         {
+            _otherCore = new Lazy<CpuCore>(() => CpuTopology.Best((cores ?? CpuTopology.Read)()));
             _reg = registry; _runner = runner; _sched = scheduler; _trustedRunner = trustedRunner;
             _presentInterfaces = presentInterfaces ?? (() => System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().Select(n => n.Id));
         }
@@ -27,6 +30,8 @@ namespace OpTicX.Engine.Changes
         public IReadOnlyList<IChange> Create(TweakDefinition t)
         {
             var list = new List<IChange>();
+            // With a single core there is no other one to move to: the whole tweak is not compatible.
+            if (t.Changes != null && t.Changes.Any(c => c.Device?.Applied == OtherCore) && _otherCore.Value == null) return list;
             foreach (var c in t.Changes ?? new List<ChangeSpec>())
             {
                 if (c.Registry != null) list.Add(new RegistryChange(c.Registry, _reg));
@@ -51,6 +56,8 @@ namespace OpTicX.Engine.Changes
         }
 
         const string EnumRoot = @"HKLM\SYSTEM\CurrentControlSet\Enum\";
+        // Applied value of a device mask: the best core that is not core 0, worked out on each PC.
+        public const string OtherCore = "other-core";
         const string ClassRoot = @"HKLM\SYSTEM\CurrentControlSet\Control\Class\";
 
         // Instances are read at resolve time; a device added later is simply not part of the tweak until the next resolve.
@@ -138,6 +145,8 @@ namespace OpTicX.Engine.Changes
 
         IEnumerable<IChange> ExpandDevice(DeviceSpec d)
         {
+            if (d.Applied == OtherCore)
+                d = new DeviceSpec { Enumerator = d.Enumerator, Services = d.Services, ClassGuid = d.ClassGuid, Target = d.Target, Subkey = d.Subkey, Name = d.Name, Kind = d.Kind, Default = d.Default, OnlyIfPresent = d.OnlyIfPresent, Applied = CpuTopology.Mask(_otherCore.Value.First) };
             var rel = new List<KeyValuePair<string, string>>();
             var want = d.Kind == "binary" ? RegistryValueKind.Binary : RegistryValueKind.DWord;
             foreach (var dev in SafeSubKeys(EnumRoot + d.Enumerator))

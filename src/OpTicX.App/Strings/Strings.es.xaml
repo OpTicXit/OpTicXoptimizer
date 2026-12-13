@@ -951,4 +951,37 @@
     <sys:String x:Key="Repair.timers.Note">Quita del arranque los tres ajustes de temporizador que cambian los optimizadores. No toca los dispositivos que desactivaras en el Catálogo.</sys:String>
     <sys:String x:Key="Repair.tcp">Ajustes TCP</sys:String>
     <sys:String x:Key="Repair.tcp.Note">Devuelve la ventana de descarga, ECN, las marcas de tiempo y RSC a como los trae Windows. No toca tu Wi-Fi ni tu IP.</sys:String>
+    <sys:String x:Key="Nav.Interrupts">Interrupciones</sys:String>
+    <sys:String x:Key="Tool.Interrupts">Cómo avisa cada dispositivo al procesador y qué núcleo lo atiende. Con MSI cada uno tiene su propio aviso; con línea pueden compartirlo. Casi todo lo moderno ya usa MSI.</sys:String>
+    <sys:String x:Key="Interrupts.UndoAll">Deshacer todos</sys:String>
+    <sys:String x:Key="Interrupts.None">Windows no da esta información en este PC</sys:String>
+    <sys:String x:Key="Interrupts.Kind.gpu">Gráfica</sys:String>
+    <sys:String x:Key="Interrupts.Kind.usb">USB</sys:String>
+    <sys:String x:Key="Interrupts.Kind.network">Red</sys:String>
+    <sys:String x:Key="Interrupts.Kind.audio">Sonido</sys:String>
+    <sys:String x:Key="Interrupts.Kind.disk">Discos</sys:String>
+    <sys:String x:Key="Interrupts.Msi">MSI</sys:String>
+    <sys:String x:Key="Interrupts.Line">Línea</sys:String>
+    <sys:String x:Key="Interrupts.Msi.Note">Ya usa MSI: no hay nada que activar.</sys:String>
+    <sys:String x:Key="Interrupts.Line.Note">Admite MSI, pero su driver no lo tiene activado. Solo merece la pena probarlo si notas cortes o tirones.</sys:String>
+    <sys:String x:Key="Interrupts.NoMsi">No admite MSI.</sys:String>
+    <sys:String x:Key="Interrupts.Waits">MSI está activado y cambia al reiniciar. Si sigue igual después, este driver no lo acepta: deshazlo.</sys:String>
+    <sys:String x:Key="Interrupts.Count">Interrupciones: {0}</sys:String>
+    <sys:String x:Key="Interrupts.TurnOn">Activar MSI</sys:String>
+    <sys:String x:Key="Interrupts.Core">Núcleo {0}</sys:String>
+    <sys:String x:Key="Interrupts.Core.Best">Núcleo {0} (sugerido)</sys:String>
+    <sys:String x:Key="Interrupts.Core.Slow">Núcleo {0} (eficiencia)</sys:String>
+    <sys:String x:Key="Interrupts.Core.Windows">Windows decide</sys:String>
+    <sys:String x:Key="Interrupts.Core.Other">Otro reparto</sys:String>
+    <sys:String x:Key="Interrupts.Core.Move">Cambiar de núcleo</sys:String>
+    <sys:String x:Key="Interrupts.Working">Creando un punto de restauración y aplicando…</sys:String>
+    <sys:String x:Key="Interrupts.Done">Hecho. Reinicia el PC para que cambie.</sys:String>
+    <sys:String x:Key="Interrupts.Nothing">No hay cambios de OpTicX que deshacer.</sys:String>
+    <sys:String x:Key="Interrupts.NoPoint">No se ha cambiado nada: Windows no pudo crear el punto de restauración. Activa «Protección del sistema» en Windows y vuelve a probar.</sys:String>
+    <sys:String x:Key="Interrupts.Confirm" xml:space="preserve">{0}&#10;{1}&#10;&#10;Si el dispositivo no lo acepta: {2}&#10;&#10;OpTicX crea antes un punto de restauración. Si el PC no arranca, apágalo a la fuerza dos o tres veces hasta que salga la recuperación de Windows y entra en Solucionar problemas, Opciones avanzadas, Restaurar sistema. Apunta estos pasos o hazles una foto.&#10;&#10;¿Continuar?</sys:String>
+    <sys:String x:Key="Interrupts.Risk.gpu">puedes quedarte sin imagen o ver cuelgues.</sys:String>
+    <sys:String x:Key="Interrupts.Risk.usb">pueden dejar de funcionar el ratón, el teclado y todo lo que vaya por USB.</sys:String>
+    <sys:String x:Key="Interrupts.Risk.network">puedes quedarte sin conexión.</sys:String>
+    <sys:String x:Key="Interrupts.Risk.audio">puedes quedarte sin sonido.</sys:String>
+    <sys:String x:Key="Interrupts.Risk.disk">Windows puede no arrancar.</sys:String>
 </ResourceDictionary>

@@ -20,6 +20,7 @@
         <DataTemplate DataType="{x:Type vm:ProgramsViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:CleanupViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:GameGpuViewModel}"><views:ToolPageView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:InterruptsViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:RepairsViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:DiagnosticsViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:LogViewModel}"><views:ToolPageView/></DataTemplate>
@@ -285,6 +286,8 @@
                             AutomationProperties.Name="{DynamicResource Nav.Overclock}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Drivers}" Content="{DynamicResource Nav.Drivers}" Tag="&#xE772;"
                             AutomationProperties.Name="{DynamicResource Nav.Drivers}"/>
+                    <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Interrupts}" Content="{DynamicResource Nav.Interrupts}" Tag="&#xE9F5;"
+                            AutomationProperties.Name="{DynamicResource Nav.Interrupts}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Mouse}" Content="{DynamicResource Nav.Mouse}" Tag="&#xE962;"
                             AutomationProperties.Name="{DynamicResource Nav.Mouse}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Bios}" Content="{DynamicResource Nav.Bios}" Tag="&#xE950;"

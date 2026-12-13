@@ -104,7 +104,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 **Extremo añade:** Quitar las mitigaciones de Spectre y Meltdown, Excluir las carpetas de juegos del análisis de Defender, Desactivar el aislamiento del núcleo (VBS) y la integridad de memoria (HVCI), Desactivar SysMain (Superfetch), Desactivar la indexación de búsqueda, Cerrar rápido las apps colgadas al apagar.
 
-**Torneo añade:** Quitar el ahorro de energía de cada dispositivo USB, Atender el controlador USB en otro procesador (desmarcada por defecto), Desactivar los estados de reposo del procesador (desmarcada por defecto), Desactivar la protección en tiempo real de Microsoft Defender, Desactivar SmartScreen, UAC sin avisos, Desactivar el hipervisor de Windows, Desactivar el almacenamiento reservado, Windows Update solo a mano.
+**Torneo añade:** Quitar el ahorro de energía de cada dispositivo USB, Atender el controlador USB en otro núcleo (desmarcada por defecto), Desactivar los estados de reposo del procesador (desmarcada por defecto), Desactivar la protección en tiempo real de Microsoft Defender, Desactivar SmartScreen, UAC sin avisos, Desactivar el hipervisor de Windows, Desactivar el almacenamiento reservado, Windows Update solo a mano.
 
 **Hardcore añade:** Ocultar Seguridad de Windows en Configuración (desmarcada por defecto), Desactivar UAC por completo, Desactivar Windows Update.
 
@@ -481,19 +481,19 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Dispositivo | `Device Parameters\SelectiveSuspendEnabled` (binary) en la clave del dispositivo; USB HidUsb, usbhub, USBHUB3 | 00 | 01 |
 | Dispositivo | `Device Parameters\WDF\IdleInWorkingState` (dword) en la clave del dispositivo; USB USBHUB3 | 0 | 1 |
 
-#### Atender el controlador USB en otro procesador
+#### Atender el controlador USB en otro núcleo
 
 *`xhci-msi-affinity` · riesgo alto · perfil Torneo y superiores · desmarcada por defecto*
 
-- **Qué hace:** Hace que las interrupciones del controlador USB (xHCI) las atienda el procesador lógico 1 en lugar del 0, que suele ser el más cargado. No toca el modo MSI: casi todos los controladores xHCI ya lo traen activado. Puede reducir los tirones con un ratón de alta frecuencia (como 8000 Hz). Los Hz se eligen en el software del propio periférico; esto solo ayuda a que el PC los aguante. Necesita reiniciar. Viene desmarcado.
+- **Qué hace:** Hace que las interrupciones del controlador USB (xHCI) las atienda otro núcleo en lugar del 0, que suele ser el más cargado. OpTicX mira tu procesador y elige un núcleo rápido que no comparte nada con el 0. No toca el modo MSI: casi todos los controladores xHCI ya lo traen activado. Puede reducir los tirones con un ratón de alta frecuencia (como 8000 Hz). Los Hz se eligen en el software del propio periférico; esto solo ayuda a que el PC los aguante. Necesita reiniciar. Viene desmarcado.
 - **Qué ganas:** Puede reducir pequeños retrasos del ratón si el primer núcleo está muy cargado.
-- **Qué pierdes:** Si algo falla, el USB (también el ratón y el teclado) puede dejar de funcionar hasta que reviertas el cambio, por ejemplo con un punto de restauración o en modo seguro. Con Hyper-Threading o SMT, el procesador lógico 1 comparte núcleo con el 0 y la mejora puede ser menor.
+- **Qué pierdes:** Si algo falla, el USB (también el ratón y el teclado) puede dejar de funcionar hasta que reviertas el cambio, por ejemplo con un punto de restauración o en modo seguro.
 - **Fuente:** <https://learn.microsoft.com/windows-hardware/drivers/kernel/enabling-message-signaled-interrupts-in-the-registry>, <https://learn.microsoft.com/windows-hardware/drivers/kernel/interrupt-affinity-and-priority>
 
 | Tipo | Qué modifica | OpTicX pone | De fábrica |
 |---|---|---|---|
 | Dispositivo | `Device Parameters\Interrupt Management\Affinity Policy\DevicePolicy` (dword) en la clave del dispositivo; PCI USBXHCI | 4 | no existe |
-| Dispositivo | `Device Parameters\Interrupt Management\Affinity Policy\AssignmentSetOverride` (binary) en la clave del dispositivo; PCI USBXHCI | 02 | no existe |
+| Dispositivo | `Device Parameters\Interrupt Management\Affinity Policy\AssignmentSetOverride` (binary) en la clave del dispositivo; PCI USBXHCI | el primer núcleo rápido que no es el 0 | no existe |
 
 ### Red (10)
 
@@ -2166,6 +2166,14 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 - Buscar versiones nuevas en internet está **pendiente**.
 - **Modifica:** el almacén de drivers, con `pnputil`.
 
+### Interrupciones
+
+- Gráfica, USB, red, sonido y discos: si cada dispositivo usa MSI o línea compartida, cuántas interrupciones tiene y qué núcleo lo atiende. Lee lo que Windows asignó al arrancar, sin driver propio.
+- Activa MSI solo si el dispositivo lo admite y no lo usa ya. No permite apagarlo.
+- Cambia de núcleo con los nombres reales del procesador: marca el sugerido y los de eficiencia, y deja fuera el 0. No lo ofrece en los discos ni si el driver trae su propio reparto.
+- Cada cambio pide confirmación, crea antes un punto de restauración (si falla, no cambia nada) y necesita reiniciar. «Deshacer todos» y «Revertir todo» lo devuelven.
+- **Modifica:** `MSISupported`, `DevicePolicy` y `AssignmentSetOverride` en la clave del dispositivo.
+
 ### Ratón
 
 - Gaming: mide los Hz reales, el pico y la variación. Ajusta el puntero a velocidad 10 y sin aceleración, y se puede deshacer.
@@ -2326,7 +2334,7 @@ Primero calcula y luego borra lo marcado. No toca Descargas, documentos ni datos
 | `--apply-group <g> --profile <p>` | Aplica un grupo del perfil |
 | `--want-wallpaper`, `--finish [--lang es\|en]` | Fondo de pantalla y notas finales |
 | `--detect` | Estado de cada opción. Solo lee |
-| `--revert-all` | Deshace energía, catálogo, gráfica por juego, servicios y fondo |
+| `--revert-all` | Deshace energía, catálogo, gráfica por juego, interrupciones, servicios y fondo |
 | `--boot-guard` | Corrección del arranque |
 | `--self-update <carpeta> --wait <pid>` | Termina una actualización |
 | `--macm-probe [--write]` | Prueba la conexión con Afterburner |
@@ -2369,7 +2377,6 @@ Ninguna de estas está hoy en OpTicX; se ha buscado en el catálogo y en el moto
 |---|---|---|---|
 | **Medidor de antes y después** (FPS medios, 1 % bajo y variación entre fotogramas) | Las 119 opciones están sin medir. Sin esto no se sabe cuáles ayudan, cuáles no hacen nada y cuáles empeoran | Ninguno: solo lee | Código nuevo: leer los eventos de fotogramas de Windows |
 | **Medidor de latencia de drivers** (DPC e ISR) | Encuentra el driver que causa tirones o cortes de sonido. Ningún ajuste del registro arregla eso | Ninguno: solo lee | Código nuevo: eventos del núcleo de Windows |
-| **Página de interrupciones (MSI) y afinidad según los núcleos reales** | Enseñar qué dispositivos usan ya MSI y elegir un núcleo que no comparta con el 0. Hoy `xhci-msi-affinity` usa siempre el lógico 1 | Alto: un dispositivo puede dejar de funcionar | Código nuevo: leer recursos e hilos, y probar en varias placas |
 | **Modo juego por partida** | Aplicar el plan de energía y la prioridad al abrir el juego y devolverlo al cerrarlo. Quita el calor y el consumo el resto del día | Medio | Código nuevo: la app tendría que quedarse en segundo plano |
 | **Perfil del driver de NVIDIA** (latencia baja, energía, caché de sombreadores) | Hoy solo damos instrucciones | Medio | Código nuevo: la interfaz oficial de NVIDIA, con copia del perfil |
 

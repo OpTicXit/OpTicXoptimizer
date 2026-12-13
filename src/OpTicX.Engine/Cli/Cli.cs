@@ -44,6 +44,8 @@ namespace OpTicX.Engine.Engine
         public OpTicX.Engine.Tools.ProgramList Programs;
         public OpTicX.Engine.Tools.Winget Winget;
         public OpTicX.Engine.Tools.IDiagnostics Diagnostics;
+        public Func<string, OpTicX.Engine.Tools.InterruptUse> InterruptUse; // what Windows gave one PCI device
+        public Func<System.Collections.Generic.IReadOnlyList<CpuCore>> Cores;
         public string LogFile;
         public string ServicePresetFile; // services the Basic/Advanced cards turned off
         public string RamTargetFile; // RAM speed before the user went to the BIOS to raise it
@@ -138,6 +140,8 @@ namespace OpTicX.Engine.Engine
             Programs = OpTicX.Engine.Tools.ProgramList.Load(Path.Combine(notesDir, "programs.yml"));
             Winget = new OpTicX.Engine.Tools.Winget(slow, OpTicX.Engine.Tools.Winget.FindExe(Registry, File.Exists));
             Diagnostics = new OpTicX.Engine.Tools.WindowsDiagnostics();
+            InterruptUse = OpTicX.Engine.Tools.Interrupts.FromWindows;
+            Cores = CpuTopology.Read;
             LogFile = DefaultLogFile;
             ServicePresetFile = Path.Combine(DataDir, "services-preset.txt");
             return this;
@@ -298,6 +302,9 @@ namespace OpTicX.Engine.Engine
                     revertRc = Math.Max(revertRc, ForEach(ctx, output, t => true, t => { if (ctx.Engine.HasOriginals(t)) ctx.Engine.RevertSaved(t); }));
                     foreach (var key in ctx.Engine.SavedKeys(Scope.User, OpTicX.Engine.Tools.GameGpu.KeyPrefix))
                         try { var g = OpTicX.Engine.Tools.GameGpu.FromKey(key, ctx.Registry); if (g != null) ctx.Engine.RevertValue(g, "revert-all"); }
+                        catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); }
+                    foreach (var key in OpTicX.Engine.Tools.Interrupts.SavedKeys(ctx.Engine))
+                        try { OpTicX.Engine.Tools.Interrupts.Undo(ctx.Engine, key, ctx.Registry); }
                         catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); }
                     // What is left was changed from the Services page and has no catalog entry.
                     foreach (var key in ctx.Engine.SavedKeys(Scope.Machine, "service:"))

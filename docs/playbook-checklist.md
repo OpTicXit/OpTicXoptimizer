@@ -41,8 +41,8 @@ Anota el valor o el resultado real de cada punto; si no coincide, abre una tarea
 - [ ] Modern Standby: `powercfg /a` y si el plan OpTicX y los ajustes de energía se comportan igual con S0.
 - [ ] HID: `SelectiveSuspendEnabled` binario `00` se acepta (el ratón y el teclado siguen funcionando y el valor se queda).
 - [ ] Hubs USB: `IdleInWorkingState` a 0 en `Device Parameters\WDF` desmarca la casilla "Permitir que el equipo apague este dispositivo" del Administrador de dispositivos.
-- [ ] `AssignmentSetOverride` de 1 byte (`02`) se acepta y el USB sigue funcionando tras reiniciar.
-- [ ] La VM necesita al menos 2 vCPU para probar la afinidad del xHCI (con 1 vCPU no hay procesador lógico 1).
+- [ ] `AssignmentSetOverride` (`02`, o `04` con Hyper-Threading o SMT) se acepta y el USB sigue funcionando tras reiniciar.
+- [ ] La VM necesita al menos 2 vCPU para probar la afinidad del xHCI (con 1 vCPU no hay otro núcleo y la opción sale como no compatible).
 - [ ] Directivas de Copilot y Chat en Windows 11 24H2: qué ocultan y si la app de Copilot sigue instalada.
 - [ ] MPO: `OverlayTestMode` sigue teniendo efecto en las builds recientes.
 - [ ] `HibernateEnabled` frente a `powercfg /h off`: mismo resultado (sin `hiberfil.sys`, sin inicio rápido).

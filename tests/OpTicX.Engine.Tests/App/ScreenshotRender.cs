@@ -138,7 +138,7 @@ public class ScreenshotRender
             vm.Navigate.Execute(Page.Mouse); Wait(600);
             if (vm.CurrentContent is MouseTestViewModel m) { m.ShowCheck = true; m.ButtonDown("Left", 0); m.WheelMoved(120); Wait(600); Shot("raton-chequeo"); m.ShowCheck = false; }
             foreach (var kv in new Dictionary<Page, string> { { Page.Privacy, "privacidad" }, { Page.Services, "servicios" }, { Page.Debloat, "debloat" }, { Page.Programs, "programas" }, { Page.Cleanup, "limpieza" },
-                { Page.Repairs, "arreglos" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
+                { Page.Repairs, "arreglos" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Interrupts, "interrupciones" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
             { vm.Navigate.Execute(kv.Key); Wait(900); Shot(kv.Value); }
             vm.NetworkReader = new FakeNet();
             vm.Navigate.Execute(Page.Network); Wait(900); Shot("red");
@@ -188,6 +188,12 @@ public class ScreenshotRender
         c.Engine = new OpTicX.Engine.Engine.TweakEngine(new OpTicX.Engine.Backup.BackupStore(Path.Combine(dir, "bm"), Path.Combine(dir, "bu")), t => new List<OpTicX.Engine.Changes.IChange> { new Still { On = t.Id.GetHashCode() % 3 == 0 } }, _ => true, _ => { });
         var quiet = new Quiet(); var reg = new OpTicX.Engine.Tests.Fakes.FakeRegistry();
         c.Registry = c.Registry ?? reg; foreach (var g in new[] { "Counter-Strike 2\\cs2", "Fortnite\\FortniteClient" }) c.Registry.SetValue(OpTicX.Engine.Tools.GameGpu.Root, "D:\\Juegos\\" + g + ".exe", "GpuPreference=2;", Microsoft.Win32.RegistryValueKind.String);
+        const string Pci = @"HKLM\SYSTEM\CurrentControlSet\Enum\PCI\";
+        foreach (var (id, name, guid) in new[] { ("G", "NVIDIA GeForce RTX 4060", "{4d36e968-e325-11ce-bfc1-08002be10318}"), ("U", "USB 3.20 eXtensible Host Controller", "{36fc9e60-c465-11cf-8056-444553540000}"), ("N", "Realtek Gaming GbE Family Controller", "{4d36e972-e325-11ce-bfc1-08002be10318}"),
+            ("A", "High Definition Audio Controller", "{4d36e96c-e325-11ce-bfc1-08002be10318}"), ("D", "Standard NVM Express Controller", "{4d36e97b-e325-11ce-bfc1-08002be10318}") })
+        { c.Registry.SetValue(Pci + id + @"\1", "ClassGUID", guid, Microsoft.Win32.RegistryValueKind.String); c.Registry.SetValue(Pci + id + @"\1", "FriendlyName", name, Microsoft.Win32.RegistryValueKind.String); }
+        c.InterruptUse = id => new OpTicX.Engine.Tools.InterruptUse { Support = 3, Irqs = { id.Contains(@"\A\") ? 17u : 4294967273u } };
+        c.Cores = () => Enumerable.Range(0, 8).Select(i => new OpTicX.Engine.SystemAccess.CpuCore { Index = i, First = i < 4 ? i * 2 : i + 4, Threads = i < 4 ? 2 : 1, Efficiency = i < 4 ? 1 : 0 }).ToList();
         c.Services = new FakeServices(); c.Diagnostics = new FakeDiag(); c.Repairs = OpTicX.Engine.Tools.Repairs.All(quiet, quiet, reg);
         c.CleanAreas = OpTicX.Engine.Tools.Cleaner.DefaultAreas(quiet, reg).Select((a, i) => new OpTicX.Engine.Tools.CleanArea { Id = a.Id, OnByDefault = a.OnByDefault, Scan = () => new OpTicX.Engine.Tools.CleanResult { Files = 120 * (i + 1), Bytes = (i + 1) * (310L << 20) }, Clean = () => new OpTicX.Engine.Tools.CleanResult() }).ToList();
         c.Programs = OpTicX.Engine.Tools.ProgramList.Load(Path.Combine(OutDir(), "..", "..", "catalog-notes", "programs.yml")); c.Winget = new OpTicX.Engine.Tools.Winget(quiet, "winget.exe");

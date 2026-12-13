@@ -185,7 +185,7 @@ namespace OpTicX.Engine.Catalog
                         if (Blank(d.Subkey) && d.Target != "driver") err("missing device subkey");
                         if (Blank(d.Name)) err("missing device name");
                         if (d.Kind != "dword" && d.Kind != "binary") err("bad device kind '" + d.Kind + "' (dword or binary)");
-                        valueOk = d.Kind == "dword" ? v => v == Absent || CanonicalUInt(v) : (Func<string, bool>)(v => v == Absent || (v != null && v.Length > 0 && v.Length % 2 == 0 && Regex.IsMatch(v, "^[0-9a-f]+$")));
+                        valueOk = d.Kind == "dword" ? v => v == Absent || CanonicalUInt(v) : (Func<string, bool>)(v => v == Absent || v == Changes.ChangeFactory.OtherCore || (v != null && v.Length > 0 && v.Length % 2 == 0 && Regex.IsMatch(v, "^[0-9a-f]+$")));
                         valueError = "device value is not <absent>, a canonical decimal (dword) or lowercase even-length hex (binary)";
                     }
                     else

@@ -206,6 +206,27 @@ public class ToolPagesTests : IDisposable
     }
 
     [Fact]
+    public async Task Interrupts_NeedAYes_AndARestorePoint()
+    {
+        const string id = @"PCI\A\1", path = @"HKLM\SYSTEM\CurrentControlSet\Enum\" + id, msi = path + @"\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties";
+        reg.SetValue(path, "ClassGUID", "{4d36e96c-e325-11ce-bfc1-08002be10318}", RegistryValueKind.String); reg.SetValue(path, "DeviceDesc", "Sound", RegistryValueKind.String);
+        ctx.InterruptUse = _ => new InterruptUse { Support = 3, Irqs = { 17 } };
+        ctx.Cores = () => new[] { new CpuCore { Index = 0, First = 0 }, new CpuCore { Index = 1, First = 2 } };
+        var point = false; var catalog = 0; ctx.CreateRestorePoint = (_, __) => point;
+        var vm = new InterruptsViewModel(ctx, Loc(), new OperationRunner(), Ask, () => catalog++);
+        await Show(vm);
+        ToolRow Row() => vm.Rows.Single(r => r.Id == id);
+        async Task On() { Row().Actions.Single(a => a.Label == "Interrupts.TurnOn").Command.Execute(null); await vm.Current; }
+        answer = false; await On(); Assert.Null(reg.GetValue(msi, "MSISupported"));
+        answer = true; await On(); Assert.Null(reg.GetValue(msi, "MSISupported")); Assert.Equal("Interrupts.NoPoint", vm.Message); Assert.Equal(0, catalog);
+        point = true; await On(); Assert.Equal(1, reg.GetValue(msi, "MSISupported")); Assert.Equal("Interrupts.Waits", Row().Note); Assert.Equal(1, catalog);
+        Row().Option = Row().Options.Single(o => o.Id == "2"); await vm.Current;
+        Assert.Equal("2", Row().Option.Id);
+        vm.Actions[1].Command.Execute(null); await vm.Current;
+        Assert.Null(reg.GetValue(msi, "MSISupported")); Assert.Equal("", Row().Option.Id);
+    }
+
+    [Fact]
     public async Task Diagnostics_ExportHasNoPersonalData()
     {
         var file = Path.Combine(dir, "r.txt");

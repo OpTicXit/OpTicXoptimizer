@@ -951,4 +951,37 @@
     <sys:String x:Key="Repair.timers.Note">Removes from the boot settings the three timer options that optimizers change. It does not touch devices you turned off in the Catalog.</sys:String>
     <sys:String x:Key="Repair.tcp">TCP settings</sys:String>
     <sys:String x:Key="Repair.tcp.Note">Puts the download window, ECN, timestamps and RSC back as Windows ships them. It does not touch your Wi-Fi or your IP.</sys:String>
+    <sys:String x:Key="Nav.Interrupts">Interrupts</sys:String>
+    <sys:String x:Key="Tool.Interrupts">How each device alerts the processor and which core answers. With MSI each one has its own alert; with a line they may share it. Almost everything modern already uses MSI.</sys:String>
+    <sys:String x:Key="Interrupts.UndoAll">Undo all</sys:String>
+    <sys:String x:Key="Interrupts.None">Windows doesn't give this information on this PC</sys:String>
+    <sys:String x:Key="Interrupts.Kind.gpu">Graphics card</sys:String>
+    <sys:String x:Key="Interrupts.Kind.usb">USB</sys:String>
+    <sys:String x:Key="Interrupts.Kind.network">Network</sys:String>
+    <sys:String x:Key="Interrupts.Kind.audio">Sound</sys:String>
+    <sys:String x:Key="Interrupts.Kind.disk">Disks</sys:String>
+    <sys:String x:Key="Interrupts.Msi">MSI</sys:String>
+    <sys:String x:Key="Interrupts.Line">Line</sys:String>
+    <sys:String x:Key="Interrupts.Msi.Note">Already uses MSI: nothing to turn on.</sys:String>
+    <sys:String x:Key="Interrupts.Line.Note">It supports MSI, but its driver doesn't have it on. Only worth trying if you notice dropouts or stutter.</sys:String>
+    <sys:String x:Key="Interrupts.NoMsi">Doesn't support MSI.</sys:String>
+    <sys:String x:Key="Interrupts.Waits">MSI is on and changes after a restart. If it stays the same afterwards, this driver doesn't accept it: undo it.</sys:String>
+    <sys:String x:Key="Interrupts.Count">Interrupts: {0}</sys:String>
+    <sys:String x:Key="Interrupts.TurnOn">Turn on MSI</sys:String>
+    <sys:String x:Key="Interrupts.Core">Core {0}</sys:String>
+    <sys:String x:Key="Interrupts.Core.Best">Core {0} (suggested)</sys:String>
+    <sys:String x:Key="Interrupts.Core.Slow">Core {0} (efficiency)</sys:String>
+    <sys:String x:Key="Interrupts.Core.Windows">Windows decides</sys:String>
+    <sys:String x:Key="Interrupts.Core.Other">Other setting</sys:String>
+    <sys:String x:Key="Interrupts.Core.Move">Change core</sys:String>
+    <sys:String x:Key="Interrupts.Working">Creating a restore point and applying…</sys:String>
+    <sys:String x:Key="Interrupts.Done">Done. Restart the PC for the change.</sys:String>
+    <sys:String x:Key="Interrupts.Nothing">There are no OpTicX changes to undo.</sys:String>
+    <sys:String x:Key="Interrupts.NoPoint">Nothing was changed: Windows couldn't create the restore point. Turn on 'System Protection' in Windows and try again.</sys:String>
+    <sys:String x:Key="Interrupts.Confirm" xml:space="preserve">{0}&#10;{1}&#10;&#10;If the device doesn't accept it: {2}&#10;&#10;OpTicX creates a restore point first. If the PC doesn't start, force it off two or three times until Windows recovery appears and go to Troubleshoot, Advanced options, System Restore. Write these steps down or take a photo.&#10;&#10;Continue?</sys:String>
+    <sys:String x:Key="Interrupts.Risk.gpu">you may lose the picture or get crashes.</sys:String>
+    <sys:String x:Key="Interrupts.Risk.usb">the mouse, the keyboard and everything on USB may stop working.</sys:String>
+    <sys:String x:Key="Interrupts.Risk.network">you may lose your connection.</sys:String>
+    <sys:String x:Key="Interrupts.Risk.audio">you may lose sound.</sys:String>
+    <sys:String x:Key="Interrupts.Risk.disk">Windows may not start.</sys:String>
 </ResourceDictionary>
