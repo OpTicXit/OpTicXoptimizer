@@ -13,6 +13,9 @@ namespace OpTicX.Engine.Update
         [DataMember(Name = "sha256", Order = 3)] public string Sha256 { get; set; }
         [DataMember(Name = "notes", Order = 4)] public Dictionary<string, string> Notes { get; set; } = new Dictionary<string, string>();
 
+        // ProfileReapply.RequiredSince of the published build: a PC whose profile was applied by an older version restarts after installing.
+        [DataMember(Name = "reapplySince", Order = 5, EmitDefaultValue = false)] public string ReapplySince { get; set; }
+
         static readonly DataContractJsonSerializer Serializer = new DataContractJsonSerializer(typeof(UpdateManifest),
             new DataContractJsonSerializerSettings { UseSimpleDictionaryFormat = true });
 

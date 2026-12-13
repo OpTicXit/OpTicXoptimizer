@@ -29,12 +29,19 @@ namespace OpTicX.App.ViewModels
             check = new RelayCommand(async _ => await CheckAsync(false), _ => !working);
             install = new RelayCommand(async _ => await InstallAsync(), _ => available != null && !working && !runner.IsBusy);
             runner.PropertyChanged += (s, e) => install.RaiseCanExecuteChanged();
-            if (loc != null) loc.LanguageChanged += (s, e) => { Raise(nameof(StatusText)); Raise(nameof(AvailableText)); };
+            if (loc != null) loc.LanguageChanged += (s, e) => { Raise(nameof(StatusText)); Raise(nameof(AvailableText)); RaiseRestart(); };
         }
 
         public ICommand Check => check;
         public ICommand Install => install;
-        public AvailableUpdate Available { get => available; private set { if (Set(ref available, value)) { Raise(nameof(HasUpdate)); Raise(nameof(AvailableText)); install.RaiseCanExecuteChanged(); } } }
+        public AvailableUpdate Available { get => available; private set { if (Set(ref available, value)) { Raise(nameof(HasUpdate)); Raise(nameof(AvailableText)); RaiseRestart(); install.RaiseCanExecuteChanged(); } } }
+        // Name of the active profile, for the restart warning.
+        public Func<string> ProfileText { get; set; } = () => "—";
+        void RaiseRestart() { Raise(nameof(NeedsRestart)); Raise(nameof(RestartText)); Raise(nameof(InstallText)); }
+        // True also when it is not known: better one warning too many than a surprise restart.
+        public bool NeedsRestart => available != null && available.Restart != RestartNeed.No;
+        public string RestartText => !NeedsRestart ? "" : available.Restart == RestartNeed.Yes ? string.Format(T("Update.RestartWarning"), ProfileText()) : T("Update.RestartMaybe");
+        public string InstallText => T(available?.Restart == RestartNeed.Yes ? "Update.InstallAndRestart" : "Update.InstallNow");
         public bool HasUpdate => available != null;
         public string AvailableText => available == null ? "" : string.Format(T("Update.Available"), available.Version.ToString(3));
         public string StatusText => statusKey == null ? "" : string.Format(T(statusKey), statusArg);

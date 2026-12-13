@@ -20,8 +20,12 @@ namespace OpTicX.Engine.Update
         byte[] Download(string url);
     }
 
+    // Whether installing restarts this PC. Unknown: the signed manifest could not be read.
+    public enum RestartNeed { No, Yes, Unknown }
+
     public class AvailableUpdate
     {
+        public RestartNeed Restart { get; set; }
         public Version Version { get; set; }
         public string ZipName { get; set; }
         public string ZipUrl { get; set; }
@@ -37,8 +41,29 @@ namespace OpTicX.Engine.Update
 
         readonly IUpdateSource _source;
         readonly Version _current;
+        readonly IReadOnlyList<string> _keys;
+        readonly Func<Version, bool> _reapplyDue;
 
-        public UpdateChecker(IUpdateSource source, Version current) { _source = source; _current = current; }
+        // reapplyDue: would this PC re-apply its profile (and restart) for a release that requires it since that version?
+        // Null = never ask, so Restart stays No.
+        public UpdateChecker(IUpdateSource source, Version current, IReadOnlyList<string> publicKeys = null, Func<Version, bool> reapplyDue = null)
+        { _source = source; _current = current; _keys = publicKeys; _reapplyDue = reapplyDue; }
+
+        // Says the same thing ProfileReapply.IsDue will say after installing. Only a signed manifest is believed.
+        RestartNeed Restart(AvailableUpdate u)
+        {
+            if (_reapplyDue == null || _keys == null || !_reapplyDue(new Version(int.MaxValue, 0, 0))) return RestartNeed.No; // no saved profile: never restarts
+            try
+            {
+                var bytes = _source.Download(u.ManifestUrl);
+                if (!UpdateSignature.Verify(bytes, System.Text.Encoding.ASCII.GetString(_source.Download(u.SigUrl)), _keys)) return RestartNeed.Unknown;
+                var m = UpdateManifest.Parse(bytes);
+                if (m.Version != u.Version.ToString(3)) return RestartNeed.Unknown;
+                if (string.IsNullOrEmpty(m.ReapplySince)) return RestartNeed.No;
+                return Version.TryParse(m.ReapplySince, out var since) ? (_reapplyDue(since) ? RestartNeed.Yes : RestartNeed.No) : RestartNeed.Unknown;
+            }
+            catch (Exception) { return RestartNeed.Unknown; }
+        }
 
         // Null when there is nothing newer or the release is incomplete; source errors propagate.
         public AvailableUpdate Check()
@@ -48,7 +73,9 @@ namespace OpTicX.Engine.Update
             if (v == null || v <= Normalize(_current)) return null;
             var zip = ZipNameFor(v);
             if (!r.Assets.TryGetValue(zip, out var zipUrl) || !r.Assets.TryGetValue(ManifestName, out var man) || !r.Assets.TryGetValue(SigName, out var sig)) return null;
-            return new AvailableUpdate { Version = v, ZipName = zip, ZipUrl = zipUrl, ManifestUrl = man, SigUrl = sig };
+            var u = new AvailableUpdate { Version = v, ZipName = zip, ZipUrl = zipUrl, ManifestUrl = man, SigUrl = sig };
+            u.Restart = Restart(u);
+            return u;
         }
 
         public static Version ParseTag(string tag)

@@ -75,9 +75,10 @@ namespace OpTicX.App.ViewModels
             OpenSettings = new RelayCommand(_ => CurrentPage = Page.Settings);
             var current = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
             Updates = new UpdateViewModel(
-                updateChecker ?? (() => new UpdateChecker(new GitHubUpdateSource(), current)),
+                updateChecker ?? (() => new UpdateChecker(new GitHubUpdateSource(), current, UpdateSignature.EmbeddedPublicKeys(),
+                    since => Context?.ReapplyFile != null && ProfileReapply.IsDue(Context.ProfileFile, Context.ReapplyFile, since))),
                 stageUpdate ?? (u => new UpdateInstaller(new GitHubUpdateSource(), UpdateInstaller.DefaultUpdatesRoot, UpdateSignature.EmbeddedPublicKeys(), SecureDataDirectory.Ensure).Stage(u)),
-                startSelfUpdate ?? (_ => { }), runner, localizer, t => Toast?.Invoke(t), s => Context?.Log?.Invoke(s));
+                startSelfUpdate ?? (_ => { }), runner, localizer, t => Toast?.Invoke(t), s => Context?.Log?.Invoke(s)) { ProfileText = () => ActiveProfileText };
             // A new check result (startup or "Buscar actualizaciones") shows the banner again after "Ahora no".
             Updates.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(UpdateViewModel.HasUpdate)) { Raise(nameof(NotificationCount)); UpdateBannerHidden = false; } };
             HideUpdateBanner = new RelayCommand(_ => UpdateBannerHidden = true);

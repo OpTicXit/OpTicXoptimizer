@@ -336,12 +336,15 @@
                         </Style>
                     </Border.Style>
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" Content="{DynamicResource Update.InstallNow}" Command="{Binding Updates.Install}" Style="{StaticResource PrimaryButton}"
-                                AutomationProperties.Name="{DynamicResource Update.InstallNow}"/>
-                        <Button DockPanel.Dock="Right" Content="{DynamicResource Update.Later}" Command="{Binding HideUpdateBanner}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
+                        <Button DockPanel.Dock="Right" Content="{Binding Updates.InstallText}" Command="{Binding Updates.Install}" Style="{StaticResource PrimaryButton}" VerticalAlignment="Center"
+                                AutomationProperties.Name="{Binding Updates.InstallText}"/>
+                        <Button DockPanel.Dock="Right" Content="{DynamicResource Update.Later}" Command="{Binding HideUpdateBanner}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" VerticalAlignment="Center"
                                 AutomationProperties.Name="{DynamicResource Update.Later}"/>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
                             <TextBlock Text="{Binding Updates.AvailableText}" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="{Binding Updates.RestartText}" Foreground="{StaticResource WarnBrush}" TextWrapping="Wrap" Margin="0,2,0,0">
+                                <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Updates.NeedsRestart}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                            </TextBlock>
                             <TextBlock Text="{Binding Updates.StatusText}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap"/>
                         </StackPanel>
                     </DockPanel>

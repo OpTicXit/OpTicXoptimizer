@@ -657,4 +657,7 @@
     <sys:String x:Key="Cat.InProfiles">Profiles</sys:String>
     <sys:String x:Key="Cat.NoProfiles">None: you turn it on yourself</sys:String>
     <sys:String x:Key="Nav.New">New</sys:String>
+    <sys:String x:Key="Update.RestartWarning">Installing it applies your {0} profile again and restarts the PC. Save your work before installing.</sys:String>
+    <sys:String x:Key="Update.RestartMaybe">The PC may need to restart when it finishes. Save your work before installing.</sys:String>
+    <sys:String x:Key="Update.InstallAndRestart">Install and restart</sys:String>
 </ResourceDictionary>

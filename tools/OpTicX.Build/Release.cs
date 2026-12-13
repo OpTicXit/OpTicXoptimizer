@@ -46,6 +46,7 @@ namespace OpTicX.Build
                 Zip = zipName,
                 Sha256 = SafeZip.Sha256(zip),
                 Notes = new Dictionary<string, string> { ["es"] = notesEs ?? "", ["en"] = notesEn ?? "" },
+                ReapplySince = OpTicX.Engine.Install.ProfileReapply.RequiredSince.ToString(3),
             }.ToJson();
             var sig = UpdateSignature.Sign(manifest, File.ReadAllText(privateKeyPath));
             File.WriteAllBytes(Path.Combine(outDir, UpdateChecker.ManifestName), manifest);
