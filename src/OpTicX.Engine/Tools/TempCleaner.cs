@@ -15,10 +15,12 @@ namespace OpTicX.Engine.Tools
         readonly IReadOnlyList<string> folders;
         readonly TimeSpan minAge;
         readonly Func<DateTime> now;
+        readonly string pattern; // null = every file, subfolders too; a pattern only looks in the folder itself
 
-        public TempCleaner(IEnumerable<string> folders, TimeSpan? minAge = null, Func<DateTime> now = null)
+        public TempCleaner(IEnumerable<string> folders, TimeSpan? minAge = null, Func<DateTime> now = null, string pattern = null)
         {
             this.folders = folders.Where(f => !string.IsNullOrWhiteSpace(f)).Select(f => Path.GetFullPath(f)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            this.pattern = pattern;
             this.minAge = minAge ?? TimeSpan.FromDays(1);
             this.now = now ?? (() => DateTime.UtcNow);
         }
@@ -36,14 +38,14 @@ namespace OpTicX.Engine.Tools
         CleanResult Walk(bool delete)
         {
             var r = new CleanResult();
-            foreach (var f in folders) if (Directory.Exists(f)) Visit(new DirectoryInfo(f), delete, r, true);
+            foreach (var f in folders) if (Directory.Exists(f) && (File.GetAttributes(f) & FileAttributes.ReparsePoint) == 0) Visit(new DirectoryInfo(f), delete, r, true);
             return r;
         }
 
         void Visit(DirectoryInfo dir, bool delete, CleanResult r, bool root)
         {
             FileInfo[] files; DirectoryInfo[] subs;
-            try { files = dir.GetFiles(); subs = dir.GetDirectories(); }
+            try { files = pattern == null ? dir.GetFiles() : dir.GetFiles(pattern); subs = pattern == null ? dir.GetDirectories() : new DirectoryInfo[0]; }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { return; }
             var cutoff = now() - minAge;
             foreach (var file in files)

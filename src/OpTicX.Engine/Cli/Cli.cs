@@ -38,6 +38,13 @@ namespace OpTicX.Engine.Engine
         public global::OpTicX.Engine.Hardware.BiosContent BiosContent;
         public MacmClient Macm;
         public GpuStepper GpuStepper;
+        public OpTicX.Engine.Tools.IServiceList Services;
+        public System.Collections.Generic.IReadOnlyList<OpTicX.Engine.Tools.CleanArea> CleanAreas;
+        public System.Collections.Generic.IReadOnlyList<OpTicX.Engine.Tools.Repair> Repairs;
+        public OpTicX.Engine.Tools.ProgramList Programs;
+        public OpTicX.Engine.Tools.Winget Winget;
+        public OpTicX.Engine.Tools.IDiagnostics Diagnostics;
+        public string LogFile;
         public string RamTargetFile; // RAM speed before the user went to the BIOS to raise it
         public string BootGuardFile; // result of the last --boot-guard run
         public string DesktopDir; // where --finish writes the install notes
@@ -113,7 +120,7 @@ namespace OpTicX.Engine.Engine
                 ReapplyFile = DefaultReapplyFile,
                 Analyses = new OpTicX.Engine.Analysis.AnalysisStore(Path.Combine(dir, "analysis.json"), SecureDataDirectory.Ensure),
                 WindowsAc = PowrProfReader.WindowsAc,
-            }.WithDrivers(registry, notesDir).WithOverclock(notesDir);
+            }.WithDrivers(registry, notesDir).WithOverclock(notesDir).WithTools(notesDir);
             ctx.UseAnalysis(ctx.Analyses.Load(() => OpTicX.Engine.Analysis.PcAnalysis.HardwareId(ctx.Hardware.Read()), DateTime.UtcNow));
             return ctx;
         }
@@ -125,6 +132,28 @@ namespace OpTicX.Engine.Engine
             DriverNotes = DriverNotes.Load(Path.Combine(notesDir, "driver-notes.yml"));
             DriverCleaner = new DriverCleaner(new ProcessRunner(900000), DriverCleaner.DefaultBackupRoot, CreateRestorePoint, Log);
             return this;
+        }
+
+        // Services, Programs, Cleanup, Repairs, Diagnostics and Log pages. Repairs and installs can take long: their own runner.
+        public CliContext WithTools(string notesDir)
+        {
+            var slow = new ProcessRunner(3600000);
+            Services = new OpTicX.Engine.Tools.WindowsServices(Registry);
+            CleanAreas = OpTicX.Engine.Tools.Cleaner.DefaultAreas(slow, Registry);
+            Repairs = OpTicX.Engine.Tools.Repairs.All(Commands, slow, Registry, RevertCoreIsolation);
+            Programs = OpTicX.Engine.Tools.ProgramList.Load(Path.Combine(notesDir, "programs.yml"));
+            Winget = new OpTicX.Engine.Tools.Winget(slow, OpTicX.Engine.Tools.Winget.FindExe());
+            Diagnostics = new OpTicX.Engine.Tools.WindowsDiagnostics();
+            LogFile = DefaultLogFile;
+            return this;
+        }
+
+        // Memory integrity goes back only if OpTicX was the one that turned it off.
+        string RevertCoreIsolation()
+        {
+            var t = Catalog?.Tweaks.FirstOrDefault(x => x.Id == "vbs-hvci-off");
+            if (t != null && Engine.HasOriginals(t)) Engine.Revert(t);
+            return null;
         }
 
         // Overclock screen pieces. Needs Log already set.

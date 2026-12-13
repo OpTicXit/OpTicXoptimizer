@@ -39,6 +39,8 @@ namespace OpTicX.Engine.Changes
 
         public void Write(string value)
         {
+            // Here and not only on the page: no caller may turn off what Windows needs to start or sign in.
+            if (OpTicX.Engine.Tools.ServiceRules.IsVital(_spec.Name)) throw new InvalidOperationException("Windows needs this service: " + _spec.Name);
             string x;
             switch (value)
             {

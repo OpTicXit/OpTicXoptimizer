@@ -1,0 +1,258 @@
+# Programs page. id is the exact winget id; url is the official page, used when winget is missing.
+items:
+  - id: Mozilla.Firefox
+    name: Firefox
+    publisher: Mozilla
+    url: https://www.mozilla.org/firefox/
+    group: browsers
+    what:
+      es: Navegador independiente, con buena protección contra el rastreo.
+      en: Independent browser with good tracking protection.
+  - id: Brave.Brave
+    name: Brave
+    publisher: Brave Software
+    url: https://brave.com/
+    group: browsers
+    what:
+      es: Navegador basado en Chromium que bloquea anuncios de serie.
+      en: Chromium browser that blocks ads out of the box.
+  - id: Google.Chrome
+    name: Chrome
+    publisher: Google
+    url: https://www.google.com/chrome/
+    group: browsers
+    what:
+      es: El navegador más usado; consume más memoria con muchas pestañas.
+      en: The most used browser; it needs more memory with many tabs.
+  - id: Opera.OperaGX
+    name: Opera GX
+    publisher: Opera
+    url: https://www.opera.com/gx
+    group: browsers
+    what:
+      es: Navegador con límites de CPU, RAM y red.
+      en: Browser with CPU, RAM and network limits.
+  - id: Valve.Steam
+    name: Steam
+    publisher: Valve
+    url: https://store.steampowered.com/about/
+    group: games
+    what:
+      es: Tienda y lanzador de juegos.
+      en: Game store and launcher.
+  - id: EpicGames.EpicGamesLauncher
+    name: Epic Games
+    publisher: Epic Games
+    url: https://store.epicgames.com/download
+    group: games
+    what:
+      es: Tienda y lanzador; regala juegos cada semana.
+      en: Store and launcher with free games every week.
+  - id: GOG.Galaxy
+    name: GOG Galaxy
+    publisher: GOG
+    url: https://www.gog.com/galaxy
+    group: games
+    what:
+      es: Juegos sin DRM y biblioteca única.
+      en: DRM-free games and a single library.
+  - id: ElectronicArts.EADesktop
+    name: EA app
+    publisher: Electronic Arts
+    url: https://www.ea.com/ea-app
+    group: games
+    what:
+      es: Lanzador de los juegos de EA.
+      en: Launcher for EA games.
+  - id: Ubisoft.Connect
+    name: Ubisoft Connect
+    publisher: Ubisoft
+    url: https://www.ubisoft.com/ubisoft-connect
+    group: games
+    what:
+      es: Lanzador de los juegos de Ubisoft.
+      en: Launcher for Ubisoft games.
+  - id: Discord.Discord
+    name: Discord
+    publisher: Discord
+    url: https://discord.com/download
+    group: chat
+    what:
+      es: Voz, texto y pantalla compartida.
+      en: Voice, text and screen sharing.
+  - id: TeamSpeakSystems.TeamSpeakClient
+    name: TeamSpeak
+    publisher: TeamSpeak Systems
+    url: https://www.teamspeak.com/downloads/
+    group: chat
+    what:
+      es: Voz con poco consumo y servidores propios.
+      en: Light voice chat with your own servers.
+  - id: Telegram.TelegramDesktop
+    name: Telegram
+    publisher: Telegram
+    url: https://desktop.telegram.org/
+    group: chat
+    what:
+      es: Mensajería rápida, sincronizada con el móvil.
+      en: Fast messaging, synced with your phone.
+  - id: 7zip.7zip
+    name: 7-Zip
+    publisher: Igor Pavlov
+    url: https://www.7-zip.org/
+    group: tools
+    what:
+      es: Abre y crea archivos comprimidos.
+      en: Opens and creates compressed files.
+  - id: VideoLAN.VLC
+    name: VLC
+    publisher: VideoLAN
+    url: https://www.videolan.org/vlc/
+    group: tools
+    what:
+      es: Reproduce casi cualquier vídeo o audio.
+      en: Plays almost any video or audio.
+  - id: Notepad++.Notepad++
+    name: Notepad++
+    publisher: Notepad++ Team
+    url: https://notepad-plus-plus.org/
+    group: tools
+    what:
+      es: Editor de texto ligero.
+      en: Light text editor.
+  - id: OBSProject.OBSStudio
+    name: OBS Studio
+    publisher: OBS Project
+    url: https://obsproject.com/
+    group: tools
+    what:
+      es: Graba y emite la pantalla.
+      en: Records and streams the screen.
+  - id: ShareX.ShareX
+    name: ShareX
+    publisher: ShareX Team
+    url: https://getsharex.com/
+    group: tools
+    what:
+      es: Capturas de pantalla y grabaciones cortas.
+      en: Screenshots and short recordings.
+  - id: voidtools.Everything
+    name: Everything
+    publisher: voidtools
+    url: https://www.voidtools.com/
+    group: tools
+    what:
+      es: Encuentra archivos al instante por su nombre.
+      en: Finds files by name at once.
+  - id: Microsoft.PowerToys
+    name: PowerToys
+    publisher: Microsoft
+    url: https://learn.microsoft.com/windows/powertoys/
+    group: tools
+    what:
+      es: Utilidades de Microsoft para ventanas, teclas y archivos.
+      en: Microsoft tools for windows, keys and files.
+  - id: qBittorrent.qBittorrent
+    name: qBittorrent
+    publisher: The qBittorrent project
+    url: https://www.qbittorrent.org/
+    group: tools
+    what:
+      es: Cliente de torrents sin anuncios.
+      en: Torrent client without ads.
+  - id: CPUID.CPU-Z
+    name: CPU-Z
+    publisher: CPUID
+    url: https://www.cpuid.com/softwares/cpu-z.html
+    group: hardware
+    what:
+      es: Datos del procesador, la placa y la RAM.
+      en: Details of the processor, board and RAM.
+  - id: CPUID.HWMonitor
+    name: HWMonitor
+    publisher: CPUID
+    url: https://www.cpuid.com/softwares/hwmonitor.html
+    group: hardware
+    what:
+      es: Temperaturas, voltajes y ventiladores.
+      en: Temperatures, voltages and fans.
+  - id: REALiX.HWiNFO
+    name: HWiNFO
+    publisher: REALiX
+    url: https://www.hwinfo.com/
+    group: hardware
+    what:
+      es: El lector de sensores más completo.
+      en: The most complete sensor reader.
+  - id: TechPowerUp.GPU-Z
+    name: GPU-Z
+    publisher: TechPowerUp
+    url: https://www.techpowerup.com/gpuz/
+    group: hardware
+    what:
+      es: Datos y sensores de la gráfica.
+      en: Details and sensors of the graphics card.
+  - id: CrystalDewWorld.CrystalDiskInfo
+    name: CrystalDiskInfo
+    publisher: Crystal Dew World
+    url: https://crystalmark.info/
+    group: hardware
+    what:
+      es: Salud y temperatura de los discos.
+      en: Disk health and temperature.
+  - id: Guru3D.Afterburner
+    name: MSI Afterburner
+    publisher: MSI
+    url: https://www.msi.com/Landing/afterburner/graphics-cards
+    group: hardware
+    what:
+      es: Ajusta la gráfica; la página Overclock de OpTicX lo usa.
+      en: Tunes the graphics card; the OpTicX Overclock page uses it.
+  - id: Microsoft.VCRedist.2015+.x64
+    name: Visual C++ 2015 o posterior (64 bits)
+    publisher: Microsoft
+    url: https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist
+    group: runtimes
+    what:
+      es: Lo necesitan casi todos los juegos actuales.
+      en: Almost every current game needs it.
+  - id: Microsoft.VCRedist.2015+.x86
+    name: Visual C++ 2015 o posterior (32 bits)
+    publisher: Microsoft
+    url: https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist
+    group: runtimes
+    what:
+      es: Lo necesitan juegos y programas de 32 bits.
+      en: 32-bit games and programs need it.
+  - id: Microsoft.DirectX
+    name: DirectX (componentes antiguos)
+    publisher: Microsoft
+    url: https://www.microsoft.com/download/details.aspx?id=35
+    group: runtimes
+    what:
+      es: Archivos de DirectX 9 a 11 que piden juegos antiguos.
+      en: DirectX 9 to 11 files that older games ask for.
+  - id: Microsoft.DotNet.DesktopRuntime.8
+    name: .NET 8 para escritorio
+    publisher: Microsoft
+    url: https://dotnet.microsoft.com/download/dotnet/8.0
+    group: runtimes
+    what:
+      es: Para programas hechos con .NET 8.
+      en: For programs made with .NET 8.
+  - id: Microsoft.DotNet.DesktopRuntime.10
+    name: .NET 10 para escritorio
+    publisher: Microsoft
+    url: https://dotnet.microsoft.com/download/dotnet/10.0
+    group: runtimes
+    what:
+      es: Para programas hechos con .NET 10.
+      en: For programs made with .NET 10.
+  - id: Microsoft.EdgeWebView2Runtime
+    name: WebView2
+    publisher: Microsoft
+    url: https://developer.microsoft.com/microsoft-edge/webview2/
+    group: runtimes
+    what:
+      es: Lo usan lanzadores y apps para mostrar páginas web.
+      en: Launchers and apps use it to show web pages.
