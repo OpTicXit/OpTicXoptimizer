@@ -84,20 +84,21 @@ public class ScreenshotRender
     public void Render_AllPagesAtAllSizes() => Sta.Run(() =>
     {
         if (System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS") != "1") return;
-        var outDir = OutDir(); Directory.CreateDirectory(outDir);
+        var en = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_LANG") == "en"; // English shots for the landing page
+        var outDir = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_DIR") ?? OutDir(); Directory.CreateDirectory(outDir);
         var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
         try
         {
             app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Theme.xaml"));
             app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Brand.xaml"));
-            app.Resources.MergedDictionaries.Add(Sta.Load("Strings/Strings.es.xaml"));
+            app.Resources.MergedDictionaries.Add(Sta.Load(en ? "Strings/Strings.en.xaml" : "Strings/Strings.es.xaml"));
             System.Threading.SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(System.Windows.Threading.Dispatcher.CurrentDispatcher));
             var dir = Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName());
-            var loc = new Localizer(Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("es-ES"));
+            var loc = new Localizer(Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo(en ? "en-US" : "es-ES"));
             loc.Resource = k => app.TryFindResource(k) as string;
             var counters = new OpTicX.Engine.Tests.Fakes.FakeCounters(); var sensors = new FakeSensors(); System.Action liveTick = null;
-            var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); FakeTools(c, dir); c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30); c.Firmware = new FakeFirmware(); c.BiosContent = OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(RepoRoot(), "catalog-notes", "bios.yml")); return c; }, loc,
-                liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(counters, () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => { liveTick = a; return new MemoryStream(); }, sensors), userName: "Usuario");
+            var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); FakeTools(c, dir); if (en) c.Services = new FakeServices { En = true }; c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30); c.Firmware = new FakeFirmware(); c.BiosContent = OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(RepoRoot(), "catalog-notes", "bios.yml")); return c; }, loc,
+                liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(counters, () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => { liveTick = a; return new MemoryStream(); }, sensors), userName: en ? "User" : "Usuario");
             vm.Settings.UserFolder = @"C:\Users\Usuario\AppData\Local\OpTicXoptimizer"; // neutral, never the real user path
             var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
             w.Show(); Wait(300);
@@ -166,9 +167,10 @@ public class ScreenshotRender
     }
     class FakeServices : OpTicX.Engine.Tools.IServiceList
     {
+        public bool En;
         static OpTicX.Engine.Tools.ServiceItem I(string n, string d, string start, bool on, string what = "") => new OpTicX.Engine.Tools.ServiceItem { Name = n, DisplayName = d, Description = what, Start = start, Running = on, Level = OpTicX.Engine.Tools.ServiceRules.Level(n, d) };
-        public IReadOnlyList<OpTicX.Engine.Tools.ServiceItem> List() => new[] { I("bthserv", "Servicio de compatibilidad con Bluetooth", "manual", true), I("RpcSs", "Llamada a procedimiento remoto (RPC)", "auto", true),
-            I("WinDefend", "Servicio de antivirus de Microsoft Defender", "auto", true), I("Fax", "Fax", "manual", false, "Permite enviar y recibir faxes con los recursos de este equipo y de la red."), I("DiagTrack", "Experiencias del usuario y telemetría asociadas", "auto", true, "Reúne información de uso y diagnóstico del equipo."), I("MapsBroker", "Administrador de mapas descargados", "delayed-auto", false, "Da a las aplicaciones acceso a los mapas descargados."), I("WSearch", "Windows Search", "delayed-auto", true, "Indexa archivos, correo y otros contenidos para encontrarlos antes."), I("AcmeUpdater", "Acme Updater", "auto", true), I("Spooler", "Cola de impresión", "auto", true) };
+        public IReadOnlyList<OpTicX.Engine.Tools.ServiceItem> List() => new[] { I("bthserv", En ? "Bluetooth Support Service" : "Servicio de compatibilidad con Bluetooth", "manual", true), I("RpcSs", En ? "Remote Procedure Call (RPC)" : "Llamada a procedimiento remoto (RPC)", "auto", true),
+            I("WinDefend", En ? "Microsoft Defender Antivirus Service" : "Servicio de antivirus de Microsoft Defender", "auto", true), I("Fax", "Fax", "manual", false, En ? "Sends and receives faxes using this computer and the network." : "Permite enviar y recibir faxes con los recursos de este equipo y de la red."), I("DiagTrack", En ? "Connected User Experiences and Telemetry" : "Experiencias del usuario y telemetría asociadas", "auto", true, En ? "Collects usage and diagnostic data about the computer." : "Reúne información de uso y diagnóstico del equipo."), I("MapsBroker", En ? "Downloaded Maps Manager" : "Administrador de mapas descargados", "delayed-auto", false, En ? "Gives apps access to downloaded maps." : "Da a las aplicaciones acceso a los mapas descargados."), I("WSearch", "Windows Search", "delayed-auto", true, En ? "Indexes files, email and other content so they are found sooner." : "Indexa archivos, correo y otros contenidos para encontrarlos antes."), I("AcmeUpdater", "Acme Updater", "auto", true), I("Spooler", En ? "Print Spooler" : "Cola de impresión", "auto", true) };
     }
     class FakeDiag : OpTicX.Engine.Tools.IDiagnostics
     {

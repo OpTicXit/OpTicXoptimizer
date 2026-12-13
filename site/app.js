@@ -1,0 +1,156 @@
+// Texts that only exist in scripts: [English, Spanish].
+const UI = {
+  apply: ["Apply the setting", "Aplicar el ajuste"], undo: ["Undo it", "Deshacerlo"], again: ["Start over", "Empezar de nuevo"],
+  now: ["your value", "tu valor"], saved: ["now applied, yours is saved", "ya aplicado, el tuyo está guardado"], lost: ["now applied, yours is gone", "ya aplicado, el tuyo se perdió"],
+  back: ["your value is back", "ha vuelto tu valor"], factory: ["the factory value, not yours", "el valor de fábrica, no el tuyo"], lucky: ["the factory value, the same as yours", "el valor de fábrica, igual que el tuyo"],
+  who: ["Made for", "Para quién"], adds: ["What it adds", "Qué añade"], lose: ["What you lose", "Qué pierdes"], daily: ["Everyday use", "Uso diario"],
+  newIn: ["See the {0} settings it adds", "Ver los {0} ajustes que añade"], total: ["{0} settings", "{0} ajustes"],
+  all: ["All", "Todas"], anyRisk: ["Any", "Cualquiera"], count: ["{0} of {1} settings", "{0} de {1} ajustes"], more: ["Show all {0}", "Mostrar los {0}"],
+  none: ["No setting matches. Try another word or choose All.", "Ningún ajuste coincide. Prueba otra palabra o elige Todas."],
+  gain: ["You gain", "Ganas"], cost: ["You lose", "Pierdes"], inProf: ["Profiles", "Perfiles"], onlyYou: ["None. You turn it on yourself.", "Ninguno. Lo activas tú."], source: ["Source", "Fuente"],
+  low: ["Low risk", "Riesgo bajo"], medium: ["Medium risk", "Riesgo medio"], high: ["High risk", "Riesgo alto"]
+};
+const KINDS = { gaming: ["Gaming", "Gaming"], power: ["Power", "Energía"], input: ["Mouse, keyboard and USB", "Ratón, teclado y USB"], network: ["Network", "Red"], dns: ["DNS", "DNS"], privacy: ["Privacy", "Privacidad"],
+  apps: ["Apps", "Aplicaciones"], services: ["Services", "Servicios"], system: ["System", "Sistema"], security: ["Security", "Seguridad"] };
+const PROFILES = [
+  { id: "seguro", risk: "low", name: ["Safe", "Seguro"], who: ["Anyone, laptops and work PCs included.", "Cualquiera, también portátiles y PCs de trabajo."],
+    adds: ["Gaming, network and power settings that take nothing away from you.", "Ajustes de juego, red y energía que no te quitan nada."],
+    lose: ["Almost nothing: recording clips with the Game Bar, and Windows suggestions.", "Casi nada: grabar clips con la Barra de juegos y las sugerencias de Windows."], daily: ["Yes", "Sí"] },
+  { id: "competitivo", risk: "low", name: ["Competitive", "Competitivo"], who: ["A gaming PC you also use for everything else.", "Un PC de juego que también usas para todo lo demás."],
+    adds: ["Removes services, apps and power saving that do nothing for games.", "Quita servicios, apps y ahorros de energía que no sirven para jugar."],
+    lose: ["Printing, fax, offline maps, some preinstalled apps, hibernation and Copilot.", "Imprimir, fax, mapas sin conexión, algunas apps de serie, hibernación y Copilot."], daily: ["Yes", "Sí"] },
+  { id: "extremo", risk: "medium", name: ["Extreme", "Extremo"], who: ["Competitive players who accept some risk.", "Jugadores competitivos que aceptan algo de riesgo."],
+    adds: ["Turns off processor and kernel protections that can cost performance.", "Apaga protecciones del procesador y del núcleo que pueden costar rendimiento."],
+    lose: ["Protection from advanced attacks (Spectre, Meltdown, malicious drivers) and fast search.", "Protección frente a ataques avanzados (Spectre, Meltdown, drivers maliciosos) y la búsqueda rápida."], daily: ["Yes, with care", "Sí, con cuidado"] },
+  { id: "torneo", risk: "high", name: ["Tournament", "Torneo"], who: ["A PC used mostly to play, by someone who runs nothing suspicious.", "Un PC casi solo para jugar, de alguien que no ejecuta nada dudoso."],
+    adds: ["Turns off Defender, SmartScreen, admin prompts and automatic updates. Readies the PC for 8000 Hz mice.", "Apaga Defender, SmartScreen, los avisos de administrador y las actualizaciones automáticas. Prepara el PC para ratones a 8000 Hz."],
+    lose: ["Your antivirus and security warnings. The Store and Game Pass keep working.", "El antivirus y los avisos de seguridad. La Tienda y Game Pass siguen funcionando."], daily: ["Only if you know what you are doing", "Solo si sabes lo que haces"] },
+  { id: "hardcore", risk: "high", name: ["Hardcore", "Hardcore"], who: ["Benchmarks, LAN or offline PCs.", "PCs para benchmarks, LAN o sin conexión."],
+    adds: ["Takes out everything it can, even when it breaks things or adds no speed.", "Quita todo lo que se puede, aunque rompa cosas o no dé velocidad."],
+    lose: ["All of Windows Update and admin control. The Store and Game Pass may stop working.", "Windows Update entero y el control de administrador. La Tienda y Game Pass pueden dejar de funcionar."], daily: ["No", "No"] }
+];
+const SHOTS = [
+  ["catalog", ["Catalog", "Catálogo"], ["Every setting with its risk and state. One switch turns it on, the same switch undoes it.", "Cada ajuste con su riesgo y su estado. Un interruptor lo activa y el mismo lo deshace."]],
+  ["services", ["Services", "Servicios"], ["Two presets turn off what you don't use. They detect laptops, printers and Bluetooth, and the vital services are locked.", "Dos ajustes rápidos apagan lo que no usas. Detectan portátiles, impresoras y Bluetooth, y los servicios vitales están bloqueados."]],
+  ["monitor", ["Live monitor", "Monitor en vivo"], ["Processor, graphics, memory and disks, with the last five minutes of each.", "Procesador, gráfica, memoria y discos, con los últimos cinco minutos de cada uno."]],
+  ["network", ["Network", "Red"], ["Your connection, a ping test and DNS you can switch in one click.", "Tu conexión, una prueba de ping y DNS que cambias con un clic."]],
+  ["privacy", ["Privacy", "Privacidad"], ["Limit what Windows sends, searches and shows you.", "Limita lo que Windows envía, busca y te muestra."]],
+  ["mouse", ["Mouse check", "Chequeo del ratón"], ["Test every button and find ghost double clicks. Another tab measures the real Hz.", "Prueba cada botón y encuentra dobles clics fantasma. Otra pestaña mide los Hz reales."]],
+  ["bios", ["BIOS guide", "Guía de BIOS"], ["Your board, the settings that matter and how to go back. You make the change.", "Tu placa, los ajustes que importan y cómo volver atrás. El cambio lo haces tú."]],
+  ["cleanup", ["Cleanup", "Limpieza"], ["Measures first, deletes only what you tick. Downloads and documents are never touched.", "Primero mide y solo borra lo que marques. Nunca toca descargas ni documentos."]],
+  ["repairs", ["Repairs", "Arreglos"], ["Put Wi-Fi, the Store, Windows Update and more back to normal.", "Devuelve a la normalidad el Wi-Fi, la Tienda, Windows Update y más."]],
+  ["programs", ["Programs", "Programas"], ["Install well-known programs with winget, Microsoft's own installer.", "Instala programas conocidos con winget, el instalador de Microsoft."]]
+];
+
+const $ = id => document.getElementById(id);
+const EN = { "page.title": document.title };
+document.querySelectorAll("[data-i18n]").forEach(e => EN[e.dataset.i18n] = e.innerHTML);
+document.querySelectorAll("[data-i18n-label]").forEach(e => EN[e.dataset.i18nLabel] = EN[e.dataset.i18nLabel] || e.getAttribute("aria-label"));
+let L = 0; // 0 English, 1 Spanish: index into every [en, es] pair
+const t = (k, ...a) => a.reduce((s, v, i) => s.replace("{" + i + "}", v), UI[k][L]);
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+// --- Hero demo
+let step = 0;
+function demo() {
+  const mine = +$("mine").value, pct = v => v + " %";
+  $("mineOut").textContent = pct(mine);
+  $("mine").disabled = step > 0;
+  $("ours").textContent = pct(step === 1 ? 10 : mine);
+  $("pack").textContent = pct([mine, 10, 20][step]);
+  $("oursNote").textContent = t(["now", "saved", "back"][step]);
+  $("packNote").textContent = t(step === 2 ? (mine === 20 ? "lucky" : "factory") : ["now", "lost"][step]);
+  $("demoBtn").textContent = t(["apply", "undo", "again"][step]);
+  $("demo").dataset.step = step;
+}
+$("mine").addEventListener("input", demo);
+$("demo").addEventListener("submit", e => {
+  e.preventDefault(); step = (step + 1) % 3; demo();
+  $("demoStatus").textContent = "OpTicX: " + $("ours").textContent + ", " + $("oursNote").textContent + ". " + document.querySelector("[data-i18n='demo.pack']").textContent + ": " + $("pack").textContent + ", " + $("packNote").textContent;
+});
+
+// --- App tour
+let shot = 0;
+function tour() {
+  $("tabs").innerHTML = SHOTS.map((s, i) => `<button type="button" role="tab" id="tab${i}" aria-controls="panel" aria-selected="${i === shot}" tabindex="${i === shot ? 0 : -1}">${s[1][L]}</button>`).join("");
+  showShot();
+}
+function showShot() {
+  const s = SHOTS[shot];
+  [...$("tabs").children].forEach((b, i) => { b.setAttribute("aria-selected", i === shot); b.tabIndex = i === shot ? 0 : -1; });
+  $("panel").setAttribute("aria-labelledby", "tab" + shot);
+  $("shotText").textContent = s[2][L];
+  $("shotImg").src = `img/${s[0]}-${L ? "es" : "en"}.webp`;
+  $("shotImg").alt = s[1][L] + ". " + s[2][L];
+}
+// Arrow keys move inside a tab list or radio group, as screen-reader users expect.
+function arrows(box, get, set) {
+  box.addEventListener("keydown", e => {
+    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (!d) return;
+    e.preventDefault(); const n = box.children.length; set((get() + d + n) % n); box.children[get()].focus();
+  });
+  box.addEventListener("click", e => { const i = [...box.children].indexOf(e.target.closest("button")); if (i >= 0) set(i); });
+}
+arrows($("tabs"), () => shot, i => { shot = i; showShot(); });
+
+// --- Profiles
+let prof = 0;
+const inProfile = id => CATALOG.filter(c => c.p.includes(id));
+const added = i => i ? inProfile(PROFILES[i].id).filter(c => !c.p.includes(PROFILES[i - 1].id)) : inProfile(PROFILES[0].id);
+function ladder() {
+  $("ladder").innerHTML = PROFILES.map((p, i) => `<button type="button" role="radio" class="${p.risk}"><b>${p.name[L]}</b><span>${t("total", inProfile(p.id).length)}</span></button>`).join("");
+  showProfile();
+}
+function showProfile() {
+  const p = PROFILES[prof], list = added(prof);
+  [...$("ladder").children].forEach((b, i) => { b.setAttribute("aria-checked", i === prof); b.tabIndex = i === prof ? 0 : -1; b.classList.toggle("included", i <= prof); });
+  $("profile").innerHTML = `<dl>${["who", "adds", "lose", "daily"].map(k => `<div><dt>${t(k)}</dt><dd>${p[k][L]}</dd></div>`).join("")}</dl>
+    <details><summary>${t("newIn", list.length)}</summary><ul>${list.map(c => `<li>${esc(c.n[L])}</li>`).join("")}</ul></details>`;
+}
+arrows($("ladder"), () => prof, i => { prof = i; showProfile(); });
+
+// --- Catalog
+const FIRST = 12; let full = false;
+const plain = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function filters() {
+  const k = $("kind").value, r = $("risk").value;
+  $("kind").innerHTML = `<option value="">${t("all")}</option>` + Object.keys(KINDS).map(x => `<option value="${x}">${KINDS[x][L]}</option>`).join("");
+  $("risk").innerHTML = `<option value="">${t("anyRisk")}</option>` + ["low", "medium", "high"].map(x => `<option value="${x}">${t(x)}</option>`).join("");
+  $("kind").value = k; $("risk").value = r;
+}
+function catalog() {
+  const words = plain($("q").value).split(/\s+/).filter(Boolean), k = $("kind").value, r = $("risk").value;
+  const hits = CATALOG.filter(c => (!k || c.c === k) && (!r || c.r === r) && words.every(w => plain([c.n, c.d, c.b, c.t].map(x => x[L]).join(" ")).includes(w)));
+  const shown = full ? hits : hits.slice(0, FIRST);
+  $("count").textContent = t("count", hits.length, CATALOG.length);
+  $("list").innerHTML = shown.map(c => `<details><summary><span class="name">${esc(c.n[L])}</span><span class="risk ${c.r}">${t(c.r)}</span></summary>
+    <div class="body"><p>${esc(c.d[L])}</p><dl><div><dt>${t("gain")}</dt><dd>${esc(c.b[L])}</dd></div><div><dt>${t("cost")}</dt><dd>${esc(c.t[L])}</dd></div>
+    <div><dt>${t("inProf")}</dt><dd>${PROFILES.filter(p => c.p.includes(p.id)).map(p => p.name[L]).join(", ") || t("onlyYou")}</dd></div>${c.s ? `<div><dt>${t("source")}</dt><dd><a href="${esc(c.s)}" rel="noopener">${new URL(c.s).hostname}</a></dd></div>` : ""}</dl></div></details>`).join("") || `<p class="empty">${t("none")}</p>`;
+  $("moreBtn").hidden = shown.length === hits.length;
+  $("moreBtn").textContent = t("more", hits.length);
+}
+$("q").addEventListener("input", () => { full = false; catalog(); });
+["kind", "risk"].forEach(i => $(i).addEventListener("change", () => { full = false; catalog(); }));
+$("moreBtn").addEventListener("click", () => { full = true; catalog(); const next = $("list").children[FIRST]; if (next) next.firstElementChild.focus(); });
+
+// --- Language: English unless the visitor chose Spanish before or the link says ?lang=es
+function setLang(code) {
+  L = code === "es" ? 1 : 0;
+  const dict = L ? ES : EN;
+  document.querySelectorAll(".versus td:nth-child(2)").forEach(e => e.dataset.who = dict["diff.them"]);
+  document.documentElement.lang = L ? "es" : "en";
+  document.title = dict["page.title"];
+  document.querySelectorAll("[data-i18n]").forEach(e => e.innerHTML = dict[e.dataset.i18n]);
+  document.querySelectorAll("[data-i18n-label]").forEach(e => e.setAttribute("aria-label", dict[e.dataset.i18nLabel]));
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.lang === "es") === !!L));
+  $("playbook").href = `https://github.com/OpTicXit/OpTicXoptimizer/releases/latest/download/OpTicXoptimizer-${L ? "ES" : "EN"}.apbx`;
+  demo(); tour(); ladder(); filters(); catalog();
+}
+document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => {
+  setLang(b.dataset.lang);
+  try { localStorage.setItem("opticx-lang", b.dataset.lang); } catch { } // private windows may refuse storage
+  const u = new URL(location); u.searchParams.delete("lang"); if (L) u.searchParams.set("lang", "es"); history.replaceState(null, "", u);
+}));
+let saved = null; try { saved = localStorage.getItem("opticx-lang"); } catch { }
+setLang(new URLSearchParams(location.search).get("lang") || saved || "en");
