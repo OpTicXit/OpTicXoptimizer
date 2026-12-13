@@ -138,7 +138,7 @@ public class ScreenshotRender
             vm.Navigate.Execute(Page.Mouse); Wait(600);
             if (vm.CurrentContent is MouseTestViewModel m) { m.ShowCheck = true; m.ButtonDown("Left", 0); m.WheelMoved(120); Wait(600); Shot("raton-chequeo"); m.ShowCheck = false; }
             foreach (var kv in new Dictionary<Page, string> { { Page.Privacy, "privacidad" }, { Page.Services, "servicios" }, { Page.Debloat, "debloat" }, { Page.Programs, "programas" }, { Page.Cleanup, "limpieza" },
-                { Page.Repairs, "arreglos" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
+                { Page.Repairs, "arreglos" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
             { vm.Navigate.Execute(kv.Key); Wait(900); Shot(kv.Value); }
             vm.NetworkReader = new FakeNet();
             vm.Navigate.Execute(Page.Network); Wait(900); Shot("red");
@@ -187,7 +187,8 @@ public class ScreenshotRender
         c.Catalog = OpTicX.Engine.Catalog.CatalogLoader.LoadFromDirectory(Path.Combine(RepoRoot(), "catalog"));
         c.Engine = new OpTicX.Engine.Engine.TweakEngine(new OpTicX.Engine.Backup.BackupStore(Path.Combine(dir, "bm"), Path.Combine(dir, "bu")), t => new List<OpTicX.Engine.Changes.IChange> { new Still { On = t.Id.GetHashCode() % 3 == 0 } }, _ => true, _ => { });
         var quiet = new Quiet(); var reg = new OpTicX.Engine.Tests.Fakes.FakeRegistry();
-        c.Registry = c.Registry ?? reg; c.Services = new FakeServices(); c.Diagnostics = new FakeDiag(); c.Repairs = OpTicX.Engine.Tools.Repairs.All(quiet, quiet, reg);
+        c.Registry = c.Registry ?? reg; foreach (var g in new[] { "Counter-Strike 2\\cs2", "Fortnite\\FortniteClient" }) c.Registry.SetValue(OpTicX.Engine.Tools.GameGpu.Root, "D:\\Juegos\\" + g + ".exe", "GpuPreference=2;", Microsoft.Win32.RegistryValueKind.String);
+        c.Services = new FakeServices(); c.Diagnostics = new FakeDiag(); c.Repairs = OpTicX.Engine.Tools.Repairs.All(quiet, quiet, reg);
         c.CleanAreas = OpTicX.Engine.Tools.Cleaner.DefaultAreas(quiet, reg).Select((a, i) => new OpTicX.Engine.Tools.CleanArea { Id = a.Id, OnByDefault = a.OnByDefault, Scan = () => new OpTicX.Engine.Tools.CleanResult { Files = 120 * (i + 1), Bytes = (i + 1) * (310L << 20) }, Clean = () => new OpTicX.Engine.Tools.CleanResult() }).ToList();
         c.Programs = OpTicX.Engine.Tools.ProgramList.Load(Path.Combine(OutDir(), "..", "..", "catalog-notes", "programs.yml")); c.Winget = new OpTicX.Engine.Tools.Winget(quiet, "winget.exe");
         c.LogFile = Path.Combine(dir, "fake-log.txt"); Directory.CreateDirectory(dir);

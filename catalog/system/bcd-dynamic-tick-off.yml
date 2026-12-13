@@ -1,0 +1,19 @@
+id: bcd-dynamic-tick-off
+group: timers
+since: "0.8"
+category: system
+profiles: []
+risk: high
+experimental: true
+exclusive: timers
+conditions: [laptop-warn]
+windows: { min: 19045 }
+name:     { es: "Temporizador sin pausas en reposo", en: "Keep the timer ticking when idle" }
+does:     { es: "Impide que Windows detenga su temporizador cuando el procesador descansa (disabledynamictick). Solo puede haber un ajuste de temporizador activo: si tenías otro, OpTicX lo deshace antes. Necesita reiniciar.", en: "Stops Windows from pausing its timer while the processor rests (disabledynamictick). Only one timer setting can be on: if you had another, OpTicX undoes it first. Needs a restart." }
+benefit:  { es: "Sin demostrar en Windows 10 y 11. Hay quien nota fotogramas más constantes; mídelo en tu PC.", en: "Unproven on Windows 10 and 11. Some people notice steadier frames; measure it on your PC." }
+tradeoff: { es: "Más consumo en reposo y menos batería; puede afectar a la suspensión. Si el PC no arrancara bien, en la consola de recuperación de Windows: bcdedit /deletevalue {default} disabledynamictick.", en: "Higher idle power use and less battery; it can affect sleep. If the PC does not start properly, in the Windows recovery console: bcdedit /deletevalue {default} disabledynamictick." }
+type: toggle
+changes:
+  - bcd: { element: disabledynamictick, applied: 'yes', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set"]

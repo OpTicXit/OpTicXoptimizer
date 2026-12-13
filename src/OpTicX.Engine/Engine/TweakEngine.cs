@@ -26,6 +26,9 @@ namespace OpTicX.Engine.Engine
             _runningAsSystem = runningAsSystem ?? (() => { using (var id = WindowsIdentity.GetCurrent()) return id.IsSystem; });
         }
 
+        // The catalog, so Apply can find the other tweaks of an Exclusive group; null = no groups.
+        public IReadOnlyList<TweakDefinition> Tweaks { get; set; }
+
         public TweakState Detect(TweakDefinition t)
         {
             if (!_isCompatible(t)) return TweakState.NotCompatible;
@@ -49,6 +52,10 @@ namespace OpTicX.Engine.Engine
                 _log("skip | " + t.Id + " | not compatible");
                 return false;
             }
+            // Undone before anything of t is written, so a failure here leaves t untouched.
+            if (t.Exclusive != null && Tweaks != null)
+                foreach (var other in Tweaks.Where(o => o.Id != t.Id && o.Exclusive == t.Exclusive && Detect(o) is var s && (s == TweakState.Applied || s == TweakState.Partial)).ToList())
+                    Revert(other);
             foreach (var c in Changes(t))
             {
                 var current = c.ReadCurrent();

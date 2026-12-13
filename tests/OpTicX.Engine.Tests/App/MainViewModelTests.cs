@@ -397,7 +397,7 @@ public class MainWindowSmokeTests : System.IDisposable
             Pump();
             var buttons = Descend<System.Windows.Controls.Button>(w).ToList();
             var nav = buttons.Where(b => b.CommandParameter is Page).ToList();
-            Assert.Equal(19, nav.Count); // every Page has its sidebar row (Home's duplicate tool row is gone)
+            Assert.Equal(20, nav.Count); // every Page has its sidebar row (Home's duplicate tool row is gone)
             foreach (var n in new[] { "Red", "Privacidad", "Servicios", "Debloat", "Programas", "Arreglos", "Monitor en vivo", "BIOS", "Limpieza", "Diagnóstico", "Registro", "Revertir todo", "Plegar o desplegar el menú" })
                 Assert.Contains(buttons, b => System.Windows.Automation.AutomationProperties.GetName(b) == n);
             Assert.All(nav, b => Assert.False(string.IsNullOrEmpty(System.Windows.Automation.AutomationProperties.GetName(b))));
@@ -429,7 +429,7 @@ public class MainWindowSmokeTests : System.IDisposable
             Assert.Contains("No aplicada", texts);  // status tag
             Assert.Contains("Riesgo bajo", texts);  // risk badge
             var names = Descend<System.Windows.Controls.Button>(w).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)).ToList();
-            foreach (var n in new[] { "Todas", "Aplicadas", "No aplicadas", "Riesgo alto", "Revertidas por Windows", "Error", "Gaming", "Seguridad" })
+            foreach (var n in new[] { "Todas", "Aplicadas", "No aplicadas", "Riesgo alto", "Revertidas", "Error", "Gaming", "Seguridad" })
                 Assert.True(names.Contains(n), n + " not in " + string.Join("|", names));
             // Profiles page: title, the five names, the active tag and the preview section naming a function.
             System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "profile.txt"), "competitivo");

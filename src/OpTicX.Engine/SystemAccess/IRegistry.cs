@@ -14,5 +14,7 @@ namespace OpTicX.Engine.SystemAccess
         void DeleteKey(string fullPath);
         // Names of the direct subkeys; empty when the key does not exist.
         System.Collections.Generic.IReadOnlyList<string> GetSubKeyNames(string fullPath);
+        // Names of the key's values; empty when the key does not exist.
+        System.Collections.Generic.IReadOnlyList<string> GetValueNames(string fullPath);
     }
 }

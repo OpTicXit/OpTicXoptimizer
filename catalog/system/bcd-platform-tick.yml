@@ -1,0 +1,18 @@
+id: bcd-platform-tick
+group: timers
+since: "0.8"
+category: system
+profiles: []
+risk: high
+experimental: true
+exclusive: timers
+windows: { min: 19045 }
+name:     { es: "Usar el pulso de la placa", en: "Use the motherboard tick" }
+does:     { es: "Obliga a Windows a marcar su ritmo con el temporizador de la placa (useplatformtick). Solo puede haber un ajuste de temporizador activo: si tenías otro, OpTicX lo deshace antes. Necesita reiniciar.", en: "Makes Windows keep its pace with the motherboard timer (useplatformtick). Only one timer setting can be on: if you had another, OpTicX undoes it first. Needs a restart." }
+benefit:  { es: "Sin demostrar. Se ofrece para que lo midas, no porque lo recomendemos.", en: "Unproven. It is here so you can measure it, not because we recommend it." }
+tradeoff: { es: "Puede empeorar la fluidez o la precisión del temporizador; compruébalo en Diagnóstico antes y después. Si el PC no arrancara bien, en la consola de recuperación de Windows: bcdedit /deletevalue {default} useplatformtick.", en: "It can hurt smoothness or timer precision; check it in Diagnostics before and after. If the PC does not start properly, in the Windows recovery console: bcdedit /deletevalue {default} useplatformtick." }
+type: toggle
+changes:
+  - bcd: { element: useplatformtick, applied: 'yes', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set"]

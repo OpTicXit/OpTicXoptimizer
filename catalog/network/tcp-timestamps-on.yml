@@ -1,0 +1,17 @@
+id: tcp-timestamps-on
+group: tcp-timestamps-on
+since: "0.8"
+category: network
+profiles: []
+risk: low
+experimental: true
+windows: { min: 19045 }
+name:     { es: "Marcas de tiempo TCP siempre activas", en: "TCP timestamps always on" }
+does:     { es: "Añade la hora a todos los paquetes TCP. De fábrica, Windows 11 solo las usa cuando las pide el otro equipo.", en: "Adds the time to every TCP packet. Out of the box, Windows 11 only uses them when the other side asks." }
+benefit:  { es: "Mide mejor el retardo en descargas con pérdidas. En juegos no se nota.", en: "Measures delay better in downloads with losses. You won't notice it in games." }
+tradeoff: { es: "Unos bytes más por paquete, y el otro equipo puede estimar cuánto lleva encendido el PC.", en: "A few more bytes per packet, and the other side can estimate how long the PC has been on." }
+type: toggle
+changes:
+  - tcp-global: { name: Timestamps, applied: Enabled, default: Allowed }
+evidence: { status: pending, notes: "Windows 11 trae Allowed (comprobado), no Disabled; la app guarda el valor real antes de aplicar" }
+sources: ["https://learn.microsoft.com/powershell/module/nettcpip/set-nettcpsetting"]

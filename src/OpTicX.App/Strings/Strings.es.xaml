@@ -435,7 +435,7 @@
     <sys:String x:Key="Catalog.Title">Centro de optimización</sys:String>
     <sys:String x:Key="Catalog.Subtitle">Explora, administra y aplica ajustes para mejorar el funcionamiento de Windows</sys:String>
     <sys:String x:Key="Cat.FilterNotApplied">No aplicadas</sys:String>
-    <sys:String x:Key="Cat.FilterReverted">Revertidas por Windows</sys:String>
+    <sys:String x:Key="Cat.FilterReverted">Revertidas</sys:String>
     <sys:String x:Key="Cat.FilterError">Error</sys:String>
     <sys:String x:Key="Cat.MoreInfo">Más información</sys:String>
     <sys:String x:Key="Cat.Name.apps">Aplicaciones</sys:String>
@@ -928,4 +928,27 @@
     <sys:String x:Key="Bios.Cons">Contras:</sys:String>
     <sys:String x:Key="Bios.Back">Cómo volver:</sys:String>
     <sys:String x:Key="Services.IfOff">Si lo apagas: {0}</sys:String>
+    <sys:String x:Key="Cat.FilterLab">Laboratorio</sys:String>
+    <sys:String x:Key="Cat.FilterLab.Hint">Ajustes que otros optimizadores venden sin demostrar que sirvan. Ningún perfil los usa.</sys:String>
+    <sys:String x:Key="Cat.TagExperimental">Experimental</sys:String>
+    <sys:String x:Key="Nav.GameGpu">Gráfica por juego</sys:String>
+    <sys:String x:Key="Tool.GameGpu">Elige con qué gráfica se abre cada juego. Útil en portátiles y PC con dos: a veces Windows elige la lenta. Es la misma lista de Configuración, Pantalla, Gráficos.</sys:String>
+    <sys:String x:Key="GameGpu.Add">Añadir juego</sys:String>
+    <sys:String x:Key="GameGpu.Remove">Quitar</sys:String>
+    <sys:String x:Key="GameGpu.Done">Guardado. Cierra el juego y vuelve a abrirlo para que cambie.</sys:String>
+    <sys:String x:Key="GameGpu.None">Aún no has elegido ninguno</sys:String>
+    <sys:String x:Key="GameGpu.None.Note">Pulsa «Añadir juego» y busca su archivo .exe. Se abrirá con la gráfica de alto rendimiento.</sys:String>
+    <sys:String x:Key="GameGpu.One">OpTicX solo ve una gráfica en este PC</sys:String>
+    <sys:String x:Key="GameGpu.One.Note">Con una sola gráfica, esto no cambia nada.</sys:String>
+    <sys:String x:Key="GameGpu.Missing">El archivo ya no está ahí.</sys:String>
+    <sys:String x:Key="GameGpu.Choice.0">Windows decide</sys:String>
+    <sys:String x:Key="GameGpu.Choice.1">Ahorro de energía</sys:String>
+    <sys:String x:Key="GameGpu.Choice.2">Alto rendimiento</sys:String>
+    <sys:String x:Key="Overclock.Standby">Vaciar memoria en espera</sys:String>
+    <sys:String x:Key="Overclock.Standby.Note">Windows ya la libera cuando hace falta, así que no esperes más FPS. Justo después, los programas pueden ir a tirones al volver a leer del disco.</sys:String>
+    <sys:String x:Key="Overclock.Standby.Done">Memoria en espera vaciada.</sys:String>
+    <sys:String x:Key="Repair.timers">Temporizadores de Windows</sys:String>
+    <sys:String x:Key="Repair.timers.Note">Quita del arranque los tres ajustes de temporizador que cambian los optimizadores. No toca los dispositivos que desactivaras en el Catálogo.</sys:String>
+    <sys:String x:Key="Repair.tcp">Ajustes TCP</sys:String>
+    <sys:String x:Key="Repair.tcp.Note">Devuelve la ventana de descarga, ECN, las marcas de tiempo y RSC a como los trae Windows. No toca tu Wi-Fi ni tu IP.</sys:String>
 </ResourceDictionary>

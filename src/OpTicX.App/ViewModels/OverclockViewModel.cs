@@ -86,6 +86,7 @@ namespace OpTicX.App.ViewModels
             Refresh = refresh; StartAfterburner = startAfterburner; ApplyMemoryFixes = applyMemory; UndoMemoryFixes = undoMemory;
             KeepDisplay = new RelayCommand(_ => KeepHz());
             StepUp = stepUp; MarkStable = markStable; MarkFailed = markFailed; RestoreMine = restoreMine; RestoreFactory = restoreFactory;
+            emptyStandby = new RelayCommand(_ => { var __ = EmptyStandbyAsync(); }, _ => !runner.IsBusy);
             OpenAfterburnerPage = new RelayCommand(_ => this.openUrl?.Invoke(AfterburnerUrl));
             OpenPower = new RelayCommand(_ => this.openPower?.Invoke());
             runner.PropertyChanged += (s, e) => RaiseCommands();
@@ -100,7 +101,14 @@ namespace OpTicX.App.ViewModels
             }
         }
 
-        readonly RelayCommand passLimit, raiseRam;
+        readonly RelayCommand passLimit, raiseRam, emptyStandby;
+        // Replaced by tests so they never touch this PC's memory.
+        public Action StandbyCleaner { get; set; } = OpTicX.Engine.Tools.StandbyMemory.Empty;
+        public ICommand EmptyStandby => emptyStandby;
+        async Task EmptyStandbyAsync()
+        {
+            if (await Op(StandbyCleaner)) { Summary = loc.Text("Overclock.Standby.Done"); ctx.Log?.Invoke("clean | standby memory | ok"); }
+        }
         public AnalysisViewModel Analysis { get; }
         public ICommand PassLimit => passLimit;
         public bool ShowPassLimit => stepMode == StepMode.AtLimit;
@@ -242,7 +250,7 @@ namespace OpTicX.App.ViewModels
 
         void RaiseCommands()
         {
-            foreach (var c in new[] { refresh, startAfterburner, applyMemory, undoMemory, stepUp, markStable, markFailed, restoreMine, restoreFactory }) c.RaiseCanExecuteChanged();
+            foreach (var c in new[] { refresh, startAfterburner, applyMemory, undoMemory, stepUp, markStable, markFailed, restoreMine, restoreFactory, emptyStandby }) c.RaiseCanExecuteChanged();
         }
 
         // ---- reading (through the runner) ----

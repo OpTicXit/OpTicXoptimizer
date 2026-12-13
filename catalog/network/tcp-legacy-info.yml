@@ -1,0 +1,15 @@
+id: tcp-legacy-info
+group: tcp-legacy-info
+since: "0.8"
+category: network
+profiles: []
+risk: low
+experimental: true
+windows: { min: 19045 }
+name:     { es: "TCP Chimney, un ajuste retirado (información)", en: "TCP Chimney, a retired setting (information)" }
+does:     { es: "Microsoft retiró TCP Chimney y Windows lo trae apagado. Los programas que prometen optimizarlo apagan algo que ya está apagado, así que OpTicX no lo toca.", en: "Microsoft retired TCP Chimney and Windows ships with it off. Programs that promise to tune it turn off something that is already off, so OpTicX leaves it alone." }
+benefit:  { es: "Saber que esa promesa no hace nada.", en: "Knowing that promise does nothing." }
+tradeoff: { es: "Nada: solo es información.", en: "Nothing: it is only information." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/networking/technologies/network-subsystem/net-sub-performance-tuning-nics"]

@@ -15,7 +15,7 @@ using OpTicX.Engine.Update;
 
 namespace OpTicX.App.ViewModels
 {
-    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings, Network, Privacy, Services, Debloat, Monitor, Bios, Cleanup, Diagnostics, Log, Programs, Repairs }
+    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings, Network, Privacy, Services, Debloat, Monitor, Bios, Cleanup, Diagnostics, Log, Programs, Repairs, GameGpu }
 
     public enum SystemState { Stable, Review, Error }
 
@@ -113,8 +113,15 @@ namespace OpTicX.App.ViewModels
             return d.ShowDialog() == true ? d.FileName : null;
         };
 
+        // Asks for a game's .exe; null = cancelled. Replaced by tests.
+        public Func<string> PickGame { get; set; } = () =>
+        {
+            var d = new Microsoft.Win32.OpenFileDialog { Filter = "EXE|*.exe" };
+            return d.ShowDialog() == true ? d.FileName : null;
+        };
+
         // ---- sidebar badges: "4/12" on pages made of options, «Nuevo» on new pages until they are opened once.
-        static readonly Page[] NewPages = { Page.Privacy, Page.Services, Page.Debloat, Page.Programs, Page.Cleanup, Page.Repairs, Page.Diagnostics, Page.Log };
+        static readonly Page[] NewPages = { Page.Privacy, Page.Services, Page.Debloat, Page.Programs, Page.Cleanup, Page.Repairs, Page.Diagnostics, Page.Log, Page.GameGpu };
         readonly HashSet<Page> seen = new HashSet<Page>();
         string SeenFile => userDir == null ? null : System.IO.Path.Combine(userDir, "pages-seen.txt");
         void LoadSeen()
@@ -338,6 +345,7 @@ namespace OpTicX.App.ViewModels
                 case Page.Services: v = new ServicesViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null)); break;
                 case Page.Programs: v = new ProgramsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;
                 case Page.Cleanup: v = new CleanupViewModel(Context, Localizer, runner, confirm); break;
+                case Page.GameGpu: v = new GameGpuViewModel(Context, Localizer, runner, () => PickGame()); break;
                 case Page.Repairs: v = new RepairsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;
                 case Page.Diagnostics: v = new DiagnosticsViewModel(Context, Localizer, runner, n => SavePath(n)); break;
                 case Page.Log: v = new LogViewModel(Context, Localizer, runner, confirm, n => SavePath(n), () => Catalog.RefreshAll.Execute(null)); break;

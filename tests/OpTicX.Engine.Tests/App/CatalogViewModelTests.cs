@@ -354,6 +354,19 @@ public class CatalogViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task Catalog_Lab_AndTurningOneOnRefreshesItsGroup()
+    {
+        var a = Def("a", "A", "A"); var b = Def("b", "B", "B");
+        foreach (var d in new[] { a, b }) { d.Experimental = true; d.Exclusive = "timers"; }
+        var ctx = Ctx(a, b, Def("d", "D", "D")); ctx.Engine.Tweaks = ctx.Catalog.Tweaks;
+        var c = new CatalogViewModel(ctx, loc, runner) { Filter = CatalogFilter.Lab };
+        Assert.Equal(new[] { "a", "b" }, Ids(c));
+        await c.Rows[0].ToggleAsync(); Assert.True(c.Rows[0].IsOn);
+        await c.Rows[1].ToggleAsync();
+        Assert.True(c.Rows[1].IsOn); Assert.Equal(RowStatus.NotApplied, c.Rows[0].Status);
+    }
+
+    [Fact]
     public void CategoryFilter_ShowsOnlyThatCategory()
     {
         var c = Cat(Def("a", "A", "A", cat: "gaming"), Def("b", "B", "B", cat: "network"));

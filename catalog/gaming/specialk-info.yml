@@ -1,0 +1,15 @@
+id: specialk-info
+group: specialk-info
+since: "0.8"
+category: gaming
+profiles: []
+risk: high
+experimental: true
+windows: { min: 19045 }
+name:     { es: "Special K (información)", en: "Special K (information)" }
+does:     { es: "Programa gratuito que se mete en el juego para añadir HDR, limitar los FPS y hacerlos más regulares. OpTicX no lo instala dentro de ningún juego: lo haces tú con su programa oficial.", en: "Free program that goes inside the game to add HDR, cap FPS and make them more regular. OpTicX does not put it into any game: you do it with its official program." }
+benefit:  { es: "Puede arreglar juegos de un jugador que van a tirones.", en: "Can fix single-player games that stutter." }
+tradeoff: { es: "Puede costarte la cuenta: los anticheats pueden tomarlo por trampas. Nunca en juegos en línea, aunque solo juegues su modo historia.", en: "It can cost you your account: anticheats may take it for cheating. Never in online games, even if you only play their story mode." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://www.special-k.info/"]

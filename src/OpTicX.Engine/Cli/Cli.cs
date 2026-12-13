@@ -114,6 +114,7 @@ namespace OpTicX.Engine.Engine
                 ReapplyFile = DefaultReapplyFile,
                 Analyses = new OpTicX.Engine.Analysis.AnalysisStore(Path.Combine(dir, "analysis.json"), SecureDataDirectory.Ensure),
             }.WithDrivers(registry, notesDir).WithOverclock(notesDir).WithTools(notesDir);
+            ctx.Engine.Tweaks = ctx.Catalog.Tweaks;
             ctx.UseAnalysis(ctx.Analyses.Load(() => OpTicX.Engine.Analysis.PcAnalysis.HardwareId(ctx.Hardware.Read()), DateTime.UtcNow));
             return ctx;
         }
@@ -295,6 +296,9 @@ namespace OpTicX.Engine.Engine
                     }
                     // Only functions with a saved original: never touches what OpTicX did not change.
                     revertRc = Math.Max(revertRc, ForEach(ctx, output, t => true, t => { if (ctx.Engine.HasOriginals(t)) ctx.Engine.RevertSaved(t); }));
+                    foreach (var key in ctx.Engine.SavedKeys(Scope.User, OpTicX.Engine.Tools.GameGpu.KeyPrefix))
+                        try { var g = OpTicX.Engine.Tools.GameGpu.FromKey(key, ctx.Registry); if (g != null) ctx.Engine.RevertValue(g, "revert-all"); }
+                        catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); }
                     // What is left was changed from the Services page and has no catalog entry.
                     foreach (var key in ctx.Engine.SavedKeys(Scope.Machine, "service:"))
                         try { OpTicX.Engine.Tools.ServiceSwitch.Undo(ctx.Engine, ctx.Registry, ctx.Commands, key.Substring(8)); }

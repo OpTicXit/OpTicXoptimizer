@@ -1,0 +1,17 @@
+id: irq8-priority
+group: irq8-priority
+since: "0.8"
+category: system
+profiles: []
+risk: low
+experimental: true
+windows: { min: 19045 }
+name:     { es: "Prioridad del reloj (IRQ8)", en: "Clock priority (IRQ8)" }
+does:     { es: "Escribe el valor IRQ8Priority, que muchos optimizadores incluyen para dar prioridad al reloj del sistema. Microsoft no lo documenta en ninguna versión de Windows. Necesita reiniciar.", en: "Writes the IRQ8Priority value, which many optimizers include to give the system clock priority. Microsoft does not document it in any Windows version. Needs a restart." }
+benefit:  { es: "Ninguno esperable. Está aquí para que compruebes que no cambia nada.", en: "None expected. It is here so you can see for yourself that it changes nothing." }
+tradeoff: { es: "Nada conocido.", en: "Nothing known." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl', name: IRQ8Priority, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "sin documentación oficial del valor; la fuente explica cómo reparte Windows las prioridades; expectativa: sin efecto" }
+sources: ["https://learn.microsoft.com/windows/win32/procthread/scheduling-priorities"]

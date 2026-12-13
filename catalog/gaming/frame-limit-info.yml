@@ -1,0 +1,14 @@
+id: frame-limit-info
+group: frame-limit-info
+since: "0.8"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Limitar los FPS (información)", en: "Cap your FPS (information)" }
+does:     { es: "Si tu pantalla tiene frecuencia variable (G-Sync o FreeSync), limita los FPS unos 3 por debajo de sus Hz: por ejemplo, 141 en una de 144 Hz. Hazlo en el propio juego si lo permite; si no, con RTSS, que está en Programas.", en: "If your screen has variable refresh rate (G-Sync or FreeSync), cap your FPS about 3 below its Hz: for example, 141 on a 144 Hz screen. Do it in the game itself if it allows it; otherwise with RTSS, which is in Programs." }
+benefit:  { es: "Fotogramas más regulares y menos retardo que dejando que el juego choque con el tope de la pantalla.", en: "More regular frames and less delay than letting the game hit the screen's ceiling." }
+tradeoff: { es: "FPS máximos algo menores. RTSS se engancha al juego: algún anticheat puede bloquearlo.", en: "Slightly lower maximum FPS. RTSS hooks into the game: some anticheats may block it." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/"]

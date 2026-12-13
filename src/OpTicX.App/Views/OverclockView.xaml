@@ -243,6 +243,8 @@
                                     AutomationProperties.Name="{DynamicResource Overclock.ApplyMemoryFixes}"/>
                             <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Content="{DynamicResource Overclock.UndoMemoryFixes}" Command="{Binding UndoMemoryFixes}"
                                     AutomationProperties.Name="{DynamicResource Overclock.UndoMemoryFixes}"/>
+                            <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Content="{DynamicResource Overclock.Standby}" Command="{Binding EmptyStandby}"
+                                    ToolTip="{DynamicResource Overclock.Standby.Note}" AutomationProperties.Name="{DynamicResource Overclock.Standby}" AutomationProperties.HelpText="{DynamicResource Overclock.Standby.Note}"/>
                         </WrapPanel>
                         <TextBlock Style="{StaticResource OptionalMuted}" Margin="0,4,0,0" Text="{Binding RamGuide}"/>
                     </StackPanel>

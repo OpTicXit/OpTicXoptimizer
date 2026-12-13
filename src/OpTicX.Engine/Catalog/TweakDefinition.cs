@@ -6,14 +6,14 @@ namespace OpTicX.Engine.Catalog
     public class BuildRange { public int? Min { get; set; } public int? Max { get; set; } }
     public class Evidence { public string Status { get; set; } public string Notes { get; set; } }
 
-    // dword|qword|string
-    public class RegistrySpec { public string Path { get; set; } public string Name { get; set; } public string Kind { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    // dword|qword|string. Part: the value is a "name=value;" list shared with other settings, and only this name is changed.
+    public class RegistrySpec { public string Path { get; set; } public string Name { get; set; } public string Part { get; set; } public string Kind { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     // disabled|manual|auto|delayed-auto|boot|system
     public class ServiceSpec { public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } public bool TrustedInstaller { get; set; } }
     // enabled|disabled
     public class TaskSpec { public bool Optional { get; set; } public string Path { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     public class BcdSpec { public string Element { get; set; } public string Applied { get; set; } public string Default { get; set; } }
-    // balanced|high-performance|power-saver or GUID
+    // balanced|high-performance|power-saver|opticx|ultimate or GUID
     public class PowerSchemeSpec { public string Applied { get; set; } public string Default { get; set; } }
     // Mode: ac|dc
     public class PowerSettingSpec { public string Subgroup { get; set; } public string Setting { get; set; } public string Mode { get; set; } public string Scheme { get; set; } public bool Optional { get; set; } public string Applied { get; set; } public string Default { get; set; } }
@@ -36,6 +36,8 @@ namespace OpTicX.Engine.Catalog
     public class PnpDeviceSpec { public List<string> HardwareIds { get; set; } }
     // One registry value under every Tcpip interface key that has an address.
     public class TcpipInterfaceSpec { public string Name { get; set; } public string Kind { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    // Windows' own TCP settings: AutoTuningLevelLocal|EcnCapability|Timestamps|ReceiveSegmentCoalescing (values as PowerShell names them).
+    public class TcpGlobalSpec { public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     // IPv4 DNS servers, in order, set on every connected interface.
     public class DnsSpec { public List<string> Servers { get; set; } }
 
@@ -55,6 +57,7 @@ namespace OpTicX.Engine.Catalog
         public ReservedStorageSpec ReservedStorage { get; set; }
         public PnpDeviceSpec PnpDevice { get; set; }
         public TcpipInterfaceSpec TcpipInterface { get; set; }
+        public TcpGlobalSpec TcpGlobal { get; set; }
         public DnsSpec Dns { get; set; }
     }
 
@@ -66,6 +69,10 @@ namespace OpTicX.Engine.Catalog
         // Version that added it ("0.7"); null for older entries.
         public string Since { get; set; }
         public List<string> Profiles { get; set; }
+        // Offered because other optimizers do, without proof that it helps: shown with a tag and never in a profile.
+        public bool Experimental { get; set; }
+        // Only one tweak with the same word can be on: turning one on undoes the others first.
+        public string Exclusive { get; set; }
         public string Risk { get; set; }
         // In the profile but unchecked in the review (spec 5.4).
         public bool OptIn { get; set; }

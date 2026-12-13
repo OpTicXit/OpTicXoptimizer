@@ -1,0 +1,18 @@
+id: bcd-platform-clock
+group: timers
+since: "0.8"
+category: system
+profiles: []
+risk: high
+experimental: true
+exclusive: timers
+windows: { min: 19045 }
+name:     { es: "Usar el reloj de la placa (HPET)", en: "Use the motherboard clock (HPET)" }
+does:     { es: "Obliga a Windows a usar el reloj de la placa en lugar del que lleva el procesador (useplatformclock). Solo puede haber un ajuste de temporizador activo: si tenías otro, OpTicX lo deshace antes. Necesita reiniciar.", en: "Makes Windows use the motherboard clock instead of the one in the processor (useplatformclock). Only one timer setting can be on: if you had another, OpTicX undoes it first. Needs a restart." }
+benefit:  { es: "Solo podría ayudar en equipos antiguos con el reloj del procesador inestable.", en: "It could only help old PCs whose processor clock is unstable." }
+tradeoff: { es: "Lo esperable en un PC moderno es que vaya peor: leer ese reloj es más lento y puede bajar los FPS. No recomendado. Si el PC no arrancara bien, en la consola de recuperación de Windows: bcdedit /deletevalue {default} useplatformclock.", en: "On a modern PC, expect it to run worse: that clock is slower to read and can lower FPS. Not recommended. If the PC does not start properly, in the Windows recovery console: bcdedit /deletevalue {default} useplatformclock." }
+type: toggle
+changes:
+  - bcd: { element: useplatformclock, applied: 'yes', default: '<absent>' }
+evidence: { status: pending, notes: "expectativa: empeora" }
+sources: ["https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set", "https://learn.microsoft.com/windows/win32/sysinfo/acquiring-high-resolution-time-stamps"]

@@ -36,7 +36,7 @@ Pregunta para elegir: **¿Este PC necesita la Tienda o Game Pass, o actualizarse
 
 - Desactivar todos los servicios.
 - Borrar registros de eventos o el historial de Defender.
-- `useplatformtick`, `EnableActiveProbing=0`, `DisabledComponents=255` (IPv6), `LargeSystemCache`, `MouseDataQueueSize` bajo, prioridad de `csrss`.
+- `useplatformtick`, `EnableActiveProbing=0`, `DisabledComponents=255` (IPv6), `LargeSystemCache`, `MouseDataQueueSize` bajo, prioridad de `csrss`. `useplatformtick` y `LargeSystemCache` están en el catálogo como experimentales, solo a mano.
 - Borrar archivos del sistema o cambiar dueños y permisos de carpetas de Windows.
 - Desactivar RSS u offloads de red.
 - Saltarse la Protección contra alteraciones de Defender: la apaga el usuario a mano.

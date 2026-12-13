@@ -1,0 +1,17 @@
+id: prefetcher-off
+group: prefetcher-off
+since: "0.8"
+category: system
+profiles: []
+risk: medium
+experimental: true
+windows: { min: 19045 }
+name:     { es: "Desactivar la precarga de programas", en: "Turn off program prefetching" }
+does:     { es: "Impide que Windows aprenda qué archivos usa cada programa para abrirlo antes (EnablePrefetcher). No toca el servicio SysMain, que tiene su propia opción. Necesita reiniciar.", en: "Stops Windows from learning which files each program uses in order to open it sooner (EnablePrefetcher). It leaves the SysMain service alone, which has its own option. Needs a restart." }
+benefit:  { es: "Casi nada en un SSD: algunas escrituras menos.", en: "Almost nothing on an SSD: a few writes fewer." }
+tradeoff: { es: "Windows y los programas tardan más en abrirse, sobre todo con disco duro. No sube los FPS.", en: "Windows and programs take longer to open, above all on a hard drive. It does not raise FPS." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters', name: EnablePrefetcher, kind: dword, applied: '0', default: '3' }
+evidence: { status: pending, notes: "EnableSuperfetch no se toca: en Windows 11 no existe de fábrica y sysmain-off ya cubre ese servicio" }
+sources: ["https://learn.microsoft.com/previous-versions/windows/embedded/ms940847(v=winembedded.5)"]

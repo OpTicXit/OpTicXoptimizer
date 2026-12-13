@@ -1,0 +1,17 @@
+id: tcp-autotuning-off
+group: tcp-autotuning-off
+since: "0.8"
+category: network
+profiles: []
+risk: high
+experimental: true
+windows: { min: 19045 }
+name:     { es: "Fijar la ventana de descarga TCP", en: "Fix the TCP download window" }
+does:     { es: "Impide que Windows amplíe la cantidad de datos que acepta de golpe en cada descarga (autotuning).", en: "Stops Windows from raising how much data it accepts at once in each download (autotuning)." }
+benefit:  { es: "Ninguno en juegos: casi todos usan UDP y esto es TCP.", en: "None in games: almost all use UDP and this is TCP." }
+tradeoff: { es: "Las descargas pueden caer mucho con una conexión rápida. No recomendado.", en: "Downloads can slow down a lot on a fast connection. Not recommended." }
+type: toggle
+changes:
+  - tcp-global: { name: AutoTuningLevelLocal, applied: Disabled, default: Normal }
+evidence: { status: pending, notes: "expectativa: empeora" }
+sources: ["https://learn.microsoft.com/windows-server/networking/technologies/network-subsystem/net-sub-performance-tuning-nics", "https://learn.microsoft.com/powershell/module/nettcpip/set-nettcpsetting"]

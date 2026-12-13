@@ -26,19 +26,19 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 
 | Qué | Cuánto |
 |---|---|
-| Opciones del catálogo | 101: 97 con interruptor y 4 solo informativas |
-| Cambios concretos que escriben | 205 |
-| Riesgo | 65 bajo, 16 medio, 20 alto |
-| Opciones en algún perfil | 60; las otras 41 solo se activan a mano |
+| Opciones del catálogo | 119: 110 con interruptor y 9 solo informativas |
+| Cambios concretos que escriben | 218 |
+| Riesgo | 71 bajo, 22 medio, 26 alto |
+| Opciones en algún perfil | 60; las otras 59 solo se activan a mano |
 | Ajustes de energía con nota propia | 173, de los que «OpTicXit Power plan» escribe 48 |
 | Servicios clasificados | 60 bloqueados, 10 de Defender y 73 con aviso de qué se pierde |
 | Ajustes de BIOS explicados | 19 |
 | Guías paso a paso de BIOS | 22 |
-| Programas instalables | 32 |
-| Arreglos | 11, más la prueba de RAM de Windows |
-| Opciones con su efecto ya medido | 0 de 101 |
+| Programas instalables | 33 |
+| Arreglos | 13, más la prueba de RAM de Windows |
+| Opciones con su efecto ya medido | 0 de 119 |
 
-> **El dato más importante para decidir qué añadir:** 101 de las 101 opciones tienen la evidencia en «pendiente». Sabemos qué cambia cada una, pero no hay ninguna medida propia de cuánto mejora.
+> **El dato más importante para decidir qué añadir:** 119 de las 119 opciones tienen la evidencia en «pendiente». Sabemos qué cambia cada una, pero no hay ninguna medida propia de cuánto mejora.
 
 **Partes del sistema**
 
@@ -66,19 +66,20 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 
 | Tipo | Cómo lo hace | Usos en el catálogo |
 |---|---|---|
-| Registro | Escribe o borra un valor en HKLM o HKCU | 122 |
+| Registro | Escribe o borra un valor en HKLM o HKCU | 127 |
 | Servicio | Tipo de inicio con `sc.exe`. Los vitales están bloqueados en el motor | 20 |
 | Valor de dispositivo | Un valor por cada dispositivo que coincida | 14 |
 | Tarea programada | La activa o desactiva | 13 |
 | App de Windows | La quita solo para tu usuario, nunca para todos | 10 |
 | Ajuste de energía | `powercfg`, dentro del plan de OpTicX | 9 |
 | Exclusión de Defender | Excluye carpetas de juegos | 6 |
+| TCP de Windows | `Set-NetTCPSetting` y `Set-NetOffloadGlobalSetting` | 4 |
+| Arranque | `bcdedit` | 4 |
 | DNS | `netsh`, solo IPv4 | 3 |
 | Adaptador de red | Un valor en cada adaptador | 2 |
+| Plan de energía | Crea y activa «OpTicXit Power plan», copia de Alto rendimiento, o una copia de Máximo rendimiento | 2 |
 | Dispositivo | Lo desactiva con `pnputil` | 2 |
-| Plan de energía | Crea y activa «OpTicXit Power plan», copia de Alto rendimiento | 1 |
 | Visibilidad de energía | Muestra los ajustes ocultos | 1 |
-| Arranque | `bcdedit` | 1 |
 | Almacenamiento reservado | DISM | 1 |
 | Compresión de memoria | `Enable-MMAgent`. Solo en Overclock → RAM | — |
 | Archivo de paginación | Lo devuelve a la gestión de Windows. Solo en Overclock → RAM | — |
@@ -109,13 +110,31 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 **Al cambiar de perfil:** la app enseña qué se aplica y qué se revierte, crea un punto de restauración y solo escribe cuando confirmas. Extremo y Torneo piden aceptar el riesgo; Hardcore pide escribir su nombre.
 
-**En ningún perfil:** Brave: quitar la aceleración por hardware, Navegadores: cerrar del todo al cerrarlos, Chrome: quitar la aceleración por hardware, Discord: aceleración por hardware (información), Discord con prioridad baja, Edge: quitar la aceleración por hardware, Opera GX: fondo y aceleración (información), Usar el DNS de Cloudflare, Usar el DNS de Google, Usar el DNS de Quad9, Desactivar el Modo Juego, NVIDIA: desactivar HDCP, NVIDIA: forzar la frecuencia máxima, NVIDIA: quitar todo el ahorro de energía (información), NVIDIA: quitar el límite de temperatura (información), Quitar los atajos de Teclas especiales, Desactivar el Bluetooth, Desactivar el algoritmo de Nagle, Desactivar el Wi-Fi, Quitar la nube y los destacados del buscador, Desactivar los experimentos de Microsoft, Desactivar las encuestas de Windows, Desactivar el seguimiento del Reproductor, Desactivar la voz en línea, Apagar las tareas de calidad y medición, Desactivar la sincronización de ajustes, Desactivar la recopilación de escritura, Desactivar Usage and Quality Insights, Desactivar la activación por voz, Quitar Microsoft Defender por completo, Quitar los análisis programados de Defender, Permitir siempre los dispositivos DMA externos, Ocultar los avisos de Seguridad de Windows, Quitar las animaciones de ventanas, Desactivar temporizadores y controladores heredados, Desactivar dispositivos que casi nadie usa, Quitar la espera de los programas de inicio, Agrupar servicios en menos procesos svchost, Silenciar los avisos de consejos y de inicio, Quitar la transparencia, Mantener activado TRIM.
+**En ningún perfil:** Brave: quitar la aceleración por hardware, Navegadores: cerrar del todo al cerrarlos, Chrome: quitar la aceleración por hardware, Discord: aceleración por hardware (información), Discord con prioridad baja, Edge: quitar la aceleración por hardware, Opera GX: fondo y aceleración (información), Usar el DNS de Cloudflare, Usar el DNS de Google, Usar el DNS de Quad9, DXVK en juegos antiguos (información), Limitar los FPS (información), Desactivar el Modo Juego, Lossless Scaling (información), NVIDIA: desactivar HDCP, NVIDIA: forzar la frecuencia máxima, NVIDIA: quitar todo el ahorro de energía (información), NVIDIA: quitar el límite de temperatura (información), Special K (información), Optimizaciones para juegos en ventana, Quitar los atajos de Teclas especiales, Desactivar el Bluetooth, Desactivar el algoritmo de Nagle, Fijar la ventana de descarga TCP, Aviso de congestión de red (ECN), TCP Chimney, un ajuste retirado (información), No agrupar los datos recibidos (RSC), Marcas de tiempo TCP siempre activas, Desactivar el Wi-Fi, Plan «Máximo rendimiento» de Windows, Quitar la nube y los destacados del buscador, Desactivar los experimentos de Microsoft, Desactivar las encuestas de Windows, Desactivar el seguimiento del Reproductor, Desactivar la voz en línea, Apagar las tareas de calidad y medición, Desactivar la sincronización de ajustes, Desactivar la recopilación de escritura, Desactivar Usage and Quality Insights, Desactivar la activación por voz, Quitar Microsoft Defender por completo, Quitar los análisis programados de Defender, Permitir siempre los dispositivos DMA externos, Ocultar los avisos de Seguridad de Windows, Quitar las animaciones de ventanas, Temporizador sin pausas en reposo, Usar el reloj de la placa (HPET), Usar el pulso de la placa, Desactivar temporizadores y controladores heredados, Desactivar dispositivos que casi nadie usa, Mantener el núcleo de Windows en la RAM, Prioridad del reloj (IRQ8), Caché de archivos grande, Desactivar la precarga de programas, Quitar la espera de los programas de inicio, Agrupar servicios en menos procesos svchost, Silenciar los avisos de consejos y de inicio, Quitar la transparencia, Mantener activado TRIM.
 
 ## 4. Catálogo completo
 
 «No existe» significa que Windows trae ese valor sin crear. La columna «De fábrica» solo se usa si no hay un original guardado.
 
-### Gaming (11)
+### Gaming (16)
+
+#### DXVK en juegos antiguos (información)
+
+*`dxvk-info` · riesgo alto · solo a mano · solo informa, no cambia nada · **experimental***
+
+- **Qué hace:** Cambia el DirectX 8, 9, 10 u 11 de un juego por Vulkan copiando unos archivos en su carpeta. OpTicX no lo instala. Si lo pruebas, descárgalo solo de su página oficial y guarda los archivos originales.
+- **Qué ganas:** Puede arreglar juegos antiguos que van mal con gráficas o drivers modernos.
+- **Qué pierdes:** Sus propios autores avisan de que en juegos en línea te pueden expulsar la cuenta, también en los de un jugador con parte en línea.
+- **Fuente:** <https://github.com/doitsujin/dxvk>
+
+#### Limitar los FPS (información)
+
+*`frame-limit-info` · riesgo bajo · solo a mano · solo informa, no cambia nada*
+
+- **Qué hace:** Si tu pantalla tiene frecuencia variable (G-Sync o FreeSync), limita los FPS unos 3 por debajo de sus Hz: por ejemplo, 141 en una de 144 Hz. Hazlo en el propio juego si lo permite; si no, con RTSS, que está en Programas.
+- **Qué ganas:** Fotogramas más regulares y menos retardo que dejando que el juego choque con el tope de la pantalla.
+- **Qué pierdes:** FPS máximos algo menores. RTSS se engancha al juego: algún anticheat puede bloquearlo.
+- **Fuente:** <https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/>
 
 #### Desactivar las optimizaciones de pantalla completa
 
@@ -173,6 +192,15 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Tipo | Qué modifica | OpTicX pone | De fábrica |
 |---|---|---|---|
 | Registro | `HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\HwSchMode` (dword) | 2 | no existe |
+
+#### Lossless Scaling (información)
+
+*`lossless-scaling-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · **experimental***
+
+- **Qué hace:** Programa de pago de Steam que añade fotogramas inventados entre los reales o agranda la imagen de un juego.
+- **Qué ganas:** El movimiento se ve más fluido en juegos limitados a pocos FPS.
+- **Qué pierdes:** Ver más fotogramas no es responder antes: añade retardo y gasta gráfica. Mala idea en juegos competitivos.
+- **Fuente:** <https://store.steampowered.com/app/993090/Lossless_Scaling/>
 
 #### Más prioridad para los juegos (MMCSS)
 
@@ -246,6 +274,15 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 - **Qué pierdes:** Es una protección: sin ella la gráfica puede apagarse, degradarse o estropearse.
 - **Fuente:** <https://djdallmann.github.io/GamingPCSetup/CONTENT/RESEARCH/WINDRIVERS>
 
+#### Special K (información)
+
+*`specialk-info` · riesgo alto · solo a mano · solo informa, no cambia nada · **experimental***
+
+- **Qué hace:** Programa gratuito que se mete en el juego para añadir HDR, limitar los FPS y hacerlos más regulares. OpTicX no lo instala dentro de ningún juego: lo haces tú con su programa oficial.
+- **Qué ganas:** Puede arreglar juegos de un jugador que van a tirones.
+- **Qué pierdes:** Puede costarte la cuenta: los anticheats pueden tomarlo por trampas. Nunca en juegos en línea, aunque solo juegues su modo historia.
+- **Fuente:** <https://www.special-k.info/>
+
 #### Menos CPU reservada para tareas de fondo
 
 *`system-responsiveness` · riesgo bajo · perfil Seguro y superiores*
@@ -259,7 +296,20 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Registro | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\SystemResponsiveness` (dword) | 10 | 20 |
 
-### Energía (8)
+#### Optimizaciones para juegos en ventana
+
+*`windowed-games-on` · riesgo bajo · solo a mano · Windows 11 22H2 o posterior*
+
+- **Qué hace:** Activa la función de Windows 11 que muestra antes los fotogramas de los juegos DirectX 10 y 11 en ventana o sin bordes. Es el mismo interruptor de Configuración, Pantalla, Gráficos. Se nota al volver a abrir el juego.
+- **Qué ganas:** Menos retardo en ventana o sin bordes, y permite usar ahí la frecuencia variable de la pantalla. No cambia nada en DirectX 9, 12 ni Vulkan.
+- **Qué pierdes:** Algún juego antiguo puede parpadear o mostrarse mal. Si pasa, desactívalo.
+- **Fuente:** <https://support.microsoft.com/windows/optimizations-for-windowed-games-in-windows-11-3f006843-2c7e-4ed0-9a5e-f9389e535952>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKCU\Software\Microsoft\DirectX\UserGpuPreferences\DirectXUserGlobalSettings`, solo su parte `SwapEffectUpgradeEnable` (string) | 1 | no existe |
+
+### Energía (9)
 
 #### Procesador: priorizar el rendimiento
 
@@ -328,7 +378,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 #### OpTicXit Power plan
 
-*`opticx-power-plan` · riesgo bajo · perfil Seguro y superiores · avisa en portátiles*
+*`opticx-power-plan` · riesgo bajo · perfil Seguro y superiores · deshace antes las otras de su grupo: `ultimate-performance-plan` · avisa en portátiles*
 
 - **Qué hace:** Activa el plan «OpTicXit Power plan»: el procesador no baja de velocidad y usa el turbo agresivo. Solo cambia los valores con el PC enchufado. En la página Energía puedes aplicar la configuración completa del plan.
 - **Qué ganas:** El procesador mantiene mejor su velocidad durante la partida.
@@ -353,6 +403,19 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Tipo | Qué modifica | OpTicX pone | De fábrica |
 |---|---|---|---|
 | Visibilidad de energía | todos los ajustes de energía ocultos | visibles | como estaban |
+
+#### Plan «Máximo rendimiento» de Windows
+
+*`ultimate-performance-plan` · riesgo medio · solo a mano · **experimental** · deshace antes las otras de su grupo: `opticx-power-plan` · avisa en portátiles*
+
+- **Qué hace:** Activa una copia del plan oculto de Microsoft «Máximo rendimiento» (Ultimate Performance). Si usas el OpTicXit Power plan, OpTicX lo deshace antes: solo puede haber un plan activo. Al desactivarlo se borra la copia y vuelve el plan anterior.
+- **Qué ganas:** Parecido al OpTicXit Power plan, que ya mantiene alto el procesador. No esperes más FPS que con él.
+- **Qué pierdes:** Más consumo y calor; en portátiles, menos batería. Algunos equipos no lo permiten.
+- **Fuente:** <https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Plan de energía | plan activo | copia de Máximo rendimiento | Equilibrado |
 
 #### Quitar el ahorro de energía de USB y PCIe
 
@@ -432,7 +495,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Dispositivo | `Device Parameters\Interrupt Management\Affinity Policy\DevicePolicy` (dword) en la clave del dispositivo; PCI USBXHCI | 4 | no existe |
 | Dispositivo | `Device Parameters\Interrupt Management\Affinity Policy\AssignmentSetOverride` (binary) en la clave del dispositivo; PCI USBXHCI | 02 | no existe |
 
-### Red (5)
+### Red (10)
 
 #### Desactivar el Bluetooth
 
@@ -492,6 +555,67 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Dispositivo | `ReduceSpeedOnPowerDown` (dword) en la clave del driver; PCI {4d36e972-e325-11ce-bfc1-08002be10318} (opcional: se salta si no existe) | 0 | no existe |
 | Dispositivo | `DMACoalescing` (dword) en la clave del driver; PCI {4d36e972-e325-11ce-bfc1-08002be10318} (opcional: se salta si no existe) | 0 | no existe |
 
+#### Fijar la ventana de descarga TCP
+
+*`tcp-autotuning-off` · riesgo alto · solo a mano · **experimental***
+
+- **Qué hace:** Impide que Windows amplíe la cantidad de datos que acepta de golpe en cada descarga (autotuning).
+- **Qué ganas:** Ninguno en juegos: casi todos usan UDP y esto es TCP.
+- **Qué pierdes:** Las descargas pueden caer mucho con una conexión rápida. No recomendado.
+- **Fuente:** <https://learn.microsoft.com/windows-server/networking/technologies/network-subsystem/net-sub-performance-tuning-nics>, <https://learn.microsoft.com/powershell/module/nettcpip/set-nettcpsetting>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| TCP de Windows | `AutoTuningLevelLocal` | Disabled | Normal |
+
+#### Aviso de congestión de red (ECN)
+
+*`tcp-ecn-on` · riesgo medio · solo a mano · **experimental***
+
+- **Qué hace:** Permite que los routers avisen de que la red está llena antes de empezar a perder datos (ECN).
+- **Qué ganas:** Menos datos perdidos en TCP cuando la red está saturada, si tu router y el servidor lo admiten.
+- **Qué pierdes:** Con algún router antiguo, ciertas páginas o servicios pueden dejar de conectar. Si pasa, desactívalo.
+- **Fuente:** <https://learn.microsoft.com/powershell/module/nettcpip/set-nettcpsetting>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| TCP de Windows | `EcnCapability` | Enabled | Disabled |
+
+#### TCP Chimney, un ajuste retirado (información)
+
+*`tcp-legacy-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · **experimental***
+
+- **Qué hace:** Microsoft retiró TCP Chimney y Windows lo trae apagado. Los programas que prometen optimizarlo apagan algo que ya está apagado, así que OpTicX no lo toca.
+- **Qué ganas:** Saber que esa promesa no hace nada.
+- **Qué pierdes:** Nada: solo es información.
+- **Fuente:** <https://learn.microsoft.com/windows-server/networking/technologies/network-subsystem/net-sub-performance-tuning-nics>
+
+#### No agrupar los datos recibidos (RSC)
+
+*`tcp-rsc-off` · riesgo medio · solo a mano · **experimental***
+
+- **Qué hace:** Windows deja de juntar varios paquetes TCP antes de procesarlos (RSC). Es un ajuste de Windows: no toca las funciones de la tarjeta de red.
+- **Qué ganas:** Puede bajar un poco la espera en TCP. Los juegos que usan UDP no lo notan.
+- **Qué pierdes:** Más trabajo para el procesador y descargas grandes algo más lentas.
+- **Fuente:** <https://learn.microsoft.com/powershell/module/nettcpip/set-netoffloadglobalsetting>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| TCP de Windows | `ReceiveSegmentCoalescing` | Disabled | Enabled |
+
+#### Marcas de tiempo TCP siempre activas
+
+*`tcp-timestamps-on` · riesgo bajo · solo a mano · **experimental***
+
+- **Qué hace:** Añade la hora a todos los paquetes TCP. De fábrica, Windows 11 solo las usa cuando las pide el otro equipo.
+- **Qué ganas:** Mide mejor el retardo en descargas con pérdidas. En juegos no se nota.
+- **Qué pierdes:** Unos bytes más por paquete, y el otro equipo puede estimar cuánto lleva encendido el PC.
+- **Fuente:** <https://learn.microsoft.com/powershell/module/nettcpip/set-nettcpsetting>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| TCP de Windows | `Timestamps` | Enabled | Allowed |
+
 #### Desactivar el Wi-Fi
 
 *`wifi-off` · riesgo medio · solo a mano*
@@ -546,7 +670,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | DNS | IPv4 de los adaptadores conectados | 9.9.9.9, 149.112.112.112 | lo que tenías |
 
-### Sistema (19)
+### Sistema (26)
 
 #### Quitar las animaciones de ventanas
 
@@ -561,6 +685,45 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Registro | `HKCU\Control Panel\Desktop\WindowMetrics\MinAnimate` (string) | 0 | 1 |
 | Registro | `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarAnimations` (dword) | 0 | 1 |
+
+#### Temporizador sin pausas en reposo
+
+*`bcd-dynamic-tick-off` · riesgo alto · solo a mano · **experimental** · deshace antes las otras de su grupo: `bcd-platform-clock`, `bcd-platform-tick`, `devices-timers-off` · avisa en portátiles*
+
+- **Qué hace:** Impide que Windows detenga su temporizador cuando el procesador descansa (disabledynamictick). Solo puede haber un ajuste de temporizador activo: si tenías otro, OpTicX lo deshace antes. Necesita reiniciar.
+- **Qué ganas:** Sin demostrar en Windows 10 y 11. Hay quien nota fotogramas más constantes; mídelo en tu PC.
+- **Qué pierdes:** Más consumo en reposo y menos batería; puede afectar a la suspensión. Si el PC no arrancara bien, en la consola de recuperación de Windows: bcdedit /deletevalue {default} disabledynamictick.
+- **Fuente:** <https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Arranque (BCD) | `disabledynamictick` | yes | no existe |
+
+#### Usar el reloj de la placa (HPET)
+
+*`bcd-platform-clock` · riesgo alto · solo a mano · **experimental** · deshace antes las otras de su grupo: `bcd-dynamic-tick-off`, `bcd-platform-tick`, `devices-timers-off`*
+
+- **Qué hace:** Obliga a Windows a usar el reloj de la placa en lugar del que lleva el procesador (useplatformclock). Solo puede haber un ajuste de temporizador activo: si tenías otro, OpTicX lo deshace antes. Necesita reiniciar.
+- **Qué ganas:** Solo podría ayudar en equipos antiguos con el reloj del procesador inestable.
+- **Qué pierdes:** Lo esperable en un PC moderno es que vaya peor: leer ese reloj es más lento y puede bajar los FPS. No recomendado. Si el PC no arrancara bien, en la consola de recuperación de Windows: bcdedit /deletevalue {default} useplatformclock.
+- **Fuente:** <https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set>, <https://learn.microsoft.com/windows/win32/sysinfo/acquiring-high-resolution-time-stamps>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Arranque (BCD) | `useplatformclock` | yes | no existe |
+
+#### Usar el pulso de la placa
+
+*`bcd-platform-tick` · riesgo alto · solo a mano · **experimental** · deshace antes las otras de su grupo: `bcd-dynamic-tick-off`, `bcd-platform-clock`, `devices-timers-off`*
+
+- **Qué hace:** Obliga a Windows a marcar su ritmo con el temporizador de la placa (useplatformtick). Solo puede haber un ajuste de temporizador activo: si tenías otro, OpTicX lo deshace antes. Necesita reiniciar.
+- **Qué ganas:** Sin demostrar. Se ofrece para que lo midas, no porque lo recomendemos.
+- **Qué pierdes:** Puede empeorar la fluidez o la precisión del temporizador; compruébalo en Diagnóstico antes y después. Si el PC no arrancara bien, en la consola de recuperación de Windows: bcdedit /deletevalue {default} useplatformtick.
+- **Fuente:** <https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Arranque (BCD) | `useplatformtick` | yes | no existe |
 
 #### Desactivar Delivery Optimization
 
@@ -577,9 +740,9 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 #### Desactivar temporizadores y controladores heredados
 
-*`devices-timers-off` · riesgo alto · solo a mano · avisa en portátiles*
+*`devices-timers-off` · riesgo alto · solo a mano · deshace antes las otras de su grupo: `bcd-dynamic-tick-off`, `bcd-platform-clock`, `bcd-platform-tick` · avisa en portátiles*
 
-- **Qué hace:** Desactiva temporizadores y dispositivos heredados de la placa: el temporizador HPET, el temporizador del sistema, el reloj de tiempo real, el controlador DMA antiguo y el coprocesador matemático. Solo toca los que existan en tu equipo. Es un interruptor de la app; ningún perfil lo aplica.
+- **Qué hace:** Desactiva temporizadores y dispositivos heredados de la placa: el temporizador HPET, el temporizador del sistema, el reloj de tiempo real, el controlador DMA antiguo y el coprocesador matemático. Solo toca los que existan en tu equipo. Si tenías activo un ajuste de temporizador del arranque, OpTicX lo deshace antes. Es un interruptor de la app; ningún perfil lo aplica.
 - **Qué ganas:** Beneficio no demostrado en equipos modernos; algunos usuarios notan menos latencia.
 - **Qué pierdes:** Algunos equipos dependen de estos dispositivos: puede haber fallos de reloj, de suspensión o incluso que el sistema no arranque bien. Es más arriesgado en portátiles y equipos antiguos. Se revierte por completo: al desactivar el ajuste, la app vuelve a activar exactamente los dispositivos que desactivó.
 - **Fuente:** <https://learn.microsoft.com/windows-hardware/drivers/devtest/pnputil-command-syntax>
@@ -600,6 +763,19 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Tipo | Qué modifica | OpTicX pone | De fábrica |
 |---|---|---|---|
 | Dispositivo | `ROOT\KDNIC`, `ROOT\CompositeBus`, `ACPI\PNP0800`, `CC_0580`, `CC_0500`, `CC_1180` | desactivado | activado |
+
+#### Mantener el núcleo de Windows en la RAM
+
+*`disable-paging-executive` · riesgo medio · solo a mano · **experimental** · 16 GB de RAM o más*
+
+- **Qué hace:** Evita que Windows lleve al disco partes del núcleo y de los controladores (DisablePagingExecutive). Solo con 16 GB de RAM o más. Necesita reiniciar.
+- **Qué ganas:** Sin demostrar: con RAM libre, Windows casi nunca las mueve.
+- **Qué pierdes:** Gasta más RAM. Microsoft lo documenta solo para diagnosticar, durante un rato.
+- **Fuente:** <https://learn.microsoft.com/windows/win32/api/evntrace/ns-evntrace-enable_trace_parameters>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\DisablePagingExecutive` (dword) | 1 | 0 |
 
 #### Cerrar rápido las apps colgadas al apagar
 
@@ -655,6 +831,32 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Arranque (BCD) | `hypervisorlaunchtype` | off | no existe |
 
+#### Prioridad del reloj (IRQ8)
+
+*`irq8-priority` · riesgo bajo · solo a mano · **experimental***
+
+- **Qué hace:** Escribe el valor IRQ8Priority, que muchos optimizadores incluyen para dar prioridad al reloj del sistema. Microsoft no lo documenta en ninguna versión de Windows. Necesita reiniciar.
+- **Qué ganas:** Ninguno esperable. Está aquí para que compruebes que no cambia nada.
+- **Qué pierdes:** Nada conocido.
+- **Fuente:** <https://learn.microsoft.com/windows/win32/procthread/scheduling-priorities>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl\IRQ8Priority` (dword) | 1 | no existe |
+
+#### Caché de archivos grande
+
+*`large-system-cache` · riesgo medio · solo a mano · **experimental** · 16 GB de RAM o más*
+
+- **Qué hace:** Da prioridad en la RAM a los archivos leídos antes que a los programas (LargeSystemCache). Es un ajuste para servidores de archivos. Solo con 16 GB de RAM o más. Necesita reiniciar.
+- **Qué ganas:** Ninguno en juegos. Está aquí porque otros optimizadores lo venden.
+- **Qué pierdes:** Puede quitar memoria al juego y causar tirones. No recomendado.
+- **Fuente:** <https://learn.microsoft.com/previous-versions/windows/it-pro/windows-server-2003/cc784562(v=ws.10)>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\LargeSystemCache` (dword) | 1 | 0 |
+
 #### No crear nombres cortos 8.3 en NTFS
 
 *`ntfs-8dot3-off` · riesgo bajo · perfil Competitivo y superiores*
@@ -680,6 +882,19 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Tipo | Qué modifica | OpTicX pone | De fábrica |
 |---|---|---|---|
 | Registro | `HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\NtfsDisableLastAccessUpdate` (dword) | 2147483649 | 2147483650 |
+
+#### Desactivar la precarga de programas
+
+*`prefetcher-off` · riesgo medio · solo a mano · **experimental***
+
+- **Qué hace:** Impide que Windows aprenda qué archivos usa cada programa para abrirlo antes (EnablePrefetcher). No toca el servicio SysMain, que tiene su propia opción. Necesita reiniciar.
+- **Qué ganas:** Casi nada en un SSD: algunas escrituras menos.
+- **Qué pierdes:** Windows y los programas tardan más en abrirse, sobre todo con disco duro. No sube los FPS.
+- **Fuente:** <https://learn.microsoft.com/previous-versions/windows/embedded/ms940847(v=winembedded.5)>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters\EnablePrefetcher` (dword) | 0 | 3 |
 
 #### Desactivar el almacenamiento reservado
 
@@ -1543,7 +1758,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 ## 5. Energía
 
 - **Recomendado de Windows:** pone cada ajuste en el valor de fábrica del plan Equilibrado.
-- **OpTicXit Power plan:** escribe la tabla de abajo en su propio plan. Es igual en todos los PC, portátiles incluidos, salvo «Processor performance increase policy», que en portátiles no se cambia.
+- **OpTicXit Power plan:** escribe la tabla de abajo en su propio plan. Es igual en todos los PC, portátiles incluidos.
 - **Uno a uno:** todos los ajustes de Windows, también los ocultos, con valor enchufado y con batería, restablecer y mostrar u ocultar.
 - **Límites:** los dos botones solo cambian los valores con el PC enchufado, y se salta lo que el equipo no acepta. «Restaurar todo» lo deshace.
 
@@ -1589,7 +1804,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Processor performance decrease policy<br>`40fbefc7-2e9d-4d25-a185-0cfd8574bac6` | 0 (Ideal) | Cómo baja la velocidad cuando hay menos trabajo. «Ideal» pasa a la velocidad justa; «Single» baja poco a poco. | bajo |
 | Processor performance decrease threshold<br>`12a0ab44-fe28-4fa9-b3bd-4b64f44960a6` | 10 | Uso del procesador por debajo del cual Windows baja la velocidad. | bajo |
 | Processor performance increase policy for Processor Power Efficiency Class 1<br>`465e1f50-b610-473a-ab58-00d1077dc419` | 3 (IdealAggressive) | Lo mismo que «Directiva de aumento de rendimiento», pero para los núcleos de eficiencia (clase 1) de los procesadores híbridos, como los E-cores de Intel. En procesadores sin esos núcleos no hace nada. | bajo |
-| Processor performance increase policy<br>`465e1f50-b610-473a-ab58-00d1077dc418` | 2 (Rocket); portátil: no se cambia | Cómo sube la velocidad cuando hay trabajo. «Rocket» sube directamente al máximo. | bajo |
+| Processor performance increase policy<br>`465e1f50-b610-473a-ab58-00d1077dc418` | 2 (Rocket) | Cómo sube la velocidad cuando hay trabajo. «Rocket» sube directamente al máximo. | bajo |
 | Processor performance increase threshold<br>`06cadf0e-64ed-448a-8927-ce7bf90eb35d` | 0 | Uso del procesador a partir del cual Windows sube la velocidad. | bajo |
 | Processor performance increase time<br>`984cf492-3bed-4488-a8f9-4286c97bf5aa` | 1 | Intervalos que espera Windows antes de subir la velocidad. 1 = lo antes posible. | bajo |
 | System cooling policy<br>`94d3a615-a899-4ac5-ae2b-e4d8f634367f` | 1 (Active) | «Activa» sube los ventiladores antes de bajar la velocidad del procesador; «Pasiva» lo frena primero. Activa da más rendimiento y protege igual. | bajo |
@@ -1876,6 +2091,7 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 ### Catálogo
 
 - Todas las opciones con buscador, filtros por estado, categoría y perfil, y detalle de cada una.
+- Filtro «Laboratorio»: las 16 experimentales. Son las que venden otros optimizadores sin demostrar que sirvan; ningún perfil las usa.
 - Las de riesgo alto piden confirmación una por una.
 - **Modifica:** lo del apartado 4.
 
@@ -1891,6 +2107,11 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 - DNS: automático, Cloudflare, Google o Quad9.
 - Vaciar la caché DNS y las opciones de red del catálogo.
 - **Modifica:** los DNS IPv4 de los adaptadores conectados y esas opciones.
+
+### Gráfica por juego
+
+- Lista de juegos con su gráfica: Windows decide, ahorro o alto rendimiento. Es la misma lista de Configuración, Pantalla, Gráficos.
+- **Modifica:** el valor de cada juego en `HKCU\Software\Microsoft\DirectX\UserGpuPreferences`. «Revertir todo» lo deshace.
 
 ### Privacidad
 
@@ -1933,7 +2154,7 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 - **Límites calculados:** fría, +150 MHz de núcleo, +800 de memoria y energía al máximo; templada, +75 y +400; caliente, sin medir o con errores en 7 días, valores de fábrica. Se puede pasar del límite confirmándolo. El límite de temperatura nunca se sube.
 - **Si hay un cuelgue,** vuelve al valor anterior. Con batería no sube pasos.
 - **Procesador:** dice si está desbloqueado y da guías de BIOS. No cambia nada.
-- **RAM:** detecta si va por debajo de su velocidad, módulos mezclados o un solo módulo. Con 8 GB o menos, también un archivo de paginación desactivado o pequeño y la compresión de memoria apagada; eso sí lo corrige.
+- **RAM:** detecta si va por debajo de su velocidad, módulos mezclados o un solo módulo. Con 8 GB o menos, también un archivo de paginación desactivado o pequeño y la compresión de memoria apagada; eso sí lo corrige. Un botón vacía la memoria en espera.
 - **Pantalla:** sube los Hz al máximo que ofrece Windows. Vuelve sola a los 15 segundos si no pulsas «Mantener».
 - **Modifica:** los relojes y el límite de energía de la gráfica, el archivo de paginación, la compresión de memoria y los Hz.
 
@@ -2044,6 +2265,7 @@ Instala con winget, que comprueba cada descarga. Detecta lo que ya está instala
 | Hardware | GPU-Z | TechPowerUp | `TechPowerUp.GPU-Z` | Datos y sensores de la gráfica. |
 | Hardware | CrystalDiskInfo | Crystal Dew World | `CrystalDewWorld.CrystalDiskInfo` | Salud y temperatura de los discos. |
 | Hardware | MSI Afterburner | MSI | `Guru3D.Afterburner` | Ajusta la gráfica; la página Overclock de OpTicX lo usa. |
+| Hardware | RivaTuner Statistics Server (RTSS) | Guru3D | `Guru3D.RTSS` | Limita los FPS y los muestra en pantalla. MSI Afterburner ya lo trae; algún anticheat puede bloquearlo. |
 | Componentes para juegos y programas | Visual C++ 2015 o posterior (64 bits) | Microsoft | `Microsoft.VCRedist.2015+.x64` | Lo necesitan casi todos los juegos actuales. |
 | Componentes para juegos y programas | Visual C++ 2015 o posterior (32 bits) | Microsoft | `Microsoft.VCRedist.2015+.x86` | Lo necesitan juegos y programas de 32 bits. |
 | Componentes para juegos y programas | DirectX (componentes antiguos) | Microsoft | `Microsoft.DirectX` | Archivos de DirectX 9 a 11 que piden juegos antiguos. |
@@ -2063,6 +2285,8 @@ Instala con winget, que comprueba cada descarga. Detecta lo que ya está instala
 | Windows Update | Quita los bloqueos, activa sus servicios y borra las descargas a medias. Windows volverá a buscar actualizaciones. | Borra las directivas de bloqueo, activa `wuauserv`, `UsoSvc`, `BITS` y `CryptSvc`, vacía `SoftwareDistribution\Download` y busca actualizaciones |
 | Windows Defender | Quita lo que lo apaga y activa la protección en tiempo real. Si quitaste Defender con OpTicX, deshazlo en el Catálogo. | Borra las directivas que lo apagan, activa la protección en tiempo real y actualiza las firmas |
 | Errores 2502 y 2503 al instalar | Devuelve los permisos de la carpeta temporal de Windows y registra otra vez el instalador. | Permisos de `Windows\Temp` con `icacls` y registra de nuevo `msiexec` |
+| Temporizadores de Windows | Quita del arranque los tres ajustes de temporizador que cambian los optimizadores. No toca los dispositivos que desactivaras en el Catálogo. | Borra del arranque `disabledynamictick`, `useplatformclock` y `useplatformtick` con `bcdedit /deletevalue` |
+| Ajustes TCP | Devuelve la ventana de descarga, ECN, las marcas de tiempo y RSC a como los trae Windows. No toca tu Wi-Fi ni tu IP. | `netsh int tcp set global`: autotuning normal, y ECN, marcas de tiempo y RSC de fábrica |
 | Energía y suspensión | Devuelve los planes de energía de Windows a sus valores de fábrica. Se borran los planes creados por ti o por otros programas, también el de OpTicXit. | `powercfg /restoredefaultschemes` |
 | Valorant y Vanguard | Activa CFG y DEP, que Vanguard exige, y devuelve la integridad de memoria si OpTicX la quitó. | Activa CFG, DEP (`nx OptIn`) y el hipervisor; devuelve la integridad de memoria si OpTicX la quitó |
 | Archivos de Windows | Comprueba y repara los archivos de Windows con DISM y SFC. Necesita Internet. | `DISM /RestoreHealth` y `sfc /scannow` |
@@ -2102,7 +2326,7 @@ Primero calcula y luego borra lo marcado. No toca Descargas, documentos ni datos
 | `--apply-group <g> --profile <p>` | Aplica un grupo del perfil |
 | `--want-wallpaper`, `--finish [--lang es\|en]` | Fondo de pantalla y notas finales |
 | `--detect` | Estado de cada opción. Solo lee |
-| `--revert-all` | Deshace energía, catálogo, servicios y fondo |
+| `--revert-all` | Deshace energía, catálogo, gráfica por juego, servicios y fondo |
 | `--boot-guard` | Corrección del arranque |
 | `--self-update <carpeta> --wait <pid>` | Termina una actualización |
 | `--macm-probe [--write]` | Prueba la conexión con Afterburner |
@@ -2126,7 +2350,9 @@ En `C:\ProgramData\OpTicXoptimizer`: valores originales, perfil, registro, activ
 | Desactivar todos los servicios | Rompe el inicio de sesión, la red o la instalación de programas |
 | Borrar archivos del sistema o cambiar sus permisos | No se puede deshacer bien |
 | Desactivar IPv6, RSS o las descargas de trabajo de la tarjeta de red | Empeora la red o rompe funciones |
-| `useplatformtick`, `LargeSystemCache`, prioridad de `csrss`, `EnableActiveProbing=0` | Sin beneficio demostrado o con efectos peores |
+| Meter `useplatformtick` o `LargeSystemCache` en un perfil | Sin beneficio demostrado. Solo a mano, en Laboratorio |
+| Cambiar la prioridad de `csrss` o `EnableActiveProbing=0` | Cuelgues, o avisos falsos de que no hay internet |
+| Copiar archivos dentro de un juego (DXVK, Special K) | Los anticheats pueden expulsar la cuenta. Solo se informa |
 | Bajar `MouseDataQueueSize` | A 8000 Hz se pierden movimientos |
 | Saltarse la Protección contra alteraciones | La apaga el usuario a mano |
 | Desbloquear el firmware de la gráfica o pedir que se apague el arranque seguro | Rompe anticheats y BitLocker |
@@ -2141,10 +2367,9 @@ Ninguna de estas está hoy en OpTicX; se ha buscado en el catálogo y en el moto
 
 | Idea | Por qué | Riesgo | Qué necesita |
 |---|---|---|---|
-| **Medidor de antes y después** (FPS medios, 1 % bajo y variación entre fotogramas) | Las 101 opciones están sin medir. Sin esto no se sabe cuáles ayudan, cuáles no hacen nada y cuáles empeoran | Ninguno: solo lee | Código nuevo: leer los eventos de fotogramas de Windows |
+| **Medidor de antes y después** (FPS medios, 1 % bajo y variación entre fotogramas) | Las 119 opciones están sin medir. Sin esto no se sabe cuáles ayudan, cuáles no hacen nada y cuáles empeoran | Ninguno: solo lee | Código nuevo: leer los eventos de fotogramas de Windows |
 | **Medidor de latencia de drivers** (DPC e ISR) | Encuentra el driver que causa tirones o cortes de sonido. Ningún ajuste del registro arregla eso | Ninguno: solo lee | Código nuevo: eventos del núcleo de Windows |
-| **Optimizaciones para juegos en ventana** (Windows 11) | Función oficial que baja la latencia en juegos DirectX 10 y 11 en ventana o sin bordes, que es como juega mucha gente | Bajo | Un valor compartido con otros ajustes gráficos (`DirectXUserGlobalSettings`): hay que cambiar solo su parte |
-| **Gráfica de alto rendimiento por juego** | En portátiles con dos gráficas, un juego puede abrirse en la integrada. Puede ser la mayor mejora de todas en esos equipos | Bajo | Elegir el .exe y escribir `UserGpuPreferences` |
+| **Página de interrupciones (MSI) y afinidad según los núcleos reales** | Enseñar qué dispositivos usan ya MSI y elegir un núcleo que no comparta con el 0. Hoy `xhci-msi-affinity` usa siempre el lógico 1 | Alto: un dispositivo puede dejar de funcionar | Código nuevo: leer recursos e hilos, y probar en varias placas |
 | **Modo juego por partida** | Aplicar el plan de energía y la prioridad al abrir el juego y devolverlo al cerrarlo. Quita el calor y el consumo el resto del día | Medio | Código nuevo: la app tendría que quedarse en segundo plano |
 | **Perfil del driver de NVIDIA** (latencia baja, energía, caché de sombreadores) | Hoy solo damos instrucciones | Medio | Código nuevo: la interfaz oficial de NVIDIA, con copia del perfil |
 
@@ -2170,7 +2395,7 @@ Ninguna de estas está hoy en OpTicX; se ha buscado en el catálogo y en el moto
 - Menos retardo en los menús, extensiones visibles, menú clásico y abrir en «Este equipo»: comodidad, no FPS.
 - Evitar que BitLocker cifre el disco solo: puede ayudar al disco, pero deja los datos sin cifrar.
 - Algoritmo de congestión de TCP: casi todos los juegos en línea usan UDP, así que no se notaría.
-- Vaciar la memoria en espera: Windows ya la libera cuando hace falta. Solo tendría sentido con una medida que lo demuestre.
+- Instalar DXVK desde la app: riesgo de expulsión en juegos en línea, y la detección de anticheats no cubre los que van dentro del juego.
 
 ### Opciones actuales que conviene revisar
 
@@ -2180,7 +2405,6 @@ Buscar mejoras también es comprobar que lo que ya hay no resta:
 |---|---|
 | Núcleos siempre despiertos y OpTicXit Power plan | En los Ryzen X3D con dos bloques de núcleos, el driver de AMD aparca uno para que el juego use el que tiene más caché. Dejarlos todos despiertos puede bajar los FPS. Hoy no se detecta ese caso |
 | Desactivar el modo de juego | Ese mismo reparto de núcleos depende del modo de juego. Conviene avisar en esos procesadores |
-| Directiva de aumento de rendimiento (en el plan) | Es el único valor del plan que se salta en portátiles. Confirmar si es a propósito |
 | Reposo del procesador desactivado (en el plan) | Más calor puede significar menos turbo. Medir en portátiles y en equipos que ya van calientes |
 | Optimizaciones de pantalla completa desactivadas (en Seguro) | Con DirectX 12 no suele aportar, y va en dirección contraria a la idea de juegos en ventana |
 | MPO desactivado (en Seguro) | Corrige parpadeos, pero quien no los tiene puede perder latencia baja y sincronización variable en ventana. Comprobar también si sigue funcionando en 24H2 y posteriores. Quizá debería ser solo a mano |

@@ -1,0 +1,18 @@
+id: disable-paging-executive
+group: disable-paging-executive
+since: "0.8"
+category: system
+profiles: []
+risk: medium
+experimental: true
+conditions: [ram-min-16]
+windows: { min: 19045 }
+name:     { es: "Mantener el núcleo de Windows en la RAM", en: "Keep the Windows kernel in RAM" }
+does:     { es: "Evita que Windows lleve al disco partes del núcleo y de los controladores (DisablePagingExecutive). Solo con 16 GB de RAM o más. Necesita reiniciar.", en: "Stops Windows from moving parts of the kernel and drivers to disk (DisablePagingExecutive). Only with 16 GB of RAM or more. Needs a restart." }
+benefit:  { es: "Sin demostrar: con RAM libre, Windows casi nunca las mueve.", en: "Unproven: with free RAM, Windows hardly ever moves them." }
+tradeoff: { es: "Gasta más RAM. Microsoft lo documenta solo para diagnosticar, durante un rato.", en: "Uses more RAM. Microsoft documents it only for diagnosis, for a while." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', name: DisablePagingExecutive, kind: dword, applied: '1', default: '0' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/api/evntrace/ns-evntrace-enable_trace_parameters"]

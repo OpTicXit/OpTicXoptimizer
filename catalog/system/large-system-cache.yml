@@ -1,0 +1,18 @@
+id: large-system-cache
+group: large-system-cache
+since: "0.8"
+category: system
+profiles: []
+risk: medium
+experimental: true
+conditions: [ram-min-16]
+windows: { min: 19045 }
+name:     { es: "Caché de archivos grande", en: "Large file cache" }
+does:     { es: "Da prioridad en la RAM a los archivos leídos antes que a los programas (LargeSystemCache). Es un ajuste para servidores de archivos. Solo con 16 GB de RAM o más. Necesita reiniciar.", en: "Gives files already read priority in RAM over programs (LargeSystemCache). It is a setting for file servers. Only with 16 GB of RAM or more. Needs a restart." }
+benefit:  { es: "Ninguno en juegos. Está aquí porque otros optimizadores lo venden.", en: "None in games. It is here because other optimizers sell it." }
+tradeoff: { es: "Puede quitar memoria al juego y causar tirones. No recomendado.", en: "It can take memory away from the game and cause stutter. Not recommended." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', name: LargeSystemCache, kind: dword, applied: '1', default: '0' }
+evidence: { status: pending, notes: "documentado solo para Windows Server 2003; expectativa: sin efecto o empeora" }
+sources: ["https://learn.microsoft.com/previous-versions/windows/it-pro/windows-server-2003/cc784562(v=ws.10)"]

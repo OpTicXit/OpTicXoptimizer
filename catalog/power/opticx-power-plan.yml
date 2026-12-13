@@ -3,6 +3,7 @@ group: power-plan
 category: power
 profiles: [seguro, competitivo, extremo, torneo, hardcore]
 risk: low
+exclusive: power-plan
 windows: { min: 19045 }
 conditions: [laptop-warn]
 name:     { es: "OpTicXit Power plan", en: "OpTicXit Power plan" }

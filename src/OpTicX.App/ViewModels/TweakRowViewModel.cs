@@ -35,6 +35,9 @@ namespace OpTicX.App.ViewModels
             Refresh();
         }
 
+        // After an operation on this row ends.
+        public event Action Changed;
+
         public TweakDefinition Tweak { get; }
         public string Name => loc.Pick(Tweak.Name);
         public string Does => loc.Pick(Tweak.Does);
@@ -47,6 +50,7 @@ namespace OpTicX.App.ViewModels
         public bool HasUndo => !IsInfo;
         public bool IsNew => Tweak.Since == CatalogViewModel.NewVersion;
         public bool Heat => Tweak.Heat;
+        public bool IsExperimental => Tweak.Experimental;
         // Catalog texts say "needs a restart" when the change waits for one.
         public bool NeedsRestart => Tweak.Does?.En != null && Tweak.Does.En.IndexOf("needs a restart", StringComparison.OrdinalIgnoreCase) >= 0;
         public string ProfilesText => Tweak.Profiles == null || Tweak.Profiles.Count == 0 ? loc.Text("Cat.NoProfiles") : string.Join(", ", Tweak.Profiles.Select(p => ProfileNames.Label(p, loc.Language)));
@@ -129,6 +133,7 @@ namespace OpTicX.App.ViewModels
             Refresh();
             if (error != null) ErrorMessage = error;
             Raise(nameof(IsOn));
+            Changed?.Invoke();
         }
 
         string Reason()

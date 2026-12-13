@@ -1,0 +1,19 @@
+id: ultimate-performance-plan
+group: ultimate-performance-plan
+since: "0.8"
+category: power
+profiles: []
+risk: medium
+experimental: true
+exclusive: power-plan
+conditions: [laptop-warn]
+windows: { min: 19045 }
+name:     { es: "Plan «Máximo rendimiento» de Windows", en: "Windows Ultimate Performance plan" }
+does:     { es: "Activa una copia del plan oculto de Microsoft «Máximo rendimiento» (Ultimate Performance). Si usas el OpTicXit Power plan, OpTicX lo deshace antes: solo puede haber un plan activo. Al desactivarlo se borra la copia y vuelve el plan anterior.", en: "Turns on a copy of Microsoft's hidden Ultimate Performance plan. If you use the OpTicXit Power plan, OpTicX undoes it first: only one plan can be active. Turning it off deletes the copy and brings the previous plan back." }
+benefit:  { es: "Parecido al OpTicXit Power plan, que ya mantiene alto el procesador. No esperes más FPS que con él.", en: "Similar to the OpTicXit Power plan, which already keeps the processor high. Don't expect more FPS than with it." }
+tradeoff: { es: "Más consumo y calor; en portátiles, menos batería. Algunos equipos no lo permiten.", en: "Higher power use and heat; on laptops, less battery. Some PCs don't allow it." }
+type: toggle
+changes:
+  - power-scheme: { applied: ultimate, default: balanced }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options"]

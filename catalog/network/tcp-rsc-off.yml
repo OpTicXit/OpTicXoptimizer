@@ -1,0 +1,17 @@
+id: tcp-rsc-off
+group: tcp-rsc-off
+since: "0.8"
+category: network
+profiles: []
+risk: medium
+experimental: true
+windows: { min: 19045 }
+name:     { es: "No agrupar los datos recibidos (RSC)", en: "Don't group received data (RSC)" }
+does:     { es: "Windows deja de juntar varios paquetes TCP antes de procesarlos (RSC). Es un ajuste de Windows: no toca las funciones de la tarjeta de red.", en: "Windows stops joining several TCP packets before processing them (RSC). It is a Windows setting: it does not touch the network card's features." }
+benefit:  { es: "Puede bajar un poco la espera en TCP. Los juegos que usan UDP no lo notan.", en: "Can lower the wait slightly over TCP. Games that use UDP won't notice." }
+tradeoff: { es: "Más trabajo para el procesador y descargas grandes algo más lentas.", en: "More work for the processor and slightly slower big downloads." }
+type: toggle
+changes:
+  - tcp-global: { name: ReceiveSegmentCoalescing, applied: Disabled, default: Enabled }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/powershell/module/nettcpip/set-netoffloadglobalsetting"]

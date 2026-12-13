@@ -147,6 +147,7 @@
                         <Border Style="{StaticResource Tag}" Visibility="{Binding Heat, Converter={StaticResource RowB2V}}"><TextBlock FontSize="11" Text="{DynamicResource Cat.TagHeat}" Foreground="{StaticResource WarnBrush}"/></Border>
                         <Border Style="{StaticResource Tag}" Visibility="{Binding NeedsRestart, Converter={StaticResource RowB2V}}"><TextBlock FontSize="11" Text="{DynamicResource Cat.TagRestart}"/></Border>
                         <Border Style="{StaticResource Tag}" Visibility="{Binding IsInfo, Converter={StaticResource RowB2V}}"><TextBlock FontSize="11" Text="{DynamicResource Cat.TagInfo}"/></Border>
+                        <Border Style="{StaticResource Tag}" Visibility="{Binding IsExperimental, Converter={StaticResource RowB2V}}"><TextBlock FontSize="11" Text="{DynamicResource Cat.TagExperimental}" Foreground="{StaticResource WarnBrush}"/></Border>
                         <Border Style="{StaticResource Tag}" Visibility="{Binding IsNew, Converter={StaticResource RowB2V}}"><TextBlock FontSize="11" Text="{DynamicResource Nav.New}" Foreground="{StaticResource AccentBrush}"/></Border>
                     </WrapPanel>
                 </DockPanel>

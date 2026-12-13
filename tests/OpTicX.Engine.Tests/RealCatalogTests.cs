@@ -259,8 +259,9 @@ namespace OpTicX.Engine.Tests
         [Fact]
         public void RealCatalog_NeverList()
         {
-            // docs/perfiles/README.md, "Lo que ningún perfil hace".
-            var never = new[] { "useplatformtick", "EnableActiveProbing", "DisabledComponents", "LargeSystemCache", "MouseDataQueueSize", "csrss" };
+            // docs/perfiles/README.md, "Lo que ningún perfil hace". The author allowed these two by hand only (2026-12-13).
+            var never = new[] { "EnableActiveProbing", "DisabledComponents", "MouseDataQueueSize", "csrss" };
+            var byHand = new[] { "useplatformtick", "LargeSystemCache" };
             // Apps the Competitive sheet keeps.
             var keptApps = new[] { "Store", "Xbox", "Gaming", "Photos", "Calculator", "Notepad", "Paint", "Terminal", "ScreenSketch", "Snipping" };
             foreach (var t in Load().Tweaks)
@@ -268,6 +269,7 @@ namespace OpTicX.Engine.Tests
                 {
                     foreach (var s in Strings(c))
                         Assert.False(never.Any(n => s.IndexOf(n, StringComparison.OrdinalIgnoreCase) >= 0), t.Id + " touches '" + s + "'");
+                    if (Strings(c).Any(s => byHand.Contains(s))) Assert.True(t.Experimental && t.Profiles.Count == 0, t.Id);
                     if (c.Appx != null)
                         Assert.False(keptApps.Any(a => c.Appx.Package.IndexOf(a, StringComparison.OrdinalIgnoreCase) >= 0), t.Id + " removes " + c.Appx.Package);
                 }

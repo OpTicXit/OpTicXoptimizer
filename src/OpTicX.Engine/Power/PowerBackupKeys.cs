@@ -18,7 +18,7 @@ namespace OpTicX.Engine.Power
             : string.Equals(guid, PowerSchemeChange.BalancedGuid, StringComparison.OrdinalIgnoreCase) ? "balanced" : null;
 
         public static IReadOnlyList<string> Saved(TweakEngine engine) =>
-            engine.SavedKeys(Scope.Machine, "power-setting:").OrderByDescending(k => k.Split(':').Length).Concat(engine.SavedKeys(Scope.Machine, "power-attr:")).Concat(engine.SavedKeys(Scope.Machine, "power-scheme")).ToList();
+            engine.SavedKeys(Scope.Machine, "power-setting:").OrderByDescending(k => k.Split(':').Length).Concat(engine.SavedKeys(Scope.Machine, "power-attr:")).Concat(engine.SavedKeys(Scope.Machine, "power-scheme").Where(k => k == "power-scheme")).ToList();
 
         // Only well-formed keys with GUID parts become changes (the parts end up in powercfg arguments).
         public static IChange ChangeFor(string key, ICommandRunner commands, IRegistry registry)

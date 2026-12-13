@@ -64,6 +64,14 @@ namespace OpTicX.Engine.Tools
                 // Errors 2502 and 2503: installers cannot write in Windows\Temp. Same permissions Windows ships, by SID so they work in any language.
                 new Repair { Id = "installer", Steps = { Do("icacls.exe", "\"" + Path.Combine(win, "Temp") + "\" /grant *S-1-5-32-545:(CI)(S,WD,AD,X) *S-1-5-32-544:(OI)(CI)F *S-1-5-18:(OI)(CI)F *S-1-3-0:(OI)(CI)(IO)F"),
                     Start("msiserver", "demand"), Do("msiexec.exe", "/unregister"), Do("msiexec.exe", "/regserver") } },
+                // deletevalue fails when the value is not there, which is how Windows ships: nothing to undo.
+                new Repair { Id = "timers", NeedsRestart = true, Steps = { Cmd(run, "bcdedit.exe", "/deletevalue {current} disabledynamictick", true), Cmd(run, "bcdedit.exe", "/deletevalue {current} useplatformclock", true), Cmd(run, "bcdedit.exe", "/deletevalue {current} useplatformtick", true),
+                    new RepairStep { Text = "check", Run = () => {
+                        var x = run.Run("bcdedit.exe", "/enum {current}");
+                        if (x.ExitCode != 0) return "bcdedit.exe: " + x.ExitCode;
+                        var left = new[] { "disabledynamictick", "useplatformclock", "useplatformtick" }.Where(v => (x.Output ?? "").IndexOf(v, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+                        return left.Count == 0 ? null : string.Join(", ", left); } } } },
+                new Repair { Id = "tcp", Steps = { Do("netsh.exe", "int tcp set global autotuninglevel=normal"), Do("netsh.exe", "int tcp set global ecncapability=default"), Do("netsh.exe", "int tcp set global timestamps=default"), Do("netsh.exe", "int tcp set global rsc=default") } },
                 new Repair { Id = "power", Steps = { Start("Power", "auto"), Do("powercfg.exe", "/restoredefaultschemes") } },
                 // What Vanguard asks for: CFG, DEP and the hypervisor start on. Memory integrity only goes back if OpTicX turned it off.
                 new Repair { Id = "valorant", NeedsRestart = true, Steps = { Ps("Set-ProcessMitigation -System -Enable CFG -ErrorAction Stop", false), Do("bcdedit.exe", "/set {current} nx OptIn"), Do("bcdedit.exe", "/set {current} hypervisorlaunchtype auto"),

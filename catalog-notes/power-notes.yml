@@ -439,9 +439,9 @@ ea062031-0e34-4ff1-9b6d-eb1059334029: # Max cores class 1
   apply: { ac: 0 }
 465e1f50-b610-473a-ab58-00d1077dc418: # Processor performance increase policy
   text: { es: "Cómo sube la velocidad cuando hay trabajo. «Rocket» sube directamente al máximo.", en: "How speed rises when there's work. 'Rocket' jumps straight to the top." }
-  recommended: { es: "Rocket en sobremesa", en: "Rocket on desktops" }
+  recommended: { es: "Rocket", en: "Rocket" }
   risk: low
-  apply: { ac: 2, laptop: 'skip' }
+  apply: { ac: 2 }
 465e1f50-b610-473a-ab58-00d1077dc419: # Increase policy class 1
   text: { es: "Lo mismo que «Directiva de aumento de rendimiento», pero para los núcleos de eficiencia (clase 1) de los procesadores híbridos, como los E-cores de Intel. En procesadores sin esos núcleos no hace nada.", en: "Same as 'Performance increase policy', but for the efficiency cores (class 1) of hybrid processors, such as Intel E-cores. On processors without those cores it does nothing." }
   recommended: { es: "IdealAggressive", en: "IdealAggressive" }

@@ -208,6 +208,14 @@ items:
     what:
       es: Ajusta la gráfica; la página Overclock de OpTicX lo usa.
       en: Tunes the graphics card; the OpTicX Overclock page uses it.
+  - id: Guru3D.RTSS
+    name: RivaTuner Statistics Server (RTSS)
+    publisher: Guru3D
+    url: https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/
+    group: hardware
+    what:
+      es: Limita los FPS y los muestra en pantalla. MSI Afterburner ya lo trae; algún anticheat puede bloquearlo.
+      en: Caps your FPS and shows them on screen. MSI Afterburner already includes it; some anticheats may block it.
   - id: Microsoft.VCRedist.2015+.x64
     name: Visual C++ 2015 o posterior (64 bits)
     publisher: Microsoft

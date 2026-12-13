@@ -1,0 +1,16 @@
+id: windowed-games-on
+group: windowed-games-on
+since: "0.8"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 22621 }
+name:     { es: "Optimizaciones para juegos en ventana", en: "Optimizations for windowed games" }
+does:     { es: "Activa la función de Windows 11 que muestra antes los fotogramas de los juegos DirectX 10 y 11 en ventana o sin bordes. Es el mismo interruptor de Configuración, Pantalla, Gráficos. Se nota al volver a abrir el juego.", en: "Turns on the Windows 11 feature that shows frames sooner in DirectX 10 and 11 games running windowed or borderless. It is the same switch as in Settings, Display, Graphics. Takes effect when you reopen the game." }
+benefit:  { es: "Menos retardo en ventana o sin bordes, y permite usar ahí la frecuencia variable de la pantalla. No cambia nada en DirectX 9, 12 ni Vulkan.", en: "Less delay in windowed or borderless mode, and variable refresh rate can work there. It changes nothing in DirectX 9, 12 or Vulkan." }
+tradeoff: { es: "Algún juego antiguo puede parpadear o mostrarse mal. Si pasa, desactívalo.", en: "Some old games may flicker or display wrongly. If so, turn it off." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\DirectX\UserGpuPreferences', name: DirectXUserGlobalSettings, part: SwapEffectUpgradeEnable, kind: string, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "Microsoft documenta el interruptor, no el nombre del valor; comprobar en un PC real que el interruptor de Configuración cambia con él" }
+sources: ["https://support.microsoft.com/windows/optimizations-for-windowed-games-in-windows-11-3f006843-2c7e-4ed0-9a5e-f9389e535952"]

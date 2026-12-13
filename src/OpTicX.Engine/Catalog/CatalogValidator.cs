@@ -15,7 +15,7 @@ namespace OpTicX.Engine.Catalog
         static readonly string[] Conditions = { "desktop-only", "laptop-warn", "tamper-off", "nvidia", "amd", "intel" };
         static readonly string[] ServiceStates = { "disabled", "manual", "auto", "delayed-auto", "boot", "system" };
         static readonly string[] TaskStates = { "enabled", "disabled" };
-        static readonly string[] SchemeAliases = { "balanced", "high-performance", "power-saver", "opticx" };
+        static readonly string[] SchemeAliases = { "balanced", "high-performance", "power-saver", "opticx", "ultimate" };
         static readonly string[] PowerModes = { "ac", "dc" };
         const string Absent = "<absent>";
         // Tokens concatenated into command lines (sc, bcdedit, powercfg).
@@ -56,6 +56,7 @@ namespace OpTicX.Engine.Catalog
                 foreach (var p in profiles.Where(p => !KnownProfiles.Contains(p))) err("unknown profile '" + p + "'");
                 var first = Array.FindIndex(KnownProfiles, profiles.Contains);
                 if (first >= 0 && KnownProfiles.Skip(first).Any(p => !profiles.Contains(p))) err("profiles not cumulative");
+                if (t.Experimental && profiles.Count > 0) err("experimental in a profile");
                 if (t.Risk == "high" && (profiles.Contains("seguro") || profiles.Contains("competitivo"))) err("high risk outside extremo");
 
                 var changes = t.Changes ?? new List<ChangeSpec>();
@@ -65,7 +66,7 @@ namespace OpTicX.Engine.Catalog
                 var tweakKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var c in changes)
                 {
-                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device, c.PowerAttributes, c.Appx, c.DefenderExclusion, c.ReservedStorage, c.PnpDevice, c.TcpipInterface, c.Dns }.Where(x => x != null).ToList();
+                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device, c.PowerAttributes, c.Appx, c.DefenderExclusion, c.ReservedStorage, c.PnpDevice, c.TcpipInterface, c.TcpGlobal, c.Dns }.Where(x => x != null).ToList();
                     if (specs.Count != 1) { err("change must have exactly one change type"); continue; }
 
                     string applied, def, key;
@@ -74,11 +75,12 @@ namespace OpTicX.Engine.Catalog
                     if (c.Registry != null)
                     {
                         var r = c.Registry;
-                        applied = r.Applied; def = r.Default; key = "registry:" + r.Path + "\\" + r.Name;
+                        applied = r.Applied; def = r.Default; key = "registry:" + r.Path + "\\" + r.Name + (r.Part == null ? "" : "#" + r.Part);
                         var path = r.Path ?? "";
                         if (!path.StartsWith(@"HKLM\") && !path.StartsWith(@"HKCU\")) err("bad registry hive");
                         if (!RegistryKinds.Contains(r.Kind)) err("bad registry kind");
                         if (Blank(r.Name)) err("missing registry name");
+                        if (r.Part != null && (r.Kind != "string" || !IsToken(r.Part) || !IsToken(r.Applied))) err("registry part needs kind string and plain names");
                         valueOk = r.Kind == "dword" ? v => v == Absent || CanonicalUInt(v)
                             : r.Kind == "qword" ? v => v == Absent || CanonicalULong(v)
                             : (Func<string, bool>)(v => true);
@@ -106,7 +108,7 @@ namespace OpTicX.Engine.Catalog
                     }
                     else if (c.PowerScheme != null)
                     {
-                        applied = c.PowerScheme.Applied; def = c.PowerScheme.Default; key = "power-scheme";
+                        applied = c.PowerScheme.Applied; def = c.PowerScheme.Default; key = applied == "ultimate" ? "power-scheme:ultimate" : "power-scheme";
                         valueOk = v => SchemeAliases.Contains(v) || (v != null && Guid.IsMatch(v));
                         valueError = "bad power scheme (alias or GUID)";
                     }
@@ -146,6 +148,14 @@ namespace OpTicX.Engine.Catalog
                         if (r.Kind != "dword") err("bad tcpip-interface kind '" + r.Kind + "' (dword)");
                         valueOk = v => v == Absent || CanonicalUInt(v);
                         valueError = "tcpip-interface value is not <absent> or a canonical decimal";
+                    }
+                    else if (c.TcpGlobal != null)
+                    {
+                        var g = c.TcpGlobal;
+                        applied = g.Applied; def = g.Default; key = "tcp-global:" + g.Name;
+                        var known = g.Name != null && Changes.TcpGlobalChange.Allowed.TryGetValue(g.Name, out var values) ? values : new string[0];
+                        valueOk = v => known.Contains(v);
+                        valueError = "unknown tcp-global name or value";
                     }
                     else if (c.Dns != null)
                     {

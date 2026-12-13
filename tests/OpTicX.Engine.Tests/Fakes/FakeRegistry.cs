@@ -38,6 +38,14 @@ namespace OpTicX.Engine.Tests.Fakes
             return names;
         }
 
+        public IReadOnlyList<string> GetValueNames(string fullPath)
+        {
+            Check(fullPath);
+            var names = new List<string>();
+            foreach (var k in Values.Keys) if (k.StartsWith(fullPath + "|", System.StringComparison.OrdinalIgnoreCase)) names.Add(k.Substring(fullPath.Length + 1));
+            return names;
+        }
+
         public void DeleteValue(string fullPath, string name)
         { Values.Remove(K(fullPath, name)); Kinds.Remove(K(fullPath, name)); }
 

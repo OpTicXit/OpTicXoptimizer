@@ -1,0 +1,17 @@
+id: tcp-ecn-on
+group: tcp-ecn-on
+since: "0.8"
+category: network
+profiles: []
+risk: medium
+experimental: true
+windows: { min: 19045 }
+name:     { es: "Aviso de congestión de red (ECN)", en: "Network congestion notice (ECN)" }
+does:     { es: "Permite que los routers avisen de que la red está llena antes de empezar a perder datos (ECN).", en: "Lets routers warn that the network is full before they start losing data (ECN)." }
+benefit:  { es: "Menos datos perdidos en TCP cuando la red está saturada, si tu router y el servidor lo admiten.", en: "Less data lost over TCP when the network is full, if your router and the server support it." }
+tradeoff: { es: "Con algún router antiguo, ciertas páginas o servicios pueden dejar de conectar. Si pasa, desactívalo.", en: "With some old routers, certain pages or services may stop connecting. If so, turn it off." }
+type: toggle
+changes:
+  - tcp-global: { name: EcnCapability, applied: Enabled, default: Disabled }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/powershell/module/nettcpip/set-nettcpsetting"]

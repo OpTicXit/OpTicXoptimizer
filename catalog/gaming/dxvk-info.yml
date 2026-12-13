@@ -1,0 +1,15 @@
+id: dxvk-info
+group: dxvk-info
+since: "0.8"
+category: gaming
+profiles: []
+risk: high
+experimental: true
+windows: { min: 19045 }
+name:     { es: "DXVK en juegos antiguos (información)", en: "DXVK in old games (information)" }
+does:     { es: "Cambia el DirectX 8, 9, 10 u 11 de un juego por Vulkan copiando unos archivos en su carpeta. OpTicX no lo instala. Si lo pruebas, descárgalo solo de su página oficial y guarda los archivos originales.", en: "Replaces a game's DirectX 8, 9, 10 or 11 with Vulkan by copying some files into its folder. OpTicX does not install it. If you try it, download it only from its official page and keep the original files." }
+benefit:  { es: "Puede arreglar juegos antiguos que van mal con gráficas o drivers modernos.", en: "Can fix old games that run badly on modern graphics cards or drivers." }
+tradeoff: { es: "Sus propios autores avisan de que en juegos en línea te pueden expulsar la cuenta, también en los de un jugador con parte en línea.", en: "Its own authors warn that your account can be banned in online games, also in single-player ones with an online part." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://github.com/doitsujin/dxvk"]

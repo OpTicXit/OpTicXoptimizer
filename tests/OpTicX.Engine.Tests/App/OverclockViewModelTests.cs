@@ -104,6 +104,16 @@ public class OverclockViewModelTests : IDisposable
     }
 
     [Fact]
+    public void EmptyStandby_SaysDone_OrWhyNot()
+    {
+        var vm = Vm(Athlon()); var ran = 0;
+        vm.StandbyCleaner = () => ran++; vm.EmptyStandby.Execute(null);
+        Assert.Equal(1, ran); Assert.Equal("Overclock.Standby.Done", vm.Summary);
+        vm.StandbyCleaner = () => throw new InvalidOperationException("denied"); vm.EmptyStandby.Execute(null);
+        Assert.Equal("denied", vm.Summary);
+    }
+
+    [Fact]
     public void Overclock_ShownHidden_StartsAndStopsLive()
     {
         var live = new OpTicX.Engine.SystemAccess.LiveReadings(new FakeCounters(), () => new List<OpTicX.Engine.SystemAccess.DriveUsage>(), (_, a) => new MemoryStream());

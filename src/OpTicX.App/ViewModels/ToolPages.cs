@@ -298,6 +298,51 @@ namespace OpTicX.App.ViewModels
         }
     }
 
+    /// <summary>Which graphics card each game opens on: the same list as Settings, Display, Graphics.</summary>
+    public class GameGpuViewModel : ToolPageViewModel
+    {
+        readonly CliContext ctx;
+        readonly Func<string> pick;
+        IReadOnlyList<KeyValuePair<string, string>> games = new KeyValuePair<string, string>[0];
+
+        public GameGpuViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string> pick)
+            : base(Page.GameGpu, "Optimize", loc, runner, null) { this.ctx = ctx; this.pick = pick; }
+
+        public override IReadOnlyList<ToolAction> Actions => new[] { Act("GameGpu.Add", Add, true), Act("Tool.Refresh", Load) };
+        protected override void Load() => Run(T("Tool.Loading"), Read);
+        void Read() => games = GameGpu.List(ctx.Registry);
+
+        protected override IEnumerable<ToolRow> Build()
+        {
+            // Known by brand: two cards of the same brand look like one here, so this informs and blocks nothing.
+            if (ctx.System?.GpuVendors != null && ctx.System.GpuVendors.Distinct().Count() < 2) yield return new ToolRow { Id = "one", Title = T("GameGpu.One"), Note = T("GameGpu.One.Note") };
+            if (games.Count == 0) yield return new ToolRow { Id = "none", Title = T("GameGpu.None"), Note = T("GameGpu.None.Note") };
+            foreach (var g in games)
+            {
+                var row = new ToolRow { Id = g.Key, Title = Path.GetFileNameWithoutExtension(g.Key), Detail = g.Key, Warning = File.Exists(g.Key) ? "" : T("GameGpu.Missing") };
+                row.Options = GameGpu.Choices.Select(c => new ToolOption { Id = c, Label = T("GameGpu.Choice." + c) }).ToList();
+                row.Option = row.Options.FirstOrDefault(o => o.Id == g.Value);
+                row.Picked = v => Set(g.Key, v);
+                row.Actions = new[] { Act("GameGpu.Remove", () => Set(g.Key, Values.Absent)) };
+                yield return row;
+            }
+        }
+
+        void Add()
+        {
+            var exe = pick?.Invoke();
+            if (exe != null) Set(exe, "2");
+        }
+
+        // Absent takes the game off the list: Windows decides again.
+        void Set(string exe, string value) => Run(T("Tool.Working"), () =>
+        {
+            var ok = false;
+            try { ctx.Engine.SetValue(GameGpu.Change(exe, ctx.Registry), value, "game-gpu"); ok = true; }
+            finally { ctx.Activity?.Append(value == Values.Absent ? ActivityKind.Revert : ActivityKind.Apply, Path.GetFileName(exe), ok, value); Read(); }
+        }, () => Message = T("GameGpu.Done"));
+    }
+
     public class RepairsViewModel : ToolPageViewModel
     {
         readonly CliContext ctx;

@@ -191,6 +191,21 @@ public class ToolPagesTests : IDisposable
     }
 
     [Fact]
+    public async Task GameGpu_AddsChangesAndRemoves()
+    {
+        string exe = null;
+        var vm = new GameGpuViewModel(ctx, Loc(), new OperationRunner(), () => exe);
+        await Show(vm); Assert.Equal("none", Assert.Single(vm.Rows).Id);
+        vm.Actions[0].Command.Execute(null); await vm.Current; Assert.Empty(reg.GetValueNames(GameGpu.Root)); // cancelled
+        exe = @"C:\Games\a.exe"; vm.Actions[0].Command.Execute(null); await vm.Current;
+        var row = Assert.Single(vm.Rows); Assert.Equal("2", row.Option.Id); Assert.Equal("GameGpu.Missing", row.Warning);
+        row.Option = row.Options[1]; await vm.Current;
+        Assert.Equal("GpuPreference=1;", reg.GetValue(GameGpu.Root, exe));
+        vm.Rows[0].Actions[0].Command.Execute(null); await vm.Current;
+        Assert.Null(reg.GetValue(GameGpu.Root, exe)); Assert.Equal("none", Assert.Single(vm.Rows).Id);
+    }
+
+    [Fact]
     public async Task Diagnostics_ExportHasNoPersonalData()
     {
         var file = Path.Combine(dir, "r.txt");
