@@ -57,7 +57,7 @@ public class AnalysisViewModelTests : IDisposable
         vm.StartShort.Execute(null); tick(); battery = true; tick();
         Assert.False(vm.IsRunning); Assert.Null(ctx.Analysis);
         vm.StartShort.Execute(null); Assert.False(vm.IsRunning); // on battery it does not start
-        battery = false; vm.StartShort.Execute(null); tick(); sensors.C = 96; tick();
+        battery = false; vm.StartShort.Execute(null); tick(); sensors.C = 100; tick();
         Assert.False(vm.IsRunning); Assert.Equal(ThermalState.Hot, ctx.Analysis.Cpu);
     }
 }

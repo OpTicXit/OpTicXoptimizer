@@ -674,7 +674,7 @@
     <sys:String x:Key="Analysis.Play">While I play</sys:String>
     <sys:String x:Key="Analysis.PlayHint">Measures while you play. Needs at least 5 minutes of gameplay.</sys:String>
     <sys:String x:Key="Analysis.StopButton">Stop</sys:String>
-    <sys:String x:Key="Analysis.ShortConfirm">The test takes 90 seconds and fully loads the processor and graphics card: temperature and noise will go up. It stops by itself if the processor reaches 95 °C, the graphics card 99 °C, or the PC is unplugged. Close your games and save your work. Start?</sys:String>
+    <sys:String x:Key="Analysis.ShortConfirm">The test takes 90 seconds and fully loads the processor and graphics card: temperature and noise will go up. It stops by itself if the processor reaches 100 °C, the graphics card 99 °C, or the PC is unplugged. Close your games and save your work. Start?</sys:String>
     <sys:String x:Key="Analysis.Running">Analyzing your PC</sys:String>
     <sys:String x:Key="Analysis.Idle">Measuring at idle. {0} s left.</sys:String>
     <sys:String x:Key="Analysis.Loading">Measuring under load. {0} s left.</sys:String>
@@ -682,7 +682,7 @@
     <sys:String x:Key="Analysis.PlayReady">There is enough data: press «Stop» whenever you like.</sys:String>
     <sys:String x:Key="Analysis.Battery">Plug the PC in to analyze it.</sys:String>
     <sys:String x:Key="Analysis.Stop.Finished">Analysis finished. The Power and Overclock limits now use this result.</sys:String>
-    <sys:String x:Key="Analysis.Stop.CpuTooHot">Test stopped: the processor reached 95 °C. The PC is marked as «hot».</sys:String>
+    <sys:String x:Key="Analysis.Stop.CpuTooHot">Test stopped: the processor reached 100 °C. The PC is marked as «hot».</sys:String>
     <sys:String x:Key="Analysis.Stop.GpuTooHot">Test stopped: the graphics card reached 99 °C. It is marked as «hot».</sys:String>
     <sys:String x:Key="Analysis.Stop.Unplugged">Test stopped: the PC was unplugged. Nothing was saved.</sys:String>
     <sys:String x:Key="Analysis.Stop.Cancelled">Test stopped without enough data. Nothing was saved.</sys:String>

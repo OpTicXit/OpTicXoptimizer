@@ -60,7 +60,8 @@ namespace OpTicX.Engine.Tests
         public void Short_StopsItself_WhenTooHot_OrUnplugged()
         {
             var r = new AnalysisRecorder(AnalysisMode.Short);
-            r.Add(S(3, 95), false);
+            r.Add(S(3, 99.9), false); Assert.Equal(AnalysisStop.None, r.Stop);
+            r.Add(S(4, 100), false);
             Assert.Equal(AnalysisStop.CpuTooHot, r.Stop); Assert.Equal(ThermalState.Hot, r.Result("h", Now).Cpu);
             r = new AnalysisRecorder(AnalysisMode.Short); r.Add(S(3, 40, 90, 98.9), false); Assert.Equal(AnalysisStop.None, r.Stop); r.Add(S(3, 40, 90, 99), false);
             Assert.Equal(AnalysisStop.GpuTooHot, r.Stop); Assert.Equal(ThermalState.Hot, r.Result("h", Now).Gpu);

@@ -35,8 +35,8 @@ namespace OpTicX.Engine.Analysis
 
     public static class ThermalRules
     {
-        // GpuStopC: the author's choice. It only ends the test; from 83 °C the card is already "hot".
-        public const double CpuStopC = 95, GpuStopC = 99;
+        // The author's choice. They only end the test; from 90 °C the processor and 83 °C the card are already "hot".
+        public const double CpuStopC = 100, GpuStopC = 99;
 
         // A sensor that does not move under load is not the processor's: no data, never "cold".
         public static ThermalState Cpu(double? idleC, double? loadC, bool throttled)
