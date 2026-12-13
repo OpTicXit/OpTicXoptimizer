@@ -271,3 +271,19 @@ Comprobaciones en el PC real (Athlon Silver, 4 GB) con la interfaz nueva. Las ca
 7. **Revertir todo / desinstalar**: devuelven también el fondo anterior.
 8. **Bienvenida**: la primera vez que se abre la app tras la playbook aparece «¡Bienvenido a OpTicX!» con el perfil y los números reales; si hubo errores o falló el arranque, no dice que todo fue bien. La segunda vez ya no aparece.
 9. **Fluidez**: en el Athlon, la bienvenida y Ajustes abren sin tirones.
+
+## 22. Versión 0.7.0
+
+Primero en el PC de prueba de 4 GB; después en el principal. Haz antes una copia de tus archivos.
+
+1. **Actualizar desde 0.6.4 con un perfil puesto**: el aviso dice, antes de instalar, que el PC se reiniciará. Tras el reinicio sale «Novedades» una sola vez.
+2. **Análisis**: «Prueba corta» sube el uso de procesador y gráfica al 100 %, muestra temperaturas reales y se puede parar. Si la temperatura llega al límite, para sola. «Mientras juego» mide sin cargar el PC.
+3. **Energía**: OpTicXit usa los valores calculados solo con el PC enchufado; con batería no cambia nada. «Revertir» devuelve el plan anterior.
+4. **Servicios**: los protegidos no tienen lista. Cambia «Fax» a Desactivado, comprueba `services.msc` y pulsa «Volver al original».
+5. **Programas**: instala uno pequeño (7-Zip). Aparece como instalado. Repite sin Internet: avisa y no se queda parado.
+6. **Limpieza**: los tamaños se parecen a los de Windows. Borra solo temporales y comprueba que Descargas sigue igual.
+7. **Arreglos**: «Comprobar el disco» y «Bluetooth» primero. «Wi-Fi y red» al final: tras reiniciar hay conexión y las redes guardadas siguen.
+8. **Diagnóstico**: los errores coinciden con el Visor de eventos. El archivo exportado no tiene tu usuario, IP ni números de serie.
+9. **Registro**: deshaz un cambio y mira que el Catálogo lo muestra quitado.
+10. **Menú**: las secciones se pliegan, «Nuevo» desaparece al abrir cada página y no vuelve tras reiniciar la app.
+11. **USB**: con cualquier perfil puesto, el PC sigue arrancando desde un USB de instalación.

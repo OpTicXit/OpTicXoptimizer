@@ -25,7 +25,9 @@ Nada que te deje el PC inseguro sin avisarte.
 OpTicXoptimizer tiene dos partes:
 
 1. **Un playbook para AME Wizard**, como los de AtlasOS o ReviOS. Aplica uno de cinco perfiles: **Seguro**, **Competitivo**, **Extremo**, **Torneo** o **Hardcore**.
-2. **OpTicXoptimizer menu**, una app que queda instalada. Muestra el **catálogo completo** de optimizaciones, **detecta cuáles están aplicadas** y te deja activar o revertir cada una cuando quieras. Incluye pantallas para la **energía avanzada**, el **probador de ratón**, los **drivers** (ver y borrar los viejos que ningún dispositivo usa, con copia de seguridad) y el **overclock** (guías para procesador y RAM, ajustes de memoria y subida por pasos de la gráfica con MSI Afterburner).
+2. **OpTicXoptimizer menu**, una app que queda instalada. Muestra el **catálogo completo** de optimizaciones, **detecta cuáles están aplicadas** y te deja activar o revertir cada una cuando quieras. Incluye pantallas para la **energía avanzada**, el **probador de ratón**, los **drivers** (ver y borrar los viejos que ningún dispositivo usa, con copia de seguridad) y el **overclock** (guías para procesador y RAM, ajustes de memoria y subida por pasos de la gráfica con MSI Afterburner). Cada función del Catálogo dice qué ganas y qué pierdes.
+
+   También analiza tu PC para calcular sus límites de energía, y tiene páginas de **privacidad**, **servicios**, **debloat**, **programas** (con winget), **limpieza**, **arreglos**, **diagnóstico** y **registro** para deshacer cada cambio.
 
 ## Por qué es diferente
 
@@ -36,7 +38,7 @@ OpTicXoptimizer tiene dos partes:
 | Detecta lo aplicado | ❌ | ✅ Estado real de cada función |
 | Seguridad (Defender, mitigaciones, VBS) | Se desactiva sin avisar | ✅ Nunca sin tu permiso explícito |
 | Pedir apagar el antivirus para instalar | Habitual | ✅ No hace falta |
-| Cambios irreversibles (borrar componentes) | Frecuentes | ✅ Ninguno |
+| Cambios irreversibles (borrar componentes) | Frecuentes | ✅ Ninguno; solo la limpieza borra archivos, y pregunta antes |
 
 ## Perfiles
 
@@ -65,7 +67,7 @@ flowchart LR
 
 - **Catálogo:** cada optimización es un archivo YAML con sus textos ES/EN, nivel de riesgo, valor aplicado, **valor de fábrica de Windows** y fuentes.
 - **Motor:** detecta, aplica y revierte. Antes de cambiar nada guarda el valor que había, y nunca escribe sin haberlo guardado primero.
-- **Seguridad del propio programa:** solo llama a ejecutables de `System32` con ruta completa, protege su carpeta de datos contra usuarios sin permisos y valida el catálogo antes de tocar nada.
+- **Seguridad del propio programa:** llama a los ejecutables de Windows siempre con ruta completa y desde carpetas protegidas, protege su carpeta de datos contra usuarios sin permisos y valida el catálogo antes de tocar nada.
 
 ## Estado del proyecto
 

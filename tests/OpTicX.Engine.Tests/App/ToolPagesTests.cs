@@ -74,6 +74,18 @@ public class ToolPagesTests : IDisposable
     }
 
     [Fact]
+    public void RevertAll_AlsoPutsBackServicesChangedFromThePage()
+    {
+        const string fax = @"HKLM\SYSTEM\CurrentControlSet\Services\Fax";
+        reg.SetValue(fax, "Start", 2, RegistryValueKind.DWord);
+        ServiceSwitch.Set(ctx.Engine, reg, run, "Fax", "disabled"); reg.SetValue(fax, "Start", 4, RegistryValueKind.DWord);
+        var root = new DirectoryInfo(AppContext.BaseDirectory); while (!File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;
+        ctx.Catalog = CatalogLoader.LoadFromDirectory(Path.Combine(root.FullName, "catalog"));
+        var o = new StringWriter(); var rc = Cli.Run(new[] { "--revert-all" }, ctx, o); Assert.Equal("0", rc + o.ToString());
+        Assert.Equal("sc.exe config \"Fax\" start= auto", run.Ran.Last()); Assert.Empty(ctx.Engine.SavedKeys(Scope.Machine, "service:"));
+    }
+
+    [Fact]
     public async Task Cleanup_DeletesOnlyWhatIsChecked_AfterAsking()
     {
         var cleaned = new List<string>();

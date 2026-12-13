@@ -103,6 +103,7 @@ public class ScreenshotRender
             for (int i = 0; i < 180; i++) { counters.Cpu = 25 + 20 * System.Math.Sin(i / 9.0); counters.Gpu = 60 + 25 * System.Math.Sin(i / 14.0); counters.Ram = (5L << 30) + (i % 40) * (20L << 20); liveTick?.Invoke(); }
             Wait(900); Shot("monitor");
             vm.Navigate.Execute(Page.Bios); Wait(1200); Shot("bios");
+            var isOpen = typeof(NewsViewModel).GetProperty("IsOpen"); vm.Navigate.Execute(Page.Home); isOpen.SetValue(vm.News, true); Wait(600); Shot("novedades"); isOpen.SetValue(vm.News, false);
             w.Width = 1366; w.Height = 768; w.UpdateLayout(); w.IsCompact = true; vm.Navigate.Execute(Page.Home); Wait(600); Shot("menu-plegado"); w.IsCompact = false;
             w.Close();
         }

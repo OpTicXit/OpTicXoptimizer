@@ -25,7 +25,9 @@ Nothing leaves your PC less secure without warning you.
 OpTicXoptimizer has two parts:
 
 1. **An AME Wizard playbook**, like AtlasOS or ReviOS. It applies one of five profiles: **Safe**, **Competitive**, **Extreme**, **Tournament** or **Hardcore**.
-2. **OpTicXoptimizer menu**, an app that stays installed. It shows the **full catalog** of optimizations, **detects which ones are applied** and lets you apply or revert each one at any time. It also has screens for **advanced power settings**, the **mouse tester**, **drivers** (see them and delete old ones no device uses, with a backup) and **overclock** (CPU and RAM guides, memory tweaks and step-by-step GPU raising with MSI Afterburner).
+2. **OpTicXoptimizer menu**, an app that stays installed. It shows the **full catalog** of optimizations, **detects which ones are applied** and lets you apply or revert each one at any time. It also has screens for **advanced power settings**, the **mouse tester**, **drivers** (see them and delete old ones no device uses, with a backup) and **overclock** (CPU and RAM guides, memory tweaks and step-by-step GPU raising with MSI Afterburner). Every Catalog entry says what you gain and what you lose.
+
+   It also analyzes your PC to work out its power limits, and has pages for **privacy**, **services**, **debloat**, **programs** (with winget), **cleanup**, **repairs**, **diagnostics** and a **log** to undo each change.
 
 ## Why it is different
 
@@ -36,7 +38,7 @@ OpTicXoptimizer has two parts:
 | Detects what is applied | ❌ | ✅ Real state of every function |
 | Security (Defender, mitigations, VBS) | Turned off silently | ✅ Never without your explicit consent |
 | Asks you to disable your antivirus to install | Common | ✅ Not needed |
-| Irreversible changes (removing components) | Frequent | ✅ None |
+| Irreversible changes (removing components) | Frequent | ✅ None; only the cleanup deletes files, and it asks first |
 
 ## Profiles
 
@@ -65,7 +67,7 @@ flowchart LR
 
 - **Catalog:** each optimization is a YAML file with ES/EN texts, risk level, applied value, **Windows factory default** and sources.
 - **Engine:** detects, applies and reverts. It saves the previous value before changing anything and never writes before that backup is saved.
-- **Self-protection:** only calls `System32` executables by full path, protects its data folder against non-admin users, and validates the catalog before touching anything.
+- **Self-protection:** always calls Windows executables by full path and from protected folders, protects its data folder against non-admin users, and validates the catalog before touching anything.
 
 ## Project status
 

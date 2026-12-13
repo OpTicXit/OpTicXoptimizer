@@ -47,11 +47,22 @@ namespace OpTicX.Engine.Tools
 
         public static bool IsId(string id) => id != null && Regex.IsMatch(id, @"^[A-Za-z0-9][A-Za-z0-9.+_-]{1,100}$", RegexOptions.CultureInvariant);
 
-        // The per-user link Windows creates; null when App Installer is missing.
-        public static string FindExe()
+        const string Packages = @"HKCU\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages";
+
+        // The copy in Program Files\WindowsApps, which only Windows can write. Never the per-user link: any program could replace it and we run as administrator.
+        public static string FindExe(IRegistry reg, Func<string, bool> exists)
         {
-            var p = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\WindowsApps\winget.exe");
-            return File.Exists(p) ? p : null;
+            var safe = Path.Combine(Environment.GetEnvironmentVariable("ProgramW6432") ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "WindowsApps");
+            try
+            {
+                foreach (var n in reg.GetSubKeyNames(Packages).Where(n => Regex.IsMatch(n, "^Microsoft\\.DesktopAppInstaller_[0-9.]+_(x64|arm64)__8wekyb3d8bbwe$", RegexOptions.IgnoreCase)))
+                {
+                    var exe = Path.Combine(safe, n, "winget.exe"); // the name is checked above; the folder in the registry is not used because the user can edit it
+                    if (exists(exe)) return exe;
+                }
+            }
+            catch (Exception) { }
+            return null;
         }
 
         public bool Available => _exe != null;

@@ -40,6 +40,19 @@ public class ToolsTests : IDisposable
 
     // ---- services
     [Fact]
+    public void Winget_OnlyFromTheProtectedFolder()
+    {
+        const string k = @"HKCU\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages\";
+        var reg = new FakeRegistry();
+        Assert.Null(Winget.FindExe(reg, _ => true));
+        foreach (var bad in new[] { @"Evil.App_1.0_x64__aaaa", @"Microsoft.DesktopAppInstaller_1.0_x64__evil" }) reg.SetValue(k + bad, "PackageRootFolder", @"C:\evil", Microsoft.Win32.RegistryValueKind.String);
+        Assert.Null(Winget.FindExe(reg, _ => true));
+        reg.SetValue(k + "Microsoft.DesktopAppInstaller_1.30.319.0_x64__8wekyb3d8bbwe", "PackageRootFolder", @"C:\evil", Microsoft.Win32.RegistryValueKind.String);
+        Assert.EndsWith(@"\WindowsApps\Microsoft.DesktopAppInstaller_1.30.319.0_x64__8wekyb3d8bbwe\winget.exe", Winget.FindExe(reg, _ => true));
+        Assert.Null(Winget.FindExe(reg, _ => false));
+    }
+
+    [Fact]
     public void VitalServices_CannotBeChanged_EvenCallingTheEngineDirectly()
     {
         foreach (var name in ServiceRules.VitalNames.Concat(new[] { "rpcss", "CDPSvc_x" }.Take(1)))

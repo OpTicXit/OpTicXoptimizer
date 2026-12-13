@@ -142,7 +142,7 @@ namespace OpTicX.Engine.Engine
             CleanAreas = OpTicX.Engine.Tools.Cleaner.DefaultAreas(slow, Registry);
             Repairs = OpTicX.Engine.Tools.Repairs.All(Commands, slow, Registry, RevertCoreIsolation);
             Programs = OpTicX.Engine.Tools.ProgramList.Load(Path.Combine(notesDir, "programs.yml"));
-            Winget = new OpTicX.Engine.Tools.Winget(slow, OpTicX.Engine.Tools.Winget.FindExe());
+            Winget = new OpTicX.Engine.Tools.Winget(slow, OpTicX.Engine.Tools.Winget.FindExe(Registry, File.Exists));
             Diagnostics = new OpTicX.Engine.Tools.WindowsDiagnostics();
             LogFile = DefaultLogFile;
             return this;
@@ -301,6 +301,10 @@ namespace OpTicX.Engine.Engine
                     }
                     // Only functions with a saved original: never touches what OpTicX did not change.
                     revertRc = Math.Max(revertRc, ForEach(ctx, output, t => true, t => { if (ctx.Engine.HasOriginals(t)) ctx.Engine.RevertSaved(t); }));
+                    // What is left was changed from the Services page and has no catalog entry.
+                    foreach (var key in ctx.Engine.SavedKeys(Scope.Machine, "service:"))
+                        try { OpTicX.Engine.Tools.ServiceSwitch.Undo(ctx.Engine, ctx.Registry, ctx.Commands, key.Substring(8)); }
+                        catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); }
                     if (ctx.Wallpaper != null && ctx.Wallpaper.RestoreIfOurs() == OpTicX.Engine.Wallpaper.RestoreResult.Failed)
                     {
                         revertRc = Math.Max(revertRc, 1);

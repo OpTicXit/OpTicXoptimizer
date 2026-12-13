@@ -525,7 +525,7 @@
     <sys:String x:Key="Guide.Welcome.Title">Welcome to OpTicX</sys:String>
     <sys:String x:Key="Guide.Welcome.Body">In 10 steps I show you where everything is. The guide applies nothing: it only opens each screen and explains it. Skip it whenever you like and see it again from Settings.</sys:String>
     <sys:String x:Key="Guide.Home.Title">Home</sys:String>
-    <sys:String x:Key="Guide.Home.Body">How your PC is doing: live CPU, graphics, RAM and disk, your hardware and your current profile. Below are the quick tools: clean temporary files, close processes and choose what starts with Windows.</sys:String>
+    <sys:String x:Key="Guide.Home.Body">How your PC is doing: live CPU, graphics, RAM and disk, your hardware and your current profile. &quot;To review&quot; warns you about heat, low space or errors. Cleanup and startup programs now have their own page in the menu.</sys:String>
     <sys:String x:Key="Guide.Profiles.Title">Profiles</sys:String>
     <sys:String x:Key="Guide.Profiles.Body">A profile is a ready-made group of settings. Start with Safe: it touches nothing you use. Before applying you see the list of changes, and nothing is written until you confirm.</sys:String>
     <sys:String x:Key="Guide.Catalog.Title">Catalog</sys:String>
@@ -535,11 +535,11 @@
     <sys:String x:Key="Guide.Drivers.Title">Drivers</sys:String>
     <sys:String x:Key="Guide.Drivers.Body">Every driver on the PC with its version in colour: green in use, amber old version, red unused. Only drivers no device uses can be deleted, and a copy is saved first.</sys:String>
     <sys:String x:Key="Guide.Overclock.Title">Overclock</sys:String>
-    <sys:String x:Key="Guide.Overclock.Body">Live readings of your hardware, monitor refresh rate and BIOS guides. A refresh-rate change runs as a short trial and goes back by itself unless you press "Keep".</sys:String>
+    <sys:String x:Key="Guide.Overclock.Body">Analyze your PC to work out its limits, see live readings and follow the BIOS guides. A refresh-rate change runs as a short trial and goes back by itself unless you press "Keep".</sys:String>
     <sys:String x:Key="Guide.Mouse.Title">Mouse</sys:String>
     <sys:String x:Key="Guide.Mouse.Body">In Gaming you measure your mouse's real Hz and set the pointer for games. In Check and maintenance you press every button over the drawing to see they all work and none double-clicks by itself.</sys:String>
     <sys:String x:Key="Guide.Undo.Title">You can always undo</sys:String>
-    <sys:String x:Key="Guide.Undo.Body">Every setting keeps how it was before. Turn it off with its switch, or use "Revert all", bottom right on every page, to put Windows back as it was. The activity log records everything that changed.</sys:String>
+    <sys:String x:Key="Guide.Undo.Body">Every setting keeps how it was before. Turn it off with its switch, or use "Revert all", bottom right on every page, to put Windows back as it was. The Log page records everything and lets you undo each change. Only the cleanup cannot be undone.</sys:String>
     <sys:String x:Key="Guide.Settings.Title">Settings and updates</sys:String>
     <sys:String x:Key="Guide.Settings.Body">Language and wallpaper. "Check for updates", bottom left, installs new signed versions. This guide opens again from here.</sys:String>
     <sys:String x:Key="Nav.Section.System">System</sys:String>
