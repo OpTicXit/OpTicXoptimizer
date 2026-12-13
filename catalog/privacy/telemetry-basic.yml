@@ -6,6 +6,7 @@ risk: low
 windows: { min: 19045 }
 name:     { es: "Telemetría al mínimo", en: "Minimum telemetry" }
 does:     { es: "Reduce los datos de diagnóstico que Windows envía a Microsoft al nivel obligatorio (el mínimo en Home y Pro).", en: "Reduces the diagnostic data Windows sends to Microsoft to the required level (the minimum on Home and Pro)." }
+benefit:  { es: "Microsoft recibe menos datos de tu PC.", en: "Microsoft gets less data from your PC." }
 tradeoff: { es: "No pierdes ninguna función.", en: "You lose no features." }
 type: toggle
 changes:

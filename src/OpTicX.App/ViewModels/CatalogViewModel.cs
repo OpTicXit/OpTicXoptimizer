@@ -11,7 +11,7 @@ using OpTicX.Engine.Engine;
 
 namespace OpTicX.App.ViewModels
 {
-    public enum CatalogFilter { All, Applied, NotApplied, HighRisk, RevertedByWindows, Error }
+    public enum CatalogFilter { All, Applied, NotApplied, New, HighRisk, RevertedByWindows, Error }
 
     // Id null = all profiles; LabelKey is a string-resource key the view resolves per language.
     public class ProfileOption
@@ -40,7 +40,7 @@ namespace OpTicX.App.ViewModels
             view.SortDescriptions.Add(new SortDescription(nameof(TweakRowViewModel.Category), ListSortDirection.Ascending));
             view.SortDescriptions.Add(new SortDescription(nameof(TweakRowViewModel.Name), ListSortDirection.Ascending));
             foreach (var r in Rows)
-                r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status) && filter != CatalogFilter.All && filter != CatalogFilter.HighRisk) view.Refresh(); };
+                r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status) && filter != CatalogFilter.All && filter != CatalogFilter.HighRisk && filter != CatalogFilter.New) view.Refresh(); };
             loc.LanguageChanged += (s, e) => view.Refresh();
             // Re-detects every row; skipped while an operation runs so it never reads mid-write.
             // Drops the cached appx/Defender listings first so changes made outside the app show up.
@@ -62,6 +62,7 @@ namespace OpTicX.App.ViewModels
         }
         // DNS providers are picked one at a time on the Network page; two on at once would fight over the same servers.
         public const string HiddenCategory = "dns";
+        public const string NewVersion = "0.7";
         public ICommand RefreshAll { get; }
         public ICommand SetFilter { get; }
         public ICommand SetLanguage { get; }
@@ -103,6 +104,7 @@ namespace OpTicX.App.ViewModels
             if (filter == CatalogFilter.NotApplied && r.Status != RowStatus.NotApplied) return false;
             if (filter == CatalogFilter.RevertedByWindows && r.Status != RowStatus.RevertedByWindows) return false;
             if (filter == CatalogFilter.Error && r.Status != RowStatus.Error) return false;
+            if (filter == CatalogFilter.New && !r.IsNew) return false;
             if (filter == CatalogFilter.HighRisk && r.Risk != "high") return false;
             if (categoryFilter != null && r.Category != categoryFilter) return false;
             return profileFilter == null || (r.Tweak.Profiles != null && r.Tweak.Profiles.Contains(profileFilter));

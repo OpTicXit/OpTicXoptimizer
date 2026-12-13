@@ -1,0 +1,21 @@
+id: quality-tasks-off
+group: quality-tasks-off
+since: "0.7"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Apagar las tareas de calidad y medición", en: "Turn off quality and benchmark tasks" }
+does:     { es: "Desactiva las tareas que miden el PC (WinSAT), las que envían el uso de funciones nuevas y el solucionador que se ejecuta solo. Solo toca las que existan en tu versión.", en: "Turns off the tasks that benchmark the PC (WinSAT), those that report use of new features and the troubleshooter that runs by itself. Only touches those your version has." }
+benefit:  { es: "Menos trabajo de fondo con el PC en reposo.", en: "Less background work while the PC is idle." }
+tradeoff: { es: "Windows no corregirá solo algunos problemas conocidos.", en: "Windows won't fix some known problems by itself." }
+type: toggle
+changes:
+  - task: { path: '\Microsoft\Windows\PI\Sqm-Tasks', applied: disabled, default: enabled, optional: true }
+  - task: { path: '\Microsoft\Windows\Maintenance\WinSAT', applied: disabled, default: enabled, optional: true }
+  - task: { path: '\Microsoft\Windows\Diagnosis\RecommendedTroubleshootingScanner', applied: disabled, default: enabled, optional: true }
+  - task: { path: '\Microsoft\Windows\Flighting\FeatureConfig\UsageDataReporting', applied: disabled, default: enabled, optional: true }
+  - task: { path: '\Microsoft\Windows\Flighting\FeatureConfig\UsageDataFlushing', applied: disabled, default: enabled, optional: true }
+  - task: { path: '\Microsoft\Windows\Flighting\FeatureConfig\UsageDataReceiver', applied: disabled, default: enabled, optional: true }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"]

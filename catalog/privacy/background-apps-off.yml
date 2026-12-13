@@ -6,6 +6,7 @@ risk: low
 windows: { min: 19045 }
 name:     { es: "Impedir que las apps se ejecuten en segundo plano", en: "Stop apps running in the background" }
 does:     { es: "Las apps de la Tienda dejan de ejecutarse escondidas cuando no las usas.", en: "Store apps stop running hidden when you're not using them." }
+benefit:  { es: "Más memoria y procesador libres.", en: "More free memory and processor time." }
 tradeoff: { es: "Algunas apps, como Correo o Teams de la Tienda, no te avisarán mientras estén cerradas.", en: "Some apps, such as Mail or Teams from the Store, won't notify you while they're closed." }
 type: toggle
 changes:

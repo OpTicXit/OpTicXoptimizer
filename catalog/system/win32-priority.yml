@@ -6,6 +6,7 @@ risk: low
 windows: { min: 19045 }
 name:     { es: "Más CPU para el programa activo", en: "More CPU for the active program" }
 does:     { es: "Da más tiempo de CPU a la ventana activa, que normalmente es el juego.", en: "Gives more CPU time to the active window, which is usually the game." }
+benefit:  { es: "El juego responde mejor cuando hay programas de fondo.", en: "The game responds better when programs run in the background." }
 tradeoff: { es: "Las descargas y otras tareas de fondo van algo más lentas mientras juegas.", en: "Downloads and other background tasks run somewhat slower while you play." }
 type: toggle
 changes:

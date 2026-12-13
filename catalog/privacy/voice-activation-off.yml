@@ -1,0 +1,17 @@
+id: voice-activation-off
+group: voice-activation-off
+since: "0.7"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar la activación por voz", en: "Turn off voice activation" }
+does:     { es: "Ninguna app de la Tienda puede quedarse escuchando una palabra clave, tampoco con la pantalla bloqueada.", en: "No Store app can keep listening for a keyword, not even on the lock screen." }
+benefit:  { es: "El micrófono no queda en escucha.", en: "The microphone isn't left listening." }
+tradeoff: { es: "No puedes abrir asistentes hablando. El micrófono sigue funcionando en juegos y llamadas.", en: "You can't open assistants by speaking. The microphone still works in games and calls." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy', name: LetAppsActivateWithVoice, kind: dword, applied: '2', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy', name: LetAppsActivateWithVoiceAboveLock, kind: dword, applied: '2', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy"]

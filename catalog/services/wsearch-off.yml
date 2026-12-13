@@ -6,6 +6,7 @@ risk: medium
 windows: { min: 19045 }
 name:     { es: "Desactivar la indexación de búsqueda", en: "Turn off search indexing" }
 does:     { es: "Desactiva el servicio Windows Search: el disco deja de indexar archivos en segundo plano.", en: "Turns off the Windows Search service: the disk stops indexing files in the background." }
+benefit:  { es: "El disco y el procesador no trabajan indexando archivos.", en: "The disk and processor don't work on indexing files." }
 tradeoff: { es: "La búsqueda en Inicio y en el Explorador es más lenta e incompleta, y también la de Outlook.", en: "Search in Start and File Explorer is slower and less complete, and so is Outlook search." }
 type: toggle
 changes:

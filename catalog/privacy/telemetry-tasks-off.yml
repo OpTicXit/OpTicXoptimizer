@@ -6,6 +6,7 @@ risk: low
 windows: { min: 19045 }
 name:     { es: "Apagar las tareas de recopilación de datos", en: "Turn off data-collection scheduled tasks" }
 does:     { es: "Desactiva cuatro tareas programadas que reúnen datos de uso del equipo, del USB y del disco para enviarlos a Microsoft, y que se despiertan en segundo plano.", en: "Turns off four scheduled tasks that gather usage, USB and disk data to send to Microsoft, and that wake up in the background." }
+benefit:  { es: "Menos tareas que despiertan el disco mientras usas el PC.", en: "Fewer tasks waking the disk while you use the PC." }
 tradeoff: { es: "Habrá menos datos de diagnóstico si algún día necesitas investigar un fallo del disco o informar de un problema a Microsoft.", en: "There will be less diagnostic data if you ever need to investigate a disk fault or report a problem to Microsoft." }
 type: toggle
 changes:

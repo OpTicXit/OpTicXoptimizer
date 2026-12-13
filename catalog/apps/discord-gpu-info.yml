@@ -1,0 +1,14 @@
+id: discord-gpu-info
+group: discord-gpu-info
+since: "0.7"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Discord: aceleración por hardware (información)", en: "Discord: hardware acceleration (information)" }
+does:     { es: "Se cambia dentro de Discord: Ajustes de usuario, Avanzado, «Aceleración por hardware». Discord lo guarda en su propio archivo y OpTicX no lo toca.", en: "Change it inside Discord: User Settings, Advanced, 'Hardware Acceleration'. Discord keeps it in its own file and OpTicX doesn't touch it." }
+benefit:  { es: "Sin aceleración, la gráfica queda libre para el juego.", en: "Without acceleration, the graphics card stays free for the game." }
+tradeoff: { es: "Los vídeos y las pantallas compartidas usan más procesador.", en: "Videos and shared screens use more processor." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://support.discord.com/"]

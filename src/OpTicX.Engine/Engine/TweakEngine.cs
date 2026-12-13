@@ -29,6 +29,7 @@ namespace OpTicX.Engine.Engine
         public TweakState Detect(TweakDefinition t)
         {
             if (!_isCompatible(t)) return TweakState.NotCompatible;
+            if (t.Type == "info") return TweakState.NotApplied; // explanation only, nothing to apply
             var changes = _resolve(t);
             if (t.Type == "toggle" && changes.Count == 0) return TweakState.NotCompatible;
             if (changes.Any(c => !c.TargetExists())) return TweakState.NotCompatible;

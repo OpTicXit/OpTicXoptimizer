@@ -7,6 +7,7 @@ opt-in: true
 windows: { min: 19045 }
 name:     { es: "Ocultar Seguridad de Windows en Configuración", en: "Hide Windows Security in Settings" }
 does:     { es: "Oculta la página Seguridad de Windows de la app Configuración (directiva SettingsPageVisibility). Lo que hay en ella no cambia; solo deja de verse. Recuperación sigue visible. Viene desmarcado.", en: "Hides the Windows Security page in the Settings app (SettingsPageVisibility policy). What it contains doesn't change; it just stops showing. Recovery stays visible. It comes unticked." }
+benefit:  { es: "Configuración muestra una página menos. No mejora el rendimiento.", en: "Settings shows one page less. It doesn't improve performance." }
 tradeoff: { es: "No ves en Configuración que el PC está desprotegido. No mejora el rendimiento.", en: "Settings no longer shows that the PC is unprotected. It does not improve performance." }
 type: toggle
 changes:

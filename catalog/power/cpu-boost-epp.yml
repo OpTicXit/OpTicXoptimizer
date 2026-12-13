@@ -7,6 +7,7 @@ windows: { min: 19045 }
 conditions: [laptop-warn]
 name:     { es: "Procesador: priorizar el rendimiento", en: "Processor: favor performance" }
 does:     { es: "Pone a 0 la preferencia de rendimiento energético del procesador (EPP): le pide que priorice el rendimiento sobre el ahorro de energía. Solo cambia el valor con el PC enchufado. Se aplica dentro del plan «OpTicX Alto rendimiento» del perfil Seguro; si desmarcas ese plan, no tiene efecto.", en: "Sets the processor energy performance preference (EPP) to 0: it tells the processor to favor performance over saving power. It only changes the plugged-in value. It applies inside the 'OpTicX High performance' plan from the Safe profile; if you untick that plan, it has no effect." }
+benefit:  { es: "El procesador sube antes de velocidad cuando el juego lo necesita.", en: "The processor speeds up sooner when the game needs it." }
 tradeoff: { es: "Más consumo y temperatura.", en: "Higher power use and temperature." }
 type: toggle
 changes:

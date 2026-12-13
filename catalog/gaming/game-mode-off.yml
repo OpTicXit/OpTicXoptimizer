@@ -1,0 +1,16 @@
+id: game-mode-off
+group: game-mode-off
+since: "0.7"
+category: gaming
+profiles: []
+risk: medium
+windows: { min: 19045 }
+name:     { es: "Desactivar el Modo Juego", en: "Turn off Game Mode" }
+does:     { es: "Windows deja de dar un trato especial al juego que está en primer plano.", en: "Windows stops giving special treatment to the game in the foreground." }
+benefit:  { es: "En algunos equipos corrige tirones al retransmitir o grabar a la vez. Normalmente no mejora nada.", en: "On some PCs it fixes stutter when streaming or recording at the same time. Usually it improves nothing." }
+tradeoff: { es: "Windows Update y otras tareas pueden trabajar mientras juegas. En la mayoría de equipos es mejor dejarlo activado.", en: "Windows Update and other tasks can run while you play. On most PCs it's better left on." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\GameBar', name: AutoGameModeEnabled, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://support.xbox.com/help/games-apps/game-setup-and-play/use-game-mode-gaming-on-pc"]

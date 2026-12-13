@@ -6,6 +6,7 @@ risk: low
 windows: { min: 19045 }
 name:     { es: "Desactivar las optimizaciones de pantalla completa", en: "Turn off fullscreen optimizations" }
 does:     { es: "Los juegos usan la pantalla completa exclusiva de verdad, lo que puede reducir la latencia en algunos juegos.", en: "Games use true exclusive fullscreen, which can lower latency in some games." }
+benefit:  { es: "Puede bajar la latencia en juegos antiguos con DirectX 9 a 11.", en: "Can lower latency in older DirectX 9 to 11 games." }
 tradeoff: { es: "Alt+Tab puede tardar un poco más y las notificaciones no aparecen encima del juego.", en: "Alt+Tab may take a little longer, and notifications don't show on top of the game." }
 type: toggle
 changes:

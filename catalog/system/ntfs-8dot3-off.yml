@@ -6,6 +6,7 @@ risk: low
 windows: { min: 19045 }
 name:     { es: "No crear nombres cortos 8.3 en NTFS", en: "Stop creating 8.3 short names on NTFS" }
 does:     { es: "Al crear archivos nuevos, Windows deja de generar además un nombre corto antiguo de 8 caracteres, lo que ahorra trabajo de disco en carpetas con muchos archivos.", en: "When new files are created, Windows no longer also generates an old 8-character short name, which saves disk work in folders with many files." }
+benefit:  { es: "Crear muchos archivos cuesta algo menos.", en: "Creating many files is slightly cheaper." }
 tradeoff: { es: "Instaladores o programas muy antiguos de 16 bits que dependen de esos nombres cortos pueden fallar con los archivos nuevos; los ya existentes no cambian.", en: "Very old 16-bit installers or programs that rely on those short names may fail with new files; existing files are not changed." }
 type: toggle
 changes:

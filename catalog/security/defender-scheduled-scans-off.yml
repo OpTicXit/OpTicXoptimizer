@@ -1,0 +1,18 @@
+id: defender-scheduled-scans-off
+group: defender-scheduled-scans-off
+since: "0.7"
+category: security
+profiles: []
+risk: high
+windows: { min: 19045 }
+name:     { es: "Quitar los análisis programados de Defender", en: "Turn off Defender scheduled scans" }
+does:     { es: "Aplica las directivas que cancelan el análisis programado y los de recuperación. La protección en tiempo real sigue activa.", en: "Applies the policies that cancel the scheduled scan and the catch-up ones. Real-time protection stays on." }
+benefit:  { es: "Defender no analiza el disco mientras juegas.", en: "Defender doesn't scan the disk while you play." }
+tradeoff: { es: "Un archivo malicioso antiguo puede pasar meses sin detectarse. Haz un análisis a mano de vez en cuando.", en: "An old malicious file can go undetected for months. Run a manual scan now and then." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Scan', name: ScheduleDay, kind: dword, applied: '8', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Scan', name: DisableCatchupQuickScan, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Scan', name: DisableCatchupFullScan, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-defender"]

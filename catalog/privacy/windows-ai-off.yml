@@ -6,6 +6,7 @@ risk: low
 windows: { min: 26100 }
 name:     { es: "Apagar las funciones de IA de Windows", en: "Turn off Windows AI features" }
 does:     { es: "Desactiva Recall, el análisis de tus datos con IA y Click to Do, para que Windows no guarde capturas de lo que haces ni gaste recursos en esas funciones.", en: "Turns off Recall, AI analysis of your data and Click to Do, so Windows doesn't keep snapshots of what you do or spend resources on those features." }
+benefit:  { es: "No se guardan capturas de tu pantalla.", en: "No snapshots of your screen are stored." }
 tradeoff: { es: "Pierdes la búsqueda por historial de Recall y las acciones rápidas de Click to Do sobre lo que ves en pantalla.", en: "You lose Recall's history search and Click to Do's quick actions on what you see on screen." }
 type: toggle
 changes:

@@ -7,6 +7,7 @@ windows: { min: 19045 }
 conditions: [laptop-warn]
 name:     { es: "Quitar el ahorro de energía de cada dispositivo USB", en: "Turn off power saving on each USB device" }
 does:     { es: "En los ratones, teclados y otros dispositivos de entrada USB (HID), quita la suspensión selectiva y el ahorro de energía del dispositivo. En los concentradores USB 3, desmarca «Permitir que el equipo apague este dispositivo para ahorrar energía». Ayuda a que un ratón o teclado de alta frecuencia (como 8000 Hz) no se duerma ni llegue tarde. Los Hz se eligen en el software del propio periférico; esto solo ayuda a que el PC los aguante. Puede hacer falta reconectar el dispositivo o reiniciar.", en: "On USB mice, keyboards and other input (HID) devices, it turns off selective suspend and the device's own power saving. On USB 3 hubs, it unticks 'Allow the computer to turn off this device to save power'. It helps a high polling rate mouse or keyboard (such as 8000 Hz) not to doze off or lag behind. The Hz are set in the peripheral's own software; this only helps the PC keep up. You may need to reconnect the device or restart." }
+benefit:  { es: "Evita que el ratón o el teclado tarden en responder tras un rato sin usarlos.", en: "Keeps the mouse or keyboard from being slow to respond after sitting idle." }
 tradeoff: { es: "Algo más de consumo con el PC en reposo; en portátiles, menos batería.", en: "Slightly higher power use while the PC is idle; on laptops, less battery." }
 type: toggle
 changes:

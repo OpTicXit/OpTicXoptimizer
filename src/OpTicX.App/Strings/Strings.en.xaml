@@ -649,4 +649,12 @@
     <sys:String x:Key="Bios.State.Unknown">Can't tell</sys:String>
     <sys:String x:Key="Bios.Guide">See guide</sys:String>
     <sys:String x:Key="Bios.Where">Where:</sys:String>
+    <sys:String x:Key="Cat.FilterNew">New</sys:String>
+    <sys:String x:Key="Cat.TagHeat">Runs hotter</sys:String>
+    <sys:String x:Key="Cat.TagRestart">Needs a restart</sys:String>
+    <sys:String x:Key="Cat.TagInfo">Information only</sys:String>
+    <sys:String x:Key="Cat.Benefit">What you gain</sys:String>
+    <sys:String x:Key="Cat.InProfiles">Profiles</sys:String>
+    <sys:String x:Key="Cat.NoProfiles">None: you turn it on yourself</sys:String>
+    <sys:String x:Key="Nav.New">New</sys:String>
 </ResourceDictionary>

@@ -1,0 +1,16 @@
+id: usage-insights-off
+group: usage-insights-off
+since: "0.7"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 26100 }
+name:     { es: "Desactivar Usage and Quality Insights", en: "Turn off Usage and Quality Insights" }
+does:     { es: "Desactiva el servicio que reúne datos de uso y calidad en las versiones recientes de Windows 11.", en: "Turns off the service that gathers usage and quality data in recent Windows 11 versions." }
+benefit:  { es: "Microsoft recibe menos datos. El servicio ya está casi siempre parado, así que no notarás más velocidad.", en: "Microsoft gets less data. The service is already stopped most of the time, so you won't notice more speed." }
+tradeoff: { es: "No se conoce ninguna función que dependa de él.", en: "No feature is known to depend on it." }
+type: toggle
+changes:
+  - service: { name: wuqisvc, applied: disabled, default: manual }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/privacy/configure-windows-diagnostic-data-in-your-organization"]

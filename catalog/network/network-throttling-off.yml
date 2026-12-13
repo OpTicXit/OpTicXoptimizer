@@ -6,6 +6,7 @@ risk: low
 windows: { min: 19045 }
 name:     { es: "Quitar el límite de red de Windows", en: "Remove the Windows network throttle" }
 does:     { es: "Quita el límite que Windows pone al tráfico de red solo mientras se reproduce audio o vídeo; puede ayudar a reducir el retardo en juegos en línea, aunque el efecto suele ser pequeño.", en: "Removes the limit Windows puts on network traffic only while audio or video is playing; it may help lower lag in online games, though the effect is usually small." }
+benefit:  { es: "La red no se limita mientras suena música o vídeo.", en: "The network isn't limited while music or video plays." }
 tradeoff: { es: "Puede aumentar un poco el uso de CPU mientras reproduces multimedia.", en: "It can slightly increase CPU use while you play media." }
 type: toggle
 changes:

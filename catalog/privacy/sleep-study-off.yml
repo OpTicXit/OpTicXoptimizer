@@ -6,6 +6,7 @@ risk: low
 windows: { min: 19045 }
 name:     { es: "Apagar el registro de diagnóstico de energía (Sleep Study)", en: "Turn off power diagnostic logging (Sleep Study)" }
 does:     { es: "Deja de escribir los registros de diagnóstico de suspensión y energía y desactiva la tarea que los analiza, para que no trabajen en segundo plano.", en: "Stops writing the sleep and power diagnostic logs and turns off the task that analyzes them, so they do not work in the background." }
+benefit:  { es: "Menos escrituras de diagnóstico en segundo plano.", en: "Fewer diagnostic writes in the background." }
 tradeoff: { es: "Si algún día investigas por qué el equipo gasta batería al suspender o falla al dormir, no habrá datos de Sleep Study que consultar.", en: "If you ever investigate why the PC drains battery in sleep or fails to sleep, there will be no Sleep Study data to look at." }
 type: toggle
 changes:

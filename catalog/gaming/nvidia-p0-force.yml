@@ -1,0 +1,18 @@
+id: nvidia-p0-force
+group: nvidia-p0-force
+since: "0.7"
+category: gaming
+profiles: []
+risk: high
+windows: { min: 19045 }
+conditions: [nvidia, laptop-warn]
+heat: true
+name:     { es: "NVIDIA: forzar la frecuencia máxima", en: "NVIDIA: force the highest clocks" }
+does:     { es: "Impide que la gráfica baje de frecuencia cuando no trabaja. NVIDIA no documenta este valor y su efecto cambia según la gráfica y el driver. Necesita reiniciar.", en: "Stops the card lowering its clocks when it isn't working. NVIDIA doesn't document this value and its effect depends on the card and driver. Needs a restart." }
+benefit:  { es: "Puede evitar tirones por cambios de frecuencia en juegos ligeros.", en: "Can avoid stutter from clock changes in light games." }
+tradeoff: { es: "Más calor, ruido y consumo todo el tiempo, también en el escritorio. En algunas gráficas fija la frecuencia base y rinde menos. Mal en portátiles.", en: "More heat, noise and power all the time, even on the desktop. On some cards it locks the base clock and performs worse. Bad on laptops." }
+type: toggle
+changes:
+  - device: { enumerator: PCI, services: [nvlddmkm], target: driver, name: DisableDynamicPstate, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://djdallmann.github.io/GamingPCSetup/CONTENT/RESEARCH/WINDRIVERS"]

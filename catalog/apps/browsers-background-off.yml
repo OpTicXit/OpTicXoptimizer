@@ -1,0 +1,19 @@
+id: browsers-background-off
+group: browsers-background-off
+since: "0.7"
+category: apps
+profiles: []
+risk: medium
+windows: { min: 19045 }
+name:     { es: "Navegadores: cerrar del todo al cerrarlos", en: "Browsers: fully close when you close them" }
+does:     { es: "Aplica las directivas oficiales de Edge, Chrome y Brave para que no sigan en segundo plano, y quita el arranque anticipado de Edge.", en: "Applies the official Edge, Chrome and Brave policies so they don't keep running in the background, and turns off Edge's startup boost." }
+benefit:  { es: "Más memoria libre mientras juegas.", en: "More free memory while you play." }
+tradeoff: { es: "El navegador tarda algo más en abrir y sus webs no te avisan estando cerrado. Mostrará «administrado por tu organización».", en: "The browser takes a little longer to open and its sites can't notify you while closed. It will show 'managed by your organization'." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: BackgroundModeEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: StartupBoostEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Google\Chrome', name: BackgroundModeEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave', name: BackgroundModeEnabled, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/deployedge/microsoft-edge-policies", "https://chromeenterprise.google/policies/"]

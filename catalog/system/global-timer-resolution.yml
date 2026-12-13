@@ -6,6 +6,7 @@ risk: low
 windows: { min: 22000 }
 name:     { es: "Resolución del temporizador para todo el sistema", en: "System-wide timer resolution" }
 does:     { es: "En Windows 11, la resolución fina del temporizador que pide un juego vuelve a aplicarse a todo el sistema, como en versiones antiguas de Windows.", en: "On Windows 11, the fine timer resolution a game requests applies to the whole system again, as it did in older versions of Windows." }
+benefit:  { es: "Fotogramas más regulares en juegos que limitan FPS con el temporizador de Windows.", en: "Steadier frames in games that cap FPS with the Windows timer." }
 tradeoff: { es: "Algo más de consumo de energía.", en: "Slightly higher power use." }
 type: toggle
 changes:

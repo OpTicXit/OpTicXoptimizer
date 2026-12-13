@@ -1,0 +1,16 @@
+id: media-player-usage-off
+group: media-player-usage-off
+since: "0.7"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar el seguimiento del Reproductor", en: "Turn off media player usage tracking" }
+does:     { es: "El Reproductor de Windows Media clásico deja de enviar datos de uso a Microsoft.", en: "The classic Windows Media Player stops sending usage data to Microsoft." }
+benefit:  { es: "Más privacidad al reproducir archivos locales.", en: "More privacy when you play local files." }
+tradeoff: { es: "No pierdes nada. No afecta a la app nueva Reproductor multimedia.", en: "You lose nothing. It doesn't affect the new Media Player app." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\MediaPlayer\Preferences', name: UsageTracking, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"]

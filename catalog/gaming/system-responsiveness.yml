@@ -6,6 +6,7 @@ risk: low
 windows: { min: 19045 }
 name:     { es: "Menos CPU reservada para tareas de fondo", en: "Less CPU reserved for background tasks" }
 does:     { es: "Baja del 20 % al 10 % la parte de la CPU que Windows reserva para tareas en segundo plano.", en: "Lowers the share of CPU that Windows reserves for background tasks from 20% to 10%." }
+benefit:  { es: "El juego dispone de algo más de procesador cuando está al límite.", en: "The game gets slightly more processor time when it is maxed out." }
 tradeoff: { es: "El audio o el streaming de fondo puede ir algo peor mientras juegas.", en: "Background audio or streaming may run slightly worse while you play." }
 type: toggle
 changes:

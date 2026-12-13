@@ -1,0 +1,16 @@
+id: online-speech-off
+group: online-speech-off
+since: "0.7"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar la voz en línea", en: "Turn off online speech" }
+does:     { es: "Impide que Windows envíe tu voz a los servidores de Microsoft para reconocerla.", en: "Stops Windows sending your voice to Microsoft servers to recognise it." }
+benefit:  { es: "Tu voz no sale del PC.", en: "Your voice doesn't leave the PC." }
+tradeoff: { es: "El dictado con Win+H deja de funcionar o pierde precisión.", en: "Win+H dictation stops working or gets less accurate." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\InputPersonalization', name: AllowInputPersonalization, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy"]

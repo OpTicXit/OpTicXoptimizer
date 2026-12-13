@@ -11,7 +11,7 @@ namespace OpTicX.Engine.Catalog
         public static readonly string[] KnownProfiles = { "seguro", "competitivo", "extremo", "torneo", "hardcore" };
         static readonly string[] RegistryKinds = { "dword", "qword", "string" };
         static readonly string[] Risks = { "low", "medium", "high" };
-        static readonly string[] Types = { "toggle", "action" };
+        static readonly string[] Types = { "toggle", "action", "info" };
         static readonly string[] Conditions = { "desktop-only", "laptop-warn", "tamper-off", "nvidia", "amd", "intel" };
         static readonly string[] ServiceStates = { "disabled", "manual", "auto", "delayed-auto", "boot", "system" };
         static readonly string[] TaskStates = { "enabled", "disabled" };
@@ -60,6 +60,7 @@ namespace OpTicX.Engine.Catalog
 
                 var changes = t.Changes ?? new List<ChangeSpec>();
                 if (t.Type == "toggle" && changes.Count == 0) err("toggle has no changes");
+                if (t.Type == "info" && (changes.Count > 0 || (t.Profiles ?? new List<string>()).Count > 0)) err("info has changes or profiles");
 
                 var tweakKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var c in changes)

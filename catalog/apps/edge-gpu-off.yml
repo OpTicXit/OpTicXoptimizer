@@ -1,0 +1,17 @@
+id: edge-gpu-off
+group: edge-gpu-off
+since: "0.7"
+category: apps
+profiles: []
+risk: medium
+windows: { min: 19045 }
+heat: true
+name:     { es: "Edge: quitar la aceleración por hardware", en: "Edge: turn off hardware acceleration" }
+does:     { es: "Aplica la directiva oficial para que Edge dibuje las páginas con el procesador en lugar de la gráfica.", en: "Applies the official policy so Edge draws pages with the processor instead of the graphics card." }
+benefit:  { es: "La gráfica queda libre para el juego si dejas el navegador abierto. Puede evitar parpadeos.", en: "The graphics card stays free for the game if you leave the browser open. It can avoid flicker." }
+tradeoff: { es: "El vídeo usa mucho más procesador y batería, y puede dar tirones. El navegador mostrará «administrado por tu organización».", en: "Video uses much more processor and battery, and can stutter. The browser will show 'managed by your organization'." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: HardwareAccelerationModeEnabled, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/deployedge/microsoft-edge-policies"]

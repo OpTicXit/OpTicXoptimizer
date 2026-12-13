@@ -649,4 +649,12 @@
     <sys:String x:Key="Bios.State.Unknown">No se puede saber</sys:String>
     <sys:String x:Key="Bios.Guide">Ver guía</sys:String>
     <sys:String x:Key="Bios.Where">Dónde está:</sys:String>
+    <sys:String x:Key="Cat.FilterNew">Nuevas</sys:String>
+    <sys:String x:Key="Cat.TagHeat">Más calor</sys:String>
+    <sys:String x:Key="Cat.TagRestart">Pide reinicio</sys:String>
+    <sys:String x:Key="Cat.TagInfo">Solo información</sys:String>
+    <sys:String x:Key="Cat.Benefit">Qué ganas</sys:String>
+    <sys:String x:Key="Cat.InProfiles">Perfiles</sys:String>
+    <sys:String x:Key="Cat.NoProfiles">Ninguno: solo se activa a mano</sys:String>
+    <sys:String x:Key="Nav.New">Nuevo</sys:String>
 </ResourceDictionary>

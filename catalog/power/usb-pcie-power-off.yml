@@ -7,6 +7,7 @@ windows: { min: 19045 }
 conditions: [laptop-warn]
 name:     { es: "Quitar el ahorro de energía de USB y PCIe", en: "Turn off USB and PCIe power saving" }
 does:     { es: "Quita la suspensión selectiva USB, la suspensión de los concentradores USB y el ahorro de enlace de USB 3 y de PCIe. Ayuda a evitar cortes del ratón, el teclado o el mando. Solo cambia los valores con el PC enchufado. Se aplica dentro del plan «OpTicX Alto rendimiento» del perfil Seguro; si desmarcas ese plan, no tiene efecto.", en: "Turns off USB selective suspend, USB hub suspend, and USB 3 and PCIe link power saving. It helps prevent mouse, keyboard or controller dropouts. It only changes the plugged-in values. It applies inside the 'OpTicX High performance' plan from the Safe profile; if you untick that plan, it has no effect." }
+benefit:  { es: "Evita cortes del ratón, el teclado o el mando.", en: "Avoids mouse, keyboard or gamepad drop-outs." }
 tradeoff: { es: "Más consumo de energía.", en: "Higher power use." }
 type: toggle
 changes:

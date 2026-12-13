@@ -1,0 +1,16 @@
+id: transparency-off
+group: transparency-off
+since: "0.7"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar la transparencia", en: "Turn off transparency" }
+does:     { es: "Las ventanas y la barra de tareas dejan de ser translúcidas.", en: "Windows and the taskbar stop being see-through." }
+benefit:  { es: "Algo menos de trabajo para gráficas integradas.", en: "Slightly less work for integrated graphics." }
+tradeoff: { es: "Solo cambia el aspecto. En una gráfica dedicada no se nota.", en: "It only changes the look. You won't notice it on a dedicated card." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', name: EnableTransparency, kind: dword, applied: '0', default: '1' }
+evidence: { status: pending, notes: "" }
+sources: ["https://support.microsoft.com/windows"]

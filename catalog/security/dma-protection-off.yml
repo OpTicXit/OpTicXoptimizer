@@ -1,0 +1,16 @@
+id: dma-protection-off
+group: dma-protection-off
+since: "0.7"
+category: security
+profiles: []
+risk: high
+windows: { min: 19045 }
+name:     { es: "Permitir siempre los dispositivos DMA externos", en: "Always allow external DMA devices" }
+does:     { es: "Cambia la directiva de protección DMA para aceptar cualquier dispositivo Thunderbolt o PCIe externo, aunque no sea seguro. Necesita reiniciar.", en: "Sets the DMA protection policy to accept any external Thunderbolt or PCIe device, even unsafe ones. Needs a restart." }
+benefit:  { es: "Hace funcionar capturadoras o cajas de gráfica externas que Windows bloquea. No mejora los FPS.", en: "Makes capture cards or external GPU boxes that Windows blocks work. It doesn't improve FPS." }
+tradeoff: { es: "Alguien con acceso al PC puede leer su memoria conectando un aparato preparado, incluso con la sesión bloqueada.", en: "Someone with access to the PC can read its memory by plugging in a crafted device, even while it's locked." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Kernel DMA Protection', name: DeviceEnumerationPolicy, kind: dword, applied: '2', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-dmaguard"]

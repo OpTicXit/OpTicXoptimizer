@@ -1,0 +1,16 @@
+id: experimentation-off
+group: experimentation-off
+since: "0.7"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar los experimentos de Microsoft", en: "Turn off Microsoft experiments" }
+does:     { es: "Pide a Windows que no use este PC para probar configuraciones distintas. Algunas versiones de Windows no hacen caso a este valor.", en: "Asks Windows not to use this PC to try out different configurations. Some Windows versions ignore this value." }
+benefit:  { es: "Menos cambios inesperados en el comportamiento de Windows.", en: "Fewer unexpected changes in how Windows behaves." }
+tradeoff: { es: "Puedes recibir más tarde algunas funciones nuevas.", en: "You may get some new features later." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\System', name: AllowExperimentation, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-system"]

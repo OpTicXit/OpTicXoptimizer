@@ -1,0 +1,17 @@
+id: settings-sync-off
+group: settings-sync-off
+since: "0.7"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar la sincronización de ajustes", en: "Turn off settings sync" }
+does:     { es: "Aplica la directiva de Windows que impide sincronizar tus ajustes con la cuenta de Microsoft.", en: "Applies the Windows policy that stops syncing your settings with your Microsoft account." }
+benefit:  { es: "Tus preferencias no salen de este PC.", en: "Your preferences stay on this PC." }
+tradeoff: { es: "Si usas varios PC, temas, idioma y otros ajustes ya no pasan de uno a otro.", en: "If you use several PCs, themes, language and other settings no longer move between them." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\SettingSync', name: DisableSettingSync, kind: dword, applied: '2', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\SettingSync', name: DisableSettingSyncUserOverride, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"]

@@ -7,6 +7,7 @@ windows: { min: 19045 }
 conditions: [laptop-warn]
 name:     { es: "Quitar el ahorro de energía de la tarjeta de red", en: "Turn off network adapter power saving" }
 does:     { es: "Impide que Windows apague la tarjeta de red para ahorrar energía y, si tu tarjeta los ofrece, desactiva también sus ahorros internos (como Ethernet de bajo consumo y la agrupación de DMA).", en: "Stops Windows from turning off the network adapter to save power and, where your adapter exposes them, also turns off its built-in power-saving features (like Energy-Efficient Ethernet and DMA coalescing)." }
+benefit:  { es: "Evita cortes y picos de ping causados por el ahorro de la tarjeta de red.", en: "Avoids drops and ping spikes caused by the network adapter's power saving." }
 tradeoff: { es: "Más consumo de energía (también el de la tarjeta, que ya no baja la velocidad ni agrupa transferencias para ahorrar), y la tarjeta de red ya no podrá despertar el PC por red (Wake-on-LAN). Puede hacer falta reiniciar la tarjeta de red o el PC.", en: "Higher power use (including the adapter itself, which no longer slows down or batches transfers to save power), and the network adapter can no longer wake the PC over the network (Wake-on-LAN). You may need to restart the network adapter or the PC." }
 type: toggle
 changes:

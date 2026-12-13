@@ -287,6 +287,17 @@ namespace OpTicX.Engine.Tests
             }
         }
 
+        // Author's rule (2026-12-12): everything says what you gain and lose, and nothing added since 0.6.4 enters a profile.
+        [Fact]
+        public void RealCatalog_EveryEntryHasBenefit_AndNewOnesStayOutOfProfiles()
+        {
+            var cat = Load();
+            Assert.All(cat.Tweaks, t => Assert.False(string.IsNullOrWhiteSpace(t.Benefit?.Es) || string.IsNullOrWhiteSpace(t.Benefit?.En), t.Id + " has no benefit"));
+            foreach (var id in new[] { "nvidia-p0-force", "nvidia-hdcp-off", "dma-protection-off", "security-notifications-off", "defender-scheduled-scans-off", "game-mode-off", "settings-sync-off", "sticky-keys-off" })
+                Assert.Empty(cat.Tweaks.Single(t => t.Id == id).Profiles);
+            Assert.Equal(60, cat.Tweaks.Count(t => t.Profiles.Count > 0)); // the 0.6.4 number: a new entry in a profile needs the author's approval
+        }
+
         [Fact]
         public void RealCatalog_EverySourceIsUrl()
         {

@@ -6,6 +6,7 @@ risk: low
 windows: { min: 19045 }
 name:     { es: "Desactivar la grabación en segundo plano (Game DVR)", en: "Turn off background recording (Game DVR)" }
 does:     { es: "Desactiva la grabación continua de la Barra de juegos mientras juegas.", en: "Turns off the Game Bar's continuous recording while you play." }
+benefit:  { es: "Menos trabajo para la gráfica y el disco mientras juegas.", en: "Less work for the graphics card and the disk while you play." }
 tradeoff: { es: "No podrás grabar clips con Win+Alt+G ni Win+Alt+R. La Barra de juegos sigue abriendo.", en: "You won't be able to record clips with Win+Alt+G or Win+Alt+R. The Game Bar still opens." }
 type: toggle
 changes:

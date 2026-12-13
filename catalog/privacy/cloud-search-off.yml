@@ -1,0 +1,18 @@
+id: cloud-search-off
+group: cloud-search-off
+since: "0.7"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar la nube y los destacados del buscador", en: "Remove cloud results and highlights from search" }
+does:     { es: "El buscador de Windows deja de mirar en OneDrive, Outlook y la cuenta de trabajo, y quita los dibujos y noticias del cuadro de búsqueda.", en: "Windows search stops looking in OneDrive, Outlook and your work account, and drops the drawings and news in the search box." }
+benefit:  { es: "Búsquedas locales más limpias y con menos tráfico.", en: "Cleaner local searches with less traffic." }
+tradeoff: { es: "Los archivos que solo están en la nube no aparecen al buscar en Inicio.", en: "Files that are only in the cloud don't show up in Start search." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search', name: AllowCloudSearch, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search', name: EnableDynamicContentInWSB, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\SearchSettings', name: IsDeviceSearchHistoryEnabled, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-search"]

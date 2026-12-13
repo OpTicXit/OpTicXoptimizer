@@ -1,0 +1,16 @@
+id: nvidia-thermal-limit-info
+group: nvidia-thermal-limit-info
+since: "0.7"
+category: gaming
+profiles: []
+risk: high
+windows: { min: 19045 }
+conditions: [nvidia]
+heat: true
+name:     { es: "NVIDIA: quitar el límite de temperatura (información)", en: "NVIDIA: remove the temperature limit (information)" }
+does:     { es: "Otros programas dicen quitar el límite de temperatura desde el registro. No hay documentación ni forma de comprobarlo, así que OpTicX no lo cambia. El límite de la gráfica se ve y se baja en la página Overclock.", en: "Other programs claim to remove the temperature limit from the registry. There is no documentation and no way to verify it, so OpTicX doesn't change it. You can see and lower the card's limit on the Overclock page." }
+benefit:  { es: "En teoría, la gráfica mantiene la frecuencia aunque se caliente más.", en: "In theory, the card holds its clocks even when it gets hotter." }
+tradeoff: { es: "Es una protección: sin ella la gráfica puede apagarse, degradarse o estropearse.", en: "It is a protection: without it the card can shut down, wear out or break." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://djdallmann.github.io/GamingPCSetup/CONTENT/RESEARCH/WINDRIVERS"]

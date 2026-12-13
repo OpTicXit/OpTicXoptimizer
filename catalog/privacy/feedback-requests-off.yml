@@ -1,0 +1,18 @@
+id: feedback-requests-off
+group: feedback-requests-off
+since: "0.7"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar las encuestas de Windows", en: "Turn off Windows feedback requests" }
+does:     { es: "Aplica la directiva que impide a Windows pedirte opinión y apaga las dos tareas que preparan esas encuestas.", en: "Applies the policy that stops Windows asking for your opinion and turns off the two tasks that prepare those surveys." }
+benefit:  { es: "Menos avisos y menos tareas de fondo.", en: "Fewer prompts and fewer background tasks." }
+tradeoff: { es: "Windows no te pedirá opinión. Puedes seguir enviándola a mano.", en: "Windows won't ask for feedback. You can still send it yourself." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection', name: DoNotShowFeedbackNotifications, kind: dword, applied: '1', default: '<absent>' }
+  - task: { path: '\Microsoft\Windows\Feedback\Siuf\DmClient', applied: disabled, default: enabled, optional: true }
+  - task: { path: '\Microsoft\Windows\Feedback\Siuf\DmClientOnScenarioDownload', applied: disabled, default: enabled, optional: true }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"]

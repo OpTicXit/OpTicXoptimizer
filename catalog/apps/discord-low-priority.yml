@@ -1,0 +1,16 @@
+id: discord-low-priority
+group: discord-low-priority
+since: "0.7"
+category: apps
+profiles: []
+risk: medium
+windows: { min: 19045 }
+name:     { es: "Discord con prioridad baja", en: "Discord at low priority" }
+does:     { es: "Windows abre Discord con prioridad de procesador por debajo de lo normal. Se nota al volver a abrirlo.", en: "Windows opens Discord with below-normal processor priority. Takes effect the next time you open it." }
+benefit:  { es: "El juego pasa delante cuando el procesador está al límite.", en: "The game goes first when the processor is maxed out." }
+tradeoff: { es: "Con el procesador lleno, la voz de Discord puede cortarse.", en: "With a full processor, Discord voice can cut out." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\Discord.exe\PerfOptions', name: CpuPriorityClass, kind: dword, applied: '5', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/procthread/scheduling-priorities"]

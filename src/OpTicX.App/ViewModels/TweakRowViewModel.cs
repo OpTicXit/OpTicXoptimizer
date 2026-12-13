@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using OpTicX.App.Infrastructure;
@@ -30,7 +31,7 @@ namespace OpTicX.App.ViewModels
             Toggle = toggle; Revert = revert; RestoreDefaults = restore;
             runner.PropertyChanged += (s, e) => { toggle.RaiseCanExecuteChanged(); revert.RaiseCanExecuteChanged(); restore.RaiseCanExecuteChanged(); };
             OpenSource = new RelayCommand(_ => OpenFirstSource(), _ => tweak.Sources != null && tweak.Sources.Count > 0);
-            loc.LanguageChanged += (s, e) => { Raise(nameof(Name)); Raise(nameof(Does)); Raise(nameof(Tradeoff)); Raise(nameof(NotCompatibleText)); Raise(nameof(ReasonLine)); };
+            loc.LanguageChanged += (s, e) => { Raise(nameof(Name)); Raise(nameof(Does)); Raise(nameof(Tradeoff)); Raise(nameof(Benefit)); Raise(nameof(ProfilesText)); Raise(nameof(NotCompatibleText)); Raise(nameof(ReasonLine)); };
             Refresh();
         }
 
@@ -38,6 +39,17 @@ namespace OpTicX.App.ViewModels
         public string Name => loc.Pick(Tweak.Name);
         public string Does => loc.Pick(Tweak.Does);
         public string Tradeoff => Tweak.Tradeoff == null ? "" : loc.Pick(Tweak.Tradeoff);
+        public string Benefit => Tweak.Benefit == null ? "" : loc.Pick(Tweak.Benefit);
+        public bool HasBenefit => !string.IsNullOrEmpty(Benefit);
+        // Explanation only: the card shows no switch.
+        public bool IsInfo => Tweak.Type == "info";
+        public bool HasSwitch => !IsInfo && !IsAction;
+        public bool HasUndo => !IsInfo;
+        public bool IsNew => Tweak.Since == CatalogViewModel.NewVersion;
+        public bool Heat => Tweak.Heat;
+        // Catalog texts say "needs a restart" when the change waits for one.
+        public bool NeedsRestart => Tweak.Does?.En != null && Tweak.Does.En.IndexOf("needs a restart", StringComparison.OrdinalIgnoreCase) >= 0;
+        public string ProfilesText => Tweak.Profiles == null || Tweak.Profiles.Count == 0 ? loc.Text("Cat.NoProfiles") : string.Join(", ", Tweak.Profiles.Select(p => ProfileNames.Label(p, loc.Language)));
         public string Category => Tweak.Category;
         public string CategoryGlyph => CatalogViewModel.CategoryIcon(Tweak.Category);
         // Raw id (low|medium|high); the view maps it to a localized label.
@@ -61,7 +73,7 @@ namespace OpTicX.App.ViewModels
         public ICommand RestoreDefaults { get; }
         public ICommand OpenSource { get; }
 
-        bool CanAct => status != RowStatus.NotCompatible;
+        bool CanAct => !IsInfo && status != RowStatus.NotCompatible;
 
         // Re-reads the state; a read failure (e.g. a corrupt backup file) marks only this row as Error.
         public void Refresh()

@@ -1,0 +1,16 @@
+id: trim-on
+group: trim-on
+since: "0.7"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Mantener activado TRIM", en: "Keep TRIM turned on" }
+does:     { es: "Fija el valor que deja a Windows avisar al SSD de los bloques borrados. Windows ya lo trae activado: solo sirve si un programa lo apagó.", en: "Sets the value that lets Windows tell the SSD which blocks were deleted. Windows already has it on: this only helps if a program turned it off." }
+benefit:  { es: "El SSD mantiene su velocidad de escritura.", en: "The SSD keeps its write speed." }
+tradeoff: { es: "Ninguno conocido. Si ya estaba activado, no cambia nada.", en: "None known. If it was already on, nothing changes." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem', name: DisableDeleteNotification, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/administration/windows-commands/fsutil-behavior"]

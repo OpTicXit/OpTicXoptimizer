@@ -6,6 +6,7 @@ risk: high
 windows: { min: 19045 }
 name:     { es: "UAC sin avisos", en: "UAC without prompts" }
 does:     { es: "En cuentas de administrador, los programas que piden permisos de administrador los obtienen sin mostrar el aviso de UAC. UAC sigue activo, así que la Tienda y Game Pass funcionan.", en: "On administrator accounts, programs that ask for administrator rights get them without showing the UAC prompt. UAC stays on, so the Store and Game Pass keep working." }
+benefit:  { es: "Menos interrupciones al abrir programas de administrador.", en: "Fewer interruptions when opening administrator programs." }
 tradeoff: { es: "Cualquier programa que pida permisos de administrador los obtiene sin aviso, también un malware.", en: "Any program that asks for administrator rights gets them without a prompt, malware included." }
 type: toggle
 changes:

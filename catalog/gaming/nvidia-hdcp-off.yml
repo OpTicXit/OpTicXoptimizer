@@ -1,0 +1,17 @@
+id: nvidia-hdcp-off
+group: nvidia-hdcp-off
+since: "0.7"
+category: gaming
+profiles: []
+risk: high
+windows: { min: 19045 }
+conditions: [nvidia]
+name:     { es: "NVIDIA: desactivar HDCP", en: "NVIDIA: turn off HDCP" }
+does:     { es: "Desactiva la protección de copia entre la gráfica y el monitor. NVIDIA no documenta este valor. Necesita reiniciar.", en: "Turns off copy protection between the card and the monitor. NVIDIA doesn't document this value. Needs a restart." }
+benefit:  { es: "Puede evitar pantallas negras con capturadoras. No se conoce mejora de FPS.", en: "Can avoid black screens with capture cards. No FPS gain is known." }
+tradeoff: { es: "Netflix, Disney+ y otros pueden bajar de calidad o no reproducir, y SteamVR puede no funcionar.", en: "Netflix, Disney+ and others can drop in quality or not play, and SteamVR may not work." }
+type: toggle
+changes:
+  - device: { enumerator: PCI, services: [nvlddmkm], target: driver, name: RMHdcpKeyglobZero, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://djdallmann.github.io/GamingPCSetup/CONTENT/RESEARCH/WINDRIVERS"]

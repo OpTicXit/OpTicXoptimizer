@@ -6,6 +6,7 @@ risk: low
 windows: { min: 19045 }
 name:     { es: "Desactivar el servicio de telemetría", en: "Turn off the telemetry service" }
 does:     { es: "Desactiva el servicio de telemetría de Windows (DiagTrack) y su registro de arranque.", en: "Turns off the Windows telemetry service (DiagTrack) and its startup logger." }
+benefit:  { es: "Más privacidad y menos actividad de fondo.", en: "More privacy and less background activity." }
 tradeoff: { es: "No pierdes ninguna función; Microsoft deja de recibir diagnósticos de este PC.", en: "You lose no features; Microsoft stops receiving diagnostics from this PC." }
 type: toggle
 changes:

@@ -1,0 +1,17 @@
+id: tip-notifications-off
+group: tip-notifications-off
+since: "0.7"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Silenciar los avisos de consejos y de inicio", en: "Silence tip and startup notifications" }
+does:     { es: "Apaga los avisos de «sugerencias» y los de «programa añadido al inicio». Los de seguridad y los de tus apps siguen saliendo.", en: "Turns off 'suggested' and 'app added to startup' notifications. Security ones and those from your apps still appear." }
+benefit:  { es: "Menos avisos que interrumpen.", en: "Fewer interruptions." }
+tradeoff: { es: "No sabrás al momento que un programa se ha puesto en el inicio.", en: "You won't be told right away when a program adds itself to startup." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.Suggested', name: Enabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.StartupApp', name: Enabled, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://support.microsoft.com/windows"]

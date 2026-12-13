@@ -63,6 +63,8 @@ namespace OpTicX.Engine.Catalog
         public string Id { get; set; }
         public string Group { get; set; }
         public string Category { get; set; }
+        // Version that added it ("0.7"); null for older entries.
+        public string Since { get; set; }
         public List<string> Profiles { get; set; }
         public string Risk { get; set; }
         // In the profile but unchecked in the review (spec 5.4).
@@ -71,7 +73,11 @@ namespace OpTicX.Engine.Catalog
         public List<string> Conditions { get; set; }
         public LocalizedText Name { get; set; }
         public LocalizedText Does { get; set; }
+        public LocalizedText Benefit { get; set; }
         public LocalizedText Tradeoff { get; set; }
+        // Runs hotter: shown as a tag on the card.
+        public bool Heat { get; set; }
+        // toggle|action|info (info: explanation only, nothing to switch)
         public string Type { get; set; }
         public List<ChangeSpec> Changes { get; set; }
         public Evidence Evidence { get; set; }

@@ -1,0 +1,16 @@
+id: security-notifications-off
+group: security-notifications-off
+since: "0.7"
+category: security
+profiles: []
+risk: high
+windows: { min: 19045 }
+name:     { es: "Ocultar los avisos de Seguridad de Windows", en: "Hide Windows Security notifications" }
+does:     { es: "Aplica la directiva que oculta todos los avisos de Seguridad de Windows, también los importantes.", en: "Applies the policy that hides every Windows Security notification, including important ones." }
+benefit:  { es: "Nada interrumpe la partida. No mejora el rendimiento.", en: "Nothing interrupts your game. It doesn't improve performance." }
+tradeoff: { es: "No te enterarás de que hay un virus o de que el antivirus está apagado.", en: "You won't find out about a virus or that the antivirus is off." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender Security Center\Notifications', name: DisableNotifications, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsdefendersecuritycenter"]

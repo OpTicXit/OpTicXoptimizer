@@ -7,6 +7,7 @@ windows: { min: 19045 }
 conditions: [laptop-warn]
 name:     { es: "Desactivar MPO (superposiciones de varios planos)", en: "Turn off MPO (multiplane overlays)" }
 does:     { es: "Desactiva MPO, que en algunas tarjetas gráficas causa parpadeos y tirones.", en: "Turns off MPO, which causes flicker and stutter on some graphics cards." }
+benefit:  { es: "Corrige parpadeos o tirones en los equipos que los sufren.", en: "Fixes flicker or stutter on the PCs that suffer from it." }
 tradeoff: { es: "En portátiles, algo más de consumo al reproducir vídeo.", en: "On laptops, slightly higher power use when playing video." }
 type: toggle
 changes:

@@ -1,0 +1,18 @@
+id: sticky-keys-off
+group: sticky-keys-off
+since: "0.7"
+category: input
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar los atajos de Teclas especiales", en: "Turn off the Sticky Keys shortcuts" }
+does:     { es: "Pulsar Mayús cinco veces, mantenerla ocho segundos o mantener Bloq Num ya no abre avisos en mitad del juego.", en: "Pressing Shift five times, holding it for eight seconds or holding Num Lock no longer opens prompts mid-game." }
+benefit:  { es: "Nada te saca de la partida al pulsar Mayús.", en: "Nothing pulls you out of the game when you press Shift." }
+tradeoff: { es: "Son funciones de accesibilidad: si las necesitas, tendrás que activarlas desde Configuración.", en: "These are accessibility features: if you need them, you'll have to turn them on from Settings." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Control Panel\Accessibility\StickyKeys', name: Flags, kind: string, applied: '506', default: '510' }
+  - registry: { path: 'HKCU\Control Panel\Accessibility\Keyboard Response', name: Flags, kind: string, applied: '122', default: '126' }
+  - registry: { path: 'HKCU\Control Panel\Accessibility\ToggleKeys', name: Flags, kind: string, applied: '58', default: '62' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-stickykeys"]

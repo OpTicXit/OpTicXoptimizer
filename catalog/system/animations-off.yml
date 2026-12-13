@@ -1,0 +1,17 @@
+id: animations-off
+group: animations-off
+since: "0.7"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar las animaciones de ventanas", en: "Turn off window animations" }
+does:     { es: "Quita la animación al minimizar y maximizar y las de la barra de tareas. Se nota al cerrar sesión y volver a entrar.", en: "Removes the minimise and maximise animation and the taskbar ones. Takes effect after you sign out and back in." }
+benefit:  { es: "Las ventanas aparecen al momento.", en: "Windows appear at once." }
+tradeoff: { es: "Windows se ve menos fluido. No cambia los FPS.", en: "Windows looks less smooth. It doesn't change FPS." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Control Panel\Desktop\WindowMetrics', name: MinAnimate, kind: string, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name: TaskbarAnimations, kind: dword, applied: '0', default: '1' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-animationinfo"]

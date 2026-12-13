@@ -1,0 +1,16 @@
+id: startup-delay-off
+group: startup-delay-off
+since: "0.7"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar la espera de los programas de inicio", en: "Remove the startup program delay" }
+does:     { es: "Windows espera unos segundos tras entrar antes de abrir los programas de inicio. Esto quita esa espera.", en: "Windows waits a few seconds after sign-in before opening startup programs. This removes that wait." }
+benefit:  { es: "Tus programas se abren antes.", en: "Your programs open sooner." }
+tradeoff: { es: "El escritorio puede ir más lento justo después de entrar, sobre todo con disco duro.", en: "The desktop can be slower right after sign-in, mostly on a hard disk." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize', name: StartupDelayInMSec, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/setupapi/run-and-runonce-registry-keys"]

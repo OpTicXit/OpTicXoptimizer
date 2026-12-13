@@ -6,6 +6,7 @@ risk: low
 windows: { min: 19045 }
 name:     { es: "Quitar los anuncios y las sugerencias de Windows", en: "Remove Windows ads and suggestions" }
 does:     { es: "Desactiva las sugerencias, las apps que Windows instala sin preguntar, las experiencias del consumidor y el ID de publicidad.", en: "Turns off suggestions, apps that Windows installs without asking, consumer experiences and the advertising ID." }
+benefit:  { es: "Menos anuncios y ninguna app instalada sin pedirla.", en: "Fewer ads and no apps installed without asking." }
 tradeoff: { es: "Pierdes las sugerencias de Inicio y de Configuración y los fondos de Windows Spotlight en la pantalla de bloqueo.", en: "You lose suggestions in Start and Settings, and Windows Spotlight backgrounds on the lock screen." }
 type: toggle
 changes:

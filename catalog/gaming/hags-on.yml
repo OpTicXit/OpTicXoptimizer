@@ -6,6 +6,7 @@ risk: low
 windows: { min: 19045 }
 name:     { es: "Activar la programación de GPU acelerada por hardware", en: "Turn on hardware-accelerated GPU scheduling" }
 does:     { es: "La tarjeta gráfica gestiona su propia memoria de vídeo. Solo funciona si la GPU y el driver lo admiten, y necesita reiniciar.", en: "The graphics card manages its own video memory. It only works if the GPU and driver support it, and it needs a restart." }
+benefit:  { es: "Menos trabajo para el procesador y requisito para la generación de fotogramas de DLSS.", en: "Less work for the processor, and required for DLSS frame generation." }
 tradeoff: { es: "Con algunos drivers antiguos puede dar tirones; si pasa, puedes revertirlo.", en: "With some older drivers it can cause stutter; if it does, you can revert it." }
 type: toggle
 changes:

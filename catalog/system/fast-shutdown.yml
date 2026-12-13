@@ -6,6 +6,7 @@ risk: medium
 windows: { min: 19045 }
 name:     { es: "Cerrar rápido las apps colgadas al apagar", en: "Close hung apps quickly at shutdown" }
 does:     { es: "Al apagar o cerrar sesión, Windows no se queda esperando a las apps que no responden: las cierra él solo a los 2 segundos.", en: "When you shut down or sign out, Windows doesn't sit waiting for apps that aren't responding: it closes them by itself after 2 seconds." }
+benefit:  { es: "El PC se apaga antes.", en: "The PC shuts down sooner." }
 tradeoff: { es: "Al apagar, las apps con trabajo sin guardar se cierran sin preguntar y pierdes ese trabajo.", en: "At shutdown, apps with unsaved work are closed without asking and that work is lost." }
 type: toggle
 changes:

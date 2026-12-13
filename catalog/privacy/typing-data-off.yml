@@ -1,0 +1,19 @@
+id: typing-data-off
+group: typing-data-off
+since: "0.7"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar la recopilación de escritura", en: "Turn off typing data collection" }
+does:     { es: "Windows deja de aprender de lo que escribes y de tus contactos, y de enviar muestras de escritura a Microsoft.", en: "Windows stops learning from what you type and from your contacts, and stops sending typing samples to Microsoft." }
+benefit:  { es: "Lo que escribes no se guarda para personalizar.", en: "What you type isn't kept for personalisation." }
+tradeoff: { es: "Las sugerencias del teclado táctil y la escritura a mano son menos precisas.", en: "Touch keyboard suggestions and handwriting get less accurate." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\InputPersonalization', name: RestrictImplicitTextCollection, kind: dword, applied: '1', default: '0' }
+  - registry: { path: 'HKCU\Software\Microsoft\InputPersonalization', name: RestrictImplicitInkCollection, kind: dword, applied: '1', default: '0' }
+  - registry: { path: 'HKCU\Software\Microsoft\InputPersonalization\TrainedDataStore', name: HarvestContacts, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\TextInput', name: AllowLinguisticDataCollection, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services", "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-textinput"]

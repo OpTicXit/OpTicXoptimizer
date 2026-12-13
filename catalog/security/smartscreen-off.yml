@@ -6,6 +6,7 @@ risk: high
 windows: { min: 19045 }
 name:     { es: "Desactivar SmartScreen", en: "Turn off SmartScreen" }
 does:     { es: "Desactiva SmartScreen al abrir archivos descargados desde el Explorador y en las webs que cargan las apps de la Tienda. No toca Edge, que mantiene sus propios avisos.", en: "Turns off SmartScreen when opening downloaded files from File Explorer and for web content loaded by Store apps. It leaves Edge alone, which keeps its own warnings." }
+benefit:  { es: "No pregunta al abrir programas descargados.", en: "Doesn't ask when you open downloaded programs." }
 tradeoff: { es: "Ya no avisa al abrir un programa descargado desconocido, ni de webs de phishing dentro de las apps de la Tienda. Edge sigue avisando de webs de phishing y descargas peligrosas.", en: "You no longer get a warning when opening an unknown downloaded program, or about phishing websites inside Store apps. Edge still warns about phishing websites and dangerous downloads." }
 type: toggle
 changes:
