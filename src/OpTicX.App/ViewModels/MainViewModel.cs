@@ -335,7 +335,7 @@ namespace OpTicX.App.ViewModels
             {
                 case Page.Privacy: v = new CatalogSliceViewModel(p, Catalog.Rows, Context, Localizer, runner, confirm); break;
                 case Page.Debloat: v = new CatalogSliceViewModel(p, Catalog.Rows, Context, Localizer, runner, confirm, HomeTools); break;
-                case Page.Services: v = new ServicesViewModel(Context, Localizer, runner, confirm); break;
+                case Page.Services: v = new ServicesViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null)); break;
                 case Page.Programs: v = new ProgramsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;
                 case Page.Cleanup: v = new CleanupViewModel(Context, Localizer, runner, confirm); break;
                 case Page.Repairs: v = new RepairsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;

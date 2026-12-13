@@ -16,7 +16,7 @@
         <DataTemplate DataType="{x:Type vm:DriversViewModel}"><views:DriversView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:OverclockViewModel}"><views:OverclockView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:MouseTestViewModel}"><views:MouseTestView/></DataTemplate>
-        <DataTemplate DataType="{x:Type vm:ServicesViewModel}"><views:ToolPageView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ServicesViewModel}"><views:ServicesView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ProgramsViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:CleanupViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:RepairsViewModel}"><views:ToolPageView/></DataTemplate>

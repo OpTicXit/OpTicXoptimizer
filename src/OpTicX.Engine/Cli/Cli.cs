@@ -45,6 +45,7 @@ namespace OpTicX.Engine.Engine
         public OpTicX.Engine.Tools.Winget Winget;
         public OpTicX.Engine.Tools.IDiagnostics Diagnostics;
         public string LogFile;
+        public string ServicePresetFile; // services the Basic/Advanced cards turned off
         public string RamTargetFile; // RAM speed before the user went to the BIOS to raise it
         public string BootGuardFile; // result of the last --boot-guard run
         public string DesktopDir; // where --finish writes the install notes
@@ -145,6 +146,7 @@ namespace OpTicX.Engine.Engine
             Winget = new OpTicX.Engine.Tools.Winget(slow, OpTicX.Engine.Tools.Winget.FindExe(Registry, File.Exists));
             Diagnostics = new OpTicX.Engine.Tools.WindowsDiagnostics();
             LogFile = DefaultLogFile;
+            ServicePresetFile = Path.Combine(DataDir, "services-preset.txt");
             return this;
         }
 

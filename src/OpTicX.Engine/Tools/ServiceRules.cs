@@ -90,6 +90,23 @@ namespace OpTicX.Engine.Tools
             ["BEService"] = L("No se abren los juegos que usan BattlEye.", "Games that use BattlEye do not open."),
             ["FACEIT"] = L("No podrás jugar en FACEIT.", "You will not be able to play on FACEIT."),
             ["NVDisplay.ContainerLocalSystem"] = L("El panel de control de NVIDIA deja de abrirse y se pierden sus ajustes.", "The NVIDIA Control Panel stops opening and its settings are lost."),
+            ["DiagTrack"] = L("Windows deja de enviar datos de uso a Microsoft.", "Windows stops sending usage data to Microsoft."),
+            ["dmwappushservice"] = L("Deja de funcionar la gestión del equipo por parte de una empresa.", "Management of this PC by a company stops working."),
+            ["wuqisvc"] = L("Windows deja de reunir datos de uso y calidad.", "Windows stops collecting usage and quality data."),
+            ["Fax"] = L("No podrás enviar ni recibir faxes.", "You will not be able to send or receive faxes."),
+            ["RetailDemo"] = L("Nada en casa: solo lo usan los PC de exposición de las tiendas.", "Nothing at home: only display PCs in shops use it."),
+            ["MapsBroker"] = L("Dejan de actualizarse los mapas sin conexión.", "Offline maps stop updating."),
+            ["WMPNetworkSvc"] = L("El Reproductor de Windows Media deja de compartir música y vídeos en la red.", "Windows Media Player stops sharing music and videos on the network."),
+            ["AJRouter"] = L("Pueden fallar algunos dispositivos antiguos del hogar conectado.", "Some old smart home devices may fail."),
+            ["WalletService"] = L("Deja de funcionar la cartera de Windows.", "Windows Wallet stops working."),
+            ["SEMgrSvc"] = L("Dejan de funcionar los pagos por NFC.", "NFC payments stop working."),
+            ["RemoteRegistry"] = L("Otros PC de la red no podrán cambiar el registro de este.", "Other PCs on the network cannot change this one's registry."),
+            ["TrkWks"] = L("Los accesos directos no encuentran los archivos que muevas de sitio.", "Shortcuts do not find files you move."),
+            ["SessionEnv"] = L("No podrás conectarte a este PC por Escritorio remoto.", "You will not be able to connect to this PC with Remote Desktop."),
+            ["UmRdpService"] = L("No podrás conectarte a este PC por Escritorio remoto.", "You will not be able to connect to this PC with Remote Desktop."),
+            ["fdPHost"] = L("Windows deja de mostrar otros equipos y dispositivos de la red.", "Windows stops showing other PCs and devices on the network."),
+            ["FDResPub"] = L("Otros equipos de la red dejan de ver este PC.", "Other PCs on the network stop seeing this one."),
+            ["SensorDataService"] = L("El brillo automático y el giro de pantalla dejan de funcionar.", "Automatic brightness and screen rotation stop working."),
             ["AMD External Events Utility"] = L("Puede dejar de funcionar FreeSync.", "FreeSync may stop working."),
         };
 
@@ -140,6 +157,21 @@ namespace OpTicX.Engine.Tools
 
         static bool IsRunning(ServiceController s) { try { return s.Status == ServiceControllerStatus.Running; } catch (Exception) { return false; } }
 
+        // Windows stores most descriptions as "@file.dll,-101"; one that cannot be read is left out.
+        static string Describe(IRegistry reg, string name)
+        {
+            try
+            {
+                var d = reg.GetValue(Root + name, "Description") as string ?? "";
+                if (!d.StartsWith("@")) return d.Trim();
+                var text = new System.Text.StringBuilder(2048);
+                return SHLoadIndirectString(d, text, text.Capacity, IntPtr.Zero) == 0 ? text.ToString().Trim() : "";
+            }
+            catch (Exception) { return ""; }
+        }
+        [System.Runtime.InteropServices.DllImport("shlwapi.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        static extern int SHLoadIndirectString(string source, System.Text.StringBuilder text, int size, IntPtr reserved);
+
         // Per-user copies (name_xxxxx) are folded into their template when it exists.
         public static IReadOnlyList<ServiceItem> Build(IEnumerable<Tuple<string, string, bool>> services, IRegistry reg)
         {
@@ -153,7 +185,7 @@ namespace OpTicX.Engine.Tools
                 try { start = new ServiceChange(new ServiceSpec { Name = name }, reg, null).ReadCurrent(); } catch (Exception) { continue; }
                 // "Name_3f2a1" in the friendly name of a copy says nothing to the user.
                 var display = Regex.Replace(s.Item2 ?? name, "_[0-9a-f]{4,}$", "", RegexOptions.IgnoreCase);
-                list[name] = new ServiceItem { Name = name, DisplayName = display, Start = start, Running = s.Item3, Level = ServiceRules.Level(name, display) };
+                list[name] = new ServiceItem { Name = name, DisplayName = display, Description = Describe(reg, name), Start = start, Running = s.Item3, Level = ServiceRules.Level(name, display) };
             }
             return list.Values.OrderBy(x => x.DisplayName, StringComparer.CurrentCultureIgnoreCase).ToList();
         }

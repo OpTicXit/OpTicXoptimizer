@@ -12,14 +12,102 @@ using OpTicX.Engine.Tools;
 
 namespace OpTicX.App.ViewModels
 {
+    /// <summary>One of the two cards above the list of services.</summary>
+    public class ServicePresetCard
+    {
+        public string Glyph { get; set; }
+        public string Title { get; set; }
+        public string Text { get; set; }
+        public string StateText { get; set; }
+        public string CountText { get; set; }
+        public string OffNames { get; set; }
+        public string DotsName { get; set; }
+        public string Usage { get; set; }
+        public string ApplyText { get; set; }
+        public string ApplyName { get; set; }
+        public string UndoText { get; set; }
+        public string UndoName { get; set; }
+        public bool Active { get; set; }
+        public bool CanApply { get; set; }
+        public bool CanUndo { get; set; }
+        public IReadOnlyList<bool> Dots { get; set; }
+        public System.Windows.Input.ICommand Apply { get; set; }
+        public System.Windows.Input.ICommand Undo { get; set; }
+    }
+
     public class ServicesViewModel : ToolPageViewModel
     {
         readonly CliContext ctx;
         IReadOnlyList<ServiceItem> items = new ServiceItem[0];
         HashSet<string> changed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        public ServicesViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm)
-            : base(Page.Services, "Optimize", loc, runner, confirm, "all", "running", "changed", "protected") { this.ctx = ctx; }
+        readonly Action catalogChanged;
+        ServicePlan basic = new ServicePlan(), advanced = new ServicePlan();
+        bool undoBasic, undoAdvanced;
+
+        public ServicesViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm, Action catalogChanged = null)
+            : base(Page.Services, "Optimize", loc, runner, confirm, "all", "running", "changed", "protected")
+        {
+            this.ctx = ctx; this.catalogChanged = catalogChanged;
+            Refresh = new RelayCommand(_ => Load());
+            Items.Add(this);
+            PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName != nameof(Rows)) return;
+                // The header stays in place, so the search box keeps the keyboard while typing.
+                while (Items.Count > 1) Items.RemoveAt(Items.Count - 1);
+                foreach (var r in Rows) Items.Add(r);
+                Raise(nameof(Presets)); Raise(nameof(ProtectedText));
+            };
+        }
+
+        /// <summary>What the page lists: this view model (cards and search), then the rows.</summary>
+        public System.Collections.ObjectModel.ObservableCollection<object> Items { get; } = new System.Collections.ObjectModel.ObservableCollection<object>();
+        public System.Windows.Input.ICommand Refresh { get; }
+        public string ProtectedText => T("Services.Protected", items.Count(Protected));
+        public IReadOnlyList<ServicePresetCard> Presets => new[] { Card("Basic", "\uEA18", false, basic, undoBasic, 4), Card("Advanced", "\uE945", true, advanced, undoAdvanced, 2) };
+
+        ServicePresetCard Card(string id, string glyph, bool adv, ServicePlan plan, bool canUndo, int dots)
+        {
+            var title = T("Services.Preset." + id);
+            return new ServicePresetCard
+            {
+                Glyph = glyph, Title = title, Text = T("Services.Preset." + id + ".Text"), Usage = T("Services.Preset." + id + ".Usage"),
+                Active = plan.Active, StateText = T(plan.Active ? "Services.Preset.Active" : "Services.Preset.Inactive"),
+                CountText = T(plan.Kept.Count > 0 ? "Services.Preset.CountKept" : "Services.Preset.Count", plan.Off.Count, plan.Kept.Count),
+                OffNames = T("Services.Preset.Off") + "\n" + string.Join("\n", plan.Off.Select(s => s.DisplayName))
+                    + (plan.Kept.Count == 0 ? "" : "\n\n" + T("Services.Preset.Kept") + "\n" + string.Join("\n", plan.Kept.Select(s => s.DisplayName))),
+                Dots = Enumerable.Range(0, 5).Select(i => i < dots).ToList(), DotsName = T("Services.Functionality") + ": " + dots + "/5",
+                CanApply = plan.Off.Count > 0 && !plan.Active, ApplyText = T("Services.Preset.Apply"), ApplyName = T("Services.Preset.Apply") + ": " + title,
+                CanUndo = canUndo, UndoText = T("Services.Undo"), UndoName = T("Services.Undo") + ": " + title,
+                Apply = new RelayCommand(_ => ApplyPreset(title, plan)), Undo = new RelayCommand(_ => UndoPreset(title, adv)),
+            };
+        }
+
+        void ApplyPreset(string title, ServicePlan plan)
+        {
+            var todo = plan.Off.Where(s => s.Start != "disabled").ToList();
+            if (todo.Count == 0) return;
+            var losses = todo.Select(s => ServiceRules.Note(s.Name, s.DisplayName)).Where(n => n != null).Select(n => "• " + Loc.Pick(n)).Distinct();
+            if (!Ask(T("Services.Preset.Confirm", title, todo.Count) + "\n\n" + string.Join("\n", losses))) return;
+            RunPreset(title, ActivityKind.Apply, () => ServicePresets.Apply(ctx, plan));
+        }
+
+        void UndoPreset(string title, bool adv) => RunPreset(title, ActivityKind.Revert, () => ServicePresets.Undo(ctx, adv));
+
+        void RunPreset(string title, ActivityKind kind, Func<IReadOnlyList<string>> work)
+        {
+            IReadOnlyList<string> failed = null;
+            Run(T("Tool.Working"), () =>
+            {
+                try { failed = work(); }
+                finally { ctx.Activity?.Append(kind, title, failed?.Count == 0); Read(); }
+            }, () =>
+            {
+                Message = failed.Count == 0 ? T("Services.Done") : T("Services.Preset.Failed", string.Join(", ", failed));
+                catalogChanged?.Invoke();
+            });
+        }
 
         public override bool HasSearch => true;
         public override IReadOnlyList<ToolAction> Actions => new[] { Act("Tool.Refresh", Load) };
@@ -29,6 +117,12 @@ namespace OpTicX.App.ViewModels
         void Read()
         {
             items = ctx.Services?.List() ?? items;
+            if (ctx.Registry != null)
+            {
+                var needs = ServiceNeeds.Detect(ctx.Registry, ctx.System?.IsLaptop ?? true);
+                basic = ServicePresets.Plan(false, items, needs); advanced = ServicePresets.Plan(true, items, needs);
+            }
+            if (ctx.Engine != null) { undoBasic = ServicePresets.CanUndo(ctx, false); undoAdvanced = ServicePresets.CanUndo(ctx, true); }
             if (ctx.Engine != null) changed = new HashSet<string>(ctx.Engine.SavedKeys(Scope.Machine, "service:").Select(k => k.Substring(8)), StringComparer.OrdinalIgnoreCase);
         }
 
@@ -42,14 +136,12 @@ namespace OpTicX.App.ViewModels
                 var note = ServiceRules.Note(s.Name, s.DisplayName);
                 var row = new ToolRow
                 {
-                    Id = s.Name, Title = s.DisplayName, Detail = s.Name, Locked = Protected(s),
+                    Id = s.Name, Title = s.DisplayName, Detail = string.IsNullOrEmpty(s.Description) ? s.Name : s.Description, Locked = Protected(s),
                     State = T(s.Running ? "Services.Running" : "Services.Stopped"), StateKind = s.Running ? ToolState.Good : ToolState.None,
                     Warning = s.Level == ServiceLevel.Delicate ? T("Services.IfOff", Loc.Pick(note)) : "",
-                    Note = s.Level == ServiceLevel.Vital ? T("Services.Vital") : s.Level == ServiceLevel.Defender ? T("Services.Defender")
-                        : s.Level == ServiceLevel.Unknown ? T(!s.Running && s.Start == "manual" ? "Services.UnknownIdle" : "Services.Unknown") : "",
+                    Note = s.Level == ServiceLevel.Defender ? T("Services.Defender") : "",
                 };
-                if (Protected(s)) row.Detail += " · " + T("Services.Start." + s.Start);
-                else
+                if (!Protected(s))
                 {
                     row.Options = ServiceSwitch.Starts.Select(x => new ToolOption { Id = x, Label = T("Services.Start." + x) }).ToList();
                     row.Option = row.Options.FirstOrDefault(o => o.Id == s.Start);

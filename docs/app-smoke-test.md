@@ -279,7 +279,7 @@ Primero en el PC de prueba de 4 GB; después en el principal. Haz antes una copi
 1. **Actualizar desde 0.6.4 con un perfil puesto**: el aviso dice, antes de instalar, que el PC se reiniciará. Tras el reinicio sale «Novedades» una sola vez.
 2. **Análisis**: «Prueba corta» sube el uso de procesador y gráfica al 100 %, muestra temperaturas reales y se puede parar. Si la temperatura llega al límite, para sola. «Mientras juego» mide sin cargar el PC.
 3. **Energía**: OpTicXit usa los valores calculados solo con el PC enchufado; con batería no cambia nada. «Revertir» devuelve el plan anterior.
-4. **Servicios**: los protegidos no tienen lista. Cambia «Fax» a Desactivado, comprueba `services.msc` y pulsa «Volver al original».
+4. **Servicios**: los protegidos no tienen lista. Cambia «Fax» a Desactivado, comprueba `services.msc` y pulsa «Volver al original». Después aplica «Básico»: el aviso dice qué pierdes, la tarjeta pasa a Activo y «Volver al original» deja los servicios como estaban. Con impresora o Bluetooth, «Avanzado» los deja encendidos.
 5. **Programas**: instala uno pequeño (7-Zip). Aparece como instalado. Repite sin Internet: avisa y no se queda parado.
 6. **Limpieza**: los tamaños se parecen a los de Windows. Borra solo temporales y comprueba que Descargas sigue igual.
 7. **Arreglos**: «Comprobar el disco» y «Bluetooth» primero. «Wi-Fi y red» al final: tras reiniciar hay conexión y las redes guardadas siguen.

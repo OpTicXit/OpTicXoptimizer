@@ -74,6 +74,67 @@ public class ToolPagesTests : IDisposable
     }
 
     [Fact]
+    public void Presets_NeverIncludeAProtectedService_AndKeepWhatThePcUses()
+    {
+        Assert.All(ServicePresets.Names(true), n => { Assert.False(ServiceRules.IsVital(n)); Assert.False(ServiceRules.IsDefender(n)); Assert.NotNull(ServiceRules.Note(n, n)); });
+        foreach (var n in new[] { "WlanSvc", "wuauserv", "UsoSvc", "BITS", "NgcSvc", "XblAuthManager", "GamingServices", "vgc", "hidserv" }) Assert.DoesNotContain(n, ServicePresets.Names(true));
+        var all = ServicePresets.Names(true).Select(n => new ServiceItem { Name = n, DisplayName = n, Start = "manual" }).ToList();
+        const string sys = @"HKLM\SYSTEM\CurrentControlSet\";
+        Assert.Empty(ServicePresets.Plan(true, all, ServiceNeeds.Detect(reg, false)).Kept);
+        Assert.Contains(ServicePresets.Plan(true, all, ServiceNeeds.Detect(reg, true)).Kept, s => s.Name == "SensorService");
+        reg.SetValue(sys + @"Control\Print\Printers\Microsoft Print to PDF", "Name", "x", RegistryValueKind.String); Assert.False(ServiceNeeds.Detect(reg, false).Printer);
+        reg.SetValue(sys + @"Control\Print\Printers\HP Desk", "Name", "x", RegistryValueKind.String); reg.SetValue(sys + @"Services\BTHUSB\Enum", "Count", 1, RegistryValueKind.DWord);
+        reg.SetValue(sys + @"Control\Terminal Server", "fDenyTSConnections", 0, RegistryValueKind.DWord); reg.SetValue(sys + @"Services\Tcpip\Parameters", "Domain", "corp.local", RegistryValueKind.String);
+        var kept = ServicePresets.Plan(true, all, ServiceNeeds.Detect(reg, false)).Kept.Select(s => s.Name).ToList();
+        foreach (var n in new[] { "Spooler", "bthserv", "TermService", "LanmanServer", "RemoteRegistry" }) Assert.Contains(n, kept);
+        Assert.DoesNotContain("DiagTrack", kept);
+    }
+
+    [Fact]
+    public async Task Presets_ApplyAndGoBack_LeavingAloneWhatSomeoneElseChanged()
+    {
+        ctx.ServicePresetFile = Path.Combine(dir, "preset.txt"); ctx.System = new SystemInfo(26100, false, new List<string>());
+        object Start(string n) => reg.GetValue(@"HKLM\SYSTEM\CurrentControlSet\Services\" + n, "Start");
+        var names = new[] { "Fax", "MapsBroker", "WerSvc", "RpcSs" };
+        foreach (var n in names) reg.SetValue(@"HKLM\SYSTEM\CurrentControlSet\Services\" + n, "Start", 3, RegistryValueKind.DWord);
+        var sc = new ScRunner(reg); ctx.Commands = sc; ctx.Services = new RegistryServices(reg, names);
+        ServiceSwitch.Set(ctx.Engine, reg, sc, "MapsBroker", "auto"); // the user's own change, made before
+        var refreshed = 0; var vm = new ServicesViewModel(ctx, Loc(), new OperationRunner(), Ask, () => refreshed++);
+        await Show(vm); var header = vm.Items[0];
+        answer = false; vm.Presets[0].Apply.Execute(null); await vm.Current; Assert.Equal(3, Start("Fax")); Assert.False(vm.Presets[0].Active);
+        answer = true; vm.Presets[0].Apply.Execute(null); await vm.Current;
+        Assert.True(vm.Presets[0].Active); Assert.False(vm.Presets[1].Active); Assert.False(vm.Presets[0].CanApply); Assert.True(vm.Presets[0].CanUndo);
+        Assert.Equal(4, Start("Fax")); Assert.Equal(4, Start("MapsBroker")); Assert.Equal(3, Start("WerSvc"));
+        Assert.Same(header, vm.Items[0]); Assert.Equal(1 + names.Length, vm.Items.Count); Assert.Equal(1, refreshed);
+        vm.Presets[1].Apply.Execute(null); await vm.Current; Assert.True(vm.Presets[1].Active);
+        sc.Fail = "Fax"; vm.Presets[1].Undo.Execute(null); await vm.Current;
+        Assert.Equal(3, Start("WerSvc")); Assert.Equal(4, Start("Fax")); Assert.True(vm.Presets[0].CanUndo); // the one that failed can be tried again
+        sc.Fail = null; vm.Presets[0].Undo.Execute(null); await vm.Current;
+        Assert.Equal(3, Start("Fax")); Assert.False(vm.Presets[0].CanUndo);
+        Assert.Equal(4, Start("MapsBroker")); Assert.True(ServiceSwitch.CanUndo(ctx.Engine, "MapsBroker")); // its own row still offers the original
+    }
+
+    // sc.exe, as far as the registry is concerned.
+    class ScRunner : ICommandRunner
+    {
+        readonly FakeRegistry reg; public string Fail;
+        public ScRunner(FakeRegistry reg) { this.reg = reg; }
+        public CommandResult Run(string exe, string args)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(args, "config \"(.+)\" start= (.+)");
+            if (m.Groups[1].Value == Fail) return new CommandResult { ExitCode = 5, Output = "denied" };
+            reg.SetValue(@"HKLM\SYSTEM\CurrentControlSet\Services\" + m.Groups[1].Value, "Start", m.Groups[2].Value == "disabled" ? 4 : m.Groups[2].Value == "demand" ? 3 : 2, RegistryValueKind.DWord);
+            return new CommandResult { Output = "" };
+        }
+    }
+    class RegistryServices : IServiceList
+    {
+        readonly FakeRegistry reg; readonly string[] names;
+        public RegistryServices(FakeRegistry reg, string[] names) { this.reg = reg; this.names = names; }
+        public IReadOnlyList<ServiceItem> List() => WindowsServices.Build(names.Select(n => Tuple.Create(n, n, false)), reg);
+    }
+
+    [Fact]
     public void RevertAll_AlsoPutsBackServicesChangedFromThePage()
     {
         const string fax = @"HKLM\SYSTEM\CurrentControlSet\Services\Fax";

@@ -166,9 +166,9 @@ public class ScreenshotRender
     }
     class FakeServices : OpTicX.Engine.Tools.IServiceList
     {
-        static OpTicX.Engine.Tools.ServiceItem I(string n, string d, string start, bool on) => new OpTicX.Engine.Tools.ServiceItem { Name = n, DisplayName = d, Start = start, Running = on, Level = OpTicX.Engine.Tools.ServiceRules.Level(n, d) };
+        static OpTicX.Engine.Tools.ServiceItem I(string n, string d, string start, bool on, string what = "") => new OpTicX.Engine.Tools.ServiceItem { Name = n, DisplayName = d, Description = what, Start = start, Running = on, Level = OpTicX.Engine.Tools.ServiceRules.Level(n, d) };
         public IReadOnlyList<OpTicX.Engine.Tools.ServiceItem> List() => new[] { I("bthserv", "Servicio de compatibilidad con Bluetooth", "manual", true), I("RpcSs", "Llamada a procedimiento remoto (RPC)", "auto", true),
-            I("WinDefend", "Servicio de antivirus de Microsoft Defender", "auto", true), I("Fax", "Fax", "manual", false), I("AcmeUpdater", "Acme Updater", "auto", true), I("Spooler", "Cola de impresión", "auto", true) };
+            I("WinDefend", "Servicio de antivirus de Microsoft Defender", "auto", true), I("Fax", "Fax", "manual", false, "Permite enviar y recibir faxes con los recursos de este equipo y de la red."), I("DiagTrack", "Experiencias del usuario y telemetría asociadas", "auto", true, "Reúne información de uso y diagnóstico del equipo."), I("MapsBroker", "Administrador de mapas descargados", "delayed-auto", false, "Da a las aplicaciones acceso a los mapas descargados."), I("WSearch", "Windows Search", "delayed-auto", true, "Indexa archivos, correo y otros contenidos para encontrarlos antes."), I("AcmeUpdater", "Acme Updater", "auto", true), I("Spooler", "Cola de impresión", "auto", true) };
     }
     class FakeDiag : OpTicX.Engine.Tools.IDiagnostics
     {
@@ -184,7 +184,7 @@ public class ScreenshotRender
         c.Catalog = OpTicX.Engine.Catalog.CatalogLoader.LoadFromDirectory(Path.Combine(RepoRoot(), "catalog"));
         c.Engine = new OpTicX.Engine.Engine.TweakEngine(new OpTicX.Engine.Backup.BackupStore(Path.Combine(dir, "bm"), Path.Combine(dir, "bu")), t => new List<OpTicX.Engine.Changes.IChange> { new Still { On = t.Id.GetHashCode() % 3 == 0 } }, _ => true, _ => { });
         var quiet = new Quiet(); var reg = new OpTicX.Engine.Tests.Fakes.FakeRegistry();
-        c.Services = new FakeServices(); c.Diagnostics = new FakeDiag(); c.Repairs = OpTicX.Engine.Tools.Repairs.All(quiet, quiet, reg);
+        c.Registry = c.Registry ?? reg; c.Services = new FakeServices(); c.Diagnostics = new FakeDiag(); c.Repairs = OpTicX.Engine.Tools.Repairs.All(quiet, quiet, reg);
         c.CleanAreas = OpTicX.Engine.Tools.Cleaner.DefaultAreas(quiet, reg).Select((a, i) => new OpTicX.Engine.Tools.CleanArea { Id = a.Id, OnByDefault = a.OnByDefault, Scan = () => new OpTicX.Engine.Tools.CleanResult { Files = 120 * (i + 1), Bytes = (i + 1) * (310L << 20) }, Clean = () => new OpTicX.Engine.Tools.CleanResult() }).ToList();
         c.Programs = OpTicX.Engine.Tools.ProgramList.Load(Path.Combine(OutDir(), "..", "..", "catalog-notes", "programs.yml")); c.Winget = new OpTicX.Engine.Tools.Winget(quiet, "winget.exe");
         c.LogFile = Path.Combine(dir, "fake-log.txt"); Directory.CreateDirectory(dir);
