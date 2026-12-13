@@ -119,7 +119,7 @@ namespace OpTicX.Engine.Power
                         var subp = pins.Of(sub);
                         string subName = null;
                         try { subName = ReadString((IntPtr b, ref uint s) => PowerReadFriendlyName(IntPtr.Zero, IntPtr.Zero, subp, IntPtr.Zero, b, ref s)); }
-                        catch (Exception e) { errs.Add("subgroup " + sub + " name: " + e.Message); }
+                        catch (Win32Exception) { } // some drivers add a group without a name; the page shows its GUID
                         List<Guid> settings;
                         try { settings = Enumerate(sp, subp, ACCESS_INDIVIDUAL_SETTING); }
                         catch (Exception e) { errs.Add("subgroup " + sub + ": " + e.Message); continue; }
@@ -173,7 +173,7 @@ namespace OpTicX.Engine.Power
             var info = new PowerSettingInfo { SubgroupGuid = sub.ToString(), SubgroupName = subName, SettingGuid = set.ToString() };
             try { info.Name = ReadString((IntPtr b, ref uint s) => PowerReadFriendlyName(IntPtr.Zero, IntPtr.Zero, subp, setp, b, ref s)); }
             catch (Win32Exception) { info.Name = null; }
-            if (string.IsNullOrEmpty(info.Name)) { info.Name = info.SettingGuid; errs.Add("setting " + set + ": no friendly name, using the GUID"); }
+            if (string.IsNullOrEmpty(info.Name)) info.Name = info.SettingGuid;
             try { info.Description = ReadString((IntPtr b, ref uint s) => PowerReadDescription(IntPtr.Zero, IntPtr.Zero, subp, setp, b, ref s)); }
             catch (Win32Exception) { info.Description = ""; } // many settings have no description
             info.Hidden = (PowerReadSettingAttributes(subp, setp) & 1) != 0;
