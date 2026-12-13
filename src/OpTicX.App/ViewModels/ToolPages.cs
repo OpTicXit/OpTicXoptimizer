@@ -1,0 +1,413 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using OpTicX.App.Infrastructure;
+using OpTicX.Engine.Catalog;
+using OpTicX.Engine.Changes;
+using OpTicX.Engine.Engine;
+using OpTicX.Engine.Tools;
+
+namespace OpTicX.App.ViewModels
+{
+    public class ServicesViewModel : ToolPageViewModel
+    {
+        readonly CliContext ctx;
+        IReadOnlyList<ServiceItem> items = new ServiceItem[0];
+        HashSet<string> changed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        public ServicesViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm)
+            : base(Page.Services, "Optimize", loc, runner, confirm, "all", "running", "changed", "protected") { this.ctx = ctx; }
+
+        public override bool HasSearch => true;
+        public override IReadOnlyList<ToolAction> Actions => new[] { Act("Tool.Refresh", Load) };
+
+        protected override void Load() => Run(T("Tool.Loading"), Read);
+
+        void Read()
+        {
+            items = ctx.Services?.List() ?? items;
+            if (ctx.Engine != null) changed = new HashSet<string>(ctx.Engine.SavedKeys(Scope.Machine, "service:").Select(k => k.Substring(8)), StringComparer.OrdinalIgnoreCase);
+        }
+
+        static bool Protected(ServiceItem s) => s.Level == ServiceLevel.Vital || s.Level == ServiceLevel.Defender;
+
+        protected override IEnumerable<ToolRow> Build()
+        {
+            foreach (var s in items)
+            {
+                if (Filter == "running" && !s.Running || Filter == "changed" && !changed.Contains(s.Name) || Filter == "protected" && !Protected(s) || !Matches(s.Name, s.DisplayName)) continue;
+                var note = ServiceRules.Note(s.Name, s.DisplayName);
+                var row = new ToolRow
+                {
+                    Id = s.Name, Title = s.DisplayName, Detail = s.Name, Locked = Protected(s),
+                    State = T(s.Running ? "Services.Running" : "Services.Stopped"), StateKind = s.Running ? ToolState.Good : ToolState.None,
+                    Warning = s.Level == ServiceLevel.Delicate ? T("Services.IfOff", Loc.Pick(note)) : "",
+                    Note = s.Level == ServiceLevel.Vital ? T("Services.Vital") : s.Level == ServiceLevel.Defender ? T("Services.Defender")
+                        : s.Level == ServiceLevel.Unknown ? T(!s.Running && s.Start == "manual" ? "Services.UnknownIdle" : "Services.Unknown") : "",
+                };
+                if (Protected(s)) row.Detail += " · " + T("Services.Start." + s.Start);
+                else
+                {
+                    row.Options = ServiceSwitch.Starts.Select(x => new ToolOption { Id = x, Label = T("Services.Start." + x) }).ToList();
+                    row.Option = row.Options.FirstOrDefault(o => o.Id == s.Start);
+                    row.Picked = v => Change(s, v);
+                    if (changed.Contains(s.Name)) row.Actions = new[] { Act("Services.Undo", () => Undo(s)) };
+                }
+                yield return row;
+            }
+        }
+
+        void Change(ServiceItem s, string start)
+        {
+            var off = start == "disabled" || start == "manual" && s.Start != "disabled";
+            var note = ServiceRules.Note(s.Name, s.DisplayName);
+            // Turning something back up needs no warning.
+            if (off && !Ask(T("Services.Confirm", s.DisplayName, T("Services.Start." + start)) + "\n\n" + (note == null ? T("Services.Unknown") : Loc.Pick(note)))) { Render(); return; }
+            Run(T("Tool.Working"), () =>
+            {
+                var ok = false;
+                try { ServiceSwitch.Set(ctx.Engine, ctx.Registry, ctx.Commands, s.Name, start); ok = true; }
+                finally { ctx.Activity?.Append(ActivityKind.Apply, s.DisplayName, ok, start); Read(); }
+            }, () => Message = T("Services.Done"));
+        }
+
+        void Undo(ServiceItem s) => Run(T("Tool.Working"), () =>
+        {
+            var ok = false;
+            try { ok = ServiceSwitch.Undo(ctx.Engine, ctx.Registry, ctx.Commands, s.Name); }
+            finally { ctx.Activity?.Append(ActivityKind.Revert, s.DisplayName, ok); Read(); }
+        }, () => Message = T("Services.Done"));
+    }
+
+    public class ProgramsViewModel : ToolPageViewModel
+    {
+        static readonly string[] Groups = { "browsers", "games", "chat", "tools", "hardware", "runtimes" };
+        readonly CliContext ctx;
+        readonly Action<string> openUrl;
+        readonly HashSet<string> picked = new HashSet<string>();
+        readonly Dictionary<string, string> results = new Dictionary<string, string>(); // "" = installed now
+        HashSet<string> installed = new HashSet<string>();
+
+        public ProgramsViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm, Action<string> openUrl)
+            : base(Page.Programs, "Optimize", loc, runner, confirm) { this.ctx = ctx; this.openUrl = openUrl; }
+
+        bool Available => ctx.Winget?.Available == true;
+        public override bool HasSearch => true;
+        public override IReadOnlyList<ToolAction> Actions => Available ? new[] { Act("Programs.Install", Install, true), Act("Tool.Refresh", Load) } : new ToolAction[0];
+
+        protected override void Load()
+        {
+            if (!Available) { Render(); Message = T("Programs.NoWinget"); return; }
+            Run(T("Programs.Checking"), () => installed = ctx.Winget.Installed());
+        }
+
+        protected override IEnumerable<ToolRow> Build()
+        {
+            foreach (var g in Groups)
+            {
+                var rows = (ctx.Programs?.Items ?? new List<ProgramItem>()).Where(p => p.Group == g && Matches(p.Name, p.Publisher, Loc.Pick(p.What))).ToList();
+                if (rows.Count == 0) continue;
+                yield return new ToolRow { IsHeader = true, Title = T("Programs.Group." + g) };
+                foreach (var p in rows)
+                {
+                    var has = installed.Contains(p.Id);
+                    results.TryGetValue(p.Id, out var r);
+                    yield return new ToolRow
+                    {
+                        Id = p.Id, Title = p.Name, Detail = p.Publisher + " · " + p.Id, Note = Loc.Pick(p.What), HasCheck = Available && !has, IsChecked = picked.Contains(p.Id) && !has,
+                        State = has ? T("Programs.Installed") : string.IsNullOrEmpty(r) ? "" : T("Programs.Error"), StateKind = has ? ToolState.Good : ToolState.Bad,
+                        Warning = string.IsNullOrEmpty(r) ? "" : r == "hash" ? T("Programs.Hash") : T("Programs.Code", r),
+                        CheckedChanged = x => { if (x.IsChecked) picked.Add(p.Id); else picked.Remove(p.Id); },
+                        Actions = new[] { Act("Programs.Page", () => openUrl(p.Url)) },
+                    };
+                }
+            }
+        }
+
+        void Install()
+        {
+            var list = (ctx.Programs?.Items ?? new List<ProgramItem>()).Where(p => picked.Contains(p.Id) && !installed.Contains(p.Id)).ToList();
+            if (list.Count == 0) { Message = T("Programs.None"); return; }
+            if (!Ask(T("Programs.Confirm", string.Join("\n", list.Select(p => "• " + p.Name + " — " + p.Publisher))))) return;
+            var failed = 0;
+            Run(T("Programs.Installing", string.Join(", ", list.Select(p => p.Name))), () =>
+            {
+                foreach (var p in list)
+                {
+                    string err;
+                    try { err = ctx.Winget.Install(p.Id); } catch (Exception e) { err = e.Message; }
+                    results[p.Id] = err ?? "";
+                    if (err == null) { installed.Add(p.Id); picked.Remove(p.Id); } else failed++;
+                    ctx.Log?.Invoke((err == null ? "program | " : "error | ") + p.Id + " | " + (err ?? "ok"));
+                    ctx.Activity?.Append(ActivityKind.Apply, p.Name, err == null, err);
+                }
+            }, () => Message = failed == 0 ? T("Programs.Done") : T("Programs.SomeFailed", failed));
+        }
+    }
+
+    public class CleanupViewModel : ToolPageViewModel
+    {
+        readonly CliContext ctx;
+        readonly IReadOnlyList<CleanArea> areas;
+        readonly HashSet<string> picked;
+        readonly Dictionary<string, CleanResult> found = new Dictionary<string, CleanResult>();
+        readonly Dictionary<string, string> blocked = new Dictionary<string, string>();
+
+        public CleanupViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm) : base(Page.Cleanup, "System", loc, runner, confirm)
+        {
+            this.ctx = ctx; areas = ctx.CleanAreas ?? new CleanArea[0];
+            picked = new HashSet<string>(areas.Where(a => a.OnByDefault).Select(a => a.Id));
+        }
+
+        public override IReadOnlyList<ToolAction> Actions => new[] { Act("Clean.Run", Clean, true), Act("Clean.Scan", Load) };
+        protected override void Load() => Run(T("Clean.Scanning"), Scan, ShowTotal);
+        void ShowTotal() => Message = T("Clean.Found", HomeToolsViewModel.Size(Chosen().Sum(a => found[a.Id].Bytes)));
+
+        void Scan()
+        {
+            foreach (var a in areas)
+            {
+                blocked[a.Id] = a.Blocked();
+                try { found[a.Id] = blocked[a.Id] == null ? a.Scan() : new CleanResult(); }
+                catch (Exception e) { found[a.Id] = new CleanResult(); ctx.Log?.Invoke("error | clean | scan " + a.Id + " | " + e.Message); }
+            }
+        }
+
+        // Only what was scanned and shown can be deleted.
+        List<CleanArea> Chosen() => areas.Where(a => picked.Contains(a.Id) && found.TryGetValue(a.Id, out var f) && f.Files > 0 && blocked[a.Id] == null).ToList();
+
+        protected override IEnumerable<ToolRow> Build() => areas.Select(a =>
+        {
+            found.TryGetValue(a.Id, out var f); blocked.TryGetValue(a.Id, out var why);
+            return new ToolRow
+            {
+                Id = a.Id, Title = T("Clean." + a.Id), Note = T("Clean." + a.Id + ".Note"), HasCheck = why == null, IsChecked = why == null && picked.Contains(a.Id),
+                CheckedChanged = r => { if (r.IsChecked) picked.Add(a.Id); else picked.Remove(a.Id); if (found.Count > 0) ShowTotal(); },
+                Warning = why == null ? "" : T(why), State = f == null || why != null ? "" : HomeToolsViewModel.Size(f.Bytes), Detail = f == null || why != null ? "" : T("Clean.Files", f.Files),
+            };
+        });
+
+        void Clean()
+        {
+            var list = Chosen();
+            if (list.Count == 0) { Message = T("Clean.Nothing"); return; }
+            if (!Ask(T("Clean.Confirm", HomeToolsViewModel.Size(list.Sum(a => found[a.Id].Bytes)), string.Join("\n", list.Select(a => "• " + T("Clean." + a.Id)))))) return;
+            long bytes = 0; var skipped = 0; var failed = 0;
+            Run(T("Clean.Cleaning"), () =>
+            {
+                foreach (var a in list)
+                    try { var r = a.Clean(); bytes += r.Bytes; skipped += r.Skipped; ctx.Log?.Invoke("clean | " + a.Id + " | " + r.Files + " files, " + r.Bytes + " bytes, " + r.Skipped + " in use"); }
+                    catch (Exception e) { failed++; ctx.Log?.Invoke("error | clean | " + a.Id + " | " + e.Message); }
+                Scan();
+            }, () => Message = T("Clean.Done", HomeToolsViewModel.Size(bytes), skipped) + (failed == 0 ? "" : " " + T("Clean.SomeFailed", failed)));
+        }
+    }
+
+    public class RepairsViewModel : ToolPageViewModel
+    {
+        readonly CliContext ctx;
+        readonly Action<string> open;
+        readonly Dictionary<string, RepairResult> results = new Dictionary<string, RepairResult>();
+
+        public RepairsViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm, Action<string> open)
+            : base(Page.Repairs, "System", loc, runner, confirm) { this.ctx = ctx; this.open = open; }
+
+        protected override IEnumerable<ToolRow> Build()
+        {
+            foreach (var r in ctx.Repairs ?? new Repair[0])
+            {
+                results.TryGetValue(r.Id, out var res);
+                yield return new ToolRow
+                {
+                    Id = r.Id, Title = T("Repair." + r.Id), Note = T("Repair." + r.Id + ".Note"),
+                    Detail = string.Join(" · ", new[] { r.Slow ? T("Repair.Slow") : null, r.NeedsRestart ? T("Repair.Restart") : null }.Where(x => x != null)),
+                    State = res == null ? "" : T(res.Ok ? "Repair.Ok" : "Repair.Failed"), StateKind = res?.Ok == true ? ToolState.Good : ToolState.Bad,
+                    Warning = res == null || res.Ok ? "" : T(r.Id == "disk-check" ? "Repair.DiskErrors" : "Repair.Errors", string.Join("; ", res.Errors.Distinct())),
+                    Actions = new[] { Act(r.Id == "disk-check" ? "Repair.Check" : "Repair.Run", () => Go(r)) },
+                };
+            }
+            // Windows' own memory test asks by itself when to restart.
+            yield return new ToolRow { Id = "ram", Title = T("Repair.ram"), Note = T("Repair.ram.Note"), Actions = new[] { Act("Repair.Check", () => open("mdsched.exe")) } };
+        }
+
+        void Go(Repair r)
+        {
+            if (!Ask(T("Repair.Confirm", T("Repair." + r.Id), T("Repair." + r.Id + ".Note")) + (r.NeedsRestart ? "\n\n" + T("Repair.RestartAfter") : ""))) return;
+            Run(T(r.Slow ? "Repair.RunningSlow" : "Repair.Running", T("Repair." + r.Id)), () =>
+            {
+                var res = results[r.Id] = Repairs.Run(r, ctx.Log);
+                ctx.Activity?.Append(ActivityKind.Apply, "repair: " + r.Id, res.Ok, string.Join("; ", res.Errors));
+            }, () => Message = !results[r.Id].Ok ? "" : T(r.NeedsRestart ? "Repair.RestartAfter" : "Repair.Ok"));
+        }
+    }
+
+    public class DiagnosticsViewModel : ToolPageViewModel
+    {
+        readonly CliContext ctx;
+        readonly Func<string, string> savePath;
+        IReadOnlyList<ErrorGroup> errors; IReadOnlyList<DiskHealth> disks; IReadOnlyList<DriverProblem> drivers; IReadOnlyList<TimerSample> timer;
+
+        public DiagnosticsViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, string> savePath)
+            : base(Page.Diagnostics, "System", loc, runner, null) { this.ctx = ctx; this.savePath = savePath; }
+
+        public override IReadOnlyList<ToolAction> Actions => new[]
+        { Act("Diag.Timer.Run", () => Run(T("Diag.Timer.Running"), () => timer = ctx.Diagnostics?.TimerTest()), true), Act("Tool.Refresh", Load), Act("Tool.Export", Export) };
+        protected override void Load() => Run(T("Tool.Loading"), () => { errors = ctx.Diagnostics?.Errors(30); disks = ctx.Diagnostics?.Disks(); drivers = ctx.Diagnostics?.Drivers(); });
+
+        ToolRow Head(string key) => new ToolRow { IsHeader = true, Title = T(key) };
+        ToolRow Good(string key) => new ToolRow { Title = T(key), State = T("Diag.Good"), StateKind = ToolState.Good };
+        static string Ms(double v, string f) => v.ToString(f, CultureInfo.CurrentCulture);
+
+        protected override IEnumerable<ToolRow> Build()
+        {
+            yield return Head("Diag.Errors");
+            if (errors?.Count == 0) yield return Good("Diag.Errors.None");
+            foreach (var e in errors ?? new ErrorGroup[0])
+                yield return new ToolRow
+                {
+                    Title = T("Diag." + e.Kind), Note = T("Diag." + e.Kind + ".Note"), Detail = T("Diag.Last", e.Last.ToString("g", CultureInfo.CurrentCulture)),
+                    State = T("Diag.Times", e.Count), StateKind = e.Kind == "app-crash" ? ToolState.None : ToolState.Warn,
+                };
+
+            yield return Head("Diag.Disks");
+            if (disks?.Count == 0) yield return new ToolRow { Title = T("Diag.Disks.None") };
+            foreach (var d in disks ?? new DiskHealth[0])
+            {
+                var bad = d.Status == "warning" || d.Status == "unhealthy";
+                yield return new ToolRow { Title = d.Name ?? "—", State = T("Diag.Disk." + d.Status), StateKind = bad ? ToolState.Bad : d.Status == "healthy" ? ToolState.Good : ToolState.None, Warning = bad ? T("Diag.Disk.Backup") : "" };
+            }
+
+            yield return Head("Diag.Drivers");
+            if (drivers?.Count == 0) yield return Good("Diag.Drivers.None");
+            foreach (var d in drivers ?? new DriverProblem[0])
+                yield return new ToolRow { Title = d.Name, Detail = T("Diag.Code", d.Code), Note = T(d.Code == 28 ? "Diag.Code.Missing" : "Diag.Code.Other"), State = T("Diag.Check"), StateKind = ToolState.Warn };
+
+            yield return Head("Diag.Timer");
+            if (timer == null || timer.Count == 0) { yield return new ToolRow { Title = T("Diag.Timer.Not"), Note = T("Diag.Timer.Note") }; yield break; }
+            var best = timer.OrderBy(t => t.SleepMs).First();
+            foreach (var t in timer)
+                yield return new ToolRow
+                {
+                    Title = T("Diag.Timer.Row", Ms(t.RequestedMs, "0.###")), Detail = T("Diag.Timer.Real", Ms(t.RealMs, "0.###")),
+                    State = Ms(t.SleepMs, "0.000") + " ms" + (t == best ? " · " + T("Diag.Timer.Best") : ""), StateKind = t == best ? ToolState.Good : ToolState.None,
+                };
+        }
+
+        void Export()
+        {
+            var path = savePath?.Invoke("OpTicX-diagnostico.txt");
+            if (path == null) return;
+            var s = new StringBuilder("OpTicX " + typeof(DiagnosticsViewModel).Assembly.GetName().Version.ToString(3) + " · " + DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + Environment.NewLine);
+            OpTicX.Engine.Overclock.HardwareInfo hw = null; try { hw = ctx.Hardware?.Read(); } catch (Exception) { }
+            foreach (var l in HomeViewModel.HardwareLines(hw, null).Where(l => l.Value != "—")) s.AppendLine(Loc.Text(l.LabelKey) + ": " + l.Value);
+            foreach (var r in Build()) s.AppendLine(r.IsHeader ? Environment.NewLine + "== " + r.Title : "- " + string.Join(" | ", new[] { r.Title, r.Detail, r.State, r.Warning }.Where(x => !string.IsNullOrEmpty(x))));
+            Message = Reports.Save(path, s.ToString(), Loc);
+        }
+    }
+
+    static class Reports
+    {
+        // Everything that leaves the app as a file goes through the personal-data filter. Returns the message to show.
+        public static string Save(string path, string text, Localizer loc)
+        {
+            try { File.WriteAllText(path, OpTicX.Engine.Tools.Privacy.Clean(text), new UTF8Encoding(true)); return loc.Text("Tool.Exported"); }
+            catch (Exception e) { return string.Format(loc.Text("Tool.Failed"), e.Message); }
+        }
+    }
+
+    public class LogEntry { public DateTime At; public string Action, Source, Key, Change; }
+
+    public class LogViewModel : ToolPageViewModel
+    {
+        const int Shown = 500; // shortcut: the newest 500 matches; add paging if someone needs older ones on screen (the export has them all)
+        static readonly HashSet<string> Known = new HashSet<string> { "apply", "set", "revert", "restore-defaults", "error", "skip", "repair", "clean", "program", "startup" };
+        readonly CliContext ctx;
+        readonly Func<string, string> savePath;
+        readonly Action changed;
+        IReadOnlyList<LogEntry> entries = new LogEntry[0];
+        HashSet<string> canUndo = new HashSet<string>(StringComparer.OrdinalIgnoreCase); // tweak ids and "service:" keys
+
+        public LogViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm, Func<string, string> savePath, Action changed)
+            : base(Page.Log, "System", loc, runner, confirm, "all", "applied", "reverted", "errors") { this.ctx = ctx; this.savePath = savePath; this.changed = changed; }
+
+        public override bool HasSearch => true;
+        public override IReadOnlyList<ToolAction> Actions => new[] { Act("Tool.Refresh", Load), Act("Tool.Export", Export) };
+        protected override void Load() => Run(T("Tool.Loading"), Read);
+
+        void Read()
+        {
+            entries = ctx.LogFile == null || !File.Exists(ctx.LogFile) ? new LogEntry[0] : Parse(File.ReadLines(ctx.LogFile));
+            var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (ctx.Engine != null)
+            {
+                foreach (var t in ctx.Catalog?.Tweaks ?? new List<TweakDefinition>()) try { if (ctx.Engine.HasOriginals(t)) set.Add(t.Id); } catch (Exception) { }
+                foreach (var k in ctx.Engine.SavedKeys(Scope.Machine, "service:")) set.Add(k);
+            }
+            canUndo = set;
+        }
+
+        // "yyyy-MM-dd HH:mm:ss | action | source | key | before -> after"; newest first. Other shapes keep their text.
+        public static IReadOnlyList<LogEntry> Parse(IEnumerable<string> lines)
+        {
+            var list = new List<LogEntry>();
+            foreach (var l in lines)
+            {
+                var p = l.Split(new[] { " | " }, StringSplitOptions.None);
+                if (p.Length < 2 || !DateTime.TryParseExact(p[0], "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var at)) continue;
+                var full = p.Length > 4;
+                list.Add(new LogEntry { At = at, Action = p[1], Source = p.ElementAtOrDefault(2) ?? "", Key = full ? p[3] : "", Change = string.Join(" | ", p.Skip(full ? 4 : 3)) });
+            }
+            list.Reverse();
+            return list;
+        }
+
+        static bool IsApply(LogEntry e) => e.Action == "apply" || e.Action == "set";
+        bool InFilter(LogEntry e) => Filter == "applied" ? IsApply(e) : Filter == "reverted" ? e.Action == "revert" || e.Action == "restore-defaults" : Filter != "errors" || e.Action == "error";
+        IEnumerable<LogEntry> Visible() => entries.Where(e => InFilter(e) && Matches(Name(e), e.Source, e.Key, e.Change));
+
+        TweakDefinition Tweak(LogEntry e) => ctx.Catalog?.Tweaks.FirstOrDefault(t => t.Id == e.Source);
+        string Name(LogEntry e)
+        {
+            var t = Tweak(e);
+            return t != null ? Loc.Pick(t.Name) : e.Source == "services-page" ? e.Key.Replace("service:", "") : string.IsNullOrEmpty(e.Source) ? e.Action : e.Source;
+        }
+
+        protected override IEnumerable<ToolRow> Build()
+        {
+            var undo = new HashSet<string>(); // only the newest entry of each option offers the undo
+            foreach (var e in Visible().Take(Shown))
+            {
+                var t = Tweak(e);
+                var id = !IsApply(e) ? null : t != null ? t.Id : e.Source == "services-page" ? e.Key : null;
+                yield return new ToolRow
+                {
+                    Title = Name(e), Detail = e.At.ToString("g", CultureInfo.CurrentCulture) + (e.Key.Length > 0 ? " · " + e.Key : ""), Note = e.Change,
+                    State = Known.Contains(e.Action) ? T("Log." + e.Action) : e.Action, StateKind = e.Action == "error" ? ToolState.Bad : IsApply(e) ? ToolState.Good : ToolState.None,
+                    Actions = id != null && canUndo.Contains(id) && undo.Add(id) ? new[] { Act("Log.Undo", () => Undo(t, e, id)) } : new ToolAction[0],
+                };
+            }
+        }
+
+        void Undo(TweakDefinition t, LogEntry e, string id)
+        {
+            if (!Ask(T("Log.Undo.Confirm", Name(e)))) return;
+            Run(T("Tool.Working"), () =>
+            {
+                var ok = false;
+                try { if (t != null) ctx.Engine.Revert(t); else ServiceSwitch.Undo(ctx.Engine, ctx.Registry, ctx.Commands, id.Substring(8)); ok = true; }
+                finally { ctx.Activity?.Append(ActivityKind.Revert, Name(e), ok); Read(); }
+            }, () => { changed?.Invoke(); Message = T("Log.Undone"); });
+        }
+
+        void Export()
+        {
+            var path = savePath?.Invoke("OpTicX-registro.txt");
+            if (path == null) return;
+            Message = Reports.Save(path, string.Join(Environment.NewLine, Visible().Select(e =>
+                string.Join(" | ", new[] { e.At.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture), e.Action, e.Source, e.Key, e.Change }.Where(x => x.Length > 0)))), Loc);
+        }
+    }
+}

@@ -14,6 +14,17 @@ items:
     where:
       es: Suele estar en la pantalla principal o en el menú de overclock (AI Tweaker, OC, Tweaker u OC Tweaker).
       en: It is usually on the main screen or in the overclocking menu (AI Tweaker, OC, Tweaker or OC Tweaker).
+    category: memory
+    risk: medium
+    benefit:
+      es: "Más FPS y menos tirones en juegos que dependen del procesador."
+      en: "More FPS and fewer stutters in games limited by the processor."
+    cons:
+      es: "Es un overclock de fábrica: en algún equipo causa reinicios o errores."
+      en: "It is a factory overclock: on some PCs it causes restarts or errors."
+    back:
+      es: "Desactiva el perfil. Si el PC no enciende, borra la CMOS con el botón o el puente de la placa."
+      en: "Turn the profile off. If the PC does not start, clear the CMOS with the button or jumper on the board."
   - id: secure-boot
     name:
       es: Arranque seguro y TPM 2.0
@@ -27,6 +38,17 @@ items:
     where:
       es: Arranque seguro suele estar en Boot o Security. El TPM aparece como fTPM (AMD) o PTT (Intel), en Advanced o Security.
       en: Secure Boot is usually under Boot or Security. The TPM shows up as fTPM (AMD) or PTT (Intel), under Advanced or Security.
+    category: security
+    risk: low
+    benefit:
+      es: "Protege el arranque y te deja jugar a juegos que lo exigen."
+      en: "Protects start-up and lets you play games that require it."
+    cons:
+      es: "Algún Linux o driver antiguo sin firmar no arranca."
+      en: "Some Linux systems or old unsigned drivers do not start."
+    back:
+      es: "Desactívalo en el mismo menú. Si usas BitLocker, ten a mano su clave de recuperación."
+      en: "Turn it off in the same menu. If you use BitLocker, keep its recovery key at hand."
   - id: uefi
     name:
       es: Modo de arranque UEFI
@@ -40,6 +62,17 @@ items:
     where:
       es: En Boot, la opción CSM (o Launch CSM) desactivada significa UEFI.
       en: Under Boot, the CSM (or Launch CSM) option turned off means UEFI.
+    category: boot
+    risk: high
+    benefit:
+      es: "Arranque más rápido, y necesario para el arranque seguro y Resizable BAR."
+      en: "Faster start-up, and required for Secure Boot and Resizable BAR."
+    cons:
+      es: "Cambiarlo con Windows instalado en modo heredado deja el PC sin arrancar."
+      en: "Changing it with Windows installed in legacy mode leaves the PC unable to start."
+    back:
+      es: "Vuelve a activar CSM y el PC arrancará como antes."
+      en: "Turn CSM back on and the PC starts as before."
   - id: virtualization
     name:
       es: Virtualización (VT-x / SVM)
@@ -53,6 +86,17 @@ items:
     where:
       es: Intel Virtualization Technology (VT-x) o SVM Mode (AMD), en Advanced → CPU Configuration.
       en: Intel Virtualization Technology (VT-x) or SVM Mode (AMD), under Advanced → CPU Configuration.
+    category: cpu
+    risk: low
+    benefit:
+      es: "WSL, Docker, emuladores y la integridad de memoria funcionan."
+      en: "WSL, Docker, emulators and memory integrity work."
+    cons:
+      es: "Ninguno apreciable en juegos."
+      en: "None you would notice in games."
+    back:
+      es: "Cámbiala en el mismo menú; no afecta a tus archivos."
+      en: "Change it in the same menu; your files are not affected."
   - id: resizable-bar
     name:
       es: Resizable BAR / Above 4G Decoding
@@ -66,6 +110,17 @@ items:
     where:
       es: Primero Above 4G Decoding y luego Re-Size BAR Support, normalmente en Advanced → PCI Subsystem Settings.
       en: First Above 4G Decoding, then Re-Size BAR Support, usually under Advanced → PCI Subsystem Settings.
+    category: graphics
+    risk: low
+    benefit:
+      es: "Unos pocos FPS más en muchos juegos actuales."
+      en: "A few more FPS in many current games."
+    cons:
+      es: "Algún juego antiguo rinde algo peor."
+      en: "Some older games run slightly worse."
+    back:
+      es: "Desactiva Re-Size BAR y luego Above 4G Decoding."
+      en: "Turn off Re-Size BAR and then Above 4G Decoding."
   - id: bios-update
     name:
       es: Versión de la BIOS
@@ -79,3 +134,326 @@ items:
     where:
       es: La herramienta de actualización está dentro de la BIOS (EZ Flash, M-Flash, Q-Flash o Instant Flash) y lee el archivo desde un USB.
       en: The update tool is inside the BIOS (EZ Flash, M-Flash, Q-Flash or Instant Flash) and reads the file from a USB stick.
+    category: boot
+    risk: medium
+    benefit:
+      es: "Más compatibilidad, estabilidad y seguridad."
+      en: "Better compatibility, stability and security."
+    cons:
+      es: "Un corte de luz a mitad puede dejar la placa inservible, y los ajustes vuelven a fábrica."
+      en: "A power cut halfway can break the board, and settings go back to factory."
+    back:
+      es: "Muchas placas dejan instalar una versión anterior, pero no todas."
+      en: "Many boards let you install an older version, but not all."
+  - id: fans
+    name:
+      es: "Curva de ventiladores"
+      en: "Fan curve"
+    what:
+      es: "Decide a qué temperatura suben los ventiladores."
+      en: "Decides at what temperature the fans speed up."
+    advice:
+      es: "Sube los ventiladores antes si el procesador pasa de 85 °C jugando."
+      en: "Raise the fans earlier if the processor goes over 85 °C while gaming."
+    where:
+      es: "Q-Fan, Smart Fan, Fan Xpert o Hardware Monitor."
+      en: "Q-Fan, Smart Fan, Fan Xpert or Hardware Monitor."
+    category: cpu
+    risk: low
+    benefit:
+      es: "Menos calor y frecuencias más estables."
+      en: "Less heat and steadier clocks."
+    cons:
+      es: "Más ruido."
+      en: "More noise."
+    back:
+      es: "Elige el perfil Standard."
+      en: "Choose the Standard profile."
+  - id: pbo-power-limits
+    name:
+      es: "Límites de potencia (PBO, PL1 y PL2)"
+      en: "Power limits (PBO, PL1 and PL2)"
+    what:
+      es: "Marcan cuánta energía puede usar el procesador y durante cuánto tiempo."
+      en: "They set how much power the processor may use and for how long."
+    advice:
+      es: "Usa los valores oficiales de tu procesador. Súbelos solo si está frío en el análisis de OpTicX."
+      en: "Use the official values of your processor. Raise them only if it is cool in the OpTicX analysis."
+    where:
+      es: "AMD: AMD Overclocking → PBO. Intel: Long y Short Duration Power Limit."
+      en: "AMD: AMD Overclocking → PBO. Intel: Long and Short Duration Power Limit."
+    category: cpu
+    risk: medium
+    benefit:
+      es: "Más frecuencia sostenida con todos los núcleos trabajando."
+      en: "Higher sustained clocks with every core working."
+    cons:
+      es: "Más calor y consumo; en juegos suele notarse poco."
+      en: "More heat and power use; in games the difference is usually small."
+    back:
+      es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
+      en: "Set it back to Auto or load the BIOS factory defaults."
+  - id: prochot
+    name:
+      es: "PROCHOT (protección por calor)"
+      en: "PROCHOT (heat protection)"
+    what:
+      es: "Baja la velocidad del procesador cuando se calienta demasiado."
+      en: "Slows the processor down when it gets too hot."
+    advice:
+      es: "No lo desactives. Si tu PC va lento por PROCHOT, la solución es limpiarlo y mejorar la refrigeración."
+      en: "Do not turn it off. If PROCHOT slows your PC, the fix is cleaning it and improving the cooling."
+    where:
+      es: "CPU Configuration; a veces «BD PROCHOT»."
+      en: "CPU Configuration; sometimes \"BD PROCHOT\"."
+    category: cpu
+    risk: high
+    benefit:
+      es: "Ninguno seguro: solo evita la bajada de velocidad."
+      en: "None that is safe: it only avoids the slowdown."
+    cons:
+      es: "El procesador puede apagarse de golpe o dañarse por calor."
+      en: "The processor may shut down suddenly or be damaged by heat."
+    back:
+      es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
+      en: "Set it back to Auto or load the BIOS factory defaults."
+  - id: t-states
+    name:
+      es: "T-States (freno por temperatura)"
+      en: "T-States (thermal throttling)"
+    what:
+      es: "Pausan el procesador a ratos para que se enfríe."
+      en: "They pause the processor briefly so it cools down."
+    advice:
+      es: "Déjalo en automático"
+      en: "Leave it on Auto"
+    where:
+      es: "CPU Power Management."
+      en: "CPU Power Management."
+    category: cpu
+    risk: high
+    benefit:
+      es: "Ninguno si la temperatura es buena: entonces no actúan."
+      en: "None when temperatures are fine: then they do nothing."
+    cons:
+      es: "Quitas una protección contra el calor."
+      en: "You remove a protection against heat."
+    back:
+      es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
+      en: "Set it back to Auto or load the BIOS factory defaults."
+  - id: c-states
+    name:
+      es: "C-States (reposo del procesador)"
+      en: "C-States (processor idle)"
+    what:
+      es: "Apagan partes del procesador cuando no hay trabajo."
+      en: "They turn parts of the processor off when there is no work."
+    advice:
+      es: "Déjalos en automático. OpTicX tiene una opción parecida en el Catálogo, más fácil de deshacer."
+      en: "Leave them on Auto. OpTicX has a similar option in the Catalog that is easier to undo."
+    where:
+      es: "CPU Power Management o AMD CBS → Global C-state Control."
+      en: "CPU Power Management or AMD CBS → Global C-state Control."
+    category: cpu
+    risk: medium
+    benefit:
+      es: "Algo menos de latencia al despertar."
+      en: "Slightly lower wake-up latency."
+    cons:
+      es: "Más calor y consumo en reposo, y menos turbo con pocos núcleos: puede bajar los FPS."
+      en: "More idle heat and power, and less boost on few cores: it can lower FPS."
+    back:
+      es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
+      en: "Set it back to Auto or load the BIOS factory defaults."
+  - id: s0ix
+    name:
+      es: "PEP y S0ix (suspensión moderna)"
+      en: "PEP and S0ix (modern standby)"
+    what:
+      es: "Dejan el equipo casi apagado al suspender, pero conectado."
+      en: "They keep the PC almost off but connected while asleep."
+    advice:
+      es: "Déjalo en automático"
+      en: "Leave it on Auto"
+    where:
+      es: "ACPI o Power Management, si tu equipo lo muestra."
+      en: "ACPI or Power Management, if your PC shows it."
+    category: power
+    risk: medium
+    benefit:
+      es: "Puede evitar que un portátil se caliente suspendido dentro de la mochila."
+      en: "It may stop a laptop from heating up asleep in a bag."
+    cons:
+      es: "La suspensión puede dejar de funcionar si Windows se instaló con ella."
+      en: "Sleep may stop working if Windows was installed with it."
+    back:
+      es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
+      en: "Set it back to Auto or load the BIOS factory defaults."
+  - id: aspm
+    name:
+      es: "ASPM (ahorro de PCI Express)"
+      en: "ASPM (PCI Express power saving)"
+    what:
+      es: "Baja el consumo de la conexión de la gráfica, el SSD y la red cuando no se usan."
+      en: "Lowers the power of the graphics, SSD and network links when idle."
+    advice:
+      es: "Déjalo en automático. En Energía puedes cambiarlo desde Windows."
+      en: "Leave it on Auto. You can change it from Windows on the Power page."
+    where:
+      es: "Advanced → PCI Express o Onboard Devices."
+      en: "Advanced → PCI Express or Onboard Devices."
+    category: power
+    risk: medium
+    benefit:
+      es: "Puede arreglar cortes de red o de sonido."
+      en: "It may fix network or sound dropouts."
+    cons:
+      es: "Más consumo; un portátil dura menos con batería."
+      en: "More power use; a laptop lasts less on battery."
+    back:
+      es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
+      en: "Set it back to Auto or load the BIOS factory defaults."
+  - id: power-gating
+    name:
+      es: "Power Gating (apagado por zonas)"
+      en: "Power Gating"
+    what:
+      es: "Corta la energía a las partes del chip que no se usan."
+      en: "Cuts power to the parts of the chip not in use."
+    advice:
+      es: "Déjalo en automático"
+      en: "Leave it on Auto"
+    where:
+      es: "Menús avanzados de CPU o de gráfica integrada."
+      en: "Advanced CPU or integrated graphics menus."
+    category: power
+    risk: medium
+    benefit:
+      es: "No hay una mejora demostrada en juegos."
+      en: "No proven gain in games."
+    cons:
+      es: "Más calor y consumo en reposo."
+      en: "More idle heat and power use."
+    back:
+      es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
+      en: "Set it back to Auto or load the BIOS factory defaults."
+  - id: ecc
+    name:
+      es: "ECC (corrección de errores)"
+      en: "ECC (error correction)"
+    what:
+      es: "Detecta y corrige errores de la RAM en módulos que lo admiten."
+      en: "Detects and fixes RAM errors on modules that support it."
+    advice:
+      es: "Si tu RAM es ECC, déjalo activado. Si no lo es, no hace nada."
+      en: "If your RAM is ECC, keep it on. If it is not, it does nothing."
+    where:
+      es: "Advanced → Memory o AMD CBS → UMC."
+      en: "Advanced → Memory or AMD CBS → UMC."
+    category: memory
+    risk: medium
+    benefit:
+      es: "Datos más seguros."
+      en: "Safer data."
+    cons:
+      es: "Pierde un poco de rendimiento. Desactivarlo quita esa protección."
+      en: "Costs a little performance. Turning it off removes that protection."
+    back:
+      es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
+      en: "Set it back to Auto or load the BIOS factory defaults."
+  - id: scrambler
+    name:
+      es: "Memory Scrambler"
+      en: "Memory Scrambler"
+    what:
+      es: "Mezcla los datos que viajan a la RAM para que la señal sea estable."
+      en: "Mixes the data sent to the RAM so the signal stays stable."
+    advice:
+      es: "Déjalo en automático"
+      en: "Leave it on Auto"
+    where:
+      es: "Advanced → Memory Configuration."
+      en: "Advanced → Memory Configuration."
+    category: memory
+    risk: high
+    benefit:
+      es: "No hay una mejora demostrada."
+      en: "No proven gain."
+    cons:
+      es: "Puede causar errores de memoria y archivos dañados."
+      en: "May cause memory errors and damaged files."
+    back:
+      es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
+      en: "Set it back to Auto or load the BIOS factory defaults."
+  - id: self-refresh
+    name:
+      es: "Self Refresh de la RAM"
+      en: "RAM Self Refresh"
+    what:
+      es: "La RAM conserva sus datos sola mientras el equipo descansa."
+      en: "The RAM keeps its own data while the PC rests."
+    advice:
+      es: "Déjalo en automático"
+      en: "Leave it on Auto"
+    where:
+      es: "Advanced → Memory Configuration."
+      en: "Advanced → Memory Configuration."
+    category: memory
+    risk: high
+    benefit:
+      es: "No hay una mejora demostrada en juegos."
+      en: "No proven gain in games."
+    cons:
+      es: "Puede romper la suspensión y causar bloqueos."
+      en: "May break sleep and cause freezes."
+    back:
+      es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
+      en: "Set it back to Auto or load the BIOS factory defaults."
+  - id: type-c
+    name:
+      es: "USB Type-C y Thunderbolt"
+      en: "USB Type-C and Thunderbolt"
+    what:
+      es: "Activa esos puertos y lo que se conecta a ellos."
+      en: "Turns on those ports and what is plugged into them."
+    advice:
+      es: "Apágalo solo si nunca los usas."
+      en: "Turn it off only if you never use them."
+    where:
+      es: "Advanced → Thunderbolt o USB Configuration."
+      en: "Advanced → Thunderbolt or USB Configuration."
+    category: usb
+    risk: medium
+    benefit:
+      es: "Un dispositivo menos que cargar; no da más FPS."
+      en: "One device less to load; it gives no FPS."
+    cons:
+      es: "Dejan de funcionar pantallas, docks, discos y, en algún portátil, la carga."
+      en: "Displays, docks, drives and, on some laptops, charging stop working."
+    back:
+      es: "Actívalo en el mismo menú."
+      en: "Turn it on in the same menu."
+  - id: legacy-usb
+    name:
+      es: "Legacy USB Support"
+      en: "Legacy USB Support"
+    what:
+      es: "Permite usar teclado, ratón y memorias USB antes de que arranque Windows."
+      en: "Lets the keyboard, mouse and USB drives work before Windows starts."
+    advice:
+      es: "NO lo apagues. Sin él puedes quedarte sin teclado en la BIOS y sin poder formatear desde un USB. OpTicX nunca lo cambia."
+      en: "Do NOT turn it off. Without it you may lose the keyboard in the BIOS and be unable to reinstall from a USB drive. OpTicX never changes it."
+    where:
+      es: "Advanced → USB Configuration."
+      en: "Advanced → USB Configuration."
+    category: usb
+    risk: high
+    benefit:
+      es: "Ninguno apreciable."
+      en: "None you would notice."
+    cons:
+      es: "Puedes quedarte sin entrar en la BIOS ni arrancar desde USB."
+      en: "You may be locked out of the BIOS and of starting from USB."
+    back:
+      es: "Actívalo otra vez. Si el teclado no responde, prueba un puerto USB trasero o borra la CMOS."
+      en: "Turn it on again. If the keyboard does not respond, try a rear USB port or clear the CMOS."

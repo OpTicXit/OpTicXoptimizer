@@ -45,14 +45,17 @@ public class BiosTests
         Assert.Equal(BiosState.Unknown, BiosRules.StateOf("resizable-bar", new FirmwareInfo { Uefi = true }, null, Today));
     }
 
-    [Fact] public void BiosContent_Real_LoadsSixItems_WithEsAndEn()
+    [Fact] public void BiosContent_Real_LoadsItems_WithEsAndEn()
     {
         var root = new DirectoryInfo(Directory.GetCurrentDirectory());
         while (root != null && !File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;
         var c = BiosContent.Load(Path.Combine(root.FullName, "catalog-notes", "bios.yml"));
-        Assert.Equal(new[] { "xmp-expo", "secure-boot", "uefi", "virtualization", "resizable-bar", "bios-update" }, c.Items.Select(i => i.Id).ToArray());
+        Assert.Equal(new[] { "xmp-expo", "secure-boot", "uefi", "virtualization", "resizable-bar", "bios-update" }, c.Items.Take(6).Select(i => i.Id).ToArray());
+        Assert.Equal(19, c.Items.Count);
+        Assert.All(c.Items, i => { Assert.Contains(i.Category, new[] { "cpu", "memory", "graphics", "boot", "security", "power", "usb" }); Assert.Contains(i.Risk, new[] { "low", "medium", "high" }); });
+        Assert.StartsWith("NO lo apagues", c.Items.Single(i => i.Id == "legacy-usb").Advice.Es);
         foreach (var i in c.Items)
-            foreach (var t in new[] { i.Name, i.What, i.Advice, i.Where })
+            foreach (var t in new[] { i.Name, i.What, i.Advice, i.Where, i.Benefit, i.Cons, i.Back })
             {
                 Assert.NotNull(t);
                 Assert.False(string.IsNullOrWhiteSpace(t.Es), i.Id);

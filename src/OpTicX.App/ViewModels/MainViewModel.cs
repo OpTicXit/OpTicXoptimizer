@@ -10,12 +10,12 @@ using OpTicX.App.Infrastructure;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Engine;
 using OpTicX.Engine.SystemAccess;
+using OpTicX.Engine.Overclock;
 using OpTicX.Engine.Update;
 
 namespace OpTicX.App.ViewModels
 {
-    // After Settings: sidebar sections shown as «Próximamente» (SoonViewModel).
-    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings, Network, Privacy, Services, Debloat, Monitor, Bios, Cleanup, Diagnostics, Log }
+    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings, Network, Privacy, Services, Debloat, Monitor, Bios, Cleanup, Diagnostics, Log, Programs, Repairs }
 
     public enum SystemState { Stable, Review, Error }
 
@@ -90,6 +90,9 @@ namespace OpTicX.App.ViewModels
             // The tour lives next to the welcome marker; it opens once, after the welcome panel when there is one.
             var guideMarker = string.IsNullOrEmpty(Context?.WelcomeFile) ? null : System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Context.WelcomeFile), "guide-seen.txt");
             Guide = new GuideViewModel(guideMarker, localizer, p => { if (IsLoaded || p == Page.Settings) CurrentPage = p; }, s => Context?.Log?.Invoke(s));
+            userDir = guideMarker == null ? null : System.IO.Path.GetDirectoryName(guideMarker);
+            LoadSeen();
+            News = new NewsViewModel(userDir == null ? null : System.IO.Path.Combine(userDir, "news-seen.txt"), Version, Welcome != null || GuideViewModel.ShouldShow(guideMarker), localizer, OpenUrl, s => Context?.Log?.Invoke(s));
             Settings.ReplayGuide = new RelayCommand(_ => Guide.Open());
             RevertAll = Settings.RevertAll;
             localizer.LanguageChanged += (s, e) => RaiseStatus();
@@ -98,6 +101,49 @@ namespace OpTicX.App.ViewModels
         }
 
         bool guideAfterWelcome;
+        readonly string userDir;
+        public NewsViewModel News { get; }
+
+        static void OpenUrl(string url) { try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose(); } catch (Exception) { } }
+
+        // Asks where to save a report; null = cancelled. Replaced by tests.
+        public Func<string, string> SavePath { get; set; } = name =>
+        {
+            var d = new Microsoft.Win32.SaveFileDialog { FileName = name, DefaultExt = ".txt", Filter = "TXT|*.txt" };
+            return d.ShowDialog() == true ? d.FileName : null;
+        };
+
+        // ---- sidebar badges: "4/12" on pages made of options, «Nuevo» on new pages until they are opened once.
+        static readonly Page[] NewPages = { Page.Privacy, Page.Services, Page.Debloat, Page.Programs, Page.Cleanup, Page.Repairs, Page.Diagnostics, Page.Log };
+        readonly HashSet<Page> seen = new HashSet<Page>();
+        string SeenFile => userDir == null ? null : System.IO.Path.Combine(userDir, "pages-seen.txt");
+        void LoadSeen()
+        {
+            try { if (SeenFile != null && System.IO.File.Exists(SeenFile)) foreach (var l in System.IO.File.ReadAllLines(SeenFile)) if (Enum.TryParse(l, out Page p)) seen.Add(p); }
+            catch (Exception) { }
+        }
+
+        void MarkSeen(Page p)
+        {
+            if (!NewPages.Contains(p) || !seen.Add(p)) return;
+            try { if (SeenFile != null) { System.IO.Directory.CreateDirectory(userDir); System.IO.File.WriteAllLines(SeenFile, seen.Select(x => x.ToString())); } }
+            catch (Exception e) { Context?.Log?.Invoke("pages | " + e.Message); }
+        }
+
+        public IReadOnlyDictionary<Page, string> Badges
+        {
+            get
+            {
+                var d = new Dictionary<Page, string>();
+                if (!IsLoaded) return d;
+                foreach (var p in NewPages) if (!seen.Contains(p)) d[p] = Localizer.Text("Nav.New");
+                void Count(Page p, IEnumerable<TweakRowViewModel> rows) { var l = rows.Where(r => r.HasSwitch).ToList(); if (!d.ContainsKey(p) && l.Count > 0) d[p] = l.Count(r => r.IsOn) + "/" + l.Count; }
+                Count(Page.Catalog, Catalog.Rows);
+                Count(Page.Privacy, Catalog.Rows.Where(r => CatalogSliceViewModel.Belongs(Page.Privacy, r)));
+                Count(Page.Debloat, Catalog.Rows.Where(r => CatalogSliceViewModel.Belongs(Page.Debloat, r)));
+                return d;
+            }
+        }
         public GuideViewModel Guide { get; }
 
         WelcomeViewModel welcome;
@@ -201,7 +247,7 @@ namespace OpTicX.App.ViewModels
             }
         }
 
-        void RaiseStatus() { foreach (var n in new[] { nameof(AppliedCount), nameof(TotalCount), nameof(StatusText), nameof(AppliedOfText), nameof(ActiveProfileText) }) Raise(n); }
+        void RaiseStatus() { foreach (var n in new[] { nameof(AppliedCount), nameof(TotalCount), nameof(StatusText), nameof(AppliedOfText), nameof(ActiveProfileText), nameof(Badges) }) Raise(n); }
 
         string searchText = "";
         public string SearchText { get => searchText; set => Set(ref searchText, value ?? ""); }
@@ -216,7 +262,7 @@ namespace OpTicX.App.ViewModels
         public Page CurrentPage
         {
             get => currentPage;
-            private set { if (Set(ref currentPage, value)) { if (value == Page.Home) home?.Refresh(); RaiseStatus(); Raise(nameof(CurrentContent)); UpdateLive(); } }
+            private set { if (Set(ref currentPage, value)) { MarkSeen(value); if (value == Page.Home) home?.Refresh(); RaiseStatus(); Raise(nameof(CurrentContent)); (CurrentContent as ToolPageViewModel)?.OnShown(); UpdateLive(); } }
         }
 
         // Catalog, Home and Profiles are built on first visit (they read system state) and share the catalog rows.
@@ -276,8 +322,45 @@ namespace OpTicX.App.ViewModels
             else live?.Stop();
         }
 
-        readonly Dictionary<Page, SoonViewModel> soon = new Dictionary<Page, SoonViewModel>();
-        SoonViewModel Soon(Page p) => soon.TryGetValue(p, out var v) ? v : soon[p] = new SoonViewModel(p, Localizer);
+        readonly Dictionary<Page, object> tools = new Dictionary<Page, object>();
+        HomeToolsViewModel homeTools;
+        HomeToolsViewModel HomeTools => homeTools ?? (homeTools = new HomeToolsViewModel(Localizer, confirm, s => Context?.Log?.Invoke(s),
+            new OpTicX.Engine.Tools.WindowsProcessList(), new OpTicX.Engine.Tools.WindowsStartupItems()));
+
+        // Pages built once each; null = not one of these.
+        object Tool(Page p)
+        {
+            if (tools.TryGetValue(p, out var v)) return v;
+            switch (p)
+            {
+                case Page.Privacy: v = new CatalogSliceViewModel(p, Catalog.Rows, Context, Localizer, runner, confirm); break;
+                case Page.Debloat: v = new CatalogSliceViewModel(p, Catalog.Rows, Context, Localizer, runner, confirm, HomeTools); break;
+                case Page.Services: v = new ServicesViewModel(Context, Localizer, runner, confirm); break;
+                case Page.Programs: v = new ProgramsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;
+                case Page.Cleanup: v = new CleanupViewModel(Context, Localizer, runner, confirm); break;
+                case Page.Repairs: v = new RepairsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;
+                case Page.Diagnostics: v = new DiagnosticsViewModel(Context, Localizer, runner, n => SavePath(n)); break;
+                case Page.Log: v = new LogViewModel(Context, Localizer, runner, confirm, n => SavePath(n), () => Catalog.RefreshAll.Execute(null)); break;
+                default: return null;
+            }
+            return tools[p] = v;
+        }
+
+        // Facts Home lists under «Por revisar»: text key, value and the page that helps. Read off the UI thread.
+        IReadOnlyList<ReviewFact> HomeFacts(HardwareInfo hw)
+        {
+            var list = new List<ReviewFact>();
+            try
+            {
+                if (hw != null && hw.Ram.Count > 0 && Context.OverclockContent != null && OpTicX.Engine.Overclock.RamAnalysis.Analyze(hw, Context.OverclockContent).Issues
+                    .Any(i => i == OpTicX.Engine.Overclock.RamIssue.BelowRated || i == OpTicX.Engine.Overclock.RamIssue.BelowPartNumber)) list.Add(new ReviewFact("Ram", "", Page.Overclock));
+            }
+            catch (Exception) { }
+            foreach (var e in Context.Diagnostics?.Errors(7) ?? new OpTicX.Engine.Tools.ErrorGroup[0])
+                if (e.Kind == "gpu-reset" || e.Kind == "power-loss" || e.Kind == "hardware") list.Add(new ReviewFact(e.Kind, e.Count.ToString(), Page.Diagnostics));
+            if (Context.Registry != null && OpTicX.Engine.Tools.PendingRestart.Any(Context.Registry)) list.Add(new ReviewFact("Restart", "", null));
+            return list;
+        }
 
         CatalogViewModel BuildCatalog()
         {
@@ -289,18 +372,17 @@ namespace OpTicX.App.ViewModels
 
         public object CurrentContent =>
             currentPage == Page.Settings ? Settings
-            : SoonViewModel.IsSoon(currentPage) && IsLoaded ? Soon(currentPage)
+            : IsLoaded && Tool(currentPage) is object tool ? tool
             : currentPage == Page.Catalog && IsLoaded ? Catalog
             : currentPage == Page.Home && IsLoaded ? home ?? (home = new HomeViewModel(Catalog.Rows, Context.ProfileFile, Localizer, () => Navigate.Execute(Page.Profiles), OpenReview,
                     live ?? (live = liveFactory()), Context.Activity, Context.Hardware, WindowsName, userName)
-                    { Tools = new HomeToolsViewModel(Localizer, confirm, s => Context?.Log?.Invoke(s), new OpTicX.Engine.Tools.TempCleaner(OpTicX.Engine.Tools.TempCleaner.DefaultFolders()),
-                        new OpTicX.Engine.Tools.WindowsProcessList(), new OpTicX.Engine.Tools.WindowsStartupItems()) })
+                    { Tools = HomeTools, Facts = HomeFacts, Open = p => Navigate.Execute(p) })
             : currentPage == Page.Profiles && IsLoaded ? profiles ?? (profiles = new ProfilesViewModel(Catalog.Rows, Context, runner, Localizer, WindowsName))
             : currentPage == Page.Network && IsLoaded ? network ?? (network = new NetworkViewModel(Catalog.Rows, Localizer, NetworkReader, Pinger,
                     Context.Commands, t => Toast?.Invoke(t)))
             : currentPage == Page.Monitor && IsLoaded ? monitor ?? (monitor = new MonitorViewModel(live ?? (live = liveFactory()), () => Context.System?.TotalRamBytes ?? 0, Localizer))
             : currentPage == Page.Bios && IsLoaded ? bios ?? (bios = new BiosViewModel(Context.Firmware, Context.Hardware, Context.OverclockContent, Context.BiosContent, Context.Commands,
-                    confirm, () => Navigate.Execute(Page.Overclock), Localizer, t => Toast?.Invoke(t), null))
+                    confirm, () => Navigate.Execute(Page.Overclock), Localizer, t => Toast?.Invoke(t), null) { DoneFile = userDir == null ? null : System.IO.Path.Combine(userDir, "bios-done.txt") })
             : currentPage == Page.Mouse && IsLoaded ? mouse ?? (mouse = new MouseTestViewModel(Localizer, s => Context?.Log?.Invoke(s)))
             : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer, null, Analysis))
             : currentPage == Page.Drivers && IsLoaded && Context.DriverStore != null && Context.DriverNotes != null && Context.DriverCleaner != null

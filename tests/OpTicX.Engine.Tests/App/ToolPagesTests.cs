@@ -1,0 +1,164 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Win32;
+using OpTicX.App.Infrastructure;
+using OpTicX.App.ViewModels;
+using OpTicX.Engine.Backup;
+using OpTicX.Engine.Catalog;
+using OpTicX.Engine.Changes;
+using OpTicX.Engine.Engine;
+using OpTicX.Engine.SystemAccess;
+using OpTicX.Engine.Tests.Fakes;
+using OpTicX.Engine.Tools;
+using Xunit;
+
+public class ToolPagesTests : IDisposable
+{
+    class Runner : ICommandRunner { public readonly List<string> Ran = new List<string>(); public int Code; public CommandResult Run(string exe, string args) { Ran.Add(exe + " " + args); return new CommandResult { ExitCode = Code, Output = "" }; } }
+    class Services : IServiceList { public List<ServiceItem> Items = new List<ServiceItem>(); public IReadOnlyList<ServiceItem> List() => Items; }
+    class Diag : IDiagnostics
+    {
+        public IReadOnlyList<ErrorGroup> Errors(int days) => new[] { new ErrorGroup { Kind = "gpu-reset", Count = 2, Last = new DateTime(2026, 1, 2) } };
+        public IReadOnlyList<TimerSample> TimerTest() => new[] { new TimerSample { RequestedMs = 1, RealMs = 1, SleepMs = 1.9 }, new TimerSample { RequestedMs = 0.5, RealMs = 0.5, SleepMs = 1.4 } };
+        public IReadOnlyList<DiskHealth> Disks() => new[] { new DiskHealth { Name = "SSD", Status = "warning" } };
+        public IReadOnlyList<DriverProblem> Drivers() => new[] { new DriverProblem { Name = "Mic of " + Environment.UserName, Code = 28 } };
+    }
+
+    readonly string dir = Path.Combine(Path.GetTempPath(), "opticx-pages-" + Guid.NewGuid().ToString("N"));
+    readonly FakeRegistry reg = new FakeRegistry();
+    readonly Runner run = new Runner();
+    readonly Services services = new Services();
+    readonly CliContext ctx;
+    readonly List<string> asked = new List<string>();
+    bool answer = true;
+
+    public ToolPagesTests()
+    {
+        Directory.CreateDirectory(dir);
+        ctx = new CliContext
+        {
+            Catalog = new Catalog { Tweaks = new List<TweakDefinition>() }, Registry = reg, Commands = run, Services = services, Diagnostics = new Diag(), LogFile = Path.Combine(dir, "log.txt"),
+            Engine = new TweakEngine(new BackupStore(Path.Combine(dir, "m"), Path.Combine(dir, "u")), _ => new List<IChange>(), _ => true, _ => { }),
+        };
+        SynchronizationContext.SetSynchronizationContext(null);
+    }
+    public void Dispose() => Directory.Delete(dir, true);
+    Localizer Loc() => new Localizer(Path.Combine(dir, "l.txt"), new CultureInfo("es-ES"));
+    bool Ask(string t) { asked.Add(t); return answer; }
+    static async Task Show(ToolPageViewModel vm) { vm.OnShown(); await vm.Current; }
+
+    [Fact]
+    public async Task Services_LockedOnesOfferNothing_OthersAskAndCanGoBack()
+    {
+        foreach (var n in new[] { "RpcSs", "Fax" }) reg.SetValue(@"HKLM\SYSTEM\CurrentControlSet\Services\" + n, "Start", 2, RegistryValueKind.DWord);
+        services.Items.Add(new ServiceItem { Name = "RpcSs", DisplayName = "RPC", Start = "auto", Running = true, Level = ServiceLevel.Vital });
+        services.Items.Add(new ServiceItem { Name = "Fax", DisplayName = "Fax", Start = "auto", Level = ServiceLevel.Unknown });
+        var vm = new ServicesViewModel(ctx, Loc(), new OperationRunner(), Ask);
+        await Show(vm);
+        var rpc = vm.Rows.Single(r => r.Id == "RpcSs"); Assert.True(rpc.Locked); Assert.Null(rpc.Options); Assert.Empty(rpc.Actions);
+        ToolRow Fax() => vm.Rows.Single(r => r.Id == "Fax");
+        answer = false; Fax().Option = Fax().Options.Single(o => o.Id == "disabled"); await vm.Current;
+        Assert.Empty(run.Ran); Assert.Equal("auto", Fax().Option.Id); // said no: the list shows the real value again
+        answer = true; var row = Fax(); row.Option = row.Options.Single(o => o.Id == "disabled"); await vm.Current;
+        Assert.Equal("sc.exe config \"Fax\" start= disabled", run.Ran.Single());
+        reg.SetValue(@"HKLM\SYSTEM\CurrentControlSet\Services\Fax", "Start", 4, RegistryValueKind.DWord);
+        Fax().Actions.Single().Command.Execute(null); await vm.Current;
+        Assert.Equal("sc.exe config \"Fax\" start= auto", run.Ran.Last()); Assert.Empty(Fax().Actions);
+        vm.Search = "rp"; Assert.Equal("RpcSs", vm.Rows.Single().Id);
+        vm.Search = ""; vm.SetFilter.Execute("protected"); Assert.Equal("RpcSs", vm.Rows.Single().Id);
+    }
+
+    [Fact]
+    public async Task Cleanup_DeletesOnlyWhatIsChecked_AfterAsking()
+    {
+        var cleaned = new List<string>();
+        CleanArea Area(string id, bool on, string blocked = null) => new CleanArea { Id = id, OnByDefault = on, Blocked = () => blocked, Scan = () => new CleanResult { Files = 2, Bytes = 1 << 20 }, Clean = () => { cleaned.Add(id); return new CleanResult { Files = 2, Bytes = 1 << 20 }; } };
+        ctx.CleanAreas = new[] { Area("temp", true), Area("recycle", false), Area("updates", true, "Clean.Blocked.Restart") };
+        var vm = new CleanupViewModel(ctx, Loc(), new OperationRunner(), Ask);
+        vm.Actions[0].Command.Execute(null); Assert.Empty(asked); // nothing measured yet
+        await Show(vm);
+        answer = false; vm.Actions[0].Command.Execute(null); await vm.Current; Assert.Empty(cleaned); Assert.Single(asked);
+        answer = true; vm.Actions[0].Command.Execute(null); await vm.Current; Assert.Equal(new[] { "temp" }, cleaned);
+        Assert.False(vm.Rows.Single(r => r.Id == "updates").HasCheck);
+        vm.Rows.Single(r => r.Id == "temp").IsChecked = false; vm.Rows.Single(r => r.Id == "recycle").IsChecked = true;
+        vm.Actions[0].Command.Execute(null); await vm.Current; Assert.Equal(new[] { "temp", "recycle" }, cleaned);
+    }
+
+    [Fact]
+    public async Task Programs_InstallsWhatIsChecked_AfterAcceptingTheLicences()
+    {
+        ctx.Programs = new ProgramList { Items = { new ProgramItem { Id = "A.A", Name = "A", Publisher = "P", Url = "https://a.a", Group = "tools", What = new LocalizedText { Es = "a", En = "a" } }, new ProgramItem { Id = "B.B", Name = "B", Publisher = "P", Url = "https://b.b", Group = "tools", What = new LocalizedText { Es = "b", En = "b" } } } };
+        ctx.Winget = new Winget(run, "winget.exe");
+        var vm = new ProgramsViewModel(ctx, Loc(), new OperationRunner(), Ask, _ => { });
+        await Show(vm); run.Ran.Clear();
+        vm.Actions[0].Command.Execute(null); Assert.Empty(asked);
+        vm.Rows.Single(r => r.Id == "B.B").IsChecked = true;
+        answer = false; vm.Actions[0].Command.Execute(null); await vm.Current; Assert.Empty(run.Ran);
+        answer = true; vm.Actions[0].Command.Execute(null); await vm.Current;
+        Assert.Contains("--id B.B --exact", run.Ran.Single()); Assert.False(vm.Rows.Single(r => r.Id == "B.B").HasCheck);
+        ctx.Winget = new Winget(run, null);
+        var none = new ProgramsViewModel(ctx, Loc(), new OperationRunner(), Ask, _ => { }); await Show(none);
+        Assert.Empty(none.Actions); Assert.All(none.Rows.Where(r => !r.IsHeader), r => { Assert.False(r.HasCheck); Assert.Single(r.Actions); });
+    }
+
+    [Fact]
+    public async Task Repairs_AskFirst_AndShowTheResult()
+    {
+        ctx.Repairs = Repairs.All(run, run, reg); run.Code = 3;
+        var vm = new RepairsViewModel(ctx, Loc(), new OperationRunner(), Ask, _ => { });
+        await Show(vm);
+        answer = false; vm.Rows.Single(r => r.Id == "disk-check").Actions[0].Command.Execute(null); await vm.Current; Assert.Empty(run.Ran);
+        answer = true; vm.Rows.Single(r => r.Id == "disk-check").Actions[0].Command.Execute(null); await vm.Current;
+        var row = vm.Rows.Single(r => r.Id == "disk-check"); Assert.Equal(ToolState.Bad, row.StateKind); Assert.Equal("Repair.DiskErrors", row.Warning);
+    }
+
+    [Fact]
+    public async Task Diagnostics_ExportHasNoPersonalData()
+    {
+        var file = Path.Combine(dir, "r.txt");
+        var vm = new DiagnosticsViewModel(ctx, Loc(), new OperationRunner(), _ => file);
+        await Show(vm); vm.Actions[0].Command.Execute(null); await vm.Current;
+        Assert.Contains(vm.Rows, r => r.State.StartsWith((1.4).ToString("0.000", CultureInfo.CurrentCulture)) && r.StateKind == ToolState.Good);
+        vm.Actions[2].Command.Execute(null);
+        var t = File.ReadAllText(file); Assert.Contains("SSD", t); Assert.DoesNotContain("Mic of " + Environment.UserName, t);
+    }
+
+    [Fact]
+    public async Task Log_ReadsFiltersAndUndoes()
+    {
+        reg.SetValue(@"HKLM\SYSTEM\CurrentControlSet\Services\Fax", "Start", 3, RegistryValueKind.DWord);
+        ServiceSwitch.Set(ctx.Engine, reg, run, "Fax", "disabled"); reg.SetValue(@"HKLM\SYSTEM\CurrentControlSet\Services\Fax", "Start", 4, RegistryValueKind.DWord);
+        File.WriteAllLines(ctx.LogFile, new[] { "2026-01-01 10:00:00 | set | services-page | service:Fax | manual -> auto", "broken", "2026-01-01 11:00:00 | set | services-page | service:Fax | manual -> disabled", "2026-01-02 10:00:00 | error | x | boom" });
+        var vm = new LogViewModel(ctx, Loc(), new OperationRunner(), Ask, _ => null, null);
+        await Show(vm);
+        Assert.Equal(3, vm.Rows.Count); Assert.Equal("x", vm.Rows[0].Title);
+        Assert.Single(vm.Rows[1].Actions); Assert.Empty(vm.Rows[2].Actions); // one undo, on the newest
+        vm.SetFilter.Execute("errors"); Assert.Single(vm.Rows); vm.SetFilter.Execute("all");
+        vm.Rows[1].Actions[0].Command.Execute(null); await vm.Current;
+        Assert.Equal("sc.exe config \"Fax\" start= demand", run.Ran.Last()); Assert.Empty(vm.Rows[1].Actions);
+    }
+
+    [Fact]
+    public void News_ShowsOnceAfterAnUpdate_NeverOnANewInstall()
+    {
+        var m = Path.Combine(dir, "news.txt");
+        NewsViewModel Make(string v, bool first = false) => new NewsViewModel(m, v, first, Loc(), _ => { }, null);
+        Assert.False(Make("0.7.0", true).IsOpen); Assert.False(Make("0.7.0").IsOpen);
+        var n = Make("0.8.0"); Assert.True(n.IsOpen); n.DontShowAgain = true; n.Close.Execute(null); Assert.False(n.IsOpen);
+        Assert.False(Make("0.9.0").IsOpen);
+    }
+
+    [Fact]
+    public void HotFor30_NeedsThirtyReadingsInARow()
+    {
+        LiveSample S(double? c) => new LiveSample { Sensors = new SensorSnapshot { CpuTempC = c } };
+        bool Hot(IEnumerable<LiveSample> l) => HomeViewModel.HotFor30(l.ToList(), s => s.Sensors?.CpuTempC, 90);
+        Assert.True(Hot(Enumerable.Repeat(S(91), 30))); Assert.False(Hot(Enumerable.Repeat(S(91), 29)));
+        Assert.False(Hot(Enumerable.Repeat(S(91), 29).Concat(new[] { S(89) }))); Assert.False(Hot(Enumerable.Repeat(S(null), 30))); // no reading is not heat
+    }
+}

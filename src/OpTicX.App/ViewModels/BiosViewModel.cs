@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,7 +13,7 @@ using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.App.ViewModels
 {
-    public class BiosItemRow
+    public class BiosItemRow : ObservableObject
     {
         public string Id { get; set; }
         public string Name { get; set; }
@@ -21,6 +22,15 @@ namespace OpTicX.App.ViewModels
         public string Where { get; set; }
         public BiosState State { get; set; }
         public string StateText { get; set; }
+        public string Category { get; set; }
+        public string Risk { get; set; }
+        public bool IsHighRisk => Risk == "high";
+        public string Benefit { get; set; } = "";
+        public string Cons { get; set; } = "";
+        public string Back { get; set; } = "";
+        bool done;
+        internal Action<BiosItemRow> DoneChanged;
+        public bool Done { get => done; set { if (Set(ref done, value)) DoneChanged?.Invoke(this); } } // the user's own checklist; OpTicX cannot read these settings
         public bool HasGuide => Id == "xmp-expo";
     }
 
@@ -51,8 +61,33 @@ namespace OpTicX.App.ViewModels
             ui = SynchronizationContext.Current;
             RebootToFirmware = new RelayCommand(_ => Reboot(), _ => CanReboot);
             OpenGuide = new RelayCommand(_ => openOverclock?.Invoke());
-            loc.LanguageChanged += (s, e) => Render();
+            SetCategory = new RelayCommand(c => { category = (string)c; Raise(nameof(Category)); Filter(); });
+            loc.LanguageChanged += (s, e) => { Raise(nameof(Categories)); Render(); };
             Load();
+        }
+
+        // ---- search, categories and the «Hecho» checklist
+        readonly HashSet<string> done = new HashSet<string>();
+        string doneFile, search = "", category = "all";
+        IReadOnlyList<BiosItemRow> all = new BiosItemRow[0];
+        public string DoneFile
+        {
+            get => doneFile;
+            set { doneFile = value; try { if (value != null && File.Exists(value)) foreach (var l in File.ReadAllLines(value)) done.Add(l.Trim()); } catch (Exception) { } Render(); }
+        }
+        public string Search { get => search; set { if (Set(ref search, value ?? "")) Filter(); } }
+        public string Category => category;
+        public IReadOnlyList<ToolOption> Categories => new[] { "all" }.Concat(content.Items.Select(i => i.Category).Where(c => c != null).Distinct())
+            .Select(c => new ToolOption { Id = c, Label = loc.Text("Bios.Cat." + c) }).ToList();
+        public ICommand SetCategory { get; }
+        void Filter() => Items = all.Where(i => (category == "all" || i.Category == category)
+            && (search.Length == 0 || new[] { i.Name, i.What, i.Advice, i.Where }.Any(t => t != null && t.IndexOf(search, StringComparison.CurrentCultureIgnoreCase) >= 0))).ToList();
+
+        void MarkDone(BiosItemRow r)
+        {
+            if (r.Done) done.Add(r.Id); else done.Remove(r.Id);
+            if (doneFile == null) return;
+            try { Directory.CreateDirectory(Path.GetDirectoryName(doneFile)); File.WriteAllLines(doneFile, done); } catch (Exception e) { toast?.Invoke(e.Message); }
         }
 
         public RelayCommand RebootToFirmware { get; }
@@ -104,15 +139,17 @@ namespace OpTicX.App.ViewModels
         void Render()
         {
             var now = today();
-            Items = content.Items.Select(i =>
+            all = content.Items.Select(i =>
             {
                 var st = BiosRules.StateOf(i.Id, info, ram, now);
                 return new BiosItemRow
                 {
                     Id = i.Id, Name = loc.Pick(i.Name), What = loc.Pick(i.What), Advice = loc.Pick(i.Advice), Where = loc.Pick(i.Where),
-                    State = st, StateText = loc.Text("Bios.State." + st),
+                    State = st, StateText = loc.Text("Bios.State." + st), Category = i.Category, Risk = i.Risk, Done = done.Contains(i.Id), DoneChanged = MarkDone,
+                    Benefit = i.Benefit == null ? "" : loc.Pick(i.Benefit), Cons = i.Cons == null ? "" : loc.Pick(i.Cons), Back = i.Back == null ? "" : loc.Pick(i.Back),
                 };
             }).ToList();
+            Filter();
             RaiseInfo();
         }
 

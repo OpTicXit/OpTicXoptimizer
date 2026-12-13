@@ -142,19 +142,19 @@ public class MainViewModelTests
     }
 
     [Fact]
-    public void Main_StatusBar_CountsAppliedRows_AndSoonPagesOpen()
+    public void Main_StatusBar_CountsAppliedRows_AndToolPagesOpenOnce()
     {
         var vm = new MainViewModel(() => Ctx(Valid()), Loc());
         Assert.Equal(vm.Catalog.Rows.Count(r => r.IsOn), vm.AppliedCount);
         Assert.Equal(vm.AppliedCount == 0 ? "Bar.None" : "Bar.Applied", vm.StatusText); // keys: the Localizer has no resources here
         Assert.NotNull(vm.RevertAll);
         vm.Navigate.Execute(Page.Privacy);
-        Assert.IsType<SoonViewModel>(vm.CurrentContent);
+        Assert.IsType<CatalogSliceViewModel>(vm.CurrentContent);
         Assert.Same(vm.CurrentContent, ((System.Func<object>)(() => { vm.Navigate.Execute(Page.Home); vm.Navigate.Execute(Page.Privacy); return vm.CurrentContent; }))());
     }
 
     [Fact]
-    public void Main_NotLoaded_SoonPagesDoNotOpen()
+    public void Main_NotLoaded_ToolPagesDoNotOpen()
     {
         var vm = new MainViewModel(() => throw new DirectoryNotFoundException("catalog"), Loc());
         Assert.False(vm.Navigate.CanExecute(Page.Privacy));
@@ -397,8 +397,8 @@ public class MainWindowSmokeTests : System.IDisposable
             Pump();
             var buttons = Descend<System.Windows.Controls.Button>(w).ToList();
             var nav = buttons.Where(b => b.CommandParameter is Page).ToList();
-            Assert.Equal(17, nav.Count); // every Page has its sidebar row (Home's duplicate tool row is gone)
-            foreach (var n in new[] { "Red", "Privacidad", "Servicios", "Debloat", "Monitor en vivo", "BIOS", "Limpieza", "Diagnóstico", "Registro", "Revertir todo", "Plegar o desplegar el menú" })
+            Assert.Equal(19, nav.Count); // every Page has its sidebar row (Home's duplicate tool row is gone)
+            foreach (var n in new[] { "Red", "Privacidad", "Servicios", "Debloat", "Programas", "Arreglos", "Monitor en vivo", "BIOS", "Limpieza", "Diagnóstico", "Registro", "Revertir todo", "Plegar o desplegar el menú" })
                 Assert.Contains(buttons, b => System.Windows.Automation.AutomationProperties.GetName(b) == n);
             Assert.All(nav, b => Assert.False(string.IsNullOrEmpty(System.Windows.Automation.AutomationProperties.GetName(b))));
             Assert.Equal(1280, w.Width);
@@ -413,7 +413,7 @@ public class MainWindowSmokeTests : System.IDisposable
             Assert.Contains("act-ok", all);
             Assert.Contains("Falló", all);
             Assert.Contains("Correcto", all);
-            foreach (var n in new[] { "Analizar", "Limpiar", "Mostrar procesos", "Mostrar programas de inicio" }) // Home tools, no longer placeholders
+            foreach (var n in new[] { "Mostrar procesos" }) // Home tools, no longer placeholders
                 Assert.Contains(buttons, b => System.Windows.Automation.AutomationProperties.GetName(b) == n);
             Assert.DoesNotContain(Descend<OpTicX.App.Controls.PendingCard>(w), c => c.Title == "Gestor de procesos");
             // Catalog page: rendered title, row name, status/risk tags and every filter pill.

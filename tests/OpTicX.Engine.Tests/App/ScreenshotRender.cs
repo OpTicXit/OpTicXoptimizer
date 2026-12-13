@@ -54,7 +54,7 @@ public class ScreenshotRender
             var loc = new Localizer(Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("es-ES"));
             loc.Resource = k => app.TryFindResource(k) as string;
             var counters = new OpTicX.Engine.Tests.Fakes.FakeCounters(); var sensors = new FakeSensors(); System.Action liveTick = null;
-            var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30); c.Firmware = new FakeFirmware(); c.BiosContent = OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(RepoRoot(), "catalog-notes", "bios.yml")); return c; }, loc,
+            var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); FakeTools(c, dir); c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30); c.Firmware = new FakeFirmware(); c.BiosContent = OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(RepoRoot(), "catalog-notes", "bios.yml")); return c; }, loc,
                 liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(counters, () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => { liveTick = a; return new MemoryStream(); }, sensors), userName: "Usuario");
             vm.Settings.UserFolder = @"C:\Users\Usuario\AppData\Local\OpTicXoptimizer"; // neutral, never the real user path
             var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
@@ -94,7 +94,9 @@ public class ScreenshotRender
             }
             vm.Navigate.Execute(Page.Mouse); Wait(600);
             if (vm.CurrentContent is MouseTestViewModel m) { m.ShowCheck = true; m.ButtonDown("Left", 0); m.WheelMoved(120); Wait(600); Shot("raton-chequeo"); m.ShowCheck = false; }
-            vm.Navigate.Execute(Page.Privacy); Wait(600); Shot("pronto");
+            foreach (var kv in new Dictionary<Page, string> { { Page.Privacy, "privacidad" }, { Page.Services, "servicios" }, { Page.Debloat, "debloat" }, { Page.Programs, "programas" }, { Page.Cleanup, "limpieza" },
+                { Page.Repairs, "arreglos" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
+            { vm.Navigate.Execute(kv.Key); Wait(900); Shot(kv.Value); }
             vm.NetworkReader = new FakeNet();
             vm.Navigate.Execute(Page.Network); Wait(900); Shot("red");
             vm.Navigate.Execute(Page.Monitor); Wait(300);
@@ -112,6 +114,40 @@ public class ScreenshotRender
     });
 
     // Fake sensors for the monitor shot: a dedicated GPU with full sensors, an integrated one with temperature only, one disk.
+    class Quiet : OpTicX.Engine.SystemAccess.ICommandRunner { public OpTicX.Engine.SystemAccess.CommandResult Run(string exe, string args) => new OpTicX.Engine.SystemAccess.CommandResult { Output = "" }; }
+    class Still : OpTicX.Engine.Changes.IChange
+    {
+        public bool On;
+        public string Key => "still"; public OpTicX.Engine.Changes.Scope Scope => OpTicX.Engine.Changes.Scope.User; public string AppliedValue => "1"; public string DefaultValue => "0";
+        public bool TargetExists() => true; public string ReadCurrent() => On ? "1" : "0"; public void Write(string value) { }
+    }
+    class FakeServices : OpTicX.Engine.Tools.IServiceList
+    {
+        static OpTicX.Engine.Tools.ServiceItem I(string n, string d, string start, bool on) => new OpTicX.Engine.Tools.ServiceItem { Name = n, DisplayName = d, Start = start, Running = on, Level = OpTicX.Engine.Tools.ServiceRules.Level(n, d) };
+        public IReadOnlyList<OpTicX.Engine.Tools.ServiceItem> List() => new[] { I("bthserv", "Servicio de compatibilidad con Bluetooth", "manual", true), I("RpcSs", "Llamada a procedimiento remoto (RPC)", "auto", true),
+            I("WinDefend", "Servicio de antivirus de Microsoft Defender", "auto", true), I("Fax", "Fax", "manual", false), I("AcmeUpdater", "Acme Updater", "auto", true), I("Spooler", "Cola de impresión", "auto", true) };
+    }
+    class FakeDiag : OpTicX.Engine.Tools.IDiagnostics
+    {
+        public IReadOnlyList<OpTicX.Engine.Tools.ErrorGroup> Errors(int days) => new[] { new OpTicX.Engine.Tools.ErrorGroup { Kind = "gpu-reset", Count = 2, Last = new System.DateTime(2026, 12, 10, 21, 5, 0) } };
+        public IReadOnlyList<OpTicX.Engine.Tools.TimerSample> TimerTest() => new OpTicX.Engine.Tools.TimerSample[0];
+        public IReadOnlyList<OpTicX.Engine.Tools.DiskHealth> Disks() => new[] { new OpTicX.Engine.Tools.DiskHealth { Name = "NVMe 1 TB", Status = "healthy" } };
+        public IReadOnlyList<OpTicX.Engine.Tools.DriverProblem> Drivers() => new OpTicX.Engine.Tools.DriverProblem[0];
+    }
+
+    static void FakeTools(OpTicX.Engine.Engine.CliContext c, string dir)
+    {
+        // The real texts over an engine that never touches the PC.
+        c.Catalog = OpTicX.Engine.Catalog.CatalogLoader.LoadFromDirectory(Path.Combine(RepoRoot(), "catalog"));
+        c.Engine = new OpTicX.Engine.Engine.TweakEngine(new OpTicX.Engine.Backup.BackupStore(Path.Combine(dir, "bm"), Path.Combine(dir, "bu")), t => new List<OpTicX.Engine.Changes.IChange> { new Still { On = t.Id.GetHashCode() % 3 == 0 } }, _ => true, _ => { });
+        var quiet = new Quiet(); var reg = new OpTicX.Engine.Tests.Fakes.FakeRegistry();
+        c.Services = new FakeServices(); c.Diagnostics = new FakeDiag(); c.Repairs = OpTicX.Engine.Tools.Repairs.All(quiet, quiet, reg);
+        c.CleanAreas = OpTicX.Engine.Tools.Cleaner.DefaultAreas(quiet, reg).Select((a, i) => new OpTicX.Engine.Tools.CleanArea { Id = a.Id, OnByDefault = a.OnByDefault, Scan = () => new OpTicX.Engine.Tools.CleanResult { Files = 120 * (i + 1), Bytes = (i + 1) * (310L << 20) }, Clean = () => new OpTicX.Engine.Tools.CleanResult() }).ToList();
+        c.Programs = OpTicX.Engine.Tools.ProgramList.Load(Path.Combine(OutDir(), "..", "..", "catalog-notes", "programs.yml")); c.Winget = new OpTicX.Engine.Tools.Winget(quiet, "winget.exe");
+        c.LogFile = Path.Combine(dir, "fake-log.txt"); Directory.CreateDirectory(dir);
+        File.WriteAllLines(c.LogFile, new[] { "2026-12-10 18:00:00 | apply | game-mode-off | HKCU\\Software\\Microsoft\\GameBar:AutoGameModeEnabled | 1 -> 0", "2026-12-11 19:30:00 | revert | game-mode-off | HKCU\\Software\\Microsoft\\GameBar:AutoGameModeEnabled | 0 -> 1", "2026-12-12 09:10:00 | error | wu-off | sc.exe failed (5)" });
+    }
+
     class FakeSensors : OpTicX.Engine.SystemAccess.ISensorReader
     {
         int i;

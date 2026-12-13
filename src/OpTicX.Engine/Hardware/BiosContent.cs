@@ -18,6 +18,11 @@ namespace OpTicX.Engine.Hardware
         public LocalizedText What { get; set; }
         public LocalizedText Advice { get; set; }
         public LocalizedText Where { get; set; }
+        public string Category { get; set; } // cpu | memory | graphics | boot | security | power | usb
+        public string Risk { get; set; }     // low | medium | high
+        public LocalizedText Benefit { get; set; }
+        public LocalizedText Cons { get; set; }
+        public LocalizedText Back { get; set; }
     }
 
     public class BiosContent

@@ -71,7 +71,6 @@ public class HomeToolsTests : IDisposable
         Assert.False(WindowsProcessList.IsProtected("chrome"));
     }
 
-    class FakeCleaner : ITempCleaner { public int Cleans; public CleanResult Scan() => new CleanResult { Files = 3, Bytes = 3L << 20 }; public CleanResult Clean() { Cleans++; return new CleanResult { Files = 3, Bytes = 3L << 20, Skipped = 1 }; } }
     class FakeProcs : IProcessList { public List<string> Ended = new List<string>(); public IReadOnlyList<ProcessGroup> Top(int n) => new[] { new ProcessGroup { Name = "chrome", Count = 4, MemoryBytes = 2L << 30 } }; public string End(string name) { Ended.Add(name); return null; } }
     class FakeStartup : IStartupItems
     {
@@ -80,23 +79,17 @@ public class HomeToolsTests : IDisposable
         public void SetEnabled(StartupItem i, bool on) { if (Fail) throw new UnauthorizedAccessException("denied"); Sets.Add(i.Name + "=" + on); }
     }
 
-    Localizer Loc() { Directory.CreateDirectory(dir); var l = new Localizer(Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("en-US")); l.Resource = k => k == "Home.Clean.Found" ? "{0}|{1}" : k == "Home.Clean.Done" ? "{0}|{1}" : k; return l; }
+    Localizer Loc() { Directory.CreateDirectory(dir); var l = new Localizer(Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("en-US")); return l; }
 
     [Fact]
-    public async Task Tools_Clean_AsksFirst_AndProcessesEnd_AfterConfirm()
+    public async Task Tools_Processes_EndOnlyAfterConfirm()
     {
-        var answer = false; var cl = new FakeCleaner(); var pr = new FakeProcs();
-        var vm = new HomeToolsViewModel(Loc(), _ => answer, null, cl, pr, new FakeStartup());
-        Assert.False(vm.RunClean.CanExecute(null)); // nothing scanned yet
-        await vm.ScanAsync();
-        Assert.Equal("3|3 MB", vm.CleanText);
-        await vm.CleanAsync(); Assert.Equal(0, cl.Cleans); // said no
-        answer = true;
-        await vm.CleanAsync(); Assert.Equal(1, cl.Cleans);
-        Assert.Equal("3 MB|1", vm.CleanText);
-
+        var answer = false; var pr = new FakeProcs();
+        var vm = new HomeToolsViewModel(Loc(), _ => answer, null, pr, new FakeStartup());
         await vm.LoadProcessesAsync();
         Assert.Equal("chrome (4) · 2.0 GB", vm.ProcessRows.Single().Text);
+        await vm.EndAsync("chrome"); Assert.Empty(pr.Ended); // said no
+        answer = true;
         await vm.EndAsync("chrome");
         Assert.Equal(new[] { "chrome" }, pr.Ended);
     }
@@ -105,7 +98,7 @@ public class HomeToolsTests : IDisposable
     public async Task Tools_Startup_Toggle_WritesAndRollsBackOnError()
     {
         var st = new FakeStartup();
-        var vm = new HomeToolsViewModel(Loc(), _ => true, null, new FakeCleaner(), new FakeProcs(), st);
+        var vm = new HomeToolsViewModel(Loc(), _ => true, null, new FakeProcs(), st);
         await vm.LoadStartupAsync();
         var row = vm.StartupRows.Single();
         row.Enabled = false;

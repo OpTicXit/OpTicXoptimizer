@@ -44,6 +44,26 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
 
+        <!-- Facts worth a look; no score. -->
+        <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="{DynamicResource Home.Review}" Style="{StaticResource CardTitle}" Margin="0,0,0,6"/>
+                <TextBlock Text="{DynamicResource Home.Review.None}" Style="{StaticResource Secondary}" Visibility="{Binding NothingToReview, Converter={StaticResource RowB2V}}"/>
+                <ItemsControl ItemsSource="{Binding Review}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,4">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Padding="12,4" Margin="12,0,0,0" Content="{DynamicResource Home.Review.Open}" Command="{Binding Open}"
+                                        Visibility="{Binding HasPage, Converter={StaticResource RowB2V}}" AutomationProperties.Name="{DynamicResource Home.Review.Open}" AutomationProperties.HelpText="{Binding Text}"/>
+                                <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource State.Warning}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding Text}" Foreground="{StaticResource Text.Primary}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
         <!-- System strip (Hardware Monitor): one cell per fact, read once. -->
         <Border Style="{StaticResource Card}" Margin="0,0,0,16">
             <StackPanel>
@@ -133,7 +153,7 @@
 
         <TextBlock Text="{DynamicResource Home.Tools}" Style="{StaticResource CardTitle}" Margin="0,20,0,8"/>
         <UniformGrid Columns="2" Margin="0,4,0,0">
-            <Border Style="{StaticResource Card}" Margin="0,0,8,16">
+            <Border Style="{StaticResource Card}" Margin="0,0,8,0">
                 <StackPanel>
                     <TextBlock Text="{DynamicResource Home.Tool.Temperature}" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
                     <ItemsControl ItemsSource="{Binding TempLines}">
@@ -141,18 +161,7 @@
                     </ItemsControl>
                 </StackPanel>
             </Border>
-            <Border Style="{StaticResource Card}" Margin="8,0,0,16" DataContext="{Binding Tools}">
-                <StackPanel>
-                    <TextBlock Text="{DynamicResource Home.Tool.Cleaner}" Style="{StaticResource CardTitle}" Margin="0,0,0,4"/>
-                    <TextBlock Text="{DynamicResource Home.Clean.Info}" Style="{StaticResource Secondary}" TextWrapping="Wrap"/>
-                    <TextBlock Text="{Binding CleanText}" Foreground="{StaticResource Text.Primary}" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding ScanClean}" Content="{DynamicResource Home.Clean.Scan}" AutomationProperties.Name="{DynamicResource Home.Clean.Scan}" Margin="0,0,8,0"/>
-                        <Button Style="{StaticResource AccentButton}" Command="{Binding RunClean}" Content="{DynamicResource Home.Clean.Run}" AutomationProperties.Name="{DynamicResource Home.Clean.Run}"/>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-            <Border Style="{StaticResource Card}" Margin="0,0,8,0" DataContext="{Binding Tools}">
+            <Border Style="{StaticResource Card}" Margin="8,0,0,0" DataContext="{Binding Tools}">
                 <StackPanel>
                     <TextBlock Text="{DynamicResource Home.Tool.Processes}" Style="{StaticResource CardTitle}" Margin="0,0,0,4"/>
                     <TextBlock Text="{Binding ProcessText}" Style="{StaticResource Secondary}" TextWrapping="Wrap"/>
@@ -167,27 +176,6 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                     <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding ShowProcesses}" Content="{DynamicResource Home.Proc.Show}" AutomationProperties.Name="{DynamicResource Home.Proc.Show}"/>
-                </StackPanel>
-            </Border>
-            <Border Style="{StaticResource Card}" Margin="8,0,0,0" DataContext="{Binding Tools}">
-                <StackPanel>
-                    <TextBlock Text="{DynamicResource Home.Tool.Startup}" Style="{StaticResource CardTitle}" Margin="0,0,0,4"/>
-                    <TextBlock Text="{Binding StartupText}" Style="{StaticResource Secondary}" TextWrapping="Wrap"/>
-                    <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0">
-                        <ItemsControl ItemsSource="{Binding StartupRows}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <DockPanel Margin="0,2">
-                                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Enabled}" AutomationProperties.Name="{Binding Name}"/>
-                                        <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Text.Primary}">
-                                            <Run Text="{Binding Name, Mode=OneWay}"/> <Run Text="{Binding Where, Mode=OneWay}" Foreground="{StaticResource Text.Secondary}" FontSize="11"/>
-                                        </TextBlock>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
-                    <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding ShowStartup}" Content="{DynamicResource Home.Startup.Show}" AutomationProperties.Name="{DynamicResource Home.Startup.Show}"/>
                 </StackPanel>
             </Border>
         </UniformGrid>

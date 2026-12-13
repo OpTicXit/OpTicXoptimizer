@@ -35,6 +35,17 @@ public class BiosViewModelTests
 
     string[] Calls() => run.Calls.Select(c => c.Key + "|" + c.Value).ToArray();
 
+    [Fact] public void Bios_SearchAndDone_AreKept()
+    {
+        var f = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opticx-" + System.IO.Path.GetRandomFileName(), "done.txt");
+        var vm = Make(new FirmwareInfo { Uefi = true }); vm.DoneFile = f;
+        vm.Items.Single(i => i.Id == "secure-boot").Done = true;
+        vm.Search = "SECURE"; Assert.Equal("secure-boot", vm.Items.Single().Id); Assert.True(vm.Items.Single().Done);
+        var again = Make(new FirmwareInfo { Uefi = true }); again.DoneFile = f;
+        Assert.Equal(new[] { "secure-boot" }, again.Items.Where(i => i.Done).Select(i => i.Id));
+        System.IO.Directory.Delete(System.IO.Path.GetDirectoryName(f), true);
+    }
+
     [Fact] public void Bios_Reboot_Confirmed_RunsShutdownFw()
     {
         var vm = Make(new FirmwareInfo { Uefi = true });

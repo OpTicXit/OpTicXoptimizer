@@ -23,35 +23,28 @@ namespace OpTicX.App.ViewModels
         internal void Show(bool v) { enabled = v; Raise(nameof(Enabled)); }
     }
 
-    /// <summary>The Home page tools: temp file cleanup, top processes and startup programs. Nothing is read until asked.</summary>
+    /// <summary>Top processes (Home) and startup programs (Debloat). Nothing is read until asked.</summary>
     public class HomeToolsViewModel : ObservableObject
     {
         readonly Localizer loc;
         readonly Func<string, bool> confirm;
         readonly Action<string> log;
-        readonly ITempCleaner cleaner;
         readonly IProcessList processes;
         readonly IStartupItems startup;
-        CleanResult found;
-        string cleanText = "", procText = "", startupText = "";
+        string procText = "", startupText = "";
         bool busy;
         IReadOnlyList<ProcessRow> processRows = new ProcessRow[0];
         IReadOnlyList<StartupRow> startupRows = new StartupRow[0];
 
-        public HomeToolsViewModel(Localizer loc, Func<string, bool> confirm, Action<string> log, ITempCleaner cleaner, IProcessList processes, IStartupItems startup)
+        public HomeToolsViewModel(Localizer loc, Func<string, bool> confirm, Action<string> log, IProcessList processes, IStartupItems startup)
         {
-            this.loc = loc; this.confirm = confirm; this.log = log; this.cleaner = cleaner; this.processes = processes; this.startup = startup;
-            ScanClean = new RelayCommand(_ => { var __ = ScanAsync(); }, _ => !busy);
-            RunClean = new RelayCommand(_ => { var __ = CleanAsync(); }, _ => !busy && found?.Files > 0);
+            this.loc = loc; this.confirm = confirm; this.log = log; this.processes = processes; this.startup = startup;
             ShowProcesses = new RelayCommand(_ => { var __ = LoadProcessesAsync(); }, _ => !busy);
             ShowStartup = new RelayCommand(_ => { var __ = LoadStartupAsync(); }, _ => !busy);
         }
 
-        public ICommand ScanClean { get; }
-        public ICommand RunClean { get; }
         public ICommand ShowProcesses { get; }
         public ICommand ShowStartup { get; }
-        public string CleanText { get => cleanText; private set => Set(ref cleanText, value); }
         public string ProcessText { get => procText; private set => Set(ref procText, value); }
         public string StartupText { get => startupText; private set => Set(ref startupText, value); }
         public IReadOnlyList<ProcessRow> ProcessRows { get => processRows; private set => Set(ref processRows, value); }
@@ -67,35 +60,7 @@ namespace OpTicX.App.ViewModels
             finally { busy = false; Requery(); }
         }
 
-        void Requery() { foreach (var c in new[] { ScanClean, RunClean, ShowProcesses, ShowStartup }) (c as RelayCommand)?.RaiseCanExecuteChanged(); }
-
-        // ---- temp files ----
-        public async Task ScanAsync()
-        {
-            if (busy) return;
-            try
-            {
-                found = await Work(() => cleaner.Scan());
-                CleanText = found.Files == 0 ? loc.Text("Home.Clean.Nothing") : string.Format(loc.Text("Home.Clean.Found"), found.Files, Size(found.Bytes));
-            }
-            catch (Exception e) { CleanText = e.Message; }
-            Requery();
-        }
-
-        public async Task CleanAsync()
-        {
-            if (busy || found == null || found.Files == 0) return;
-            if (confirm == null || !confirm(string.Format(loc.Text("Home.Clean.Confirm"), found.Files, Size(found.Bytes)))) return;
-            try
-            {
-                var r = await Work(() => cleaner.Clean());
-                log?.Invoke("clean | temp | " + r.Files + " files, " + r.Bytes + " bytes, " + r.Skipped + " in use");
-                CleanText = string.Format(loc.Text("Home.Clean.Done"), Size(r.Bytes), r.Skipped);
-            }
-            catch (Exception e) { CleanText = e.Message; }
-            found = null;
-            Requery();
-        }
+        void Requery() { foreach (var c in new[] { ShowProcesses, ShowStartup }) (c as RelayCommand)?.RaiseCanExecuteChanged(); }
 
         // ---- processes ----
         public async Task LoadProcessesAsync()

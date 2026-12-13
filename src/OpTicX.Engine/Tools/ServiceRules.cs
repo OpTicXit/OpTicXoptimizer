@@ -96,8 +96,8 @@ namespace OpTicX.Engine.Tools
         // The laptop makers' services control fans, special keys and charging.
         static readonly Regex Maker = new Regex("armoury|asus|rog |msi |dragon|omen|hp |hotkey|lenovo|legion|vantage|acer|predator|nitro|dell|alienware|gigabyte|aorus|razer|fan|thermal|intel.*(dptf|dynamic tuning)",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-        static readonly LocalizedText MakerNote = L("Es del fabricante del equipo: puede controlar los ventiladores, las teclas especiales o la carga.",
-            "It comes from the PC maker: it may control fans, special keys or charging.");
+        static readonly LocalizedText MakerNote = L("Pueden fallar los ventiladores, las teclas especiales o la carga: es del fabricante del equipo.",
+            "Fans, special keys or charging may fail: it comes from the PC maker.");
 
         // "CDPUserSvc_3f2a1" -> "CDPUserSvc": per-user copies follow their template.
         static readonly Regex UserCopy = new Regex("^(.+)_[0-9a-f]{4,}$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);

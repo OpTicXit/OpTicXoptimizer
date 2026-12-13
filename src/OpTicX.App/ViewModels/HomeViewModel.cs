@@ -19,6 +19,16 @@ namespace OpTicX.App.ViewModels
     /// <summary>One Home arc card: temperature when a sensor gives it, otherwise usage.</summary>
     public class Meter { public string Title { get; set; } public string Model { get; set; } public double Value { get; set; } public string Big { get; set; } public string Unit { get; set; } public string Caption { get; set; } public string Label => string.IsNullOrEmpty(Unit) ? Big : Big + " " + Unit; }
 
+    public class ReviewFact
+    {
+        public ReviewFact(string key, string value, Page? page) { Key = key; Value = value; Page = page; }
+        public string Key { get; }
+        public string Value { get; }
+        public Page? Page { get; }
+    }
+
+    public class ReviewLine { public string Text { get; set; } public ICommand Open { get; set; } public bool HasPage { get; set; } }
+
     public class HomeViewModel : ObservableObject
     {
         readonly IReadOnlyList<TweakRowViewModel> rows;
@@ -52,7 +62,7 @@ namespace OpTicX.App.ViewModels
             meters = BuildMeters(null, null, 0, null, loc.Text);
             ChangeProfile = new RelayCommand(_ => goToProfiles());
             Optimize = new RelayCommand(_ => { if (profileId != null) openReview(profileId); else goToProfiles(); });
-            loc.LanguageChanged += (s, e) => { Raise(nameof(ProfileLabel)); Raise(nameof(GaugeCaption)); Raise(nameof(Greeting)); Raise(nameof(StateText)); };
+            loc.LanguageChanged += (s, e) => { Raise(nameof(ProfileLabel)); Raise(nameof(GaugeCaption)); Raise(nameof(Greeting)); Raise(nameof(StateText)); BuildReview(); };
             Live.Sampled += (s, e) => OnUi(ApplySample);
             system = BuildSystem(null);
             var done = new TaskCompletionSource<bool>();
@@ -114,7 +124,41 @@ namespace OpTicX.App.ViewModels
         public IReadOnlyList<string> TempLines { get => tempLines; private set => Set(ref tempLines, value); }
         public HomeToolsViewModel Tools { get; set; }
 
-        public void OnShown() { Live.Start(); Refresh(); }
+        // ---- «Por revisar»: facts only, never a score and never a suggestion to turn something risky on.
+        public Func<HardwareInfo, IReadOnlyList<ReviewFact>> Facts { get; set; }
+        public Action<Page> Open { get; set; }
+        IReadOnlyList<ReviewFact> facts = new ReviewFact[0];
+        IReadOnlyList<ReviewLine> review = new ReviewLine[0];
+        string reviewSig;
+        public IReadOnlyList<ReviewLine> Review { get => review; private set { if (Set(ref review, value)) Raise(nameof(NothingToReview)); } }
+        public bool NothingToReview => review.Count == 0;
+        public Task FactsLoaded { get; private set; } = Task.FromResult(0);
+
+        void LoadFacts()
+        {
+            if (Facts == null) return;
+            FactsLoaded = SystemLoaded.ContinueWith(_ => { try { return Facts(lastHw); } catch (Exception) { return new ReviewFact[0]; } }, TaskScheduler.Default)
+                .ContinueWith(t => OnUi(() => { facts = t.Result; BuildReview(); }), TaskScheduler.Default);
+        }
+
+        // 30 one-second samples in a row at or over the limit.
+        public static bool HotFor30(IReadOnlyList<LiveSample> last, Func<LiveSample, double?> temp, double limit) => last.Count >= 30 && last.All(s => temp(s) >= limit);
+
+        void BuildReview()
+        {
+            var all = new List<ReviewFact>();
+            var last = Live.Recent(30);
+            if (HotFor30(last, s => s.Sensors?.CpuTempC, 90)) all.Add(new ReviewFact("CpuHot", last[last.Count - 1].Sensors.CpuTempC.Value.ToString("0", Inv), Page.Monitor));
+            if (HotFor30(last, s => s.Sensors?.Gpus?.Max(g => g.TempC), 85)) all.Add(new ReviewFact("GpuHot", last[last.Count - 1].Sensors.Gpus.Max(g => g.TempC).Value.ToString("0", Inv), Page.Monitor));
+            foreach (var d in Drives.Where(d => d.TotalBytes > 0 && d.FreeBytes * 10 < d.TotalBytes)) all.Add(new ReviewFact("Disk", d.Name, Page.Cleanup));
+            all.AddRange(facts);
+            var sig = loc.Language + string.Join("|", all.Select(f => f.Key + f.Value));
+            if (sig == reviewSig) return; // called every second
+            reviewSig = sig;
+            Review = all.Select(f => new ReviewLine { Text = string.Format(loc.Text("Home.Review." + f.Key), f.Value), HasPage = f.Page.HasValue, Open = new RelayCommand(_ => { if (f.Page.HasValue) Open?.Invoke(f.Page.Value); }) }).ToList();
+        }
+
+        public void OnShown() { Live.Start(); Refresh(); LoadFacts(); }
         public void OnHidden() => Live.Stop();
 
         void ApplySample()
@@ -128,6 +172,7 @@ namespace OpTicX.App.ViewModels
             GpuText = l?.Gpu == null ? Dash : l.Gpu.Value.ToString("0", Inv) + " %";
             TempLines = SensorLines.Temps(l?.Sensors, loc.Text);
             Meters = BuildMeters(l, lastHw, totalRam, Drives.FirstOrDefault(d => d.Name != null && d.Name.StartsWith("C", StringComparison.OrdinalIgnoreCase)), loc.Text);
+            BuildReview();
             RamText = l?.AvailableRam == null || totalRam <= 0 ? Dash : (Clamp(1 - (double)l.AvailableRam.Value / totalRam) * 100).ToString("0", Inv) + " %";
         }
 
