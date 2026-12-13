@@ -16,7 +16,8 @@ namespace OpTicX.Engine.Catalog
     // balanced|high-performance|power-saver or GUID
     public class PowerSchemeSpec { public string Applied { get; set; } public string Default { get; set; } }
     // Mode: ac|dc
-    public class PowerSettingSpec { public string Subgroup { get; set; } public string Setting { get; set; } public string Mode { get; set; } public string Scheme { get; set; } public bool Optional { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    // ForThisPc: PowerLimits replaced Applied with this PC's value, which may be the Windows one.
+    public class PowerSettingSpec { [YamlDotNet.Serialization.YamlIgnore] public bool ForThisPc { get; set; } public string Subgroup { get; set; } public string Setting { get; set; } public string Mode { get; set; } public string Scheme { get; set; } public bool Optional { get; set; } public string Applied { get; set; } public string Default { get; set; } }
 
     // One change per Enum\<Enumerator>\*\* instance whose Service is in Services, or (ClassGuid set) whose ClassGUID matches. Target: instance (default) | driver (Control\Class\<Driver>). Kind: dword|binary.
     public class DeviceSpec { public string Enumerator { get; set; } public List<string> Services { get; set; } public string ClassGuid { get; set; } public string Target { get; set; } public string Subkey { get; set; } public string Name { get; set; } public string Kind { get; set; } public string Applied { get; set; } public string Default { get; set; } public bool OnlyIfPresent { get; set; } }

@@ -104,6 +104,29 @@ namespace OpTicX.Engine.Tests
             PowerLimits.ApplyTo(cat, PowerColumn.ColdDesktop, null); Assert.Equal("0", spec.Applied);
         }
 
+        // 0.7.0 refused to open: on these PCs the best value is the Windows one, and the validator took it for a catalog mistake.
+        [Theory]
+        [InlineData(PowerColumn.ColdDesktop)]
+        [InlineData(PowerColumn.WarmDesktop)]
+        [InlineData(PowerColumn.Laptop)]
+        [InlineData(PowerColumn.Hot)]
+        public void RealCatalog_IsValidOnEveryKindOfPc(PowerColumn column)
+        {
+            var root = new DirectoryInfo(AppContext.BaseDirectory); while (!File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;
+            var cat = OpTicX.Engine.Catalog.CatalogLoader.LoadFromDirectory(Path.Combine(root.FullName, "catalog"));
+            var specs = cat.Tweaks.SelectMany(t => t.Changes ?? new System.Collections.Generic.List<OpTicX.Engine.Catalog.ChangeSpec>()).Select(c => c.PowerSetting).Where(s => s != null).ToList();
+            // Windows' value: unknown, the same as the catalog default, or anything else.
+            foreach (var windows in new Func<string, string, uint?>[] { null, (g, s) => uint.Parse(specs.First(x => x.Setting == s).Default), (g, s) => 0, (g, s) => 100 })
+            {
+                PowerLimits.ApplyTo(cat, column, windows);
+                Assert.Empty(OpTicX.Engine.Catalog.CatalogValidator.Validate(cat));
+                Assert.True(new OpTicX.App.ViewModels.MainViewModel(() => new OpTicX.Engine.Engine.CliContext { Catalog = cat }, new OpTicX.App.Infrastructure.Localizer(Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName(), "language.txt"), new System.Globalization.CultureInfo("en-US"))).IsLoaded);
+            }
+            // The same value written in the catalog file is still a mistake.
+            var bad = specs.First(x => x.Setting.StartsWith("36687f9e")); bad.ForThisPc = false; bad.Applied = bad.Default;
+            Assert.Single(OpTicX.Engine.Catalog.CatalogValidator.Validate(cat));
+        }
+
         [Fact]
         public void Store_ExpiresByAge_HardwareAndDamage()
         {

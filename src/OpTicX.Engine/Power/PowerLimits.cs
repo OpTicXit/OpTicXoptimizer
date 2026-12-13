@@ -48,7 +48,10 @@ namespace OpTicX.Engine.Power
         {
             foreach (var s in catalog.Tweaks.SelectMany(t => t.Changes ?? new List<Catalog.ChangeSpec>()).Select(c => c.PowerSetting).Where(s => s != null && s.Scheme == "opticx" && s.Mode == "ac"))
                 if (TryGet(s.Setting, column, out var v))
+                {
                     s.Applied = (v ?? windowsAc?.Invoke(s.Subgroup, s.Setting))?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? s.Default;
+                    s.ForThisPc = true;
+                }
         }
     }
 }

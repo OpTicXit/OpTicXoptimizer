@@ -253,7 +253,7 @@ namespace OpTicX.App.ViewModels
         public string SearchText { get => searchText; set => Set(ref searchText, value ?? ""); }
 
         // Error beats Review beats Stable; read from the shared catalog rows (built on first read, only once loaded).
-        public SystemState State => !IsLoaded ? SystemState.Stable
+        public SystemState State => !IsLoaded ? SystemState.Error
             : Catalog.Rows.Any(r => r.Status == RowStatus.Error) ? SystemState.Error
             : Catalog.Rows.Any(r => r.Status == RowStatus.RevertedByWindows) ? SystemState.Review : SystemState.Stable;
         public int NotificationCount => (Updates?.HasUpdate == true ? 1 : 0) + (!IsLoaded ? 0 : Catalog.Rows.Count(r => r.Status == RowStatus.Error || r.Status == RowStatus.RevertedByWindows));

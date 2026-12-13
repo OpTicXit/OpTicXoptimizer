@@ -114,7 +114,7 @@ public class MainViewModelTests
         var t = Valid(); t.Name.Es = null;
         var vm = new MainViewModel(() => Ctx(t), Loc());
         Assert.False(vm.IsLoaded);
-        Assert.NotEmpty(vm.LoadErrors);
+        Assert.NotEmpty(vm.LoadErrors);  Assert.Equal(SystemState.Error, vm.State);
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public class MainViewModelTests
     {
         var vm = new MainViewModel(() => new CliContext { Catalog = new Catalog() }, Loc());
         Assert.False(vm.IsLoaded);
-        Assert.NotEmpty(vm.LoadErrors);
+        Assert.NotEmpty(vm.LoadErrors);  Assert.Equal(SystemState.Error, vm.State);
     }
 
     [Fact]

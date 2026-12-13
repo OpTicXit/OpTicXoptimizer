@@ -194,7 +194,7 @@ namespace OpTicX.Engine.Catalog
                     if (string.IsNullOrEmpty(applied) || string.IsNullOrEmpty(def)) err("change missing applied/default");
                     else if (!valueOk(applied) || !valueOk(def)) err(valueError + " (applied '" + applied + "', default '" + def + "')");
                     // power-attributes has no default of its own.
-                    else if (applied == def && c.PowerAttributes == null) err("applied equals default for '" + key + "': the change does nothing");
+                    else if (applied == def && c.PowerAttributes == null && c.PowerSetting?.ForThisPc != true) err("applied equals default for '" + key + "': the change does nothing");
 
                     if (tweakKeys.Add(key))
                     {
