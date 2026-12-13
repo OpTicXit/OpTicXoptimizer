@@ -27,7 +27,7 @@ namespace OpTicX.App.ViewModels
     {
         const string AfterburnerUrl = "https://www.msi.com/Landing/afterburner/graphics-cards";
         static readonly string[] ControlIds = { "CoreBoost", "MemoryBoost", "CoreClock", "MemoryClock", "PowerLimit", "ThermalLimit" };
-        enum StepMode { None, Testing, Next, Battery, AllStable }
+        enum StepMode { None, Testing, Next, Battery, AllStable, AtLimit }
 
         // Everything read from the PC; filled off the UI thread, shown on it (so no localized text is made while reading).
         class Scan
@@ -62,8 +62,12 @@ namespace OpTicX.App.ViewModels
         IReadOnlyList<MacmGpu> gpus = new MacmGpu[0];
 
         public OverclockViewModel(CliContext ctx, OperationRunner runner, Localizer loc, Func<string, bool> confirm, Func<bool> onBattery,
-            Action<string> openUrl, Action<string> startProcess, Action openPower = null, Func<string> findAfterburner = null, LiveReadings live = null)
+            Action<string> openUrl, Action<string> startProcess, Action openPower = null, Func<string> findAfterburner = null, LiveReadings live = null, AnalysisViewModel analysis = null, Action openBios = null)
         {
+            Analysis = analysis;
+            if (analysis != null) analysis.Changed += () => { var __ = AnalyzeAsync(false); };
+            passLimit = new RelayCommand(_ => PassLimit_(), _ => stepMode == StepMode.AtLimit && !runner.IsBusy);
+            raiseRam = new RelayCommand(_ => RaiseRam_(openBios), _ => CanRaiseRam);
             Live = live; ui = SynchronizationContext.Current;
             if (live != null) live.Sampled += (s, e) => OnUi(ApplySample);
             this.ctx = ctx; this.runner = runner; this.loc = loc; this.confirm = confirm; this.onBattery = onBattery;
@@ -95,6 +99,56 @@ namespace OpTicX.App.ViewModels
                 runner.PropertyChanged += whenIdle;
             }
         }
+
+        readonly RelayCommand passLimit, raiseRam;
+        public AnalysisViewModel Analysis { get; }
+        public ICommand PassLimit => passLimit;
+        public bool ShowPassLimit => stepMode == StepMode.AtLimit;
+        public string LimitReason => selectedGpu == null || ctx.GpuStepper?.Thermal == null ? ""
+            : loc.Text(ctx.GpuStepper.RecentErrors ? "Overclock.Limit.Errors" : "Overclock.Limit." + (ctx.Analysis?.Gpu ?? OpTicX.Engine.Analysis.ThermalState.NoData));
+
+        // Past the limit only by hand, knowing it is a guess no longer.
+        void PassLimit_()
+        {
+            var g = selectedGpu;
+            if (g == null || confirm == null || !confirm(loc.Text("Overclock.Limit.Confirm"))) return;
+            ctx.GpuStepper.GoPastLimit(g.GpuId);
+            RenderGpu();
+        }
+
+        // RAM: OpTicX cannot write the BIOS. It remembers the speed, sends the user to the BIOS page and checks when they come back.
+        public ICommand RaiseRam => raiseRam;
+        public bool CanRaiseRam => scan != null && !scan.Hw.IsLaptop && scan.Ram.Issues.Any(i => i == RamIssue.BelowRated || i == RamIssue.BelowPartNumber);
+        string ramCheck = "";
+        public string RamCheckText { get => ramCheck; private set => Set(ref ramCheck, value); }
+
+        void RaiseRam_(Action openBios)
+        {
+            try
+            {
+                if (ctx.RamTargetFile != null)
+                {
+                    (ctx.EnsureDataDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(ctx.RamTargetFile));
+                    File.WriteAllText(ctx.RamTargetFile, scan.Ram.ConfiguredMts.ToString(Inv));
+                }
+            }
+            catch (Exception e) { ctx.Log?.Invoke("error | ram target | " + e.Message); }
+            openBios?.Invoke();
+        }
+
+        // Only after a restart: before it the speed cannot have changed.
+        static string RamResult(string file, int nowMts, DateTime bootUtc, Localizer loc)
+        {
+            try
+            {
+                if (file == null || nowMts <= 0 || !File.Exists(file) || File.GetLastWriteTimeUtc(file) > bootUtc || !int.TryParse(File.ReadAllText(file), out var before)) return "";
+                if (nowMts <= before) return string.Format(loc.Text("Overclock.Ram.Same"), nowMts);
+                return string.Format(loc.Text("Overclock.Ram.Raised"), before, nowMts);
+            }
+            catch (Exception) { return ""; }
+        }
+        static DateTime BootUtc() => DateTime.UtcNow - TimeSpan.FromMilliseconds(GetTickCount64());
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern ulong GetTickCount64();
 
         // ---- live panels (the one LiveReadings is owned by MainViewModel, which starts/stops it) ----
         const string Dash = "—";
@@ -236,6 +290,7 @@ namespace OpTicX.App.ViewModels
             s.Snap = ctx.Macm?.Read() ?? new MacmSnapshot { State = MacmState.NotRunning };
             if (s.Snap.State != MacmState.Ready || ctx.GpuStepper == null) return;
 
+            ctx.GpuStepper.RefreshLimits();
             s.Crashes = ctx.GpuStepper.CheckCrashes(s.Snap.Gpus);
             // A crashed GPU keeps its crash handling and message; the others are checked for a restart and for the battery.
             var others = s.Snap.Gpus.Where(g => !s.Crashes.Any(c => c.Key == g.GpuId)).ToList();
@@ -296,6 +351,8 @@ namespace OpTicX.App.ViewModels
             RamGuide = hw.IsLaptop ? Guide("ram-laptop", null) : platform == null ? "" : Guide(ram + brand, ram + "generic");
 
             RamText = RamLine(hw, s.Ram, gb);
+            RamCheckText = RamResult(ctx.RamTargetFile, s.Ram.ConfiguredMts, BootUtc(), loc);
+            Raise(nameof(CanRaiseRam)); raiseRam.RaiseCanExecuteChanged();
             var issues = s.Ram.Issues.Select(i => string.Format(loc.Text("Overclock.RamIssue." + i), s.Ram.PartNumberMts, s.Ram.ConfiguredMts)).ToList();
             if (s.SysMain) issues.Add(loc.Text("Overclock.SysMainLowRam"));
             RamIssues = issues;
@@ -361,7 +418,7 @@ namespace OpTicX.App.ViewModels
                 foreach (var id in ControlIds)
                 {
                     if ((id == "CoreBoost" && plainCore) || (id == "CoreClock" && !plainCore) || (id == "MemoryBoost" && plainMemory) || (id == "MemoryClock" && !plainMemory)) continue;
-                    GpuRows.Add(new GpuControlRowViewModel(id, g.Control(id), loc));
+                    GpuRows.Add(new GpuControlRowViewModel(id, g.Control(id), loc, g.Control(id)?.Available == true ? ctx.GpuStepper?.Limit(g, id) : null));
                 }
                 // Reads the state file: only when no operation is running (the language handler skips the GPU part while busy).
                 if (!runner.IsBusy)
@@ -370,7 +427,8 @@ namespace OpTicX.App.ViewModels
             }
             else { stepMode = StepMode.None; hasProposal = false; hasOriginals = false; stepValues = new Dictionary<string, int>(); }
             StepText = StepLine();
-            RaiseCommands();
+            Raise(nameof(ShowPassLimit)); Raise(nameof(LimitReason));
+            RaiseCommands(); passLimit.RaiseCanExecuteChanged();
         }
 
         void EvaluateStep(MacmGpu g)
@@ -383,6 +441,7 @@ namespace OpTicX.App.ViewModels
             stepValues = testing != null ? testing.Values : next?.Values ?? new Dictionary<string, int>();
             stepMode = testing != null ? StepMode.Testing : next != null ? StepMode.Next
                 : scan.Battery ? StepMode.Battery
+                : ctx.GpuStepper.StoppedByLimit(g, scan.Hw.IsLaptop, scan.Battery) ? StepMode.AtLimit
                 : st.Steps.Any(x => x.Status == StepStatus.Stable) ? StepMode.AllStable : StepMode.None;
         }
 
@@ -394,6 +453,7 @@ namespace OpTicX.App.ViewModels
                 case StepMode.Testing: return string.Format(loc.Text("Overclock.Step.Testing"), values);
                 case StepMode.Next: return string.Format(loc.Text("Overclock.Step.Next"), values);
                 case StepMode.Battery: return loc.Text("Overclock.Step.Battery");
+                case StepMode.AtLimit: return loc.Text("Overclock.Step.AtLimit");
                 case StepMode.AllStable: return loc.Text("Overclock.Step.AllStable");
                 default: return selectedGpu == null ? "" : loc.Text("Overclock.Step.None");
             }
@@ -515,7 +575,7 @@ namespace OpTicX.App.ViewModels
             var r = MacmApplyResult.NotAvailable;
             var startup = StartupApply.Unknown;
             // The option may have been turned on since the last read: look again right before writing.
-            if (await Op(() => { startup = ReadStartup(scan.Exe); if (startup != StartupApply.On) r = ctx.GpuStepper.ApplyNext(g, scan.Hw.IsLaptop, onBattery(), startup); }))
+            if (await Op(() => { startup = ReadStartup(scan.Exe); if (startup != StartupApply.On) { ctx.GpuStepper.RefreshLimits(); r = ctx.GpuStepper.ApplyNext(g, scan.Hw.IsLaptop, onBattery(), startup); } }))
                 Summary = startup == StartupApply.On ? loc.Text("Overclock.Startup.On") : Describe(r);
             await AnalyzeAsync(false);
         }

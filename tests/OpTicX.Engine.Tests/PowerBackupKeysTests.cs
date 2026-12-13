@@ -15,7 +15,7 @@ namespace OpTicX.Engine.Tests
             Assert.Null(PowerBackupKeys.ChangeFor(key, new FakeCommandRunner(), new FakeRegistry()));
         }
 
-        [Fact] public void PowerBackupKeys_SavedSkipsSchemeKeys()
+        [Fact] public void PowerBackupKeys_NamedPlansGoBackFirst()
         {
             var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opticx-" + System.Guid.NewGuid().ToString("N"));
             System.IO.Directory.CreateDirectory(dir);
@@ -26,7 +26,7 @@ namespace OpTicX.Engine.Tests
                 store.SaveIfAbsent(OpTicX.Engine.Changes.Scope.Machine, "power-setting:opticx:" + G, "5");
                 store.SaveIfAbsent(OpTicX.Engine.Changes.Scope.Machine, "power-setting:" + G, "5");
                 var e = new OpTicX.Engine.Engine.TweakEngine(store, t => new OpTicX.Engine.Changes.IChange[0], t => true, x => { }, () => false);
-                Assert.Equal(new[] { "power-setting:" + G }, PowerBackupKeys.Saved(e));
+                Assert.Equal(new[] { "power-setting:opticx:" + G, "power-setting:" + G }, PowerBackupKeys.Saved(e));
             }
             finally { System.IO.Directory.Delete(dir, true); }
         }

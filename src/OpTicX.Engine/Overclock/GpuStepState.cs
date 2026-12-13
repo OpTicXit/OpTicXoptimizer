@@ -24,6 +24,7 @@ namespace OpTicX.Engine.Overclock
         public List<GpuStep> Steps { get; set; } = new List<GpuStep>();
         public bool CoreDone { get; set; }
         public bool MemoryDone { get; set; }
+        public bool PastLimit { get; set; } // the user chose to go past the OpTicXit limit
     }
 
     public class StepProposal

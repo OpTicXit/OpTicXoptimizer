@@ -73,13 +73,14 @@ public class PowerViewModelTests : IDisposable
         public OpTicX.Engine.Overclock.HardwareInfo Read() => Info;
     }
 
-    PowerViewModel Vm(OperationRunner r = null, OpTicX.Engine.Overclock.IHardwareSource hw = null)
+    PowerViewModel Vm(OperationRunner r = null, OpTicX.Engine.Overclock.IHardwareSource hw = null, OpTicX.Engine.Analysis.ThermalState? cpu = null)
     {
         var ctx = new CliContext
         {
             Engine = new TweakEngine(backup, t => new IChange[0], t => true, log.Add, () => false),
             Registry = reg, Commands = cmd, Log = log.Add, Hardware = hw,
         };
+        if (cpu.HasValue) ctx.UseAnalysis(new OpTicX.Engine.Analysis.PcAnalysis { Cpu = cpu.Value });
         return new PowerViewModel(reader, PowerNotes.Load(notesFile), ctx, r ?? runner, loc);
     }
 
@@ -402,7 +403,7 @@ public class PowerViewModelTests : IDisposable
     public void Recommended_Analyze_ShowsPlan_WritesNothing_UntilConfirmed()
     {
         File.WriteAllText(notesFile, RecommendNotes);
-        var v = Vm(hw: new FakeHardware { Info = Pc(false) });
+        var v = Vm(hw: new FakeHardware { Info = Pc(false) }, cpu: OpTicX.Engine.Analysis.ThermalState.Cold);
         v.ApplyRecommended.Execute(null);
         Assert.True(v.ShowRecommendConfirm);
         Assert.Equal(2, v.RecommendCount);
@@ -411,16 +412,17 @@ public class PowerViewModelTests : IDisposable
         Assert.Contains("4 Power.RamGb", v.RecommendAnalysis);
         Assert.Contains("USB selective suspend: Enabled → Disabled", v.RecommendChanges);
         Assert.Contains("Minimum cores: 50 % → 100 %", v.RecommendChanges);
-        Assert.Equal(new[] { "Boost mode: Power.SkipInvalid" }, v.RecommendSkipped);
+        Assert.Empty(v.RecommendSkipped); // boost is already at 2
         Assert.Empty(cmd.Calls);
 
-        cmd.Default = new CommandResult { ExitCode = 0, Output = "0x00000000 0x00000001 0x00000001" };
+        cmd.Default = new CommandResult { ExitCode = 0, Output = "381b4222-f694-41f0-9685-ff5bb260df2e " + PowerSchemeChange.OpticxGuid + " 0x00000000 0x00000001 0x00000001" };
         v.ConfirmRecommended.Execute(null);
         Assert.False(v.ShowRecommendConfirm);
-        Assert.Contains(cmd.Calls, c => c.Value == "/setacvalueindex SCHEME_CURRENT " + SubUsb + " " + SetUsb + " 0");
-        Assert.Contains(cmd.Calls, c => c.Value == "/setacvalueindex SCHEME_CURRENT " + SubCpu + " " + SetMin + " 100");
+        Assert.Contains(cmd.Calls, c => c.Value == "/setactive " + PowerSchemeChange.OpticxGuid);
+        Assert.Contains(cmd.Calls, c => c.Value == "/setacvalueindex " + PowerSchemeChange.OpticxGuid + " " + SubUsb + " " + SetUsb + " 0");
+        Assert.Contains(cmd.Calls, c => c.Value == "/setacvalueindex " + PowerSchemeChange.OpticxGuid + " " + SubCpu + " " + SetMin + " 100");
         Assert.DoesNotContain(cmd.Calls, c => c.Value.StartsWith("/setdcvalueindex"));
-        Assert.True(backup.TryGet(Scope.Machine, "power-setting:" + SubCpu + ":" + SetMin + ":ac", out _)); // «Restaurar todo» can undo it
+        Assert.True(backup.TryGet(Scope.Machine, "power-setting:opticx:" + SubCpu + ":" + SetMin + ":ac", out _)); // «Restaurar todo» can undo it
     }
 
     [Fact]
@@ -431,13 +433,29 @@ public class PowerViewModelTests : IDisposable
         v.ApplyRecommended.Execute(null);
         Assert.Contains("Power.Laptop", v.RecommendAnalysis);
         Assert.Equal(1, v.RecommendCount);
-        Assert.Contains("Minimum cores: Power.SkipLaptop", v.RecommendSkipped);
+        Assert.Contains("Minimum cores: Power.SkipUnknown", v.RecommendSkipped); // no reading on a laptop = hot: Windows' value, unknown here
+    }
+
+    [Fact]
+    public void WindowsOption_GoesToBalanced_WithItsOwnBackup()
+    {
+        reader.Items[2].AcWindows = 5;
+        var v = Vm(hw: new FakeHardware { Info = Pc(false) });
+        v.ApplyRecommended.Execute("windows");
+        Assert.Equal(new[] { "Minimum cores: 50 % → 5 %" }, v.RecommendChanges);
+        cmd.Default = new CommandResult { ExitCode = 0, Output = PowerSchemeChange.OpticxGuid + " 381b4222-f694-41f0-9685-ff5bb260df2e 0x00000000 0x00000001 0x00000001" };
+        v.ConfirmRecommended.Execute(null);
+        Assert.Contains(cmd.Calls, c => c.Value == "/setactive " + PowerSchemeChange.BalancedGuid);
+        Assert.Contains(cmd.Calls, c => c.Value == "/setacvalueindex " + PowerSchemeChange.BalancedGuid + " " + SubCpu + " " + SetMin + " 5");
+        Assert.True(backup.TryGet(Scope.Machine, "power-setting:balanced:" + SubCpu + ":" + SetMin + ":ac", out _));
+        Assert.True(backup.TryGet(Scope.Machine, "power-scheme", out _));
     }
 
     [Fact]
     public void Recommended_NothingToChange_ShowsMessage_AndCannotConfirm()
     {
         File.WriteAllText(notesFile, SetUsb + ":\n  apply: { ac: 1 }\n");
+        foreach (var i in reader.Items) i.Scheme = PowerSchemeChange.OpticxGuid;
         var v = Vm();
         v.ApplyRecommended.Execute(null);
         Assert.True(v.NothingToRecommend);

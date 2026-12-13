@@ -92,7 +92,7 @@ namespace OpTicX.App.ViewModels
         }
 
         PowerSettingChange PowerChange(string mode) => new PowerSettingChange(
-            new PowerSettingSpec { Subgroup = Info.SubgroupGuid, Setting = Info.SettingGuid, Mode = mode }, ctx.Commands);
+            new PowerSettingSpec { Scheme = PowerBackupKeys.SchemeName(Info.Scheme), Subgroup = Info.SubgroupGuid, Setting = Info.SettingGuid, Mode = mode }, ctx.Commands);
 
         Task Change(string mode, uint value)
         {

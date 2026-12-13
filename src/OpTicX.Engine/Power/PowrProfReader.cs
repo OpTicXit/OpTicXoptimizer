@@ -125,7 +125,7 @@ namespace OpTicX.Engine.Power
                         catch (Exception e) { errs.Add("subgroup " + sub + ": " + e.Message); continue; }
                         foreach (var set in settings)
                         {
-                            try { result.Add(ReadSetting(pins, sp, personality, subp, sub, subName, set, errs)); }
+                            try { Add(result, active, ReadSetting(pins, sp, personality, subp, sub, subName, set, errs)); }
                             catch (Exception e) { errs.Add("setting " + set + ": " + e.Message); }
                         }
                     }
@@ -133,6 +133,24 @@ namespace OpTicX.Engine.Power
             }
             finally { if (active != IntPtr.Zero) LocalFree(active); }
             return result;
+        }
+
+        static void Add(List<PowerSettingInfo> result, IntPtr scheme, PowerSettingInfo s)
+        {
+            s.Scheme = ((Guid)Marshal.PtrToStructure(scheme, typeof(Guid))).ToString();
+            s.AcWindows = WindowsAc(s.SubgroupGuid, s.SettingGuid);
+            result.Add(s);
+        }
+
+        /// <summary>The plugged-in value Windows ships for the Balanced plan; null when it has none. Read-only.</summary>
+        public static uint? WindowsAc(string subgroup, string setting)
+        {
+            try
+            {
+                using (var pins = new Pins())
+                    return PowerReadACDefaultIndex(IntPtr.Zero, pins.Of(Personalities[2]), pins.Of(new Guid(subgroup)), pins.Of(new Guid(setting)), out var v) == ERROR_SUCCESS ? v : (uint?)null;
+            }
+            catch (Exception) { return null; }
         }
 
         // Defaults need a scheme personality. Built-in plans accept their own GUID; custom plans (Ultimate, OEM,

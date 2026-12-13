@@ -66,6 +66,7 @@
     <!-- One catalog row (switch, details, revert); shared by the Catalog and the Network page. -->
     <BooleanToVisibilityConverter x:Key="RowB2V"/>
     <Style x:Key="ReasonText" TargetType="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap"/>
         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
         <Setter Property="Margin" Value="0,4,0,0"/>
         <Setter Property="Visibility" Value="Collapsed"/>

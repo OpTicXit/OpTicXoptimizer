@@ -59,11 +59,35 @@ namespace OpTicX.Engine.Tests
             var p = s.Next(Gpu(v), false, false);
             Assert.Equal(StepKind.Limits, p.Kind);
             Assert.Equal(120, p.Values["PowerLimit"]);
-            Assert.Equal(90, p.Values["ThermalLimit"]);
+            Assert.False(p.Values.ContainsKey("ThermalLimit")); // the temperature limit is never raised
             Assert.Equal(MacmApplyResult.Applied, s.ApplyNext(Gpu(v), false, false, StartupApply.Off));
             Assert.Equal(120, v.GetEntry(0, PowerCur));
-            Assert.Equal(90, v.GetEntry(0, ThermalCur));
+            Assert.Equal(83, v.GetEntry(0, ThermalCur));
             Assert.Equal(StepStatus.Testing, s.State("VEN_10DE&DEV_25A2").Steps.Single().Status);
+        }
+
+        [Theory]
+        [InlineData(OpTicX.Engine.Analysis.ThermalState.Hot)]
+        [InlineData(OpTicX.Engine.Analysis.ThermalState.NoData)]
+        public void Limits_HotOrNotMeasured_StaysAtFactory_UntilTheUserPassesThem(OpTicX.Engine.Analysis.ThermalState gpu)
+        {
+            var v = FakeMacmView.Valid();
+            var s = Stepper(v); s.Thermal = () => gpu; s.RefreshLimits();
+            var g = Gpu(v);
+            Assert.Equal(g.PowerLimit.Default, s.Limit(g, "PowerLimit")); Assert.Equal(g.CoreBoost.Default, s.Limit(g, "CoreBoost"));
+            Assert.Null(s.Next(g, false, false)); Assert.True(s.StoppedByLimit(g, false, false));
+            s.GoPastLimit(g.GpuId);
+            Assert.NotNull(s.Next(g, false, false)); Assert.False(s.StoppedByLimit(g, false, false));
+        }
+
+        [Fact]
+        public void Limits_NeverPassTheCardRange()
+        {
+            var v = FakeMacmView.Valid();
+            var s = Stepper(v); s.Thermal = () => OpTicX.Engine.Analysis.ThermalState.Cold; s.RefreshLimits();
+            var g = Gpu(v);
+            foreach (var k in new[] { "CoreBoost", "MemoryBoost", "PowerLimit", "ThermalLimit" }) Assert.InRange(s.Limit(g, k), g.Control(k).Default, g.Control(k).Max);
+            Assert.True(s.Limit(g, "CoreBoost") <= 150000);
         }
 
         [Fact]

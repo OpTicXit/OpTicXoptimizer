@@ -38,6 +38,7 @@ namespace OpTicX.Engine.Engine
         public global::OpTicX.Engine.Hardware.BiosContent BiosContent;
         public MacmClient Macm;
         public GpuStepper GpuStepper;
+        public string RamTargetFile; // RAM speed before the user went to the BIOS to raise it
         public string BootGuardFile; // result of the last --boot-guard run
         public string DesktopDir; // where --finish writes the install notes
         public InstallNotesText NotesText;
@@ -45,6 +46,9 @@ namespace OpTicX.Engine.Engine
         public OpTicX.Engine.Wallpaper.WallpaperStore Wallpaper; // optional: OpTicX wallpaper and the user's previous one
         public string WallpaperSource; // folder with the three official wallpapers (next to the exe)
         public string WelcomeFile; // per-user marker --finish leaves for the app's welcome panel
+        public OpTicX.Engine.Analysis.AnalysisStore Analyses; // optional: the last load test of this PC
+        public OpTicX.Engine.Analysis.PcAnalysis Analysis { get; private set; } // null = never measured, or expired
+        public Func<string, string, uint?> WindowsAc; // Windows' own plugged-in value of a power setting
         public string ReapplyFile; // last version that applied the profile (see ProfileReapply)
 
         static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer");
@@ -53,6 +57,14 @@ namespace OpTicX.Engine.Engine
         public static readonly string DefaultBootGuardFile = Path.Combine(DataDir, "boot-guard.txt");
         public static readonly string DefaultReapplyFile = Path.Combine(DataDir, "reapplied.txt");
         public static readonly string DefaultWelcomeFile = Path.Combine(OpTicX.Engine.Wallpaper.WallpaperStore.DefaultUserDir, "welcome.txt");
+
+        // The limits of this PC: profiles, the playbook and the Power page all use them.
+        public PowerColumn PowerColumn => PowerLimits.Column(Analysis, System?.IsLaptop ?? false);
+        public void UseAnalysis(OpTicX.Engine.Analysis.PcAnalysis a)
+        {
+            Analysis = a;
+            if (Catalog != null) PowerLimits.ApplyTo(Catalog, PowerColumn, WindowsAc);
+        }
 
         // Minimal context for --boot-guard: no catalog, no WMI.
         public static CliContext ForBootGuard() => new CliContext
@@ -73,11 +85,14 @@ namespace OpTicX.Engine.Engine
             var factory = new ChangeFactory(registry, commands, new ComTaskScheduler(), new TrustedInstallerRunner());
             var sys = SystemInfo.Detect();
             var notesDir = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(catalogDir.TrimEnd('\\', '/'))), "catalog-notes");
-            return new CliContext
+            CliContext ctx = null;
+            ctx = new CliContext
             {
                 Catalog = CatalogLoader.LoadFromDirectory(catalogDir),
                 System = sys,
-                Engine = new TweakEngine(BackupStore.CreateDefault(), factory.Create, t => Compatibility.IsCompatible(t, sys), log),
+                Engine = new TweakEngine(BackupStore.CreateDefault(), factory.Create, t => Compatibility.IsCompatible(t, sys)
+                    // Never turn CPU idle states off on a PC that already runs hot; what is already on can still be seen and undone.
+                    && (t.Id != "cpu-idle-off" || ctx.PowerColumn != PowerColumn.Hot || ctx.Engine.HasOriginals(t)), log),
                 CreateRestorePoint = RestorePoint.TryCreate,
                 ProfileFile = Path.Combine(dir, "profile.txt"),
                 SessionFile = DefaultSessionFile,
@@ -96,7 +111,11 @@ namespace OpTicX.Engine.Engine
                 WallpaperSource = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "wallpaper"),
                 WelcomeFile = DefaultWelcomeFile,
                 ReapplyFile = DefaultReapplyFile,
+                Analyses = new OpTicX.Engine.Analysis.AnalysisStore(Path.Combine(dir, "analysis.json"), SecureDataDirectory.Ensure),
+                WindowsAc = PowrProfReader.WindowsAc,
             }.WithDrivers(registry, notesDir).WithOverclock(notesDir);
+            ctx.UseAnalysis(ctx.Analyses.Load(() => OpTicX.Engine.Analysis.PcAnalysis.HardwareId(ctx.Hardware.Read()), DateTime.UtcNow));
+            return ctx;
         }
 
         // Drivers screen pieces. Own runner: exporting a big GPU package can take far longer than the shared 120 s default.
@@ -117,7 +136,8 @@ namespace OpTicX.Engine.Engine
             Firmware = new global::OpTicX.Engine.Hardware.WindowsFirmwareSource(Registry ?? new WindowsRegistry());
             BiosContent = global::OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(notesDir, "bios.yml"));
             Macm = new MacmClient(() => MappedMacmView.TryOpen(), Log);
-            GpuStepper = new GpuStepper(Macm, new EventLogStability(Log), Path.Combine(DataDir, "overclock-state.yml"), Log, () => DateTime.UtcNow);
+            GpuStepper = new GpuStepper(Macm, new EventLogStability(Log), Path.Combine(DataDir, "overclock-state.yml"), Log, () => DateTime.UtcNow) { Thermal = () => Analysis?.Gpu ?? OpTicX.Engine.Analysis.ThermalState.NoData };
+            RamTargetFile = Path.Combine(DataDir, "ram-target.txt");
             return this;
         }
     }

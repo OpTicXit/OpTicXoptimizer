@@ -5,12 +5,15 @@ profiles: [seguro, competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 conditions: [laptop-warn]
-name:     { es: "Plan de energía de alto rendimiento de OpTicX", en: "OpTicX high performance power plan" }
-does:     { es: "Activa el plan «OpTicX Alto rendimiento», una copia del plan Alto rendimiento de Windows (o de Equilibrado si tu PC no lo tiene): el procesador se mantiene a toda velocidad y con sus núcleos despiertos.", en: "Switches to the 'OpTicX High performance' plan, a copy of the Windows High performance plan (or of Balanced if your PC doesn't have it): the processor stays at full speed with its cores awake." }
+name:     { es: "OpTicXit Power plan", en: "OpTicXit Power plan" }
+does:     { es: "Activa el plan «OpTicXit Power plan» con los valores calculados para tu PC: al máximo si se mantiene frío y más suaves si se calienta o es un portátil. «Analizar mi PC», en Energía, afina el cálculo. Solo cambia los valores con el PC enchufado.", en: "Switches to the «OpTicXit Power plan» with values worked out for your PC: full speed if it stays cool, gentler if it runs hot or is a laptop. «Analyze my PC», on the Power page, fine-tunes them. Only changes plugged-in values." }
 benefit:  { es: "El procesador mantiene mejor su velocidad durante la partida.", en: "The processor holds its speed better while you play." }
 tradeoff: { es: "Más consumo y temperatura; en portátiles, menos batería.", en: "Higher power use and heat; on laptops, shorter battery life." }
 type: toggle
 changes:
   - power-scheme: { applied: opticx, default: balanced }
+  # applied is replaced by this PC's value (PowerLimits)
+  - power-setting: { scheme: opticx, mode: ac, subgroup: 54533251-82be-4824-96c1-47b60b740d00, setting: 893dee8e-2bef-41e0-89c6-b55d0929964c, applied: '100', default: '5' }
+  - power-setting: { scheme: opticx, mode: ac, subgroup: 54533251-82be-4824-96c1-47b60b740d00, setting: be337238-0d82-4146-a960-4f3749d470c7, optional: true, applied: '2', default: '1' }
 evidence: { status: pending, notes: "" }
 sources: ["https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options"]

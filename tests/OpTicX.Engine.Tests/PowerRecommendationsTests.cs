@@ -32,7 +32,7 @@ namespace OpTicX.Engine.Tests
             var p = PowerRecommendations.Build(new[]
             {
                 Range("a", 4), Opts("b", 0, 0, 2, 4), Opts("c", 0, 0, 1), Range("d", 1), Range("e", 0), Opts("f", 3, 0, 3), Range("zz", 1),
-            }, Notes(Yaml), isLaptop: false);
+            }, Notes(Yaml), PowerColumn.ColdDesktop);
             Assert.Equal(new[] { "a:100", "b:2", "c:1" }, p.Changes.Select(c => c.Setting.SettingGuid + ":" + c.Value));
             Assert.Equal(new[] { "e:invalid" }, p.Skipped.Select(s => s.Setting.SettingGuid + ":" + s.Reason));
             Assert.Equal(1, p.AlreadySet);
@@ -41,7 +41,7 @@ namespace OpTicX.Engine.Tests
         [Fact]
         public void Laptop_UsesLaptopValue_OrSkips()
         {
-            var p = PowerRecommendations.Build(new[] { Range("a", 4), Opts("b", 0, 0, 2, 4), Opts("c", 0, 0, 1) }, Notes(Yaml), isLaptop: true);
+            var p = PowerRecommendations.Build(new[] { Range("a", 4), Opts("b", 0, 0, 2, 4), Opts("c", 0, 0, 1) }, Notes(Yaml), PowerColumn.Laptop);
             Assert.Equal(new[] { "a:100", "b:4" }, p.Changes.Select(c => c.Setting.SettingGuid + ":" + c.Value));
             Assert.Equal(new[] { "c:laptop" }, p.Skipped.Select(s => s.Setting.SettingGuid + ":" + s.Reason));
         }
@@ -49,7 +49,7 @@ namespace OpTicX.Engine.Tests
         [Fact]
         public void OptionNotListedOnThisPc_IsSkipped()
         {
-            var p = PowerRecommendations.Build(new[] { Opts("b", 0, 0, 1) }, Notes(Yaml), isLaptop: false);
+            var p = PowerRecommendations.Build(new[] { Opts("b", 0, 0, 1) }, Notes(Yaml), PowerColumn.WarmDesktop);
             Assert.Empty(p.Changes);
             Assert.Equal("invalid", p.Skipped.Single().Reason);
         }

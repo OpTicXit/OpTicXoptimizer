@@ -249,8 +249,22 @@ namespace OpTicX.App.ViewModels
         public void PauseLive() { paused = true; UpdateLive(); }
         public void ResumeLive() { paused = false; UpdateLive(); }
 
+        // One load test for Power and Overclock. A new result changes what profiles would write, so the catalog is read again.
+        AnalysisViewModel analysis;
+        AnalysisViewModel Analysis
+        {
+            get
+            {
+                if (analysis != null) return analysis;
+                analysis = new AnalysisViewModel(Context, Localizer, confirm, liveFactory);
+                analysis.Changed += () => Catalog.RefreshAll.Execute(null);
+                return analysis;
+            }
+        }
+
         void UpdateLive()
         {
+            if (paused || (currentPage != Page.Power && currentPage != Page.Overclock)) analysis?.OnHidden();
             var wanted = !paused && (currentPage == Page.Home || currentPage == Page.Overclock || currentPage == Page.Monitor);
             if (wanted)
             {
@@ -288,12 +302,12 @@ namespace OpTicX.App.ViewModels
             : currentPage == Page.Bios && IsLoaded ? bios ?? (bios = new BiosViewModel(Context.Firmware, Context.Hardware, Context.OverclockContent, Context.BiosContent, Context.Commands,
                     confirm, () => Navigate.Execute(Page.Overclock), Localizer, t => Toast?.Invoke(t), null))
             : currentPage == Page.Mouse && IsLoaded ? mouse ?? (mouse = new MouseTestViewModel(Localizer, s => Context?.Log?.Invoke(s)))
-            : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer))
+            : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer, null, Analysis))
             : currentPage == Page.Drivers && IsLoaded && Context.DriverStore != null && Context.DriverNotes != null && Context.DriverCleaner != null
                 ? drivers ?? (drivers = new DriversViewModel(Context.DriverStore, Context.DriverNotes, Context.DriverCleaner, runner, Localizer, confirm))
             : currentPage == Page.Overclock && IsLoaded && Context.Hardware != null && Context.OverclockContent != null
                 ? overclock ?? (overclock = new OverclockViewModel(Context, runner, Localizer, confirm, PowerStatus.OnBattery,
-                    url => Process.Start(url), path => Process.Start(path), () => Navigate.Execute(Page.Power), null, live ?? (live = liveFactory())))
+                    url => Process.Start(url), path => Process.Start(path), () => Navigate.Execute(Page.Power), null, live ?? (live = liveFactory()), Analysis, () => Navigate.Execute(Page.Bios)))
             : null;
     }
 }

@@ -15,11 +15,12 @@ namespace OpTicX.Engine.Changes
 
         public PowerSettingChange(PowerSettingSpec spec, ICommandRunner runner) { _spec = spec; _runner = runner; }
 
-        public string Key { get { return "power-setting:" + (Opticx ? "opticx:" : "") + _spec.Subgroup + ":" + _spec.Setting + ":" + _spec.Mode; } }
+        public string Key { get { return "power-setting:" + (_spec.Scheme == null ? "" : _spec.Scheme + ":") + _spec.Subgroup + ":" + _spec.Setting + ":" + _spec.Mode; } }
         public Scope Scope { get { return Scope.Machine; } }
         public string AppliedValue { get { return _spec.Applied; } }
         public string DefaultValue { get { return _spec.Default; } }
         public bool TargetExists() { return true; }
+        public bool Readable() { try { ReadCurrent(); return true; } catch (InvalidOperationException) { return false; } }
 
         string Powercfg(string args)
         {
@@ -28,18 +29,19 @@ namespace OpTicX.Engine.Changes
             return r.Output ?? "";
         }
 
-        // Scheme null = the active scheme; "opticx" = the fixed OpTicX scheme.
+        // Scheme null = the active scheme; "opticx" = the fixed OpTicX scheme; "balanced" = Windows' own.
         bool Opticx
         {
             get
             {
                 if (_spec.Scheme == null) return false;
                 if (_spec.Scheme == "opticx") return true;
+                if (_spec.Scheme == "balanced") return false;
                 throw new ArgumentException("Unknown power setting scheme: " + _spec.Scheme);
             }
         }
 
-        string Target { get { return Opticx ? PowerSchemeChange.OpticxGuid : "SCHEME_CURRENT"; } }
+        string Target { get { return Opticx ? PowerSchemeChange.OpticxGuid : _spec.Scheme == "balanced" ? PowerSchemeChange.BalancedGuid : "SCHEME_CURRENT"; } }
 
         bool IsAc
         {
@@ -88,9 +90,9 @@ namespace OpTicX.Engine.Changes
             // The value is written: a failed re-apply must not throw, or Apply's rollback would drop a valid backup.
             try
             {
-                if (!Opticx) Powercfg("/setactive SCHEME_CURRENT");
-                // Re-apply only when OpTicX is already the active plan; never switch the user's own plan.
-                else if (PowerSchemeChange.ActiveGuid(_runner) == PowerSchemeChange.OpticxGuid) Powercfg("/setactive " + PowerSchemeChange.OpticxGuid);
+                if (_spec.Scheme == null) Powercfg("/setactive SCHEME_CURRENT");
+                // Re-apply only when that plan is already the active one; never switch the user's own plan.
+                else if (PowerSchemeChange.ActiveGuid(_runner) == Target) Powercfg("/setactive " + Target);
             }
             catch (InvalidOperationException) { }
         }

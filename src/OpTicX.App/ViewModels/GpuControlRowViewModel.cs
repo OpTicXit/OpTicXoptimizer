@@ -8,13 +8,14 @@ namespace OpTicX.App.ViewModels
     public class GpuControlRowViewModel
     {
         // The page never lists a plain clock next to its boost control, so there is no shadowed case here.
-        public GpuControlRowViewModel(string id, GpuControl c, Localizer loc)
+        public GpuControlRowViewModel(string id, GpuControl c, Localizer loc, int? limit = null)
         {
             Id = id;
             Name = loc.Text("Overclock.Control." + id);
             IsAvailable = c != null && c.Available;
             if (!IsAvailable) { UnavailableText = loc.Text("Overclock.Unavailable"); return; }
             Value = Format(id, c.Value); Factory = Format(id, c.Default); Max = Format(id, c.Max);
+            Limit = limit.HasValue ? Format(id, limit.Value) : "";
         }
 
         public string Id { get; }
@@ -24,6 +25,7 @@ namespace OpTicX.App.ViewModels
         public string Value { get; } = "";
         public string Factory { get; } = "";
         public string Max { get; } = "";
+        public string Limit { get; } = "";
 
         // Clock values are kHz (boost ones are offsets over the factory clock).
         public static string Format(string id, int v)

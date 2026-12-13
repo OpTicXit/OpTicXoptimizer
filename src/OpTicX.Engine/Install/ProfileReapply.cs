@@ -18,7 +18,7 @@ namespace OpTicX.Engine.Install
     public static class ProfileReapply
     {
         // Raise this when a release must re-apply every user's profile.
-        public static readonly Version RequiredSince = new Version(0, 6, 4);
+        public static readonly Version RequiredSince = new Version(0, 7, 0);
 
         public static bool IsDue(string profileFile, string markerFile, Version requiredSince)
         {

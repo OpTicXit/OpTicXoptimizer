@@ -11,6 +11,7 @@ namespace OpTicX.Engine.Changes
         static readonly Regex GuidRx = new Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
         public const string OpticxGuid = "5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b1";
         public const string HighGuid = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c", BalancedGuid = "381b4222-f694-41f0-9685-ff5bb260df2e";
+        public const string OpticxName = "OpTicXit Power plan";
         readonly PowerSchemeSpec _spec;
         readonly ICommandRunner _runner;
 
@@ -51,10 +52,16 @@ namespace OpTicX.Engine.Changes
         // Creates the OpTicX scheme (copy of High performance, else Balanced) when missing; does not activate it.
         public static void EnsureOpticx(ICommandRunner runner)
         {
-            if (OpticxExists(runner)) return;
+            var list = PowercfgOk(runner, "/list");
+            if (list.ToLowerInvariant().Contains(OpticxGuid))
+            {
+                // Plans made before 0.7 keep their GUID and only get the new name.
+                if (list.IndexOf("OpTicX Alto rendimiento", StringComparison.OrdinalIgnoreCase) >= 0) runner.Run("powercfg.exe", "/changename " + OpticxGuid + " \"" + OpticxName + "\"");
+                return;
+            }
             if (runner.Run("powercfg.exe", "/duplicatescheme " + HighGuid + " " + OpticxGuid).ExitCode != 0)
                 PowercfgOk(runner, "/duplicatescheme " + BalancedGuid + " " + OpticxGuid);
-            PowercfgOk(runner, "/changename " + OpticxGuid + " \"OpTicX Alto rendimiento\"");
+            PowercfgOk(runner, "/changename " + OpticxGuid + " \"" + OpticxName + "\"");
         }
 
         public static string ActiveGuid(ICommandRunner runner)

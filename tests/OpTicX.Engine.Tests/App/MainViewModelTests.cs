@@ -35,7 +35,7 @@ public class MainViewModelTests
 
     [Theory]
     [InlineData(null, null)]
-    [InlineData("competitivo", "0.6.4")]
+    [InlineData("competitivo", "0.7.0")]
     public async System.Threading.Tasks.Task ImportantUpdate_NotDue_DoesNothing(string profile, string marker)
     {
         var calls = new List<string>();

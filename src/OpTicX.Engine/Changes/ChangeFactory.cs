@@ -34,7 +34,7 @@ namespace OpTicX.Engine.Changes
                 else if (c.Task != null) { if (!c.Task.Optional || _sched.IsEnabled(c.Task.Path) != null) list.Add(new TaskChange(c.Task, _sched)); }
                 else if (c.Bcd != null) list.Add(new BcdChange(c.Bcd, _runner));
                 else if (c.PowerScheme != null) list.Add(new PowerSchemeChange(c.PowerScheme, _runner));
-                else if (c.PowerSetting != null) list.Add(new PowerSettingChange(c.PowerSetting, _runner));
+                else if (c.PowerSetting != null) { var p = new PowerSettingChange(c.PowerSetting, _runner); if (!c.PowerSetting.Optional || p.Readable()) list.Add(p); }
                 else if (c.Appx != null) list.Add(new AppxChange(c.Appx, _runner));
                 else if (c.DefenderExclusion != null) list.Add(new DefenderExclusionChange(c.DefenderExclusion, _runner));
                 else if (c.Device != null) list.AddRange(ExpandDevice(c.Device));

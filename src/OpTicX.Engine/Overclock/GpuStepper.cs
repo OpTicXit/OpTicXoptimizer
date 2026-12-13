@@ -28,6 +28,37 @@ namespace OpTicX.Engine.Overclock
             _ensureDir = ensureDir ?? SecureDataDirectory.Ensure;
         }
 
+        /// <summary>The limits of this PC, read by RefreshLimits. Null = no limit other than the card's own range.</summary>
+        public Func<OpTicX.Engine.Analysis.ThermalState> Thermal { get; set; }
+        GpuLimits _limits = new GpuLimits();
+        public bool RecentErrors { get; private set; }
+
+        /// <summary>Reads the event log: call it off the UI thread.</summary>
+        public void RefreshLimits()
+        {
+            if (Thermal == null) return;
+            RecentErrors = _events.CrashSince(_utcNow().AddDays(-7));
+            _limits = GpuLimits.For(Thermal(), RecentErrors);
+        }
+
+        /// <summary>Highest value OpTicX goes to on its own: this PC's limit, lowered to the last stable value after a failed step, never past the card's range.</summary>
+        public int Limit(MacmGpu gpu, string key)
+        {
+            var c = gpu.Control(key);
+            if (key == "ThermalLimit") return c.Default; // never raised
+            var failed = State(gpu.GpuId).Steps.LastOrDefault(s => s.Status == StepStatus.Failed && s.Previous.ContainsKey(key));
+            if (failed != null) return failed.Previous[key];
+            if (Thermal == null) return c.Max;
+            if (key == "PowerLimit") return _limits.MaxPower ? c.Max : c.Default;
+            return (int)Math.Min(c.Max, (long)c.Default + (key.StartsWith("Core", StringComparison.Ordinal) ? _limits.CoreKhz : _limits.MemoryKhz));
+        }
+
+        /// <summary>Steps are left inside the card's range but the PC's limit stops them.</summary>
+        public bool StoppedByLimit(MacmGpu gpu, bool isLaptop, bool onBattery) =>
+            !State(gpu.GpuId).PastLimit && Next(gpu, isLaptop, onBattery) == null && Next(gpu, isLaptop, onBattery, true) != null;
+
+        public void GoPastLimit(string gpuId) { State(gpuId).PastLimit = true; Save(); Log("overclock | " + gpuId + " | past the limit by the user"); }
+
         void Log(string s) { try { _log(s); } catch { } }
 
         List<GpuStepState> Load()
@@ -124,7 +155,9 @@ namespace OpTicX.Engine.Overclock
             }
         }
 
-        public StepProposal Next(MacmGpu gpu, bool isLaptop, bool onBattery)
+        public StepProposal Next(MacmGpu gpu, bool isLaptop, bool onBattery) => Next(gpu, isLaptop, onBattery, State(gpu.GpuId).PastLimit);
+
+        StepProposal Next(MacmGpu gpu, bool isLaptop, bool onBattery, bool past)
         {
             if (onBattery) return null; // any PC on battery: desktops report AC 1 or 255, so this only blocks a real battery
             var st = State(gpu.GpuId);
@@ -134,29 +167,29 @@ namespace OpTicX.Engine.Overclock
             if (!isLaptop && !st.Steps.Any(s => s.Kind == StepKind.Limits && s.Status != StepStatus.Interrupted))
             {
                 var v = new Dictionary<string, int>();
-                foreach (var key in new[] { "PowerLimit", "ThermalLimit" })
-                {
-                    var c = gpu.Control(key);
-                    if (c.Available && c.Max > c.Value) v[key] = c.Max;
-                }
+                // The temperature limit is never raised.
+                var c = gpu.PowerLimit;
+                var top = past ? c.Max : Limit(gpu, "PowerLimit");
+                if (c.Available && top > c.Value) v["PowerLimit"] = top;
                 if (v.Count > 0) return new StepProposal { Kind = StepKind.Limits, Values = v };
             }
             if (!st.CoreDone)
             {
-                var p = Clock(StepKind.CoreClock, gpu.CoreBoost, gpu.CoreClock, "CoreBoost", "CoreClock", 15000, () => st.CoreDone = true); // NVIDIA moves the core in ~15 MHz bins, laptops too
+                var p = Clock(StepKind.CoreClock, gpu.CoreBoost, gpu.CoreClock, "CoreBoost", "CoreClock", 15000, gpu, past, () => st.CoreDone = true); // NVIDIA moves the core in ~15 MHz bins, laptops too
                 if (p != null) return p;
             }
             if (!st.MemoryDone)
-                return Clock(StepKind.MemoryClock, gpu.MemoryBoost, gpu.MemoryClock, "MemoryBoost", "MemoryClock", isLaptop ? 25000 : 50000, () => st.MemoryDone = true);
+                return Clock(StepKind.MemoryClock, gpu.MemoryBoost, gpu.MemoryClock, "MemoryBoost", "MemoryClock", isLaptop ? 25000 : 50000, gpu, past, () => st.MemoryDone = true);
             return null;
         }
 
-        StepProposal Clock(StepKind kind, GpuControl boost, GpuControl plain, string boostKey, string plainKey, int step, Action done)
+        StepProposal Clock(StepKind kind, GpuControl boost, GpuControl plain, string boostKey, string plainKey, int step, MacmGpu gpu, bool past, Action done)
         {
             var c = boost.Available ? boost : plain.Available ? plain : null;
             if (c == null) return null;
             var next = (long)c.Value + step;
             if (next > c.Max) { done(); Save(); return null; }
+            if (!past && next > Limit(gpu, boost.Available ? boostKey : plainKey)) return null; // not done: a new analysis may raise the limit
             return new StepProposal { Kind = kind, Values = { { boost.Available ? boostKey : plainKey, (int)next } } };
         }
 

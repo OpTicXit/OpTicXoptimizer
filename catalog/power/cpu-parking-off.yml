@@ -6,7 +6,7 @@ risk: medium
 windows: { min: 19045 }
 conditions: [laptop-warn]
 name:     { es: "Mantener despiertos todos los núcleos del procesador", en: "Keep every processor core awake" }
-does:     { es: "Desactiva el estacionamiento de núcleos: todos los núcleos del procesador quedan siempre despiertos. Solo cambia el valor con el PC enchufado. Se aplica dentro del plan «OpTicX Alto rendimiento» del perfil Seguro; si desmarcas ese plan, no tiene efecto.", en: "Turns off core parking: every processor core always stays awake. It only changes the plugged-in value. It applies inside the 'OpTicX High performance' plan from the Safe profile; if you untick that plan, it has no effect." }
+does:     { es: "Desactiva el estacionamiento de núcleos: todos los núcleos del procesador quedan siempre despiertos. En portátiles y en PC que se calientan se deja el valor de Windows. Solo cambia el valor con el PC enchufado. Se aplica dentro del plan «OpTicXit Power plan» del perfil Seguro; si desmarcas ese plan, no tiene efecto.", en: "Turns off core parking: every processor core always stays awake. It only changes the plugged-in value. It applies inside the 'OpTicXit Power plan' plan from the Safe profile; if you untick that plan, it has no effect." }
 benefit:  { es: "Evita el pequeño retraso de despertar núcleos dormidos.", en: "Avoids the small delay of waking up parked cores." }
 tradeoff: { es: "Más consumo y temperatura en reposo.", en: "Higher power use and temperature at idle." }
 type: toggle

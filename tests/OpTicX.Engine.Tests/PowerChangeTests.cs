@@ -153,7 +153,7 @@ namespace OpTicX.Engine.Tests
         {
             Set("/list", Fixture("powercfg-list-es.txt"));
             Scheme("opticx", "balanced").Write(Scheme("opticx").AppliedValue);
-            Assert.Equal(new[] { "/list", "/duplicatescheme " + High + " " + Opt, "/changename " + Opt + " \"OpTicX Alto rendimiento\"", "/setactive " + Opt }, Args());
+            Assert.Equal(new[] { "/list", "/duplicatescheme " + High + " " + Opt, "/changename " + Opt + " \"OpTicXit Power plan\"", "/setactive " + Opt }, Args());
         }
 
         [Fact] public void PowerScheme_Opticx_FallsBackToBalanced()

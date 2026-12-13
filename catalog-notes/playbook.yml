@@ -102,7 +102,7 @@ groups:
     text: { es: "Programación de GPU por hardware (HAGS): con drivers antiguos puede dar tirones", en: "Hardware GPU scheduling (HAGS): may stutter with older drivers" }
   power-plan:
     page: review
-    text: { es: "Plan OpTicX Alto rendimiento: más consumo y temperatura; en portátiles, menos batería", en: "OpTicX High performance plan: more power use and heat; less battery on laptops" }
+    text: { es: "Plan OpTicXit Power plan: más consumo y temperatura; en portátiles, menos batería", en: "OpTicXit Power plan: more power use and heat; less battery on laptops" }
   background-apps:
     page: review
     text: { es: "Apps en segundo plano: algunas apps no avisan mientras están cerradas", en: "Background apps: some apps won't notify you while closed" }
