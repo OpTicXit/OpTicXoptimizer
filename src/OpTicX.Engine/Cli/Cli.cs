@@ -58,6 +58,7 @@ namespace OpTicX.Engine.Engine
         public static CliContext ForBootGuard() => new CliContext
         {
             Commands = new ProcessRunner(),
+            Registry = new WindowsRegistry(),
             Log = new FileLog(DefaultLogFile, SecureDataDirectory.Ensure).Write,
             BootGuardFile = DefaultBootGuardFile,
             EnsureDataDir = SecureDataDirectory.Ensure,

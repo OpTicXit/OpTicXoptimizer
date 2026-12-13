@@ -128,5 +128,21 @@ namespace OpTicX.Engine.Tests
             finally { File.Delete(file); }
             Assert.Null(BootGuardResult.Load(file));
         }
+
+        // The playbook runs --boot-guard for every profile: without a registry the page would stay hidden.
+        [Fact] public void ForBootGuard_HasRegistry() => Assert.NotNull(OpTicX.Engine.Engine.CliContext.ForBootGuard().Registry);
+
+        [Theory]
+        [InlineData("seguro")]
+        [InlineData("competitivo")]
+        [InlineData("extremo")]
+        [InlineData("torneo")]
+        [InlineData("hardcore")]
+        public void ImportantUpdate_IsDue_ForEveryProfile(string profile)
+        {
+            var file = Path.GetTempFileName();
+            try { File.WriteAllText(file, profile); Assert.True(ProfileReapply.IsDue(file, file + ".none", ProfileReapply.RequiredSince)); }
+            finally { File.Delete(file); }
+        }
     }
 }
