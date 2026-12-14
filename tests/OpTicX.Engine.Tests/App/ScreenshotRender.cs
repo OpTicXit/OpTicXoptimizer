@@ -191,8 +191,8 @@ public class ScreenshotRender
     class Quiet : OpTicX.Engine.SystemAccess.ICommandRunner { public OpTicX.Engine.SystemAccess.CommandResult Run(string exe, string args) => new OpTicX.Engine.SystemAccess.CommandResult { Output = "" }; }
     class Still : OpTicX.Engine.Changes.IChange
     {
-        public bool On;
-        public string Key => "still"; public OpTicX.Engine.Changes.Scope Scope => OpTicX.Engine.Changes.Scope.User; public string AppliedValue => "1"; public string DefaultValue => "0";
+        public bool On; public string Id;
+        public string Key => "still:" + Id; public OpTicX.Engine.Changes.Scope Scope => OpTicX.Engine.Changes.Scope.User; public string AppliedValue => "1"; public string DefaultValue => "0";
         public bool TargetExists() => true; public string ReadCurrent() => On ? "1" : "0"; public void Write(string value) { }
     }
     class FakeServices : OpTicX.Engine.Tools.IServiceList
@@ -216,7 +216,7 @@ public class ScreenshotRender
     {
         // The real texts over an engine that never touches the PC.
         c.Catalog = OpTicX.Engine.Catalog.CatalogLoader.LoadFromDirectory(Path.Combine(RepoRoot(), "catalog"));
-        c.Engine = new OpTicX.Engine.Engine.TweakEngine(new OpTicX.Engine.Backup.BackupStore(Path.Combine(dir, "bm"), Path.Combine(dir, "bu")), t => new List<OpTicX.Engine.Changes.IChange> { new Still { On = t.Id.GetHashCode() % 3 == 0 } }, _ => true, _ => { });
+        c.Engine = new OpTicX.Engine.Engine.TweakEngine(new OpTicX.Engine.Backup.BackupStore(Path.Combine(dir, "bm"), Path.Combine(dir, "bu")), t => new List<OpTicX.Engine.Changes.IChange> { new Still { Id = t.Id, On = t.Id.GetHashCode() % 3 == 0 } }, _ => true, _ => { });
         var ab = OpTicX.Engine.Tests.Fakes.FakeMacmView.Valid(); ab.AfterWrite = (o, val) => { if (o == OpTicX.Engine.Overclock.Macm.MacmLayout.OffCommand) ab.SetHeader(o, 0); };
         c.Macm = new OpTicX.Engine.Overclock.Macm.MacmClient(() => ab, null, _ => { });
         c.GpuStepper = new OpTicX.Engine.Overclock.GpuStepper(c.Macm, new Calm(), Path.Combine(dir, "gpu-steps.yml"), null, () => System.DateTime.UtcNow, _ => { }) { Thermal = () => OpTicX.Engine.Analysis.ThermalState.Cold };
