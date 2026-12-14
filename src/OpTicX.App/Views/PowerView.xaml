@@ -32,7 +32,9 @@
         </Style>
         <!-- Option list for enum settings; numeric box for ranges. -->
         <Style x:Key="OptionBox" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-            <Setter Property="DisplayMemberPath" Value="Name"/>
+            <!-- Not DisplayMemberPath: the app's combo template only shows an ItemTemplate. -->
+            <Setter Property="ItemTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></Setter.Value></Setter>
+            <Setter Property="Padding" Value="10,6,28,6"/>
             <Setter Property="SelectedValuePath" Value="Value"/>
             <Setter Property="Width" Value="170"/>
             <Setter Property="ItemsSource" Value="{Binding Options}"/>
