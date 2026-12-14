@@ -1,0 +1,17 @@
+id: nvidia-opengl-threads
+group: nvidia-opengl-threads
+since: "0.8"
+category: gaming
+profiles: []
+risk: low
+conditions: [nvidia]
+windows: { min: 19045 }
+name:     { es: "NVIDIA: OpenGL en varios núcleos", en: "NVIDIA: multi-core OpenGL" }
+does:     { es: "Activa siempre la optimización de subprocesos para juegos OpenGL, como Minecraft Java. Es el ajuste global del Panel de control de NVIDIA.", en: "Always turns on threaded optimization for OpenGL games, such as Minecraft Java. It is the global setting in the NVIDIA Control Panel." }
+benefit:  { es: "Más FPS en algunos juegos OpenGL.", en: "More FPS in some OpenGL games." }
+tradeoff: { es: "Otros van peor o se cierran. Si pasa, desactívalo.", en: "Others run worse or crash. If so, turn it off." }
+type: toggle
+changes:
+  - nvidia-setting: { name: OGL_THREAD_CONTROL, applied: '1' }
+evidence: { status: pending, notes: "" }
+sources: ["https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h"]

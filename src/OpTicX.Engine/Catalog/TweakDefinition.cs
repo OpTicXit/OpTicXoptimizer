@@ -40,6 +40,10 @@ namespace OpTicX.Engine.Catalog
     public class TcpGlobalSpec { public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     // A Windows memory feature (PageCombining), True or False.
     public class MmagentSpec { public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    // One global setting of the NVIDIA driver; Applied is a number or «display-hz-3». Undo goes to what was there.
+    public class NvidiaSettingSpec { public string Name { get; set; } public string Applied { get; set; } }
+    // Hardware acceleration inside Discord; applied must be "off".
+    public class DiscordAccelerationSpec { public string Applied { get; set; } }
     // IPv4 DNS servers, in order, set on every connected interface.
     public class DnsSpec { public List<string> Servers { get; set; } }
 
@@ -61,6 +65,8 @@ namespace OpTicX.Engine.Catalog
         public TcpipInterfaceSpec TcpipInterface { get; set; }
         public TcpGlobalSpec TcpGlobal { get; set; }
         public MmagentSpec Mmagent { get; set; }
+        public NvidiaSettingSpec NvidiaSetting { get; set; }
+        public DiscordAccelerationSpec DiscordAcceleration { get; set; }
         public DnsSpec Dns { get; set; }
     }
 

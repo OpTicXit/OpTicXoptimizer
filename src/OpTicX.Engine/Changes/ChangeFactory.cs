@@ -27,6 +27,24 @@ namespace OpTicX.Engine.Changes
             _presentInterfaces = presentInterfaces ?? (() => System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().Select(n => n.Id));
         }
 
+        // Null = not on this PC. Only the real app sets them, so a test never reaches the driver or Discord.
+        public INvidiaDriver Nvidia { get; set; }
+        public string DiscordFile { get; set; }
+        public Func<bool> DiscordRunning { get; set; }
+        public Func<int> DisplayHz { get; set; }
+
+        IEnumerable<IChange> ExpandNvidia(NvidiaSettingSpec s)
+        {
+            var applied = s.Applied;
+            if (applied == NvidiaSettingChange.BelowHz)
+            {
+                int hz; try { hz = DisplayHz?.Invoke() ?? 0; } catch (Exception) { hz = 0; }
+                if (hz < 33) yield break; // no screen to go by
+                applied = (hz - 3).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+            yield return new NvidiaSettingChange(s, Nvidia, applied);
+        }
+
         public IReadOnlyList<IChange> Create(TweakDefinition t)
         {
             var list = new List<IChange>();
@@ -50,6 +68,8 @@ namespace OpTicX.Engine.Changes
                     { Path = DnsChange.InterfacesRoot + "\\" + g, Name = c.TcpipInterface.Name, Kind = c.TcpipInterface.Kind, Applied = c.TcpipInterface.Applied, Default = c.TcpipInterface.Default }, _reg)));
                 else if (c.TcpGlobal != null) list.Add(new TcpGlobalChange(c.TcpGlobal, _runner));
                 else if (c.Mmagent != null) list.Add(new MemoryCompressionChange(_runner, c.Mmagent));
+                else if (c.NvidiaSetting != null) list.AddRange(ExpandNvidia(c.NvidiaSetting));
+                else if (c.DiscordAcceleration != null) list.Add(new DiscordSettingChange(DiscordFile, DiscordRunning));
                 else if (c.Dns != null) list.AddRange(ExpandDns(c.Dns));
                 else throw new InvalidOperationException("ChangeSpec in tweak " + t.Id + " has no spec set");
             }

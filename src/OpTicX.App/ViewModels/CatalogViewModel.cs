@@ -11,7 +11,7 @@ using OpTicX.Engine.Engine;
 
 namespace OpTicX.App.ViewModels
 {
-    public enum CatalogFilter { All, Applied, NotApplied, New, HighRisk, RevertedByWindows, Error, Lab }
+    public enum CatalogFilter { All, Applied, NotApplied, New, HighRisk, RevertedByWindows, Error, Lab, Guides }
 
     // Id null = all profiles; LabelKey is a string-resource key the view resolves per language.
     public class ProfileOption
@@ -40,7 +40,7 @@ namespace OpTicX.App.ViewModels
             view.SortDescriptions.Add(new SortDescription(nameof(TweakRowViewModel.Category), ListSortDirection.Ascending));
             view.SortDescriptions.Add(new SortDescription(nameof(TweakRowViewModel.Name), ListSortDirection.Ascending));
             foreach (var r in Rows)
-                r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status) && filter != CatalogFilter.All && filter != CatalogFilter.HighRisk && filter != CatalogFilter.New && filter != CatalogFilter.Lab) view.Refresh(); };
+                r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status) && filter != CatalogFilter.All && filter != CatalogFilter.HighRisk && filter != CatalogFilter.New && filter != CatalogFilter.Lab && filter != CatalogFilter.Guides) view.Refresh(); };
             // Turning one on undoes the others of its group: read those again, once the row itself has finished.
             foreach (var r in Rows.Where(r => r.Tweak.Exclusive != null))
                 r.Changed += () => { foreach (var o in Rows) if (o != r && o.Tweak.Exclusive == r.Tweak.Exclusive) o.Refresh(); };
@@ -101,6 +101,7 @@ namespace OpTicX.App.ViewModels
         {
             var r = (TweakRowViewModel)o;
             if (r.Category == HiddenCategory) return false;
+            if (r.IsInfo != (filter == CatalogFilter.Guides)) return false; // things to read never sit among the switches
             if (search.Length > 0 && r.Name.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0
                 && r.Does.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0) return false;
             if (filter == CatalogFilter.Applied && !r.IsOn) return false;

@@ -52,6 +52,32 @@ public class ToolPagesTests : IDisposable
     bool Ask(string t) { asked.Add(t); return answer; }
     static async Task Show(ToolPageViewModel vm) { vm.OnShown(); await vm.Current; }
 
+    [Theory, InlineData("nvidia", "intel", "Graphics.Both"), InlineData("amd", null, "Graphics.OnlyIntegrated"), InlineData("intel", null, "Graphics.OnlyIntegrated")]
+    public async Task Graphics_ShowsOnlyWhatFitsTheCards(string first, string second, string title)
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory); while (!File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;
+        ctx.Catalog = CatalogLoader.LoadFromDirectory(Path.Combine(root.FullName, "catalog"));
+        var cards = new List<OpTicX.Engine.Hardware.GpuCard> { new OpTicX.Engine.Hardware.GpuCard { Name = "A", Vendor = first, Driver = "32.0.16.1714", MemoryBytes = 4154458112, Integrated = first != "nvidia" } };
+        if (second != null) cards.Add(new OpTicX.Engine.Hardware.GpuCard { Name = "B", Vendor = second, Driver = "31.0.101.4502", Integrated = true });
+        ctx.Gpus = () => cards;
+        var loc = Loc(); loc.Resource = k => k == "Graphics.Driver" ? "driver {0}" : k; var runner = new OperationRunner(null);
+        var rows = ctx.Catalog.Tweaks.Select(t => new TweakRowViewModel(t, ctx, loc, runner)).ToList();
+        var vm = new CatalogSliceViewModel(Page.Graphics, rows, ctx, loc, runner, Ask); await vm.Detecting;
+        Assert.Equal(title, vm.CardsTitle); Assert.Equal(second != null, vm.CanChoose);
+        Assert.Equal(first == "nvidia" ? "4 GB · driver 617.14" : "Graphics.Shared · driver 32.0.16.1714", vm.Cards[0].Note);
+        foreach (var v in new[] { "nvidia", "amd", "intel" })
+        {
+            var has = v == first || v == second;
+            Assert.Equal(has, vm.Groups.Any(g => g.Title == "Graphics.Group." + v));
+            Assert.Equal(has, vm.Groups.SelectMany(g => g.Rows).Any(r => r.Tweak.Id.StartsWith(v + "-", StringComparison.Ordinal)));
+        }
+        Assert.All(vm.Groups, g => Assert.All(g.Rows, r => Assert.Equal(g.Title == "Graphics.Group.guides", r.IsInfo)));
+        // The catalog lists switches; what is only to read has its own filter.
+        var cat = new CatalogViewModel(ctx, loc, runner);
+        Assert.All(cat.View.Cast<TweakRowViewModel>(), r => Assert.False(r.IsInfo));
+        cat.Filter = CatalogFilter.Guides; Assert.NotEmpty(cat.View); Assert.All(cat.View.Cast<TweakRowViewModel>(), r => Assert.True(r.IsInfo));
+    }
+
     [Fact]
     public async Task Services_LockedOnesOfferNothing_OthersAskAndCanGoBack()
     {

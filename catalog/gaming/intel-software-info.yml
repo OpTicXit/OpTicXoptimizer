@@ -1,0 +1,15 @@
+id: intel-software-info
+group: intel-software-info
+since: "0.8"
+category: gaming
+profiles: []
+risk: low
+conditions: [intel]
+windows: { min: 19045 }
+name:     { es: "Intel: qué tocar en Intel Graphics Software", en: "Intel: what to change in Intel Graphics Software" }
+does:     { es: "En una gráfica Arc, abre Intel Graphics Software, Gráficos, y activa el modo de latencia baja. En una integrada, lo que más ayuda es tener dos módulos de RAM y bajar la resolución del juego.", en: "On an Arc card, open Intel Graphics Software, Graphics, and turn on low latency mode. On integrated graphics, what helps most is having two RAM modules and lowering the game's resolution." }
+benefit:  { es: "Con dos módulos de RAM, una gráfica integrada puede ir bastante más rápido.", en: "With two RAM modules, integrated graphics can run noticeably faster." }
+tradeoff: { es: "Nada: solo es información.", en: "Nothing: it is only information." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://www.intel.com/content/www/us/en/download-center/home.html"]

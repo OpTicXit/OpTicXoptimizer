@@ -5,7 +5,7 @@ category: apps
 profiles: []
 risk: low
 windows: { min: 19045 }
-name:     { es: "Opera GX: fondo y aceleración (información)", en: "Opera GX: background and acceleration (information)" }
+name:     { es: "Opera GX: fondo y aceleración", en: "Opera GX: background and acceleration" }
 does:     { es: "No conocemos una directiva oficial de Opera GX, así que se cambia en el navegador: Configuración, Avanzado, Sistema. GX Control, en la barra lateral, limita la memoria y el procesador que usa.", en: "We know of no official Opera GX policy, so change it in the browser: Settings, Advanced, System. GX Control, in the sidebar, limits the memory and processor it uses." }
 benefit:  { es: "Más memoria libre si dejas el navegador abierto al jugar.", en: "More free memory if you leave the browser open while you play." }
 tradeoff: { es: "Sin aceleración, el vídeo usa más procesador.", en: "Without acceleration, video uses more processor." }

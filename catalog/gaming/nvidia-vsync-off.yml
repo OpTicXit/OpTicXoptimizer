@@ -1,0 +1,17 @@
+id: nvidia-vsync-off
+group: nvidia-vsync-off
+since: "0.8"
+category: gaming
+profiles: []
+risk: low
+conditions: [nvidia]
+windows: { min: 19045 }
+name:     { es: "NVIDIA: apagar la sincronización vertical", en: "NVIDIA: turn off vertical sync" }
+does:     { es: "Fuerza la sincronización vertical apagada en todos los juegos, digan lo que digan sus opciones. Es el ajuste global del Panel de control de NVIDIA.", en: "Forces vertical sync off in every game, whatever their options say. It is the global setting in the NVIDIA Control Panel." }
+benefit:  { es: "Menos retraso entre el ratón y la pantalla.", en: "Less delay between mouse and screen." }
+tradeoff: { es: "La imagen puede verse cortada al girar rápido.", en: "The image can tear when you turn quickly." }
+type: toggle
+changes:
+  - nvidia-setting: { name: VSYNCMODE, applied: '138504007' }
+evidence: { status: pending, notes: "" }
+sources: ["https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h"]

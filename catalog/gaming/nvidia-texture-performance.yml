@@ -1,0 +1,17 @@
+id: nvidia-texture-performance
+group: nvidia-texture-performance
+since: "0.8"
+category: gaming
+profiles: []
+risk: low
+conditions: [nvidia]
+windows: { min: 19045 }
+name:     { es: "NVIDIA: texturas en alto rendimiento", en: "NVIDIA: textures at high performance" }
+does:     { es: "Cambia el filtrado de texturas de «Calidad» a «Alto rendimiento». Es el ajuste global del Panel de control de NVIDIA.", en: "Changes texture filtering from 'Quality' to 'High performance'. It is the global setting in the NVIDIA Control Panel." }
+benefit:  { es: "Unos pocos FPS en gráficas modestas. En una potente no se nota.", en: "A few FPS on modest cards. Not noticeable on a powerful one." }
+tradeoff: { es: "Las texturas lejanas se ven algo menos nítidas o parpadean.", en: "Distant textures look slightly less sharp or shimmer." }
+type: toggle
+changes:
+  - nvidia-setting: { name: QUALITY_ENHANCEMENTS, applied: '20' }
+evidence: { status: pending, notes: "" }
+sources: ["https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h"]

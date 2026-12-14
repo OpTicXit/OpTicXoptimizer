@@ -1,0 +1,17 @@
+id: amd-graphics-performance
+group: amd-graphics-performance
+since: "0.8"
+category: power
+profiles: []
+risk: low
+conditions: [amd, laptop-warn]
+windows: { min: 19045 }
+name:     { es: "AMD: gráfica integrada a máximo rendimiento", en: "AMD: integrated graphics at full performance" }
+does:     { es: "Pone el ahorro de energía de la gráfica AMD (PowerPlay) en máximo rendimiento con el PC enchufado, si tu driver lo ofrece. Se aplica dentro de «OpTicXit Power plan».", en: "Sets the AMD graphics power saving (PowerPlay) to maximum performance while plugged in, if your driver offers it. It applies inside 'OpTicXit Power plan'." }
+benefit:  { es: "La gráfica integrada mantiene mejor su frecuencia.", en: "The integrated graphics hold their clocks better." }
+tradeoff: { es: "Más calor, que comparte con el procesador.", en: "More heat, which it shares with the processor." }
+type: toggle
+changes:
+  - power-setting: { scheme: opticx, mode: ac, subgroup: f693fb01-e858-4f00-b20f-f30e12ac06d6, setting: 191f65b5-d45c-4a4f-8aae-1ab8bfd980e6, applied: '2', default: '1', optional: true }
+evidence: { status: pending, notes: "sin probar en un PC con AMD" }
+sources: ["https://learn.microsoft.com/windows-hardware/customize/power-settings/configure-power-settings"]

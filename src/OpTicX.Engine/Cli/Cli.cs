@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using OpTicX.Engine.Backup;
@@ -53,6 +54,7 @@ namespace OpTicX.Engine.Engine
         public string ObsExe; // null = not installed
         public Func<bool> ObsRunning;
         public OpTicX.Engine.Tools.ObsSettings ObsSettings;
+        public Func<IReadOnlyList<global::OpTicX.Engine.Hardware.GpuCard>> Gpus; // null = not read (tests)
         public OpTicX.Engine.Tools.LiveSession Live; // options on only while recording or streaming
         public string LogFile;
         public string ServicePresetFile; // services the Basic/Advanced cards turned off
@@ -93,7 +95,11 @@ namespace OpTicX.Engine.Engine
             var log = new FileLog(DefaultLogFile, SecureDataDirectory.Ensure).Write;
             var registry = new WindowsRegistry();
             var commands = new ProcessRunner();
-            var factory = new ChangeFactory(registry, commands, new ComTaskScheduler(), new TrustedInstallerRunner());
+            var factory = new ChangeFactory(registry, commands, new ComTaskScheduler(), new TrustedInstallerRunner())
+            {
+                Nvidia = new NvidiaDriver(), DiscordFile = DiscordSettingChange.DefaultFile, DiscordRunning = () => Running("Discord"),
+                DisplayHz = () => new WindowsDisplayModes().List().Select(d => d.Hz).DefaultIfEmpty(0).Max(),
+            };
             var sys = SystemInfo.Detect();
             var notesDir = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(catalogDir.TrimEnd('\\', '/'))), "catalog-notes");
             CliContext ctx = null;
@@ -155,17 +161,19 @@ namespace OpTicX.Engine.Engine
             Latency = OpTicX.Engine.Tools.DriverLatency.FromWindows();
             ObsLogDir = OpTicX.Engine.Tools.ObsLogs.DefaultDir;
             ObsExe = OpTicX.Engine.Tools.ObsAdmin.FindExe(Registry, File.Exists);
-            ObsRunning = () =>
-            {
-                var found = global::System.Diagnostics.Process.GetProcessesByName("obs64");
-                foreach (var p in found) p.Dispose();
-                return found.Length > 0;
-            };
+            ObsRunning = () => Running("obs64");
             ObsSettings = new OpTicX.Engine.Tools.ObsSettings(OpTicX.Engine.Tools.ObsSettings.DefaultRoot, ObsRunning);
             Live = new OpTicX.Engine.Tools.LiveSession(this, Path.Combine(DataDir, "live-session.txt"));
             LogFile = DefaultLogFile;
             ServicePresetFile = Path.Combine(DataDir, "services-preset.txt");
             return this;
+        }
+
+        static bool Running(string name)
+        {
+            var found = global::System.Diagnostics.Process.GetProcessesByName(name);
+            foreach (var p in found) p.Dispose();
+            return found.Length > 0;
         }
 
         // Memory integrity goes back only if OpTicX was the one that turned it off.
@@ -181,6 +189,7 @@ namespace OpTicX.Engine.Engine
         {
             Hardware = new WmiHardwareSource();
             Displays = new WindowsDisplayModes();
+            Gpus = () => global::OpTicX.Engine.Hardware.GpuCards.Read(Registry ?? new WindowsRegistry());
             OverclockContent = OverclockContent.Load(Path.Combine(notesDir, "overclock.yml"));
             Firmware = new global::OpTicX.Engine.Hardware.WindowsFirmwareSource(Registry ?? new WindowsRegistry());
             BiosContent = global::OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(notesDir, "bios.yml"));

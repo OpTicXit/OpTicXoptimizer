@@ -1,0 +1,17 @@
+id: nvidia-shader-cache-max
+group: nvidia-shader-cache-max
+since: "0.8"
+category: gaming
+profiles: []
+risk: low
+conditions: [nvidia]
+windows: { min: 19045 }
+name:     { es: "NVIDIA: caché de sombreadores sin límite", en: "NVIDIA: unlimited shader cache" }
+does:     { es: "Quita el tope de espacio donde el driver guarda los sombreadores ya preparados. Es el ajuste global del Panel de control de NVIDIA.", en: "Removes the size limit on where the driver keeps shaders it already prepared. It is the global setting in the NVIDIA Control Panel." }
+benefit:  { es: "Menos tirones en juegos que vuelven a compilarlos porque la caché se llenó.", en: "Fewer stutters in games that compile them again because the cache filled up." }
+tradeoff: { es: "Puede ocupar muchos gigas en el disco del sistema.", en: "It can take many gigabytes on the system drive." }
+type: toggle
+changes:
+  - nvidia-setting: { name: PS_SHADERDISKCACHE_MAX_SIZE, applied: '4294967295' }
+evidence: { status: pending, notes: "" }
+sources: ["https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h"]

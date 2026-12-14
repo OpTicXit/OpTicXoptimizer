@@ -397,7 +397,7 @@ public class MainWindowSmokeTests : System.IDisposable
             Pump();
             var buttons = Descend<System.Windows.Controls.Button>(w).ToList();
             var nav = buttons.Where(b => b.CommandParameter is Page).ToList();
-            Assert.Equal(24, nav.Count); // every Page has its sidebar row (Home's duplicate tool row is gone)
+            Assert.Equal(25, nav.Count); // every Page has its sidebar row (Home's duplicate tool row is gone)
             foreach (var n in new[] { "Red", "Privacidad", "Servicios", "Debloat", "Programas", "Arreglos", "Monitor en vivo", "BIOS", "Limpieza", "Diagnóstico", "Registro", "Revertir todo", "Plegar o desplegar el menú" })
                 Assert.Contains(buttons, b => System.Windows.Automation.AutomationProperties.GetName(b) == n);
             Assert.All(nav, b => Assert.False(string.IsNullOrEmpty(System.Windows.Automation.AutomationProperties.GetName(b))));

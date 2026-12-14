@@ -7,8 +7,8 @@ risk: high
 windows: { min: 19045 }
 conditions: [nvidia]
 heat: true
-name:     { es: "NVIDIA: quitar todo el ahorro de energía (información)", en: "NVIDIA: remove all power saving (information)" }
-does:     { es: "Otros programas escriben valores internos del driver (RMElcg, RMBlcg, RMElpg, GC6, ASPM). NVIDIA no los documenta y no hemos podido comprobar qué hace cada uno, así que OpTicX no los cambia. Alternativa segura: Panel de control de NVIDIA, Administrar configuración 3D, «Modo de control de energía», «Preferir rendimiento máximo».", en: "Other programs write internal driver values (RMElcg, RMBlcg, RMElpg, GC6, ASPM). NVIDIA doesn't document them and we couldn't verify what each one does, so OpTicX doesn't change them. Safe alternative: NVIDIA Control Panel, Manage 3D settings, 'Power management mode', 'Prefer maximum performance'." }
+name:     { es: "NVIDIA: quitar todo el ahorro de energía", en: "NVIDIA: remove all power saving" }
+does:     { es: "Otros programas escriben valores internos del driver (RMElcg, RMBlcg, RMElpg, GC6, ASPM). NVIDIA no los documenta y no hemos podido comprobar qué hace cada uno, así que OpTicX no los cambia. Alternativa segura, con botón: «NVIDIA: preferir rendimiento máximo».", en: "Other programs write internal driver values (RMElcg, RMBlcg, RMElpg, GC6, ASPM). NVIDIA doesn't document them and we couldn't verify what each one does, so OpTicX doesn't change them. Safe alternative, with a switch: 'NVIDIA: prefer maximum performance'." }
 benefit:  { es: "Esos programas prometen menos latencia. No hemos encontrado mediciones fiables.", en: "Those programs promise lower latency. We found no reliable measurements." }
 tradeoff: { es: "Más calor y consumo, y posibles cuelgues del driver, sobre todo en portátiles.", en: "More heat and power use, and possible driver crashes, mostly on laptops." }
 type: info

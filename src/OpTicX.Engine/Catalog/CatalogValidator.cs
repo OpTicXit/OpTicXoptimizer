@@ -66,7 +66,7 @@ namespace OpTicX.Engine.Catalog
                 var tweakKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var c in changes)
                 {
-                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device, c.PowerAttributes, c.Appx, c.DefenderExclusion, c.ReservedStorage, c.PnpDevice, c.TcpipInterface, c.TcpGlobal, c.Mmagent, c.Dns }.Where(x => x != null).ToList();
+                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device, c.PowerAttributes, c.Appx, c.DefenderExclusion, c.ReservedStorage, c.PnpDevice, c.TcpipInterface, c.TcpGlobal, c.Mmagent, c.NvidiaSetting, c.DiscordAcceleration, c.Dns }.Where(x => x != null).ToList();
                     if (specs.Count != 1) { err("change must have exactly one change type"); continue; }
 
                     string applied, def, key;
@@ -163,6 +163,20 @@ namespace OpTicX.Engine.Catalog
                         if (c.Mmagent.Name != "PageCombining") err("unknown mmagent name '" + c.Mmagent.Name + "' (PageCombining)");
                         valueOk = v => v == "True" || v == "False";
                         valueError = "mmagent value is not True|False";
+                    }
+                    else if (c.NvidiaSetting != null)
+                    {
+                        applied = c.NvidiaSetting.Applied; def = Absent; key = "nvidia:" + c.NvidiaSetting.Name;
+                        if (c.NvidiaSetting.Name == null || !Changes.NvidiaSettingChange.Ids.ContainsKey(c.NvidiaSetting.Name)) err("unknown nvidia-setting '" + c.NvidiaSetting.Name + "'");
+                        if (t.Conditions == null || !t.Conditions.Contains("nvidia")) err("nvidia-setting needs the nvidia condition");
+                        valueOk = v => v == Absent || v == Changes.NvidiaSettingChange.BelowHz || CanonicalUInt(v);
+                        valueError = "nvidia-setting value is not a canonical decimal or display-hz-3";
+                    }
+                    else if (c.DiscordAcceleration != null)
+                    {
+                        applied = c.DiscordAcceleration.Applied; def = Absent; key = "discord";
+                        valueOk = v => v == Absent || v == "off";
+                        valueError = "discord-acceleration value is not off";
                     }
                     else if (c.Dns != null)
                     {

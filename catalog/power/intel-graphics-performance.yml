@@ -1,0 +1,17 @@
+id: intel-graphics-performance
+group: intel-graphics-performance
+since: "0.8"
+category: power
+profiles: []
+risk: low
+conditions: [intel, laptop-warn]
+windows: { min: 19045 }
+name:     { es: "Intel: gráfica integrada a máximo rendimiento", en: "Intel: integrated graphics at full performance" }
+does:     { es: "Pone el plan de energía de la gráfica Intel en máximo rendimiento con el PC enchufado, si tu driver lo ofrece. «OpTicXit Power plan» ya lo trae así; aquí puedes quitarlo o volver a ponerlo.", en: "Sets the Intel graphics power plan to maximum performance while plugged in, if your driver offers it. 'OpTicXit Power plan' already sets it; here you can turn it off or back on." }
+benefit:  { es: "La gráfica integrada mantiene mejor su frecuencia. No cambia nada en una gráfica dedicada.", en: "The integrated graphics hold their clocks better. It changes nothing on a dedicated card." }
+tradeoff: { es: "Más calor, que comparte con el procesador.", en: "More heat, which it shares with the processor." }
+type: toggle
+changes:
+  - power-setting: { scheme: opticx, mode: ac, subgroup: 44f3beca-a7c0-460e-9df2-bb8b99e0cba6, setting: 3619c3f2-afb2-4afc-b0e9-e7fef372de36, applied: '2', default: '1', optional: true }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-hardware/customize/power-settings/configure-power-settings"]

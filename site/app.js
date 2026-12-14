@@ -31,6 +31,7 @@ const PROFILES = [
     lose: ["All of Windows Update and admin control. The Store and Game Pass may stop working.", "Windows Update entero y el control de administrador. La Tienda y Game Pass pueden dejar de funcionar."], daily: ["No", "No"] }
 ];
 const SHOTS = [
+  ["graphics", ["Graphics", "Gráfica"], ["Detects your cards, integrated or dedicated, and shows only the settings for that brand.", "Detecta tus gráficas, integradas o dedicadas, y enseña solo los ajustes de esa marca."]],
   ["power", ["Power", "Energía"], ["Each power setting says whether it is right for speed, and one button puts the best value.", "Cada ajuste de energía te dice si está bien para ir rápido, y un botón pone el mejor valor."]],
   ["fps", ["FPS meter", "Medidor de FPS"], ["Three runs before and three after. Then it says if the change helped.", "Tres medidas antes y tres después. Luego te dice si el cambio ha servido."]],
   ["latency", ["Driver latency", "Latencia de drivers"], ["The slowest drivers, by name, and what to do with the worst one.", "Los drivers más lentos, con su nombre, y qué hacer con el peor."]],

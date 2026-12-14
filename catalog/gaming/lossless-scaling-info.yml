@@ -6,7 +6,7 @@ profiles: []
 risk: low
 experimental: true
 windows: { min: 19045 }
-name:     { es: "Lossless Scaling (información)", en: "Lossless Scaling (information)" }
+name:     { es: "Lossless Scaling", en: "Lossless Scaling" }
 does:     { es: "Programa de pago de Steam que añade fotogramas inventados entre los reales o agranda la imagen de un juego.", en: "Paid Steam program that adds made-up frames between the real ones or enlarges a game's image." }
 benefit:  { es: "El movimiento se ve más fluido en juegos limitados a pocos FPS.", en: "Motion looks smoother in games locked to low FPS." }
 tradeoff: { es: "Ver más fotogramas no es responder antes: añade retardo y gasta gráfica. Mala idea en juegos competitivos.", en: "Seeing more frames is not responding sooner: it adds delay and uses the graphics card. A bad idea in competitive games." }

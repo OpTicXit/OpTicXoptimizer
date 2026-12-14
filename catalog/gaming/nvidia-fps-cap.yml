@@ -1,0 +1,17 @@
+id: nvidia-fps-cap
+group: nvidia-fps-cap
+since: "0.8"
+category: gaming
+profiles: []
+risk: low
+conditions: [nvidia]
+windows: { min: 19045 }
+name:     { es: "NVIDIA: limitar los FPS a tu pantalla", en: "NVIDIA: cap FPS to your screen" }
+does:     { es: "Limita los FPS a 3 por debajo de los Hz que usa ahora tu pantalla más rápida: 141 en una de 144 Hz. Si cambias los Hz, vuelve a activarlo. Es el ajuste global del Panel de control de NVIDIA.", en: "Caps FPS at 3 below the refresh rate your fastest screen uses now: 141 on a 144 Hz one. If you change the refresh rate, turn it on again. It is the global setting in the NVIDIA Control Panel." }
+benefit:  { es: "Con G-Sync o FreeSync, imagen sin cortes y sin el retraso de la sincronización vertical. También baja el calor.", en: "With G-Sync or FreeSync, no tearing and no vertical sync delay. It also lowers heat." }
+tradeoff: { es: "Nunca verás más FPS que ese límite. Sin pantalla de frecuencia variable, muchos jugadores competitivos prefieren no limitar.", en: "You'll never see more FPS than that cap. Without a variable refresh screen, many competitive players prefer no cap." }
+type: toggle
+changes:
+  - nvidia-setting: { name: FRL_FPS, applied: 'display-hz-3' }
+evidence: { status: pending, notes: "" }
+sources: ["https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h"]

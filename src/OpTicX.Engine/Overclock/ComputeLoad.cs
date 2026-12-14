@@ -140,13 +140,8 @@ RWStructuredBuffer<uint4> d : register(u2);
             var adapter = IntPtr.Zero;
             if (!_software)
             {
-                var iid = new Guid("7b7166ec-21c7-44ae-b21a-c9ae321ae369"); Check(CreateDXGIFactory(ref iid, out var factory), "dxgi");
-                try
-                {
-                    for (uint i = 0; adapter == IntPtr.Zero && Fn<EnumFn>(factory, 7)(factory, i, out var a) >= 0; i++)
-                        if (Fn<DescFn>(a, 8)(a, out var d) >= 0 && d.VendorId == _vendor && d.DeviceId == _deviceId) adapter = a; else Marshal.Release(a);
-                }
-                finally { Marshal.Release(factory); }
+                foreach (var a in Adapters())
+                    if (adapter == IntPtr.Zero && a.Desc.VendorId == _vendor && a.Desc.DeviceId == _deviceId) adapter = a.Pointer; else Marshal.Release(a.Pointer);
                 if (adapter == IntPtr.Zero) throw new InvalidOperationException("graphics card not found");
             }
             try { Check(D3D11CreateDevice(adapter, _software ? 5 : 0, IntPtr.Zero, 0, new[] { 0xb000 }, 1, 7, out _dev, out _, out _ctx), "device"); }
@@ -161,6 +156,31 @@ RWStructuredBuffer<uint4> d : register(u2);
                 catch (InvalidOperationException) when (_bytes > 64 << 20 && _coreRight == null) { _bytes /= 2; } // little video memory
             }
             _aView = View(_a); _bView = View(_b);
+        }
+
+        internal struct Adapter { public IntPtr Pointer; public AdapterDesc Desc; }
+
+        /// <summary>Every graphics card Windows lists. The caller releases each pointer.</summary>
+        internal static List<Adapter> Adapters()
+        {
+            var list = new List<Adapter>();
+            var iid = new Guid("7b7166ec-21c7-44ae-b21a-c9ae321ae369"); Check(CreateDXGIFactory(ref iid, out var factory), "dxgi");
+            try
+            {
+                for (uint i = 0; Fn<EnumFn>(factory, 7)(factory, i, out var a) >= 0; i++)
+                    if (Fn<DescFn>(a, 8)(a, out var d) >= 0) list.Add(new Adapter { Pointer = a, Desc = d }); else Marshal.Release(a);
+            }
+            finally { Marshal.Release(factory); }
+            return list;
+        }
+
+        /// <summary>Uses the PC's RAM as its own memory: integrated graphics.</summary>
+        internal static bool SharesMemory(IntPtr adapter)
+        {
+            if (D3D11CreateDevice(adapter, 0, IntPtr.Zero, 0, new[] { 0xb000 }, 1, 7, out var dev, out _, out var ctx) < 0) return false;
+            var o = new int[8]; // D3D11_FEATURE_DATA_D3D11_OPTIONS2: the last one is UnifiedMemoryArchitecture
+            try { return Fn<FeatureFn>(dev, 33)(dev, 14, o, 32) >= 0 && o[7] != 0; }
+            finally { Marshal.Release(ctx); Marshal.Release(dev); }
         }
 
         IntPtr Shader(string entry)
@@ -202,10 +222,11 @@ RWStructuredBuffer<uint4> d : register(u2);
         [StructLayout(LayoutKind.Sequential)] struct BufferDesc { public int Bytes, Usage, Bind, Cpu, Misc, Stride; }
         [StructLayout(LayoutKind.Sequential)] struct Mapped { public IntPtr Data; public uint Row, Depth; }
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-        struct AdapterDesc { [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Name; public int VendorId, DeviceId, SubSys, Revision; public UIntPtr Video, System, Shared; public long Luid; }
+        internal struct AdapterDesc { [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Name; public int VendorId, DeviceId, SubSys, Revision; public UIntPtr Video, System, Shared; public long Luid; }
 
         delegate int EnumFn(IntPtr o, uint i, out IntPtr adapter);
         delegate int DescFn(IntPtr o, out AdapterDesc d);
+        delegate int FeatureFn(IntPtr o, int feature, [In, Out] int[] data, int size);
         delegate IntPtr PtrFn(IntPtr o);
         delegate int ReasonFn(IntPtr o);
         delegate int ShaderFn(IntPtr o, IntPtr code, IntPtr size, IntPtr linkage, out IntPtr shader);

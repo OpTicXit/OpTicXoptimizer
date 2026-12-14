@@ -139,13 +139,14 @@ public class ScreenshotRender
             if (vm.CurrentContent is MouseTestViewModel m) { m.ShowCheck = true; m.ButtonDown("Left", 0); m.WheelMoved(120); Wait(600); Shot("raton-chequeo"); m.ShowCheck = false; }
             File.WriteAllLines(Path.Combine(Path.GetTempPath(), "opticx-obs-shot", "live.txt"), new[] { "stream", "+delivery-optimization-off", "+gamedvr-off", "-discord-low-priority" });
             foreach (var kv in new Dictionary<Page, string> { { Page.Privacy, "privacidad" }, { Page.Services, "servicios" }, { Page.Debloat, "debloat" }, { Page.Programs, "programas" }, { Page.Cleanup, "limpieza" },
-                { Page.Repairs, "arreglos" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Fps, "medidor-fps" }, { Page.Streaming, "grabar-y-emitir" }, { Page.Latency, "latencia" }, { Page.Interrupts, "interrupciones" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
+                { Page.Repairs, "arreglos" }, { Page.Graphics, "grafica" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Fps, "medidor-fps" }, { Page.Streaming, "grabar-y-emitir" }, { Page.Latency, "latencia" }, { Page.Interrupts, "interrupciones" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
             { vm.Navigate.Execute(kv.Key); Wait(900); Shot(kv.Value); }
             vm.Navigate.Execute(Page.Power); Wait(900); Shot("energia-resumen"); ((PowerViewModel)vm.CurrentContent).SetTab.Execute("processor"); Wait(700); Shot("energia-procesador"); vm.ShowHelp = true; Wait(500); Shot("guia-de-pagina"); vm.ShowHelp = false;
             vm.Navigate.Execute(Page.Latency); ((ToolPageViewModel)vm.CurrentContent).Actions[0].Command.Execute(null); Wait(900); Shot("latencia-medida");
             vm.Navigate.Execute(Page.Streaming); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 400) sv.ScrollToEnd();
             Wait(600); Shot("grabar-y-emitir-abajo");
             vm.Navigate.Execute(Page.Overclock); Wait(900); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 400) sv.ScrollToVerticalOffset(350); Wait(500); Shot("overclock-grafica");
+            vm.Navigate.Execute(Page.Catalog); vm.Catalog.Filter = CatalogFilter.Guides; Wait(700); Shot("guias-y-avisos"); vm.Catalog.Filter = CatalogFilter.All;
             vm.NetworkReader = new FakeNet();
             vm.Navigate.Execute(Page.Network); Wait(900); Shot("red");
             vm.Navigate.Execute(Page.Monitor); Wait(300);
@@ -219,6 +220,7 @@ public class ScreenshotRender
         var ab = OpTicX.Engine.Tests.Fakes.FakeMacmView.Valid(); ab.AfterWrite = (o, val) => { if (o == OpTicX.Engine.Overclock.Macm.MacmLayout.OffCommand) ab.SetHeader(o, 0); };
         c.Macm = new OpTicX.Engine.Overclock.Macm.MacmClient(() => ab, null, _ => { });
         c.GpuStepper = new OpTicX.Engine.Overclock.GpuStepper(c.Macm, new Calm(), Path.Combine(dir, "gpu-steps.yml"), null, () => System.DateTime.UtcNow, _ => { }) { Thermal = () => OpTicX.Engine.Analysis.ThermalState.Cold };
+        c.Gpus = () => new[] { new OpTicX.Engine.Hardware.GpuCard { Name = "NVIDIA GeForce RTX 4060 Laptop GPU", Vendor = "nvidia", Driver = "32.0.16.1714", MemoryBytes = 8L << 30 }, new OpTicX.Engine.Hardware.GpuCard { Name = "Intel(R) UHD Graphics", Vendor = "intel", Driver = "31.0.101.4502", Integrated = true } };
         var quiet = new Quiet(); var reg = new OpTicX.Engine.Tests.Fakes.FakeRegistry();
         c.Registry = c.Registry ?? reg; foreach (var g in new[] { "Counter-Strike 2\\cs2", "Fortnite\\FortniteClient" }) c.Registry.SetValue(OpTicX.Engine.Tools.GameGpu.Root, "D:\\Juegos\\" + g + ".exe", "GpuPreference=2;", Microsoft.Win32.RegistryValueKind.String);
         const string Pci = @"HKLM\SYSTEM\CurrentControlSet\Enum\PCI\";

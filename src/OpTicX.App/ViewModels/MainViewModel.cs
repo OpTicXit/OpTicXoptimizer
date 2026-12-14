@@ -15,7 +15,7 @@ using OpTicX.Engine.Update;
 
 namespace OpTicX.App.ViewModels
 {
-    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings, Network, Privacy, Services, Debloat, Monitor, Bios, Cleanup, Diagnostics, Log, Programs, Repairs, GameGpu, Interrupts, Fps, Streaming, Latency }
+    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings, Network, Privacy, Services, Debloat, Monitor, Bios, Cleanup, Diagnostics, Log, Programs, Repairs, GameGpu, Interrupts, Fps, Streaming, Latency, Graphics }
 
     public enum SystemState { Stable, Review, Error }
 
@@ -122,7 +122,7 @@ namespace OpTicX.App.ViewModels
         };
 
         // ---- sidebar badges: "4/12" on pages made of options, «Nuevo» on new pages until they are opened once.
-        static readonly Page[] NewPages = { Page.Privacy, Page.Services, Page.Debloat, Page.Programs, Page.Cleanup, Page.Repairs, Page.Diagnostics, Page.Log, Page.GameGpu, Page.Interrupts, Page.Fps, Page.Streaming, Page.Latency };
+        static readonly Page[] NewPages = { Page.Privacy, Page.Services, Page.Debloat, Page.Programs, Page.Cleanup, Page.Repairs, Page.Diagnostics, Page.Log, Page.GameGpu, Page.Interrupts, Page.Fps, Page.Streaming, Page.Latency, Page.Graphics };
         readonly HashSet<Page> seen = new HashSet<Page>();
         string SeenFile => userDir == null ? null : System.IO.Path.Combine(userDir, "pages-seen.txt");
         void LoadSeen()
@@ -148,6 +148,7 @@ namespace OpTicX.App.ViewModels
                 void Count(Page p, IEnumerable<TweakRowViewModel> rows) { var l = rows.Where(r => r.HasSwitch).ToList(); if (!d.ContainsKey(p) && l.Count > 0) d[p] = l.Count(r => r.IsOn) + "/" + l.Count; }
                 Count(Page.Catalog, Catalog.Rows);
                 Count(Page.Privacy, Catalog.Rows.Where(r => CatalogSliceViewModel.Belongs(Page.Privacy, r)));
+                Count(Page.Graphics, Catalog.Rows.Where(r => CatalogSliceViewModel.Belongs(Page.Graphics, r) && r.Status != RowStatus.NotCompatible));
                 Count(Page.Debloat, Catalog.Rows.Where(r => CatalogSliceViewModel.Belongs(Page.Debloat, r)));
                 return d;
             }
@@ -245,7 +246,7 @@ namespace OpTicX.App.ViewModels
 
         // Status bar and sidebar card.
         public int AppliedCount => !IsLoaded ? 0 : Catalog.Rows.Count(r => r.IsOn);
-        public int TotalCount => !IsLoaded ? 0 : Catalog.Rows.Count;
+        public int TotalCount => !IsLoaded ? 0 : Catalog.Rows.Count(r => !r.IsInfo);
         public string StatusText => AppliedCount == 0 ? Localizer.Text("Bar.None") : string.Format(Localizer.Text("Bar.Applied"), AppliedCount);
         public string AppliedOfText => string.Format(Localizer.Text("Bar.AppliedOf"), AppliedCount, TotalCount);
         public string ActiveProfileText
@@ -359,6 +360,7 @@ namespace OpTicX.App.ViewModels
             switch (p)
             {
                 case Page.Privacy: v = new CatalogSliceViewModel(p, Catalog.Rows, Context, Localizer, runner, confirm); break;
+                case Page.Graphics: v = new CatalogSliceViewModel(p, Catalog.Rows, Context, Localizer, runner, confirm, null, x => Navigate.Execute(x)); break;
                 case Page.Debloat: v = new CatalogSliceViewModel(p, Catalog.Rows, Context, Localizer, runner, confirm, HomeTools); break;
                 case Page.Services: v = new ServicesViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null)); break;
                 case Page.Programs: v = new ProgramsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;

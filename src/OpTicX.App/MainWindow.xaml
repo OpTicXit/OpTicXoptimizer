@@ -260,6 +260,8 @@
                             AutomationProperties.Name="{DynamicResource Nav.Power}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Network}" Content="{DynamicResource Nav.Network}" Tag="&#xE701;"
                             AutomationProperties.Name="{DynamicResource Nav.Network}"/>
+                    <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Graphics}" Content="{DynamicResource Nav.Graphics}" Tag="&#xE7F7;"
+                            AutomationProperties.Name="{DynamicResource Nav.Graphics}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.GameGpu}" Content="{DynamicResource Nav.GameGpu}" Tag="&#xE7FC;"
                             AutomationProperties.Name="{DynamicResource Nav.GameGpu}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Fps}" Content="{DynamicResource Nav.Fps}" Tag="&#xE916;"

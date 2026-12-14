@@ -1,0 +1,17 @@
+id: nvidia-low-latency
+group: nvidia-low-latency
+since: "0.8"
+category: gaming
+profiles: []
+risk: low
+conditions: [nvidia]
+windows: { min: 19045 }
+name:     { es: "NVIDIA: latencia baja", en: "NVIDIA: low latency" }
+does:     { es: "El procesador solo prepara un fotograma por adelantado. Es el ajuste global del Panel de control de NVIDIA.", en: "The processor prepares only one frame ahead. It is the global setting in the NVIDIA Control Panel." }
+benefit:  { es: "Menos retraso entre el ratón y la pantalla cuando la gráfica va al límite.", en: "Less delay between mouse and screen when the graphics card is maxed out." }
+tradeoff: { es: "Si el que va justo es el procesador, puedes perder algunos FPS. No afecta a juegos con DirectX 12 o Vulkan ni suma nada a NVIDIA Reflex.", en: "If the processor is the one at its limit, you may lose a few FPS. It doesn't affect DirectX 12 or Vulkan games, and adds nothing to NVIDIA Reflex." }
+type: toggle
+changes:
+  - nvidia-setting: { name: PRERENDERLIMIT, applied: '1' }
+evidence: { status: pending, notes: "" }
+sources: ["https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h"]

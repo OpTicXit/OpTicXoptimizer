@@ -1,0 +1,17 @@
+id: nvidia-highest-refresh
+group: nvidia-highest-refresh
+since: "0.8"
+category: gaming
+profiles: []
+risk: low
+conditions: [nvidia]
+windows: { min: 19045 }
+name:     { es: "NVIDIA: usar los Hz más altos", en: "NVIDIA: use the highest refresh rate" }
+does:     { es: "Los juegos a pantalla completa usan la frecuencia más alta de tu pantalla aunque pidan otra. Es el ajuste global del Panel de control de NVIDIA.", en: "Full-screen games use your screen's highest refresh rate even if they ask for another. It is the global setting in the NVIDIA Control Panel." }
+benefit:  { es: "Evita jugar a 60 Hz sin saberlo en juegos antiguos.", en: "Avoids playing older games at 60 Hz without knowing." }
+tradeoff: { es: "Ninguno conocido. Los juegos en ventana usan los Hz de Windows.", en: "None known. Windowed games use the refresh rate set in Windows." }
+type: toggle
+changes:
+  - nvidia-setting: { name: REFRESH_RATE_OVERRIDE, applied: '1' }
+evidence: { status: pending, notes: "" }
+sources: ["https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h"]

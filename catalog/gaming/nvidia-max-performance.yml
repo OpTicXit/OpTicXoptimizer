@@ -1,0 +1,18 @@
+id: nvidia-max-performance
+group: nvidia-max-performance
+since: "0.8"
+category: gaming
+profiles: []
+risk: low
+conditions: [nvidia, laptop-warn]
+windows: { min: 19045 }
+name:     { es: "NVIDIA: preferir rendimiento máximo", en: "NVIDIA: prefer maximum performance" }
+does:     { es: "La gráfica mantiene la frecuencia alta mientras hay un juego abierto. Es el ajuste global del Panel de control de NVIDIA.", en: "The card keeps its clocks high while a game is open. It is the global setting in the NVIDIA Control Panel." }
+benefit:  { es: "Menos bajones de frecuencia en juegos ligeros o con los FPS limitados.", en: "Fewer clock drops in light games or with capped FPS." }
+tradeoff: { es: "Más calor, ruido y consumo. En un portátil que ya va caliente puede ir peor.", en: "More heat, noise and power use. On a laptop that already runs hot it can be worse." }
+heat: true
+type: toggle
+changes:
+  - nvidia-setting: { name: PREFERRED_PSTATE, applied: '1' }
+evidence: { status: pending, notes: "" }
+sources: ["https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h"]

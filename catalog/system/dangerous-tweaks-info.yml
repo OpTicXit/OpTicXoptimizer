@@ -6,7 +6,7 @@ profiles: []
 risk: high
 experimental: true
 windows: { min: 19045 }
-name:     { es: "Ajustes peligrosos que otros venden (información)", en: "Dangerous settings others sell (information)" }
+name:     { es: "Ajustes peligrosos que otros venden", en: "Dangerous settings others sell" }
 does:     { es: "OpTicX no hace esto a propósito: quitar el vaciado de la caché de escritura del disco, quitar la protección de TCP contra ataques, apagar la recuperación de la gráfica cuando se cuelga y ocultar los errores de hardware en la BIOS. Tampoco el «máximo de NVMe activos»: ese valor no existe en el driver NVMe de Windows.", en: "OpTicX leaves these out on purpose: turning off write-cache flushing on the drive, removing TCP's protection against attacks, turning off graphics card recovery after a hang and hiding hardware errors in the BIOS. Nor the 'max active NVMe' value: it doesn't exist in Windows' NVMe driver." }
 benefit:  { es: "Evitar un problema grave por una mejora que nadie ha demostrado.", en: "Avoiding a serious problem for a gain nobody has proven." }
 tradeoff: { es: "Si otro programa te los ha puesto: puedes perder archivos en un corte de luz, quedarte con la pantalla congelada o no ver que el hardware está fallando. Deshazlos con ese programa.", en: "If another program applied them: you can lose files in a power cut, be left with a frozen screen or miss that your hardware is failing. Undo them with that program." }

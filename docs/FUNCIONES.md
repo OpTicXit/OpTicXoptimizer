@@ -26,19 +26,19 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 
 | Qué | Cuánto |
 |---|---|
-| Opciones del catálogo | 146: 135 con interruptor y 11 solo informativas |
-| Cambios concretos que escriben | 249 |
-| Riesgo | 89 bajo, 28 medio, 29 alto |
-| Opciones en algún perfil | 60; las otras 86 solo se activan a mano |
+| Opciones del catálogo | 160: 147 con interruptor y 13 solo informativas |
+| Cambios concretos que escriben | 261 |
+| Riesgo | 102 bajo, 29 medio, 29 alto |
+| Opciones en algún perfil | 60; las otras 100 solo se activan a mano |
 | Ajustes de energía con nota propia | 173, de los que «OpTicXit Power plan» escribe 48 |
 | Servicios clasificados | 60 bloqueados, 10 de Defender y 73 con aviso de qué se pierde |
 | Ajustes de BIOS explicados | 36 |
 | Guías paso a paso de BIOS | 22 |
 | Programas instalables | 33 |
 | Arreglos | 13, más la prueba de RAM de Windows |
-| Opciones con su efecto ya medido | 0 de 146 |
+| Opciones con su efecto ya medido | 0 de 160 |
 
-> **El dato más importante para decidir qué añadir:** 146 de las 146 opciones tienen la evidencia en «pendiente». Sabemos qué cambia cada una, pero no hay ninguna medida propia de cuánto mejora.
+> **El dato más importante para decidir qué añadir:** 160 de las 160 opciones tienen la evidencia en «pendiente». Sabemos qué cambia cada una, pero no hay ninguna medida propia de cuánto mejora.
 
 **Partes del sistema**
 
@@ -69,9 +69,10 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 | Registro | Escribe o borra un valor en HKLM o HKCU | 148 |
 | Servicio | Tipo de inicio con `sc.exe`. Los vitales están bloqueados en el motor | 20 |
 | App de Windows | La quita solo para tu usuario, nunca para todos | 16 |
-| Valor de dispositivo | Un valor por cada dispositivo que coincida | 15 |
+| Valor de dispositivo | Un valor por cada dispositivo que coincida | 16 |
 | Tarea programada | La activa o desactiva | 15 |
-| Ajuste de energía | `powercfg`, dentro del plan de OpTicX | 9 |
+| Ajuste de energía | `powercfg`, dentro del plan de OpTicX | 11 |
+| Driver de NVIDIA | NvAPI, la interfaz oficial; perfil global | 8 |
 | Exclusión de Defender | Excluye carpetas de juegos | 6 |
 | TCP de Windows | `Set-NetTCPSetting` y `Set-NetOffloadGlobalSetting` | 4 |
 | Arranque | `bcdedit` | 4 |
@@ -79,6 +80,7 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 | Adaptador de red | Un valor en cada adaptador | 2 |
 | Plan de energía | Crea y activa «OpTicXit Power plan», copia de Alto rendimiento, o una copia de Máximo rendimiento | 2 |
 | Dispositivo | Lo desactiva con `pnputil` | 2 |
+| Discord | Una palabra de su `settings.json`, con copia | 1 |
 | Visibilidad de energía | Muestra los ajustes ocultos | 1 |
 | Memoria de Windows | `Enable-MMAgent` y `Disable-MMAgent` | 1 |
 | Almacenamiento reservado | DISM | 1 |
@@ -111,15 +113,37 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 **Al cambiar de perfil:** la app enseña qué se aplica y qué se revierte, crea un punto de restauración y solo escribe cuando confirmas. Extremo y Torneo piden aceptar el riesgo; Hardcore pide escribir su nombre.
 
-**En ningún perfil:** Quitar Copilot, Quitar Dev Home, Quitar LinkedIn, Quitar Outlook (nuevo), Quitar Enlace Móvil, Quitar Power Automate, Brave: quitar la aceleración por hardware, Navegadores: cerrar del todo al cerrarlos, Chrome: quitar la aceleración por hardware, Discord: aceleración por hardware (información), Discord con prioridad baja, Edge: quitar la aceleración por hardware, Opera GX: fondo y aceleración (información), Usar el DNS de Cloudflare, Usar el DNS de Google, Usar el DNS de Quad9, DXVK en juegos antiguos (información), Limitar los FPS (información), Desactivar el Modo Juego, Lossless Scaling (información), NVIDIA: desactivar HDCP, NVIDIA: forzar la frecuencia máxima, NVIDIA: quitar todo el ahorro de energía (información), NVIDIA: quitar el límite de temperatura (información), Special K (información), Optimizaciones para juegos en ventana, Quitar los atajos de Teclas especiales, Desactivar el Bluetooth, Rechazar desvíos de red no pedidos, No reaccionar a cortes breves del cable, Desactivar el algoritmo de Nagle, Ajustes de red que no te dan nada (información), Avisar de cada paquete de red al momento, Fijar la ventana de descarga TCP, Aviso de congestión de red (ECN), TCP Chimney, un ajuste retirado (información), No agrupar los datos recibidos (RSC), Marcas de tiempo TCP siempre activas, Desactivar el Wi-Fi, Apagar el procesador de eventos de energía, Apagar la suspensión moderna, No frenar los programas en segundo plano, Plan «Máximo rendimiento» de Windows, No guardar el historial de actividad, Quitar la nube y los destacados del buscador, Edge: no enviar datos de uso, Desactivar los experimentos de Microsoft, Desactivar las encuestas de Windows, Desactivar el seguimiento del Reproductor, Desactivar la voz en línea, Apagar las tareas de calidad y medición, Desactivar la sincronización de ajustes, Sin consejos basados en tus datos, Desactivar la recopilación de escritura, Desactivar Usage and Quality Insights, Desactivar la activación por voz, Quitar los widgets, Quitar Microsoft Defender por completo, Quitar los análisis programados de Defender, Permitir siempre los dispositivos DMA externos, Ocultar los avisos de Seguridad de Windows, Quitar las animaciones de ventanas, No bajar el sonido durante una llamada, Temporizador sin pausas en reposo, Usar el reloj de la placa (HPET), Usar el pulso de la placa, Ajustes peligrosos que otros venden (información), No cifrar el disco automáticamente, Desactivar temporizadores y controladores heredados, Desactivar dispositivos que casi nadie usa, Mantener el núcleo de Windows en la RAM, Abrir el Explorador en «Este equipo», Ver las extensiones de los archivos, Quitar el tope de espera de los discos SATA, Prioridad del reloj (IRQ8), Más hilos de trabajo del sistema, Caché de archivos grande, Apagar el diagnóstico automático de la RAM, Menús sin espera, No unir páginas de memoria iguales, Desactivar la precarga de programas, Quitar la espera de los programas de inicio, Agrupar servicios en menos procesos svchost, Silenciar los avisos de consejos y de inicio, Quitar la transparencia, Mantener activado TRIM.
+**En ningún perfil:** Quitar Copilot, Quitar Dev Home, Quitar LinkedIn, Quitar Outlook (nuevo), Quitar Enlace Móvil, Quitar Power Automate, Brave: quitar la aceleración por hardware, Navegadores: cerrar del todo al cerrarlos, Chrome: quitar la aceleración por hardware, Discord: aceleración por hardware (información), Discord: quitar la aceleración por hardware, Discord con prioridad baja, Edge: quitar la aceleración por hardware, Opera GX: fondo y aceleración, Usar el DNS de Cloudflare, Usar el DNS de Google, Usar el DNS de Quad9, AMD: qué tocar en AMD Software, AMD: apagar el reposo profundo (ULPS), DXVK en juegos antiguos, Limitar los FPS, Desactivar el Modo Juego, Intel: qué tocar en Intel Graphics Software, Lossless Scaling, NVIDIA: limitar los FPS a tu pantalla, NVIDIA: desactivar HDCP, NVIDIA: usar los Hz más altos, NVIDIA: latencia baja, NVIDIA: preferir rendimiento máximo, NVIDIA: OpenGL en varios núcleos, NVIDIA: forzar la frecuencia máxima, NVIDIA: quitar todo el ahorro de energía, NVIDIA: caché de sombreadores sin límite, NVIDIA: texturas en alto rendimiento, NVIDIA: quitar el límite de temperatura, NVIDIA: apagar la sincronización vertical, Special K, Optimizaciones para juegos en ventana, Quitar los atajos de Teclas especiales, Desactivar el Bluetooth, Rechazar desvíos de red no pedidos, No reaccionar a cortes breves del cable, Desactivar el algoritmo de Nagle, Ajustes de red que no te dan nada, Avisar de cada paquete de red al momento, Fijar la ventana de descarga TCP, Aviso de congestión de red (ECN), TCP Chimney, un ajuste retirado, No agrupar los datos recibidos (RSC), Marcas de tiempo TCP siempre activas, Desactivar el Wi-Fi, AMD: gráfica integrada a máximo rendimiento, Apagar el procesador de eventos de energía, Intel: gráfica integrada a máximo rendimiento, Apagar la suspensión moderna, No frenar los programas en segundo plano, Plan «Máximo rendimiento» de Windows, No guardar el historial de actividad, Quitar la nube y los destacados del buscador, Edge: no enviar datos de uso, Desactivar los experimentos de Microsoft, Desactivar las encuestas de Windows, Desactivar el seguimiento del Reproductor, Desactivar la voz en línea, Apagar las tareas de calidad y medición, Desactivar la sincronización de ajustes, Sin consejos basados en tus datos, Desactivar la recopilación de escritura, Desactivar Usage and Quality Insights, Desactivar la activación por voz, Quitar los widgets, Quitar Microsoft Defender por completo, Quitar los análisis programados de Defender, Permitir siempre los dispositivos DMA externos, Ocultar los avisos de Seguridad de Windows, Quitar las animaciones de ventanas, No bajar el sonido durante una llamada, Temporizador sin pausas en reposo, Usar el reloj de la placa (HPET), Usar el pulso de la placa, Ajustes peligrosos que otros venden, No cifrar el disco automáticamente, Desactivar temporizadores y controladores heredados, Desactivar dispositivos que casi nadie usa, Mantener el núcleo de Windows en la RAM, Abrir el Explorador en «Este equipo», Ver las extensiones de los archivos, Quitar el tope de espera de los discos SATA, Prioridad del reloj (IRQ8), Más hilos de trabajo del sistema, Caché de archivos grande, Apagar el diagnóstico automático de la RAM, Menús sin espera, No unir páginas de memoria iguales, Desactivar la precarga de programas, Quitar la espera de los programas de inicio, Agrupar servicios en menos procesos svchost, Silenciar los avisos de consejos y de inicio, Quitar la transparencia, Mantener activado TRIM.
 
 ## 4. Catálogo completo
 
 «No existe» significa que Windows trae ese valor sin crear. La columna «De fábrica» solo se usa si no hay un original guardado.
 
-### Gaming (16)
+### Gaming (27)
 
-#### DXVK en juegos antiguos (información)
+#### AMD: qué tocar en AMD Software
+
+*`amd-software-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · solo AMD*
+
+- **Qué hace:** Abre AMD Software: Adrenalin Edition, Juegos, Gráficos. Activa Radeon Anti-Lag para bajar el retraso. Deja Radeon Chill y Radeon Boost apagados si buscas FPS constantes. En «Esperar actualización vertical» elige «Siempre desactivado». OpTicX no los cambia: AMD solo los ofrece desde su programa y no hemos podido probarlos.
+- **Qué ganas:** Menos retraso, sobre todo cuando la gráfica va al límite.
+- **Qué pierdes:** Sin sincronización vertical la imagen puede verse cortada.
+- **Fuente:** <https://www.amd.com/en/products/software/adrenalin.html>
+
+#### AMD: apagar el reposo profundo (ULPS)
+
+*`amd-ulps-off` · riesgo medio · solo a mano · **experimental** · solo AMD · avisa en portátiles*
+
+- **Qué hace:** Evita que el driver apague una gráfica AMD que no se usa. Solo si tu driver tiene ese valor. Necesita reiniciar.
+- **Qué ganas:** Puede arreglar pantallas en negro o cuelgues al despertar, o programas de ajuste que no ven la gráfica. No da FPS.
+- **Qué pierdes:** Más consumo en reposo. En un portátil, bastante menos batería.
+- **Fuente:** <https://www.amd.com/en/support>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Dispositivo | `EnableUlps` (dword) en la clave del driver; PCI {4d36e968-e325-11ce-bfc1-08002be10318} (opcional: se salta si no existe) | 0 | 1 |
+
+#### DXVK en juegos antiguos
 
 *`dxvk-info` · riesgo alto · solo a mano · solo informa, no cambia nada · **experimental***
 
@@ -128,7 +152,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 - **Qué pierdes:** Sus propios autores avisan de que en juegos en línea te pueden expulsar la cuenta, también en los de un jugador con parte en línea.
 - **Fuente:** <https://github.com/doitsujin/dxvk>
 
-#### Limitar los FPS (información)
+#### Limitar los FPS
 
 *`frame-limit-info` · riesgo bajo · solo a mano · solo informa, no cambia nada*
 
@@ -194,7 +218,16 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Registro | `HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\HwSchMode` (dword) | 2 | no existe |
 
-#### Lossless Scaling (información)
+#### Intel: qué tocar en Intel Graphics Software
+
+*`intel-software-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · solo Intel*
+
+- **Qué hace:** En una gráfica Arc, abre Intel Graphics Software, Gráficos, y activa el modo de latencia baja. En una integrada, lo que más ayuda es tener dos módulos de RAM y bajar la resolución del juego.
+- **Qué ganas:** Con dos módulos de RAM, una gráfica integrada puede ir bastante más rápido.
+- **Qué pierdes:** Nada: solo es información.
+- **Fuente:** <https://www.intel.com/content/www/us/en/download-center/home.html>
+
+#### Lossless Scaling
 
 *`lossless-scaling-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · **experimental***
 
@@ -231,6 +264,19 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Registro | `HKLM\SOFTWARE\Microsoft\Windows\Dwm\OverlayTestMode` (dword) | 5 | no existe |
 
+#### NVIDIA: limitar los FPS a tu pantalla
+
+*`nvidia-fps-cap` · riesgo bajo · solo a mano · solo NVIDIA*
+
+- **Qué hace:** Limita los FPS a 3 por debajo de los Hz que usa ahora tu pantalla más rápida: 141 en una de 144 Hz. Si cambias los Hz, vuelve a activarlo. Es el ajuste global del Panel de control de NVIDIA.
+- **Qué ganas:** Con G-Sync o FreeSync, imagen sin cortes y sin el retraso de la sincronización vertical. También baja el calor.
+- **Qué pierdes:** Nunca verás más FPS que ese límite. Sin pantalla de frecuencia variable, muchos jugadores competitivos prefieren no limitar.
+- **Fuente:** <https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Driver de NVIDIA | `FRL_FPS` (perfil global) | display-hz-3 | lo que tenías |
+
 #### NVIDIA: desactivar HDCP
 
 *`nvidia-hdcp-off` · riesgo alto · solo a mano · solo NVIDIA*
@@ -243,6 +289,58 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Tipo | Qué modifica | OpTicX pone | De fábrica |
 |---|---|---|---|
 | Dispositivo | `RMHdcpKeyglobZero` (dword) en la clave del driver; PCI nvlddmkm | 1 | no existe |
+
+#### NVIDIA: usar los Hz más altos
+
+*`nvidia-highest-refresh` · riesgo bajo · solo a mano · solo NVIDIA*
+
+- **Qué hace:** Los juegos a pantalla completa usan la frecuencia más alta de tu pantalla aunque pidan otra. Es el ajuste global del Panel de control de NVIDIA.
+- **Qué ganas:** Evita jugar a 60 Hz sin saberlo en juegos antiguos.
+- **Qué pierdes:** Ninguno conocido. Los juegos en ventana usan los Hz de Windows.
+- **Fuente:** <https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Driver de NVIDIA | `REFRESH_RATE_OVERRIDE` (perfil global) | 1 | lo que tenías |
+
+#### NVIDIA: latencia baja
+
+*`nvidia-low-latency` · riesgo bajo · solo a mano · solo NVIDIA*
+
+- **Qué hace:** El procesador solo prepara un fotograma por adelantado. Es el ajuste global del Panel de control de NVIDIA.
+- **Qué ganas:** Menos retraso entre el ratón y la pantalla cuando la gráfica va al límite.
+- **Qué pierdes:** Si el que va justo es el procesador, puedes perder algunos FPS. No afecta a juegos con DirectX 12 o Vulkan ni suma nada a NVIDIA Reflex.
+- **Fuente:** <https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Driver de NVIDIA | `PRERENDERLIMIT` (perfil global) | 1 | lo que tenías |
+
+#### NVIDIA: preferir rendimiento máximo
+
+*`nvidia-max-performance` · riesgo bajo · solo a mano · da más calor · solo NVIDIA · avisa en portátiles*
+
+- **Qué hace:** La gráfica mantiene la frecuencia alta mientras hay un juego abierto. Es el ajuste global del Panel de control de NVIDIA.
+- **Qué ganas:** Menos bajones de frecuencia en juegos ligeros o con los FPS limitados.
+- **Qué pierdes:** Más calor, ruido y consumo. En un portátil que ya va caliente puede ir peor.
+- **Fuente:** <https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Driver de NVIDIA | `PREFERRED_PSTATE` (perfil global) | 1 | lo que tenías |
+
+#### NVIDIA: OpenGL en varios núcleos
+
+*`nvidia-opengl-threads` · riesgo bajo · solo a mano · solo NVIDIA*
+
+- **Qué hace:** Activa siempre la optimización de subprocesos para juegos OpenGL, como Minecraft Java. Es el ajuste global del Panel de control de NVIDIA.
+- **Qué ganas:** Más FPS en algunos juegos OpenGL.
+- **Qué pierdes:** Otros van peor o se cierran. Si pasa, desactívalo.
+- **Fuente:** <https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Driver de NVIDIA | `OGL_THREAD_CONTROL` (perfil global) | 1 | lo que tenías |
 
 #### NVIDIA: forzar la frecuencia máxima
 
@@ -257,16 +355,42 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Dispositivo | `DisableDynamicPstate` (dword) en la clave del driver; PCI nvlddmkm | 1 | no existe |
 
-#### NVIDIA: quitar todo el ahorro de energía (información)
+#### NVIDIA: quitar todo el ahorro de energía
 
 *`nvidia-power-saving-info` · riesgo alto · solo a mano · solo informa, no cambia nada · da más calor · solo NVIDIA*
 
-- **Qué hace:** Otros programas escriben valores internos del driver (RMElcg, RMBlcg, RMElpg, GC6, ASPM). NVIDIA no los documenta y no hemos podido comprobar qué hace cada uno, así que OpTicX no los cambia. Alternativa segura: Panel de control de NVIDIA, Administrar configuración 3D, «Modo de control de energía», «Preferir rendimiento máximo».
+- **Qué hace:** Otros programas escriben valores internos del driver (RMElcg, RMBlcg, RMElpg, GC6, ASPM). NVIDIA no los documenta y no hemos podido comprobar qué hace cada uno, así que OpTicX no los cambia. Alternativa segura, con botón: «NVIDIA: preferir rendimiento máximo».
 - **Qué ganas:** Esos programas prometen menos latencia. No hemos encontrado mediciones fiables.
 - **Qué pierdes:** Más calor y consumo, y posibles cuelgues del driver, sobre todo en portátiles.
 - **Fuente:** <https://djdallmann.github.io/GamingPCSetup/CONTENT/RESEARCH/WINDRIVERS>
 
-#### NVIDIA: quitar el límite de temperatura (información)
+#### NVIDIA: caché de sombreadores sin límite
+
+*`nvidia-shader-cache-max` · riesgo bajo · solo a mano · solo NVIDIA*
+
+- **Qué hace:** Quita el tope de espacio donde el driver guarda los sombreadores ya preparados. Es el ajuste global del Panel de control de NVIDIA.
+- **Qué ganas:** Menos tirones en juegos que vuelven a compilarlos porque la caché se llenó.
+- **Qué pierdes:** Puede ocupar muchos gigas en el disco del sistema.
+- **Fuente:** <https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Driver de NVIDIA | `PS_SHADERDISKCACHE_MAX_SIZE` (perfil global) | 4294967295 | lo que tenías |
+
+#### NVIDIA: texturas en alto rendimiento
+
+*`nvidia-texture-performance` · riesgo bajo · solo a mano · solo NVIDIA*
+
+- **Qué hace:** Cambia el filtrado de texturas de «Calidad» a «Alto rendimiento». Es el ajuste global del Panel de control de NVIDIA.
+- **Qué ganas:** Unos pocos FPS en gráficas modestas. En una potente no se nota.
+- **Qué pierdes:** Las texturas lejanas se ven algo menos nítidas o parpadean.
+- **Fuente:** <https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Driver de NVIDIA | `QUALITY_ENHANCEMENTS` (perfil global) | 20 | lo que tenías |
+
+#### NVIDIA: quitar el límite de temperatura
 
 *`nvidia-thermal-limit-info` · riesgo alto · solo a mano · solo informa, no cambia nada · da más calor · solo NVIDIA*
 
@@ -275,7 +399,20 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 - **Qué pierdes:** Es una protección: sin ella la gráfica puede apagarse, degradarse o estropearse.
 - **Fuente:** <https://djdallmann.github.io/GamingPCSetup/CONTENT/RESEARCH/WINDRIVERS>
 
-#### Special K (información)
+#### NVIDIA: apagar la sincronización vertical
+
+*`nvidia-vsync-off` · riesgo bajo · solo a mano · solo NVIDIA*
+
+- **Qué hace:** Fuerza la sincronización vertical apagada en todos los juegos, digan lo que digan sus opciones. Es el ajuste global del Panel de control de NVIDIA.
+- **Qué ganas:** Menos retraso entre el ratón y la pantalla.
+- **Qué pierdes:** La imagen puede verse cortada al girar rápido.
+- **Fuente:** <https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Driver de NVIDIA | `VSYNCMODE` (perfil global) | 138504007 | lo que tenías |
+
+#### Special K
 
 *`specialk-info` · riesgo alto · solo a mano · solo informa, no cambia nada · **experimental***
 
@@ -310,7 +447,20 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Registro | `HKCU\Software\Microsoft\DirectX\UserGpuPreferences\DirectXUserGlobalSettings`, solo su parte `SwapEffectUpgradeEnable` (string) | 1 | no existe |
 
-### Energía (12)
+### Energía (14)
+
+#### AMD: gráfica integrada a máximo rendimiento
+
+*`amd-graphics-performance` · riesgo bajo · solo a mano · solo AMD · avisa en portátiles*
+
+- **Qué hace:** Pone el ahorro de energía de la gráfica AMD (PowerPlay) en máximo rendimiento con el PC enchufado, si tu driver lo ofrece. Se aplica dentro de «OpTicXit Power plan».
+- **Qué ganas:** La gráfica integrada mantiene mejor su frecuencia.
+- **Qué pierdes:** Más calor, que comparte con el procesador.
+- **Fuente:** <https://learn.microsoft.com/windows-hardware/customize/power-settings/configure-power-settings>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Ajuste de energía | 191f65b5-d45c-4a4f-8aae-1ab8bfd980e6 `191f65b5-d45c-4a4f-8aae-1ab8bfd980e6`, enchufado (opcional: se salta si no existe) | 2 | 1 |
 
 #### Procesador: priorizar el rendimiento
 
@@ -376,6 +526,19 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Tipo | Qué modifica | OpTicX pone | De fábrica |
 |---|---|---|---|
 | Registro | `HKLM\SYSTEM\CurrentControlSet\Control\Power\HibernateEnabled` (dword) | 0 | 1 |
+
+#### Intel: gráfica integrada a máximo rendimiento
+
+*`intel-graphics-performance` · riesgo bajo · solo a mano · solo Intel · avisa en portátiles*
+
+- **Qué hace:** Pone el plan de energía de la gráfica Intel en máximo rendimiento con el PC enchufado, si tu driver lo ofrece. «OpTicXit Power plan» ya lo trae así; aquí puedes quitarlo o volver a ponerlo.
+- **Qué ganas:** La gráfica integrada mantiene mejor su frecuencia. No cambia nada en una gráfica dedicada.
+- **Qué pierdes:** Más calor, que comparte con el procesador.
+- **Fuente:** <https://learn.microsoft.com/windows-hardware/customize/power-settings/configure-power-settings>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Ajuste de energía | Intel(R) Graphics Power Plan `3619c3f2-afb2-4afc-b0e9-e7fef372de36`, enchufado (opcional: se salta si no existe) | 2 | 1 |
 
 #### Que el mantenimiento no despierte el PC
 
@@ -591,7 +754,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Adaptador de red | `TcpAckFrequency` (dword) en cada adaptador | 1 | no existe |
 | Adaptador de red | `TCPNoDelay` (dword) en cada adaptador | 1 | no existe |
 
-#### Ajustes de red que no te dan nada (información)
+#### Ajustes de red que no te dan nada
 
 *`network-placebo-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · **experimental***
 
@@ -670,7 +833,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | TCP de Windows | `EcnCapability` | Enabled | Disabled |
 
-#### TCP Chimney, un ajuste retirado (información)
+#### TCP Chimney, un ajuste retirado
 
 *`tcp-legacy-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · **experimental***
 
@@ -827,7 +990,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Arranque (BCD) | `useplatformtick` | yes | no existe |
 
-#### Ajustes peligrosos que otros venden (información)
+#### Ajustes peligrosos que otros venden
 
 *`dangerous-tweaks-info` · riesgo alto · solo a mano · solo informa, no cambia nada · **experimental***
 
@@ -1629,7 +1792,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Registro | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI\AllowRecallEnablement` (dword) | 0 | no existe |
 | Registro | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI\DisableClickToDo` (dword) | 1 | no existe |
 
-### Aplicaciones (23)
+### Aplicaciones (24)
 
 #### Quitar Clipchamp
 
@@ -1890,6 +2053,19 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 - **Qué pierdes:** Los vídeos y las pantallas compartidas usan más procesador.
 - **Fuente:** <https://support.discord.com/>
 
+#### Discord: quitar la aceleración por hardware
+
+*`discord-gpu-off` · riesgo bajo · solo a mano*
+
+- **Qué hace:** Apaga la aceleración por hardware en el archivo de ajustes de Discord y guarda una copia. Cierra antes Discord del todo, también el icono junto al reloj.
+- **Qué ganas:** Discord deja de usar la gráfica mientras juegas.
+- **Qué pierdes:** Discord usa más procesador, y las llamadas con vídeo o compartir pantalla pueden ir peor.
+- **Fuente:** <https://support.discord.com/>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Discord | `settings.json`, `enableHardwareAcceleration` | apagada | encendida |
+
 #### Discord con prioridad baja
 
 *`discord-low-priority` · riesgo medio · solo a mano*
@@ -1916,7 +2092,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Registro | `HKLM\SOFTWARE\Policies\Microsoft\Edge\HardwareAccelerationModeEnabled` (dword) | 0 | no existe |
 
-#### Opera GX: fondo y aceleración (información)
+#### Opera GX: fondo y aceleración
 
 *`opera-gx-info` · riesgo bajo · solo a mano · solo informa, no cambia nada*
 
@@ -2441,7 +2617,7 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 ### Catálogo
 
 - Todas las opciones con buscador, filtros por estado, categoría y perfil, y detalle de cada una.
-- Filtro «Laboratorio»: las 27 experimentales. Son las que venden otros optimizadores sin demostrar que sirvan; ningún perfil las usa.
+- Filtro «Laboratorio»: las 28 experimentales. Son las que venden otros optimizadores sin demostrar que sirvan; ningún perfil las usa.
 - Las de riesgo alto piden confirmación una por una.
 - **Modifica:** lo del apartado 4.
 
@@ -2459,6 +2635,14 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 - DNS: automático, Cloudflare, Google o Quad9.
 - Vaciar la caché DNS y las opciones de red del catálogo.
 - **Modifica:** los DNS IPv4 de los adaptadores conectados y esas opciones.
+
+### Gráfica
+
+- Detecta las gráficas del PC y dice si cada una es integrada o dedicada, según Direct3D. Enseña marca, memoria y versión del driver.
+- Solo salen los ajustes de las marcas que tienes (NVIDIA, AMD o Intel), más los comunes y los programas que usan la gráfica. Las guías van al final.
+- **NVIDIA:** cambia el perfil global del driver con su interfaz oficial. Deshacer devuelve el valor que tenías.
+- **AMD:** dos ajustes, sin probar todavía en un PC con AMD. Lo demás se cambia en AMD Software y se explica en una guía.
+- **Modifica:** lo que actives.
 
 ### Gráfica por juego
 
@@ -2771,7 +2955,6 @@ Ninguna de estas está hoy en OpTicX; se ha buscado en el catálogo y en el moto
 | Idea | Por qué | Riesgo | Qué necesita |
 |---|---|---|---|
 | **Modo juego por partida** | Aplicar el plan de energía y la prioridad al abrir el juego y devolverlo al cerrarlo. Quita el calor y el consumo el resto del día | Medio | Código nuevo: la app tendría que quedarse en segundo plano |
-| **Perfil del driver de NVIDIA** (latencia baja, energía, caché de sombreadores) | Hoy solo damos instrucciones | Medio | Código nuevo: la interfaz oficial de NVIDIA, con copia del perfil |
 
 ### Prioridad media
 

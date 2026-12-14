@@ -6,7 +6,7 @@ profiles: []
 risk: low
 experimental: true
 windows: { min: 19045 }
-name:     { es: "Ajustes de red que no te dan nada (información)", en: "Network settings that give you nothing (information)" }
+name:     { es: "Ajustes de red que no te dan nada", en: "Network settings that give you nothing" }
 does:     { es: "Otros programas cobran por esto y OpTicX no lo toca: «TCP Heuristics» ya está apagado en Windows actual; «Weak Host» es para servidores con varias redes; NDP y «Neighbor Cache» guardan direcciones de tu red local; y quitar las direcciones temporales de IPv6 solo te hace más fácil de rastrear.", en: "Other programs charge for this and OpTicX leaves it alone: 'TCP Heuristics' is already off in current Windows; 'Weak Host' is for servers on several networks; NDP and 'Neighbor Cache' store addresses of your local network; and removing IPv6 temporary addresses only makes you easier to track." }
 benefit:  { es: "Saber que ninguno baja el ping.", en: "Knowing that none of them lowers your ping." }
 tradeoff: { es: "Nada: solo es información. Para ver si algo mejora tu red, usa la prueba de la página Red antes y después.", en: "Nothing: it is only information. To see if something helps your network, use the test on the Network page before and after." }

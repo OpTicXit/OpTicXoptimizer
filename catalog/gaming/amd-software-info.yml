@@ -1,0 +1,15 @@
+id: amd-software-info
+group: amd-software-info
+since: "0.8"
+category: gaming
+profiles: []
+risk: low
+conditions: [amd]
+windows: { min: 19045 }
+name:     { es: "AMD: qué tocar en AMD Software", en: "AMD: what to change in AMD Software" }
+does:     { es: "Abre AMD Software: Adrenalin Edition, Juegos, Gráficos. Activa Radeon Anti-Lag para bajar el retraso. Deja Radeon Chill y Radeon Boost apagados si buscas FPS constantes. En «Esperar actualización vertical» elige «Siempre desactivado». OpTicX no los cambia: AMD solo los ofrece desde su programa y no hemos podido probarlos.", en: "Open AMD Software: Adrenalin Edition, Gaming, Graphics. Turn on Radeon Anti-Lag to lower delay. Leave Radeon Chill and Radeon Boost off if you want steady FPS. Under 'Wait for Vertical Refresh' choose 'Always off'. OpTicX doesn't change them: AMD offers them from its own program and we couldn't test them." }
+benefit:  { es: "Menos retraso, sobre todo cuando la gráfica va al límite.", en: "Less delay, mostly when the graphics card is maxed out." }
+tradeoff: { es: "Sin sincronización vertical la imagen puede verse cortada.", en: "Without vertical sync the image can tear." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://www.amd.com/en/products/software/adrenalin.html"]

@@ -1,0 +1,16 @@
+id: discord-gpu-off
+group: discord-gpu-off
+since: "0.8"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Discord: quitar la aceleración por hardware", en: "Discord: turn off hardware acceleration" }
+does:     { es: "Apaga la aceleración por hardware en el archivo de ajustes de Discord y guarda una copia. Cierra antes Discord del todo, también el icono junto al reloj.", en: "Turns off hardware acceleration in Discord's settings file and keeps a copy. Close Discord completely first, including the icon by the clock." }
+benefit:  { es: "Discord deja de usar la gráfica mientras juegas.", en: "Discord stops using the graphics card while you play." }
+tradeoff: { es: "Discord usa más procesador, y las llamadas con vídeo o compartir pantalla pueden ir peor.", en: "Discord uses more processor, and video calls or screen sharing may run worse." }
+type: toggle
+changes:
+  - discord-acceleration: { applied: off }
+evidence: { status: pending, notes: "" }
+sources: ["https://support.discord.com/"]

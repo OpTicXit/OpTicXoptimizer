@@ -1,0 +1,18 @@
+id: amd-ulps-off
+group: amd-ulps-off
+since: "0.8"
+category: gaming
+profiles: []
+risk: medium
+experimental: true
+conditions: [amd, laptop-warn]
+windows: { min: 19045 }
+name:     { es: "AMD: apagar el reposo profundo (ULPS)", en: "AMD: turn off deep sleep (ULPS)" }
+does:     { es: "Evita que el driver apague una gráfica AMD que no se usa. Solo si tu driver tiene ese valor. Necesita reiniciar.", en: "Stops the driver from powering down an AMD card that isn't in use. Only if your driver has that value. Needs a restart." }
+benefit:  { es: "Puede arreglar pantallas en negro o cuelgues al despertar, o programas de ajuste que no ven la gráfica. No da FPS.", en: "It can fix black screens or crashes on wake, or tuning programs that can't see the card. It gives no FPS." }
+tradeoff: { es: "Más consumo en reposo. En un portátil, bastante menos batería.", en: "More idle power use. On a laptop, noticeably less battery." }
+type: toggle
+changes:
+  - device: { enumerator: PCI, class-guid: '{4d36e968-e325-11ce-bfc1-08002be10318}', target: driver, name: EnableUlps, kind: dword, applied: '0', default: '1', only-if-present: true }
+evidence: { status: pending, notes: "sin documentación oficial; sin probar en un PC con AMD" }
+sources: ["https://www.amd.com/en/support"]
