@@ -4,7 +4,7 @@ const ES = {
   "skip": "Ir al contenido",
   "nav.label": "Secciones", "nav.inside": "La app", "nav.profiles": "Planes", "nav.catalog": "Todos los ajustes", "nav.faq": "Preguntas",
   "lang.label": "Idioma", "cta.download": "Descargar",
-  "hero.title": "Prepara Windows para jugar. Con camino de vuelta.",
+  "hero.title": "<span>Prepara Windows para jugar.</span> <span>Con camino de vuelta.</span>",
   "hero.lead": "OpTicX es un optimizador para Windows 10 y 11. Te dice qué ganas y qué pierdes con cada cambio, y guarda tu propio valor antes de tocar nada.",
   "hero.cta": "Descargar para Windows", "hero.cta2": "Ver todos los ajustes",
   "hero.fine": "Sin coste, sin cuenta, cerca de 2 MB. En español e inglés.",
@@ -110,4 +110,9 @@ const ES = {
   "end.intro": "No te quita casi nada, y es la forma más rápida de ver cómo trabaja OpTicX.",
   "nav.tune": "Qué hace",
   "nav.safe": "Deshacer",
+  "nav.menu": "Menú",
+  "t2.1": "Antes",
+  "t2.2": "Después",
+  "t1.fail": "Primer error",
+  "t1.keep": "Se queda aquí",
 };

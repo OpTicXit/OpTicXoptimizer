@@ -67,7 +67,7 @@ function prism() {
 }
 $("prismNext").addEventListener("click", () => {
   ray = (ray + 1) % PRISM.length; prism();
-  const p = $("prism"); p.classList.remove("lit"); void p.offsetWidth; p.classList.add("lit"); // restarts the light
+  const p = $("prism"); p.classList.remove("lit"); void p.offsetWidth; p.classList.add("lit"); relight(); // restarts the light
 });
 
 // --- Undo demo
@@ -100,6 +100,7 @@ function showShot() {
   [...$("tabs").children].forEach((b, i) => { b.setAttribute("aria-selected", i === shot); b.tabIndex = i === shot ? 0 : -1; });
   $("panel").setAttribute("aria-labelledby", "tab" + shot);
   $("shotText").textContent = s[2][L];
+  $("shotImg").classList.remove("swap"); void $("shotImg").offsetWidth; $("shotImg").classList.add("swap");
   $("shotImg").src = `img/${s[0]}-${L ? "es" : "en"}.webp`;
   $("shotImg").alt = s[1][L] + ". " + s[2][L];
 }
@@ -119,7 +120,7 @@ let prof = 0;
 const inProfile = id => CATALOG.filter(c => c.p.includes(id));
 const added = i => i ? inProfile(PROFILES[i].id).filter(c => !c.p.includes(PROFILES[i - 1].id)) : inProfile(PROFILES[0].id);
 function ladder() {
-  $("ladder").innerHTML = PROFILES.map((p, i) => `<button type="button" role="radio" class="${p.risk}"><b>${p.name[L]}</b><span>${t("total", inProfile(p.id).length)}</span></button>`).join("");
+  $("ladder").innerHTML = PROFILES.map((p, i) => `<button type="button" role="radio" class="${p.risk}" style="--n:${inProfile(p.id).length / inProfile("hardcore").length}"><b>${p.name[L]}</b><span>${t("total", inProfile(p.id).length)}</span></button>`).join("");
   showProfile();
 }
 function showProfile() {
@@ -153,6 +154,12 @@ function catalog() {
 $("q").addEventListener("input", () => { full = false; catalog(); });
 ["kind", "risk"].forEach(i => $(i).addEventListener("change", () => { full = false; catalog(); }));
 $("moreBtn").addEventListener("click", () => { full = true; catalog(); const next = $("list").children[FIRST]; if (next) next.firstElementChild.focus(); });
+
+// --- Menu on small screens
+const menu = open => { $("menu").setAttribute("aria-expanded", open); $("nav").classList.toggle("open", open); };
+$("menu").addEventListener("click", () => menu($("menu").getAttribute("aria-expanded") !== "true"));
+$("nav").addEventListener("click", () => menu(false));
+addEventListener("keydown", e => { if (e.key === "Escape" && $("nav").classList.contains("open")) { menu(false); $("menu").focus(); } });
 
 // --- Language: English unless the visitor chose Spanish before or the link says ?lang=es
 function setLang(code) {
