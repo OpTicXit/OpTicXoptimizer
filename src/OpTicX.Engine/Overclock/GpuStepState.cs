@@ -27,6 +27,8 @@ namespace OpTicX.Engine.Overclock
         public bool PastLimit { get; set; } // the user chose to go past the OpTicXit limit
     }
 
+    public class GpuCheckpoint { public Dictionary<string, int> Values; public int Steps; public bool CoreDone, MemoryDone; }
+
     public class StepProposal
     {
         public StepKind Kind;

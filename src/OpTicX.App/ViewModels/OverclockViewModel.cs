@@ -23,7 +23,7 @@ namespace OpTicX.App.ViewModels
 
     public class DisplayRow { public string Text { get; set; } public bool CanRaise { get; set; } public ICommand UseMax { get; set; } }
 
-    public class OverclockViewModel : ObservableObject
+    public partial class OverclockViewModel : ObservableObject
     {
         const string AfterburnerUrl = "https://www.msi.com/Landing/afterburner/graphics-cards";
         static readonly string[] ControlIds = { "CoreBoost", "MemoryBoost", "CoreClock", "MemoryClock", "PowerLimit", "ThermalLimit" };
@@ -90,7 +90,7 @@ namespace OpTicX.App.ViewModels
             OpenAfterburnerPage = new RelayCommand(_ => this.openUrl?.Invoke(AfterburnerUrl));
             OpenPower = new RelayCommand(_ => this.openPower?.Invoke());
             runner.PropertyChanged += (s, e) => RaiseCommands();
-            loc.LanguageChanged += (s, e) => { if (scan != null) Render(); };
+            loc.LanguageChanged += (s, e) => { searchText = null; Raise(nameof(SearchText)); if (scan != null) Render(); };
             if (!runner.IsBusy) { var started = AnalyzeAsync(true); }
             else
             {
@@ -251,6 +251,7 @@ namespace OpTicX.App.ViewModels
         void RaiseCommands()
         {
             foreach (var c in new[] { refresh, startAfterburner, applyMemory, undoMemory, stepUp, markStable, markFailed, restoreMine, restoreFactory, emptyStandby }) c.RaiseCanExecuteChanged();
+            searchStart?.RaiseCanExecuteChanged();
         }
 
         // ---- reading (through the runner) ----

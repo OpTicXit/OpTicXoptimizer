@@ -267,6 +267,44 @@ namespace OpTicX.Engine.Overclock
             return r;
         }
 
+        /// <summary>The values and steps as they are now, to come back to after an automatic search.</summary>
+        public GpuCheckpoint Checkpoint(MacmGpu gpu)
+        {
+            var st = State(gpu.GpuId);
+            return new GpuCheckpoint { Values = Usable(gpu).ToDictionary(kv => kv.Key, kv => kv.Value.Value), Steps = st.Steps.Count, CoreDone = st.CoreDone, MemoryDone = st.MemoryDone };
+        }
+
+        /// <summary>A step of the search is still in place.</summary>
+        public bool HasNew(string gpuId, GpuCheckpoint since) => State(gpuId).Steps.Skip(since.Steps).Any(s => s.Status == StepStatus.Stable);
+
+        /// <summary>Undoes the last good step of that kind made since the checkpoint.</summary>
+        public MacmApplyResult BackOff(MacmGpu gpu, StepKind kind, GpuCheckpoint since)
+        {
+            var t = State(gpu.GpuId).Steps.Skip(since.Steps).LastOrDefault(s => s.Kind == kind && s.Status == StepStatus.Stable);
+            if (t == null) return MacmApplyResult.NotAvailable;
+            t.Status = StepStatus.Testing;
+            var r = MarkFailed(gpu);
+            if (r != MacmApplyResult.Applied) t.Status = StepStatus.Stable;
+            return r;
+        }
+
+        /// <summary>Puts back the checkpoint's values and forgets the steps made since; if they cannot be written, the steps stay on record.</summary>
+        public MacmApplyResult GoBack(MacmGpu gpu, GpuCheckpoint to)
+        {
+            var st = State(gpu.GpuId);
+            if (st.Steps.Count == to.Steps) return MacmApplyResult.Applied; // nothing was changed
+            var fresh = Fresh(gpu);
+            if (fresh == null) return Gone(gpu, "search undone");
+            var r = _macm.Apply(fresh.Index, new Dictionary<string, int>(to.Values), ApplyTimeout, fresh.GpuId);
+            if (r == MacmApplyResult.Applied)
+            {
+                st.Steps.RemoveRange(to.Steps, st.Steps.Count - to.Steps); st.CoreDone = to.CoreDone; st.MemoryDone = to.MemoryDone;
+                Save();
+            }
+            Log("overclock | " + gpu.GpuId + " | search undone | " + r);
+            return r;
+        }
+
         // One entry per GPU where a crash was found: the revert result (not Applied = the step is still Testing).
         public List<KeyValuePair<string, MacmApplyResult>> CheckCrashes(IEnumerable<MacmGpu> gpus)
         {

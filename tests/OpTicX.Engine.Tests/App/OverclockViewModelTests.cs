@@ -132,6 +132,34 @@ public class OverclockViewModelTests : IDisposable
         Assert.Equal("—", vm.LiveGpuText);
     }
 
+    class Bench : IGpuBench, IDisposable
+    {
+        public Func<int> Core; public int FailsAt = int.MaxValue; public bool Closed;
+        public GpuRun Run(TimeSpan t, Func<bool> stop) { stop(); return Core() >= FailsAt ? new GpuRun { Error = true } : new GpuRun { Core = 100 + Core() / 10000.0, Memory = 100 }; }
+        public void Reopen() { }
+        public void Dispose() => Closed = true;
+    }
+
+    [Theory, InlineData(60, false, 30000, "GpuSearch.Better"), InlineData(99, false, 0, "GpuSearch.Stop.TooHot"), InlineData(60, true, 0, "Overclock.Step.Battery")]
+    public async Task Search_keeps_what_holds_and_stops_on_heat_or_battery(double temp, bool unplugged, int core, string text)
+    {
+        view = FakeMacmView.Valid(); Wire(view);
+        var vm = Vm(Athlon()); battery = unplugged;
+        var bench = new Bench { Core = () => view.GetEntry(0, 47), FailsAt = 60000 };
+        vm.OpenBench = id => { Assert.Equal("VEN_10DE&DEV_25A2", id); return bench; }; vm.GpuTemp = () => temp;
+        vm.SearchStart.Execute(null); await vm.Search;
+        Assert.Equal(text, vm.SearchText); Assert.Equal(core, view.GetEntry(0, 47)); Assert.True(vm.IsNotSearching);
+        Assert.Equal(!unplugged, bench.Closed);
+    }
+
+    [Fact] public async Task Search_without_a_yes_touches_nothing()
+    {
+        view = FakeMacmView.Valid(); Wire(view);
+        var vm = Vm(Athlon(), false); vm.OpenBench = id => throw new InvalidOperationException("opened");
+        vm.SearchStart.Execute(null); await vm.Search;
+        Assert.Equal(1, asked); Assert.Equal("GpuSearch.Intro", vm.SearchText); Assert.Equal(0, view.GetEntry(0, 47));
+    }
+
     static GpuControlRowViewModel Row(OverclockViewModel vm, string id) => vm.GpuRows.First(r => r.Id == id);
 
     // Desktop-like GPU with core and memory boost, limits unavailable: the first step is a core clock one.

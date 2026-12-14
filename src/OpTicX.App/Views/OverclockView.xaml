@@ -189,6 +189,19 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <TextBlock Style="{StaticResource OptionalMuted}" Margin="0,8,0,0" Text="{Binding LimitReason}"/>
+                            <!-- The same steps, tried and judged by a test of known answers. -->
+                            <Border Style="{StaticResource Card}" Margin="0,12,0,4" Padding="14,10">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Content="{DynamicResource Tune.Start}" Command="{Binding SearchStart}"
+                                            Visibility="{Binding IsNotSearching, Converter={StaticResource B2V}}" AutomationProperties.Name="{DynamicResource GpuSearch.Title}"/>
+                                    <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Content="{DynamicResource Analysis.StopButton}" Command="{Binding SearchStop}"
+                                            Visibility="{Binding IsSearching, Converter={StaticResource B2V}}" AutomationProperties.Name="{DynamicResource Analysis.StopButton}"/>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource GpuSearch.Title}"/>
+                                        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding SearchText}" AutomationProperties.LiveSetting="Polite"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
                             <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Text="{Binding StepText}"/>
                             <!-- Warn right before each step (spec 5.2). -->
                             <TextBlock Style="{StaticResource OptionalWarn}" Margin="0,6,0,0" Text="{Binding StartupWarning}"/>
