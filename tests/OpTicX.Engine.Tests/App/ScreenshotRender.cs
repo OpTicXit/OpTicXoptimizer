@@ -141,6 +141,7 @@ public class ScreenshotRender
             foreach (var kv in new Dictionary<Page, string> { { Page.Privacy, "privacidad" }, { Page.Services, "servicios" }, { Page.Debloat, "debloat" }, { Page.Programs, "programas" }, { Page.Cleanup, "limpieza" },
                 { Page.Repairs, "arreglos" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Fps, "medidor-fps" }, { Page.Streaming, "grabar-y-emitir" }, { Page.Latency, "latencia" }, { Page.Interrupts, "interrupciones" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
             { vm.Navigate.Execute(kv.Key); Wait(900); Shot(kv.Value); }
+            vm.Navigate.Execute(Page.Power); Wait(900); Shot("energia-resumen"); ((PowerViewModel)vm.CurrentContent).SetTab.Execute("processor"); Wait(700); Shot("energia-procesador"); vm.ShowHelp = true; Wait(500); Shot("guia-de-pagina"); vm.ShowHelp = false;
             vm.Navigate.Execute(Page.Latency); ((ToolPageViewModel)vm.CurrentContent).Actions[0].Command.Execute(null); Wait(900); Shot("latencia-medida");
             vm.Navigate.Execute(Page.Streaming); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 400) sv.ScrollToEnd();
             Wait(600); Shot("grabar-y-emitir-abajo");
@@ -168,6 +169,22 @@ public class ScreenshotRender
         public void Start(System.Action<ulong, double> on) { for (var i = 0; i < 9000; i++) { on(10, 40 + i % 90); on(20, i % 700 == 0 ? 1340 : 30); on(30, 12); } }
         public int Stop() => 0;
         public IReadOnlyList<KeyValuePair<ulong, string>> Drivers() => new[] { new KeyValuePair<ulong, string>(10, "ndis.sys"), new KeyValuePair<ulong, string>(20, "nvlddmkm.sys"), new KeyValuePair<ulong, string>(30, "USBXHCI.SYS") };
+    }
+    class RichPower : OpTicX.Engine.Power.IPowerSettingsReader
+    {
+        const string Cpu = "54533251-82be-4824-96c1-47b60b740d00";
+        static OpTicX.Engine.Power.PowerSettingInfo R(string sub, string id, string name, uint ac, uint dc, string units, uint max = 100) => new OpTicX.Engine.Power.PowerSettingInfo { SubgroupGuid = sub, SettingGuid = id, Name = name, Ac = ac, Dc = dc, AcWindows = 5, AcDefault = 5, DcDefault = 5, Min = 0, Max = max, Units = units };
+        public IReadOnlyList<OpTicX.Engine.Power.PowerSettingInfo> ReadAll(out IReadOnlyList<string> errors)
+        {
+            errors = new string[0];
+            return new[]
+            {
+                R(Cpu, "893dee8e-2bef-41e0-89c6-b55d0929964c", "Estado mínimo del procesador", 5, 5, "%"), R(Cpu, "36687f9e-e3a5-4dbf-b1dc-15eb381c6863", "Preferencia de energía del procesador", 0, 50, "%"),
+                R(Cpu, "bc5038f7-23e0-4960-96da-33abaf5935ec", "Estado máximo del procesador", 100, 100, "%"), R(Cpu, "00000000-0000-0000-0000-000000000001", "Ajuste sin nota", 3, 3, ""),
+                new OpTicX.Engine.Power.PowerSettingInfo { SubgroupGuid = Cpu, SettingGuid = "be337238-0d82-4146-a960-4f3749d470c7", Name = "Modo de rendimiento del procesador", Ac = 1, Dc = 1, AcWindows = 1, AcDefault = 1, DcDefault = 1, Options = new[] { new OpTicX.Engine.Power.PowerOption { Value = 1, Name = "Habilitado" }, new OpTicX.Engine.Power.PowerOption { Value = 2, Name = "Agresivo" } } },
+                R("238c9fa8-0aad-41ed-83f4-97be242c8f20", "9d7815a6-7ee4-497e-8888-515a05f02364", "Tiempo para suspender", 0, 15, "min"), R("7516b95f-f776-4464-8c53-06167f40cc99", "3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e", "Apagar pantalla tras", 10, 5, "min"),
+            };
+        }
     }
     class Quiet : OpTicX.Engine.SystemAccess.ICommandRunner { public OpTicX.Engine.SystemAccess.CommandResult Run(string exe, string args) => new OpTicX.Engine.SystemAccess.CommandResult { Output = "" }; }
     class Still : OpTicX.Engine.Changes.IChange
@@ -215,6 +232,7 @@ public class ScreenshotRender
         c.ObsSettings = new OpTicX.Engine.Tools.ObsSettings(Path.Combine(obs, "cfg"), () => false);
         c.Latency = new OpTicX.Engine.Tools.DriverLatency { Trace = new FakeRoutines(), Wait = _ => { }, Describe = f => new KeyValuePair<string, string>(f[0] == 'n' && f[1] == 'v' ? "NVIDIA Windows Kernel Mode Driver" : f[0] == 'n' ? "Network Driver Interface Specification" : "USB XHCI Driver", f[1] == 'v' ? "NVIDIA Corporation" : "Microsoft Corporation") };
         c.ObsLogDir = obs; c.ObsExe = @"C:\Program Files\obs-studio\bin\64bit\obs64.exe";
+        c.PowerSettings = new RichPower(); c.PowerNotes = OpTicX.Engine.Power.PowerNotes.Load(Path.Combine(RepoRoot(), "catalog-notes", "power-notes.yml"));
         c.Cores = () => Enumerable.Range(0, 8).Select(i => new OpTicX.Engine.SystemAccess.CpuCore { Index = i, First = i < 4 ? i * 2 : i + 4, Threads = i < 4 ? 2 : 1, Efficiency = i < 4 ? 1 : 0 }).ToList();
         c.Services = new FakeServices(); c.Diagnostics = new FakeDiag(); c.Repairs = OpTicX.Engine.Tools.Repairs.All(quiet, quiet, reg);
         c.CleanAreas = OpTicX.Engine.Tools.Cleaner.DefaultAreas(quiet, reg).Select((a, i) => new OpTicX.Engine.Tools.CleanArea { Id = a.Id, OnByDefault = a.OnByDefault, Scan = () => new OpTicX.Engine.Tools.CleanResult { Files = 120 * (i + 1), Bytes = (i + 1) * (310L << 20) }, Clean = () => new OpTicX.Engine.Tools.CleanResult() }).ToList();

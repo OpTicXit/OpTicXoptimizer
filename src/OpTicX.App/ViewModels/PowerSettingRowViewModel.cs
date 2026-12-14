@@ -26,27 +26,40 @@ namespace OpTicX.App.ViewModels
         readonly Localizer loc;
         readonly PowerNote note;
         readonly Action hiddenChanged;
-        readonly RelayCommand resetAc, resetDc, toggle;
+        readonly RelayCommand resetAc, resetDc, toggle, useBest;
+        readonly uint? best;
         string errorMessage;
         uint ac, dc;
         bool hidden;
 
         public PowerSettingRowViewModel(PowerSettingInfo info, PowerNote note, CliContext ctx, OperationRunner runner, Localizer loc,
-            Action hiddenChanged)
+            Action hiddenChanged, uint? tuned = null)
         {
             Info = info; this.note = note; this.ctx = ctx; this.runner = runner; this.loc = loc; this.hiddenChanged = hiddenChanged;
             ac = info.Ac; dc = info.Dc; hidden = info.Hidden;
+            // What this PC measured as best beats the general recommendation.
+            IsTuned = tuned.HasValue;
+            best = tuned ?? (note?.Apply != null && PowerRecommendations.Accepts(info, note.Apply.Ac) ? note.Apply.Ac : (uint?)null);
+            useBest = new RelayCommand(_ => { Ac = best.Value; }, _ => CanImprove && !runner.IsBusy);
             resetAc = new RelayCommand(_ => Reset("ac", Info.AcDefault), _ => Info.AcDefault.HasValue && !runner.IsBusy);
             resetDc = new RelayCommand(_ => Reset("dc", Info.DcDefault), _ => Info.DcDefault.HasValue && !runner.IsBusy);
             toggle = new RelayCommand(_ => { var __ = ToggleAsync(); }, _ => !runner.IsBusy);
         }
 
         // Called by PowerViewModel for the current rows only (rows do not subscribe to the long-lived runner/localizer).
-        public void OnRunnerBusyChanged() { resetAc.RaiseCanExecuteChanged(); resetDc.RaiseCanExecuteChanged(); toggle.RaiseCanExecuteChanged(); }
+        public void OnRunnerBusyChanged() { resetAc.RaiseCanExecuteChanged(); resetDc.RaiseCanExecuteChanged(); toggle.RaiseCanExecuteChanged(); useBest.RaiseCanExecuteChanged(); }
         public void OnLanguageChanged()
         {
-            foreach (var n in new[] { nameof(NoteText), nameof(RecommendedText), nameof(AcDefaultText), nameof(DcDefaultText) }) Raise(n);
+            foreach (var n in new[] { nameof(NoteText), nameof(RecommendedText), nameof(StateText), nameof(UseBestText), nameof(AcDefaultText), nameof(DcDefaultText) }) Raise(n);
         }
+
+        /// <summary>"good" = plugged in, it has the best value known for this PC; "improve" = it does not; "neutral" = it does not change performance.</summary>
+        public string State => !best.HasValue ? "neutral" : ac == best ? "good" : "improve";
+        public bool IsTuned { get; }
+        public bool CanImprove => State == "improve";
+        public string StateText => loc.Text("Power.State." + (State == "good" && IsTuned ? "tuned" : State));
+        public string UseBestText => best.HasValue ? string.Format(loc.Text("Power.UseBest"), ValueText(Info, best.Value)) : "";
+        public ICommand UseBest => useBest;
 
         public PowerSettingInfo Info { get; }
         public string Name => Info.Name;
@@ -60,6 +73,7 @@ namespace OpTicX.App.ViewModels
         // Raw id (low|medium|high) or null; the view maps it to a localized label.
         public string Risk => note?.Risk;
         public IReadOnlyList<PowerOption> Options => Info.Options;
+        public string Units => IsRange ? Info.Units : "";
         public bool IsRange => Info.Options.Count == 0;
         public bool Hidden => hidden;
         // "min - max units" for range settings.
@@ -140,7 +154,8 @@ namespace OpTicX.App.ViewModels
 
         void RaiseValues()
         {
-            foreach (var n in new[] { nameof(Ac), nameof(Dc), nameof(Hidden), nameof(AcDefaultText), nameof(DcDefaultText) }) Raise(n);
+            foreach (var n in new[] { nameof(Ac), nameof(Dc), nameof(Hidden), nameof(State), nameof(StateText), nameof(CanImprove), nameof(AcDefaultText), nameof(DcDefaultText) }) Raise(n);
+            useBest.RaiseCanExecuteChanged();
         }
     }
 }

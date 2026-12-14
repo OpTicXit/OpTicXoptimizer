@@ -20,6 +20,7 @@ namespace OpTicX.Engine.Engine
         public SystemInfo System;
         public Func<string, Action<string>, bool> CreateRestorePoint;
         public string ProfileFile;
+        public string TunedFile; // power values the tuner measured as best on this PC
         public string SessionFile; // profile prepared by the playbook run in progress
         public Action<string> Log; // optional
         public IPowerSettingsReader PowerSettings;
@@ -105,6 +106,7 @@ namespace OpTicX.Engine.Engine
                     && (t.Id != "cpu-idle-off" || !PowerLimits.CpuHot(ctx.Analysis, sys.IsLaptop) || ctx.Engine.HasOriginals(t)), log),
                 CreateRestorePoint = RestorePoint.TryCreate,
                 ProfileFile = Path.Combine(dir, "profile.txt"),
+                TunedFile = Path.Combine(dir, "tuned-power.txt"),
                 SessionFile = DefaultSessionFile,
                 BootGuardFile = DefaultBootGuardFile,
                 DesktopDir = Environment.GetFolderPath(Environment.SpecialFolder.Desktop),

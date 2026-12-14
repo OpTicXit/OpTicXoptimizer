@@ -2110,7 +2110,9 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 
 ### Energía
 
-- Comparación entre lo que tienes, lo de Windows y lo de OpTicX, y todos los ajustes uno a uno.
+- Comparación entre lo que tienes, lo de Windows y lo de OpTicX, y una pestaña por grupo de ajustes: procesador, suspensión, pantalla, ahorro y otros.
+- Cada ajuste dice si está «Bien», es «Mejorable» (con un botón para ponerlo) o no afecta a la velocidad. Los valores recomendados son los mismos en portátil y en sobremesa.
+- **Buscar los mejores valores:** prueba en este PC los valores límite de cinco ajustes del procesador (turbo, preferencia de velocidad, velocidad mínima, núcleos despiertos y forma de acelerar), mide cada uno con una prueba propia y se queda solo con lo que gana más que la variación normal del PC (1,5 % como mínimo). Repite el antes y el después para descartar la suerte. Se para a 100 °C o sin corriente y deja todo como estaba.
 - **Modifica:** lo del apartado 5.
 
 ### Red

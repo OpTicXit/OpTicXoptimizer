@@ -462,4 +462,16 @@ public class PowerViewModelTests : IDisposable
         Assert.False(v.ConfirmRecommended.CanExecute(null));
         Assert.Contains("Power.Desktop", v.RecommendAnalysis); // the test Localizer returns keys // no hardware source: still analyzed as desktop
     }
+
+    [Fact]
+    public void Tabs_OneViewPerGroup_AndEachSettingSaysIfItIsGood()
+    {
+        var v = Vm();
+        Assert.True(v.IsSummary); Assert.Equal(new[] { "summary", "processor", "other" }, v.Tabs.Select(t => t.Id)); Assert.Empty(v.CurrentRows);
+        v.SetTab.Execute("processor"); Assert.True(v.IsList); Assert.Equal(2, v.CurrentRows.Count); Assert.All(v.CurrentRows, r => Assert.Equal("neutral", r.State));
+        v.SetTab.Execute("other"); var usb = Assert.Single(v.CurrentRows); Assert.Equal("improve", usb.State);
+        cmd.Default = new CommandResult { Output = "0x00000000 0x00000001 0x00000001" };
+        usb.UseBest.Execute(null); Assert.Equal("good", usb.State); Assert.False(usb.UseBest.CanExecute(null));
+        v.Search = "boost"; Assert.Equal(SetBoost, Assert.Single(v.CurrentRows).Info.SettingGuid); // a search looks in every tab
+    }
 }

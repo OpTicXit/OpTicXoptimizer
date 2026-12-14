@@ -22,6 +22,8 @@ namespace OpTicX.App.ViewModels
         public IReadOnlyList<PowerSettingRowViewModel> Rows { get; set; }
     }
 
+    public class PowerTab { public string Id { get; set; } public string Title { get; set; } public string Glyph { get; set; } public string Count { get; set; } }
+
     // One line of the comparison: now, Windows, OpTicXit and why.
     public class PowerCompareRow
     {
@@ -64,12 +66,14 @@ namespace OpTicX.App.ViewModels
         bool showHidden = true, onlyOpTicX;
         IReadOnlyList<string> errors = new string[0];
 
-        public PowerViewModel(IPowerSettingsReader reader, PowerNotes notes, CliContext ctx, OperationRunner runner, Localizer loc, Func<bool> onBattery = null, AnalysisViewModel analysis = null)
+        public PowerViewModel(IPowerSettingsReader reader, PowerNotes notes, CliContext ctx, OperationRunner runner, Localizer loc, Func<bool> onBattery = null, AnalysisViewModel analysis = null, Func<string, bool> confirm = null)
         {
             Analysis = analysis;
+            SetTab = new RelayCommand(id => { tab = (string)id; foreach (var n in new[] { nameof(Tab), nameof(IsSummary), nameof(IsList), nameof(CurrentRows) }) Raise(n); });
             if (analysis != null) analysis.Changed += () => { ShowRecommendConfirm = false; BuildCompare(); };
             this.onBattery = onBattery ?? PowerStatus.OnBattery;
             this.reader = reader; this.notes = notes; this.ctx = ctx; this.runner = runner; this.loc = loc;
+            Tuner = new TunerViewModel(ctx, reader, runner, loc, confirm, this.onBattery, () => { var __ = ReloadAsync(null); });
             view = new ListCollectionView(items) { Filter = Matches };
             view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(PowerSettingRowViewModel.Subgroup)));
             view.SortDescriptions.Add(new SortDescription(nameof(PowerSettingRowViewModel.Subgroup), ListSortDirection.Ascending));
@@ -90,7 +94,7 @@ namespace OpTicX.App.ViewModels
                 recommend.RaiseCanExecuteChanged(); confirmRecommended.RaiseCanExecuteChanged();
                 foreach (var r in items) r.OnRunnerBusyChanged();
             };
-            loc.LanguageChanged += (s, e) => { foreach (var r in items) r.OnLanguageChanged(); Raise(nameof(Groups)); Raise(nameof(PowerSourceText)); BuildRecommendTexts(); BuildCompare(); Raise(nameof(RecommendTitle)); };
+            loc.LanguageChanged += (s, e) => { foreach (var r in items) r.OnLanguageChanged(); RaiseGroups(); Raise(nameof(PowerSourceText)); BuildRecommendTexts(); BuildCompare(); Raise(nameof(RecommendTitle)); };
             if (!runner.IsBusy) { var started = ReloadAsync(null); }
             else
             {
@@ -102,6 +106,23 @@ namespace OpTicX.App.ViewModels
         }
 
         public ICollectionView Rows => view;
+
+        // ---- tabs: the summary, then one view per group of settings.
+        static readonly Dictionary<string, string> Glyphs = new Dictionary<string, string> { ["summary"] = "\uE9D9", ["processor"] = "\uE950", ["sleep"] = "\uE708", ["display"] = "\uE7F4", ["saving"] = "\uE945", ["other"] = "\uE712" };
+        string tab = "summary";
+        public TunerViewModel Tuner { get; }
+        public string Tab => tab;
+        public ICommand SetTab { get; }
+        public bool IsSummary => tab == "summary";
+        public bool IsList => !IsSummary;
+        public IReadOnlyList<PowerTab> Tabs => new[] { "summary", "processor", "sleep", "display", "saving", "other" }
+            .Select(k => new { Id = k, Count = items.Count(i => GroupOf(i) == k) }).Where(k => k.Id == "summary" || k.Count > 0)
+            .Select(k => new PowerTab { Id = k.Id, Glyph = Glyphs[k.Id], Title = loc.Text("Power.Group." + k.Id), Count = k.Id == "summary" ? "" : k.Count.ToString() }).ToList();
+
+        /// <summary>The open tab's settings, those to improve first. A search looks in every tab.</summary>
+        public IReadOnlyList<PowerSettingRowViewModel> CurrentRows => IsSummary ? new PowerSettingRowViewModel[0]
+            : items.Where(r => Matches(r) && (search.Length > 0 || GroupOf(r) == tab)).OrderBy(r => r.State == "improve" ? 0 : r.State == "good" ? 1 : 2).ThenBy(r => r.Name).ToList();
+        void RaiseGroups() { Raise(nameof(Groups)); Raise(nameof(Tabs)); Raise(nameof(CurrentRows)); }
 
         // Visible rows by power subgroup (sleep, processor, display, saving); any other subgroup goes to "other", never dropped.
         public IReadOnlyList<PowerGroup> Groups =>
@@ -169,9 +190,9 @@ namespace OpTicX.App.ViewModels
         public IReadOnlyList<string> RecommendChanges { get => recommendChanges; private set => Set(ref recommendChanges, value); }
         public IReadOnlyList<string> RecommendSkipped { get => recommendSkipped; private set => Set(ref recommendSkipped, value); }
 
-        public string Search { get => search; set { if (Set(ref search, value ?? "")) { view.Refresh(); Raise(nameof(Groups)); } } }
-        public bool ShowHidden { get => showHidden; set { if (Set(ref showHidden, value)) { view.Refresh(); Raise(nameof(Groups)); } } }
-        public bool OnlyOpTicX { get => onlyOpTicX; set { if (Set(ref onlyOpTicX, value)) { view.Refresh(); Raise(nameof(Groups)); } } }
+        public string Search { get => search; set { if (Set(ref search, value ?? "")) { view.Refresh(); RaiseGroups(); } } }
+        public bool ShowHidden { get => showHidden; set { if (Set(ref showHidden, value)) { view.Refresh(); RaiseGroups(); } } }
+        public bool OnlyOpTicX { get => onlyOpTicX; set { if (Set(ref onlyOpTicX, value)) { view.Refresh(); RaiseGroups(); } } }
 
         bool Matches(object o)
         {
@@ -196,15 +217,16 @@ namespace OpTicX.App.ViewModels
             var all = new List<string>(errs ?? new string[0]);
             if (extraErrors != null) all.AddRange(extraErrors);
             items.Clear();
+            var tuned = TunerViewModel.Tuned(ctx);
             foreach (var i in list ?? new PowerSettingInfo[0])
             {
                 PowerNote n = null;
                 if (notes != null) notes.TryGet(i.SettingGuid, out n);
-                items.Add(new PowerSettingRowViewModel(i, n, ctx, runner, loc, () => { if (!showHidden) { view.Refresh(); Raise(nameof(Groups)); } }));
+                items.Add(new PowerSettingRowViewModel(i, n, ctx, runner, loc, () => { if (!showHidden) { view.Refresh(); RaiseGroups(); } }, tuned.TryGetValue(i.SettingGuid, out var best) ? best : (uint?)null));
             }
             Errors = all;
             BuildCompare();
-            Raise(nameof(Groups)); Raise(nameof(PowerSourceText));
+            RaiseGroups(); Raise(nameof(PowerSourceText));
         }
 
         // First step of "Restaurar todo": count what would be reverted (it includes changes a profile made) and ask.

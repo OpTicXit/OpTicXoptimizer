@@ -55,6 +55,13 @@ Anota el valor o el resultado real de cada punto; si no coincide, abre una tarea
 - [ ] Las apps quitadas con `currentUserElevated` son las del usuario que inició sesión, no las del administrador.
 - [ ] Valores por defecto de `EnableWebContentEvaluation`, `hypervisorlaunchtype` y del inicio rápido (fast shutdown) en una instalación limpia.
 
+## Buscar los mejores valores (Energía)
+
+- [ ] En un portátil que se calienta y en un sobremesa frío: termina en unos 3 minutos y el resultado se repite al lanzarlo otra vez.
+- [ ] Pararlo a medias, desenchufar o llegar a 100 °C deja los valores de antes (mirar `powercfg /qh`).
+- [ ] «Volver a lo de antes» y «Restaurar todo» devuelven los valores.
+- [ ] Lo que gana se nota, o no, en el Medidor de FPS.
+
 ## Medidor de FPS
 
 - [ ] Con un juego DirectX 11 o 12, uno DirectX 9 y uno Vulkan: los FPS medios coinciden con los de RTSS o PresentMon en el mismo minuto.

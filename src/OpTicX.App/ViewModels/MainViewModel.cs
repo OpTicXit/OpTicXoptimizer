@@ -264,6 +264,16 @@ namespace OpTicX.App.ViewModels
 
         void RaiseStatus() { foreach (var n in new[] { nameof(AppliedCount), nameof(TotalCount), nameof(StatusText), nameof(AppliedOfText), nameof(ActiveProfileText), nameof(Badges) }) Raise(n); }
 
+        // ---- the open page's own guide: what it is for, how to use it, how to tell good from bad, and what to watch out for.
+        bool showHelp;
+        public bool ShowHelp { get => showHelp; set => Set(ref showHelp, value); }
+        ICommand toggleHelp;
+        public ICommand ToggleHelp => toggleHelp ?? (toggleHelp = new RelayCommand(_ => ShowHelp = !ShowHelp));
+        public string HelpTitle => Localizer.Text("Nav." + currentPage);
+        static readonly string[] HelpGlyphs = { "\uE946", "\uE8FD", "\uE9D9", "\uE7BA" };
+        public IReadOnlyList<NewsItem> HelpSections => Localizer.Text("Help." + currentPage).Split('|').Take(HelpGlyphs.Length)
+            .Select((x, i) => new NewsItem { Icon = HelpGlyphs[i], Title = Localizer.Text("Help.Part." + i), Text = x.Trim() }).ToList();
+
         string searchText = "";
         public string SearchText { get => searchText; set => Set(ref searchText, value ?? ""); }
 
@@ -277,7 +287,7 @@ namespace OpTicX.App.ViewModels
         public Page CurrentPage
         {
             get => currentPage;
-            private set { if (Set(ref currentPage, value)) { MarkSeen(value); if (value == Page.Home) home?.Refresh(); RaiseStatus(); Raise(nameof(CurrentContent)); (CurrentContent as ToolPageViewModel)?.OnShown(); UpdateLive(); } }
+            private set { if (Set(ref currentPage, value)) { ShowHelp = false; Raise(nameof(HelpTitle)); Raise(nameof(HelpSections)); MarkSeen(value); if (value == Page.Home) home?.Refresh(); RaiseStatus(); Raise(nameof(CurrentContent)); (CurrentContent as ToolPageViewModel)?.OnShown(); UpdateLive(); } }
         }
 
         // Catalog, Home and Profiles are built on first visit (they read system state) and share the catalog rows.
@@ -404,7 +414,7 @@ namespace OpTicX.App.ViewModels
             : currentPage == Page.Bios && IsLoaded ? bios ?? (bios = new BiosViewModel(Context.Firmware, Context.Hardware, Context.OverclockContent, Context.BiosContent, Context.Commands,
                     confirm, () => Navigate.Execute(Page.Overclock), Localizer, t => Toast?.Invoke(t), null) { DoneFile = userDir == null ? null : System.IO.Path.Combine(userDir, "bios-done.txt") })
             : currentPage == Page.Mouse && IsLoaded ? mouse ?? (mouse = new MouseTestViewModel(Localizer, s => Context?.Log?.Invoke(s)))
-            : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer, null, Analysis))
+            : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer, null, Analysis, confirm))
             : currentPage == Page.Drivers && IsLoaded && Context.DriverStore != null && Context.DriverNotes != null && Context.DriverCleaner != null
                 ? drivers ?? (drivers = new DriversViewModel(Context.DriverStore, Context.DriverNotes, Context.DriverCleaner, runner, Localizer, confirm))
             : currentPage == Page.Overclock && IsLoaded && Context.Hardware != null && Context.OverclockContent != null

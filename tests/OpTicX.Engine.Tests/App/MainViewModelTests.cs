@@ -459,7 +459,7 @@ public class MainWindowSmokeTests : System.IDisposable
             Assert.Contains("Administración de energía", texts);
             Assert.Contains(texts, t => t.StartsWith("Controla el comportamiento energético"));
             Assert.True(texts.Contains("Suspensión"), string.Join("|", texts));
-            foreach (var ex in Descend<System.Windows.Controls.Expander>(w)) ex.IsExpanded = true; // groups start collapsed; rows render once opened
+            ((PowerViewModel)vm.CurrentContent).SetTab.Execute("sleep"); // one view per group
             texts = PumpUntil(w, "Tiempo para suspender");
             Assert.Contains("Tiempo para suspender", texts);
             // Drivers page: title, a status count label and a driver name.

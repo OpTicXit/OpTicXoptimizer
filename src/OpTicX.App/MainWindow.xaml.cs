@@ -166,5 +166,6 @@ namespace OpTicX.App
         void OnMinimize(object s, RoutedEventArgs e) => WindowState = WindowState.Minimized;
         void OnMaximize(object s, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
         void OnClose(object s, RoutedEventArgs e) => Close();
+        void OnHelpBackdrop(object s, System.Windows.Input.MouseButtonEventArgs e) { if (DataContext is ViewModels.MainViewModel vm) vm.ShowHelp = false; }
     }
 }

@@ -352,6 +352,12 @@
                     </TextBlock>
                 </Grid>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <Button Command="{Binding ToggleHelp}" Style="{StaticResource SecondaryButton}" Padding="12,5" Margin="0,0,10,0" WindowChrome.IsHitTestVisibleInChrome="True" AutomationProperties.Name="{DynamicResource Help.Open}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE897;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" Foreground="{StaticResource AccentBrush}"/>
+                            <TextBlock Text="{DynamicResource Help.Open}" FontSize="12" FontWeight="SemiBold" Margin="7,0,0,0" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+                        </StackPanel>
+                    </Button>
                     <!-- State pill: every part takes the colour of StateText. -->
                     <Grid Height="28">
                         <Border CornerRadius="14" AutomationProperties.Name="{Binding Text, ElementName=StateText}" Background="{Binding Foreground, ElementName=StateText}" Opacity="0.14"/>
@@ -536,6 +542,42 @@
                         </StackPanel>
                     </DockPanel>
                 </StackPanel>
+            </Border>
+        </Grid>
+        <!-- The open page's guide. -->
+        <Grid Grid.ColumnSpan="2">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers><DataTrigger Binding="{Binding ShowHelp}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Border Background="#A605060A" MouseLeftButtonDown="OnHelpBackdrop"/>
+            <Border Width="460" HorizontalAlignment="Right" Margin="0,60,16,16" Style="{StaticResource OverlayCard}" Padding="24,20" AutomationProperties.Name="{Binding HelpTitle}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,22">
+                        <Button x:Name="HelpClose" DockPanel.Dock="Right" Content="{DynamicResource News.Close}" Command="{Binding ToggleHelp}" Style="{StaticResource SecondaryButton}" IsCancel="True" AutomationProperties.Name="{DynamicResource News.Close}"/>
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource Help.Open}" Style="{StaticResource SectionLabel}" Foreground="{StaticResource Accent.Light}"/>
+                            <TextBlock Text="{Binding HelpTitle}" Style="{StaticResource CardTitle}" FontSize="19" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <ItemsControl ItemsSource="{Binding HelpSections}" IsTabStop="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,8,18">
+                                        <Border Style="{StaticResource IconTile}" VerticalAlignment="Top"><TextBlock Text="{Binding Icon}" Style="{StaticResource IconTileGlyph}"/></Border>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14"/>
+                                            <TextBlock Text="{Binding Text}" Foreground="{StaticResource TextSecondaryBrush}" LineHeight="20" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
             </Border>
         </Grid>
         <!-- What changed: once after an update. -->

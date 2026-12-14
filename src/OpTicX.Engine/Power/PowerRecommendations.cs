@@ -56,7 +56,8 @@ namespace OpTicX.Engine.Power
             if (s.Ac == value) plan.AlreadySet++; else plan.Changes.Add(r);
         }
 
-        static bool Accepts(PowerSettingInfo s, uint v) =>
+        /// <summary>This PC lists the value, or it is inside its range.</summary>
+        public static bool Accepts(PowerSettingInfo s, uint v) =>
             s.Options.Count > 0 ? s.Options.Any(o => o.Value == v)
             : s.Min.HasValue && s.Max.HasValue && v >= s.Min.Value && v <= s.Max.Value; // unknown range: don't guess
     }
