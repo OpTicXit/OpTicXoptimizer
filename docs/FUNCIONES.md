@@ -2,7 +2,7 @@
 
 Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve para buscar qué optimizaciones faltan.
 
-- **Estado:** código del 14/12/2026 (v0.9.0).
+- **Estado:** código del 14/12/2026 (v0.9.1).
 - **Origen:** las tablas de los apartados 4 a 10 salen del catálogo, las notas y el código, no de memoria. Si cambian, hay que volver a generar este documento.
 - **Para buscar ideas:** ve directo al [apartado 13](#13-qué-falta-ideas-para-añadir) y comprueba antes el [apartado 12](#12-lo-que-opticx-no-hace-a-propósito).
 
@@ -2772,8 +2772,9 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 ### Ajustes
 
 - Idioma, guía de 10 pasos, actualizaciones y fondo de pantalla de OpTicX, con copia del anterior.
-- Inicio de la aplicación y comportamiento de la ventana están **pendientes**.
-- **Modifica:** el fondo de pantalla.
+- Abrir OpTicX al iniciar sesión, oculto junto al reloj. Solo con la app instalada en Archivos de programa: crea una tarea programada.
+- Al cerrar, seguir junto al reloj; recordar el tamaño y la posición de la ventana; desactivar la aceleración por hardware de OpTicX. Todo viene apagado.
+- **Modifica:** el fondo de pantalla y, si activas el inicio, la tarea programada de OpTicX.
 
 En cualquier página: buscador con Ctrl+K, avisos, «Revertir todo» y menú plegable.
 

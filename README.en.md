@@ -11,7 +11,7 @@ Nothing leaves your PC less secure without warning you.
 ![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?logo=dotnet&logoColor=white)
 ![AME Wizard](https://img.shields.io/badge/install-AME%20Wizard-ff6b35)
 ![Status](https://img.shields.io/badge/status-in%20development-yellow)
-![Tests](https://img.shields.io/badge/tests-1411%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1416%20passing-brightgreen)
 ![Languages](https://img.shields.io/badge/languages-ES%20%7C%20EN-blue)
 
 [Español](README.md) · **English**
