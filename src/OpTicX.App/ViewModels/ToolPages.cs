@@ -609,6 +609,46 @@ namespace OpTicX.App.ViewModels
         }, () => { Message = done(); Raise(nameof(Actions)); catalogChanged?.Invoke(); });
     }
 
+    /// <summary>Which driver holds the processor for too long: the cause of stutter and crackling sound that no setting fixes. Changes nothing.</summary>
+    public class LatencyViewModel : ToolPageViewModel
+    {
+        const int Shown = 10;
+        readonly CliContext ctx;
+        DriverReport report;
+
+        public LatencyViewModel(CliContext ctx, Localizer loc, OperationRunner runner) : base(Page.Latency, "Hardware", loc, runner, null) { this.ctx = ctx; }
+
+        public override IReadOnlyList<ToolAction> Actions => ctx.Latency == null ? new ToolAction[0]
+            : new[] { Act("Latency.Run", () => Run(T("Latency.Running", DriverLatency.RunSeconds), () => report = ctx.Latency.Measure(), () => Message = T("Latency.Done")), true) };
+
+        static ToolState Kind(double ms) => ms > DriverLatency.BadMs ? ToolState.Bad : ms > DriverLatency.WarnMs ? ToolState.Warn : ToolState.Good;
+        static string Ms(double v) => v.ToString("0.00", CultureInfo.CurrentCulture) + " ms";
+
+        protected override IEnumerable<ToolRow> Build()
+        {
+            if (report == null) { yield return new ToolRow { Id = "how", Title = T("Latency.How"), Note = T("Latency.How.Note") }; yield break; }
+            var worst = report.Drivers.FirstOrDefault();
+            if (worst == null) { yield return new ToolRow { Id = "verdict", Title = T("Latency.None") }; yield break; }
+            var kind = Kind(worst.WorstMs);
+            yield return new ToolRow
+            {
+                Id = "verdict", Title = kind == ToolState.Good ? T("Latency.Good") : T("Latency.Blame", Name(worst)), Note = kind == ToolState.Good ? T("Latency.Good.Note") : T("Latency.Fix." + worst.Kind),
+                // Once may be chance.
+                State = Ms(worst.WorstMs), StateKind = kind, Warning = report.Lost ? T("Latency.Lost") : kind != ToolState.Good && worst.Long < 3 ? T("Latency.Once") : "", Detail = report.At.ToString("g", CultureInfo.CurrentCulture),
+            };
+            yield return new ToolRow { IsHeader = true, Title = T("Latency.Slowest") };
+            foreach (var d in report.Drivers.Take(Shown))
+                yield return new ToolRow
+                {
+                    Id = d.File, Title = Name(d), State = Ms(d.WorstMs), StateKind = Kind(d.WorstMs),
+                    Note = d.Long == 0 ? "" : T("Latency.Long", d.Long, Ms(DriverLatency.WarnMs)),
+                    Detail = string.Join(", ", new[] { d.File, d.Company }.Where(x => x != "").Concat(new[] { T("Latency.Use", d.Count.ToString("N0", CultureInfo.CurrentCulture), (d.TotalMs / (DriverLatency.RunSeconds * 10)).ToString("0.00", CultureInfo.CurrentCulture)) })),
+                };
+        }
+
+        string Name(DriverTime d) => d.Description != "" ? d.Description : d.File != "" ? d.File : T("Latency.Unknown");
+    }
+
     /// <summary>How each device calls the processor (shared line or MSI) and which core answers. Every change asks first and needs a restore point.</summary>
     public class InterruptsViewModel : ToolPageViewModel
     {

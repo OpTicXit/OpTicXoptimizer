@@ -139,8 +139,9 @@ public class ScreenshotRender
             if (vm.CurrentContent is MouseTestViewModel m) { m.ShowCheck = true; m.ButtonDown("Left", 0); m.WheelMoved(120); Wait(600); Shot("raton-chequeo"); m.ShowCheck = false; }
             File.WriteAllLines(Path.Combine(Path.GetTempPath(), "opticx-obs-shot", "live.txt"), new[] { "stream", "+delivery-optimization-off", "+gamedvr-off", "-discord-low-priority" });
             foreach (var kv in new Dictionary<Page, string> { { Page.Privacy, "privacidad" }, { Page.Services, "servicios" }, { Page.Debloat, "debloat" }, { Page.Programs, "programas" }, { Page.Cleanup, "limpieza" },
-                { Page.Repairs, "arreglos" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Fps, "medidor-fps" }, { Page.Streaming, "grabar-y-emitir" }, { Page.Interrupts, "interrupciones" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
+                { Page.Repairs, "arreglos" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Fps, "medidor-fps" }, { Page.Streaming, "grabar-y-emitir" }, { Page.Latency, "latencia" }, { Page.Interrupts, "interrupciones" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
             { vm.Navigate.Execute(kv.Key); Wait(900); Shot(kv.Value); }
+            vm.Navigate.Execute(Page.Latency); ((ToolPageViewModel)vm.CurrentContent).Actions[0].Command.Execute(null); Wait(900); Shot("latencia-medida");
             vm.Navigate.Execute(Page.Streaming); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 400) sv.ScrollToEnd();
             Wait(600); Shot("grabar-y-emitir-abajo");
             vm.NetworkReader = new FakeNet();
@@ -162,6 +163,12 @@ public class ScreenshotRender
     });
 
     // Fake sensors for the monitor shot: a dedicated GPU with full sensors, an integrated one with temperature only, one disk.
+    class FakeRoutines : OpTicX.Engine.SystemAccess.IRoutineTrace
+    {
+        public void Start(System.Action<ulong, double> on) { for (var i = 0; i < 9000; i++) { on(10, 40 + i % 90); on(20, i % 700 == 0 ? 1340 : 30); on(30, 12); } }
+        public int Stop() => 0;
+        public IReadOnlyList<KeyValuePair<ulong, string>> Drivers() => new[] { new KeyValuePair<ulong, string>(10, "ndis.sys"), new KeyValuePair<ulong, string>(20, "nvlddmkm.sys"), new KeyValuePair<ulong, string>(30, "USBXHCI.SYS") };
+    }
     class Quiet : OpTicX.Engine.SystemAccess.ICommandRunner { public OpTicX.Engine.SystemAccess.CommandResult Run(string exe, string args) => new OpTicX.Engine.SystemAccess.CommandResult { Output = "" }; }
     class Still : OpTicX.Engine.Changes.IChange
     {
@@ -206,6 +213,7 @@ public class ScreenshotRender
         Directory.CreateDirectory(Path.Combine(obs, "cfg", "basic", "profiles", "Directo")); File.WriteAllText(Path.Combine(obs, "cfg", "user.ini"), "[Basic]\nProfileDir=Directo\n");
         File.WriteAllText(Path.Combine(obs, "cfg", "basic", "profiles", "Directo", "basic.ini"), "[Output]\nMode=Simple\n[SimpleOutput]\nStreamEncoder=nvenc\nRecEncoder=nvenc\nNVENCPreset2=p5\n[Video]\nBaseCX=1920\nOutputCX=1280\nScaleType=bicubic\n");
         c.ObsSettings = new OpTicX.Engine.Tools.ObsSettings(Path.Combine(obs, "cfg"), () => false);
+        c.Latency = new OpTicX.Engine.Tools.DriverLatency { Trace = new FakeRoutines(), Wait = _ => { }, Describe = f => new KeyValuePair<string, string>(f[0] == 'n' && f[1] == 'v' ? "NVIDIA Windows Kernel Mode Driver" : f[0] == 'n' ? "Network Driver Interface Specification" : "USB XHCI Driver", f[1] == 'v' ? "NVIDIA Corporation" : "Microsoft Corporation") };
         c.ObsLogDir = obs; c.ObsExe = @"C:\Program Files\obs-studio\bin\64bit\obs64.exe";
         c.Cores = () => Enumerable.Range(0, 8).Select(i => new OpTicX.Engine.SystemAccess.CpuCore { Index = i, First = i < 4 ? i * 2 : i + 4, Threads = i < 4 ? 2 : 1, Efficiency = i < 4 ? 1 : 0 }).ToList();
         c.Services = new FakeServices(); c.Diagnostics = new FakeDiag(); c.Repairs = OpTicX.Engine.Tools.Repairs.All(quiet, quiet, reg);

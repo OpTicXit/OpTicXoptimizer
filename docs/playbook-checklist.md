@@ -62,6 +62,13 @@ Anota el valor o el resultado real de cada punto; si no coincide, abre una tarea
 - [ ] Se oyen los pitidos con el juego a pantalla completa, y volver a OpTicX cancela la medida.
 - [ ] Cerrar OpTicX a mitad de una medida y volver a medir funciona.
 
+## Latencia de drivers
+
+- [ ] Medir un minuto con un juego: los drivers más lentos y sus tiempos se parecen a los de LatencyMon en el mismo rato.
+- [ ] En Windows 11 24H2 o posterior salen nombres de driver, no «Driver desconocido».
+- [ ] Durante la medida OpTicX gasta poco procesador y Windows no pierde datos.
+- [ ] «Vaciar memoria en espera» sigue funcionando (comparte código con esta página).
+
 ## Grabar y emitir
 
 - [ ] Tras una emisión y una grabación con OBS, los tres porcentajes coinciden con Ver, Estadísticas de OBS.

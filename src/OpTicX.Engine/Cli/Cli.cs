@@ -47,6 +47,7 @@ namespace OpTicX.Engine.Engine
         public Func<string, OpTicX.Engine.Tools.InterruptUse> InterruptUse; // what Windows gave one PCI device
         public Func<System.Collections.Generic.IReadOnlyList<CpuCore>> Cores;
         public OpTicX.Engine.Tools.FrameMeter Frames;
+        public OpTicX.Engine.Tools.DriverLatency Latency;
         public string ObsLogDir; // where OBS Studio leaves its logs
         public string ObsExe; // null = not installed
         public Func<bool> ObsRunning;
@@ -149,6 +150,7 @@ namespace OpTicX.Engine.Engine
             InterruptUse = OpTicX.Engine.Tools.Interrupts.FromWindows;
             Cores = CpuTopology.Read;
             Frames = OpTicX.Engine.Tools.FrameMeter.FromWindows(Path.Combine(DataDir, "fps.txt"), SecureDataDirectory.Ensure);
+            Latency = OpTicX.Engine.Tools.DriverLatency.FromWindows();
             ObsLogDir = OpTicX.Engine.Tools.ObsLogs.DefaultDir;
             ObsExe = OpTicX.Engine.Tools.ObsAdmin.FindExe(Registry, File.Exists);
             ObsRunning = () =>
