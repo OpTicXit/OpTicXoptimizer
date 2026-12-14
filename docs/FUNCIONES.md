@@ -50,7 +50,7 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 | `catalog/` | Un archivo YAML por opción: textos, riesgo, perfiles, cambios y fuentes. |
 | `catalog-notes/` | Notas de energía, BIOS, drivers, overclock, programas, playbook e instalación. |
 | `tools/OpTicX.Build` | Genera los playbooks para AME Wizard y los archivos de cada versión. |
-| `site/` | Página web en inglés y español, publicada en GitHub Pages. |
+| `site/` | Página web en inglés y español, publicada en Vercel (carpeta `site/` de la rama principal). |
 
 ## 2. Cómo aplica y deshace cada cambio
 
