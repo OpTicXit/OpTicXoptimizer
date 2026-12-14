@@ -145,6 +145,7 @@ public class ScreenshotRender
             vm.Navigate.Execute(Page.Latency); ((ToolPageViewModel)vm.CurrentContent).Actions[0].Command.Execute(null); Wait(900); Shot("latencia-medida");
             vm.Navigate.Execute(Page.Streaming); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 400) sv.ScrollToEnd();
             Wait(600); Shot("grabar-y-emitir-abajo");
+            vm.Navigate.Execute(Page.Overclock); Wait(900); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 400) sv.ScrollToVerticalOffset(350); Wait(500); Shot("overclock-grafica");
             vm.NetworkReader = new FakeNet();
             vm.Navigate.Execute(Page.Network); Wait(900); Shot("red");
             vm.Navigate.Execute(Page.Monitor); Wait(300);
@@ -208,11 +209,16 @@ public class ScreenshotRender
         public IReadOnlyList<OpTicX.Engine.Tools.DriverProblem> Drivers() => new OpTicX.Engine.Tools.DriverProblem[0];
     }
 
+    class Calm : OpTicX.Engine.Overclock.IStabilityEvents { public bool CrashSince(System.DateTime utc) => false; }
+
     static void FakeTools(OpTicX.Engine.Engine.CliContext c, string dir)
     {
         // The real texts over an engine that never touches the PC.
         c.Catalog = OpTicX.Engine.Catalog.CatalogLoader.LoadFromDirectory(Path.Combine(RepoRoot(), "catalog"));
         c.Engine = new OpTicX.Engine.Engine.TweakEngine(new OpTicX.Engine.Backup.BackupStore(Path.Combine(dir, "bm"), Path.Combine(dir, "bu")), t => new List<OpTicX.Engine.Changes.IChange> { new Still { On = t.Id.GetHashCode() % 3 == 0 } }, _ => true, _ => { });
+        var ab = OpTicX.Engine.Tests.Fakes.FakeMacmView.Valid(); ab.AfterWrite = (o, val) => { if (o == OpTicX.Engine.Overclock.Macm.MacmLayout.OffCommand) ab.SetHeader(o, 0); };
+        c.Macm = new OpTicX.Engine.Overclock.Macm.MacmClient(() => ab, null, _ => { });
+        c.GpuStepper = new OpTicX.Engine.Overclock.GpuStepper(c.Macm, new Calm(), Path.Combine(dir, "gpu-steps.yml"), null, () => System.DateTime.UtcNow, _ => { }) { Thermal = () => OpTicX.Engine.Analysis.ThermalState.Cold };
         var quiet = new Quiet(); var reg = new OpTicX.Engine.Tests.Fakes.FakeRegistry();
         c.Registry = c.Registry ?? reg; foreach (var g in new[] { "Counter-Strike 2\\cs2", "Fortnite\\FortniteClient" }) c.Registry.SetValue(OpTicX.Engine.Tools.GameGpu.Root, "D:\\Juegos\\" + g + ".exe", "GpuPreference=2;", Microsoft.Win32.RegistryValueKind.String);
         const string Pci = @"HKLM\SYSTEM\CurrentControlSet\Enum\PCI\";

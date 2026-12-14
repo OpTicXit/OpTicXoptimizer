@@ -36,6 +36,7 @@ namespace OpTicX.App.ViewModels
             var g = selectedGpu;
             if (!CanSearch) return;
             if (onBattery()) { SearchText = loc.Text("Overclock.Step.Battery"); return; }
+            if (scan.Startup == StartupApply.On) { SearchText = loc.Text("Overclock.Startup.On"); return; }
             // Nothing to try: say why before asking for anything.
             if (stepMode != StepMode.Next) { SearchText = stepMode == StepMode.AtLimit ? loc.Text("GpuSearch.AtLimit") + " " + LimitReason : loc.Text("Overclock.Step.None"); return; }
             if (confirm == null || !confirm(loc.Text("GpuSearch.Confirm"))) return;
