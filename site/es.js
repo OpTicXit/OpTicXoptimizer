@@ -7,7 +7,7 @@ const ES = {
   "hero.title": "Prepara Windows para jugar. Con camino de vuelta.",
   "hero.lead": "OpTicX es un optimizador para Windows 10 y 11. Te dice qué ganas y qué pierdes con cada cambio, y guarda tu propio valor antes de tocar nada.",
   "hero.cta": "Descargar para Windows", "hero.cta2": "Ver todos los ajustes",
-  "hero.fine": "Sin coste, sin cuenta, cerca de 1 MB. En español e inglés.",
+  "hero.fine": "Sin coste, sin cuenta, cerca de 2 MB. En español e inglés.",
   "demo.title": "Cambia un ajuste y deshazlo",
   "demo.intro": "Es un ajuste real de Windows: cuánta CPU se guarda para tareas de fondo. Imagina que ya lo habías cambiado tú.",
   "demo.mine": "Tu valor", "demo.pack": "Un pack que vuelve al valor de fábrica",
