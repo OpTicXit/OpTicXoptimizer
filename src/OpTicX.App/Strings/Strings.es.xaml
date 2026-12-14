@@ -1029,7 +1029,7 @@
     <sys:String x:Key="Fps.Run">{0}: {1} FPS</sys:String>
     <sys:String x:Key="Fps.Run.Note">1 % bajo: {0} FPS. Variación: {1} ms.</sys:String>
     <sys:String x:Key="Nav.Streaming">Grabar y emitir</sys:String>
-    <sys:String x:Key="Tool.Streaming">Mira en los registros de OBS Studio dónde se perdieron fotogramas, en la gráfica, el codificador o la conexión, y te dice qué cambiar. Solo lee archivos de este PC y no envía nada.</sys:String>
+    <sys:String x:Key="Tool.Streaming">Mira en los registros de OBS Studio dónde se perdieron fotogramas, en la gráfica, el codificador o la conexión, y te ayuda a corregirlo. No envía nada fuera de este PC.</sys:String>
     <sys:String x:Key="Stream.NoObs">No encuentro OBS Studio en este PC</sys:String>
     <sys:String x:Key="Stream.None">OBS todavía no tiene ninguna sesión terminada</sys:String>
     <sys:String x:Key="Stream.None.Note">Graba o emite al menos medio minuto con OBS, para y pulsa «Actualizar». TikTok LIVE Studio y Streamlabs no se pueden leer.</sys:String>

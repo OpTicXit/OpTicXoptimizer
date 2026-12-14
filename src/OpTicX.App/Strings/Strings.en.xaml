@@ -1029,7 +1029,7 @@
     <sys:String x:Key="Fps.Run">{0}: {1} FPS</sys:String>
     <sys:String x:Key="Fps.Run.Note">1% low: {0} FPS. Change: {1} ms.</sys:String>
     <sys:String x:Key="Nav.Streaming">Record and stream</sys:String>
-    <sys:String x:Key="Tool.Streaming">Looks in OBS Studio's logs for where frames were lost, in the graphics card, the encoder or the connection, and tells you what to change. It only reads files on this PC and sends nothing.</sys:String>
+    <sys:String x:Key="Tool.Streaming">Looks in OBS Studio's logs for where frames were lost, in the graphics card, the encoder or the connection, and helps you fix it. Nothing leaves this PC.</sys:String>
     <sys:String x:Key="Stream.NoObs">OBS Studio was not found on this PC</sys:String>
     <sys:String x:Key="Stream.None">OBS has no finished session yet</sys:String>
     <sys:String x:Key="Stream.None.Note">Record or stream for at least half a minute with OBS, stop, and press "Refresh". TikTok LIVE Studio and Streamlabs cannot be read.</sys:String>
