@@ -67,6 +67,9 @@ Anota el valor o el resultado real de cada punto; si no coincide, abre una tarea
 - [ ] Tras una emisión y una grabación con OBS, los tres porcentajes coinciden con Ver, Estadísticas de OBS.
 - [ ] Con el juego sin límite de FPS y la gráfica al 99 %, el resultado señala a la gráfica.
 - [ ] «Abrir OBS siempre como administrador» marca la casilla en Propiedades, Compatibilidad de `obs64.exe`, y deshacer la quita.
+- [ ] Modo Directo: activa lo que dice, y al cerrar OBS vuelven el plan de energía y las opciones de antes.
+- [ ] Modo Directo: apagar el PC a medias y abrir OpTicX deja todo como antes.
+- [ ] Modo Directo: cerrar OpTicX con OBS abierto lo deshace sin cortar la emisión.
 - [ ] `audio-ducking-off` deja marcado «No hacer nada» en Sonido, Comunicaciones.
 
 ## Rendimiento en el Athlon

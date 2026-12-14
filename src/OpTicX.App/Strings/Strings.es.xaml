@@ -1069,4 +1069,19 @@
     <sys:String x:Key="Stream.Why.win32-priority">Da más procesador al juego y menos a OBS, que está detrás. Deshazla solo si pierdes fotogramas.</sys:String>
     <sys:String x:Key="Stream.Why.system-responsiveness">Reserva menos procesador para el sonido y los programas de fondo. Deshazla solo si pierdes fotogramas o el sonido se corta.</sys:String>
     <sys:String x:Key="Stream.Why.discord-low-priority">Con el procesador lleno, tu voz en Discord puede cortarse en directo.</sys:String>
+    <sys:String x:Key="Live.Stream">Modo Directo: emitir</sys:String>
+    <sys:String x:Key="Live.Record">Modo Directo: grabar</sys:String>
+    <sys:String x:Key="Live.On">En marcha</sys:String>
+    <sys:String x:Key="Live.End">Terminar Modo Directo</sys:String>
+    <sys:String x:Key="Live.Title">Modo Directo</sys:String>
+    <sys:String x:Key="Live.Title.Stream">Modo Directo: emitiendo</sys:String>
+    <sys:String x:Key="Live.Title.Record">Modo Directo: grabando</sys:String>
+    <sys:String x:Key="Live.Note.Off">Activa las opciones que ayudan a grabar o emitir y las devuelve a como estaban al cerrar OBS. Actívalo antes de abrir el juego y OBS: a medias no se notaría. No toca nada de seguridad.</sys:String>
+    <sys:String x:Key="Live.Note.On">Ya puedes abrir el juego y OBS. Termina solo al cerrar OBS, y también si cierras OpTicX: déjalo abierto o minimizado.</sys:String>
+    <sys:String x:Key="Live.Nothing">No ha hecho falta cambiar nada: ya lo tenías todo bien.</sys:String>
+    <sys:String x:Key="Live.TurnedOn">Activado por ahora: {0}.</sys:String>
+    <sys:String x:Key="Live.TurnedOff">Quitado por ahora: {0}.</sys:String>
+    <sys:String x:Key="Live.Started">Modo Directo activado.</sys:String>
+    <sys:String x:Key="Live.Ended">Modo Directo terminado: todo vuelve a estar como antes.</sys:String>
+    <sys:String x:Key="Live.Failed">No se pudo cambiar: {0}. Mira el Registro.</sys:String>
 </ResourceDictionary>

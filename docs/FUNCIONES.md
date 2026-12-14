@@ -2135,6 +2135,7 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 
 ### Grabar y emitir
 
+- **Modo Directo** (emitir o grabar): activa `audio-ducking-off`, `gamedvr-off` y `opticx-power-plan`, al emitir también `delivery-optimization-off`, y quita `discord-low-priority`. Solo cambia lo que no estuviera ya así y lo devuelve al cerrar OBS, al cerrar OpTicX o con el botón. Apunta los cambios en `%ProgramData%\OpTicXoptimizer\live-session.txt`; si el PC se apaga a medias, los deshace al volver a abrir OpTicX. No toca nada de seguridad.
 - Lee los registros que deja OBS Studio en `%APPDATA%\obs-studio\logs` y dice, de las últimas 6 sesiones de medio minuto o más, qué parte de los fotogramas se perdió en la gráfica, en el codificador y en la conexión, y qué cambiar. No se conecta a OBS ni pide contraseña. Usa los mismos límites que OBS: aviso por encima del 1 % y rojo por encima del 5 %.
 - Reúne las opciones del catálogo que ayudan al grabar o emitir (sonido en llamadas, Game DVR, Delivery Optimization) y avisa de las activas que pueden quitarle procesador a OBS.
 - **Modifica:** «Abrir OBS siempre como administrador» añade `RUNASADMIN` al valor de `obs64.exe` en `HKCU\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers` y respeta lo que ya hubiera. «Revertir todo» lo deshace.

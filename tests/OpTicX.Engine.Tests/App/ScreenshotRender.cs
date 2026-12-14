@@ -137,6 +137,7 @@ public class ScreenshotRender
             }
             vm.Navigate.Execute(Page.Mouse); Wait(600);
             if (vm.CurrentContent is MouseTestViewModel m) { m.ShowCheck = true; m.ButtonDown("Left", 0); m.WheelMoved(120); Wait(600); Shot("raton-chequeo"); m.ShowCheck = false; }
+            File.WriteAllLines(Path.Combine(Path.GetTempPath(), "opticx-obs-shot", "live.txt"), new[] { "stream", "+delivery-optimization-off", "+gamedvr-off", "-discord-low-priority" });
             foreach (var kv in new Dictionary<Page, string> { { Page.Privacy, "privacidad" }, { Page.Services, "servicios" }, { Page.Debloat, "debloat" }, { Page.Programs, "programas" }, { Page.Cleanup, "limpieza" },
                 { Page.Repairs, "arreglos" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Fps, "medidor-fps" }, { Page.Streaming, "grabar-y-emitir" }, { Page.Interrupts, "interrupciones" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
             { vm.Navigate.Execute(kv.Key); Wait(900); Shot(kv.Value); }
@@ -199,6 +200,7 @@ public class ScreenshotRender
         var obs = Path.Combine(Path.GetTempPath(), "opticx-obs-shot"); Directory.CreateDirectory(obs);
         string[] Obs(string lag, string skip, string drop) => new[] { "18:00:00.000: ==== Streaming Start ====", "19:12:00.000: Output 's': Number of lagged frames due to rendering lag/stalls: 9 (" + lag + "%)", "19:12:00.000: Output 's': Number of dropped frames due to insufficient bandwidth/connection stalls: 9 (" + drop + "%)", "19:12:00.000: Video stopped, number of skipped frames due to encoding lag: 9/99 (" + skip + "%)", "19:12:00.000: ==== Streaming Stop ====" };
         File.WriteAllLines(Path.Combine(obs, "2026-01-03 17-55-00.txt"), Obs("6.4", "1.8", "0.3")); File.WriteAllLines(Path.Combine(obs, "2026-01-02 17-55-00.txt"), Obs("0.1", "0.2", "3.1"));
+        c.Live = new OpTicX.Engine.Tools.LiveSession(c, Path.Combine(obs, "live.txt"));
         c.ObsLogDir = obs; c.ObsExe = @"C:\Program Files\obs-studio\bin\64bit\obs64.exe";
         c.Cores = () => Enumerable.Range(0, 8).Select(i => new OpTicX.Engine.SystemAccess.CpuCore { Index = i, First = i < 4 ? i * 2 : i + 4, Threads = i < 4 ? 2 : 1, Efficiency = i < 4 ? 1 : 0 }).ToList();
         c.Services = new FakeServices(); c.Diagnostics = new FakeDiag(); c.Repairs = OpTicX.Engine.Tools.Repairs.All(quiet, quiet, reg);

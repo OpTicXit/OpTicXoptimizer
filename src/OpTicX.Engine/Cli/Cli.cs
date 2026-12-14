@@ -49,6 +49,8 @@ namespace OpTicX.Engine.Engine
         public OpTicX.Engine.Tools.FrameMeter Frames;
         public string ObsLogDir; // where OBS Studio leaves its logs
         public string ObsExe; // null = not installed
+        public Func<bool> ObsRunning;
+        public OpTicX.Engine.Tools.LiveSession Live; // options on only while recording or streaming
         public string LogFile;
         public string ServicePresetFile; // services the Basic/Advanced cards turned off
         public string RamTargetFile; // RAM speed before the user went to the BIOS to raise it
@@ -148,6 +150,13 @@ namespace OpTicX.Engine.Engine
             Frames = OpTicX.Engine.Tools.FrameMeter.FromWindows(Path.Combine(DataDir, "fps.txt"), SecureDataDirectory.Ensure);
             ObsLogDir = OpTicX.Engine.Tools.ObsLogs.DefaultDir;
             ObsExe = OpTicX.Engine.Tools.ObsAdmin.FindExe(Registry, File.Exists);
+            ObsRunning = () =>
+            {
+                var found = global::System.Diagnostics.Process.GetProcessesByName("obs64");
+                foreach (var p in found) p.Dispose();
+                return found.Length > 0;
+            };
+            Live = new OpTicX.Engine.Tools.LiveSession(this, Path.Combine(DataDir, "live-session.txt"));
             LogFile = DefaultLogFile;
             ServicePresetFile = Path.Combine(DataDir, "services-preset.txt");
             return this;
@@ -315,6 +324,7 @@ namespace OpTicX.Engine.Engine
                     foreach (var key in OpTicX.Engine.Tools.Interrupts.SavedKeys(ctx.Engine))
                         try { OpTicX.Engine.Tools.Interrupts.Undo(ctx.Engine, key, ctx.Registry); }
                         catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); }
+                    try { ctx.Live?.Forget(); } catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR live: " + e.Message); }
                     // What is left was changed from the Services page and has no catalog entry.
                     foreach (var key in ctx.Engine.SavedKeys(Scope.Machine, "service:"))
                         try { OpTicX.Engine.Tools.ServiceSwitch.Undo(ctx.Engine, ctx.Registry, ctx.Commands, key.Substring(8)); }

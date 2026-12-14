@@ -13,10 +13,13 @@ namespace OpTicX.App
 {
     public partial class App : Application
     {
+        MainViewModel vm;
+
+        protected override void OnExit(ExitEventArgs e) { vm?.EndLive(); base.OnExit(e); }
+
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-            MainViewModel vm = null;
             // Last resort for an elevated app: log, tell the user, keep running.
             DispatcherUnhandledException += (s, a) =>
             {

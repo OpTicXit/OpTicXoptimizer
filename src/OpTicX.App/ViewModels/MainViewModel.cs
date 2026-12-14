@@ -64,6 +64,7 @@ namespace OpTicX.App.ViewModels
             catch (Exception e) { errors.Add(e.Message); }
             LoadErrors = errors;
             IsLoaded = errors.Count == 0;
+            if (IsLoaded) EndLive(); // left over from a crash or a power cut
             Navigate = new RelayCommand(p => CurrentPage = (Page)p, p => IsLoaded);
             Search = new RelayCommand(_ => { Catalog.Search = SearchText; Catalog.Filter = CatalogFilter.All; CurrentPage = Page.Catalog; }, _ => IsLoaded);
             OpenNotifications = new RelayCommand(_ =>
@@ -224,6 +225,13 @@ namespace OpTicX.App.ViewModels
             catch { return 0; }
         }
 
+        /// <summary>Live mode lasts as long as the app is open: nobody would watch for OBS closing afterwards.</summary>
+        public void EndLive()
+        {
+            if (runner.IsBusy) return; // the next start puts it back
+            try { Context?.Live?.End(); } catch (Exception e) { Context.Log?.Invoke("error | live | " + e.Message); }
+        }
+
         public CliContext Context { get; }
         public Localizer Localizer { get; }
         public SettingsViewModel Settings { get; }
@@ -346,7 +354,7 @@ namespace OpTicX.App.ViewModels
                 case Page.Programs: v = new ProgramsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;
                 case Page.Cleanup: v = new CleanupViewModel(Context, Localizer, runner, confirm); break;
                 case Page.GameGpu: v = new GameGpuViewModel(Context, Localizer, runner, () => PickGame()); break;
-                case Page.Streaming: v = new StreamingViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null)); break;
+                case Page.Streaming: v = new StreamingViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null), key => Toast?.Invoke(Localizer.Text(key))); break;
                 case Page.Fps: v = new FpsViewModel(Context, Localizer, runner, confirm); break;
                 case Page.Interrupts: v = new InterruptsViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null)); break;
                 case Page.Repairs: v = new RepairsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;

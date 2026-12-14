@@ -1069,4 +1069,19 @@
     <sys:String x:Key="Stream.Why.win32-priority">Gives more processor to the game and less to OBS behind it. Undo it only if you lose frames.</sys:String>
     <sys:String x:Key="Stream.Why.system-responsiveness">Reserves less processor for sound and background programs. Undo it only if you lose frames or the sound cuts out.</sys:String>
     <sys:String x:Key="Stream.Why.discord-low-priority">With a full processor, your Discord voice can cut out live.</sys:String>
+    <sys:String x:Key="Live.Stream">Live mode: stream</sys:String>
+    <sys:String x:Key="Live.Record">Live mode: record</sys:String>
+    <sys:String x:Key="Live.On">Running</sys:String>
+    <sys:String x:Key="Live.End">End live mode</sys:String>
+    <sys:String x:Key="Live.Title">Live mode</sys:String>
+    <sys:String x:Key="Live.Title.Stream">Live mode: streaming</sys:String>
+    <sys:String x:Key="Live.Title.Record">Live mode: recording</sys:String>
+    <sys:String x:Key="Live.Note.Off">Turns on the options that help while recording or streaming and puts them back when you close OBS. Turn it on before you open the game and OBS: halfway through it would not show. It does not touch security.</sys:String>
+    <sys:String x:Key="Live.Note.On">You can open the game and OBS now. It ends on its own when you close OBS, and also if you close OpTicX: leave it open or minimized.</sys:String>
+    <sys:String x:Key="Live.Nothing">Nothing had to change: you already had everything right.</sys:String>
+    <sys:String x:Key="Live.TurnedOn">On for now: {0}.</sys:String>
+    <sys:String x:Key="Live.TurnedOff">Off for now: {0}.</sys:String>
+    <sys:String x:Key="Live.Started">Live mode is on.</sys:String>
+    <sys:String x:Key="Live.Ended">Live mode ended: everything is back as it was.</sys:String>
+    <sys:String x:Key="Live.Failed">These could not be changed: {0}. Check the Log.</sys:String>
 </ResourceDictionary>

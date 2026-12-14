@@ -451,13 +451,64 @@ namespace OpTicX.App.ViewModels
         readonly Action catalogChanged;
         IReadOnlyList<ObsSession> sessions = new ObsSession[0];
         Dictionary<string, TweakState> states = new Dictionary<string, TweakState>();
-        bool admin, adminSaved;
+        IReadOnlyList<KeyValuePair<string, bool>> liveChanges = new KeyValuePair<string, bool>[0];
+        bool admin, adminSaved, live, liveStream, obsSeen;
+        readonly Action<string> toast;
+        readonly System.Windows.Threading.DispatcherTimer watch = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
 
-        public StreamingViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm, Action catalogChanged)
-            : base(Page.Streaming, "Optimize", loc, runner, confirm) { this.ctx = ctx; this.catalogChanged = catalogChanged; }
+        public StreamingViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm, Action catalogChanged, Action<string> toast = null)
+            : base(Page.Streaming, "Optimize", loc, runner, confirm)
+        {
+            this.ctx = ctx; this.catalogChanged = catalogChanged; this.toast = toast;
+            watch.Tick += (s, e) => Watch();
+        }
 
-        public override IReadOnlyList<ToolAction> Actions => new[] { Act("Tool.Refresh", Load) };
-        protected override void Load() => Run(T("Tool.Loading"), Read);
+        public override IReadOnlyList<ToolAction> Actions => ctx.Live == null ? new[] { Act("Tool.Refresh", Load) }
+            : live ? new[] { Act("Live.End", () => EndLive(false), true), Act("Tool.Refresh", Load) }
+            : new[] { Act("Live.Stream", () => StartLive(true), true), Act("Live.Record", () => StartLive(false)), Act("Tool.Refresh", Load) };
+
+        void StartLive(bool stream)
+        {
+            IReadOnlyList<string> failed = null;
+            Work(true, "live mode", () => failed = ctx.Live.Start(stream), () => failed.Count == 0 ? T("Live.Started") : T("Live.Failed", Names(failed)));
+            obsSeen = false; watch.Start();
+        }
+
+        void EndLive(bool obsClosed)
+        {
+            IReadOnlyList<string> failed = null;
+            Work(false, "live mode", () => failed = ctx.Live.End(), () =>
+            {
+                if (failed.Count > 0) return T("Live.Failed", Names(failed));
+                if (obsClosed) toast?.Invoke("Live.Ended");
+                return T("Live.Ended");
+            });
+        }
+
+        /// <summary>Every 5 seconds during live mode: it ends when OBS closes, but not before OBS was opened once.</summary>
+        public void Watch()
+        {
+            if (!IsIdle) return;
+            if (!ctx.Live.Active) { watch.Stop(); Load(); return; } // "Revert all" ended it
+            if (ctx.ObsRunning?.Invoke() == true) { obsSeen = true; return; }
+            if (!obsSeen) return;
+            watch.Stop(); EndLive(true);
+        }
+
+        string Names(IEnumerable<string> ids) => string.Join(", ", ids.Select(i => Tweak(i) is var t && t != null ? Loc.Pick(t.Name) : i));
+
+        ToolRow LiveRow()
+        {
+            string on = Names(liveChanges.Where(c => c.Value).Select(c => c.Key)), off = Names(liveChanges.Where(c => !c.Value).Select(c => c.Key));
+            return new ToolRow
+            {
+                Id = "live", Title = T(!live ? "Live.Title" : liveStream ? "Live.Title.Stream" : "Live.Title.Record"), State = live ? T("Live.On") : "", StateKind = live ? ToolState.Good : ToolState.None,
+                Note = T(live ? "Live.Note.On" : "Live.Note.Off"),
+                Detail = !live ? "" : liveChanges.Count == 0 ? T("Live.Nothing") : string.Join(" ", new[] { on == "" ? null : T("Live.TurnedOn", on), off == "" ? null : T("Live.TurnedOff", off) }.Where(x => x != null)),
+            };
+        }
+
+        protected override void Load() => Run(T("Tool.Loading"), Read, () => Raise(nameof(Actions)));
 
         TweakDefinition Tweak(string id) => ctx.Catalog?.Tweaks.FirstOrDefault(t => t.Id == id);
 
@@ -467,6 +518,7 @@ namespace OpTicX.App.ViewModels
             states = Against.Concat(For).Select(Tweak).Where(t => t != null).ToDictionary(t => t.Id, t => ctx.Engine.Detect(t));
             admin = ctx.ObsExe != null && ObsAdmin.IsOn(ctx.ObsExe, ctx.Registry);
             adminSaved = admin && ctx.Engine.TryGetSaved(ObsAdmin.Change(ctx.ObsExe, ctx.Registry), out _);
+            live = ctx.Live?.Active == true; liveStream = live && ctx.Live.Streaming; liveChanges = live ? ctx.Live.Changed : new KeyValuePair<string, bool>[0];
         }
 
         static string Pct(double v) => v.ToString("0.0", CultureInfo.CurrentCulture) + " %";
@@ -478,6 +530,7 @@ namespace OpTicX.App.ViewModels
 
         protected override IEnumerable<ToolRow> Build()
         {
+            if (ctx.Live != null) yield return LiveRow();
             if (sessions.Count == 0) yield return new ToolRow { Id = "none", Title = T(ctx.ObsExe == null ? "Stream.NoObs" : "Stream.None"), Note = T("Stream.None.Note") };
             else
             {
@@ -513,20 +566,20 @@ namespace OpTicX.App.ViewModels
             return row;
         }
 
-        void Change(TweakDefinition t, bool apply) => Work(apply, t.Id, () => { if (apply) ctx.Engine.Apply(t); else ctx.Engine.Revert(t); }, "Stream.Done");
+        void Change(TweakDefinition t, bool apply) => Work(apply, t.Id, () => { if (apply) ctx.Engine.Apply(t); else ctx.Engine.Revert(t); }, () => T("Stream.Done"));
 
         void SetAdmin(bool on) => Work(on, "OBS Studio", () =>
         {
             var c = ObsAdmin.Change(ctx.ObsExe, ctx.Registry);
             if (on) ctx.Engine.SetValue(c, c.AppliedValue, "streaming"); else ctx.Engine.RevertValue(c, "streaming");
-        }, "Stream.Admin.Done");
+        }, () => T("Stream.Admin.Done"));
 
-        void Work(bool apply, string name, Action work, string done) => Run(T("Tool.Working"), () =>
+        void Work(bool apply, string name, Action work, Func<string> done) => Run(T("Tool.Working"), () =>
         {
             var ok = false;
             try { work(); ok = true; }
             finally { ctx.Activity?.Append(apply ? ActivityKind.Apply : ActivityKind.Revert, name, ok); Read(); }
-        }, () => { Message = T(done); catalogChanged?.Invoke(); });
+        }, () => { Message = done(); Raise(nameof(Actions)); catalogChanged?.Invoke(); });
     }
 
     /// <summary>How each device calls the processor (shared line or MSI) and which core answers. Every change asks first and needs a restore point.</summary>
