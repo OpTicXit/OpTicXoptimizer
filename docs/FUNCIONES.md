@@ -2194,6 +2194,12 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 - Buscar versiones nuevas en internet está **pendiente**.
 - **Modifica:** el almacén de drivers, con `pnputil`.
 
+### Latencia de drivers
+
+- Mide durante un minuto cuánto tiempo retiene el procesador cada driver (interrupciones y DPC) y ordena los 10 más lentos, con su archivo, su empresa y cuántas veces se pasó.
+- Microsoft recomienda no pasar de 0,1 ms. OpTicX avisa a partir de 0,5 ms y marca en rojo a partir de 1 ms: son límites nuestros. Da un consejo según el tipo de driver.
+- Lee los eventos del núcleo de Windows, sin driver propio. No cambia ni guarda nada.
+
 ### Interrupciones
 
 - Gráfica, USB, red, sonido y discos: si cada dispositivo usa MSI o línea compartida, cuántas interrupciones tiene y qué núcleo lo atiende. Lee lo que Windows asignó al arrancar, sin driver propio.
@@ -2403,7 +2409,6 @@ Ninguna de estas está hoy en OpTicX; se ha buscado en el catálogo y en el moto
 
 | Idea | Por qué | Riesgo | Qué necesita |
 |---|---|---|---|
-| **Medidor de latencia de drivers** (DPC e ISR) | Encuentra el driver que causa tirones o cortes de sonido. Ningún ajuste del registro arregla eso | Ninguno: solo lee | Código nuevo: eventos del núcleo de Windows |
 | **Modo juego por partida** | Aplicar el plan de energía y la prioridad al abrir el juego y devolverlo al cerrarlo. Quita el calor y el consumo el resto del día | Medio | Código nuevo: la app tendría que quedarse en segundo plano |
 | **Perfil del driver de NVIDIA** (latencia baja, energía, caché de sombreadores) | Hoy solo damos instrucciones | Medio | Código nuevo: la interfaz oficial de NVIDIA, con copia del perfil |
 
