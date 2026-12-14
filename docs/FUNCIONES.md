@@ -2,7 +2,7 @@
 
 Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve para buscar qué optimizaciones faltan.
 
-- **Estado:** código del 13/12/2026 (v0.8.0).
+- **Estado:** código del 14/12/2026 (v0.9.0).
 - **Origen:** las tablas de los apartados 4 a 10 salen del catálogo, las notas y el código, no de memoria. Si cambian, hay que volver a generar este documento.
 - **Para buscar ideas:** ve directo al [apartado 13](#13-qué-falta-ideas-para-añadir) y comprueba antes el [apartado 12](#12-lo-que-opticx-no-hace-a-propósito).
 
@@ -50,7 +50,7 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 | `catalog/` | Un archivo YAML por opción: textos, riesgo, perfiles, cambios y fuentes. |
 | `catalog-notes/` | Notas de energía, BIOS, drivers, overclock, programas, playbook e instalación. |
 | `tools/OpTicX.Build` | Genera los playbooks para AME Wizard y los archivos de cada versión. |
-| `site/` | Página web en inglés y español. Aún sin publicar. |
+| `site/` | Página web en inglés y español, publicada en GitHub Pages. |
 
 ## 2. Cómo aplica y deshace cada cambio
 
@@ -2724,6 +2724,14 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 - Microsoft recomienda no pasar de 0,1 ms. OpTicX avisa a partir de 0,5 ms y marca en rojo a partir de 1 ms: son límites nuestros. Da un consejo según el tipo de driver.
 - Lee los eventos del núcleo de Windows, sin driver propio. No cambia ni guarda nada.
 
+### Hz USB
+
+- Mandos, ratones y teclados USB conectados: los Hz de fábrica y los elegidos, de 125 a 8000 según la velocidad del dispositivo y el puerto.
+- Usa hidusbf, de SweetLow. El usuario descarga el ZIP; OpTicX no lo distribuye, solo acepta versiones firmadas por Microsoft y las guarda en una carpeta de administrador.
+- Escribe `LowerFilters` del dispositivo, `bInterval` en su clave de clase y el servicio `hidusbf`. El driver entra y arranca antes de tocar un dispositivo, y sale después del último.
+- Los modos de 2000 a 8000 Hz en dispositivos de velocidad normal, y de más de 125 Hz en los lentos, modifican en memoria los drivers USB de Windows y exigen la Integridad de memoria desactivada. Mientras estén puestos, OpTicX no deja devolverla.
+- Cada cambio vuelve atrás a los 20 segundos si no se conserva. Crea un punto de restauración antes de instalar o cambiar el driver.
+
 ### Interrupciones
 
 - Gráfica, USB, red, sonido y discos: si cada dispositivo usa MSI o línea compartida, cuántas interrupciones tiene y qué núcleo lo atiende. Lee lo que Windows asignó al arrancar, sin driver propio.
@@ -2909,7 +2917,7 @@ Primero calcula y luego borra lo marcado. No toca Descargas, documentos ni datos
 | `--apply-group <g> --profile <p>` | Aplica un grupo del perfil |
 | `--want-wallpaper`, `--finish [--lang es\|en]` | Fondo de pantalla y notas finales |
 | `--detect` | Estado de cada opción. Solo lee |
-| `--revert-all` | Deshace energía, catálogo, gráfica por juego, OBS como administrador, ajustes de OBS, interrupciones, servicios y fondo |
+| `--revert-all` | Deshace Hz USB, energía, catálogo, gráfica por juego, OBS como administrador, ajustes de OBS, interrupciones, servicios y fondo |
 | `--boot-guard` | Corrección del arranque |
 | `--self-update <carpeta> --wait <pid>` | Termina una actualización |
 | `--macm-probe [--write]` | Prueba la conexión con Afterburner |
@@ -2928,7 +2936,7 @@ En `C:\ProgramData\OpTicXoptimizer`: valores originales, perfil, registro, activ
 
 | No hace | Motivo |
 |---|---|
-| Voltajes, escribir en la BIOS o usar un driver propio | Puede dañar el equipo o activar los anticheats |
+| Voltajes, escribir en la BIOS o incluir un driver del núcleo en la app | Puede dañar el equipo o activar los anticheats |
 | Subir el límite de temperatura de la gráfica | Riesgo para el hardware |
 | Desactivar todos los servicios | Rompe el inicio de sesión, la red o la instalación de programas |
 | Borrar archivos del sistema o cambiar sus permisos | No se puede deshacer bien |

@@ -11,7 +11,7 @@ Nothing leaves your PC less secure without warning you.
 ![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?logo=dotnet&logoColor=white)
 ![AME Wizard](https://img.shields.io/badge/install-AME%20Wizard-ff6b35)
 ![Status](https://img.shields.io/badge/status-in%20development-yellow)
-![Tests](https://img.shields.io/badge/tests-1392%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1411%20passing-brightgreen)
 ![Languages](https://img.shields.io/badge/languages-ES%20%7C%20EN-blue)
 
 [Español](README.md) · **English**
@@ -27,7 +27,7 @@ OpTicXoptimizer has two parts:
 1. **An AME Wizard playbook**, like AtlasOS or ReviOS. It applies one of five profiles: **Safe**, **Competitive**, **Extreme**, **Tournament** or **Hardcore**.
 2. **OpTicXoptimizer menu**, an app that stays installed. It shows the **full catalog** of optimizations, **detects which ones are applied** and lets you apply or revert each one at any time. It also has screens for **advanced power settings**, the **mouse tester**, **drivers** (see them and delete old ones no device uses, with a backup) and **overclock** (CPU and RAM guides, memory tweaks and step-by-step GPU raising with MSI Afterburner). Every Catalog entry says what you gain and what you lose.
 
-   It also analyzes your PC to work out its power limits, and has pages for **privacy**, **services**, **debloat**, **programs** (with winget), **cleanup**, **repairs**, **diagnostics** and a **log** to undo each change. The **Graphics** page shows only the settings for your card; the **FPS meter** and **driver latency** tell you whether a change helped.
+   It also analyzes your PC to work out its power limits, and has pages for **privacy**, **services**, **debloat**, **programs** (with winget), **cleanup**, **repairs**, **diagnostics** and a **log** to undo each change. The **Graphics** page shows only the settings for your card; the **FPS meter** and **driver latency** tell you whether a change helped. **USB Hz** raises how often controllers, mice and keyboards are read, with a third-party driver you download yourself.
 
 ## Why it is different
 

@@ -303,7 +303,7 @@ Primero en el PC de prueba de 4 GB; después en el principal. Haz antes una copi
 11. **Catálogo**: entre los interruptores no sale ninguna ficha de solo lectura; están todas en «Guías».
 12. **Revertir todo**: devuelve también los ajustes de NVIDIA y Discord.
 
-## 24. Hz USB (sin publicar)
+## 24. Versión 0.9.0: Hz USB
 
 Antes: punto de restauración, y otro ratón o teclado a mano por si el que pruebas deja de responder. Empieza por un mando o un ratón viejo, nunca por el único teclado.
 
