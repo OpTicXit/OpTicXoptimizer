@@ -11,7 +11,7 @@ Nada que te deje el PC inseguro sin avisarte.
 ![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?logo=dotnet&logoColor=white)
 ![AME Wizard](https://img.shields.io/badge/instalaci%C3%B3n-AME%20Wizard-ff6b35)
 ![Estado](https://img.shields.io/badge/estado-en%20desarrollo-yellow)
-![Tests](https://img.shields.io/badge/tests-270%20pasando-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1392%20pasando-brightgreen)
 ![Idiomas](https://img.shields.io/badge/idiomas-ES%20%7C%20EN-blue)
 
 **Español** · [English](README.en.md)
@@ -27,7 +27,7 @@ OpTicXoptimizer tiene dos partes:
 1. **Un playbook para AME Wizard**, como los de AtlasOS o ReviOS. Aplica uno de cinco perfiles: **Seguro**, **Competitivo**, **Extremo**, **Torneo** o **Hardcore**.
 2. **OpTicXoptimizer menu**, una app que queda instalada. Muestra el **catálogo completo** de optimizaciones, **detecta cuáles están aplicadas** y te deja activar o revertir cada una cuando quieras. Incluye pantallas para la **energía avanzada**, el **probador de ratón**, los **drivers** (ver y borrar los viejos que ningún dispositivo usa, con copia de seguridad) y el **overclock** (guías para procesador y RAM, ajustes de memoria y subida por pasos de la gráfica con MSI Afterburner). Cada función del Catálogo dice qué ganas y qué pierdes.
 
-   También analiza tu PC para calcular sus límites de energía, y tiene páginas de **privacidad**, **servicios**, **debloat**, **programas** (con winget), **limpieza**, **arreglos**, **diagnóstico** y **registro** para deshacer cada cambio.
+   También analiza tu PC para calcular sus límites de energía, y tiene páginas de **privacidad**, **servicios**, **debloat**, **programas** (con winget), **limpieza**, **arreglos**, **diagnóstico** y **registro** para deshacer cada cambio. La página **Gráfica** enseña solo los ajustes de tu tarjeta; el **medidor de FPS** y la **latencia de drivers** te dicen si un cambio ha servido.
 
 ## Por qué es diferente
 

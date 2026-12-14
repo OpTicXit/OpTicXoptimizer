@@ -287,3 +287,18 @@ Primero en el PC de prueba de 4 GB; después en el principal. Haz antes una copi
 9. **Registro**: deshaz un cambio y mira que el Catálogo lo muestra quitado.
 10. **Menú**: las secciones se pliegan, «Nuevo» desaparece al abrir cada página y no vuelve tras reiniciar la app.
 11. **USB**: con cualquier perfil puesto, el PC sigue arrancando desde un USB de instalación.
+
+## 23. Versión 0.8.0
+
+1. **Actualizar desde 0.7.4**: no reinicia el PC. «Novedades» sale una sola vez y el perfil sigue puesto.
+2. **Gráfica**: detecta bien cada tarjeta (integrada o dedicada). Activa «NVIDIA: latencia baja», mira en el Panel de control de NVIDIA que cambia el ajuste global, y desactívala: vuelve el valor que tenías.
+3. **AMD** (PC del Athlon): la página muestra el grupo de AMD y ninguno de NVIDIA; los dos ajustes se activan y se deshacen sin error, o salen como no compatibles.
+4. **Discord**: con Discord abierto pide cerrarlo. Cerrado, se activa; al abrir Discord la aceleración está apagada. Deshacer la devuelve.
+5. **Buscar en Energía**: termina en unos 3 minutos o se para a 100 °C, y en ese caso los valores quedan como estaban.
+6. **Buscar en Overclock**: con «aplicar al iniciar Windows» activado en Afterburner no empieza. Sin él, sube pasos o dice que no hay margen. Cancelar a mitad devuelve los valores de antes.
+7. **Medidor de FPS**: tres medidas antes y tres después de un cambio dan un resultado.
+8. **Modo Directo**: empieza, abre OBS, graba un minuto y ciérralo: todo vuelve a como estaba.
+9. **Grabar y emitir**: un ajuste de OBS se aplica con OBS cerrado y OBS abre bien después.
+10. **Interrupciones**: cambia un dispositivo de núcleo, reinicia, comprueba que funciona y deshaz.
+11. **Catálogo**: entre los interruptores no sale ninguna ficha de solo lectura; están todas en «Guías».
+12. **Revertir todo**: devuelve también los ajustes de NVIDIA y Discord.
