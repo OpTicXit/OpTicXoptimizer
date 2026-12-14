@@ -302,3 +302,18 @@ Primero en el PC de prueba de 4 GB; después en el principal. Haz antes una copi
 10. **Interrupciones**: cambia un dispositivo de núcleo, reinicia, comprueba que funciona y deshaz.
 11. **Catálogo**: entre los interruptores no sale ninguna ficha de solo lectura; están todas en «Guías».
 12. **Revertir todo**: devuelve también los ajustes de NVIDIA y Discord.
+
+## 24. Hz USB (sin publicar)
+
+Antes: punto de restauración, y otro ratón o teclado a mano por si el que pruebas deja de responder. Empieza por un mando o un ratón viejo, nunca por el único teclado.
+
+1. **Lista**: salen el mando, el ratón y el teclado USB conectados, con sus Hz de fábrica correctos.
+2. **Driver**: «Abrir la página del driver» va a la página de SweetLow. Con el `hidusbf.zip` de allí dice cuántas versiones valen (deberían ser 4). Con otro ZIP lo rechaza.
+3. **1000 Hz**: cambia un dispositivo, pulsa «Conservar» y mide el ratón en su página: los Hz suben.
+4. **Sin conservar**: repite y no toques nada. A los 20 segundos vuelve como estaba y el dispositivo sigue funcionando.
+5. **Reiniciar el PC** con el cambio puesto: el dispositivo funciona desde la pantalla de inicio.
+6. **Dos dispositivos** con Hz distintos: cambiar uno no estropea el otro.
+7. **4000 y 8000 Hz** (Integridad de memoria desactivada, dispositivo de velocidad normal en un puerto USB 3): funciona, sobrevive a un reinicio y el ratón lo mide.
+8. **Protección**: con 8000 Hz puesto, desactivar en el Catálogo la opción de Integridad de memoria (la devolvería) se niega y explica por qué.
+9. **Desenchufado**: desconecta el dispositivo cambiado, pulsa «Deshacer todos» y enchúfalo: funciona con sus Hz de fábrica.
+10. **Revertir todo**: quita el filtro y el driver (`sc query hidusbf` dice que no existe).

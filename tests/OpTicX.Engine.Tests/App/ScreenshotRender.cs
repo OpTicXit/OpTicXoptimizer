@@ -98,7 +98,7 @@ public class ScreenshotRender
             loc.Resource = k => app.TryFindResource(k) as string;
             var counters = new OpTicX.Engine.Tests.Fakes.FakeCounters(); var sensors = new FakeSensors(); System.Action liveTick = null;
             var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); FakeTools(c, dir); if (en) c.Services = new FakeServices { En = true }; c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30); c.Firmware = new FakeFirmware(); c.BiosContent = OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(RepoRoot(), "catalog-notes", "bios.yml")); return c; }, loc,
-                liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(counters, () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => { liveTick = a; return new MemoryStream(); }, sensors), userName: en ? "User" : "Usuario");
+                confirm: _ => sayYes, liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(counters, () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => { liveTick = a; return new MemoryStream(); }, sensors), userName: en ? "User" : "Usuario");
             vm.Settings.UserFolder = @"C:\Users\Usuario\AppData\Local\OpTicXoptimizer"; // neutral, never the real user path
             var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
             w.Show(); Wait(300);
@@ -139,9 +139,11 @@ public class ScreenshotRender
             if (vm.CurrentContent is MouseTestViewModel m) { m.ShowCheck = true; m.ButtonDown("Left", 0); m.WheelMoved(120); Wait(600); Shot("raton-chequeo"); m.ShowCheck = false; }
             File.WriteAllLines(Path.Combine(Path.GetTempPath(), "opticx-obs-shot", "live.txt"), new[] { "stream", "+delivery-optimization-off", "+gamedvr-off", "-discord-low-priority" });
             foreach (var kv in new Dictionary<Page, string> { { Page.Privacy, "privacidad" }, { Page.Services, "servicios" }, { Page.Debloat, "debloat" }, { Page.Programs, "programas" }, { Page.Cleanup, "limpieza" },
-                { Page.Repairs, "arreglos" }, { Page.Graphics, "grafica" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Fps, "medidor-fps" }, { Page.Streaming, "grabar-y-emitir" }, { Page.Latency, "latencia" }, { Page.Interrupts, "interrupciones" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
+                { Page.Repairs, "arreglos" }, { Page.Graphics, "grafica" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Fps, "medidor-fps" }, { Page.Streaming, "grabar-y-emitir" }, { Page.Latency, "latencia" }, { Page.Interrupts, "interrupciones" }, { Page.UsbRate, "hz-usb" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
             { vm.Navigate.Execute(kv.Key); Wait(900); Shot(kv.Value); }
             vm.Navigate.Execute(Page.Power); Wait(900); Shot("energia-resumen"); ((PowerViewModel)vm.CurrentContent).SetTab.Execute("processor"); Wait(700); Shot("energia-procesador"); vm.ShowHelp = true; Wait(500); Shot("guia-de-pagina"); vm.ShowHelp = false;
+            vm.PickZip = () => UsbSample.Zip("NoPatch", "K1", "K4", "K8"); vm.Navigate.Execute(Page.UsbRate); ((ToolPageViewModel)vm.CurrentContent).Rows.Single(r => r.Id == "driver").Actions[1].Command.Execute(null); Wait(900); Shot("hz-usb-listo");
+            { var r = ((ToolPageViewModel)vm.CurrentContent).Rows.Single(x => x.Title == "Wireless Controller"); sayYes = true; r.Option = r.Options.Single(o => o.Id == "1000"); Wait(900); sayYes = false; Shot("hz-usb-a-prueba"); UsbSample.Dispose(); }
             vm.Navigate.Execute(Page.Latency); ((ToolPageViewModel)vm.CurrentContent).Actions[0].Command.Execute(null); Wait(900); Shot("latencia-medida");
             vm.Navigate.Execute(Page.Streaming); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 400) sv.ScrollToEnd();
             Wait(600); Shot("grabar-y-emitir-abajo");
@@ -212,6 +214,8 @@ public class ScreenshotRender
 
     class Calm : OpTicX.Engine.Overclock.IStabilityEvents { public bool CrashSince(System.DateTime utc) => false; }
 
+    static OpTicX.Engine.Tests.UsbPc UsbSample;
+    static bool sayYes;
     static void FakeTools(OpTicX.Engine.Engine.CliContext c, string dir)
     {
         // The real texts over an engine that never touches the PC.
@@ -227,6 +231,8 @@ public class ScreenshotRender
         foreach (var (id, name, guid) in new[] { ("G", "NVIDIA GeForce RTX 4060", "{4d36e968-e325-11ce-bfc1-08002be10318}"), ("U", "USB 3.20 eXtensible Host Controller", "{36fc9e60-c465-11cf-8056-444553540000}"), ("N", "Realtek Gaming GbE Family Controller", "{4d36e972-e325-11ce-bfc1-08002be10318}"),
             ("A", "High Definition Audio Controller", "{4d36e96c-e325-11ce-bfc1-08002be10318}"), ("D", "Standard NVM Express Controller", "{4d36e97b-e325-11ce-bfc1-08002be10318}") })
         { c.Registry.SetValue(Pci + id + @"\1", "ClassGUID", guid, Microsoft.Win32.RegistryValueKind.String); c.Registry.SetValue(Pci + id + @"\1", "FriendlyName", name, Microsoft.Win32.RegistryValueKind.String); }
+        UsbSample = new OpTicX.Engine.Tests.UsbPc(); c.UsbRates = UsbSample.Rates; c.CreateRestorePoint = (_, __) => true;
+        UsbSample.Add("Wireless Controller", 2, 4, true, "pad"); UsbSample.Add("USB Optical Mouse", 1, 10); UsbSample.Add("Gaming Mouse", 2, 1); UsbSample.Add("Gaming Keyboard", 2, 1, true, "keyboard");
         c.InterruptUse = id => new OpTicX.Engine.Tools.InterruptUse { Support = 3, Irqs = { id.Contains(@"\A\") ? 17u : 4294967273u } };
         var fps = new OpTicX.Engine.Tools.FrameTest { Game = "game" };
         foreach (var v in new[] { 118.2, 121.4, 119.9 }) { fps.Before.Add(new OpTicX.Engine.Tools.FrameRun { At = new System.DateTime(2026, 1, 2, 18, 30, 0), Fps = v, Low = v * 0.61, Jitter = 1.4 }); fps.After.Add(new OpTicX.Engine.Tools.FrameRun { At = new System.DateTime(2026, 1, 2, 19, 10, 0), Fps = v + 7, Low = v * 0.67, Jitter = 1.1 }); }

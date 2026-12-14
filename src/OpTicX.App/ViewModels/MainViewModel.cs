@@ -15,7 +15,7 @@ using OpTicX.Engine.Update;
 
 namespace OpTicX.App.ViewModels
 {
-    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings, Network, Privacy, Services, Debloat, Monitor, Bios, Cleanup, Diagnostics, Log, Programs, Repairs, GameGpu, Interrupts, Fps, Streaming, Latency, Graphics }
+    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings, Network, Privacy, Services, Debloat, Monitor, Bios, Cleanup, Diagnostics, Log, Programs, Repairs, GameGpu, Interrupts, Fps, Streaming, Latency, Graphics, UsbRate }
 
     public enum SystemState { Stable, Review, Error }
 
@@ -121,8 +121,15 @@ namespace OpTicX.App.ViewModels
             return d.ShowDialog() == true ? d.FileName : null;
         };
 
+        // Asks for the USB driver's zip; null = cancelled. Replaced by tests.
+        public Func<string> PickZip { get; set; } = () =>
+        {
+            var d = new Microsoft.Win32.OpenFileDialog { Filter = "ZIP|*.zip" };
+            return d.ShowDialog() == true ? d.FileName : null;
+        };
+
         // ---- sidebar badges: "4/12" on pages made of options, «Nuevo» on new pages until they are opened once.
-        static readonly Page[] NewPages = { Page.Privacy, Page.Services, Page.Debloat, Page.Programs, Page.Cleanup, Page.Repairs, Page.Diagnostics, Page.Log, Page.GameGpu, Page.Interrupts, Page.Fps, Page.Streaming, Page.Latency, Page.Graphics };
+        static readonly Page[] NewPages = { Page.Privacy, Page.Services, Page.Debloat, Page.Programs, Page.Cleanup, Page.Repairs, Page.Diagnostics, Page.Log, Page.GameGpu, Page.Interrupts, Page.Fps, Page.Streaming, Page.Latency, Page.Graphics, Page.UsbRate };
         readonly HashSet<Page> seen = new HashSet<Page>();
         string SeenFile => userDir == null ? null : System.IO.Path.Combine(userDir, "pages-seen.txt");
         void LoadSeen()
@@ -370,6 +377,7 @@ namespace OpTicX.App.ViewModels
                 case Page.Latency: v = new LatencyViewModel(Context, Localizer, runner); break;
                 case Page.Fps: v = new FpsViewModel(Context, Localizer, runner, confirm); break;
                 case Page.Interrupts: v = new InterruptsViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null)); break;
+                case Page.UsbRate: v = new UsbRateViewModel(Context, Localizer, runner, confirm, OpenUrl, () => PickZip(), () => Navigate.Execute(Page.Mouse), () => Catalog.RefreshAll.Execute(null)); break;
                 case Page.Repairs: v = new RepairsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;
                 case Page.Diagnostics: v = new DiagnosticsViewModel(Context, Localizer, runner, n => SavePath(n)); break;
                 case Page.Log: v = new LogViewModel(Context, Localizer, runner, confirm, n => SavePath(n), () => Catalog.RefreshAll.Execute(null)); break;

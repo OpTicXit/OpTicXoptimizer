@@ -48,6 +48,7 @@ namespace OpTicX.Engine.Engine
         public OpTicX.Engine.Tools.IDiagnostics Diagnostics;
         public Func<string, OpTicX.Engine.Tools.InterruptUse> InterruptUse; // what Windows gave one PCI device
         public Func<System.Collections.Generic.IReadOnlyList<CpuCore>> Cores;
+        public OpTicX.Engine.Tools.UsbRates UsbRates; // null = not on this PC (tests, 32 bits)
         public OpTicX.Engine.Tools.FrameMeter Frames;
         public OpTicX.Engine.Tools.DriverLatency Latency;
         public string ObsLogDir; // where OBS Studio leaves its logs
@@ -157,6 +158,10 @@ namespace OpTicX.Engine.Engine
             Diagnostics = new OpTicX.Engine.Tools.WindowsDiagnostics();
             InterruptUse = OpTicX.Engine.Tools.Interrupts.FromWindows;
             Cores = CpuTopology.Read;
+            if (Environment.Is64BitProcess && global::System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == global::System.Runtime.InteropServices.Architecture.X64)
+                UsbRates = new OpTicX.Engine.Tools.UsbRates(Registry, Commands, new UsbPorts(Registry), Path.Combine(Environment.SystemDirectory, "drivers", "hidusbf.sys"),
+                    Path.Combine(DataDir, "usb-driver"), UsbPorts.Inspect, () => UsbPorts.IntegrityOn(Registry), SecureDataDirectory.Ensure);
+            if (Engine != null) Engine.BeforeUndo = t => { if (t.Id == "vbs-hvci-off" && UsbRates?.BlocksIntegrity() == true) throw new InvalidOperationException(OpTicX.Engine.Tools.UsbRates.IntegrityNeeded); };
             Frames = OpTicX.Engine.Tools.FrameMeter.FromWindows(Path.Combine(DataDir, "fps.txt"), SecureDataDirectory.Ensure);
             Latency = OpTicX.Engine.Tools.DriverLatency.FromWindows();
             ObsLogDir = OpTicX.Engine.Tools.ObsLogs.DefaultDir;
@@ -317,6 +322,8 @@ namespace OpTicX.Engine.Engine
                         t => { if (!ctx.Engine.Apply(t)) output.WriteLine("skip | " + t.Id + " | not compatible" + TamperNote(ctx, t)); });
                 case "--revert-all":
                     var revertRc = 0;
+                    // USB rates first: Memory Integrity, which may come back below, refuses their driver.
+                    ctx.UsbRates?.UndoAll(ctx.Engine, (key, e) => { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); });
                     // Power screen values first, so they go back into the plan that was active when they were
                     // saved, before opticx-power-plan switches the active plan back.
                     foreach (var key in PowerBackupKeys.Saved(ctx.Engine))

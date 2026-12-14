@@ -127,7 +127,7 @@ namespace OpTicX.App.ViewModels
             catch (Exception e)
             {
                 ctx.Log?.Invoke("error | " + Tweak.Id + " | " + e.Message);
-                error = e.Message == OpTicX.Engine.Changes.DiscordSettingChange.Open ? loc.Text("Discord.Close") : e.Message;
+                error = e.Message == OpTicX.Engine.Changes.DiscordSettingChange.Open ? loc.Text("Discord.Close") : e.Message == OpTicX.Engine.Tools.UsbRates.IntegrityNeeded ? loc.Text("UsbRate.BlocksIntegrity") : e.Message;
             }
             ctx.Activity?.Append(kind, Tweak.Id, error == null);
             Refresh();

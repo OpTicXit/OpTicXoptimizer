@@ -232,6 +232,40 @@ public class ToolPagesTests : IDisposable
     }
 
     [Fact]
+    public async Task UsbRate_AsksFirst_AndGoesBackUnlessKept()
+    {
+        using (var pc = new OpTicX.Engine.Tests.UsbPc())
+        {
+            var pad = pc.Add("pad", 2, 8, true, "pad"); ctx.UsbRates = pc.Rates; ctx.Engine = pc.Engine;
+            string zip = null, opened = null; var point = false; ctx.CreateRestorePoint = (_, __) => point;
+            var time = new TaskCompletionSource<int>();
+            var vm = new UsbRateViewModel(ctx, Loc(), new OperationRunner(), Ask, u => opened = u, () => zip, null, null, () => time.Task);
+            await Show(vm);
+            ToolRow Row(string id) => vm.Rows.Single(r => r.Id == id);
+            async Task Pick(string hz) { var r = Row(pad.Instance); r.Option = r.Options.Single(o => o.Id == hz); await vm.Current; }
+            Row("driver").Actions[0].Command.Execute(null); Assert.Equal(UsbRateViewModel.DriverPage, opened);
+            Assert.False(Row(pad.Instance).HasOptions); // no driver yet, nothing to choose
+            zip = pc.Zip("evil"); Row("driver").Actions[1].Command.Execute(null); await vm.Current; Assert.Equal("UsbRate.BadZip", vm.Message);
+            zip = Path.Combine(pc.Dir, "no.zip"); File.WriteAllText(zip, "x"); Row("driver").Actions[1].Command.Execute(null); await vm.Current; Assert.Equal("UsbRate.BadZip", vm.Message);
+            zip = pc.Zip("NoPatch", "K1", "K4", "K8"); Row("driver").Actions[1].Command.Execute(null); await vm.Current; Assert.Equal("UsbRate.Imported", vm.Message);
+
+            answer = false; await Pick("1000"); Assert.Empty(pc.Filters(pad)); Assert.Equal("0", Row(pad.Instance).Option.Id);
+            answer = true; await Pick("1000"); Assert.Equal("UsbRate.Error.no-point", vm.Message); Assert.Empty(pc.Filters(pad));
+            point = true; await Pick("1000"); Assert.Equal(1000, pc.Rates.CurrentHz(pad)); Assert.False(Row(pad.Instance).HasOptions); // on trial
+            time.SetResult(0); await vm.Waiting; // nobody answered
+            Assert.Empty(pc.Filters(pad)); Assert.Null(pc.Rates.Installed()); Assert.Equal("UsbRate.WentBack", vm.Message); Assert.DoesNotContain(vm.Rows, r => r.Id == "trial");
+
+            time = new TaskCompletionSource<int>(); await Pick("1000"); Row("trial").Actions[0].Command.Execute(null); // kept
+            time.SetResult(0); await vm.Waiting; Assert.Equal(1000, pc.Rates.CurrentHz(pad));
+            time = new TaskCompletionSource<int>(); await Pick("8000"); Assert.Contains("UsbRate.Confirm.Patch", asked); Assert.Equal(8000, pc.Rates.CurrentHz(pad));
+            time.SetResult(0); await vm.Waiting; Assert.Equal(1000, pc.Rates.CurrentHz(pad)); // back to what was kept, not to the factory rate
+            pc.Integrity = true; vm.Actions[0].Command.Execute(null); await vm.Current;
+            Assert.DoesNotContain(Row(pad.Instance).Options, o => o.Id == "8000"); Assert.Equal("UsbRate.Integrity", Row("driver").Warning);
+            vm.Actions[2].Command.Execute(null); await vm.Current; Assert.Empty(pc.Filters(pad)); Assert.Null(pc.Rates.Installed()); pc.AllAlive();
+        }
+    }
+
+    [Fact]
     public async Task Interrupts_NeedAYes_AndARestorePoint()
     {
         const string id = @"PCI\A\1", path = @"HKLM\SYSTEM\CurrentControlSet\Enum\" + id, msi = path + @"\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties";

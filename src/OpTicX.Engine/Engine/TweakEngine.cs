@@ -29,6 +29,12 @@ namespace OpTicX.Engine.Engine
         // The catalog, so Apply can find the other tweaks of an Exclusive group; null = no groups.
         public IReadOnlyList<TweakDefinition> Tweaks { get; set; }
 
+        // Stops an undo that would leave hardware without its driver: throws with the reason.
+        public Action<TweakDefinition> BeforeUndo { get; set; }
+
+        // The original of something that no longer exists.
+        public void ForgetSaved(IChange c) => _backup.Remove(c.Scope, c.Key);
+
         public TweakState Detect(TweakDefinition t)
         {
             if (!_isCompatible(t)) return TweakState.NotCompatible;
@@ -112,6 +118,7 @@ namespace OpTicX.Engine.Engine
 
         private void Revert(TweakDefinition t, bool savedOnly)
         {
+            if (!savedOnly || HasOriginals(t)) BeforeUndo?.Invoke(t);
             foreach (var c in Changes(t))
             {
                 var hasSaved = _backup.TryGet(c.Scope, c.Key, out var saved);
@@ -126,6 +133,7 @@ namespace OpTicX.Engine.Engine
 
         public void RestoreDefaults(TweakDefinition t)
         {
+            BeforeUndo?.Invoke(t);
             foreach (var c in Changes(t))
             {
                 if (!c.TargetExists()) continue;
