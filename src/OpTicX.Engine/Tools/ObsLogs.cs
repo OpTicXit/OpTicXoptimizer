@@ -60,6 +60,21 @@ namespace OpTicX.Engine.Tools
             return found.Take(max).ToList();
         }
 
+        /// <summary>Encoders OBS listed the last time it opened: what this version can really use on this PC.</summary>
+        public static IReadOnlyList<string> Encoders(string dir)
+        {
+            if (dir == null || !Directory.Exists(dir)) return new string[0];
+            foreach (var file in Directory.GetFiles(dir, "*.txt").OrderByDescending(Path.GetFileName, StringComparer.Ordinal).Take(5))
+                try
+                {
+                    // "\t- obs_nvenc_h264_tex (NVIDIA NVENC H.264)"
+                    var found = Lines(file).Select(l => Regex.Match(l, @"^[\d:.]+: \t- ([a-z0-9_]+) \(")).Where(m => m.Success).Select(m => m.Groups[1].Value).ToList();
+                    if (found.Count > 0) return found;
+                }
+                catch (IOException) { }
+            return new string[0];
+        }
+
         static IEnumerable<string> Lines(string file)
         {
             // OBS may have it open.

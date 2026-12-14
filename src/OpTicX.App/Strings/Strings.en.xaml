@@ -1084,4 +1084,17 @@
     <sys:String x:Key="Live.Started">Live mode is on.</sys:String>
     <sys:String x:Key="Live.Ended">Live mode ended: everything is back as it was.</sys:String>
     <sys:String x:Key="Live.Failed">These could not be changed: {0}. Check the Log.</sys:String>
+    <sys:String x:Key="Obs.Header">OBS settings, profile "{0}"</sys:String>
+    <sys:String x:Key="Obs.Close">Close OBS first: when it closes it writes its settings on top and the change would be lost.</sys:String>
+    <sys:String x:Key="Obs.Done">Done. It takes effect the next time you open OBS.</sys:String>
+    <sys:String x:Key="Obs.Advanced">Your OBS uses the Advanced output mode</sys:String>
+    <sys:String x:Key="Obs.Advanced.Note">Change the encoder and its preset in OBS, Settings, Output. Only the ones that do not depend on that mode are shown here.</sys:String>
+    <sys:String x:Key="Obs.encoder">Encode with the graphics card</sys:String>
+    <sys:String x:Key="Obs.encoder.Note">Stops using the processor for the video: it is what frees the most while you play. At the same bitrate the picture may lose some detail.</sys:String>
+    <sys:String x:Key="Obs.preset">Lighter preset when streaming (P4)</sys:String>
+    <sys:String x:Key="Obs.preset.Note">The graphics card works a little less on the video, for slightly lower quality. Only worth it if you lose frames in the encoder.</sys:String>
+    <sys:String x:Key="Obs.bitrate">Lower the bitrate when the connection struggles</sys:String>
+    <sys:String x:Key="Obs.bitrate.Note">While streaming, the picture gets worse for a moment instead of skipping. It does not fix a bad connection.</sys:String>
+    <sys:String x:Key="Obs.scale">Shrink the picture with the lightest filter</sys:String>
+    <sys:String x:Key="Obs.scale.Note">Frees a little of the graphics card when you stream or record below your screen resolution. The picture is slightly less sharp.</sys:String>
 </ResourceDictionary>

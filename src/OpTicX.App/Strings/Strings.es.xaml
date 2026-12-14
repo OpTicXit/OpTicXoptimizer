@@ -1084,4 +1084,17 @@
     <sys:String x:Key="Live.Started">Modo Directo activado.</sys:String>
     <sys:String x:Key="Live.Ended">Modo Directo terminado: todo vuelve a estar como antes.</sys:String>
     <sys:String x:Key="Live.Failed">No se pudo cambiar: {0}. Mira el Registro.</sys:String>
+    <sys:String x:Key="Obs.Header">Ajustes de OBS, perfil «{0}»</sys:String>
+    <sys:String x:Key="Obs.Close">Cierra OBS primero: al cerrarse escribe sus ajustes encima y el cambio se perdería.</sys:String>
+    <sys:String x:Key="Obs.Done">Hecho. Se notará la próxima vez que abras OBS.</sys:String>
+    <sys:String x:Key="Obs.Advanced">Tu OBS usa el modo de salida Avanzado</sys:String>
+    <sys:String x:Key="Obs.Advanced.Note">El codificador y su preajuste cámbialos en OBS, Ajustes, Salida. Aquí solo salen los que no dependen de ese modo.</sys:String>
+    <sys:String x:Key="Obs.encoder">Codificar con la gráfica</sys:String>
+    <sys:String x:Key="Obs.encoder.Note">Deja de usar el procesador para el vídeo: es lo que más libera mientras juegas. A la misma tasa de bits, la imagen puede perder algo de detalle.</sys:String>
+    <sys:String x:Key="Obs.preset">Preajuste más ligero al emitir (P4)</sys:String>
+    <sys:String x:Key="Obs.preset.Note">La gráfica trabaja algo menos en el vídeo, a cambio de un poco de calidad. Solo merece la pena si pierdes fotogramas en el codificador.</sys:String>
+    <sys:String x:Key="Obs.bitrate">Bajar la tasa de bits si la conexión falla</sys:String>
+    <sys:String x:Key="Obs.bitrate.Note">Al emitir, la imagen empeora un momento en lugar de saltar. No arregla una mala conexión.</sys:String>
+    <sys:String x:Key="Obs.scale">Reducir la imagen con el filtro más ligero</sys:String>
+    <sys:String x:Key="Obs.scale.Note">Libera algo de gráfica al emitir o grabar a menos resolución que tu pantalla. La imagen sale algo menos nítida.</sys:String>
 </ResourceDictionary>

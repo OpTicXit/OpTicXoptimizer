@@ -452,7 +452,9 @@ namespace OpTicX.App.ViewModels
         IReadOnlyList<ObsSession> sessions = new ObsSession[0];
         Dictionary<string, TweakState> states = new Dictionary<string, TweakState>();
         IReadOnlyList<KeyValuePair<string, bool>> liveChanges = new KeyValuePair<string, bool>[0];
-        bool admin, adminSaved, live, liveStream, obsSeen;
+        IReadOnlyList<ObsOption> obs = new ObsOption[0];
+        bool admin, adminSaved, live, liveStream, obsSeen, obsAdvanced;
+        string obsProfile;
         readonly Action<string> toast;
         readonly System.Windows.Threading.DispatcherTimer watch = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
 
@@ -518,6 +520,10 @@ namespace OpTicX.App.ViewModels
             states = Against.Concat(For).Select(Tweak).Where(t => t != null).ToDictionary(t => t.Id, t => ctx.Engine.Detect(t));
             admin = ctx.ObsExe != null && ObsAdmin.IsOn(ctx.ObsExe, ctx.Registry);
             adminSaved = admin && ctx.Engine.TryGetSaved(ObsAdmin.Change(ctx.ObsExe, ctx.Registry), out _);
+            obsProfile = null; obsAdvanced = false; obs = new ObsOption[0];
+            // An unreadable OBS file must not take the rest of the page down.
+            try { obsProfile = ctx.ObsSettings?.Profile(); if (obsProfile != null) obs = ctx.ObsSettings.List(ctx.Engine, ObsLogs.Encoders(ctx.ObsLogDir), out obsAdvanced); }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { ctx.Log?.Invoke("error | obs settings | " + e.Message); }
             live = ctx.Live?.Active == true; liveStream = live && ctx.Live.Streaming; liveChanges = live ? ctx.Live.Changed : new KeyValuePair<string, bool>[0];
         }
 
@@ -552,6 +558,18 @@ namespace OpTicX.App.ViewModels
             foreach (var id in For.Where(states.ContainsKey)) yield return Option(id, true);
             foreach (var id in Against.Where(i => states.TryGetValue(i, out var s) && s == TweakState.Applied)) yield return Option(id, false);
 
+            if (obsProfile != null)
+            {
+                yield return new ToolRow { IsHeader = true, Title = T("Obs.Header", obsProfile) };
+                if (obsAdvanced) yield return new ToolRow { Id = "obs-advanced", Title = T("Obs.Advanced"), Note = T("Obs.Advanced.Note") };
+                foreach (var o in obs)
+                    yield return new ToolRow
+                    {
+                        Id = "obs-" + o.Id, Title = T("Obs." + o.Id), Note = T("Obs." + o.Id + ".Note"), State = T(o.On ? "Stream.On" : "Stream.Off"), StateKind = o.On ? ToolState.Good : ToolState.None,
+                        Actions = !o.On ? new[] { Act("Stream.TurnOn", () => SetObs(o, true)) } : o.CanUndo ? new[] { Act("Services.Undo", () => SetObs(o, false)) } : new ToolAction[0],
+                    };
+            }
+
             if (sessions.Count > 1) yield return new ToolRow { IsHeader = true, Title = T("Stream.Earlier") };
             foreach (var s in sessions.Skip(1)) yield return new ToolRow { Id = "s" + s.Start.Ticks, Title = When(s), Note = T("Stream.Problem." + s.Problem), State = Pct(s.Worst), StateKind = Kind(s.Worst) };
         }
@@ -573,6 +591,15 @@ namespace OpTicX.App.ViewModels
             var c = ObsAdmin.Change(ctx.ObsExe, ctx.Registry);
             if (on) ctx.Engine.SetValue(c, c.AppliedValue, "streaming"); else ctx.Engine.RevertValue(c, "streaming");
         }, () => T("Stream.Admin.Done"));
+
+        void SetObs(ObsOption o, bool on)
+        {
+            if (ctx.ObsSettings.Open) { Message = T("Obs.Close"); return; }
+            Work(on, "OBS " + o.Id, () =>
+            {
+                foreach (var c in o.Changes) if (on) ctx.Engine.SetValue(c, c.AppliedValue, "streaming"); else ctx.Engine.RevertValue(c, "streaming");
+            }, () => T("Obs.Done"));
+        }
 
         void Work(bool apply, string name, Action work, Func<string> done) => Run(T("Tool.Working"), () =>
         {

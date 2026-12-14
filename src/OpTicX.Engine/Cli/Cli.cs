@@ -50,6 +50,7 @@ namespace OpTicX.Engine.Engine
         public string ObsLogDir; // where OBS Studio leaves its logs
         public string ObsExe; // null = not installed
         public Func<bool> ObsRunning;
+        public OpTicX.Engine.Tools.ObsSettings ObsSettings;
         public OpTicX.Engine.Tools.LiveSession Live; // options on only while recording or streaming
         public string LogFile;
         public string ServicePresetFile; // services the Basic/Advanced cards turned off
@@ -156,6 +157,7 @@ namespace OpTicX.Engine.Engine
                 foreach (var p in found) p.Dispose();
                 return found.Length > 0;
             };
+            ObsSettings = new OpTicX.Engine.Tools.ObsSettings(OpTicX.Engine.Tools.ObsSettings.DefaultRoot, ObsRunning);
             Live = new OpTicX.Engine.Tools.LiveSession(this, Path.Combine(DataDir, "live-session.txt"));
             LogFile = DefaultLogFile;
             ServicePresetFile = Path.Combine(DataDir, "services-preset.txt");
@@ -324,6 +326,7 @@ namespace OpTicX.Engine.Engine
                     foreach (var key in OpTicX.Engine.Tools.Interrupts.SavedKeys(ctx.Engine))
                         try { OpTicX.Engine.Tools.Interrupts.Undo(ctx.Engine, key, ctx.Registry); }
                         catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); }
+                    ctx.ObsSettings?.RevertAll(ctx.Engine, (key, e) => { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); });
                     try { ctx.Live?.Forget(); } catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR live: " + e.Message); }
                     // What is left was changed from the Services page and has no catalog entry.
                     foreach (var key in ctx.Engine.SavedKeys(Scope.Machine, "service:"))
