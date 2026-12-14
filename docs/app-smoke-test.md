@@ -317,3 +317,13 @@ Antes: punto de restauración, y otro ratón o teclado a mano por si el que prue
 8. **Protección**: con 8000 Hz puesto, desactivar en el Catálogo la opción de Integridad de memoria (la devolvería) se niega y explica por qué.
 9. **Desenchufado**: desconecta el dispositivo cambiado, pulsa «Deshacer todos» y enchúfalo: funciona con sus Hz de fábrica.
 10. **Revertir todo**: quita el filtro y el driver (`sc query hidusbf` dice que no existe).
+
+## 25. Ajustes: inicio, ventana y aceleración (0.9.1)
+
+1. **Al cerrar, seguir junto al reloj**: la X oculta la ventana y sale el icono con un aviso la primera vez. Clic en el icono la devuelve; «Salir» la cierra del todo.
+2. **Abrir dos veces**: con OpTicX oculto o detrás de otra ventana, el acceso directo muestra la ventana que ya había y no abre otra.
+3. **Cerrar sesión y apagar** con la app oculta: Windows no se queda esperando.
+4. **Abrir al iniciar sesión** (solo instalada): tras reiniciar sale junto al reloj sin pedir permiso, también con batería. Al desactivarlo, la tarea «OpTicXoptimizer startup» desaparece del Programador de tareas.
+5. **Recordar tamaño y posición**: mueve, cierra y abre. Con el segundo monitor desconectado, la ventana sale en la pantalla que queda.
+6. **Aceleración desactivada**: la app se ve igual y, en el Administrador de tareas, deja de usar la gráfica.
+7. **Actualizar y desinstalar** con la app oculta: las dos cosas terminan bien.

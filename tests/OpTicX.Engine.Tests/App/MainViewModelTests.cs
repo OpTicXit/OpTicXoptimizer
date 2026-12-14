@@ -501,8 +501,11 @@ public class MainWindowSmokeTests : System.IDisposable
             Assert.False(System.IO.File.Exists(System.IO.Path.Combine(dir, "welcome.txt")));
             Assert.Contains(texts, t => t.StartsWith("Sí, se ejecuta") || t.StartsWith("No, faltan"));
             Assert.Contains(texts, t => t == vm.Settings.Version);
-            var stitles = Descend<OpTicX.App.Controls.PendingCard>(w).Select(c => c.Title).ToList();
-            foreach (var n in new[] { "Inicio de la aplicación", "Comportamiento de la ventana" }) Assert.Contains(n, stitles);
+            foreach (var n in new[] { "Inicio de la aplicación", "Comportamiento de la ventana", "Aceleración por hardware" }) Assert.Contains(n, texts);
+            Assert.Empty(Descend<OpTicX.App.Controls.PendingCard>(w));
+            var boxes = Descend<System.Windows.Controls.CheckBox>(w).ToDictionary(b => System.Windows.Automation.AutomationProperties.GetName(b), b => b.IsEnabled);
+            Assert.False(boxes["Abrir OpTicX al iniciar sesión"]); // not the installed copy
+            foreach (var n in new[] { "Al cerrar, seguir junto al reloj", "Recordar el tamaño y la posición", "Desactivarla en OpTicX" }) Assert.True(boxes[n]);
             // The guide waits for the welcome panel, opens when it closes, and Settings can show it again.
             Assert.Contains("Ver la guía otra vez", snames);
             Assert.False(vm.Guide.IsOpen);

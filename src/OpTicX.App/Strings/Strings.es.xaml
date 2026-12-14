@@ -1276,4 +1276,20 @@
     <sys:String x:Key="UsbRate.Downloading">Descargando el driver y comprobando la firma…</sys:String>
     <sys:String x:Key="UsbRate.Offline">No se ha podido descargar. Comprueba tu conexión, o descarga hidusbf.zip desde su página y elígelo aquí.</sys:String>
     <sys:String x:Key="UsbRate.Download.Confirm" xml:space="preserve">Se descargará hidusbf.zip (menos de 1 MB) de la página de su autor, SweetLow, en GitHub. No es de OpTicX ni de Microsoft.&#10;&#10;OpTicX solo lo acepta si lleva la firma de Microsoft, y no instala nada hasta que cambies los Hz de un dispositivo.&#10;&#10;¿Descargarlo?</sys:String>
+    <sys:String x:Key="Settings.WithWindows">Abrir OpTicX al iniciar sesión</sys:String>
+    <sys:String x:Key="Settings.WithWindows.Info">Empieza oculto, junto al reloj, sin pedir permiso cada vez. Los ajustes ya aplicados no lo necesitan: siguen puestos aunque OpTicX esté cerrado.</sys:String>
+    <sys:String x:Key="Settings.WithWindows.No">Solo funciona con OpTicX instalado en Archivos de programa. Esta copia se abre desde otra carpeta.</sys:String>
+    <sys:String x:Key="Settings.StartupFailed">Windows no ha dejado cambiar el inicio de la aplicación. No se ha cambiado nada.</sys:String>
+    <sys:String x:Key="Settings.CloseToTray">Al cerrar, seguir junto al reloj</sys:String>
+    <sys:String x:Key="Settings.CloseToTray.Info">La X oculta la ventana en lugar de cerrar OpTicX. Para cerrarlo del todo, clic derecho en su icono y «Salir». Útil si usas el Modo Directo.</sys:String>
+    <sys:String x:Key="Settings.RememberWindow">Recordar el tamaño y la posición</sys:String>
+    <sys:String x:Key="Settings.RememberWindow.Info">La próxima vez se abre donde la dejaste.</sys:String>
+    <sys:String x:Key="Settings.Acceleration">Aceleración por hardware</sys:String>
+    <sys:String x:Key="Settings.SoftwareDrawing">Desactivarla en OpTicX</sys:String>
+    <sys:String x:Key="Settings.SoftwareDrawing.Info">OpTicX se dibuja con el procesador y deja la gráfica libre para el juego. A cambio, las animaciones pueden ir menos fluidas y gasta algo más de procesador con la ventana abierta.</sys:String>
+    <sys:String x:Key="Settings.Acceleration.Windows">La de Windows (programación de GPU acelerada por hardware) y la de Discord se cambian en la página Gráfica.</sys:String>
+    <sys:String x:Key="Settings.Acceleration.Go">Ir a Gráfica</sys:String>
+    <sys:String x:Key="Tray.Open">Abrir OpTicX</sys:String>
+    <sys:String x:Key="Tray.Quit">Salir</sys:String>
+    <sys:String x:Key="Tray.StillHere">OpTicX sigue abierto aquí. Para cerrarlo, clic derecho y «Salir».</sys:String>
 </ResourceDictionary>

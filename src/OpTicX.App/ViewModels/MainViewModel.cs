@@ -95,6 +95,7 @@ namespace OpTicX.App.ViewModels
             LoadSeen();
             News = new NewsViewModel(userDir == null ? null : System.IO.Path.Combine(userDir, "news-seen.txt"), Version, Welcome != null || GuideViewModel.ShouldShow(guideMarker), localizer, OpenUrl, s => Context?.Log?.Invoke(s));
             Settings.ReplayGuide = new RelayCommand(_ => Guide.Open());
+            Settings.OpenGraphics = new RelayCommand(_ => Navigate.Execute(Page.Graphics));
             RevertAll = Settings.RevertAll;
             localizer.LanguageChanged += (s, e) => RaiseStatus();
             // A broken catalog keeps the first run for later.

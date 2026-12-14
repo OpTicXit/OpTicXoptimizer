@@ -12,6 +12,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\OpTicX.Engine\OpTicX.Engine.csproj" />
+    <Reference Include="System.Windows.Forms" /><!-- the icon next to the clock -->
+    <Reference Include="System.Drawing" />
   </ItemGroup>
   <ItemGroup>
     <Page Include="..\..\assets\brand\Brand.xaml" Link="Theme\Brand.xaml" />

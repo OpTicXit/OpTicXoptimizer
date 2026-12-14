@@ -8,7 +8,7 @@ using OpTicX.App.Infrastructure;
 
 namespace OpTicX.App.ViewModels
 {
-    public class SettingsViewModel
+    public class SettingsViewModel : ObservableObject
     {
         readonly Localizer loc;
         readonly Func<string, bool> confirm;
@@ -37,6 +37,33 @@ namespace OpTicX.App.ViewModels
 
         public Localizer Localizer { get; }
         public UpdateViewModel Updates { get; set; }
+        /// <summary>The app sets the real ones; without them the switches hold only until it closes.</summary>
+        public AppOptions Options { get; set; } = new AppOptions(null);
+        public OpTicX.Engine.Install.IStartupTask Startup { get; set; }
+        /// <summary>Changes how the app draws right away.</summary>
+        public Action<bool> SoftwareDrawingChanged { get; set; }
+        public ICommand OpenGraphics { get; set; }
+
+        bool? startupOn;
+        public bool CanStartWithWindows { get { try { return Startup?.Available == true; } catch (Exception) { return false; } } }
+        public bool StartWithWindows
+        {
+            get
+            {
+                if (startupOn == null) try { startupOn = CanStartWithWindows && Startup.IsOn; } catch (Exception e) { log?.Invoke("error | startup | " + e.Message); startupOn = false; }
+                return startupOn.Value;
+            }
+            set
+            {
+                try { Startup.Set(value); }
+                catch (Exception e) { log?.Invoke("error | startup | " + e.Message); tell?.Invoke("Settings.StartupFailed"); }
+                startupOn = null; Raise(nameof(StartWithWindows)); // what Windows says now, not what was asked
+            }
+        }
+        public bool CloseToTray { get => Options.CloseToTray; set { Options.CloseToTray = value; Raise(nameof(CloseToTray)); } }
+        public bool RememberWindow { get => Options.RememberWindow; set { Options.RememberWindow = value; Raise(nameof(RememberWindow)); } }
+        public bool SoftwareDrawing { get => Options.SoftwareDrawing; set { Options.SoftwareDrawing = value; SoftwareDrawingChanged?.Invoke(value); Raise(nameof(SoftwareDrawing)); } }
+
         // Set by MainViewModel before the window binds; null when the catalog (and so the wallpaper store) did not load.
         public PersonalizationViewModel Personalization { get; set; }
         public bool HasPersonalization => Personalization != null;

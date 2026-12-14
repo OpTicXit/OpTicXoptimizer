@@ -30,6 +30,7 @@ namespace OpTicX.App
                 if (WindowState == WindowState.Minimized) (DataContext as ViewModels.MainViewModel)?.PauseLive();
                 else (DataContext as ViewModels.MainViewModel)?.ResumeLive();
             };
+            IsVisibleChanged += (s, e) => { var m = DataContext as ViewModels.MainViewModel; if (IsVisible) m?.ResumeLive(); else m?.PauseLive(); };
             PreviewKeyDown += (s, e) =>
             {
                 if (e.Key == System.Windows.Input.Key.Escape && DataContext is ViewModels.MainViewModel g && g.Guide.IsOpen) { g.Guide.Skip.Execute(null); e.Handled = true; }
