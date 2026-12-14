@@ -327,3 +327,9 @@ Antes: punto de restauración, y otro ratón o teclado a mano por si el que prue
 5. **Recordar tamaño y posición**: mueve, cierra y abre. Con el segundo monitor desconectado, la ventana sale en la pantalla que queda.
 6. **Aceleración desactivada**: la app se ve igual y, en el Administrador de tareas, deja de usar la gráfica.
 7. **Actualizar y desinstalar** con la app oculta: las dos cosas terminan bien.
+
+## 26. Perfil tras actualizar (0.9.2)
+
+1. **Perfiles:** el perfil en uso dice «Ya aplicado», sin botón para activarlo. «Personalizar» sigue abriendo su revisión.
+2. Actualiza a una versión que **no cambia** tu perfil: la app se abre en Inicio, con el aviso de la versión nueva.
+3. Actualiza a una que **sí lo cambia**: se abre la revisión con lo que falta aplicar. La primera actualización a la 0.9.2 nunca la abre.

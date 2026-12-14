@@ -54,6 +54,38 @@ public class MainViewModelTests
         Changes = new List<ChangeSpec> { new ChangeSpec { Registry = new RegistrySpec { Path = @"HKCU\Software\X", Name = "v", Kind = "dword", Applied = "0", Default = "1" } } }
     };
 
+    [Theory]
+    [InlineData("same", false)]      // an update that leaves the profile alone stays on Home, even with settings pending
+    [InlineData("text", false)]      // new wording is not a change
+    [InlineData("value", true)]
+    [InlineData("added", true)]
+    [InlineData("other", false)]     // changed, but only in a higher profile
+    [InlineData("first", false)]     // nothing recorded yet
+    public void AfterUpdate_OpensTheProfileReview_OnlyIfTheProfileChanged(string what, bool opens)
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName());
+        Directory.CreateDirectory(dir);
+        var ctx = MainWindowSmokeTests.FakeCtx(dir);
+        ctx.ProfileSeenFile = Path.Combine(dir, "profile-seen.txt");
+        File.WriteAllText(ctx.ProfileFile, "competitivo");
+        var pending = ctx.Catalog.Tweaks.First(t => t.Type == "toggle" && t.Profiles.Contains("competitivo") && t.Changes[0].Registry != null);
+        var before = Valid(); var after = Valid();
+        before.Id = after.Id = "update-test"; before.Changes[0].Registry.Path = after.Changes[0].Registry.Path = @"HKCU\Software\UpdateTest";
+        if (what == "text") after.Name.En = "other words";
+        if (what == "value") after.Changes[0].Registry.Applied = "2";
+        if (what == "added") after.Changes.Add(new ChangeSpec { Registry = new RegistrySpec { Path = @"HKCU\Software\UpdateTest", Name = "w", Kind = "dword", Applied = "0", Default = "1" } });
+        if (what == "other") { before.Profiles = new List<string> { "hardcore" }; after.Profiles = new List<string> { "torneo", "hardcore" }; }
+        var rest = ctx.Catalog.Tweaks.ToList();
+        if (what != "first") OpTicX.Engine.Install.ProfileSeen.Save(ctx.ProfileSeenFile, new Catalog { Tweaks = rest.Concat(new[] { before }).ToList() });
+        ctx.Catalog = new Catalog { Tweaks = rest.Concat(new[] { after }).ToList() };
+        var vm = new MainViewModel(() => ctx, Loc());
+        Assert.True(vm.IsLoaded);
+        Assert.NotEqual(RowStatus.Applied, vm.Catalog.Rows.First(r => r.Tweak.Id == pending.Id).Status);
+        vm.OnStartupArgs(new[] { OpTicX.Engine.Update.SelfUpdate.AfterUpdateArg });
+        Assert.Equal(opens, (vm.CurrentContent as ProfilesViewModel)?.Review != null);
+        Assert.False(OpTicX.Engine.Install.ProfileSeen.Changed(ctx.ProfileSeenFile, ctx.Catalog, "competitivo")); // noted: the next start says nothing
+    }
+
     static CliContext Ctx(TweakDefinition t) => new CliContext { Catalog = new Catalog { Tweaks = new List<TweakDefinition> { t } } };
 
     [Fact]

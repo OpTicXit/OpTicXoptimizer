@@ -94,6 +94,7 @@
     <sys:String x:Key="Prof.ToApply">Se aplicará</sys:String>
     <sys:String x:Key="Prof.ToRevert">Se revertirá</sys:String>
     <sys:String x:Key="Prof.Activate">Activar</sys:String>
+    <sys:String x:Key="Prof.Applied">Ya aplicado</sys:String>
     <sys:String x:Key="Prof.NoChanges">No hay cambios: el equipo ya está en este perfil.</sys:String>
     <sys:String x:Key="Prof.Selected">Seleccionado</sys:String>
     <sys:String x:Key="Prof.Customize">Personalizar</sys:String>
@@ -477,9 +478,9 @@
     <sys:String x:Key="Update.Rejected.version">La actualización no corresponde a la versión anunciada; no se instaló nada.</sys:String>
     <sys:String x:Key="Update.Rejected.zip">El paquete de la actualización está dañado; no se instaló nada.</sys:String>
     <sys:String x:Key="Update.DownloadFailed">No se pudo descargar la actualización. Inténtalo más tarde.</sys:String>
-    <sys:String x:Key="Update.Done">OpTicX se actualizó a la versión {0}. Revisa abajo lo que falta aplicar en el equipo.</sys:String>
+    <sys:String x:Key="Update.Done">OpTicX se actualizó a la versión {0}.</sys:String>
     <sys:String x:Key="Update.Failed">No se pudo actualizar; sigues con la versión anterior.</sys:String>
-    <sys:String x:Key="Update.NothingForPc">No hay nada que actualizar en el equipo.</sys:String>
+    <sys:String x:Key="Update.ProfileChanged">OpTicX se actualizó a la versión {0}. Tu perfil ha cambiado: revisa abajo lo que falta aplicar.</sys:String>
     <sys:String x:Key="Update.HandOffFailed">La actualización se descargó y se comprobó, pero no se pudo iniciar la instalación. Inténtalo de nuevo.</sys:String>
     <sys:String x:Key="Wall.Title">Personalización de Windows</sys:String>
     <sys:String x:Key="Wall.StatusOurs">El fondo de OpTicX está activo.</sys:String>

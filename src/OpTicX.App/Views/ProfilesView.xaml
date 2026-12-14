@@ -98,7 +98,11 @@
                                     </Button>
                                     <Grid Margin="0,8,0,0">
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                        <Button Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Padding="16,10" Content="{DynamicResource Prof.Activate}"
+                                        <!-- The profile in use has nothing to activate; Customize still opens its review. -->
+                                        <Border Style="{StaticResource Pill}" Margin="0,0,8,0" Padding="16,10" Visibility="{Binding IsActive, Converter={StaticResource B2V}}">
+                                            <TextBlock Text="{DynamicResource Prof.Applied}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource AccentBrush}"/>
+                                        </Border>
+                                        <Button x:Name="ActivateButton" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Padding="16,10" Content="{DynamicResource Prof.Activate}"
                                                 Command="{Binding DataContext.Activate, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Id}">
                                             <AutomationProperties.Name><MultiBinding Converter="{x:Static views:ActionNameConverter.Instance}"><Binding Source="Prof.Activate"/><Binding Path="NameKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></AutomationProperties.Name>
                                         </Button>
@@ -112,6 +116,7 @@
                             </Border>
                             </Grid>
                             <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsActive}" Value="True"><Setter TargetName="ActivateButton" Property="Visibility" Value="Collapsed"/></DataTrigger>
                                 <DataTrigger Binding="{Binding Id}" Value="seguro"><Setter TargetName="Glow" Property="Foreground" Value="#10B981"/><Setter TargetName="Glow" Property="Tag" Value="{StaticResource Prof.seguro}"/></DataTrigger>
                                 <DataTrigger Binding="{Binding Id}" Value="competitivo"><Setter TargetName="Glow" Property="Foreground" Value="#8B5CF6"/><Setter TargetName="Glow" Property="Tag" Value="{StaticResource Prof.competitivo}"/></DataTrigger>
                                 <DataTrigger Binding="{Binding Id}" Value="extremo"><Setter TargetName="Glow" Property="Foreground" Value="#F59E0B"/><Setter TargetName="Glow" Property="Tag" Value="{StaticResource Prof.extremo}"/></DataTrigger>

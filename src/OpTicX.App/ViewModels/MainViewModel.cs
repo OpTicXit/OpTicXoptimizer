@@ -205,14 +205,25 @@ namespace OpTicX.App.ViewModels
         // Start-up arguments from the self-update hand-off.
         public void OnStartupArgs(string[] args)
         {
+            var changed = ProfileChanged();
             if (Array.IndexOf(args, SelfUpdate.FailedArg) >= 0) { Toast?.Invoke(Localizer.Text("Update.Failed")); return; }
             if (Array.IndexOf(args, SelfUpdate.AfterUpdateArg) < 0) return;
-            Toast?.Invoke(string.Format(Localizer.Text("Update.Done"), Version));
+            // Only a release that changes the user's own profile takes them to its review, and only if something is left to do.
+            var review = changed != null && !OpTicX.App.Profiles.ProfileMath.Plan(Catalog.Rows, Context, changed).IsEmpty;
+            Toast?.Invoke(string.Format(Localizer.Text(review ? "Update.ProfileChanged" : "Update.Done"), Version));
+            if (review) OpenReview(changed);
+        }
+
+        // The active profile when this version gives it other settings than the last one that ran here; null if not. Notes this version for next time.
+        string ProfileChanged()
+        {
+            if (!IsLoaded || Context.ProfileSeenFile == null) return null;
             string profile = null;
-            try { if (Context?.ProfileFile != null && System.IO.File.Exists(Context.ProfileFile)) profile = System.IO.File.ReadAllText(Context.ProfileFile).Trim(); } catch { }
-            // "Actualizar el equipo": the installed profile's review lists what is not applied (new, changed or reverted by Windows).
-            if (IsLoaded && CatalogValidator.KnownProfiles.Contains(profile)) OpenReview(profile);
-            else Toast?.Invoke(Localizer.Text("Update.NothingForPc"));
+            try { if (Context.ProfileFile != null && System.IO.File.Exists(Context.ProfileFile)) profile = System.IO.File.ReadAllText(Context.ProfileFile).Trim(); } catch { }
+            var changed = CatalogValidator.KnownProfiles.Contains(profile) && ProfileSeen.Changed(Context.ProfileSeenFile, Context.Catalog, profile);
+            try { ProfileSeen.Save(Context.ProfileSeenFile, Context.Catalog, Context.EnsureDataDir); }
+            catch (Exception e) { Context.Log?.Invoke("error | profile-seen | " + e.Message); }
+            return changed ? profile : null;
         }
 
         // The window shows this text as a toast.

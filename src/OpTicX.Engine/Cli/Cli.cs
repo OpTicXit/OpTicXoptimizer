@@ -69,6 +69,7 @@ namespace OpTicX.Engine.Engine
         public string WelcomeFile; // per-user marker --finish leaves for the app's welcome panel
         public OpTicX.Engine.Analysis.AnalysisStore Analyses; // optional: the last load test of this PC
         public OpTicX.Engine.Analysis.PcAnalysis Analysis { get; private set; } // null = never measured, or expired
+        public string ProfileSeenFile; // what each profile did the last time the app ran (see ProfileSeen)
         public string ReapplyFile; // last version that applied the profile (see ProfileReapply)
 
         static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer");
@@ -129,6 +130,7 @@ namespace OpTicX.Engine.Engine
                 Wallpaper = OpTicX.Engine.Wallpaper.WallpaperStore.CreateDefault(log),
                 WallpaperSource = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "wallpaper"),
                 WelcomeFile = DefaultWelcomeFile,
+                ProfileSeenFile = Path.Combine(dir, "profile-seen.txt"),
                 ReapplyFile = DefaultReapplyFile,
                 Analyses = new OpTicX.Engine.Analysis.AnalysisStore(Path.Combine(dir, "analysis.json"), SecureDataDirectory.Ensure),
             }.WithDrivers(registry, notesDir).WithOverclock(notesDir).WithTools(notesDir);
