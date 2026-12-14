@@ -1,0 +1,16 @@
+id: appx-phone-link
+group: apps-preinstalled
+since: "0.8"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar Enlace Móvil", en: "Remove Phone Link" }
+does:     { es: "Desinstala Enlace Móvil para tu usuario. Conecta el teléfono con el PC.", en: "Uninstalls Phone Link for your user. Links your phone to the PC." }
+benefit:  { es: "Una app menos que se actualiza o trabaja de fondo.", en: "One app less updating or working in the background." }
+tradeoff: { es: "No verás llamadas, mensajes ni fotos del móvil en el PC. Puedes reinstalarla desde la Tienda.", en: "You won't see your phone's calls, messages or photos on the PC. You can reinstall it from the Store." }
+type: toggle
+changes:
+  - appx: { package: Microsoft.YourPhone, applied: absent, default: present }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/powershell/module/appx/remove-appxpackage"]

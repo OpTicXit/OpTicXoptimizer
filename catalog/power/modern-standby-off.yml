@@ -1,0 +1,18 @@
+id: modern-standby-off
+group: modern-standby-off
+since: "0.8"
+category: power
+profiles: []
+risk: high
+experimental: true
+conditions: [laptop-warn]
+windows: { min: 19045 }
+name:     { es: "Apagar la suspensión moderna", en: "Turn off modern standby" }
+does:     { es: "Pide a Windows que deje la suspensión moderna (S0), en la que el equipo sigue conectado, y use la clásica (S3) si tu BIOS la tiene. Necesita reiniciar.", en: "Asks Windows to leave modern standby (S0), where the PC stays connected, and use the classic one (S3) if your BIOS has it. Needs a restart." }
+benefit:  { es: "Un portátil puede dejar de calentarse o gastar batería dentro de la mochila. No da FPS.", en: "A laptop can stop heating up or draining its battery inside a bag. It gives no FPS." }
+tradeoff: { es: "Si tu BIOS no tiene la clásica, la opción Suspender desaparece. Comprueba que el PC se duerme y despierta antes de fiarte.", en: "If your BIOS lacks the classic one, the Sleep option disappears. Check that the PC sleeps and wakes before relying on it." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', name: PlatformAoAcOverride, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "sin documentación oficial; ntoskrnl.exe de 26300 lee el valor" }
+sources: ["https://learn.microsoft.com/windows-hardware/design/device-experiences/modern-standby"]

@@ -1,0 +1,17 @@
+id: device-encryption-off
+group: device-encryption-off
+since: "0.8"
+category: system
+profiles: []
+risk: high
+conditions: [laptop-warn]
+windows: { min: 19045 }
+name:     { es: "No cifrar el disco automáticamente", en: "Don't encrypt the drive automatically" }
+does:     { es: "Evita que Windows active solo el cifrado del dispositivo (BitLocker). No descifra un disco que ya está cifrado.", en: "Stops Windows from turning on device encryption (BitLocker) by itself. It doesn't decrypt a drive that is already encrypted." }
+benefit:  { es: "Evita la pérdida de velocidad que el cifrado causa en algunos SSD.", en: "Avoids the speed loss encryption causes on some SSDs." }
+tradeoff: { es: "Si te roban el PC, pueden leer tus archivos. No recomendado en un portátil.", en: "If your PC is stolen, your files can be read. Not recommended on a laptop." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\BitLocker', name: PreventDeviceEncryption, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/security/operating-system-security/data-protection/bitlocker/"]

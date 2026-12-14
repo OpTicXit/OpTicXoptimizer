@@ -1,0 +1,16 @@
+id: appx-linkedin
+group: apps-preinstalled
+since: "0.8"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar LinkedIn", en: "Remove LinkedIn" }
+does:     { es: "Desinstala LinkedIn para tu usuario. La app de LinkedIn que instalan algunos equipos.", en: "Uninstalls LinkedIn for your user. The LinkedIn app some PCs ship with." }
+benefit:  { es: "Una app menos que se actualiza o trabaja de fondo.", en: "One app less updating or working in the background." }
+tradeoff: { es: "No tendrás la app; sigue en la web. Puedes reinstalarla desde la Tienda.", en: "You won't have the app; it remains on the web. You can reinstall it from the Store." }
+type: toggle
+changes:
+  - appx: { package: 7EE7776C.LinkedInforWindows, applied: absent, default: present }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/powershell/module/appx/remove-appxpackage"]

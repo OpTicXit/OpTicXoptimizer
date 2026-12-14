@@ -1,0 +1,16 @@
+id: widgets-off
+group: widgets-off
+since: "0.8"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar los widgets", en: "Remove widgets" }
+does:     { es: "Apaga el panel de widgets y noticias de la barra de tareas para todos los usuarios. Se nota al reiniciar.", en: "Turns off the widgets and news panel on the taskbar for every user. Takes effect after a restart." }
+benefit:  { es: "Cierra sus procesos de fondo y libera algo de RAM.", en: "Closes its background processes and frees some RAM." }
+tradeoff: { es: "No verás el tiempo ni las noticias en la barra.", en: "You won't see the weather or news on the taskbar." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Dsh', name: AllowNewsAndInterests, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-newsandinterests"]

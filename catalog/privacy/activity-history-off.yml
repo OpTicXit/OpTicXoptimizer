@@ -1,0 +1,18 @@
+id: activity-history-off
+group: activity-history-off
+since: "0.8"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "No guardar el historial de actividad", en: "Don't keep activity history" }
+does:     { es: "Windows deja de guardar y enviar a Microsoft qué aplicaciones y archivos abres.", en: "Windows stops keeping, and sending to Microsoft, which apps and files you open." }
+benefit:  { es: "Más privacidad. No da FPS.", en: "More privacy. It gives no FPS." }
+tradeoff: { es: "No podrás seguir en otro PC lo que tenías abierto en este.", en: "You can't pick up on another PC what you had open on this one." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', name: EnableActivityFeed, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', name: PublishUserActivities, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', name: UploadUserActivities, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"]

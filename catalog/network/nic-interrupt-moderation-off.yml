@@ -1,0 +1,17 @@
+id: nic-interrupt-moderation-off
+group: nic-interrupt-moderation-off
+since: "0.8"
+category: network
+profiles: []
+risk: medium
+experimental: true
+windows: { min: 19045 }
+name:     { es: "Avisar de cada paquete de red al momento", en: "Report each network packet right away" }
+does:     { es: "Apaga la moderación de interrupciones: la tarjeta deja de juntar varios paquetes antes de avisar al procesador. Solo en tarjetas que lo ofrecen. Reinicia el PC para que se note.", en: "Turns off interrupt moderation: the adapter stops gathering several packets before telling the processor. Only on adapters that offer it. Restart the PC for it to take effect." }
+benefit:  { es: "Puede quitar una fracción de milisegundo por cable.", en: "Can shave a fraction of a millisecond on a wired connection." }
+tradeoff: { es: "Más trabajo para el procesador, sobre todo al descargar: en uno justo puede costar FPS. No lo uses mientras emites.", en: "More work for the processor, mostly when downloading: on a modest one it can cost FPS. Don't use it while streaming." }
+type: toggle
+changes:
+  - device: { enumerator: PCI, class-guid: '{4d36e972-e325-11ce-bfc1-08002be10318}', target: driver, name: '*InterruptModeration', kind: string, applied: '0', default: '1', only-if-present: true }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-hardware/drivers/network/interrupt-moderation"]

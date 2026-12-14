@@ -238,7 +238,7 @@ public class CatalogValidatorTests
         Assert.Empty(Run(ok));
     }
 
-    [Fact] public void Device_BadKind() => ExpectBroken("device", t => t.Changes = new List<ChangeSpec> { Dev("string") });
+    [Fact] public void Device_BadKind() => ExpectBroken("device", t => t.Changes = new List<ChangeSpec> { Dev("qword") });
 
     [Fact] public void Device_BadBinaryValue()
     {

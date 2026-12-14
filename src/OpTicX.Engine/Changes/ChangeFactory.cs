@@ -149,7 +149,7 @@ namespace OpTicX.Engine.Changes
             if (d.Applied == OtherCore)
                 d = new DeviceSpec { Enumerator = d.Enumerator, Services = d.Services, ClassGuid = d.ClassGuid, Target = d.Target, Subkey = d.Subkey, Name = d.Name, Kind = d.Kind, Default = d.Default, OnlyIfPresent = d.OnlyIfPresent, Applied = CpuTopology.Mask(_otherCore.Value.First) };
             var rel = new List<KeyValuePair<string, string>>();
-            var want = d.Kind == "binary" ? RegistryValueKind.Binary : RegistryValueKind.DWord;
+            var want = DeviceChange.KindOf(d);
             foreach (var dev in SafeSubKeys(EnumRoot + d.Enumerator))
                 foreach (var inst in SafeSubKeys(EnumRoot + d.Enumerator + "\\" + dev))
                 {

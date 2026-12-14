@@ -1,0 +1,16 @@
+id: appx-outlook
+group: apps-preinstalled
+since: "0.8"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar Outlook (nuevo)", en: "Remove Outlook (new)" }
+does:     { es: "Desinstala Outlook (nuevo) para tu usuario. El correo y el calendario de Windows.", en: "Uninstalls Outlook (new) for your user. Windows' mail and calendar." }
+benefit:  { es: "Una app menos que se actualiza o trabaja de fondo.", en: "One app less updating or working in the background." }
+tradeoff: { es: "No podrás leer el correo en esta app; tus mensajes siguen en tu cuenta. Puedes reinstalarla desde la Tienda.", en: "You can't read mail in this app; your messages stay in your account. You can reinstall it from the Store." }
+type: toggle
+changes:
+  - appx: { package: Microsoft.OutlookForWindows, applied: absent, default: present }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/powershell/module/appx/remove-appxpackage"]

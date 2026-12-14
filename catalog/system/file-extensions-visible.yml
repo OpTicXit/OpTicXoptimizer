@@ -1,0 +1,16 @@
+id: file-extensions-visible
+group: file-extensions-visible
+since: "0.8"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Ver las extensiones de los archivos", en: "Show file extensions" }
+does:     { es: "El Explorador enseña el final del nombre de cada archivo (.txt, .exe…).", en: "File Explorer shows the end of each file name (.txt, .exe…)." }
+benefit:  { es: "Descubres antes un programa que se hace pasar por una foto o un documento.", en: "You spot sooner a program that pretends to be a photo or a document." }
+tradeoff: { es: "Al cambiar un nombre, cuidado con no borrar la extensión.", en: "When renaming, take care not to delete the extension." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name: HideFileExt, kind: dword, applied: '0', default: '1' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/shell/app-registration"]

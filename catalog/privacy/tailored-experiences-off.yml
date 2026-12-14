@@ -1,0 +1,16 @@
+id: tailored-experiences-off
+group: tailored-experiences-off
+since: "0.8"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Sin consejos basados en tus datos", en: "No tips based on your data" }
+does:     { es: "Windows deja de usar los datos de diagnóstico para enseñarte consejos, anuncios y recomendaciones.", en: "Windows stops using diagnostic data to show you tips, ads and recommendations." }
+benefit:  { es: "Más privacidad y menos avisos. No da FPS.", en: "More privacy and fewer prompts. It gives no FPS." }
+tradeoff: { es: "Las recomendaciones serán genéricas.", en: "Recommendations will be generic." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Privacy', name: TailoredExperiencesWithDiagnosticDataEnabled, kind: dword, applied: '0', default: '1' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"]

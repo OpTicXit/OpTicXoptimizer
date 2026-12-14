@@ -36,6 +36,16 @@ public class DeviceChangeTests : IDisposable
     TweakEngine Engine() => new TweakEngine(new BackupStore(Path.Combine(_dir, "m.json"), Path.Combine(_dir, "u.json")),
         t => Factory().Create(t), t => true, s => { }, () => false);
 
+    [Fact] public void Device_text_values_round_trip()
+    {
+        Setup();
+        var path = Enum + A + @"\Device Parameters";
+        _reg.SetValue(path, "EnhancedPowerManagementEnabled", "1", RegistryValueKind.String);
+        var c = Factory().Create(Tweak("string")).Single(x => x.Key.Contains(A));
+        Assert.Equal("1", c.ReadCurrent()); c.Write("0");
+        Assert.Equal("0", c.ReadCurrent()); Assert.Equal(RegistryValueKind.String, _reg.GetValueKind(path, "EnhancedPowerManagementEnabled"));
+    }
+
     [Fact] public void Device_ClassGuidFilter_DriverTarget()
     {
         const string Net = "{4d36e972-e325-11ce-bfc1-08002be10318}", P1 = @"PCI\VEN_1\n1", P2 = @"PCI\VEN_2\o2";

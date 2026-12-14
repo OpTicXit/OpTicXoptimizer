@@ -1,0 +1,17 @@
+id: edge-telemetry-off
+group: edge-telemetry-off
+since: "0.8"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Edge: no enviar datos de uso", en: "Edge: don't send usage data" }
+does:     { es: "Edge deja de enviar a Microsoft datos de diagnóstico y de usar tu navegación para personalizar anuncios y noticias.", en: "Edge stops sending diagnostic data to Microsoft and using your browsing to personalize ads and news." }
+benefit:  { es: "Más privacidad. No da FPS.", en: "More privacy. It gives no FPS." }
+tradeoff: { es: "Edge mostrará «Administrado por tu organización».", en: "Edge will say 'Managed by your organization'." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: DiagnosticData, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: PersonalizationReportingEnabled, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/deployedge/microsoft-edge-policies"]

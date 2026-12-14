@@ -1,0 +1,16 @@
+id: menu-delay-short
+group: menu-delay-short
+since: "0.8"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Menús sin espera", en: "Menus without the wait" }
+does:     { es: "Los submenús se abren a los 50 ms en vez de a los 400. Cierra sesión para que se note.", en: "Submenus open after 50 ms instead of 400. Sign out for it to take effect." }
+benefit:  { es: "Windows se siente más rápido. No da FPS.", en: "Windows feels quicker. It gives no FPS." }
+tradeoff: { es: "Un submenú puede abrirse sin querer al pasar el ratón.", en: "A submenu may open by accident when the mouse passes over." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Control Panel\Desktop', name: MenuShowDelay, kind: string, applied: '50', default: '400' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa"]

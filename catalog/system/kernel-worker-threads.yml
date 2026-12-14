@@ -1,0 +1,18 @@
+id: kernel-worker-threads
+group: kernel-worker-threads
+since: "0.8"
+category: system
+profiles: []
+risk: medium
+experimental: true
+windows: { min: 19045 }
+name:     { es: "Más hilos de trabajo del sistema", en: "More system worker threads" }
+does:     { es: "Añade 16 hilos a los que Windows usa para trabajos internos. Es un ajuste pensado para servidores con muchos discos. Necesita reiniciar.", en: "Adds 16 threads to those Windows uses for internal work. It is a setting meant for servers with many drives. Needs a restart." }
+benefit:  { es: "Ninguno demostrado en juegos. Está aquí porque otros optimizadores lo venden.", en: "None proven in games. It is here because other optimizers sell it." }
+tradeoff: { es: "Usa algo más de memoria del sistema y puede repartir peor el procesador.", en: "Uses a little more system memory and may share the processor worse." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Executive', name: AdditionalCriticalWorkerThreads, kind: dword, applied: '16', default: '0' }
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Executive', name: AdditionalDelayedWorkerThreads, kind: dword, applied: '16', default: '0' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/administration/performance-tuning/role/file-server/"]

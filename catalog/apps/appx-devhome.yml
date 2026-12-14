@@ -1,0 +1,16 @@
+id: appx-devhome
+group: apps-preinstalled
+since: "0.8"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar Dev Home", en: "Remove Dev Home" }
+does:     { es: "Desinstala Dev Home para tu usuario. Un panel para programadores que Microsoft ya retiró.", en: "Uninstalls Dev Home for your user. A dashboard for developers that Microsoft has retired." }
+benefit:  { es: "Una app menos que se actualiza o trabaja de fondo.", en: "One app less updating or working in the background." }
+tradeoff: { es: "Nada, salvo que lo uses para programar. Puedes reinstalarla desde la Tienda.", en: "Nothing, unless you use it for development. You can reinstall it from the Store." }
+type: toggle
+changes:
+  - appx: { package: Microsoft.Windows.DevHome, applied: absent, default: present }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/powershell/module/appx/remove-appxpackage"]

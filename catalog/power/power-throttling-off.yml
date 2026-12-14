@@ -1,0 +1,17 @@
+id: power-throttling-off
+group: power-throttling-off
+since: "0.8"
+category: power
+profiles: []
+risk: medium
+conditions: [laptop-warn]
+windows: { min: 19045 }
+name:     { es: "No frenar los programas en segundo plano", en: "Don't slow down background programs" }
+does:     { es: "Apaga el ahorro que baja la velocidad a los programas que no estás usando (Power Throttling). Necesita reiniciar.", en: "Turns off the saving that slows down programs you aren't using (Power Throttling). Needs a restart." }
+benefit:  { es: "Discord, OBS o el navegador trabajan a su velocidad normal mientras juegas.", en: "Discord, OBS or the browser run at normal speed while you play." }
+tradeoff: { es: "Esos programas pueden quitarle más procesador al juego, y un portátil gasta más batería.", en: "Those programs may take more processor time from the game, and a laptop uses more battery." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling', name: PowerThrottlingOff, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/api/processthreadsapi/nf-processthreadsapi-setprocessinformation"]

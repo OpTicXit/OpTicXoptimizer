@@ -1,0 +1,18 @@
+id: event-processor-off
+group: event-processor-off
+since: "0.8"
+category: power
+profiles: []
+risk: medium
+experimental: true
+conditions: [laptop-warn]
+windows: { min: 19045 }
+name:     { es: "Apagar el procesador de eventos de energía", en: "Turn off the power event processor" }
+does:     { es: "Pone a 0 el valor EventProcessorEnabled, que viene en 1. Microsoft no explica qué hace. Necesita reiniciar.", en: "Sets the EventProcessorEnabled value to 0; it ships as 1. Microsoft doesn't explain what it does. Needs a restart." }
+benefit:  { es: "Sin demostrar. Está aquí para que puedas medirlo, porque otros optimizadores lo venden.", en: "Unproven. It is here so you can measure it, because other optimizers sell it." }
+tradeoff: { es: "Puede afectar al ahorro de energía o a la suspensión. Si notas algo raro, deshazlo.", en: "It may affect power saving or sleep. If you notice anything odd, undo it." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', name: EventProcessorEnabled, kind: dword, applied: '0', default: '1' }
+evidence: { status: pending, notes: "valor de fábrica 1 visto en Windows 11 26300; sin documentación oficial" }
+sources: ["https://learn.microsoft.com/windows-hardware/design/device-experiences/modern-standby"]

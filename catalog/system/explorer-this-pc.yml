@@ -1,0 +1,16 @@
+id: explorer-this-pc
+group: explorer-this-pc
+since: "0.8"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Abrir el Explorador en «Este equipo»", en: "Open File Explorer in 'This PC'" }
+does:     { es: "El Explorador empieza en los discos en vez de en Inicio.", en: "File Explorer starts at your drives instead of Home." }
+benefit:  { es: "Se abre antes cuando hay archivos recientes en la nube o en la red.", en: "Opens sooner when there are recent files in the cloud or on the network." }
+tradeoff: { es: "No verás los archivos recientes al abrirlo.", en: "You won't see recent files when it opens." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name: LaunchTo, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/shell/app-registration"]
