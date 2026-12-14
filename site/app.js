@@ -3,7 +3,8 @@ const UI = {
   apply: ["Apply the setting", "Aplicar el ajuste"], undo: ["Undo it", "Deshacerlo"], again: ["Start over", "Empezar de nuevo"],
   now: ["your value", "tu valor"], saved: ["now applied, yours is saved", "ya aplicado, el tuyo está guardado"], lost: ["now applied, yours is gone", "ya aplicado, el tuyo se perdió"],
   back: ["your value is back", "ha vuelto tu valor"], factory: ["the factory value, not yours", "el valor de fábrica, no el tuyo"], lucky: ["the factory value, the same as yours", "el valor de fábrica, igual que el tuyo"],
-  who: ["Made for", "Para quién"], adds: ["What it adds", "Qué añade"], lose: ["What you lose", "Qué pierdes"], daily: ["Everyday use", "Uso diario"],
+  free: ["One price for every plan. No account.", "El mismo precio en todos los planes. Sin cuenta."],
+  who: ["Made for", "Para quién"], adds: ["What it adds", "Qué añade"], lose: ["What you pay with", "Con qué lo pagas"], daily: ["Everyday use", "Uso diario"],
   newIn: ["See the {0} settings it adds", "Ver los {0} ajustes que añade"], total: ["{0} settings", "{0} ajustes"],
   all: ["All", "Todas"], anyRisk: ["Any", "Cualquiera"], count: ["{0} of {1} settings", "{0} de {1} ajustes"], more: ["Show all {0}", "Mostrar los {0}"],
   none: ["No setting matches. Try another word or choose All.", "Ningún ajuste coincide. Prueba otra palabra o elige Todas."],
@@ -30,6 +31,10 @@ const PROFILES = [
     lose: ["All of Windows Update and admin control. The Store and Game Pass may stop working.", "Windows Update entero y el control de administrador. La Tienda y Game Pass pueden dejar de funcionar."], daily: ["No", "No"] }
 ];
 const SHOTS = [
+  ["power", ["Power", "Energía"], ["Each power setting says whether it is right for speed, and one button puts the best value.", "Cada ajuste de energía te dice si está bien para ir rápido, y un botón pone el mejor valor."]],
+  ["fps", ["FPS meter", "Medidor de FPS"], ["Three runs before and three after. Then it says if the change helped.", "Tres medidas antes y tres después. Luego te dice si el cambio ha servido."]],
+  ["latency", ["Driver latency", "Latencia de drivers"], ["The slowest drivers, by name, and what to do with the worst one.", "Los drivers más lentos, con su nombre, y qué hacer con el peor."]],
+  ["stream", ["Record and stream", "Grabar y emitir"], ["Where OBS lost frames, and a Live mode that cleans up after itself.", "Dónde perdió fotogramas OBS, y un Modo Directo que recoge al terminar."]],
   ["catalog", ["Catalog", "Catálogo"], ["Every setting with its risk and state. One switch turns it on, the same switch undoes it.", "Cada ajuste con su riesgo y su estado. Un interruptor lo activa y el mismo lo deshace."]],
   ["services", ["Services", "Servicios"], ["Two presets turn off what you don't use. They detect laptops, printers and Bluetooth, and the vital services are locked.", "Dos ajustes rápidos apagan lo que no usas. Detectan portátiles, impresoras y Bluetooth, y los servicios vitales están bloqueados."]],
   ["monitor", ["Live monitor", "Monitor en vivo"], ["Processor, graphics, memory and disks, with the last five minutes of each.", "Procesador, gráfica, memoria y discos, con los últimos cinco minutos de cada uno."]],
@@ -50,7 +55,20 @@ let L = 0; // 0 English, 1 Spanish: index into every [en, es] pair
 const t = (k, ...a) => a.reduce((s, v, i) => s.replace("{" + i + "}", v), UI[k][L]);
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
-// --- Hero demo
+// --- Prism: one real setting split into what it gives, what it costs and the way back
+const PRISM = ["Higher priority for games (MMCSS)", "Turn off background recording (Game DVR)", "Turn off mouse acceleration", "Turn off MPO (multiplane overlays)", "Keep every processor core awake", "More CPU for the active program"].map(n => CATALOG.find(c => c.n[0] === n)).filter(Boolean);
+let ray = 1;
+function prism() {
+  const c = PRISM[ray];
+  $("prismName").textContent = c.n[L]; $("prismGain").textContent = c.b[L]; $("prismCost").textContent = c.t[L];
+  $("heroImg").src = `img/monitor-${L ? "es" : "en"}.webp`; $("heroImg").alt = SHOTS.find(s => s[0] === "monitor")[2][L];
+}
+$("prismNext").addEventListener("click", () => {
+  ray = (ray + 1) % PRISM.length; prism();
+  const p = $("prism"); p.classList.remove("lit"); void p.offsetWidth; p.classList.add("lit"); // restarts the light
+});
+
+// --- Undo demo
 let step = 0;
 function demo() {
   const mine = +$("mine").value, pct = v => v + " %";
@@ -105,7 +123,7 @@ function ladder() {
 function showProfile() {
   const p = PROFILES[prof], list = added(prof);
   [...$("ladder").children].forEach((b, i) => { b.setAttribute("aria-checked", i === prof); b.tabIndex = i === prof ? 0 : -1; b.classList.toggle("included", i <= prof); });
-  $("profile").innerHTML = `<dl>${["who", "adds", "lose", "daily"].map(k => `<div><dt>${t(k)}</dt><dd>${p[k][L]}</dd></div>`).join("")}</dl>
+  $("profile").innerHTML = `<p class="price"><b>${L ? "0 €" : "$0"}</b> ${t("free")}</p><dl>${["who", "adds", "lose", "daily"].map(k => `<div><dt>${t(k)}</dt><dd>${p[k][L]}</dd></div>`).join("")}</dl>
     <details><summary>${t("newIn", list.length)}</summary><ul>${list.map(c => `<li>${esc(c.n[L])}</li>`).join("")}</ul></details>`;
 }
 arrows($("ladder"), () => prof, i => { prof = i; showProfile(); });
@@ -145,7 +163,7 @@ function setLang(code) {
   document.querySelectorAll("[data-i18n-label]").forEach(e => e.setAttribute("aria-label", dict[e.dataset.i18nLabel]));
   document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.lang === "es") === !!L));
   $("playbook").href = `https://github.com/OpTicXit/OpTicXoptimizer/releases/latest/download/OpTicXoptimizer-${L ? "ES" : "EN"}.apbx`;
-  demo(); tour(); ladder(); filters(); catalog();
+  prism(); demo(); tour(); ladder(); filters(); catalog();
 }
 document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => {
   setLang(b.dataset.lang);

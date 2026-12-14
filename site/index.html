@@ -29,9 +29,10 @@
   <div class="wrap bar">
     <a class="brand" href="#main"><svg aria-hidden="true"><use href="#mark"/></svg>OpTicX</a>
     <nav data-i18n-label="nav.label" aria-label="Sections">
-      <a href="#difference" data-i18n="nav.diff">Why OpTicX</a>
+      <a href="#tuning" data-i18n="nav.tune">What it does</a>
       <a href="#inside" data-i18n="nav.inside">The app</a>
-      <a href="#profiles" data-i18n="nav.profiles">Profiles</a>
+      <a href="#safety" data-i18n="nav.safe">Undo</a>
+      <a href="#profiles" data-i18n="nav.profiles">Plans</a>
       <a href="#catalog" data-i18n="nav.catalog">All settings</a>
       <a href="#questions" data-i18n="nav.faq">Questions</a>
     </nav>
@@ -45,18 +46,100 @@
 
 <main id="main">
 <section class="hero">
-  <svg class="hero-mark" aria-hidden="true"><use href="#mark"/></svg>
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <h1 data-i18n="hero.title">Tune Windows for gaming. Keep the way back.</h1>
-      <p class="lead" data-i18n="hero.lead">OpTicX is an optimizer for Windows 10 and 11. It tells you what each change gives you and what it costs, and it saves your own value before touching anything.</p>
-      <div class="actions">
-        <a class="btn" href="#install" data-i18n="hero.cta">Download for Windows</a>
-        <a class="link" href="#catalog"><span data-i18n="hero.cta2">See all the settings</span></a>
-      </div>
-      <p class="fine" data-i18n="hero.fine">No cost, no account, about 1 MB. In English and Spanish.</p>
+  <div class="wrap">
+    <h1 data-i18n="hero.title">Tune Windows for gaming. Keep the way back.</h1>
+    <p class="lead" data-i18n="hero.lead">OpTicX is an optimizer for Windows 10 and 11. It tells you what each change gives you and what it costs, and it saves your own value before touching anything.</p>
+    <div class="actions">
+      <a class="btn" href="#install" data-i18n="hero.cta">Download for Windows</a>
+      <a class="btn ghost" href="#catalog" data-i18n="hero.cta2">See all the settings</a>
     </div>
+    <p class="fine" data-i18n="hero.fine">No cost, no account, about 1 MB. In English and Spanish.</p>
 
+    <div class="prism" id="prism" role="group" data-i18n-label="prism.label" aria-label="What a setting is made of">
+      <div class="white">
+        <p class="fine" data-i18n="prism.in">A real setting goes in</p>
+        <p class="what" id="prismName" aria-live="polite"></p>
+        <button type="button" class="link" id="prismNext" data-i18n="prism.next">Try another one</button>
+      </div>
+      <div class="ray" aria-hidden="true"></div>
+      <svg class="glass" aria-hidden="true"><use href="#mark"/></svg>
+      <svg class="fan" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="r1"><stop stop-color="#08C9F5" stop-opacity=".95"/><stop offset="1" stop-color="#08C9F5" stop-opacity=".18"/></linearGradient>
+          <linearGradient id="r2"><stop stop-color="#FF7A92" stop-opacity=".9"/><stop offset="1" stop-color="#FF7A92" stop-opacity=".16"/></linearGradient>
+          <linearGradient id="r3"><stop stop-color="#8E72FF" stop-opacity=".95"/><stop offset="1" stop-color="#8E72FF" stop-opacity=".2"/></linearGradient>
+        </defs>
+        <path fill="url(#r1)" d="M0 138 100 4V92L0 146Z"/><path fill="url(#r2)" d="M0 146 100 106V194L0 154Z"/><path fill="url(#r3)" d="M0 154 100 208V296L0 162Z"/>
+      </svg>
+      <dl class="colors">
+        <div class="gain"><dt data-i18n="prism.gain">What you gain</dt><dd id="prismGain"></dd></div>
+        <div class="cost"><dt data-i18n="prism.cost">What you lose</dt><dd id="prismCost"></dd></div>
+        <div class="back"><dt data-i18n="prism.back">The way back</dt><dd data-i18n="prism.backd">The same switch, and you get the value you had, not the factory one.</dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="wrap window"><img id="heroImg" src="img/monitor-en.webp" width="1366" height="768" alt=""></div>
+</section>
+
+<section id="tuning">
+  <div class="wrap">
+    <h2 data-i18n="tune.title">It works on your PC, not on an average one</h2>
+    <p class="intro" data-i18n="tune.intro">Most of what slows a game down depends on your parts. OpTicX measures them first and changes things after.</p>
+    <div class="tiles">
+      <div class="tile wide">
+        <div><h3 data-i18n="t1.t">Finds the limit, and stays below it</h3><p data-i18n="t1.d">It raises your graphics card step by step with MSI Afterburner and checks its calculations at each one. At the first mistake it goes back and leaves a margin. For the processor, it tries the power settings at their extremes and keeps only what runs faster.</p></div>
+        <svg class="stairs" viewBox="0 0 360 190" role="img" data-i18n-label="t1.alt" aria-label="Steps going up: the last one fails, and the value kept is two steps below">
+          <path class="base" d="M10 178H350"/>
+          <path class="ok" d="M10 160H60V136H110V112H160V88H210"/><path class="over" d="M210 88V64H260V40H310"/>
+          <path class="keep" d="M160 88H350"/><path class="fail" d="M310 26 324 40 310 54 296 40Z"/><path class="kept" d="M185 76 197 88 185 100 173 88Z"/>
+        </svg>
+      </div>
+      <div class="tile">
+        <h3 data-i18n="t2.t">Tells you if it helped</h3><p data-i18n="t2.d">The FPS meter compares your game before and after. Small differences don't count as a win.</p>
+        <div class="bars" aria-hidden="true"><i style="--w:72%"></i><i class="now" style="--w:84%"></i></div>
+      </div>
+      <div class="tile">
+        <h3 data-i18n="t3.t">Names the driver that stutters</h3><p data-i18n="t3.d">One minute of measuring shows which driver holds the processor for too long, and what to do about it.</p>
+        <div class="ticks" aria-hidden="true"><i style="--h:14%"></i><i style="--h:18%"></i><i style="--h:12%"></i><i style="--h:22%"></i><i style="--h:16%"></i><i style="--h:94%"></i><i style="--h:20%"></i><i style="--h:14%"></i><i style="--h:26%"></i><i style="--h:12%"></i><i style="--h:18%"></i><i style="--h:70%"></i><i style="--h:16%"></i><i style="--h:12%"></i><i style="--h:20%"></i><i style="--h:14%"></i></div>
+      </div>
+      <div class="tile wide">
+        <div><h3 data-i18n="t4.t">Goes live with you</h3><p data-i18n="t4.d">It reads OBS's own records and tells you where frames were lost. Live mode prepares the PC, and puts everything back when you close OBS.</p></div>
+        <ul class="where"><li data-i18n="t4.1">Graphics card</li><li data-i18n="t4.2">Encoder</li><li data-i18n="t4.3">Connection</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="inside">
+  <div class="wrap">
+    <h2 data-i18n="in.title">One app for the whole PC</h2>
+    <p class="intro" data-i18n="in.intro">Everything has its own page, and "Revert all" is in the corner of every one of them.</p>
+    <div class="tour">
+      <div class="tabs" role="tablist" aria-orientation="vertical" data-i18n-label="in.title" aria-label="One app for the whole PC" id="tabs"></div>
+      <div class="shot" role="tabpanel" id="panel" tabindex="0">
+        <p id="shotText"></p>
+        <img id="shotImg" width="1366" height="768" alt="">
+        <p class="fine" data-i18n="in.sample">Screens from the app with sample data.</p>
+      </div>
+    </div>
+    <dl class="more">
+      <div><dt data-i18n="more.1">PC analysis</dt><dd data-i18n="more.1d">Measures temperature with a short test, or while you play, and works out sensible limits for your PC.</dd></div>
+      <div><dt data-i18n="more.2">Power</dt><dd data-i18n="more.2d">Compare the Windows recommendation with the OpTicXit plan, hidden settings included. It only changes plugged-in values.</dd></div>
+      <div><dt data-i18n="more.3">Drivers</dt><dd data-i18n="more.3d">See which ones are in use, old or unused. Only unused ones can be removed, with a copy saved first.</dd></div>
+      <div><dt data-i18n="more.7">Interrupts</dt><dd data-i18n="more.7d">Which core answers each device, with a restore point before any change.</dd></div>
+      <div><dt data-i18n="more.5">Diagnostics</dt><dd data-i18n="more.5d">Recent errors, disk health, faulty devices and timer precision. It only reads.</dd></div>
+      <div><dt data-i18n="more.6">Log</dt><dd data-i18n="more.6d">Every change with the value before and after, and a way to undo each one.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="safety" class="raised">
+  <div class="wrap">
+    <div class="safe">
+      <div>
+        <h2 data-i18n="safe.title">Your value, not the factory one</h2>
+        <p class="intro" data-i18n="safe.intro">Before each change, OpTicX writes down what you had. Try it here: choose a value, apply the setting and undo it.</p>
+      </div>
     <form class="demo" id="demo">
       <h2 data-i18n="demo.title">Change a setting, then undo it</h2>
       <p data-i18n="demo.intro">This is a real Windows setting: how much CPU is kept for background tasks. Say you had already changed it yourself.</p>
@@ -70,10 +153,31 @@
       <p class="fine" data-i18n="demo.note">Only a demonstration. This page changes nothing on your PC.</p>
       <p class="sr" role="status" id="demoStatus"></p>
     </form>
+    </div>
+    <div class="never">
+      <h3 data-i18n="never.title">Things OpTicX will not do</h3>
+      <ul>
+        <li data-i18n="never.1">Promise you a number of extra FPS. It depends on your PC, and we have no published measurements yet.</li>
+        <li data-i18n="never.2">Get around Defender's Tamper Protection. If you want it off, you turn it off by hand.</li>
+        <li data-i18n="never.3">Stop you from formatting the PC or starting from a USB drive.</li>
+        <li data-i18n="never.4">Touch voltages or write to your BIOS. It explains the BIOS settings; you change them.</li>
+        <li data-i18n="never.6">Trade safety for a promise: no removing write-cache flushing, graphics card recovery or hardware error warnings.</li>
+        <li data-i18n="never.5">Track you. The app has no telemetry: it contacts GitHub to look for updates.</li>
+      </ul>
+    </div>
   </div>
 </section>
 
-<section id="difference">
+<section id="profiles">
+  <div class="wrap">
+    <h2 data-i18n="prof.title">Five plans at the same price: nothing</h2>
+    <p class="intro" data-i18n="prof.intro">No subscription and no paid extras. What changes is what you give up, and we tell you first. Each plan includes the one before, and you can untick whatever you want.</p>
+    <div class="ladder" role="radiogroup" data-i18n-label="nav.profiles" aria-label="Profiles" id="ladder"></div>
+    <div class="profile" id="profile" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="difference" class="raised">
   <div class="wrap">
     <h2 data-i18n="diff.title">What we do differently</h2>
     <p class="intro" data-i18n="diff.intro">Most tweak packs are a script: you run it, hope, and reinstall Windows if something breaks. OpTicX treats your PC as yours.</p>
@@ -105,53 +209,10 @@
       </table>
       </div>
     </div>
-    <div class="never">
-      <h3 data-i18n="never.title">Things OpTicX will not do</h3>
-      <ul>
-        <li data-i18n="never.1">Promise you a number of extra FPS. It depends on your PC, and we have no published measurements yet.</li>
-        <li data-i18n="never.2">Get around Defender's Tamper Protection. If you want it off, you turn it off by hand.</li>
-        <li data-i18n="never.3">Stop you from formatting the PC or starting from a USB drive.</li>
-        <li data-i18n="never.4">Touch voltages or write to your BIOS. It explains the BIOS settings; you change them.</li>
-        <li data-i18n="never.6">Trade safety for a promise: no removing write-cache flushing, graphics card recovery or hardware error warnings.</li>
-        <li data-i18n="never.5">Track you. The app has no telemetry: it contacts GitHub to look for updates.</li>
-      </ul>
-    </div>
   </div>
 </section>
 
-<section id="inside" class="raised">
-  <div class="wrap">
-    <h2 data-i18n="in.title">One app for the whole PC</h2>
-    <p class="intro" data-i18n="in.intro">Everything has its own page, and "Revert all" is in the corner of every one of them.</p>
-    <div class="tour">
-      <div class="tabs" role="tablist" aria-orientation="vertical" data-i18n-label="in.title" aria-label="One app for the whole PC" id="tabs"></div>
-      <div class="shot" role="tabpanel" id="panel" tabindex="0">
-        <p id="shotText"></p>
-        <img id="shotImg" width="1366" height="768" alt="">
-        <p class="fine" data-i18n="in.sample">Screens from the app with sample data.</p>
-      </div>
-    </div>
-    <dl class="more">
-      <div><dt data-i18n="more.1">PC analysis</dt><dd data-i18n="more.1d">Measures temperature with a short test, or while you play, and works out sensible limits for your PC.</dd></div>
-      <div><dt data-i18n="more.2">Power</dt><dd data-i18n="more.2d">Compare the Windows recommendation with the OpTicXit plan, hidden settings included. It only changes plugged-in values.</dd></div>
-      <div><dt data-i18n="more.3">Drivers</dt><dd data-i18n="more.3d">See which ones are in use, old or unused. Only unused ones can be removed, with a copy saved first.</dd></div>
-      <div><dt data-i18n="more.4">Overclock</dt><dd data-i18n="more.4d">Raises the graphics card in small steps through MSI Afterburner, with guides for processor and RAM.</dd></div>
-      <div><dt data-i18n="more.5">Diagnostics</dt><dd data-i18n="more.5d">Recent errors, disk health, faulty devices and timer precision. It only reads.</dd></div>
-      <div><dt data-i18n="more.6">Log</dt><dd data-i18n="more.6d">Every change with the value before and after, and a way to undo each one.</dd></div>
-    </dl>
-  </div>
-</section>
-
-<section id="profiles">
-  <div class="wrap">
-    <h2 data-i18n="prof.title">Five profiles, from harmless to all in</h2>
-    <p class="intro" data-i18n="prof.intro">Each one includes everything in the one before. You see the full list first and can untick whatever you want.</p>
-    <div class="ladder" role="radiogroup" data-i18n-label="nav.profiles" aria-label="Profiles" id="ladder"></div>
-    <div class="profile" id="profile" aria-live="polite"></div>
-  </div>
-</section>
-
-<section id="catalog" class="raised">
+<section id="catalog">
   <div class="wrap">
     <h2><span data-i18n="cat.title">Every setting, in the open</span></h2>
     <p class="intro" data-i18n="cat.intro">This is the full catalog, with the same texts you read in the app. Open any of them to see the cost.</p>
@@ -166,7 +227,7 @@
   </div>
 </section>
 
-<section id="install">
+<section id="install" class="raised">
   <div class="wrap">
     <h2 data-i18n="get.title">Get OpTicX</h2>
     <p class="intro" data-i18n="get.intro">For Windows 10 (22H2) and Windows 11. There are two ways in, and both give you the same app.</p>
@@ -195,7 +256,7 @@
   </div>
 </section>
 
-<section id="questions" class="raised">
+<section id="questions">
   <div class="wrap narrow">
     <h2 data-i18n="faq.title">Questions</h2>
     <details><summary data-i18n="q1">Will I get more FPS?</summary><p data-i18n="a1">Maybe. A PC held back by its processor, or with many things running in the background, has the most to gain. A clean, powerful PC may notice nothing. Each setting says what to expect, even when the benefit is unproven.</p></details>
@@ -206,6 +267,15 @@
     <details><summary data-i18n="q6">How do I remove OpTicX?</summary><p data-i18n="a6">Uninstall it from Windows Settings like any other program. It asks whether to put all your settings back first.</p></details>
     <details><summary data-i18n="q7">Does it work on laptops?</summary><p data-i18n="a7">Yes. The power plan only changes plugged-in values. Expect more heat and fan noise with the stronger options; the app warns you about them.</p></details>
     <details><summary data-i18n="q8">Can I read the code?</summary><p data-i18n="a8">Yes, all of it is <a href="https://github.com/OpTicXit/OpTicXoptimizer" rel="noopener">public on GitHub</a>. You can read it, but copying or redistributing it needs the author's permission.</p></details>
+  </div>
+</section>
+
+<section class="end">
+  <div class="wrap">
+    <svg aria-hidden="true"><use href="#mark"/></svg>
+    <h2 data-i18n="end.title">Start with the Safe profile</h2>
+    <p class="intro" data-i18n="end.intro">It takes away almost nothing, and it is the quickest way to see how OpTicX works.</p>
+    <a class="btn" href="#install" data-i18n="hero.cta">Download for Windows</a>
   </div>
 </section>
 </main>
