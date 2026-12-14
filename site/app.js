@@ -3,8 +3,8 @@ const UI = {
   apply: ["Apply the setting", "Aplicar el ajuste"], undo: ["Undo it", "Deshacerlo"], again: ["Start over", "Empezar de nuevo"],
   now: ["your value", "tu valor"], saved: ["now applied, yours is saved", "ya aplicado, el tuyo está guardado"], lost: ["now applied, yours is gone", "ya aplicado, el tuyo se perdió"],
   back: ["your value is back", "ha vuelto tu valor"], factory: ["the factory value, not yours", "el valor de fábrica, no el tuyo"], lucky: ["the factory value, the same as yours", "el valor de fábrica, igual que el tuyo"],
-  free: ["One price for every plan. No account.", "El mismo precio en todos los planes. Sin cuenta."],
-  who: ["Made for", "Para quién"], adds: ["What it adds", "Qué añade"], lose: ["What you pay with", "Con qué lo pagas"], daily: ["Everyday use", "Uso diario"],
+  free: ["Every profile is free. No payments, no account.", "Todos los perfiles son gratis. Sin pagos y sin cuenta."],
+  who: ["Made for", "Para quién"], adds: ["What it adds", "Qué añade"], lose: ["What you give up", "A qué renuncias"], daily: ["Everyday use", "Uso diario"],
   newIn: ["See the {0} settings it adds", "Ver los {0} ajustes que añade"], total: ["{0} settings", "{0} ajustes"],
   all: ["All", "Todas"], anyRisk: ["Any", "Cualquiera"], count: ["{0} of {1} settings", "{0} de {1} ajustes"], more: ["Show all {0}", "Mostrar los {0}"],
   none: ["No setting matches. Try another word or choose All.", "Ningún ajuste coincide. Prueba otra palabra o elige Todas."],
@@ -21,7 +21,7 @@ const PROFILES = [
     adds: ["Removes services, apps and power saving that do nothing for games.", "Quita servicios, apps y ahorros de energía que no sirven para jugar."],
     lose: ["Printing, fax, offline maps, some preinstalled apps, hibernation and Copilot.", "Imprimir, fax, mapas sin conexión, algunas apps de serie, hibernación y Copilot."], daily: ["Yes", "Sí"] },
   { id: "extremo", risk: "medium", name: ["Extreme", "Extremo"], who: ["Competitive players who accept some risk.", "Jugadores competitivos que aceptan algo de riesgo."],
-    adds: ["Turns off processor and kernel protections that can cost performance.", "Apaga protecciones del procesador y del núcleo que pueden costar rendimiento."],
+    adds: ["Turns off processor and kernel protections that can slow the PC down.", "Apaga protecciones del procesador y del núcleo que pueden costar rendimiento."],
     lose: ["Protection from advanced attacks (Spectre, Meltdown, malicious drivers) and fast search.", "Protección frente a ataques avanzados (Spectre, Meltdown, drivers maliciosos) y la búsqueda rápida."], daily: ["Yes, with care", "Sí, con cuidado"] },
   { id: "torneo", risk: "high", name: ["Tournament", "Torneo"], who: ["A PC used mostly to play, by someone who runs nothing suspicious.", "Un PC casi solo para jugar, de alguien que no ejecuta nada dudoso."],
     adds: ["Turns off Defender, SmartScreen, admin prompts and automatic updates. Readies the PC for 8000 Hz mice.", "Apaga Defender, SmartScreen, los avisos de administrador y las actualizaciones automáticas. Prepara el PC para ratones a 8000 Hz."],
@@ -126,7 +126,7 @@ function ladder() {
 function showProfile() {
   const p = PROFILES[prof], list = added(prof);
   [...$("ladder").children].forEach((b, i) => { b.setAttribute("aria-checked", i === prof); b.tabIndex = i === prof ? 0 : -1; b.classList.toggle("included", i <= prof); });
-  $("profile").innerHTML = `<p class="price"><b>${L ? "0 €" : "$0"}</b> ${t("free")}</p><dl>${["who", "adds", "lose", "daily"].map(k => `<div><dt>${t(k)}</dt><dd>${p[k][L]}</dd></div>`).join("")}</dl>
+  $("profile").innerHTML = `<p class="price"><b>${L ? "Gratis" : "Free"}</b> ${t("free")}</p><dl>${["who", "adds", "lose", "daily"].map(k => `<div><dt>${t(k)}</dt><dd>${p[k][L]}</dd></div>`).join("")}</dl>
     <details><summary>${t("newIn", list.length)}</summary><ul>${list.map(c => `<li>${esc(c.n[L])}</li>`).join("")}</ul></details>`;
 }
 arrows($("ladder"), () => prof, i => { prof = i; showProfile(); });

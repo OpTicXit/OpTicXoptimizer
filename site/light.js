@@ -128,7 +128,7 @@ const relight = (() => {
 
   new IntersectionObserver(e => { shown = e[0].isIntersecting; if (shown) wake(); }).observe(scene);
   addEventListener("scroll", scroll, { passive: true });
-  new ResizeObserver(measure).observe(stage);
+  const sizes = new ResizeObserver(measure); [stage, ...hero.children].forEach(e => sizes.observe(e)); // the text changes length with the language
   if (matchMedia("(pointer: fine)").matches) stage.addEventListener("pointermove", e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; wake(); }, { passive: true });
   // Keyboard: focusing something in a layer that is not on screen yet takes the scene to it.
   stage.addEventListener("focusin", e => { const to = hero.contains(e.target) ? 0 : prism.contains(e.target) ? .42 : 1; if (+stage.dataset.at !== (to === 0 ? 0 : to === 1 ? 2 : 1)) scrollTo({ top: top() + to * len, behavior: "instant" }); });

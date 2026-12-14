@@ -5,7 +5,7 @@
 **Optimización de Windows para gaming, transparente y 100 % reversible.**
 
 Cada cambio explica qué hace y qué pierdes. Cada cambio se puede deshacer al valor que tenías.
-Nada que te deje el PC inseguro sin avisarte.
+Nada que te deje el PC inseguro sin avisarte. **Es gratis**: sin pagos, sin suscripción y sin cuenta.
 
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)
 ![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?logo=dotnet&logoColor=white)

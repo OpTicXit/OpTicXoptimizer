@@ -5,7 +5,7 @@
 **Windows gaming optimization that is transparent and 100% reversible.**
 
 Every change tells you what it does and what you give up. Every change can be undone to the value you had.
-Nothing leaves your PC less secure without warning you.
+Nothing leaves your PC less secure without warning you. **It is free**: no payments, no subscription, no account.
 
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)
 ![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?logo=dotnet&logoColor=white)

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpTicX: a Windows optimizer for gaming you can undo</title>
-<meta name="description" content="OpTicX tunes Windows 10 and 11 for gaming. It tells you what every change gives and costs, and saves your own value so you can go back.">
+<title>OpTicX: a free Windows optimizer for gaming you can undo</title>
+<meta name="description" content="OpTicX is a free optimizer that tunes Windows 10 and 11 for gaming. It shows the benefits and drawbacks of every change and remembers your settings so you can go back.">
 <meta name="theme-color" content="#080D1B">
 <meta property="og:type" content="website">
-<meta property="og:title" content="OpTicX: a Windows optimizer for gaming you can undo">
-<meta property="og:description" content="What every change gives, what it costs, and your own value back when you want it.">
+<meta property="og:title" content="OpTicX: a free Windows optimizer for gaming you can undo">
+<meta property="og:description" content="Completely free. See the benefits and drawbacks of every change, and get your own settings back whenever you want.">
 <meta property="og:image" content="https://opticxoptimizer-site.vercel.app/img/share.jpg">
 <meta property="og:url" content="https://opticxoptimizer-site.vercel.app/">
 <meta name="twitter:card" content="summary_large_image">
@@ -37,7 +37,7 @@
     <nav id="nav" data-i18n-label="nav.label" aria-label="Sections">
       <a href="#tuning" data-i18n="nav.tune">What it does</a>
       <a href="#inside" data-i18n="nav.inside">The app</a>
-      <a href="#profiles" data-i18n="nav.profiles">Plans</a>
+      <a href="#profiles" data-i18n="nav.profiles">Profiles</a>
       <a href="#safety" data-i18n="nav.safe">Undo</a>
       <a href="#catalog" data-i18n="nav.catalog">All settings</a>
       <a href="#questions" data-i18n="nav.faq">Questions</a>
@@ -56,12 +56,12 @@
   <canvas id="light" aria-hidden="true"></canvas>
   <div class="hero wrap">
     <h1 data-i18n="hero.title"><span>Tune Windows for gaming.</span> <span>Keep the way back.</span></h1>
-    <p class="lead" data-i18n="hero.lead">OpTicX is an optimizer for Windows 10 and 11. It tells you what each change gives you and what it costs, and it saves your own value before touching anything.</p>
+    <p class="lead" data-i18n="hero.lead">OpTicX is a completely free optimizer for Windows 10 and 11. It shows the benefits and drawbacks of every change, and remembers the settings you had so you can go back.</p>
     <div class="actions">
       <a class="btn" href="#install" data-i18n="hero.cta">Download for Windows</a>
       <a class="btn ghost" href="#catalog" data-i18n="hero.cta2">See all the settings</a>
     </div>
-    <p class="fine" data-i18n="hero.fine">No cost, no account, about 2 MB. In English and Spanish.</p>
+    <p class="fine" data-i18n="hero.fine">100% free: no payments, no subscription, no account. About 2 MB, in English and Spanish.</p>
   </div>
 
     <div class="prism wrap" id="prism" role="group" data-i18n-label="prism.label" aria-label="What a setting is made of">
@@ -146,8 +146,8 @@
 
 <section id="profiles">
   <div class="wrap">
-    <h2 data-i18n="prof.title">Five plans at the same price: nothing</h2>
-    <p class="intro" data-i18n="prof.intro">No subscription and no paid extras. What changes is what you give up, and we tell you first. Each plan includes the one before, and you can untick whatever you want.</p>
+    <h2 data-i18n="prof.title">Five profiles, all of them free</h2>
+    <p class="intro" data-i18n="prof.intro">No subscription and no paid extras. They differ in how much they change in Windows, and we tell you the drawbacks first. Each profile includes the one before, and you can untick whatever you want.</p>
     <div class="ladder" role="radiogroup" data-i18n-label="nav.profiles" aria-label="Profiles" id="ladder"></div>
     <div class="profile" id="profile" aria-live="polite"></div>
   </div>
@@ -220,7 +220,7 @@
           <tr><th scope="row" data-i18n="sell.1">Has a real effect, and free here</th><td data-i18n="sell.1a">Delivery Optimization, less CPU reserved for background tasks, NTFS dates and short names, USB and PCIe power saving, forced graphics clocks</td><td data-i18n="sell.1b">All in the catalog, each with its drawbacks and an undo button</td></tr>
           <tr><th scope="row" data-i18n="sell.2">Makes no difference in games</th><td data-i18n="sell.2a">TCP heuristics, weak host, neighbor cache, C6DRAM, debug options that already ship turned off</td><td data-i18n="sell.2b">Not offered as a boost. The app tells you why</td></tr>
           <tr><th scope="row" data-i18n="sell.3">Can make it worse</th><td data-i18n="sell.3a">Turning off Speed Shift, C-State Auto Demotion, the prefetcher, or the IPv6 transition that Xbox games may use</td><td data-i18n="sell.3b">The BIOS page tells you to leave the processor ones on</td></tr>
-          <tr><th scope="row" data-i18n="sell.4">Can cost you files or hardware</th><td data-i18n="sell.4a">Removing write-cache flushing, the graphics temperature limit, graphics card recovery, the memory scrambler or hardware error reports</td><td data-i18n="sell.4b">Never applied by OpTicX</td></tr>
+          <tr><th scope="row" data-i18n="sell.4">Can damage your files or hardware</th><td data-i18n="sell.4a">Removing write-cache flushing, the graphics temperature limit, graphics card recovery, the memory scrambler or hardware error reports</td><td data-i18n="sell.4b">Never applied by OpTicX</td></tr>
         </tbody>
       </table>
       </div>
@@ -231,7 +231,7 @@
 <section id="catalog">
   <div class="wrap">
     <h2><span data-i18n="cat.title">Every setting, in the open</span></h2>
-    <p class="intro" data-i18n="cat.intro">This is the full catalog, with the same texts you read in the app. Open any of them to see the cost.</p>
+    <p class="intro" data-i18n="cat.intro">This is the full catalog, with the same texts you read in the app. Open any of them to see its drawbacks.</p>
     <div class="filters">
       <label class="field"><span data-i18n="cat.search">Search</span><input type="search" id="q" autocomplete="off"></label>
       <label class="field"><span data-i18n="cat.kind">Category</span><select id="kind"></select></label>
