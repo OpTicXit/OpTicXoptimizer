@@ -1,0 +1,18 @@
+id: icmp-hardening
+group: icmp-hardening
+since: "0.8"
+category: network
+profiles: []
+risk: low
+experimental: true
+windows: { min: 19045 }
+name:     { es: "Rechazar desvíos de red no pedidos", en: "Refuse unrequested network detours" }
+does:     { es: "Windows deja de aceptar avisos que le cambian la ruta (ICMP redirect) y descarta los paquetes que traen su propia ruta (source routing). Necesita reiniciar.", en: "Windows stops accepting messages that change its route (ICMP redirect) and drops packets that carry their own route (source routing). Needs a restart." }
+benefit:  { es: "Es seguridad, no FPS ni ping: alguien de tu misma red lo tiene más difícil para desviar tu tráfico.", en: "This is security, not FPS or ping: someone on your own network has a harder time diverting your traffic." }
+tradeoff: { es: "En una red con varios routers, por ejemplo de empresa, algún destino puede ir por un camino más largo o dejar de responder.", en: "On a network with several routers, such as a company's, some destinations may take a longer path or stop responding." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters', name: EnableICMPRedirect, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters', name: DisableIPSourceRouting, kind: dword, applied: '2', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/powershell/module/nettcpip/set-netipv4protocol"]

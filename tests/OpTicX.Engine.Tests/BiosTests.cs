@@ -51,7 +51,8 @@ public class BiosTests
         while (root != null && !File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;
         var c = BiosContent.Load(Path.Combine(root.FullName, "catalog-notes", "bios.yml"));
         Assert.Equal(new[] { "xmp-expo", "secure-boot", "uefi", "virtualization", "resizable-bar", "bios-update" }, c.Items.Take(6).Select(i => i.Id).ToArray());
-        Assert.Equal(19, c.Items.Count);
+        Assert.Equal(36, c.Items.Count);
+        Assert.Equal(36, c.Items.Select(i => i.Id).Distinct().Count());
         Assert.All(c.Items, i => { Assert.Contains(i.Category, new[] { "cpu", "memory", "graphics", "boot", "security", "power", "usb" }); Assert.Contains(i.Risk, new[] { "low", "medium", "high" }); });
         Assert.StartsWith("NO lo apagues", c.Items.Single(i => i.Id == "legacy-usb").Advice.Es);
         foreach (var i in c.Items)

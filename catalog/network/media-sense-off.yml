@@ -1,0 +1,18 @@
+id: media-sense-off
+group: media-sense-off
+since: "0.8"
+category: network
+profiles: []
+risk: medium
+experimental: true
+conditions: [laptop-warn]
+windows: { min: 19045 }
+name:     { es: "No reaccionar a cortes breves del cable", en: "Don't react to brief cable drops" }
+does:     { es: "Windows deja de renovar la dirección de red cada vez que detecta que el cable se ha soltado un momento (Media Sense). Necesita reiniciar.", en: "Windows stops renewing its network address every time it detects that the cable came loose for a moment (Media Sense). Needs a restart." }
+benefit:  { es: "Puede evitar una reconexión completa si tu cable o tu router pierden la señal un instante. Con una conexión estable no notarás nada.", en: "It can avoid a full reconnection if your cable or router loses the signal for an instant. On a stable connection you won't notice anything." }
+tradeoff: { es: "Si cambias de router o de red, Windows puede seguir con la dirección antigua y quedarse sin internet hasta que reconectes o reinicies. No lo uses en un portátil que cambia de red.", en: "If you change router or network, Windows may keep the old address and have no internet until you reconnect or restart. Don't use it on a laptop that changes networks." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters', name: DisableDHCPMediaSense, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/troubleshoot/windows-server/networking/disable-media-sensing-feature-for-tcpip"]

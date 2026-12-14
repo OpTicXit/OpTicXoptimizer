@@ -1,0 +1,18 @@
+id: page-combining-off
+group: page-combining-off
+since: "0.8"
+category: system
+profiles: []
+risk: low
+experimental: true
+conditions: [ram-min-16]
+windows: { min: 19045 }
+name:     { es: "No unir páginas de memoria iguales", en: "Don't merge identical memory pages" }
+does:     { es: "Windows busca cada cierto tiempo trozos iguales en la RAM y los junta para ahorrar espacio. Esto apaga esa búsqueda. Solo con 16 GB de RAM o más. Puede necesitar un reinicio.", en: "From time to time Windows looks for identical pieces in RAM and merges them to save space. This turns that search off. Only with 16 GB of RAM or more. It may need a restart." }
+benefit:  { es: "Un trabajo de fondo menos para el procesador. La diferencia en juegos está sin medir y será pequeña.", en: "One background job less for the processor. The difference in games hasn't been measured and will be small." }
+tradeoff: { es: "Se usa algo más de RAM. Con poca memoria libre, perjudica.", en: "Uses a little more RAM. With little free memory, it hurts." }
+type: toggle
+changes:
+  - mmagent: { name: PageCombining, applied: 'False', default: 'True' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/powershell/module/mmagent/disable-mmagent"]

@@ -38,6 +38,8 @@ namespace OpTicX.Engine.Catalog
     public class TcpipInterfaceSpec { public string Name { get; set; } public string Kind { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     // Windows' own TCP settings: AutoTuningLevelLocal|EcnCapability|Timestamps|ReceiveSegmentCoalescing (values as PowerShell names them).
     public class TcpGlobalSpec { public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    // A Windows memory feature (PageCombining), True or False.
+    public class MmagentSpec { public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     // IPv4 DNS servers, in order, set on every connected interface.
     public class DnsSpec { public List<string> Servers { get; set; } }
 
@@ -58,6 +60,7 @@ namespace OpTicX.Engine.Catalog
         public PnpDeviceSpec PnpDevice { get; set; }
         public TcpipInterfaceSpec TcpipInterface { get; set; }
         public TcpGlobalSpec TcpGlobal { get; set; }
+        public MmagentSpec Mmagent { get; set; }
         public DnsSpec Dns { get; set; }
     }
 

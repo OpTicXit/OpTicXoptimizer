@@ -61,6 +61,19 @@ namespace OpTicX.Engine.Tests
             Assert.False(c.TargetExists());
         }
 
+        [Fact] public void Page_combining_uses_its_own_feature_and_key()
+        {
+            var r = new FakeCommandRunner { Default = new CommandResult { ExitCode = 0, Output = "False" } };
+            var t = new OpTicX.Engine.Catalog.TweakDefinition { Changes = new System.Collections.Generic.List<OpTicX.Engine.Catalog.ChangeSpec> {
+                new OpTicX.Engine.Catalog.ChangeSpec { Mmagent = new OpTicX.Engine.Catalog.MmagentSpec { Name = "PageCombining", Applied = "False", Default = "True" } } } };
+            var c = Assert.Single(new ChangeFactory(new FakeRegistry(), r, null).Create(t));
+            c.Write("False");
+            Assert.Contains("Disable-MMAgent -PageCombining", r.Calls[0].Value);
+            Assert.Equal("False", c.ReadCurrent());
+            Assert.Equal("MMAgent|PageCombining", c.Key);
+            Assert.NotEqual(new MemoryCompressionChange(r).Key, c.Key); // each one keeps its own original value
+        }
+
         [Fact] public void SetValue_saves_original_and_revert_restores_paging()
         {
             var reg = new FakeRegistry();

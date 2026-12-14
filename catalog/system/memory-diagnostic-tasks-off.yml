@@ -1,0 +1,18 @@
+id: memory-diagnostic-tasks-off
+group: memory-diagnostic-tasks-off
+since: "0.8"
+category: system
+profiles: []
+risk: low
+experimental: true
+windows: { min: 19045 }
+name:     { es: "Apagar el diagnóstico automático de la RAM", en: "Turn off the automatic RAM check" }
+does:     { es: "Desactiva las tareas con las que Windows propone o prepara una prueba de memoria después de un fallo. Puedes seguir haciendo la prueba a mano desde Arreglos.", en: "Turns off the tasks Windows uses to suggest or prepare a memory test after a crash. You can still run the test by hand from Repairs." }
+benefit:  { es: "Ninguno en FPS: casi nunca se ejecutan. Solo evita que Windows lance la prueba por su cuenta.", en: "None in FPS: they almost never run. It only stops Windows from starting the test on its own." }
+tradeoff: { es: "Si tu RAM empieza a fallar, Windows no te avisará. No recomendado si haces overclock de memoria.", en: "If your RAM starts to fail, Windows won't warn you. Not recommended if you overclock your memory." }
+type: toggle
+changes:
+  - task: { path: '\Microsoft\Windows\MemoryDiagnostic\ProcessMemoryDiagnosticEvents', applied: disabled, default: enabled, optional: true }
+  - task: { path: '\Microsoft\Windows\MemoryDiagnostic\AutomaticOfflineMemoryDiagnostic', applied: disabled, default: enabled, optional: true }
+evidence: { status: pending, notes: "RunFullMemoryDiagnostic ya viene desactivada" }
+sources: ["https://learn.microsoft.com/windows/win32/taskschd/task-scheduler-start-page"]

@@ -26,19 +26,19 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 
 | Qué | Cuánto |
 |---|---|
-| Opciones del catálogo | 120: 111 con interruptor y 9 solo informativas |
-| Cambios concretos que escriben | 219 |
-| Riesgo | 72 bajo, 22 medio, 26 alto |
-| Opciones en algún perfil | 60; las otras 60 solo se activan a mano |
+| Opciones del catálogo | 127: 116 con interruptor y 11 solo informativas |
+| Cambios concretos que escriben | 226 |
+| Riesgo | 76 bajo, 24 medio, 27 alto |
+| Opciones en algún perfil | 60; las otras 67 solo se activan a mano |
 | Ajustes de energía con nota propia | 173, de los que «OpTicXit Power plan» escribe 48 |
 | Servicios clasificados | 60 bloqueados, 10 de Defender y 73 con aviso de qué se pierde |
-| Ajustes de BIOS explicados | 19 |
+| Ajustes de BIOS explicados | 36 |
 | Guías paso a paso de BIOS | 22 |
 | Programas instalables | 33 |
 | Arreglos | 13, más la prueba de RAM de Windows |
-| Opciones con su efecto ya medido | 0 de 120 |
+| Opciones con su efecto ya medido | 0 de 127 |
 
-> **El dato más importante para decidir qué añadir:** 120 de las 120 opciones tienen la evidencia en «pendiente». Sabemos qué cambia cada una, pero no hay ninguna medida propia de cuánto mejora.
+> **El dato más importante para decidir qué añadir:** 127 de las 127 opciones tienen la evidencia en «pendiente». Sabemos qué cambia cada una, pero no hay ninguna medida propia de cuánto mejora.
 
 **Partes del sistema**
 
@@ -66,10 +66,10 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 
 | Tipo | Cómo lo hace | Usos en el catálogo |
 |---|---|---|
-| Registro | Escribe o borra un valor en HKLM o HKCU | 128 |
+| Registro | Escribe o borra un valor en HKLM o HKCU | 132 |
 | Servicio | Tipo de inicio con `sc.exe`. Los vitales están bloqueados en el motor | 20 |
+| Tarea programada | La activa o desactiva | 15 |
 | Valor de dispositivo | Un valor por cada dispositivo que coincida | 14 |
-| Tarea programada | La activa o desactiva | 13 |
 | App de Windows | La quita solo para tu usuario, nunca para todos | 10 |
 | Ajuste de energía | `powercfg`, dentro del plan de OpTicX | 9 |
 | Exclusión de Defender | Excluye carpetas de juegos | 6 |
@@ -80,6 +80,7 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 | Plan de energía | Crea y activa «OpTicXit Power plan», copia de Alto rendimiento, o una copia de Máximo rendimiento | 2 |
 | Dispositivo | Lo desactiva con `pnputil` | 2 |
 | Visibilidad de energía | Muestra los ajustes ocultos | 1 |
+| Memoria de Windows | `Enable-MMAgent` y `Disable-MMAgent` | 1 |
 | Almacenamiento reservado | DISM | 1 |
 | Compresión de memoria | `Enable-MMAgent`. Solo en Overclock → RAM | — |
 | Archivo de paginación | Lo devuelve a la gestión de Windows. Solo en Overclock → RAM | — |
@@ -110,7 +111,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 **Al cambiar de perfil:** la app enseña qué se aplica y qué se revierte, crea un punto de restauración y solo escribe cuando confirmas. Extremo y Torneo piden aceptar el riesgo; Hardcore pide escribir su nombre.
 
-**En ningún perfil:** Brave: quitar la aceleración por hardware, Navegadores: cerrar del todo al cerrarlos, Chrome: quitar la aceleración por hardware, Discord: aceleración por hardware (información), Discord con prioridad baja, Edge: quitar la aceleración por hardware, Opera GX: fondo y aceleración (información), Usar el DNS de Cloudflare, Usar el DNS de Google, Usar el DNS de Quad9, DXVK en juegos antiguos (información), Limitar los FPS (información), Desactivar el Modo Juego, Lossless Scaling (información), NVIDIA: desactivar HDCP, NVIDIA: forzar la frecuencia máxima, NVIDIA: quitar todo el ahorro de energía (información), NVIDIA: quitar el límite de temperatura (información), Special K (información), Optimizaciones para juegos en ventana, Quitar los atajos de Teclas especiales, Desactivar el Bluetooth, Desactivar el algoritmo de Nagle, Fijar la ventana de descarga TCP, Aviso de congestión de red (ECN), TCP Chimney, un ajuste retirado (información), No agrupar los datos recibidos (RSC), Marcas de tiempo TCP siempre activas, Desactivar el Wi-Fi, Plan «Máximo rendimiento» de Windows, Quitar la nube y los destacados del buscador, Desactivar los experimentos de Microsoft, Desactivar las encuestas de Windows, Desactivar el seguimiento del Reproductor, Desactivar la voz en línea, Apagar las tareas de calidad y medición, Desactivar la sincronización de ajustes, Desactivar la recopilación de escritura, Desactivar Usage and Quality Insights, Desactivar la activación por voz, Quitar Microsoft Defender por completo, Quitar los análisis programados de Defender, Permitir siempre los dispositivos DMA externos, Ocultar los avisos de Seguridad de Windows, Quitar las animaciones de ventanas, No bajar el sonido durante una llamada, Temporizador sin pausas en reposo, Usar el reloj de la placa (HPET), Usar el pulso de la placa, Desactivar temporizadores y controladores heredados, Desactivar dispositivos que casi nadie usa, Mantener el núcleo de Windows en la RAM, Prioridad del reloj (IRQ8), Caché de archivos grande, Desactivar la precarga de programas, Quitar la espera de los programas de inicio, Agrupar servicios en menos procesos svchost, Silenciar los avisos de consejos y de inicio, Quitar la transparencia, Mantener activado TRIM.
+**En ningún perfil:** Brave: quitar la aceleración por hardware, Navegadores: cerrar del todo al cerrarlos, Chrome: quitar la aceleración por hardware, Discord: aceleración por hardware (información), Discord con prioridad baja, Edge: quitar la aceleración por hardware, Opera GX: fondo y aceleración (información), Usar el DNS de Cloudflare, Usar el DNS de Google, Usar el DNS de Quad9, DXVK en juegos antiguos (información), Limitar los FPS (información), Desactivar el Modo Juego, Lossless Scaling (información), NVIDIA: desactivar HDCP, NVIDIA: forzar la frecuencia máxima, NVIDIA: quitar todo el ahorro de energía (información), NVIDIA: quitar el límite de temperatura (información), Special K (información), Optimizaciones para juegos en ventana, Quitar los atajos de Teclas especiales, Desactivar el Bluetooth, Rechazar desvíos de red no pedidos, No reaccionar a cortes breves del cable, Desactivar el algoritmo de Nagle, Ajustes de red que no te dan nada (información), Fijar la ventana de descarga TCP, Aviso de congestión de red (ECN), TCP Chimney, un ajuste retirado (información), No agrupar los datos recibidos (RSC), Marcas de tiempo TCP siempre activas, Desactivar el Wi-Fi, Plan «Máximo rendimiento» de Windows, Quitar la nube y los destacados del buscador, Desactivar los experimentos de Microsoft, Desactivar las encuestas de Windows, Desactivar el seguimiento del Reproductor, Desactivar la voz en línea, Apagar las tareas de calidad y medición, Desactivar la sincronización de ajustes, Desactivar la recopilación de escritura, Desactivar Usage and Quality Insights, Desactivar la activación por voz, Quitar Microsoft Defender por completo, Quitar los análisis programados de Defender, Permitir siempre los dispositivos DMA externos, Ocultar los avisos de Seguridad de Windows, Quitar las animaciones de ventanas, No bajar el sonido durante una llamada, Temporizador sin pausas en reposo, Usar el reloj de la placa (HPET), Usar el pulso de la placa, Ajustes peligrosos que otros venden (información), Desactivar temporizadores y controladores heredados, Desactivar dispositivos que casi nadie usa, Mantener el núcleo de Windows en la RAM, Quitar el tope de espera de los discos SATA, Prioridad del reloj (IRQ8), Caché de archivos grande, Apagar el diagnóstico automático de la RAM, No unir páginas de memoria iguales, Desactivar la precarga de programas, Quitar la espera de los programas de inicio, Agrupar servicios en menos procesos svchost, Silenciar los avisos de consejos y de inicio, Quitar la transparencia, Mantener activado TRIM.
 
 ## 4. Catálogo completo
 
@@ -495,7 +496,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Dispositivo | `Device Parameters\Interrupt Management\Affinity Policy\DevicePolicy` (dword) en la clave del dispositivo; PCI USBXHCI | 4 | no existe |
 | Dispositivo | `Device Parameters\Interrupt Management\Affinity Policy\AssignmentSetOverride` (binary) en la clave del dispositivo; PCI USBXHCI | el primer núcleo rápido que no es el 0 | no existe |
 
-### Red (10)
+### Red (13)
 
 #### Desactivar el Bluetooth
 
@@ -510,6 +511,33 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Servicio | `bthserv` | disabled | manual |
 
+#### Rechazar desvíos de red no pedidos
+
+*`icmp-hardening` · riesgo bajo · solo a mano · **experimental***
+
+- **Qué hace:** Windows deja de aceptar avisos que le cambian la ruta (ICMP redirect) y descarta los paquetes que traen su propia ruta (source routing). Necesita reiniciar.
+- **Qué ganas:** Es seguridad, no FPS ni ping: alguien de tu misma red lo tiene más difícil para desviar tu tráfico.
+- **Qué pierdes:** En una red con varios routers, por ejemplo de empresa, algún destino puede ir por un camino más largo o dejar de responder.
+- **Fuente:** <https://learn.microsoft.com/powershell/module/nettcpip/set-netipv4protocol>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\EnableICMPRedirect` (dword) | 0 | 1 |
+| Registro | `HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\DisableIPSourceRouting` (dword) | 2 | no existe |
+
+#### No reaccionar a cortes breves del cable
+
+*`media-sense-off` · riesgo medio · solo a mano · **experimental** · avisa en portátiles*
+
+- **Qué hace:** Windows deja de renovar la dirección de red cada vez que detecta que el cable se ha soltado un momento (Media Sense). Necesita reiniciar.
+- **Qué ganas:** Puede evitar una reconexión completa si tu cable o tu router pierden la señal un instante. Con una conexión estable no notarás nada.
+- **Qué pierdes:** Si cambias de router o de red, Windows puede seguir con la dirección antigua y quedarse sin internet hasta que reconectes o reinicies. No lo uses en un portátil que cambia de red.
+- **Fuente:** <https://learn.microsoft.com/troubleshoot/windows-server/networking/disable-media-sensing-feature-for-tcpip>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\DisableDHCPMediaSense` (dword) | 1 | no existe |
+
 #### Desactivar el algoritmo de Nagle
 
 *`nagle-off` · riesgo bajo · solo a mano*
@@ -523,6 +551,15 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Adaptador de red | `TcpAckFrequency` (dword) en cada adaptador | 1 | no existe |
 | Adaptador de red | `TCPNoDelay` (dword) en cada adaptador | 1 | no existe |
+
+#### Ajustes de red que no te dan nada (información)
+
+*`network-placebo-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · **experimental***
+
+- **Qué hace:** Otros programas cobran por esto y OpTicX no lo toca: «TCP Heuristics» ya está apagado en Windows actual; «Weak Host» es para servidores con varias redes; NDP y «Neighbor Cache» guardan direcciones de tu red local; y quitar las direcciones temporales de IPv6 solo te hace más fácil de rastrear.
+- **Qué ganas:** Saber que ninguno baja el ping.
+- **Qué pierdes:** Nada: solo es información. Para ver si algo mejora tu red, usa la prueba de la página Red antes y después.
+- **Fuente:** <https://learn.microsoft.com/powershell/module/nettcpip/set-nettcpsetting>
 
 #### Quitar el límite de red de Windows
 
@@ -670,7 +707,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | DNS | IPv4 de los adaptadores conectados | 9.9.9.9, 149.112.112.112 | lo que tenías |
 
-### Sistema (27)
+### Sistema (31)
 
 #### Quitar las animaciones de ventanas
 
@@ -737,6 +774,15 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Tipo | Qué modifica | OpTicX pone | De fábrica |
 |---|---|---|---|
 | Arranque (BCD) | `useplatformtick` | yes | no existe |
+
+#### Ajustes peligrosos que otros venden (información)
+
+*`dangerous-tweaks-info` · riesgo alto · solo a mano · solo informa, no cambia nada · **experimental***
+
+- **Qué hace:** OpTicX no hace esto a propósito: quitar el vaciado de la caché de escritura del disco, quitar la protección de TCP contra ataques, apagar la recuperación de la gráfica cuando se cuelga y ocultar los errores de hardware en la BIOS.
+- **Qué ganas:** Evitar un problema grave por una mejora que nadie ha demostrado.
+- **Qué pierdes:** Si otro programa te los ha puesto: puedes perder archivos en un corte de luz, quedarte con la pantalla congelada o no ver que el hardware está fallando. Deshazlos con ese programa.
+- **Fuente:** <https://learn.microsoft.com/windows-hardware/drivers/display/timeout-detection-and-recovery>
 
 #### Desactivar Delivery Optimization
 
@@ -844,6 +890,19 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Arranque (BCD) | `hypervisorlaunchtype` | off | no existe |
 
+#### Quitar el tope de espera de los discos SATA
+
+*`iolatencycap-off` · riesgo medio · solo a mano · **experimental***
+
+- **Qué hace:** Pone a 0 el valor IoLatencyCap del driver SATA de Windows, que viene en 500. Microsoft no explica qué hace. No afecta a los discos NVMe ni a los que usan el driver de Intel. Necesita reiniciar.
+- **Qué ganas:** Sin demostrar. Está aquí para que puedas medirlo, porque otros optimizadores lo venden.
+- **Qué pierdes:** Por su nombre limita cuánto puede esperar una lectura; sin él, alguna podría tardar más con el disco muy ocupado. Si notas tirones, deshazlo.
+- **Fuente:** <https://learn.microsoft.com/windows-hardware/drivers/storage/registry-entries-for-scsi-miniport-drivers>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKLM\SYSTEM\CurrentControlSet\Services\storahci\Parameters\IoLatencyCap` (dword) | 0 | 500 |
+
 #### Prioridad del reloj (IRQ8)
 
 *`irq8-priority` · riesgo bajo · solo a mano · **experimental***
@@ -870,6 +929,20 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Registro | `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\LargeSystemCache` (dword) | 1 | 0 |
 
+#### Apagar el diagnóstico automático de la RAM
+
+*`memory-diagnostic-tasks-off` · riesgo bajo · solo a mano · **experimental***
+
+- **Qué hace:** Desactiva las tareas con las que Windows propone o prepara una prueba de memoria después de un fallo. Puedes seguir haciendo la prueba a mano desde Arreglos.
+- **Qué ganas:** Ninguno en FPS: casi nunca se ejecutan. Solo evita que Windows lance la prueba por su cuenta.
+- **Qué pierdes:** Si tu RAM empieza a fallar, Windows no te avisará. No recomendado si haces overclock de memoria.
+- **Fuente:** <https://learn.microsoft.com/windows/win32/taskschd/task-scheduler-start-page>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Tarea programada | `\Microsoft\Windows\MemoryDiagnostic\ProcessMemoryDiagnosticEvents` (opcional: se salta si no existe) | disabled | enabled |
+| Tarea programada | `\Microsoft\Windows\MemoryDiagnostic\AutomaticOfflineMemoryDiagnostic` (opcional: se salta si no existe) | disabled | enabled |
+
 #### No crear nombres cortos 8.3 en NTFS
 
 *`ntfs-8dot3-off` · riesgo bajo · perfil Competitivo y superiores*
@@ -895,6 +968,19 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Tipo | Qué modifica | OpTicX pone | De fábrica |
 |---|---|---|---|
 | Registro | `HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\NtfsDisableLastAccessUpdate` (dword) | 2147483649 | 2147483650 |
+
+#### No unir páginas de memoria iguales
+
+*`page-combining-off` · riesgo bajo · solo a mano · **experimental** · 16 GB de RAM o más*
+
+- **Qué hace:** Windows busca cada cierto tiempo trozos iguales en la RAM y los junta para ahorrar espacio. Esto apaga esa búsqueda. Solo con 16 GB de RAM o más. Puede necesitar un reinicio.
+- **Qué ganas:** Un trabajo de fondo menos para el procesador. La diferencia en juegos está sin medir y será pequeña.
+- **Qué pierdes:** Se usa algo más de RAM. Con poca memoria libre, perjudica.
+- **Fuente:** <https://learn.microsoft.com/powershell/module/mmagent/disable-mmagent>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Memoria de Windows | `PageCombining` | False | True |
 
 #### Desactivar la precarga de programas
 
@@ -2104,7 +2190,7 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 ### Catálogo
 
 - Todas las opciones con buscador, filtros por estado, categoría y perfil, y detalle de cada una.
-- Filtro «Laboratorio»: las 16 experimentales. Son las que venden otros optimizadores sin demostrar que sirvan; ningún perfil las usa.
+- Filtro «Laboratorio»: las 23 experimentales. Son las que venden otros optimizadores sin demostrar que sirvan; ningún perfil las usa.
 - Las de riesgo alto piden confirmación una por una.
 - **Modifica:** lo del apartado 4.
 
@@ -2272,6 +2358,23 @@ OpTicX solo los explica; nunca escribe en la BIOS.
 | Self Refresh de la RAM | Memoria | La RAM conserva sus datos sola mientras el equipo descansa. | Déjalo en automático | No hay una mejora demostrada en juegos. | Puede romper la suspensión y causar bloqueos. | alto |
 | USB Type-C y Thunderbolt | USB | Activa esos puertos y lo que se conecta a ellos. | Apágalo solo si nunca los usas. | Un dispositivo menos que cargar; no da más FPS. | Dejan de funcionar pantallas, docks, discos y, en algún portátil, la carga. | medio |
 | Legacy USB Support | USB | Permite usar teclado, ratón y memorias USB antes de que arranque Windows. | NO lo apagues. Sin él puedes quedarte sin teclado en la BIOS y sin poder formatear desde un USB. OpTicX nunca lo cambia. | Ninguno apreciable. | Puedes quedarte sin entrar en la BIOS ni arrancar desde USB. | alto |
+| C1E (reposo ligero) | Procesador | Baja la frecuencia y el voltaje en cuanto un núcleo se queda sin trabajo. Según la placa se llama C1E o Enhanced Halt State. | Déjalo en automático. Si quieres probar sin él, mide antes y después. | El procesador despierta un poco antes. Rara vez se nota en juegos. | Más calor y consumo sin hacer nada. | bajo |
+| C6, C7 y límite del paquete | Procesador | Son los reposos más profundos: apagan núcleos enteros y, en el caso del paquete (Package C-State), casi todo el procesador. | Déjalos en automático. Si buscas la mínima latencia en un sobremesa frío, limita primero solo el del paquete. | Menos tiempo en despertar desde el reposo. | Más calor en reposo y, con C6 apagado, menos turbo cuando trabajan pocos núcleos: puedes perder FPS. | medio |
+| C-State Auto Demotion y Pre-Wake | Procesador | El procesador evita reposos profundos cuando prevé que lo vas a necesitar enseguida, y despierta antes de tiempo. | No los desactives. Quien los vende como mejora consigue lo contrario. | Ninguno por desactivarlos: ya están para despertar antes. | Sin ellos entra más en reposo profundo y tarda más en responder. | medio |
+| Speed Shift / HWP | Procesador | En Intel, el procesador elige su propia frecuencia en vez de esperar a Windows. Incluye HwP Autonomous y Fast MSR. En AMD el equivalente es CPPC. | Déjalo activado, como viene de fábrica. | Sube de frecuencia antes cuando el juego lo pide. | Ninguno apreciable. Desactivarlo hace que responda más lento. | medio |
+| Turbo y frecuencias de ahorro | Procesador | Energy Efficient Turbo, Energy Efficient P-State y Hardware Duty Cycling frenan un poco el procesador para gastar menos. No son una protección contra el calor. | Cámbialo mejor desde la página Energía de OpTicX, que se deshace con un clic. | El turbo sube antes y se mantiene más. | Más calor y consumo; un portátil dura menos con batería. | bajo |
+| Multicore Enhancement y topes de frecuencia | Procesador | Enhanced Turbo o MCE pone todos los núcleos al turbo máximo. P-State Capping y Ring Down Bin bajan la frecuencia para no pasarse. Cambiarlos es overclock. | Solo con buena refrigeración. Haz antes el Análisis: si el procesador pasa de 85 °C, no lo toques. | Más frecuencia con todos los núcleos trabajando. | Mucho más calor y consumo, y posibles cuelgues. | alto |
+| Hardware Prefetcher | Procesador | El procesador adelanta lecturas de la RAM que cree que va a necesitar. | Déjalo activado, como viene de fábrica. | Menos esperas a la memoria en casi todos los juegos. | Ninguno en un PC de juegos. | medio |
+| C6DRAM, AP Threads y Boot Performance Mode | Procesador | C6DRAM decide dónde se guarda el estado del procesador al reposar. Los otros dos solo actúan mientras arranca el PC. | Déjalos como están. No cambian nada dentro de un juego. | Ninguno en juegos. | Ninguno apreciable. | bajo |
+| Power Down de la RAM | Memoria | La RAM descansa en las pausas cortas. Aparece como Power Down Mode, Command Tristate, DDR PowerDown, LPMode o Max Power Savings. | En un sobremesa puedes desactivarlo y medir. En un portátil, déjalo en automático. | Algo menos de latencia de memoria. | Más calor y consumo. Con un perfil XMP justo puede volverlo inestable. | medio |
+| Round Trip Latency | Memoria | En cada arranque la placa busca el menor tiempo de ida y vuelta con la RAM. Es parte del overclock de memoria. | Déjalo en automático salvo que ajustes la RAM a mano. Después pasa una prueba de memoria completa. | Algo menos de latencia de memoria. | El PC puede no arrancar o dañar archivos con errores que no ves. | alto |
+| LTR y Clock Gating de PCI Express | Energía | LTR deja que cada dispositivo diga cuánto puede esperar; Clock Gating para su reloj cuando no trabaja. Ambos ahorran energía. | Déjalos en automático. Prueba antes el ahorro de PCI Express desde la página Energía. | Puede evitar cortes en algún dispositivo. No hay una mejora demostrada en FPS. | Más consumo en reposo, y en un portátil la suspensión puede gastar más batería. | medio |
+| PTM y tamaño de paquete de PCI Express | Energía | PTM sincroniza los relojes de los dispositivos. Max Payload y Max Read Request fijan cuántos datos van en cada envío. | Deja PTM activado y los tamaños en automático: la placa usa el mayor que admiten los dos lados. | Subir los tamaños a mano casi nunca se nota. | Un valor que un dispositivo no admite puede causar errores o que no aparezca. | medio |
+| Encendido por red, USB o alarma | Energía | Wake on LAN, PME, Wake from S5 y similares dejan que la red, el Wi-Fi, el Bluetooth o una alarma enciendan el PC. | Apágalos si el PC se enciende solo. No cambian los FPS. | El PC no se enciende sin que tú quieras. | No podrás encenderlo a distancia, con un mando o a una hora fija. | bajo |
+| Spread Spectrum | Energía | Varía un poco los relojes para que el PC cause menos interferencias de radio. | Déjalo en automático. Solo se quita al subir el reloj base (BCLK) en un overclock. | Un reloj algo más estable al hacer overclock. | Más interferencias con radios o equipos cercanos. | bajo |
+| Intel vPro / AMT | Seguridad | Permite a una empresa administrar o borrar el PC a distancia (Remote Platform Erase, USB Provisioning). Los PC domésticos no suelen tenerlo. | Si es de tu empresa, no lo toques. Si es tuyo y aparece, puedes apagarlo. | Una vía menos de acceso remoto. No da FPS. | En un PC de trabajo, tu empresa pierde el control del equipo. | bajo |
+| Aviso de errores de hardware | Seguridad | AER, eDPC, PERR, SERR, SEFE, URR o Three Strike avisan a Windows cuando el hardware falla. | No los desactives. El fallo sigue ahí, pero dejas de verlo, y el Diagnóstico de OpTicX tampoco lo encuentra. | Ninguno demostrado. | Cuelgues sin explicación y archivos dañados sin aviso. | alto |
+| Interfaces de depuración | Seguridad | Debug Interface, Processor Trace, PCH Trace Hub, USB3 debug o JTAG son herramientas para fabricantes. | Ya vienen apagadas. Comprueba que sigan así y no busques FPS aquí. | Ninguno en juegos. Apagadas, el PC es más seguro. | Ninguno para el usuario. | bajo |
 
 **Guías paso a paso (22):** XMP y EXPO, y overclock de procesador Intel y AMD, para ASUS, MSI, Gigabyte, ASRock y una genérica. Además, RAM de portátil y procesador bloqueado.
 
@@ -2402,6 +2505,10 @@ En `C:\ProgramData\OpTicXoptimizer`: valores originales, perfil, registro, activ
 | Desbloquear el firmware de la gráfica o pedir que se apague el arranque seguro | Rompe anticheats y BitLocker |
 | Limpiar el registro de eventos o el historial de Defender | Quita información para diagnosticar |
 | Bloquear formatear o arrancar desde USB | Decisión fija del autor |
+| Desactivar el vaciado de la caché de escritura del disco | Se pierden archivos en un corte de luz o un cuelgue |
+| Quitar las protecciones de TCP (`netsh int tcp set security`) | Quita defensa contra ataques y no da nada en juegos |
+| Apagar la recuperación de la gráfica cuando se cuelga | Un fallo del driver dejaría la pantalla congelada |
+| Aconsejar que se oculten los errores de hardware en la BIOS (AER, SERR, URR…) | El fallo sigue y el Diagnóstico deja de verlo |
 
 ## 13. Qué falta: ideas para añadir
 

@@ -66,7 +66,7 @@ namespace OpTicX.Engine.Catalog
                 var tweakKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var c in changes)
                 {
-                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device, c.PowerAttributes, c.Appx, c.DefenderExclusion, c.ReservedStorage, c.PnpDevice, c.TcpipInterface, c.TcpGlobal, c.Dns }.Where(x => x != null).ToList();
+                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device, c.PowerAttributes, c.Appx, c.DefenderExclusion, c.ReservedStorage, c.PnpDevice, c.TcpipInterface, c.TcpGlobal, c.Mmagent, c.Dns }.Where(x => x != null).ToList();
                     if (specs.Count != 1) { err("change must have exactly one change type"); continue; }
 
                     string applied, def, key;
@@ -156,6 +156,13 @@ namespace OpTicX.Engine.Catalog
                         var known = g.Name != null && Changes.TcpGlobalChange.Allowed.TryGetValue(g.Name, out var values) ? values : new string[0];
                         valueOk = v => known.Contains(v);
                         valueError = "unknown tcp-global name or value";
+                    }
+                    else if (c.Mmagent != null)
+                    {
+                        applied = c.Mmagent.Applied; def = c.Mmagent.Default; key = "mmagent:" + c.Mmagent.Name;
+                        if (c.Mmagent.Name != "PageCombining") err("unknown mmagent name '" + c.Mmagent.Name + "' (PageCombining)");
+                        valueOk = v => v == "True" || v == "False";
+                        valueError = "mmagent value is not True|False";
                     }
                     else if (c.Dns != null)
                     {

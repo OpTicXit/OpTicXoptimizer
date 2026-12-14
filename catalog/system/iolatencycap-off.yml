@@ -1,0 +1,17 @@
+id: iolatencycap-off
+group: iolatencycap-off
+since: "0.8"
+category: system
+profiles: []
+risk: medium
+experimental: true
+windows: { min: 19045 }
+name:     { es: "Quitar el tope de espera de los discos SATA", en: "Remove the wait cap on SATA drives" }
+does:     { es: "Pone a 0 el valor IoLatencyCap del driver SATA de Windows, que viene en 500. Microsoft no explica qué hace. No afecta a los discos NVMe ni a los que usan el driver de Intel. Necesita reiniciar.", en: "Sets to 0 the IoLatencyCap value of Windows' SATA driver, which ships as 500. Microsoft doesn't explain what it does. It doesn't affect NVMe drives or those using Intel's driver. Needs a restart." }
+benefit:  { es: "Sin demostrar. Está aquí para que puedas medirlo, porque otros optimizadores lo venden.", en: "Unproven. It is here so you can measure it, because other optimizers sell it." }
+tradeoff: { es: "Por su nombre limita cuánto puede esperar una lectura; sin él, alguna podría tardar más con el disco muy ocupado. Si notas tirones, deshazlo.", en: "By its name it limits how long a read can wait; without it, some could take longer when the drive is very busy. If you notice stutter, undo it." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Services\storahci\Parameters', name: IoLatencyCap, kind: dword, applied: '0', default: '500' }
+evidence: { status: pending, notes: "valor de fábrica 500 visto en Windows 11 26300; storport.sys lo lee; sin documentación oficial" }
+sources: ["https://learn.microsoft.com/windows-hardware/drivers/storage/registry-entries-for-scsi-miniport-drivers"]

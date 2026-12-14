@@ -49,6 +49,7 @@ namespace OpTicX.Engine.Changes
                 else if (c.TcpipInterface != null) list.AddRange(Interfaces().Select(g => new RegistryChange(new RegistrySpec
                     { Path = DnsChange.InterfacesRoot + "\\" + g, Name = c.TcpipInterface.Name, Kind = c.TcpipInterface.Kind, Applied = c.TcpipInterface.Applied, Default = c.TcpipInterface.Default }, _reg)));
                 else if (c.TcpGlobal != null) list.Add(new TcpGlobalChange(c.TcpGlobal, _runner));
+                else if (c.Mmagent != null) list.Add(new MemoryCompressionChange(_runner, c.Mmagent));
                 else if (c.Dns != null) list.AddRange(ExpandDns(c.Dns));
                 else throw new InvalidOperationException("ChangeSpec in tweak " + t.Id + " has no spec set");
             }
