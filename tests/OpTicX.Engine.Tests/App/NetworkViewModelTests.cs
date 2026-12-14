@@ -109,20 +109,20 @@ public class NetworkViewModelTests : IDisposable
         Assert.Single(adapter.Writes);
     }
 
-    [Fact] public void Network_NoConnection_ShowsNoConnection()
+    [Fact] public async Task Network_NoConnection_ShowsNoConnection()
     {
         reader.Next = null;
         var vm = Vm();
-        Assert.True(vm.LoadTask.Wait(10000));
+        Assert.True(await vm.LoadTask.InTime());
         Assert.False(vm.HasConnection);
         Assert.Equal("—", vm.SpeedText);
     }
 
-    [Fact] public void Network_Connection_ShowsKindAndSpeed()
+    [Fact] public async Task Network_Connection_ShowsKindAndSpeed()
     {
         reader.Next = new NetworkSnapshot { Name = "Ethernet", Kind = "cable", SpeedMbps = 1000, Ipv4 = "10.0.0.2", Dns = "1.1.1.1" };
         var vm = Vm();
-        Assert.True(vm.LoadTask.Wait(10000));
+        Assert.True(await vm.LoadTask.InTime());
         Assert.True(vm.HasConnection);
         Assert.Equal("Net.Kind.Cable", vm.KindText);
         Assert.Equal("1 Gb/s", vm.SpeedText);

@@ -19,7 +19,16 @@ public class IntroWindowTests
     // The intro plays and raises Finished exactly once, then closes itself; opt-in (OPTICX_SCREENSHOTS=1) it also
     // saves a strip of frames to %TEMP%\opticx-intro for a visual check.
     [Fact]
-    public void Intro_FinishesOnce_AndCloses() => Sta.Run(() =>
+    public void Intro_FinishesOnce_AndCloses() => Played.Value?.Throw();
+
+    // WPF animates nothing once an Application has been shut down, so the tests that create one play this first
+    // (whoever comes first runs it; the rest wait for it). The outcome is only judged in the test above.
+    internal static readonly Lazy<System.Runtime.ExceptionServices.ExceptionDispatchInfo> Played = new Lazy<System.Runtime.ExceptionServices.ExceptionDispatchInfo>(() =>
+    {
+        try { Sta.Run(Play); return null; } catch (Exception e) { return System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e); }
+    });
+
+    static void Play()
     {
         _ = System.Windows.Application.ResourceAssembly; // registers pack:// (no Application instance: only one may exist per test run)
         try
@@ -52,5 +61,5 @@ public class IntroWindowTests
         {
             System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown();
         }
-    });
+    }
 }

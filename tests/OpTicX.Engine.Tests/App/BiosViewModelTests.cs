@@ -24,31 +24,31 @@ public class BiosViewModelTests
 
     static LocalizedText T(string s) => new LocalizedText { Es = s, En = s };
 
-    BiosViewModel Make(FirmwareInfo fw)
+    async System.Threading.Tasks.Task<BiosViewModel> Make(FirmwareInfo fw)
     {
         System.Threading.SynchronizationContext.SetSynchronizationContext(null);
         var content = new BiosContent { Items = new[] { "xmp-expo", "secure-boot", "resizable-bar" }.Select(id => new BiosItem { Id = id, Name = T(id), What = T("w"), Advice = T("a"), Where = T("x") }).ToList() };
         var vm = new BiosViewModel(new FakeFw { Info = fw }, new NoHw(), null, content, run, q => { asked.Add(q); return answer; }, null, Loc(), toasts.Add, () => new DateTime(2026, 12, 7));
-        Assert.True(vm.LoadTask.Wait(10000));
+        Assert.True(await vm.LoadTask.InTime());
         return vm;
     }
 
     string[] Calls() => run.Calls.Select(c => c.Key + "|" + c.Value).ToArray();
 
-    [Fact] public void Bios_SearchAndDone_AreKept()
+    [Fact] public async System.Threading.Tasks.Task Bios_SearchAndDone_AreKept()
     {
         var f = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opticx-" + System.IO.Path.GetRandomFileName(), "done.txt");
-        var vm = Make(new FirmwareInfo { Uefi = true }); vm.DoneFile = f;
+        var vm = await Make(new FirmwareInfo { Uefi = true }); vm.DoneFile = f;
         vm.Items.Single(i => i.Id == "secure-boot").Done = true;
         vm.Search = "SECURE"; Assert.Equal("secure-boot", vm.Items.Single().Id); Assert.True(vm.Items.Single().Done);
-        var again = Make(new FirmwareInfo { Uefi = true }); again.DoneFile = f;
+        var again = await Make(new FirmwareInfo { Uefi = true }); again.DoneFile = f;
         Assert.Equal(new[] { "secure-boot" }, again.Items.Where(i => i.Done).Select(i => i.Id));
         System.IO.Directory.Delete(System.IO.Path.GetDirectoryName(f), true);
     }
 
-    [Fact] public void Bios_Reboot_Confirmed_RunsShutdownFw()
+    [Fact] public async System.Threading.Tasks.Task Bios_Reboot_Confirmed_RunsShutdownFw()
     {
-        var vm = Make(new FirmwareInfo { Uefi = true });
+        var vm = await Make(new FirmwareInfo { Uefi = true });
         Assert.True(vm.RebootToFirmware.CanExecute(null));
         vm.RebootToFirmware.Execute(null);
         Assert.Single(asked);
@@ -56,37 +56,37 @@ public class BiosViewModelTests
         Assert.Empty(toasts);
     }
 
-    [Fact] public void Bios_Reboot_Declined_RunsNothing()
+    [Fact] public async System.Threading.Tasks.Task Bios_Reboot_Declined_RunsNothing()
     {
         answer = false;
-        var vm = Make(new FirmwareInfo { Uefi = true });
+        var vm = await Make(new FirmwareInfo { Uefi = true });
         vm.RebootToFirmware.Execute(null);
         Assert.Single(asked);
         Assert.Empty(run.Calls);
     }
 
     [Theory, InlineData(false), InlineData(null)]
-    public void Bios_Reboot_LegacyOrUnknown_CannotExecute_AndRunsNothing(bool? uefi)
+    public async System.Threading.Tasks.Task Bios_Reboot_LegacyOrUnknown_CannotExecute_AndRunsNothing(bool? uefi)
     {
-        var vm = Make(new FirmwareInfo { Uefi = uefi });
+        var vm = await Make(new FirmwareInfo { Uefi = uefi });
         Assert.False(vm.RebootToFirmware.CanExecute(null));
         vm.RebootToFirmware.Execute(null);
         Assert.Empty(asked);
         Assert.Empty(run.Calls);
     }
 
-    [Fact] public void Bios_Reboot_Fails_ShowsToast()
+    [Fact] public async System.Threading.Tasks.Task Bios_Reboot_Fails_ShowsToast()
     {
         run.Default = new CommandResult { ExitCode = 1, Output = "denied" };
-        var vm = Make(new FirmwareInfo { Uefi = true });
+        var vm = await Make(new FirmwareInfo { Uefi = true });
         vm.RebootToFirmware.Execute(null);
         Assert.Single(toasts);
         Assert.Contains("denied", toasts[0]);
     }
 
-    [Fact] public void Bios_Items_StatesFromFirmware_AndMissingValuesAreDashes()
+    [Fact] public async System.Threading.Tasks.Task Bios_Items_StatesFromFirmware_AndMissingValuesAreDashes()
     {
-        var vm = Make(new FirmwareInfo { SecureBoot = false, BoardMaker = "ASUS" });
+        var vm = await Make(new FirmwareInfo { SecureBoot = false, BoardMaker = "ASUS" });
         Assert.Equal(new[] { "xmp-expo", "secure-boot", "resizable-bar" }, vm.Items.Select(i => i.Id).ToArray());
         Assert.Equal(BiosState.Unknown, vm.Items[0].State); // no RAM modules read
         Assert.True(vm.Items[0].HasGuide);
@@ -98,11 +98,11 @@ public class BiosViewModelTests
         Assert.Equal("—", vm.BootMode);
     }
 
-    [Fact] public void Bios_FirmwareThrows_PageStillLoads()
+    [Fact] public async System.Threading.Tasks.Task Bios_FirmwareThrows_PageStillLoads()
     {
         System.Threading.SynchronizationContext.SetSynchronizationContext(null);
         var vm = new BiosViewModel(new Throwing(), null, null, null, run, q => true, null, Loc(), toasts.Add, null);
-        Assert.True(vm.LoadTask.Wait(10000));
+        Assert.True(await vm.LoadTask.InTime());
         Assert.False(vm.CanReboot);
         Assert.Empty(vm.Items);
     }

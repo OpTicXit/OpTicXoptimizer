@@ -411,6 +411,7 @@ public class MainWindowSmokeTests : System.IDisposable
         var listener = new Collector();
         var src = System.Diagnostics.PresentationTraceSources.DataBindingSource;
         src.Listeners.Add(listener); src.Switch.Level = System.Diagnostics.SourceLevels.Error;
+        _ = IntroWindowTests.Played.Value; // needs WPF before this Application ends
         var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
         try
         {
