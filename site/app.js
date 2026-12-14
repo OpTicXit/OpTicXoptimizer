@@ -138,10 +138,10 @@ $("moreBtn").addEventListener("click", () => { full = true; catalog(); const nex
 function setLang(code) {
   L = code === "es" ? 1 : 0;
   const dict = L ? ES : EN;
-  document.querySelectorAll(".versus td:nth-child(2)").forEach(e => e.dataset.who = dict["diff.them"]);
   document.documentElement.lang = L ? "es" : "en";
   document.title = dict["page.title"];
   document.querySelectorAll("[data-i18n]").forEach(e => e.innerHTML = dict[e.dataset.i18n]);
+  document.querySelectorAll(".versus td:nth-child(2)").forEach(e => e.dataset.who = e.closest("table").querySelector("thead th").textContent);
   document.querySelectorAll("[data-i18n-label]").forEach(e => e.setAttribute("aria-label", dict[e.dataset.i18nLabel]));
   document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.lang === "es") === !!L));
   $("playbook").href = `https://github.com/OpTicXit/OpTicXoptimizer/releases/latest/download/OpTicXoptimizer-${L ? "ES" : "EN"}.apbx`;

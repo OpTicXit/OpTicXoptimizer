@@ -80,6 +80,8 @@ input[type=range]:disabled { opacity: .45; cursor: default; }
 .versus td:nth-child(3), .versus thead th:nth-child(3) { background: #7655F72E; }
 .versus thead th:nth-child(3) { border-radius: 8px 8px 0 0; }
 .versus tbody tr:last-child > * { border-bottom: 0; }
+.sold { margin-top: clamp(3rem, 6vw, 5rem); }
+.sold h3 { font-size: 1.8rem; }
 .never { display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; margin-top: clamp(3rem, 6vw, 5rem); }
 .never h3 { font-size: 1.8rem; max-width: 14rem; }
 .never ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; }
