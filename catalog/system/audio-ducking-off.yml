@@ -1,0 +1,16 @@
+id: audio-ducking-off
+group: audio-ducking-off
+since: "0.8"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "No bajar el sonido durante una llamada", en: "Don't lower sounds during a call" }
+does:     { es: "Windows deja de bajar el volumen del juego y de los demás programas cuando detecta una llamada. Es la opción «No hacer nada» de Sonido, Comunicaciones. Puede hacer falta cerrar sesión.", en: "Windows stops lowering the volume of the game and other programs when it detects a call. It is the \"Do nothing\" option in Sound, Communications. You may need to sign out." }
+benefit:  { es: "El sonido del juego no baja solo mientras hablas, grabas o emites.", en: "The game's sound doesn't drop on its own while you talk, record or stream." }
+tradeoff: { es: "En una llamada, el resto de sonidos ya no bajan para que oigas mejor.", en: "In a call, other sounds no longer go down so you can hear better." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Multimedia\Audio', name: UserDuckingPreference, kind: dword, applied: '3', default: '<absent>' }
+evidence: { status: pending, notes: "Microsoft documenta la opción y que de fábrica baja un 80 %; el nombre del valor viene de su foro. Comprobar en un PC real que el panel cambia" }
+sources: ["https://learn.microsoft.com/windows/win32/coreaudio/stream-attenuation", "https://learn.microsoft.com/answers/questions/3777676/"]

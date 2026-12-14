@@ -47,6 +47,8 @@ namespace OpTicX.Engine.Engine
         public Func<string, OpTicX.Engine.Tools.InterruptUse> InterruptUse; // what Windows gave one PCI device
         public Func<System.Collections.Generic.IReadOnlyList<CpuCore>> Cores;
         public OpTicX.Engine.Tools.FrameMeter Frames;
+        public string ObsLogDir; // where OBS Studio leaves its logs
+        public string ObsExe; // null = not installed
         public string LogFile;
         public string ServicePresetFile; // services the Basic/Advanced cards turned off
         public string RamTargetFile; // RAM speed before the user went to the BIOS to raise it
@@ -144,6 +146,8 @@ namespace OpTicX.Engine.Engine
             InterruptUse = OpTicX.Engine.Tools.Interrupts.FromWindows;
             Cores = CpuTopology.Read;
             Frames = OpTicX.Engine.Tools.FrameMeter.FromWindows(Path.Combine(DataDir, "fps.txt"), SecureDataDirectory.Ensure);
+            ObsLogDir = OpTicX.Engine.Tools.ObsLogs.DefaultDir;
+            ObsExe = OpTicX.Engine.Tools.ObsAdmin.FindExe(Registry, File.Exists);
             LogFile = DefaultLogFile;
             ServicePresetFile = Path.Combine(DataDir, "services-preset.txt");
             return this;
@@ -304,6 +308,9 @@ namespace OpTicX.Engine.Engine
                     revertRc = Math.Max(revertRc, ForEach(ctx, output, t => true, t => { if (ctx.Engine.HasOriginals(t)) ctx.Engine.RevertSaved(t); }));
                     foreach (var key in ctx.Engine.SavedKeys(Scope.User, OpTicX.Engine.Tools.GameGpu.KeyPrefix))
                         try { var g = OpTicX.Engine.Tools.GameGpu.FromKey(key, ctx.Registry); if (g != null) ctx.Engine.RevertValue(g, "revert-all"); }
+                        catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); }
+                    foreach (var key in ctx.Engine.SavedKeys(Scope.User, OpTicX.Engine.Tools.ObsAdmin.KeyPrefix))
+                        try { var o = OpTicX.Engine.Tools.ObsAdmin.FromKey(key, ctx.Registry); if (o != null) ctx.Engine.RevertValue(o, "revert-all"); }
                         catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); }
                     foreach (var key in OpTicX.Engine.Tools.Interrupts.SavedKeys(ctx.Engine))
                         try { OpTicX.Engine.Tools.Interrupts.Undo(ctx.Engine, key, ctx.Registry); }

@@ -441,6 +441,94 @@ namespace OpTicX.App.ViewModels
         }
     }
 
+    /// <summary>For people who record or stream while they play: where OBS lost frames, from its own logs, and which OpTicX options matter there.</summary>
+    public class StreamingViewModel : ToolPageViewModel
+    {
+        // Options that leave less for the programs behind the game, and options that help them.
+        static readonly string[] Against = { "win32-priority", "system-responsiveness", "discord-low-priority" }, For = { "audio-ducking-off", "gamedvr-off", "delivery-optimization-off" };
+
+        readonly CliContext ctx;
+        readonly Action catalogChanged;
+        IReadOnlyList<ObsSession> sessions = new ObsSession[0];
+        Dictionary<string, TweakState> states = new Dictionary<string, TweakState>();
+        bool admin, adminSaved;
+
+        public StreamingViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm, Action catalogChanged)
+            : base(Page.Streaming, "Optimize", loc, runner, confirm) { this.ctx = ctx; this.catalogChanged = catalogChanged; }
+
+        public override IReadOnlyList<ToolAction> Actions => new[] { Act("Tool.Refresh", Load) };
+        protected override void Load() => Run(T("Tool.Loading"), Read);
+
+        TweakDefinition Tweak(string id) => ctx.Catalog?.Tweaks.FirstOrDefault(t => t.Id == id);
+
+        void Read()
+        {
+            sessions = ObsLogs.Read(ctx.ObsLogDir);
+            states = Against.Concat(For).Select(Tweak).Where(t => t != null).ToDictionary(t => t.Id, t => ctx.Engine.Detect(t));
+            admin = ctx.ObsExe != null && ObsAdmin.IsOn(ctx.ObsExe, ctx.Registry);
+            adminSaved = admin && ctx.Engine.TryGetSaved(ObsAdmin.Change(ctx.ObsExe, ctx.Registry), out _);
+        }
+
+        static string Pct(double v) => v.ToString("0.0", CultureInfo.CurrentCulture) + " %";
+        static ToolState Kind(double v) => v > ObsSession.Bad ? ToolState.Bad : v > ObsSession.Warn ? ToolState.Warn : ToolState.Good;
+
+        string When(ObsSession s) => T("Stream.When", T(s.Streamed && s.Recorded ? "Stream.Both" : s.Streamed ? "Stream.Streamed" : "Stream.Recorded"), s.Start.ToString("g", CultureInfo.CurrentCulture), Math.Max(1, (int)Math.Round(s.Length.TotalMinutes)));
+
+        string Advice(ObsSession s) => T("Stream.Fix." + (s.Problem == ObsProblem.Encoder && s.CpuEncoder ? "Cpu" : s.Problem.ToString()));
+
+        protected override IEnumerable<ToolRow> Build()
+        {
+            if (sessions.Count == 0) yield return new ToolRow { Id = "none", Title = T(ctx.ObsExe == null ? "Stream.NoObs" : "Stream.None"), Note = T("Stream.None.Note") };
+            else
+            {
+                var last = sessions[0];
+                yield return new ToolRow { IsHeader = true, Title = T("Stream.Last") };
+                yield return new ToolRow { Id = "verdict", Title = T("Stream.Problem." + last.Problem), Note = Advice(last), Detail = When(last), State = Pct(last.Worst), StateKind = Kind(last.Worst) };
+                yield return new ToolRow { Id = "lagged", Title = T("Stream.Lagged"), Note = T("Stream.Lagged.Note"), State = Pct(last.Lagged), StateKind = Kind(last.Lagged) };
+                yield return new ToolRow { Id = "skipped", Title = T("Stream.Skipped"), Note = T(last.CpuEncoder ? "Stream.Skipped.Cpu" : "Stream.Skipped.Gpu"), State = Pct(last.Skipped), StateKind = Kind(last.Skipped) };
+                if (last.Streamed) yield return new ToolRow { Id = "dropped", Title = T("Stream.Dropped"), Note = T("Stream.Dropped.Note"), State = Pct(last.Dropped), StateKind = Kind(last.Dropped) };
+            }
+
+            yield return new ToolRow { IsHeader = true, Title = T("Stream.Options") };
+            if (ctx.ObsExe != null)
+                yield return new ToolRow
+                {
+                    Id = "admin", Title = T("Stream.Admin"), Note = T("Stream.Admin.Note"), State = T(admin ? "Stream.On" : "Stream.Off"), StateKind = admin ? ToolState.Good : ToolState.None,
+                    Actions = !admin ? new[] { Act("Stream.TurnOn", () => SetAdmin(true)) } : adminSaved ? new[] { Act("Services.Undo", () => SetAdmin(false)) } : new ToolAction[0],
+                };
+            foreach (var id in For.Where(states.ContainsKey)) yield return Option(id, true);
+            foreach (var id in Against.Where(i => states.TryGetValue(i, out var s) && s == TweakState.Applied)) yield return Option(id, false);
+
+            if (sessions.Count > 1) yield return new ToolRow { IsHeader = true, Title = T("Stream.Earlier") };
+            foreach (var s in sessions.Skip(1)) yield return new ToolRow { Id = "s" + s.Start.Ticks, Title = When(s), Note = T("Stream.Problem." + s.Problem), State = Pct(s.Worst), StateKind = Kind(s.Worst) };
+        }
+
+        ToolRow Option(string id, bool helps)
+        {
+            var t = Tweak(id);
+            var on = states[id] == TweakState.Applied;
+            var row = new ToolRow { Id = id, Title = Loc.Pick(t.Name), Note = T("Stream.Why." + id), State = T(on ? "Stream.On" : "Stream.Off"), StateKind = on ? helps ? ToolState.Good : ToolState.Warn : ToolState.None };
+            if (!on && states[id] != TweakState.NotCompatible) row.Actions = new[] { Act("Stream.TurnOn", () => Change(t, true)) };
+            else if (on && ctx.Engine.HasOriginals(t)) row.Actions = new[] { Act("Services.Undo", () => Change(t, false)) };
+            return row;
+        }
+
+        void Change(TweakDefinition t, bool apply) => Work(apply, t.Id, () => { if (apply) ctx.Engine.Apply(t); else ctx.Engine.Revert(t); }, "Stream.Done");
+
+        void SetAdmin(bool on) => Work(on, "OBS Studio", () =>
+        {
+            var c = ObsAdmin.Change(ctx.ObsExe, ctx.Registry);
+            if (on) ctx.Engine.SetValue(c, c.AppliedValue, "streaming"); else ctx.Engine.RevertValue(c, "streaming");
+        }, "Stream.Admin.Done");
+
+        void Work(bool apply, string name, Action work, string done) => Run(T("Tool.Working"), () =>
+        {
+            var ok = false;
+            try { work(); ok = true; }
+            finally { ctx.Activity?.Append(apply ? ActivityKind.Apply : ActivityKind.Revert, name, ok); Read(); }
+        }, () => { Message = T(done); catalogChanged?.Invoke(); });
+    }
+
     /// <summary>How each device calls the processor (shared line or MSI) and which core answers. Every change asks first and needs a restore point.</summary>
     public class InterruptsViewModel : ToolPageViewModel
     {

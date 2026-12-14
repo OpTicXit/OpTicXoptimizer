@@ -15,7 +15,7 @@ using OpTicX.Engine.Update;
 
 namespace OpTicX.App.ViewModels
 {
-    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings, Network, Privacy, Services, Debloat, Monitor, Bios, Cleanup, Diagnostics, Log, Programs, Repairs, GameGpu, Interrupts, Fps }
+    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings, Network, Privacy, Services, Debloat, Monitor, Bios, Cleanup, Diagnostics, Log, Programs, Repairs, GameGpu, Interrupts, Fps, Streaming }
 
     public enum SystemState { Stable, Review, Error }
 
@@ -121,7 +121,7 @@ namespace OpTicX.App.ViewModels
         };
 
         // ---- sidebar badges: "4/12" on pages made of options, «Nuevo» on new pages until they are opened once.
-        static readonly Page[] NewPages = { Page.Privacy, Page.Services, Page.Debloat, Page.Programs, Page.Cleanup, Page.Repairs, Page.Diagnostics, Page.Log, Page.GameGpu, Page.Interrupts, Page.Fps };
+        static readonly Page[] NewPages = { Page.Privacy, Page.Services, Page.Debloat, Page.Programs, Page.Cleanup, Page.Repairs, Page.Diagnostics, Page.Log, Page.GameGpu, Page.Interrupts, Page.Fps, Page.Streaming };
         readonly HashSet<Page> seen = new HashSet<Page>();
         string SeenFile => userDir == null ? null : System.IO.Path.Combine(userDir, "pages-seen.txt");
         void LoadSeen()
@@ -346,6 +346,7 @@ namespace OpTicX.App.ViewModels
                 case Page.Programs: v = new ProgramsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;
                 case Page.Cleanup: v = new CleanupViewModel(Context, Localizer, runner, confirm); break;
                 case Page.GameGpu: v = new GameGpuViewModel(Context, Localizer, runner, () => PickGame()); break;
+                case Page.Streaming: v = new StreamingViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null)); break;
                 case Page.Fps: v = new FpsViewModel(Context, Localizer, runner, confirm); break;
                 case Page.Interrupts: v = new InterruptsViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null)); break;
                 case Page.Repairs: v = new RepairsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;

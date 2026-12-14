@@ -65,7 +65,7 @@ namespace OpTicX.App.ViewModels
         /// <summary>The log's detail is a date and a registry path: technical font.</summary>
         public bool TechnicalDetail => page == Page.Log;
         /// <summary>Icon on every row's tile; null = the row's first letter (programs).</summary>
-        public string RowIcon => page == Page.Cleanup ? "\uE74D" : page == Page.Interrupts ? "\uE9F5" : page == Page.GameGpu ? "\uE7FC" : page == Page.Fps ? "\uE916" : page == Page.Repairs ? "\uE90F" : page == Page.Diagnostics ? "\uE9D9" : page == Page.Log ? "\uE81C" : null;
+        public string RowIcon => page == Page.Cleanup ? "\uE74D" : page == Page.Interrupts ? "\uE9F5" : page == Page.GameGpu ? "\uE7FC" : page == Page.Fps ? "\uE916" : page == Page.Streaming ? "\uE714" : page == Page.Repairs ? "\uE90F" : page == Page.Diagnostics ? "\uE9D9" : page == Page.Log ? "\uE81C" : null;
         public string Subtitle => T("Tool." + page);
         public string Message { get => message; protected set => Set(ref message, value ?? ""); }
         public bool IsIdle => !runner.IsBusy;

@@ -26,19 +26,19 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 
 | Qué | Cuánto |
 |---|---|
-| Opciones del catálogo | 119: 110 con interruptor y 9 solo informativas |
-| Cambios concretos que escriben | 218 |
-| Riesgo | 71 bajo, 22 medio, 26 alto |
-| Opciones en algún perfil | 60; las otras 59 solo se activan a mano |
+| Opciones del catálogo | 120: 111 con interruptor y 9 solo informativas |
+| Cambios concretos que escriben | 219 |
+| Riesgo | 72 bajo, 22 medio, 26 alto |
+| Opciones en algún perfil | 60; las otras 60 solo se activan a mano |
 | Ajustes de energía con nota propia | 173, de los que «OpTicXit Power plan» escribe 48 |
 | Servicios clasificados | 60 bloqueados, 10 de Defender y 73 con aviso de qué se pierde |
 | Ajustes de BIOS explicados | 19 |
 | Guías paso a paso de BIOS | 22 |
 | Programas instalables | 33 |
 | Arreglos | 13, más la prueba de RAM de Windows |
-| Opciones con su efecto ya medido | 0 de 119 |
+| Opciones con su efecto ya medido | 0 de 120 |
 
-> **El dato más importante para decidir qué añadir:** 119 de las 119 opciones tienen la evidencia en «pendiente». Sabemos qué cambia cada una, pero no hay ninguna medida propia de cuánto mejora.
+> **El dato más importante para decidir qué añadir:** 120 de las 120 opciones tienen la evidencia en «pendiente». Sabemos qué cambia cada una, pero no hay ninguna medida propia de cuánto mejora.
 
 **Partes del sistema**
 
@@ -66,7 +66,7 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 
 | Tipo | Cómo lo hace | Usos en el catálogo |
 |---|---|---|
-| Registro | Escribe o borra un valor en HKLM o HKCU | 127 |
+| Registro | Escribe o borra un valor en HKLM o HKCU | 128 |
 | Servicio | Tipo de inicio con `sc.exe`. Los vitales están bloqueados en el motor | 20 |
 | Valor de dispositivo | Un valor por cada dispositivo que coincida | 14 |
 | Tarea programada | La activa o desactiva | 13 |
@@ -110,7 +110,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 **Al cambiar de perfil:** la app enseña qué se aplica y qué se revierte, crea un punto de restauración y solo escribe cuando confirmas. Extremo y Torneo piden aceptar el riesgo; Hardcore pide escribir su nombre.
 
-**En ningún perfil:** Brave: quitar la aceleración por hardware, Navegadores: cerrar del todo al cerrarlos, Chrome: quitar la aceleración por hardware, Discord: aceleración por hardware (información), Discord con prioridad baja, Edge: quitar la aceleración por hardware, Opera GX: fondo y aceleración (información), Usar el DNS de Cloudflare, Usar el DNS de Google, Usar el DNS de Quad9, DXVK en juegos antiguos (información), Limitar los FPS (información), Desactivar el Modo Juego, Lossless Scaling (información), NVIDIA: desactivar HDCP, NVIDIA: forzar la frecuencia máxima, NVIDIA: quitar todo el ahorro de energía (información), NVIDIA: quitar el límite de temperatura (información), Special K (información), Optimizaciones para juegos en ventana, Quitar los atajos de Teclas especiales, Desactivar el Bluetooth, Desactivar el algoritmo de Nagle, Fijar la ventana de descarga TCP, Aviso de congestión de red (ECN), TCP Chimney, un ajuste retirado (información), No agrupar los datos recibidos (RSC), Marcas de tiempo TCP siempre activas, Desactivar el Wi-Fi, Plan «Máximo rendimiento» de Windows, Quitar la nube y los destacados del buscador, Desactivar los experimentos de Microsoft, Desactivar las encuestas de Windows, Desactivar el seguimiento del Reproductor, Desactivar la voz en línea, Apagar las tareas de calidad y medición, Desactivar la sincronización de ajustes, Desactivar la recopilación de escritura, Desactivar Usage and Quality Insights, Desactivar la activación por voz, Quitar Microsoft Defender por completo, Quitar los análisis programados de Defender, Permitir siempre los dispositivos DMA externos, Ocultar los avisos de Seguridad de Windows, Quitar las animaciones de ventanas, Temporizador sin pausas en reposo, Usar el reloj de la placa (HPET), Usar el pulso de la placa, Desactivar temporizadores y controladores heredados, Desactivar dispositivos que casi nadie usa, Mantener el núcleo de Windows en la RAM, Prioridad del reloj (IRQ8), Caché de archivos grande, Desactivar la precarga de programas, Quitar la espera de los programas de inicio, Agrupar servicios en menos procesos svchost, Silenciar los avisos de consejos y de inicio, Quitar la transparencia, Mantener activado TRIM.
+**En ningún perfil:** Brave: quitar la aceleración por hardware, Navegadores: cerrar del todo al cerrarlos, Chrome: quitar la aceleración por hardware, Discord: aceleración por hardware (información), Discord con prioridad baja, Edge: quitar la aceleración por hardware, Opera GX: fondo y aceleración (información), Usar el DNS de Cloudflare, Usar el DNS de Google, Usar el DNS de Quad9, DXVK en juegos antiguos (información), Limitar los FPS (información), Desactivar el Modo Juego, Lossless Scaling (información), NVIDIA: desactivar HDCP, NVIDIA: forzar la frecuencia máxima, NVIDIA: quitar todo el ahorro de energía (información), NVIDIA: quitar el límite de temperatura (información), Special K (información), Optimizaciones para juegos en ventana, Quitar los atajos de Teclas especiales, Desactivar el Bluetooth, Desactivar el algoritmo de Nagle, Fijar la ventana de descarga TCP, Aviso de congestión de red (ECN), TCP Chimney, un ajuste retirado (información), No agrupar los datos recibidos (RSC), Marcas de tiempo TCP siempre activas, Desactivar el Wi-Fi, Plan «Máximo rendimiento» de Windows, Quitar la nube y los destacados del buscador, Desactivar los experimentos de Microsoft, Desactivar las encuestas de Windows, Desactivar el seguimiento del Reproductor, Desactivar la voz en línea, Apagar las tareas de calidad y medición, Desactivar la sincronización de ajustes, Desactivar la recopilación de escritura, Desactivar Usage and Quality Insights, Desactivar la activación por voz, Quitar Microsoft Defender por completo, Quitar los análisis programados de Defender, Permitir siempre los dispositivos DMA externos, Ocultar los avisos de Seguridad de Windows, Quitar las animaciones de ventanas, No bajar el sonido durante una llamada, Temporizador sin pausas en reposo, Usar el reloj de la placa (HPET), Usar el pulso de la placa, Desactivar temporizadores y controladores heredados, Desactivar dispositivos que casi nadie usa, Mantener el núcleo de Windows en la RAM, Prioridad del reloj (IRQ8), Caché de archivos grande, Desactivar la precarga de programas, Quitar la espera de los programas de inicio, Agrupar servicios en menos procesos svchost, Silenciar los avisos de consejos y de inicio, Quitar la transparencia, Mantener activado TRIM.
 
 ## 4. Catálogo completo
 
@@ -670,7 +670,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | DNS | IPv4 de los adaptadores conectados | 9.9.9.9, 149.112.112.112 | lo que tenías |
 
-### Sistema (26)
+### Sistema (27)
 
 #### Quitar las animaciones de ventanas
 
@@ -685,6 +685,19 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Registro | `HKCU\Control Panel\Desktop\WindowMetrics\MinAnimate` (string) | 0 | 1 |
 | Registro | `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarAnimations` (dword) | 0 | 1 |
+
+#### No bajar el sonido durante una llamada
+
+*`audio-ducking-off` · riesgo bajo · solo a mano*
+
+- **Qué hace:** Windows deja de bajar el volumen del juego y de los demás programas cuando detecta una llamada. Es la opción «No hacer nada» de Sonido, Comunicaciones. Puede hacer falta cerrar sesión.
+- **Qué ganas:** El sonido del juego no baja solo mientras hablas, grabas o emites.
+- **Qué pierdes:** En una llamada, el resto de sonidos ya no bajan para que oigas mejor.
+- **Fuente:** <https://learn.microsoft.com/windows/win32/coreaudio/stream-attenuation>, <https://learn.microsoft.com/answers/questions/3777676/>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKCU\Software\Microsoft\Multimedia\Audio\UserDuckingPreference` (dword) | 3 | no existe |
 
 #### Temporizador sin pausas en reposo
 
@@ -2120,6 +2133,12 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 - Resultado: mejora, sin efecto, empeora o mixto. Solo cuenta una diferencia del 3 % o más, y más si las medidas varían más entre sí. Con menos de 3 medidas por lado sale como provisional.
 - No cambia nada en Windows. Guarda las medidas en `%ProgramData%\OpTicXoptimizer\fps.txt` y no las envía.
 
+### Grabar y emitir
+
+- Lee los registros que deja OBS Studio en `%APPDATA%\obs-studio\logs` y dice, de las últimas 6 sesiones de medio minuto o más, qué parte de los fotogramas se perdió en la gráfica, en el codificador y en la conexión, y qué cambiar. No se conecta a OBS ni pide contraseña. Usa los mismos límites que OBS: aviso por encima del 1 % y rojo por encima del 5 %.
+- Reúne las opciones del catálogo que ayudan al grabar o emitir (sonido en llamadas, Game DVR, Delivery Optimization) y avisa de las activas que pueden quitarle procesador a OBS.
+- **Modifica:** «Abrir OBS siempre como administrador» añade `RUNASADMIN` al valor de `obs64.exe` en `HKCU\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers` y respeta lo que ya hubiera. «Revertir todo» lo deshace.
+
 ### Privacidad
 
 - Las opciones de privacidad agrupadas: datos que se envían, buscador, voz y escritura, publicidad e IA.
@@ -2341,7 +2360,7 @@ Primero calcula y luego borra lo marcado. No toca Descargas, documentos ni datos
 | `--apply-group <g> --profile <p>` | Aplica un grupo del perfil |
 | `--want-wallpaper`, `--finish [--lang es\|en]` | Fondo de pantalla y notas finales |
 | `--detect` | Estado de cada opción. Solo lee |
-| `--revert-all` | Deshace energía, catálogo, gráfica por juego, interrupciones, servicios y fondo |
+| `--revert-all` | Deshace energía, catálogo, gráfica por juego, OBS como administrador, interrupciones, servicios y fondo |
 | `--boot-guard` | Corrección del arranque |
 | `--self-update <carpeta> --wait <pid>` | Termina una actualización |
 | `--macm-probe [--write]` | Prueba la conexión con Afterburner |

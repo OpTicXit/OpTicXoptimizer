@@ -62,6 +62,13 @@ Anota el valor o el resultado real de cada punto; si no coincide, abre una tarea
 - [ ] Se oyen los pitidos con el juego a pantalla completa, y volver a OpTicX cancela la medida.
 - [ ] Cerrar OpTicX a mitad de una medida y volver a medir funciona.
 
+## Grabar y emitir
+
+- [ ] Tras una emisión y una grabación con OBS, los tres porcentajes coinciden con Ver, Estadísticas de OBS.
+- [ ] Con el juego sin límite de FPS y la gráfica al 99 %, el resultado señala a la gráfica.
+- [ ] «Abrir OBS siempre como administrador» marca la casilla en Propiedades, Compatibilidad de `obs64.exe`, y deshacer la quita.
+- [ ] `audio-ducking-off` deja marcado «No hacer nada» en Sonido, Comunicaciones.
+
 ## Rendimiento en el Athlon
 
 - [ ] Tiempo desde abrir la app hasta ver el catálogo con todos los estados (Detect), y lo que tarda "Actualizar". Anota ambos.

@@ -96,6 +96,7 @@ Interruptores de la app: ningún perfil los aplica y no aparecen en el playbook.
 | Grupo | Función | Riesgo | Opciones | Nombre | Qué hace | Qué pierdes |
 |---|---|---|---|---|---|---|
 | `animations-off` | `animations-off` | low | — | Quitar las animaciones de ventanas | Quita la animación al minimizar y maximizar y las de la barra de tareas. Se nota al cerrar sesión y volver a entrar. | Windows se ve menos fluido. No cambia los FPS. |
+| `audio-ducking-off` | `audio-ducking-off` | low | — | No bajar el sonido durante una llamada | Windows deja de bajar el volumen del juego y de los demás programas cuando detecta una llamada. Es la opción «No hacer nada» de Sonido, Comunicaciones. Puede hacer falta cerrar sesión. | En una llamada, el resto de sonidos ya no bajan para que oigas mejor. |
 | `bluetooth` | `bluetooth-off` | medium | — | Desactivar el Bluetooth | Desactiva el servicio de compatibilidad con Bluetooth (bthserv): Windows deja de buscar y emparejar dispositivos Bluetooth. Solo es un interruptor de la app; ningún perfil lo aplica. | Los mandos, auriculares, ratones y teclados Bluetooth ya emparejados pueden dejar de funcionar, y no puedes emparejar otros, hasta volver a activarlo desde la app. |
 | `brave-gpu-off` | `brave-gpu-off` | medium | — | Brave: quitar la aceleración por hardware | Aplica la directiva oficial para que Brave dibuje las páginas con el procesador en lugar de la gráfica. | El vídeo usa mucho más procesador y batería, y puede dar tirones. El navegador mostrará «administrado por tu organización». |
 | `browsers-background-off` | `browsers-background-off` | medium | — | Navegadores: cerrar del todo al cerrarlos | Aplica las directivas oficiales de Edge, Chrome y Brave para que no sigan en segundo plano, y quita el arranque anticipado de Edge. | El navegador tarda algo más en abrir y sus webs no te avisan estando cerrado. Mostrará «administrado por tu organización». |
@@ -218,6 +219,7 @@ Interruptores de la app: ningún perfil los aplica y no aparecen en el playbook.
 - `uac-off`: https://learn.microsoft.com/windows/security/application-security/application-control/user-account-control/settings-and-configuration
 - `wu-off`: https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server, https://learn.microsoft.com/windows/deployment/update/waas-wu-settings
 - `animations-off`: https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-animationinfo
+- `audio-ducking-off`: https://learn.microsoft.com/windows/win32/coreaudio/stream-attenuation, https://learn.microsoft.com/answers/questions/3777676/
 - `bluetooth-off`: https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server
 - `brave-gpu-off`: https://support.brave.app/hc/en-us/articles/360039248271-Group-Policy
 - `browsers-background-off`: https://learn.microsoft.com/deployedge/microsoft-edge-policies, https://chromeenterprise.google/policies/
