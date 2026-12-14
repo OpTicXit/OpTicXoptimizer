@@ -243,13 +243,19 @@ public class ToolPagesTests : IDisposable
             await Show(vm);
             ToolRow Row(string id) => vm.Rows.Single(r => r.Id == id);
             async Task Pick(string hz) { var r = Row(pad.Instance); r.Option = r.Options.Single(o => o.Id == hz); await vm.Current; }
-            Row("driver").Actions[0].Command.Execute(null); Assert.Equal(UsbRateViewModel.DriverPage, opened);
+            Row("driver").Actions[2].Command.Execute(null); Assert.Equal(UsbRateViewModel.DriverPage, opened);
+            async Task Download() { Row("driver").Actions[0].Command.Execute(null); await vm.Current; }
+            var fetched = 0; pc.Rates.Fetch = () => { fetched++; throw new System.Net.WebException("x"); };
+            answer = false; await Download(); Assert.Equal(0, fetched); // asks first
+            answer = true; await Download(); Assert.Equal("UsbRate.Offline", vm.Message);
+            pc.Rates.Fetch = () => new byte[] { 1, 2, 3 }; await Download(); Assert.Equal("UsbRate.BadZip", vm.Message);
             Assert.False(Row(pad.Instance).HasOptions); // no driver yet, nothing to choose
             zip = pc.Zip("evil"); Row("driver").Actions[1].Command.Execute(null); await vm.Current; Assert.Equal("UsbRate.BadZip", vm.Message);
             zip = Path.Combine(pc.Dir, "no.zip"); File.WriteAllText(zip, "x"); Row("driver").Actions[1].Command.Execute(null); await vm.Current; Assert.Equal("UsbRate.BadZip", vm.Message);
             zip = pc.Zip("NoPatch", "K1", "K4", "K8"); Row("driver").Actions[1].Command.Execute(null); await vm.Current; Assert.Equal("UsbRate.Imported", vm.Message);
 
             answer = false; await Pick("1000"); Assert.Empty(pc.Filters(pad)); Assert.Equal("0", Row(pad.Instance).Option.Id);
+            Assert.False(File.Exists(Path.Combine(pc.Dir, "store", "incoming.zip")));
             answer = true; await Pick("1000"); Assert.Equal("UsbRate.Error.no-point", vm.Message); Assert.Empty(pc.Filters(pad));
             point = true; await Pick("1000"); Assert.Equal(1000, pc.Rates.CurrentHz(pad)); Assert.False(Row(pad.Instance).HasOptions); // on trial
             time.SetResult(0); await vm.Waiting; // nobody answered

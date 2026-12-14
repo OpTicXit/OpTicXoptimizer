@@ -97,6 +97,21 @@ namespace OpTicX.Engine.Tools
             return found.Count;
         }
 
+        /// <summary>Where the author publishes the driver. OpTicX never carries a copy: it has no licence to share it.</summary>
+        public const string DriverZip = "https://raw.githubusercontent.com/LordOfMice/hidusbf/master/hidusbf.zip";
+        /// <summary>Reads DriverZip. Only the real app sets it, so a test never reaches the network.</summary>
+        public Func<byte[]> Fetch { get; set; }
+
+        /// <summary>The same checks as a file the user picks, on a copy straight from its author.</summary>
+        public int Download()
+        {
+            var bytes = Fetch();
+            _ensureDir(_store);
+            var zip = Path.Combine(_store, "incoming.zip");
+            try { File.WriteAllBytes(zip, bytes); return Import(zip); }
+            finally { if (File.Exists(zip)) File.Delete(zip); }
+        }
+
         int Sc(string args) => _run.Run("sc.exe", args).ExitCode;
 
         // 0 = it runs. Nothing gets the filter unless this worked.

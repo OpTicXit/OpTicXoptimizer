@@ -229,6 +229,15 @@ namespace OpTicX.Engine.Tests
         }
 
         [Fact]
+        public void Download_GoesThroughTheSameChecks()
+        {
+            var good = File.ReadAllBytes(_pc.Zip("NoPatch", "K8")); var bad = File.ReadAllBytes(_pc.Zip("evil"));
+            Rates.Fetch = () => bad; Assert.Equal(0, Rates.Download()); Assert.Empty(Rates.Available());
+            Rates.Fetch = () => good; Assert.Equal(2, Rates.Download()); Assert.Equal(new[] { RateBuild.NoPatch, RateBuild.K8 }, Rates.Available());
+            Assert.Equal(2, Directory.GetFiles(Path.Combine(_pc.Dir, "store")).Length); // the zip is gone
+        }
+
+        [Fact]
         public void FastestInput_ReadsTheDescriptor()
         {
             // configuration, interface, interrupt IN every 10, interrupt OUT every 1, interrupt IN every 4

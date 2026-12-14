@@ -8,7 +8,7 @@ using OpTicX.Engine.Tools;
 
 namespace OpTicX.App.ViewModels
 {
-    /// <summary>USB Hz: how often Windows asks each mouse, pad and keyboard, with the driver the user downloads.</summary>
+    /// <summary>USB Hz: how often Windows asks each mouse, pad and keyboard, with the driver OpTicX fetches from its author.</summary>
     public class UsbRateViewModel : ToolPageViewModel
     {
         public const string DriverPage = "https://github.com/LordOfMice/hidusbf";
@@ -61,7 +61,7 @@ namespace OpTicX.App.ViewModels
                 Note = T(foreign ? "UsbRate.Driver.Foreign.Note" : have ? "UsbRate.Driver.Have" : "UsbRate.Driver.Get"),
                 Detail = installed != null ? T("UsbRate.Build." + installed) : "",
                 Warning = integrity ? T("UsbRate.Integrity") : "",
-                Actions = new[] { Act("UsbRate.Download", () => open?.Invoke(DriverPage), !have), Act("UsbRate.Pick", Pick) },
+                Actions = new[] { Act(have ? "UsbRate.DownloadAgain" : "UsbRate.Download", Download, !have), Act("UsbRate.Pick", Pick), Act("UsbRate.Page", () => open?.Invoke(DriverPage)) },
             };
             yield return new ToolRow { IsHeader = true, Title = T("UsbRate.Devices") };
             if (devices.Count == 0) yield return new ToolRow { Id = "none", Title = T("UsbRate.None") };
@@ -170,13 +170,21 @@ namespace OpTicX.App.ViewModels
         void Pick()
         {
             var zip = pickZip?.Invoke();
-            if (zip == null) return;
-            var count = 0; var bad = false;
-            Run(T("UsbRate.Checking"), () =>
+            if (zip != null) Bring(T("UsbRate.Checking"), () => ctx.UsbRates.Import(zip));
+        }
+
+        void Download() { if (ctx.UsbRates.Fetch != null && Ask(T("UsbRate.Download.Confirm"))) Bring(T("UsbRate.Downloading"), ctx.UsbRates.Download); }
+
+        void Bring(string busy, Func<int> work)
+        {
+            var count = 0; var offline = false;
+            Run(busy, () =>
             {
-                try { count = ctx.UsbRates.Import(zip); } catch (System.IO.InvalidDataException) { bad = true; }
+                try { count = work(); }
+                catch (System.IO.InvalidDataException) { }
+                catch (System.Net.WebException e) { offline = true; ctx.Log?.Invoke("error | usb-rate | " + e.Message); }
                 Read();
-            }, () => Message = T(bad || count == 0 ? "UsbRate.BadZip" : "UsbRate.Imported", count));
+            }, () => Message = T(offline ? "UsbRate.Offline" : count == 0 ? "UsbRate.BadZip" : "UsbRate.Imported", count));
         }
     }
 }

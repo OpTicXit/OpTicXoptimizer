@@ -111,7 +111,7 @@ namespace OpTicX.Engine.Update
 
         public byte[] Download(string url) => Get(url, "application/octet-stream");
 
-        static byte[] Get(string url, string accept)
+        public static byte[] Get(string url, string accept, long max = MaxBytes)
         {
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; // net48 may not enable it by default
             var req = (HttpWebRequest)WebRequest.Create(url);
@@ -127,7 +127,7 @@ namespace OpTicX.Engine.Update
                 for (int n; (n = s.Read(buf, 0, buf.Length)) > 0;)
                 {
                     ms.Write(buf, 0, n);
-                    if (ms.Length > MaxBytes) throw new InvalidDataException("download larger than " + MaxBytes + " bytes");
+                    if (ms.Length > max) throw new InvalidDataException("download larger than " + max + " bytes");
                 }
                 return ms.ToArray();
             }

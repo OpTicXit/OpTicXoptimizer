@@ -2727,7 +2727,7 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 ### Hz USB
 
 - Mandos, ratones y teclados USB conectados: los Hz de fábrica y los elegidos, de 125 a 8000 según la velocidad del dispositivo y el puerto.
-- Usa hidusbf, de SweetLow. El usuario descarga el ZIP; OpTicX no lo distribuye, solo acepta versiones firmadas por Microsoft y las guarda en una carpeta de administrador.
+- Usa hidusbf, de SweetLow. OpTicX lo descarga del GitHub de su autor cuando el usuario lo pide, o usa el ZIP que elija; no lo distribuye. Solo acepta versiones firmadas por Microsoft y las guarda en una carpeta de administrador.
 - Escribe `LowerFilters` del dispositivo, `bInterval` en su clave de clase y el servicio `hidusbf`. El driver entra y arranca antes de tocar un dispositivo, y sale después del último.
 - Los modos de 2000 a 8000 Hz en dispositivos de velocidad normal, y de más de 125 Hz en los lentos, modifican en memoria los drivers USB de Windows y exigen la Integridad de memoria desactivada. Mientras estén puestos, OpTicX no deja devolverla.
 - Cada cambio vuelve atrás a los 20 segundos si no se conserva. Crea un punto de restauración antes de instalar o cambiar el driver.

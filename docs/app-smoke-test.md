@@ -308,7 +308,7 @@ Primero en el PC de prueba de 4 GB; después en el principal. Haz antes una copi
 Antes: punto de restauración, y otro ratón o teclado a mano por si el que pruebas deja de responder. Empieza por un mando o un ratón viejo, nunca por el único teclado.
 
 1. **Lista**: salen el mando, el ratón y el teclado USB conectados, con sus Hz de fábrica correctos.
-2. **Driver**: «Abrir la página del driver» va a la página de SweetLow. Con el `hidusbf.zip` de allí dice cuántas versiones valen (deberían ser 4). Con otro ZIP lo rechaza.
+2. **Driver**: «Descargar el driver» dice cuántas versiones valen (deberían ser 4). Sin conexión lo explica. «Elegir hidusbf.zip» rechaza cualquier otro ZIP.
 3. **1000 Hz**: cambia un dispositivo, pulsa «Conservar» y mide el ratón en su página: los Hz suben.
 4. **Sin conservar**: repite y no toques nada. A los 20 segundos vuelve como estaba y el dispositivo sigue funcionando.
 5. **Reiniciar el PC** con el cambio puesto: el dispositivo funciona desde la pantalla de inicio.

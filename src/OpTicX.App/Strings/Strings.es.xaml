@@ -163,7 +163,7 @@
     <sys:String x:Key="Mouse.Intro">Mide los Hz reales que llegan a Windows y su variación mientras mueves el ratón. Solo lee, no cambia nada.</sys:String>
     <sys:String x:Key="Mouse.Start">Empezar a medir</sys:String>
     <sys:String x:Key="Mouse.Stop">Parar</sys:String>
-    <sys:String x:Key="Mouse.Area">Mueve el ratón por aquí</sys:String>
+    <sys:String x:Key="Mouse.Area">Mueve el ratón rápido, en cualquier parte de la pantalla</sys:String>
     <sys:String x:Key="Mouse.Rate">Frecuencia</sys:String>
     <sys:String x:Key="Mouse.Peak">Pico</sys:String>
     <sys:String x:Key="Mouse.Jitter">Variación</sys:String>
@@ -909,7 +909,7 @@
     <sys:String x:Key="News.Open">Ver en GitHub</sys:String>
     <sys:String x:Key="News.Never">No volver a mostrar</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
-    <sys:String x:Key="News.Lines" xml:space="preserve">hardware|Hz USB|Haz que Windows lea más a menudo tu mando, ratón o teclado USB. El driver lo descargas tú y cada cambio vuelve atrás solo si no lo conservas.&#10;hardware|Gráfica|Detecta tu gráfica, integrada o dedicada, y enseña solo los ajustes de tu marca. En NVIDIA cambia también los del driver.&#10;new|Buscar el límite|OpTicX prueba el procesador y la gráfica de tu PC y se queda con lo que va más rápido sin fallar.&#10;new|Medidor de FPS|Mide tu juego antes y después de un cambio y dice si ha servido.&#10;new|Grabar y emitir|Mira dónde pierde fotogramas OBS y prepara el PC con el Modo Directo.&#10;new|Latencia de drivers|Busca qué driver causa los tirones o los chasquidos de sonido.&#10;improved|Energía|Con pestañas, y cada ajuste dice si está bien o se puede mejorar.&#10;improved|Catálogo|59 fichas nuevas, fuera de los perfiles. Lo que es solo para leer va en «Guías».&#10;bios|BIOS|17 ajustes más explicados, también los que conviene dejar como están.</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">hardware|Hz USB|Haz que Windows lea más a menudo tu mando, ratón o teclado USB. No necesita otros programas, y cada cambio vuelve atrás solo si no lo conservas.&#10;hardware|Gráfica|Detecta tu gráfica, integrada o dedicada, y enseña solo los ajustes de tu marca. En NVIDIA cambia también los del driver.&#10;new|Buscar el límite|OpTicX prueba el procesador y la gráfica de tu PC y se queda con lo que va más rápido sin fallar.&#10;new|Medidor de FPS|Mide tu juego antes y después de un cambio y dice si ha servido.&#10;new|Grabar y emitir|Mira dónde pierde fotogramas OBS y prepara el PC con el Modo Directo.&#10;new|Latencia de drivers|Busca qué driver causa los tirones o los chasquidos de sonido.&#10;improved|Energía|Con pestañas, y cada ajuste dice si está bien o se puede mejorar.&#10;improved|Catálogo|59 fichas nuevas, fuera de los perfiles. Lo que es solo para leer va en «Guías».&#10;bios|BIOS|17 ajustes más explicados, también los que conviene dejar como están.</sys:String>
     <sys:String x:Key="News.Tag.new">NUEVO</sys:String>
     <sys:String x:Key="News.Tag.improved">MEJORA</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
@@ -1189,7 +1189,7 @@
     <sys:String x:Key="Help.Power">Decidir cuánta velocidad da el procesador y cuándo ahorra.|En Resumen, mira los cambios de OpTicXit Power plan y aplícalos, o pulsa «Buscar» para que OpTicX pruebe valores en tu PC. En las otras pestañas cambias cada ajuste a mano.|Verde, «Bien»: ya tiene el mejor valor conocido. Amarillo, «Mejorable»: hay uno mejor y un botón para ponerlo. Gris: no afecta a la velocidad o no tenemos un valor probado.|Más rendimiento es más calor, ruido y consumo. Si tu procesador pasa de 90 °C, ventilar mejor da más que estos ajustes.</sys:String>
     <sys:String x:Key="Help.Drivers">Ver los drivers instalados y borrar versiones viejas.|Mira los colores y quita solo lo que ya no se usa. OpTicX guarda una copia antes.|Verde: en uso, no lo toques. Ámbar: versión antigua, se puede quitar. Rojo: de un aparato que ya no está.|Un driver nuevo no siempre es mejor. Si todo va bien, no hace falta cambiarlo.</sys:String>
     <sys:String x:Key="Help.Overclock">Subir la gráfica poco a poco, y saber qué puedes mejorar en la RAM y la BIOS.|Analiza primero el PC. Con MSI Afterburner abierto, pulsa «Buscar» para que OpTicX encuentre el límite, o sube un paso a mano, juega un rato y marca si va estable.|Bueno: la gráfica por debajo de 83 °C y ningún cuelgue en varias partidas. Malo: puntos de colores, pantalla en negro o cierres: marca que falla y OpTicX vuelve atrás.|OpTicX no toca voltajes. Una gráfica caliente no tiene margen: OpTicX no la sube por su cuenta. La velocidad que ganas suele ser pequeña.</sys:String>
-    <sys:String x:Key="Help.Mouse">Medir los Hz reales del ratón y probar sus botones.|Mueve el ratón rápido y en círculos sobre la zona de medida. En Chequeo, pulsa cada botón.|Bueno: un valor cercano al que anuncia tu ratón (1000 Hz, por ejemplo). Malo: la mitad o menos, o un botón que marca dos veces.|Los Hz se eligen en el programa del ratón. Más de 1000 gasta más procesador y se nota poco.</sys:String>
+    <sys:String x:Key="Help.Mouse">Medir los Hz reales del ratón y probar sus botones.|Mueve el ratón rápido y en círculos, en cualquier parte de la pantalla. En Chequeo, pulsa cada botón.|Bueno: un valor cercano al que anuncia tu ratón (1000 Hz, por ejemplo). Malo: la mitad o menos, o un botón que marca dos veces.|Los Hz se eligen en el programa del ratón. Más de 1000 gasta más procesador y se nota poco.</sys:String>
     <sys:String x:Key="Help.Settings">Idioma, fondo de pantalla, actualizaciones y deshacer.|Cambia lo que quieras; se aplica al momento.|Todo aquí es seguro. «Revertir todo» es la salida si algo va mal.|«Revertir todo» solo toca lo que cambió OpTicX.</sys:String>
     <sys:String x:Key="Help.Network">Ver tu conexión, medir el retardo y elegir DNS.|Mide el ping y prueba otro DNS si abrir páginas es lento.|Bueno: menos de 40 ms, estable y sin pérdidas. Malo: subidas bruscas o paquetes perdidos, casi siempre por el Wi-Fi.|El DNS no baja el ping dentro del juego. Un cable de red suele ayudar más que cualquier ajuste.</sys:String>
     <sys:String x:Key="Help.Privacy">Reducir los datos que Windows envía y los anuncios.|Lee cada opción y activa las que quieras.|Bueno: quitar telemetría y anuncios, porque no pierdes nada que uses. Con cuidado: las que apagan la ubicación, el micrófono o la búsqueda.|No da FPS. Es por privacidad.</sys:String>
@@ -1217,14 +1217,14 @@
     <sys:String x:Key="UsbRate.Driver.Missing">Falta</sys:String>
     <sys:String x:Key="UsbRate.Driver.Foreign">De otro programa</sys:String>
     <sys:String x:Key="UsbRate.Driver.Foreign.Note">Otro programa configuró este driver de una forma que OpTicX no conoce. Para no estropearla, aquí no se puede cambiar nada: quítalo con ese programa y pulsa Actualizar.</sys:String>
-    <sys:String x:Key="UsbRate.Driver.Get">Windows no puede cambiar los Hz por sí solo. Descarga hidusbf.zip de la página de su autor, sin descomprimirlo, y elígelo aquí. OpTicX comprueba que lleva la firma de Microsoft antes de usarlo.</sys:String>
+    <sys:String x:Key="UsbRate.Driver.Get">Windows no puede cambiar los Hz por sí solo: hace falta un driver pequeño. Pulsa «Descargar el driver» y OpTicX lo trae de la página de su autor y comprueba la firma de Microsoft. No hay que instalar ningún otro programa.</sys:String>
     <sys:String x:Key="UsbRate.Driver.Have">Se instala al cambiar los Hz de un dispositivo y se quita al deshacer el último.</sys:String>
     <sys:String x:Key="UsbRate.Build.NoPatch">Sin cambios en los drivers de Windows</sys:String>
     <sys:String x:Key="UsbRate.Build.K1">Modo de 1000 Hz para dispositivos lentos</sys:String>
     <sys:String x:Key="UsbRate.Build.K4">Modo de 2000 y 4000 Hz</sys:String>
     <sys:String x:Key="UsbRate.Build.K8">Modo de 4000 y 8000 Hz</sys:String>
     <sys:String x:Key="UsbRate.Integrity">La Integridad de memoria está activada, así que solo salen los Hz que no modifican Windows. Los demás exigen desactivarla, y eso quita protección al PC.</sys:String>
-    <sys:String x:Key="UsbRate.Download">Abrir la página del driver</sys:String>
+    <sys:String x:Key="UsbRate.Download">Descargar el driver</sys:String>
     <sys:String x:Key="UsbRate.Pick">Elegir hidusbf.zip</sys:String>
     <sys:String x:Key="UsbRate.Checking">Comprobando la firma…</sys:String>
     <sys:String x:Key="UsbRate.BadZip">Ese archivo no contiene un driver hidusbf firmado por Microsoft. No se ha usado nada.</sys:String>
@@ -1270,5 +1270,10 @@
     <sys:String x:Key="UsbRate.Error.foreign">Otro programa ya configuró este driver. Quítalo primero con ese programa.</sys:String>
     <sys:String x:Key="UsbRate.Error.still-used">El driver sigue instalado porque lo usa otro dispositivo: {0}. Quítale el filtro con el programa que se lo puso.</sys:String>
     <sys:String x:Key="UsbRate.Error.no-point">No se ha cambiado nada: Windows no pudo crear el punto de restauración. Activa «Protección del sistema» en Windows y vuelve a probar.</sys:String>
-    <sys:String x:Key="Help.UsbRate">Hacer que Windows lea más a menudo tu mando, ratón o teclado USB.|Descarga el driver de su página, elígelo aquí y cambia un solo dispositivo. Pruébalo y pulsa «Conservar».|Bueno: un mando o un ratón que pasa de 125 a 1000 Hz. Malo: cortes, dobles pulsaciones o un dispositivo que se desconecta: deshazlo.|El cambio vale para ese puerto USB. Si lo enchufas en otro, puede que tengas que repetirlo. Los modos que modifican Windows son de riesgo alto y no merecen la pena en un ratón que ya va a 1000 Hz.</sys:String>
+    <sys:String x:Key="Help.UsbRate">Hacer que Windows lea más a menudo tu mando, ratón o teclado USB.|Pulsa «Descargar el driver» y cambia un solo dispositivo. Pruébalo y pulsa «Conservar».|Bueno: un mando o un ratón que pasa de 125 a 1000 Hz. Malo: cortes, dobles pulsaciones o un dispositivo que se desconecta: deshazlo.|El cambio vale para ese puerto USB. Si lo enchufas en otro, puede que tengas que repetirlo. Los modos que modifican Windows son de riesgo alto y no merecen la pena en un ratón que ya va a 1000 Hz.</sys:String>
+    <sys:String x:Key="UsbRate.DownloadAgain">Descargar otra vez</sys:String>
+    <sys:String x:Key="UsbRate.Page">Ver su página</sys:String>
+    <sys:String x:Key="UsbRate.Downloading">Descargando el driver y comprobando la firma…</sys:String>
+    <sys:String x:Key="UsbRate.Offline">No se ha podido descargar. Comprueba tu conexión, o descarga hidusbf.zip desde su página y elígelo aquí.</sys:String>
+    <sys:String x:Key="UsbRate.Download.Confirm" xml:space="preserve">Se descargará hidusbf.zip (menos de 1 MB) de la página de su autor, SweetLow, en GitHub. No es de OpTicX ni de Microsoft.&#10;&#10;OpTicX solo lo acepta si lleva la firma de Microsoft, y no instala nada hasta que cambies los Hz de un dispositivo.&#10;&#10;¿Descargarlo?</sys:String>
 </ResourceDictionary>

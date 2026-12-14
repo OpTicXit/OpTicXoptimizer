@@ -160,7 +160,8 @@ namespace OpTicX.Engine.Engine
             Cores = CpuTopology.Read;
             if (Environment.Is64BitProcess && global::System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == global::System.Runtime.InteropServices.Architecture.X64)
                 UsbRates = new OpTicX.Engine.Tools.UsbRates(Registry, Commands, new UsbPorts(Registry), Path.Combine(Environment.SystemDirectory, "drivers", "hidusbf.sys"),
-                    Path.Combine(DataDir, "usb-driver"), UsbPorts.Inspect, () => UsbPorts.IntegrityOn(Registry), SecureDataDirectory.Ensure);
+                    Path.Combine(DataDir, "usb-driver"), UsbPorts.Inspect, () => UsbPorts.IntegrityOn(Registry), SecureDataDirectory.Ensure)
+                    { Fetch = () => OpTicX.Engine.Update.GitHubUpdateSource.Get(OpTicX.Engine.Tools.UsbRates.DriverZip, "application/octet-stream", 16 << 20) };
             if (Engine != null) Engine.BeforeUndo = t => { if (t.Id == "vbs-hvci-off" && UsbRates?.BlocksIntegrity() == true) throw new InvalidOperationException(OpTicX.Engine.Tools.UsbRates.IntegrityNeeded); };
             Frames = OpTicX.Engine.Tools.FrameMeter.FromWindows(Path.Combine(DataDir, "fps.txt"), SecureDataDirectory.Ensure);
             Latency = OpTicX.Engine.Tools.DriverLatency.FromWindows();

@@ -42,7 +42,7 @@ const ES = {
   "never.3": "Impedirte formatear el PC o arrancar desde un USB.",
   "never.4": "Tocar voltajes ni escribir en tu BIOS. Te explica los ajustes de la BIOS; los cambias tú.",
   "never.6": "Cambiar seguridad por una promesa: no quita el vaciado de la caché del disco, la recuperación de la gráfica ni los avisos de errores de hardware.",
-  "never.5": "Rastrearte. La app no tiene telemetría: contacta con GitHub para buscar actualizaciones.",
+  "never.5": "Rastrearte. La app no tiene telemetría: contacta con GitHub para buscar actualizaciones y para traer el driver USB si se lo pides.",
   "in.title": "Una app para todo el PC",
   "in.intro": "Cada cosa tiene su página, y «Revertir todo» está en la esquina de todas ellas.",
   "in.sample": "Pantallas de la app con datos de ejemplo.",
