@@ -17,7 +17,7 @@ namespace OpTicX.App
         AppOptions options;
         TrayIcon tray;
         System.Threading.EventWaitHandle showMe;
-        bool quitting;
+        bool quitting, software, drawingLost, telling;
 
         protected override void OnExit(ExitEventArgs e) { tray?.Dispose(); vm?.EndLive(); base.OnExit(e); }
         // Signing out must never be held back by a window that hides instead of closing.
@@ -26,12 +26,20 @@ namespace OpTicX.App
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+            software = e.Args.Contains(DrawingLoss.SoftwareArg);
+            // Any other thread: Windows closes the app, but the log says why.
+            AppDomain.CurrentDomain.UnhandledException += (s, a) => LogError("crash", a.ExceptionObject);
             // Last resort for an elevated app: log, tell the user, keep running.
             DispatcherUnhandledException += (s, a) =>
             {
-                vm?.Context?.Log?.Invoke("error | unhandled | " + a.Exception);
-                MessageBox.Show(TryFindResource("App.UnexpectedError") as string ?? a.Exception.Message, "OpTicXoptimizer", MessageBoxButton.OK, MessageBoxImage.Warning);
                 a.Handled = true;
+                if (drawingLost) return; // already on its way to a new start; every frame would report it again
+                LogError("unhandled", a.Exception);
+                if (DrawingLoss.Is(a.Exception)) { drawingLost = true; if (!software) { RestartWithoutGpu(); return; } }
+                if (telling) return; // one message at a time
+                telling = true;
+                try { MessageBox.Show(TryFindResource("App.UnexpectedError") as string ?? a.Exception.Message, "OpTicXoptimizer", MessageBoxButton.OK, MessageBoxImage.Warning); }
+                finally { telling = false; }
                 // No window yet (startup failed): staying alive would leave an invisible process per launch.
                 if (ShutdownMode != ShutdownMode.OnExplicitShutdown && !(MainWindow?.IsVisible ?? false) && tray?.Visible != true) Shutdown(1);
             };
@@ -45,22 +53,31 @@ namespace OpTicX.App
             var first = true;
             try { showMe = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, @"Local\OpTicXoptimizer-" + CopyId(), out first); }
             catch (Exception ex) when (ex is UnauthorizedAccessException || ex is System.Threading.WaitHandleCannotBeOpenedException) { } // the name is taken by something else: open as always
-            if (!first) { if (!e.Args.Contains(StartupTask.HiddenArg)) showMe.Set(); Shutdown(); return; }
+            // With --software the copy that lost the graphics card may still be closing: not a second window.
+            if (!first && !software) { if (!e.Args.Contains(StartupTask.HiddenArg)) showMe.Set(); Shutdown(); return; }
             options = new AppOptions(AppOptions.DefaultFile);
-            Draw(options.SoftwareDrawing);
+            Draw(software || options.SoftwareDrawing);
             var hidden = e.Args.Contains(StartupTask.HiddenArg);
             var intro = hidden ? null : new Views.IntroWindow();
             MainWindow = null; // the intro is not the app's window: dialogs and the startup-failure check use the real one
             // The catalog and system detection load in the background while the intro plays, so its spinner keeps turning.
             var context = System.Threading.Tasks.Task.Run(() => CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")));
+            // So does the state of every option: read on the window's own thread it froze the app for seconds, longer with a game running.
+            var readings = System.Threading.Tasks.Task.Run(async () =>
+            {
+                var c = await context;
+                try { c.Live?.End(); } catch (Exception ex) { LogError("live", ex); } // left over from a crash: put back before reading
+                return CatalogViewModel.ReadAll(c);
+            });
             async void Open()
             {
                 try
                 {
-                    try { await context; } catch { } // a failure surfaces below, through MainViewModel's load-error page
+                    System.Collections.Generic.IReadOnlyDictionary<string, TweakReading> read = null;
+                    try { read = await readings; } catch { } // a failure surfaces below, through MainViewModel's load-error page
                     vm = new MainViewModel(() => context.GetAwaiter().GetResult(), localizer,
                         msg => ConfirmDialog.Ask(MainWindow, msg, T("Dialog.Yes"), T("Dialog.No")),
-                        startSelfUpdate: StartSelfUpdate);
+                        startSelfUpdate: StartSelfUpdate, readings: read);
                     vm.Settings.Options = options;
                     vm.Settings.Startup = StartupTask.CreateDefault(System.Reflection.Assembly.GetExecutingAssembly().Location);
                     vm.Settings.SoftwareDrawingChanged = Draw;
@@ -101,6 +118,33 @@ namespace OpTicX.App
             if (hidden) { ShutdownMode = ShutdownMode.OnMainWindowClose; Open(); return; }
             intro.Finished += (s, a) => Open();
             intro.Show();
+        }
+
+        static void LogError(string kind, object error)
+        {
+            try { new FileLog(CliContext.DefaultLogFile, OpTicX.Engine.SystemAccess.SecureDataDirectory.Ensure).Write("error | " + kind + " | " + System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(3) + " | " + error); }
+            catch (Exception) { }
+        }
+
+        // WPF cannot draw again in this process once the graphics card fails it (a game can take all its memory): start over, drawing with the processor.
+        // Never in the middle of an operation: it finishes first, the window just stays still.
+        void RestartWithoutGpu()
+        {
+            var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+            t.Tick += (s, a) =>
+            {
+                if (vm?.IsBusy == true) return;
+                t.Stop();
+                try
+                {
+                    vm?.EndLive();
+                    tray?.Dispose();
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(System.Reflection.Assembly.GetExecutingAssembly().Location, DrawingLoss.SoftwareArg) { UseShellExecute = false })?.Dispose();
+                }
+                catch (Exception ex) { LogError("restart", ex); }
+                System.Diagnostics.Process.GetCurrentProcess().Kill(); // a normal close would draw
+            };
+            t.Start();
         }
 
         static void Draw(bool software) => System.Windows.Media.RenderOptions.ProcessRenderMode = software ? System.Windows.Interop.RenderMode.SoftwareOnly : System.Windows.Interop.RenderMode.Default;

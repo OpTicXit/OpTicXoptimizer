@@ -154,6 +154,63 @@ public class CatalogViewModelTests : IDisposable
         Assert.DoesNotContain("build", Row(d).IncompatibleReason ?? "");
     }
 
+    // Startup: the states are read off the window's thread, and building the catalog must not read them a second time.
+    [Fact]
+    public void ReadAll_GivesTheFirstView_WithoutReadingAgain()
+    {
+        var on = Def("a", "A", "A"); var off = Def("b", "B", "B"); var not = Def("c", "C", "C"); var late = Def("d", "D", "D");
+        fakes["a"].Value = fakes["a"].AppliedValue;
+        compatible["c"] = false;
+        var ctx = Ctx(on, off, not);
+        var read = CatalogViewModel.ReadAll(ctx);
+        Assert.Equal(new[] { RowStatus.Applied, RowStatus.NotApplied, RowStatus.NotCompatible }, new[] { "a", "b", "c" }.Select(i => read[i].Status));
+        fakes["a"].Value = "7"; // would show if the rows read for themselves
+        ctx.Catalog.Tweaks.Add(late); // no reading for it: read on the spot
+        var c = new CatalogViewModel(ctx, loc, runner, null, read);
+        Assert.Equal(new[] { RowStatus.Applied, RowStatus.NotApplied, RowStatus.NotCompatible, RowStatus.NotApplied }, c.Rows.Select(r => r.Status));
+        c.RefreshAll.Execute(null);
+        Assert.Equal(RowStatus.NotApplied, c.Rows[0].Status);
+    }
+
+    [Fact]
+    public void ReadAll_AFailedRead_MarksOnlyThatRow()
+    {
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(backup.MachineFile, "{");
+        var bad = Def("a", "A", "A"); var fine = Def("b", "B", "B");
+        fakes["b"].Value = fakes["b"].AppliedValue; // applied: no need to look at the broken backup
+        var ctx = Ctx(bad, fine);
+        var c = new CatalogViewModel(ctx, loc, runner, null, CatalogViewModel.ReadAll(ctx));
+        Assert.Equal(new[] { RowStatus.Error, RowStatus.Applied }, c.Rows.Select(r => r.Status));
+        Assert.True(c.Rows[0].HasError);
+        Assert.Contains(log, l => l.Contains("error | a"));
+    }
+
+    class SlowOnce : OpTicX.Engine.SystemAccess.ICommandRunner
+    {
+        int calls;
+        public OpTicX.Engine.SystemAccess.CommandResult Run(string exe, string args) =>
+            ++calls == 1 ? throw new TimeoutException() : new OpTicX.Engine.SystemAccess.CommandResult { Output = "ok" };
+    }
+
+    [Fact]
+    public void PowerShellListing_ATimeoutIsNotRemembered()
+    {
+        var cmd = new SlowOnce();
+        Assert.Throws<TimeoutException>(() => PowerShellCache.Listing(cmd, "x"));
+        Assert.Equal("ok", PowerShellCache.Listing(cmd, "x").Output);
+    }
+
+    [Fact]
+    public void DrawingLoss_OnlyTheRenderThreadFailure()
+    {
+        var lost = new System.Runtime.InteropServices.COMException("x", unchecked((int)0x88980406));
+        Assert.True(DrawingLoss.Is(lost));
+        Assert.True(DrawingLoss.Is(new InvalidOperationException("y", lost)));
+        Assert.False(DrawingLoss.Is(new System.Runtime.InteropServices.COMException("x", unchecked((int)0x80004005))));
+        Assert.False(DrawingLoss.Is(new InvalidOperationException("y")));
+    }
+
     [Fact]
     public void RefreshAll_DropsCachedPowerShellListings()
     {

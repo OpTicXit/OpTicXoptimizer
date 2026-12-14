@@ -91,6 +91,7 @@ namespace OpTicX.App.ViewModels
         {
             var chosen = items.Where(i => i.IsChecked).ToList();
             var res = new ReviewResult();
+            System.Collections.Generic.List<TweakReading> read = null;
             await runner.RunAsync(() =>
             {
                 Action<string> log = ctx.Log ?? (s => { });
@@ -131,9 +132,10 @@ namespace OpTicX.App.ViewModels
                     openFile(notesPath);
                 }
                 catch (Exception e) { log("error | notes | " + e.Message); res.Errors.Add("notes: " + e.Message); }
+                read = items.Select(i => TweakRowViewModel.Read(ctx, i.Row.Tweak)).ToList(); // takes seconds: not on the window's thread
             });
             // Back on the caller's (UI) thread: row status changes refresh bound views.
-            foreach (var r in items.Select(i => i.Row)) r.Refresh();
+            for (var i = 0; i < items.Count; i++) if (read != null) items[i].Row.Show(read[i]); else items[i].Row.Refresh();
             ctx.Activity?.Append(ActivityKind.ProfileChange, Profile, res.Errors.Count == 0, res.Applied + " aplicadas, " + res.Reverted + " revertidas");
             Result = res;
         }

@@ -333,3 +333,9 @@ Antes: punto de restauración, y otro ratón o teclado a mano por si el que prue
 1. **Perfiles:** el perfil en uso dice «Ya aplicado», sin botón para activarlo. «Personalizar» sigue abriendo su revisión.
 2. Actualiza a una versión que **no cambia** tu perfil: la app se abre en Inicio, con el aviso de la versión nueva.
 3. Actualiza a una que **sí lo cambia**: se abre la revisión con lo que falta aplicar. La primera actualización a la 0.9.2 nunca la abre.
+
+## 27. Arranque (siguiente versión a la 0.9.2)
+
+1. **En reposo**: tras la animación la ventana sale y responde al momento, sin «No responde».
+2. **Con un juego abierto** (pantalla completa y ventana sin bordes): la app abre, se puede usar y el juego sigue.
+3. **Fallo de la gráfica** con la app abierta (Win+Ctrl+Mayús+B reinicia el driver): la app sigue o se vuelve a abrir sola, sin avisos en cadena. `log.txt` dice `error | unhandled` o `error | crash` si algo falló.

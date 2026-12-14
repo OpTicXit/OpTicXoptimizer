@@ -1,4 +1,7 @@
 using System;
+using System.Threading.Tasks;
+using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
@@ -28,13 +31,13 @@ namespace OpTicX.App.ViewModels
         string profileFilter;
         string categoryFilter;
 
-        public CatalogViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm = null)
+        public CatalogViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm = null, IReadOnlyDictionary<string, TweakReading> readings = null)
         {
             Localizer = loc;
             ProfileOptions = new[] { new ProfileOption { LabelKey = "Cat.ProfileAll" } }
                 .Concat(CatalogValidator.KnownProfiles.Select(p => new ProfileOption { Id = p, LabelKey = "Profile." + p })).ToList();
             Categories = ctx.Catalog.Tweaks.Select(t => t.Category).Where(c => c != null && c != HiddenCategory).Distinct().ToList();
-            Rows = new ObservableCollection<TweakRowViewModel>(ctx.Catalog.Tweaks.Select(t => new TweakRowViewModel(t, ctx, loc, runner, confirm)));
+            Rows = new ObservableCollection<TweakRowViewModel>(ctx.Catalog.Tweaks.Select(t => new TweakRowViewModel(t, ctx, loc, runner, confirm, readings != null && readings.TryGetValue(t.Id ?? "", out var r) ? r : null)));
             view = new ListCollectionView(Rows) { Filter = Matches };
             view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(TweakRowViewModel.Category)));
             view.SortDescriptions.Add(new SortDescription(nameof(TweakRowViewModel.Category), ListSortDirection.Ascending));
@@ -52,6 +55,18 @@ namespace OpTicX.App.ViewModels
             // Clicking the active category again clears it.
             SetCategory = new RelayCommand(c => CategoryFilter = (string)c == categoryFilter ? null : (string)c);
             SetLanguage = new RelayCommand(l => loc.Language = (string)l);
+        }
+
+        /// <summary>The state of every option, for the first view: the app reads it while the intro plays. It takes seconds, some of them start PowerShell.
+        /// A few at a time: one by one it adds up, all at once would stall a game that is running.</summary>
+        public static IReadOnlyDictionary<string, TweakReading> ReadAll(CliContext ctx)
+        {
+            var all = new ConcurrentDictionary<string, TweakReading>();
+            // One of each category in turn: neighbours often wait for the same PowerShell listing.
+            var mixed = ctx.Catalog.Tweaks.Where(t => t.Id != null).GroupBy(t => t.Category).SelectMany(g => g.Select((t, i) => (t, i))).OrderBy(x => x.i).Select(x => x.t);
+            Parallel.ForEach(Partitioner.Create(mixed, EnumerablePartitionerOptions.NoBuffering),
+                new ParallelOptions { MaxDegreeOfParallelism = 4 }, t => all[t.Id] = TweakRowViewModel.Read(ctx, t));
+            return all;
         }
 
         public Localizer Localizer { get; }

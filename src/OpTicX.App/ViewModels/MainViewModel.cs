@@ -43,8 +43,9 @@ namespace OpTicX.App.ViewModels
 
         public MainViewModel(Func<CliContext> loadContext, Localizer localizer, Func<string, bool> confirm = null, Func<LiveReadings> liveFactory = null, string userName = null,
             Func<UpdateChecker> updateChecker = null, Func<AvailableUpdate, string> stageUpdate = null, Action<string> startSelfUpdate = null,
-            Func<CliContext, Version, string, ReapplyResult> reapply = null)
+            Func<CliContext, Version, string, ReapplyResult> reapply = null, IReadOnlyDictionary<string, TweakReading> readings = null)
         {
+            this.readings = readings;
             this.confirm = confirm;
             this.reapply = reapply ?? ProfileReapply.Run;
             this.userName = userName ?? Environment.UserName;
@@ -102,6 +103,8 @@ namespace OpTicX.App.ViewModels
             if (IsLoaded && GuideViewModel.ShouldShow(guideMarker)) { if (Welcome == null) Guide.Open(); else guideAfterWelcome = true; }
         }
 
+        readonly IReadOnlyDictionary<string, TweakReading> readings; // read before the window opened
+        public bool IsBusy => runner.IsBusy;
         bool guideAfterWelcome;
         readonly string userDir;
         public NewsViewModel News { get; }
@@ -416,7 +419,7 @@ namespace OpTicX.App.ViewModels
 
         CatalogViewModel BuildCatalog()
         {
-            var c = new CatalogViewModel(Context, Localizer, runner, confirm);
+            var c = new CatalogViewModel(Context, Localizer, runner, confirm, readings);
             foreach (var r in c.Rows)
                 r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status)) { Raise(nameof(State)); Raise(nameof(NotificationCount)); RaiseStatus(); } };
             return c;

@@ -11,6 +11,8 @@ namespace OpTicX.App.ViewModels
 {
     public enum RowStatus { Applied, NotApplied, Partial, RevertedByWindows, NotCompatible, Error }
 
+    public class TweakReading { public RowStatus Status; public string Error; }
+
     public class TweakRowViewModel : ObservableObject
     {
         readonly CliContext ctx;
@@ -21,7 +23,7 @@ namespace OpTicX.App.ViewModels
         bool isExpanded;
         readonly Func<string, bool> confirm;
 
-        public TweakRowViewModel(TweakDefinition tweak, CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm = null)
+        public TweakRowViewModel(TweakDefinition tweak, CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm = null, TweakReading reading = null)
         {
             this.confirm = confirm;
             Tweak = tweak; this.ctx = ctx; this.loc = loc; this.runner = runner;
@@ -32,7 +34,7 @@ namespace OpTicX.App.ViewModels
             runner.PropertyChanged += (s, e) => { toggle.RaiseCanExecuteChanged(); revert.RaiseCanExecuteChanged(); restore.RaiseCanExecuteChanged(); };
             OpenSource = new RelayCommand(_ => OpenFirstSource(), _ => tweak.Sources != null && tweak.Sources.Count > 0);
             loc.LanguageChanged += (s, e) => { Raise(nameof(Name)); Raise(nameof(Does)); Raise(nameof(Tradeoff)); Raise(nameof(Benefit)); Raise(nameof(ProfilesText)); Raise(nameof(NotCompatibleText)); Raise(nameof(ReasonLine)); };
-            Refresh();
+            Show(reading ?? Read(ctx, tweak));
         }
 
         // After an operation on this row ends.
@@ -79,27 +81,36 @@ namespace OpTicX.App.ViewModels
 
         bool CanAct => !IsInfo && status != RowStatus.NotCompatible;
 
-        // Re-reads the state; a read failure (e.g. a corrupt backup file) marks only this row as Error.
-        public void Refresh()
+        // Reads the state without touching the window, so it can run on any thread; a read failure (e.g. a corrupt backup file) marks only this row.
+        public static TweakReading Read(CliContext ctx, TweakDefinition t)
         {
             try
             {
-                var state = ctx.Engine.Detect(Tweak);
-                ErrorMessage = null;
-                IncompatibleReason = state == TweakState.NotCompatible ? Reason() : null;
-                Raise(nameof(IncompatibleReason)); Raise(nameof(ReasonLine));
-                Status = state == TweakState.NotCompatible ? RowStatus.NotCompatible
+                var state = ctx.Engine.Detect(t);
+                return new TweakReading
+                {
+                    Status = state == TweakState.NotCompatible ? RowStatus.NotCompatible
                                         // DNS providers share their saved originals, so a saved value says nothing about this one.
-                    : (state == TweakState.NotApplied || state == TweakState.Partial) && Tweak.Category != CatalogViewModel.HiddenCategory && ctx.Engine.HasOriginals(Tweak) ? RowStatus.RevertedByWindows
+                    : (state == TweakState.NotApplied || state == TweakState.Partial) && t.Category != CatalogViewModel.HiddenCategory && ctx.Engine.HasOriginals(t) ? RowStatus.RevertedByWindows
                     : state == TweakState.Applied ? RowStatus.Applied
-                    : state == TweakState.Partial ? RowStatus.Partial : RowStatus.NotApplied;
+                    : state == TweakState.Partial ? RowStatus.Partial : RowStatus.NotApplied,
+                };
             }
-            catch (Exception e)
+            catch (Exception e) { return new TweakReading { Status = RowStatus.Error, Error = e.Message }; }
+        }
+
+        public void Refresh() => Show(Read(ctx, Tweak));
+
+        public void Show(TweakReading r)
+        {
+            if (r.Error != null) ctx.Log?.Invoke("error | " + Tweak.Id + " | " + r.Error);
+            else
             {
-                ctx.Log?.Invoke("error | " + Tweak.Id + " | " + e.Message);
-                ErrorMessage = e.Message;
-                Status = RowStatus.Error;
+                IncompatibleReason = r.Status == RowStatus.NotCompatible ? Reason() : null;
+                Raise(nameof(IncompatibleReason)); Raise(nameof(ReasonLine));
             }
+            ErrorMessage = r.Error;
+            Status = r.Status;
         }
 
         // Actions always run; only toggles revert when on.

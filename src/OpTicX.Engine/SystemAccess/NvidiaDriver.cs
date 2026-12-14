@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
 namespace OpTicX.Engine.SystemAccess
@@ -33,10 +34,32 @@ namespace OpTicX.Engine.SystemAccess
             }
         }
 
-        public uint? Get(uint id) { uint? v = null; Session((s, p) => v = Read(s, p, id)); return v; }
+        // Opening a session loads every driver profile (about 0.2 s), so one session reads all the settings OpTicX knows and serves the reads that follow.
+        static readonly TimeSpan Fresh = TimeSpan.FromSeconds(3);
+        readonly Dictionary<uint, uint?> known = new Dictionary<uint, uint?>();
+        DateTime knownAt;
+
+        public uint? Get(uint id)
+        {
+            lock (gate)
+            {
+                if (DateTime.UtcNow - knownAt < Fresh && known.TryGetValue(id, out var k)) return k;
+                known.Clear();
+                uint? v = null;
+                Session((s, p) =>
+                {
+                    v = Read(s, p, id);
+                    foreach (var other in Changes.NvidiaSettingChange.Ids.Values)
+                        try { known[other] = Read(s, p, other); } catch (InvalidOperationException) { } // its own Get reports it
+                });
+                knownAt = DateTime.UtcNow;
+                return v;
+            }
+        }
 
         public void Set(uint id, uint? value) => Session((s, p) =>
         {
+            known.Clear();
             Write(s, p, id, value);
             Check(Fn<One>(0xfcbc7e14)(s), "save");
         });
