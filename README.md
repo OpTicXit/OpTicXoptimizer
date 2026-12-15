@@ -11,7 +11,7 @@ Nada que te deje el PC inseguro sin avisarte. **Es gratis**: sin pagos, sin susc
 ![.NET Framework 4.8](https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?logo=dotnet&logoColor=white)
 ![AME Wizard](https://img.shields.io/badge/instalaci%C3%B3n-AME%20Wizard-ff6b35)
 ![Estado](https://img.shields.io/badge/estado-en%20desarrollo-yellow)
-![Tests](https://img.shields.io/badge/tests-1426%20pasando-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1443%20pasando-brightgreen)
 ![Idiomas](https://img.shields.io/badge/idiomas-ES%20%7C%20EN-blue)
 
 **Español** · [English](README.en.md)

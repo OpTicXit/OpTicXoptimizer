@@ -340,7 +340,7 @@ Antes: punto de restauración, y otro ratón o teclado a mano por si el que prue
 2. **Con un juego abierto** (pantalla completa y ventana sin bordes): la app abre, se puede usar y el juego sigue.
 3. **Fallo de la gráfica** con la app abierta (Win+Ctrl+Mayús+B reinicia el driver): la app sigue o se vuelve a abrir sola, sin avisos en cadena. `log.txt` dice `error | unhandled` o `error | crash` si algo falló.
 
-## 28. Programas instalados
+## 28. Programas instalados (0.9.4)
 
 1. **Programas → Instalados**: sale la lista en unos segundos; Visual C++, .NET, Edge y los drivers aparecen bloqueados con su motivo.
 2. Desinstala un programa pequeño (por ejemplo 7-Zip): se abre su desinstalador; al terminar sale «Restos de …» con casillas. Desmarca uno, pulsa «Borrar restos»: lo marcado va a la Papelera y la copia del registro queda en `C:\ProgramData\OpTicXoptimizer\uninstall`.
