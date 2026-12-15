@@ -700,7 +700,7 @@
     <sys:String x:Key="Tool.Privacy">Limita lo que Windows envía, busca y te muestra. Son las mismas opciones del Catálogo, juntas.</sys:String>
     <sys:String x:Key="Tool.Debloat">Quita apps que vienen con Windows y elige qué se abre al encender el PC.</sys:String>
     <sys:String x:Key="Tool.Services">Programas que Windows mantiene en segundo plano. Los que necesita para funcionar están bloqueados. Apagar uno que ya está parado no mejora nada.</sys:String>
-    <sys:String x:Key="Tool.Programs">Instala programas conocidos desde winget, el instalador de Microsoft, que comprueba cada descarga.</sys:String>
+    <sys:String x:Key="Tool.Programs">Instala programas conocidos con winget o revisa todo lo que tienes instalado y quítalo sin dejar restos.</sys:String>
     <sys:String x:Key="Tool.Cleanup">Primero se calcula; luego eliges qué borrar. No toca Descargas, documentos ni datos del navegador. Es lo único de OpTicX que no se puede deshacer.</sys:String>
     <sys:String x:Key="Tool.Repairs">Devuelve partes de Windows a su estado normal cuando algo falla.</sys:String>
     <sys:String x:Key="Tool.Diagnostics">Solo lee: errores recientes, discos, controladores y precisión del temporizador.</sys:String>
@@ -771,6 +771,41 @@
     <sys:String x:Key="Programs.Group.tools">Utilidades</sys:String>
     <sys:String x:Key="Programs.Group.hardware">Hardware</sys:String>
     <sys:String x:Key="Programs.Group.runtimes">Componentes para juegos y programas</sys:String>
+    <sys:String x:Key="Tool.Filter.catalog">Instalar</sys:String>
+    <sys:String x:Key="Tool.Filter.installed">Instalados</sys:String>
+    <sys:String x:Key="Programs.Reading">Leyendo los programas instalados…</sys:String>
+    <sys:String x:Key="Programs.InstalledCount">{0} programas instalados</sys:String>
+    <sys:String x:Key="Programs.StoreApp">App de la Microsoft Store</sys:String>
+    <sys:String x:Key="Programs.Uninstall">Desinstalar</sys:String>
+    <sys:String x:Key="Programs.FindLeftovers">Buscar restos</sys:String>
+    <sys:String x:Key="Programs.Force">Borrado forzado</sys:String>
+    <sys:String x:Key="Programs.StillThere">Windows todavía lo tiene en la lista. Si su desinstalador sigue abierto, termínalo y pulsa «Buscar restos». Si falló, puedes usar el borrado forzado.</sys:String>
+    <sys:String x:Key="Programs.NoUninstaller">Su desinstalador no está en el PC. Solo se puede quitar con el borrado forzado.</sys:String>
+    <sys:String x:Key="Programs.Guard.Shared">Otros programas o Windows lo necesitan. OpTicX no lo quita.</sys:String>
+    <sys:String x:Key="Programs.Guard.Driver">Es un controlador. Gestiónalo desde la página Drivers.</sys:String>
+    <sys:String x:Key="Programs.Guard.Store">La Store, Xbox o Windows lo necesitan. OpTicX no lo quita.</sys:String>
+    <sys:String x:Key="Programs.Guard.Nothing">Windows no indica ni su desinstalador ni su carpeta, así que no hay nada seguro que quitar.</sys:String>
+    <sys:String x:Key="Programs.UninstallConfirm" xml:space="preserve">Se abrirá el desinstalador de {0}. Sigue sus pasos.&#10;&#10;Cuando termine, OpTicX buscará los restos y te los enseñará antes de borrar nada.</sys:String>
+    <sys:String x:Key="Programs.Uninstalling">Desinstalando {0}. Sigue los pasos de su ventana.</sys:String>
+    <sys:String x:Key="Programs.ForceConfirm" xml:space="preserve">Borrado forzado de {0}&#10;&#10;Se salta su desinstalador y se van directamente a por sus carpetas, claves del registro, servicios y tareas.&#10;&#10;Ventaja: quita programas con el desinstalador roto o que ya no existe.&#10;Inconveniente: el programa no puede deshacer sus propios ajustes en Windows (extensiones, controladores, asociaciones de archivos), y algunos pueden quedar a medias.&#10;&#10;Antes de borrar verás la lista. Las carpetas irán a la Papelera y las claves se guardarán en una copia.</sys:String>
+    <sys:String x:Key="Programs.Searching">Buscando restos…</sys:String>
+    <sys:String x:Key="Programs.LeftoversOf">Restos de {0}</sys:String>
+    <sys:String x:Key="Programs.NoLeftovers">No ha quedado nada.</sys:String>
+    <sys:String x:Key="Programs.Kind.folder">Carpeta: va a la Papelera</sys:String>
+    <sys:String x:Key="Programs.Kind.file">Acceso directo: va a la Papelera</sys:String>
+    <sys:String x:Key="Programs.Kind.key">Clave del registro: se guarda una copia antes</sys:String>
+    <sys:String x:Key="Programs.Kind.service">Servicio: se guarda una copia antes</sys:String>
+    <sys:String x:Key="Programs.Kind.task">Tarea programada: se guarda una copia antes</sys:String>
+    <sys:String x:Key="Programs.Clean">{0} se ha quitado sin dejar restos.</sys:String>
+    <sys:String x:Key="Programs.Found">Han quedado {0} restos. Desmarca lo que quieras conservar y pulsa «Borrar restos».</sys:String>
+    <sys:String x:Key="Programs.RemoveLeftovers">Borrar restos</sys:String>
+    <sys:String x:Key="Programs.Back">Volver</sys:String>
+    <sys:String x:Key="Programs.More">…y {0} más</sys:String>
+    <sys:String x:Key="Programs.RemoveConfirm" xml:space="preserve">Se borrarán estos restos de {0}:&#10;&#10;{1}&#10;&#10;Las carpetas van a la Papelera. Las claves, servicios y tareas se guardan antes en una copia.</sys:String>
+    <sys:String x:Key="Programs.Removing">Borrando restos…</sys:String>
+    <sys:String x:Key="Programs.Removed">Hecho: {0} restos borrados.</sys:String>
+    <sys:String x:Key="Programs.RemovedSome">Borrados {0}. {1} no se pudieron borrar (quizá están en uso; reinicia y vuelve a probar): {2}.</sys:String>
+    <sys:String x:Key="Programs.Copy">Copia de lo borrado del registro en {0}.</sys:String>
     <sys:String x:Key="Clean.Run">Borrar lo marcado</sys:String>
     <sys:String x:Key="Clean.Scan">Calcular otra vez</sys:String>
     <sys:String x:Key="Clean.Scanning">Calculando…</sys:String>

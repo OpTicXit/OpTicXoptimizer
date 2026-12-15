@@ -2829,6 +2829,8 @@ OpTicX solo los explica; nunca escribe en la BIOS.
 
 Instala con winget, que comprueba cada descarga. Detecta lo que ya está instalado y enlaza la página oficial.
 
+**Instalados.** La segunda pestaña lista todos los programas del PC: los clásicos (lista de desinstalación de Windows, 64 y 32 bits y del usuario) y las apps de la Store. «Desinstalar» abre el desinstalador del propio programa; al terminar, OpTicX busca sus restos (carpetas con su nombre o el de su editor, accesos directos que apuntan a su carpeta, claves del registro, servicios y tareas programadas) y los enseña con casillas antes de borrar nada. Las carpetas y accesos directos van a la Papelera; las claves, servicios y tareas se guardan antes en `C:\ProgramData\OpTicXoptimizer\uninstall`. Si el desinstalador falta o falla, el **borrado forzado** se lo salta y va directo a los restos, con un aviso de sus pros y contras. No se pueden quitar Visual C++, .NET, DirectX, Edge, WebView2, los controladores, OpTicX ni las apps de la Store que necesitan la Store, Xbox o Windows; nunca se propone una carpeta o clave del sistema.
+
 | Grupo | Programa | Editor | Id. de winget | Para qué |
 |---|---|---|---|---|
 | Navegadores | Firefox | Mozilla | `Mozilla.Firefox` | Navegador independiente, con buena protección contra el rastreo. |

@@ -184,12 +184,31 @@ namespace OpTicX.App.ViewModels
         readonly Dictionary<string, string> results = new Dictionary<string, string>(); // "" = installed now
         HashSet<string> installed = new HashSet<string>();
 
+        // Installed tab: what Windows lists, the program being cleaned and the leftovers the user unticked.
+        IReadOnlyList<InstalledApp> apps;
+        readonly HashSet<string> noUninstaller = new HashSet<string>(), stillThere = new HashSet<string>();
+        readonly HashSet<string> dropped = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        InstalledApp cleaning;
+        IReadOnlyList<Leftover> leftovers = new Leftover[0];
+
         public ProgramsViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm, Action<string> openUrl)
-            : base(Page.Programs, "Optimize", loc, runner, confirm) { this.ctx = ctx; this.openUrl = openUrl; }
+            : base(Page.Programs, "Optimize", loc, runner, confirm, ctx.Uninstaller != null ? new[] { "catalog", "installed" } : new string[0])
+        {
+            this.ctx = ctx; this.openUrl = openUrl;
+            PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName != nameof(Filter)) return;
+                Raise(nameof(Actions));
+                if (Filter == "installed" && apps == null) ReadApps();
+            };
+        }
 
         bool Available => ctx.Winget?.Available == true;
+        bool OnInstalled => Filter == "installed";
         public override bool HasSearch => true;
-        public override IReadOnlyList<ToolAction> Actions => Available ? new[] { Act("Programs.Install", Install, true), Act("Tool.Refresh", Load) } : new ToolAction[0];
+        public override IReadOnlyList<ToolAction> Actions =>
+            OnInstalled ? (cleaning != null ? new[] { Act("Programs.RemoveLeftovers", RemoveLeftovers, true), Act("Programs.Back", Back) } : new[] { Act("Tool.Refresh", ReadApps) })
+            : Available ? new[] { Act("Programs.Install", Install, true), Act("Tool.Refresh", Load) } : new ToolAction[0];
 
         protected override void Load()
         {
@@ -199,6 +218,7 @@ namespace OpTicX.App.ViewModels
 
         protected override IEnumerable<ToolRow> Build()
         {
+            if (OnInstalled) { foreach (var r in BuildInstalled()) yield return r; yield break; }
             foreach (var g in Groups)
             {
                 var rows = (ctx.Programs?.Items ?? new List<ProgramItem>()).Where(p => p.Group == g && Matches(p.Name, p.Publisher, Loc.Pick(p.What))).ToList();
@@ -238,6 +258,117 @@ namespace OpTicX.App.ViewModels
                     ctx.Activity?.Append(ActivityKind.Apply, p.Name, err == null, err);
                 }
             }, () => Message = failed == 0 ? T("Programs.Done") : T("Programs.SomeFailed", failed));
+        }
+        void ReadApps() => Run(T("Programs.Reading"), () =>
+        {
+            apps = ctx.Uninstaller.List();
+            noUninstaller.Clear();
+            foreach (var a in apps) if (!a.Store && a.Guard == null && ctx.Uninstaller.Command(a) == null) noUninstaller.Add(a.Id);
+        });
+
+        IEnumerable<ToolRow> BuildInstalled()
+        {
+            if (cleaning != null)
+            {
+                yield return new ToolRow { IsHeader = true, Title = T("Programs.LeftoversOf", cleaning.Name) };
+                if (leftovers.Count == 0) yield return new ToolRow { Id = "none", Title = T("Programs.NoLeftovers") };
+                foreach (var l in leftovers)
+                    yield return new ToolRow
+                    {
+                        Id = l.Path, Title = l.Path, Detail = T("Programs.Kind." + l.Kind), HasCheck = true, IsChecked = !dropped.Contains(l.Path),
+                        CheckedChanged = x => { if (x.IsChecked) dropped.Remove(l.Path); else dropped.Add(l.Path); },
+                    };
+                yield break;
+            }
+            if (apps == null) yield break;
+            var shown = apps.Where(a => Matches(a.Name, a.Publisher)).ToList();
+            yield return new ToolRow { IsHeader = true, Title = T("Programs.InstalledCount", shown.Count) };
+            foreach (var a in shown)
+            {
+                var details = new[] { a.Publisher, a.Version, a.Bytes > 0 ? (a.Bytes / 1048576.0).ToString(a.Bytes < 10485760 ? "0.0" : "0", CultureInfo.CurrentCulture) + " MB" : null, a.Date?.ToString("d", CultureInfo.CurrentCulture) };
+                var acts = new List<ToolAction>();
+                if (a.Guard == null)
+                {
+                    if (!noUninstaller.Contains(a.Id)) acts.Add(Act("Programs.Uninstall", () => Uninstall(a)));
+                    if (stillThere.Contains(a.Id)) acts.Add(Act("Programs.FindLeftovers", () => Find(a, false)));
+                    if (!a.Store && (noUninstaller.Contains(a.Id) || stillThere.Contains(a.Id))) acts.Add(Act("Programs.Force", () => Find(a, true)));
+                }
+                yield return new ToolRow
+                {
+                    Id = a.Id, Title = a.Name, Detail = string.Join(" · ", details.Where(d => !string.IsNullOrEmpty(d))), Locked = a.Guard != null,
+                    Note = a.Store ? T("Programs.StoreApp") : "",
+                    Warning = a.Guard != null ? T(a.Guard) : stillThere.Contains(a.Id) ? T("Programs.StillThere") : noUninstaller.Contains(a.Id) ? T("Programs.NoUninstaller") : "",
+                    Actions = acts,
+                };
+            }
+        }
+
+        void Uninstall(InstalledApp a)
+        {
+            if (!Ask(T("Programs.UninstallConfirm", a.Name))) return;
+            string err = null; var still = false;
+            Run(T("Programs.Uninstalling", a.Name), () =>
+            {
+                try { err = ctx.Uninstaller.RunUninstaller(a); still = ctx.Uninstaller.StillListed(a); }
+                finally { ctx.Log?.Invoke((err == null ? "uninstall | " : "error | ") + a.Name + " | " + (err ?? "ok")); ctx.Activity?.Append(ActivityKind.Revert, a.Name, err == null && !still, err); }
+                if (!still) Scan(a);
+            }, () =>
+            {
+                if (still) { stillThere.Add(a.Id); Message = T("Programs.StillThere"); return; }
+                stillThere.Remove(a.Id); Shown(a);
+            });
+        }
+
+        // Without the uninstaller (none, broken, or it did not finish): only the leftovers, which then include its entry in Windows' list.
+        void Find(InstalledApp a, bool force)
+        {
+            if (force && !Ask(T("Programs.ForceConfirm", a.Name))) return;
+            var still = false;
+            Run(T("Programs.Searching"), () =>
+            {
+                still = ctx.Uninstaller.StillListed(a);
+                if (!still || force) Scan(a);
+            }, () =>
+            {
+                if (still && !force) { Message = T("Programs.StillThere"); return; }
+                Shown(a);
+            });
+        }
+
+        void Scan(InstalledApp a) { leftovers = ctx.Uninstaller.Leftovers(a); cleaning = a; dropped.Clear(); }
+
+        void Shown(InstalledApp a)
+        {
+            Raise(nameof(Actions));
+            Message = leftovers.Count == 0 ? T("Programs.Clean", a.Name) : T("Programs.Found", leftovers.Count);
+        }
+
+        void Back() { cleaning = null; leftovers = new Leftover[0]; Raise(nameof(Actions)); Message = ""; Render(); }
+
+        void RemoveLeftovers()
+        {
+            var a = cleaning;
+            var chosen = leftovers.Where(l => !dropped.Contains(l.Path)).ToList();
+            if (chosen.Count == 0) { Back(); return; }
+            var list = string.Join("\n", chosen.Take(12).Select(l => "• " + l.Path)) + (chosen.Count > 12 ? "\n" + T("Programs.More", chosen.Count - 12) : "");
+            if (!Ask(T("Programs.RemoveConfirm", a.Name, list))) return;
+            RemoveResult res = null;
+            Run(T("Programs.Removing"), () =>
+            {
+                try { res = ctx.Uninstaller.Remove(a, chosen, DateTime.Now); }
+                finally
+                {
+                    ctx.Log?.Invoke((res?.Failed.Count == 0 ? "leftovers | " : "error | ") + a.Name + " | " + (res == null ? "failed" : res.Removed + " removed, " + res.Failed.Count + " failed, copy " + res.Backup));
+                    ctx.Activity?.Append(ActivityKind.Revert, a.Name, res?.Failed.Count == 0, res == null ? null : string.Join(", ", res.Failed));
+                }
+                apps = ctx.Uninstaller.List();
+                stillThere.Remove(a.Id);
+            }, () =>
+            {
+                cleaning = null; leftovers = new Leftover[0]; Raise(nameof(Actions));
+                var copy = res.Backup == null ? "" : " " + T("Programs.Copy", res.Backup);
+                Message = (res.Failed.Count == 0 ? T("Programs.Removed", res.Removed) : T("Programs.RemovedSome", res.Removed, res.Failed.Count, string.Join(", ", res.Failed.Take(3)))) + copy;
+            });
         }
     }
 

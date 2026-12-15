@@ -700,7 +700,7 @@
     <sys:String x:Key="Tool.Privacy">Limit what Windows sends, searches and shows you. The same options as in the Catalog, together.</sys:String>
     <sys:String x:Key="Tool.Debloat">Remove apps that come with Windows and choose what opens when the PC starts.</sys:String>
     <sys:String x:Key="Tool.Services">Programs Windows keeps in the background. The ones it needs are locked. Turning off one that is already stopped improves nothing.</sys:String>
-    <sys:String x:Key="Tool.Programs">Install well-known programs from winget, the Microsoft installer, which checks every download.</sys:String>
+    <sys:String x:Key="Tool.Programs">Install well-known programs with winget, or review everything you have installed and remove it without leftovers.</sys:String>
     <sys:String x:Key="Tool.Cleanup">It measures first; then you choose what to delete. Downloads, documents and browser data are never touched. This is the only part of OpTicX that cannot be undone.</sys:String>
     <sys:String x:Key="Tool.Repairs">Put parts of Windows back to normal when something fails.</sys:String>
     <sys:String x:Key="Tool.Diagnostics">Reads only: recent errors, disks, drivers and timer precision.</sys:String>
@@ -771,6 +771,41 @@
     <sys:String x:Key="Programs.Group.tools">Tools</sys:String>
     <sys:String x:Key="Programs.Group.hardware">Hardware</sys:String>
     <sys:String x:Key="Programs.Group.runtimes">Components for games and programs</sys:String>
+    <sys:String x:Key="Tool.Filter.catalog">Install</sys:String>
+    <sys:String x:Key="Tool.Filter.installed">Installed</sys:String>
+    <sys:String x:Key="Programs.Reading">Reading the installed programs…</sys:String>
+    <sys:String x:Key="Programs.InstalledCount">{0} installed programs</sys:String>
+    <sys:String x:Key="Programs.StoreApp">Microsoft Store app</sys:String>
+    <sys:String x:Key="Programs.Uninstall">Uninstall</sys:String>
+    <sys:String x:Key="Programs.FindLeftovers">Find leftovers</sys:String>
+    <sys:String x:Key="Programs.Force">Forced removal</sys:String>
+    <sys:String x:Key="Programs.StillThere">Windows still lists it. If its uninstaller is still open, finish it and press “Find leftovers”. If it failed, you can use forced removal.</sys:String>
+    <sys:String x:Key="Programs.NoUninstaller">Its uninstaller is not on this PC. It can only be removed with forced removal.</sys:String>
+    <sys:String x:Key="Programs.Guard.Shared">Other programs or Windows need it. OpTicX does not remove it.</sys:String>
+    <sys:String x:Key="Programs.Guard.Driver">It is a driver. Manage it from the Drivers page.</sys:String>
+    <sys:String x:Key="Programs.Guard.Store">The Store, Xbox or Windows need it. OpTicX does not remove it.</sys:String>
+    <sys:String x:Key="Programs.Guard.Nothing">Windows lists neither its uninstaller nor its folder, so there is nothing safe to remove.</sys:String>
+    <sys:String x:Key="Programs.UninstallConfirm" xml:space="preserve">The uninstaller of {0} will open. Follow its steps.&#10;&#10;When it ends, OpTicX looks for leftovers and shows them to you before deleting anything.</sys:String>
+    <sys:String x:Key="Programs.Uninstalling">Uninstalling {0}. Follow the steps in its window.</sys:String>
+    <sys:String x:Key="Programs.ForceConfirm" xml:space="preserve">Forced removal of {0}&#10;&#10;Its uninstaller is skipped and OpTicX goes straight for its folders, registry keys, services and tasks.&#10;&#10;Benefit: removes programs whose uninstaller is broken or gone.&#10;Drawback: the program cannot undo its own changes to Windows (extensions, drivers, file associations), and some may be left half done.&#10;&#10;You will see the list before anything is deleted. Folders go to the Recycle Bin and keys are saved to a copy.</sys:String>
+    <sys:String x:Key="Programs.Searching">Looking for leftovers…</sys:String>
+    <sys:String x:Key="Programs.LeftoversOf">Leftovers of {0}</sys:String>
+    <sys:String x:Key="Programs.NoLeftovers">Nothing was left behind.</sys:String>
+    <sys:String x:Key="Programs.Kind.folder">Folder: goes to the Recycle Bin</sys:String>
+    <sys:String x:Key="Programs.Kind.file">Shortcut: goes to the Recycle Bin</sys:String>
+    <sys:String x:Key="Programs.Kind.key">Registry key: a copy is saved first</sys:String>
+    <sys:String x:Key="Programs.Kind.service">Service: a copy is saved first</sys:String>
+    <sys:String x:Key="Programs.Kind.task">Scheduled task: a copy is saved first</sys:String>
+    <sys:String x:Key="Programs.Clean">{0} was removed without leftovers.</sys:String>
+    <sys:String x:Key="Programs.Found">{0} leftovers remain. Untick what you want to keep and press “Delete leftovers”.</sys:String>
+    <sys:String x:Key="Programs.RemoveLeftovers">Delete leftovers</sys:String>
+    <sys:String x:Key="Programs.Back">Back</sys:String>
+    <sys:String x:Key="Programs.More">…and {0} more</sys:String>
+    <sys:String x:Key="Programs.RemoveConfirm" xml:space="preserve">These leftovers of {0} will be deleted:&#10;&#10;{1}&#10;&#10;Folders go to the Recycle Bin. Keys, services and tasks are saved to a copy first.</sys:String>
+    <sys:String x:Key="Programs.Removing">Deleting leftovers…</sys:String>
+    <sys:String x:Key="Programs.Removed">Done: {0} leftovers deleted.</sys:String>
+    <sys:String x:Key="Programs.RemovedSome">Deleted {0}. {1} could not be deleted (maybe in use; restart and try again): {2}.</sys:String>
+    <sys:String x:Key="Programs.Copy">Copy of what was deleted from the registry in {0}.</sys:String>
     <sys:String x:Key="Clean.Run">Delete selected</sys:String>
     <sys:String x:Key="Clean.Scan">Measure again</sys:String>
     <sys:String x:Key="Clean.Scanning">Measuring…</sys:String>

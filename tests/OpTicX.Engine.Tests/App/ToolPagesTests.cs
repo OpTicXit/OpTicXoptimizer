@@ -206,6 +206,42 @@ public class ToolPagesTests : IDisposable
     }
 
     [Fact]
+    public async Task Programs_Installed_UninstallsThenRemovesTheLeftoversTicked()
+    {
+        const string entry = @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Zap";
+        var files = new OpTicX.Engine.Tests.UninstallerTests.FakeFiles();
+        reg.SetValue(entry, "DisplayName", "Zap", Microsoft.Win32.RegistryValueKind.String);
+        reg.SetValue(entry, "InstallLocation", @"C:\PF\Zap", Microsoft.Win32.RegistryValueKind.String);
+        reg.SetValue(entry, "UninstallString", @"C:\PF\Zap\u.exe", Microsoft.Win32.RegistryValueKind.String);
+        reg.SetValue(@"HKCU\Software\Zap", "x", 1, Microsoft.Win32.RegistryValueKind.DWord);
+        files.Text[@"C:\PF\Zap\u.exe"] = ""; files.Dirs.Add(@"C:\PF\Zap");
+        ctx.Uninstaller = new Uninstaller(reg, run, run, files, OpTicX.Engine.Tests.UninstallerTests.Roots, Path.Combine(dir, "copy"));
+        var vm = new ProgramsViewModel(ctx, Loc(), new OperationRunner(), Ask, _ => { });
+        await Show(vm);
+        vm.SetFilter.Execute("installed"); await vm.Current; run.Ran.Clear(); // the Store listing
+        var zap = vm.Rows.Single(r => r.Id == entry);
+        Assert.Equal("Programs.Uninstall", Assert.Single(zap.Actions).Label);
+
+        answer = false; zap.Actions[0].Command.Execute(null); await vm.Current; Assert.Empty(run.Ran);
+        answer = true; zap.Actions[0].Command.Execute(null); await vm.Current; // the uninstaller ran but Windows still lists it
+        Assert.Equal(@"C:\PF\Zap\u.exe ", run.Ran.Single());
+        zap = vm.Rows.Single(r => r.Id == entry);
+        Assert.Equal("Programs.StillThere", zap.Warning);
+        Assert.Equal(new[] { "Programs.Uninstall", "Programs.FindLeftovers", "Programs.Force" }, zap.Actions.Select(a => a.Label));
+
+        reg.DeleteKey(entry); // it finished
+        zap.Actions[1].Command.Execute(null); await vm.Current;
+        Assert.Equal(new[] { @"C:\PF\Zap", @"HKCU\Software\Zap" }, vm.Rows.Where(r => r.HasCheck).Select(r => r.Id));
+        Assert.Equal("Programs.RemoveLeftovers", vm.Actions[0].Label);
+        vm.Rows.Single(r => r.Id == @"HKCU\Software\Zap").IsChecked = false;
+        asked.Clear(); vm.Actions[0].Command.Execute(null); await vm.Current;
+        Assert.Single(asked);
+        Assert.Equal(new[] { @"C:\PF\Zap" }, files.Recycled); Assert.NotEmpty(reg.GetValueNames(@"HKCU\Software\Zap"));
+        Assert.Equal("Tool.Refresh", Assert.Single(vm.Actions).Label);
+        Assert.DoesNotContain(vm.Rows, r => r.Id == entry);
+    }
+
+    [Fact]
     public async Task Repairs_AskFirst_AndShowTheResult()
     {
         ctx.Repairs = Repairs.All(run, run, reg); run.Code = 3;

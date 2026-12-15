@@ -141,6 +141,8 @@ public class ScreenshotRender
             foreach (var kv in new Dictionary<Page, string> { { Page.Privacy, "privacidad" }, { Page.Services, "servicios" }, { Page.Debloat, "debloat" }, { Page.Programs, "programas" }, { Page.Cleanup, "limpieza" },
                 { Page.Repairs, "arreglos" }, { Page.Graphics, "grafica" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Fps, "medidor-fps" }, { Page.Streaming, "grabar-y-emitir" }, { Page.Latency, "latencia" }, { Page.Interrupts, "interrupciones" }, { Page.UsbRate, "hz-usb" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
             { vm.Navigate.Execute(kv.Key); Wait(900); Shot(kv.Value); }
+            { vm.Navigate.Execute(Page.Programs); var pg = (ToolPageViewModel)vm.CurrentContent; pg.SetFilter.Execute("installed"); Wait(900); Shot("programas-instalados");
+              sayYes = true; pg.Rows.Single(r => r.Title == "Zap Player").Actions.Last().Command.Execute(null); Wait(900); sayYes = false; Shot("programas-restos"); pg.Actions[1].Command.Execute(null); pg.SetFilter.Execute("catalog"); }
             vm.Navigate.Execute(Page.Power); Wait(900); Shot("energia-resumen"); ((PowerViewModel)vm.CurrentContent).SetTab.Execute("processor"); Wait(700); Shot("energia-procesador"); vm.ShowHelp = true; Wait(500); Shot("guia-de-pagina"); vm.ShowHelp = false;
             vm.PickZip = () => UsbSample.Zip("NoPatch", "K1", "K4", "K8"); vm.Navigate.Execute(Page.UsbRate); ((ToolPageViewModel)vm.CurrentContent).Rows.Single(r => r.Id == "driver").Actions[1].Command.Execute(null); Wait(900); Shot("hz-usb-listo");
             { var r = ((ToolPageViewModel)vm.CurrentContent).Rows.Single(x => x.Title == "Wireless Controller"); sayYes = true; r.Option = r.Options.Single(o => o.Id == "1000"); Wait(900); sayYes = false; Shot("hz-usb-a-prueba"); UsbSample.Dispose(); }
@@ -251,6 +253,25 @@ public class ScreenshotRender
         c.Services = new FakeServices(); c.Diagnostics = new FakeDiag(); c.Repairs = OpTicX.Engine.Tools.Repairs.All(quiet, quiet, reg);
         c.CleanAreas = OpTicX.Engine.Tools.Cleaner.DefaultAreas(quiet, reg).Select((a, i) => new OpTicX.Engine.Tools.CleanArea { Id = a.Id, OnByDefault = a.OnByDefault, Scan = () => new OpTicX.Engine.Tools.CleanResult { Files = 120 * (i + 1), Bytes = (i + 1) * (310L << 20) }, Clean = () => new OpTicX.Engine.Tools.CleanResult() }).ToList();
         c.Programs = OpTicX.Engine.Tools.ProgramList.Load(Path.Combine(OutDir(), "..", "..", "catalog-notes", "programs.yml")); c.Winget = new OpTicX.Engine.Tools.Winget(quiet, "winget.exe");
+        { // Installed tab: three programs, one shared piece and one whose uninstaller is gone
+            var files = new OpTicX.Engine.Tests.UninstallerTests.FakeFiles();
+            void App(string id, string name, string pub, string ver, string folder, int kb, string unins)
+            {
+                var k = @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\" + id;
+                reg.SetValue(k, "DisplayName", name, Microsoft.Win32.RegistryValueKind.String); reg.SetValue(k, "Publisher", pub, Microsoft.Win32.RegistryValueKind.String);
+                reg.SetValue(k, "DisplayVersion", ver, Microsoft.Win32.RegistryValueKind.String); reg.SetValue(k, "EstimatedSize", kb, Microsoft.Win32.RegistryValueKind.DWord);
+                reg.SetValue(k, "InstallDate", "20261128", Microsoft.Win32.RegistryValueKind.String);
+                if (folder != null) { reg.SetValue(k, "InstallLocation", folder, Microsoft.Win32.RegistryValueKind.String); files.Dirs.Add(folder); }
+                if (unins != null) { reg.SetValue(k, "UninstallString", unins, Microsoft.Win32.RegistryValueKind.String); files.Text[unins] = ""; }
+            }
+            App("7-Zip", "7-Zip 24.08 (x64)", "Igor Pavlov", "24.08", @"C:\PF\7-Zip", 5900, @"C:\PF\7-Zip\Uninstall.exe");
+            App("Zap", "Zap Player", "Zap Software Inc.", "2.4.1", @"C:\PF\Zap Player", 182000, null);
+            App("Vlc", "VLC media player", "VideoLAN", "3.0.21", @"C:\PF\VideoLAN\VLC", 165000, @"C:\PF\VideoLAN\VLC\uninstall.exe");
+            App("Vc", "Microsoft Visual C++ 2015-2022 Redistributable (x64)", "Microsoft Corporation", "14.42", null, 20000, @"C:\PD\Package Cache\vc.exe");
+            files.Dirs.Add(@"C:\U\me\AppData\Roaming\Zap Player"); files.Text[@"C:\U\me\Desktop\Zap Player.lnk"] = @"C:\PF\Zap Player\zap.exe";
+            reg.SetValue(@"HKCU\Software\Zap Player\Settings", "Volume", 80, Microsoft.Win32.RegistryValueKind.DWord);
+            c.Uninstaller = new OpTicX.Engine.Tools.Uninstaller(reg, quiet, quiet, files, OpTicX.Engine.Tests.UninstallerTests.Roots, dir);
+        }
         c.LogFile = Path.Combine(dir, "fake-log.txt"); Directory.CreateDirectory(dir);
         File.WriteAllLines(c.LogFile, new[] { "2026-12-10 18:00:00 | apply | game-mode-off | HKCU\\Software\\Microsoft\\GameBar:AutoGameModeEnabled | 1 -> 0", "2026-12-11 19:30:00 | revert | game-mode-off | HKCU\\Software\\Microsoft\\GameBar:AutoGameModeEnabled | 0 -> 1", "2026-12-12 09:10:00 | error | wu-off | sc.exe failed (5)" });
     }

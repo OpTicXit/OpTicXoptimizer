@@ -45,6 +45,7 @@ namespace OpTicX.Engine.Engine
         public System.Collections.Generic.IReadOnlyList<OpTicX.Engine.Tools.Repair> Repairs;
         public OpTicX.Engine.Tools.ProgramList Programs;
         public OpTicX.Engine.Tools.Winget Winget;
+        public OpTicX.Engine.Tools.Uninstaller Uninstaller; // null = the Installed tab is not offered (tests)
         public OpTicX.Engine.Tools.IDiagnostics Diagnostics;
         public Func<string, OpTicX.Engine.Tools.InterruptUse> InterruptUse; // what Windows gave one PCI device
         public Func<System.Collections.Generic.IReadOnlyList<CpuCore>> Cores;
@@ -157,6 +158,7 @@ namespace OpTicX.Engine.Engine
             Repairs = OpTicX.Engine.Tools.Repairs.All(Commands, slow, Registry, RevertCoreIsolation);
             Programs = OpTicX.Engine.Tools.ProgramList.Load(Path.Combine(notesDir, "programs.yml"));
             Winget = new OpTicX.Engine.Tools.Winget(slow, OpTicX.Engine.Tools.Winget.FindExe(Registry, File.Exists));
+            Uninstaller = new OpTicX.Engine.Tools.Uninstaller(Registry, Commands, slow, new OpTicX.Engine.Tools.WindowsAppFiles(), OpTicX.Engine.Tools.AppRoots.FromWindows(), OpTicX.Engine.Tools.Uninstaller.DefaultBackupRoot);
             Diagnostics = new OpTicX.Engine.Tools.WindowsDiagnostics();
             InterruptUse = OpTicX.Engine.Tools.Interrupts.FromWindows;
             Cores = CpuTopology.Read;
