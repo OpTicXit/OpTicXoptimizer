@@ -347,7 +347,7 @@ Antes: punto de restauración, y otro ratón o teclado a mano por si el que prue
 3. Cancela el desinstalador de otro: el programa dice que Windows aún lo tiene y ofrece «Buscar restos» y «Borrado forzado» (este pide confirmación con sus pros y contras).
 4. Una app de la Store: se quita sin ventana y luego busca su carpeta en `Packages`.
 
-## 29. Discos
+## 29. Discos (0.9.5)
 
 1. **Discos** muestra cada disco con su tipo correcto (en el Optiplex: HDD con Windows y el USB aparte), su salud y, como administrador, desgaste o temperatura si el disco los da.
 2. «Probar velocidad» en cada disco: salen MB/s de lectura, escritura y 4K aleatoria; no queda ningún `opticx-speed-*.tmp` en la carpeta temporal ni en la raíz del disco.
