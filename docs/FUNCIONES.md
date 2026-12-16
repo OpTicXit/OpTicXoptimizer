@@ -26,7 +26,7 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 
 | Qué | Cuánto |
 |---|---|
-| Opciones del catálogo | 160: 147 con interruptor y 13 solo informativas |
+| Opciones del catálogo | 162: 149 con interruptor y 13 solo informativas |
 | Cambios concretos que escriben | 261 |
 | Riesgo | 102 bajo, 29 medio, 29 alto |
 | Opciones en algún perfil | 60; las otras 100 solo se activan a mano |
@@ -447,7 +447,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Registro | `HKCU\Software\Microsoft\DirectX\UserGpuPreferences\DirectXUserGlobalSettings`, solo su parte `SwapEffectUpgradeEnable` (string) | 1 | no existe |
 
-### Energía (14)
+### Energía (15)
 
 #### AMD: gráfica integrada a máximo rendimiento
 
@@ -635,6 +635,20 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Ajuste de energía | Hub Selective Suspend Timeout `0853a681-27c8-4100-a2fd-82013e970683`, enchufado | 0 | 50 |
 | Ajuste de energía | USB 3 Link Power Mangement `d4e98f31-5ffe-4ce1-be31-1b38b384c009`, enchufado | 0 | 2 |
 | Ajuste de energía | Link State Power Management `ee12f906-d277-404b-b6da-e5fa1a576df5`, enchufado | 0 | 2 |
+
+#### Quitar el reposo de los SSD NVMe
+
+*`nvme-power-saving-off` · riesgo medio · solo a mano · aviso en portátiles*
+
+- **Qué hace:** Con el PC enchufado, el SSD NVMe deja de pasar a sus estados de ahorro cuando está sin usar. Se aplica dentro del plan «OpTicXit Power plan».
+- **Qué ganas:** El disco responde al momento tras estar parado: menos microtirones al cargar.
+- **Qué pierdes:** El SSD se calienta más y gasta algo más. En algunos modelos cambiar estos tiempos causa cuelgues: si pasa, deshazlo.
+- **Fuente:** <https://learn.microsoft.com/windows-hardware/customize/power-settings/disk-settings-nvme-power-state-transition-latency-tolerance>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Energía (enchufado) | Primary NVMe Idle Timeout | 0 | 200 |
+| Energía (enchufado) | Secondary NVMe Idle Timeout | 0 | 2000 |
 
 ### Entrada (4)
 
@@ -922,7 +936,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | DNS | IPv4 de los adaptadores conectados | 9.9.9.9, 149.112.112.112 | lo que tenías |
 
-### Sistema (36)
+### Sistema (37)
 
 #### Quitar las animaciones de ventanas
 
@@ -1399,6 +1413,19 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Registro | `HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings\PauseFeatureUpdatesEndTime` (string) | 2099-12-31T00:00:00Z | no existe |
 | Registro | `HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings\PauseQualityUpdatesEndTime` (string) | 2099-12-31T00:00:00Z | no existe |
 
+#### Mantener la optimización semanal de los discos
+
+*`defrag-schedule-on` · riesgo bajo · solo a mano*
+
+- **Qué hace:** Vuelve a encender la tarea con la que Windows desfragmenta los discos duros y hace TRIM a los SSD una vez por semana. Windows la trae encendida: solo sirve si un programa o un Windows recortado la apagó.
+- **Qué ganas:** Un HDD fragmentado lee mucho más lento; un SSD sin TRIM pierde velocidad de escritura con el tiempo.
+- **Qué pierdes:** Mientras trabaja, el disco va algo más lento. Windows la lanza con el PC sin usar.
+- **Fuente:** <https://learn.microsoft.com/windows-server/administration/windows-commands/defrag>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Tarea | `\Microsoft\Windows\Defrag\ScheduledDefrag` | enabled | disabled |
+
 ### Servicios (4)
 
 #### Desactivar el servicio de impresión
@@ -1433,11 +1460,11 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 #### Desactivar SysMain (Superfetch)
 
-*`sysmain-off` · riesgo medio · perfil Extremo y superiores*
+*`sysmain-off` · riesgo medio · perfil Extremo y superiores · no se ofrece si Windows está en un HDD*
 
 - **Qué hace:** Desactiva el servicio SysMain: Windows deja de precargar en memoria las apps que más usas.
 - **Qué ganas:** Menos lecturas de disco en segundo plano.
-- **Qué pierdes:** En discos duros (HDD) y con poca RAM, las apps tardan más en abrir. En un SSD casi no se nota.
+- **Qué pierdes:** En discos duros (HDD) y con poca RAM, las apps tardan más en abrir. En un SSD casi no se nota. Si Windows está en un HDD, OpTicX no lo ofrece y los perfiles lo dejan encendido.
 - **Fuente:** <https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server>
 
 | Tipo | Qué modifica | OpTicX pone | De fábrica |
@@ -2643,6 +2670,16 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 - **NVIDIA:** cambia el perfil global del driver con su interfaz oficial. Deshacer devuelve el valor que tenías.
 - **AMD:** dos ajustes, sin probar todavía en un PC con AMD. Lo demás se cambia en AMD Software y se explica en una guía.
 - **Modifica:** lo que actives.
+
+### Discos
+
+- Detecta cada disco con el proveedor de almacenamiento de Windows: HDD, SSD SATA, NVMe o USB, con modelo, tamaño, letras y cuál tiene Windows. M.2 es una ranura, no un tipo: un SSD M.2 sale como NVMe o como SSD SATA según lo que sea.
+- **Salud:** estado de Windows y, si el disco lo da, desgaste, temperatura, horas encendido y errores de lectura. Avisa de hacer copia si el disco falla o pasa del 90 % de desgaste.
+- **Optimizar:** `defrag X: /O` desfragmenta un HDD o hace TRIM a un SSD, con confirmación.
+- **Probar velocidad:** escribe y lee 256 MB sin la caché de Windows y lee bloques de 4 KB al azar durante 2 s; el archivo se borra siempre. En el disco de Windows usa la carpeta temporal y pide 1 GB libre.
+- **Opciones:** para todos (OpTicXit Power plan, NTFS sin fecha de acceso ni nombres 8.3, optimización semanal), HDD (sin indexación), SSD (TRIM) y NVMe (sin reposo). Solo salen los grupos de los discos que tienes.
+- **Si Windows está en un HDD**, la página lo dice y recomienda pasar a un SSD; «Desactivar SysMain» deja de ofrecerse y los perfiles lo dejan encendido.
+- **Modifica:** lo que actives; Optimizar y Probar velocidad no cambian ajustes.
 
 ### Gráfica por juego
 

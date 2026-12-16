@@ -1,0 +1,16 @@
+id: defrag-schedule-on
+group: defrag-schedule-on
+since: "0.9.5"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Mantener la optimización semanal de los discos", en: "Keep the weekly drive optimization" }
+does:     { es: "Vuelve a encender la tarea con la que Windows desfragmenta los discos duros y hace TRIM a los SSD una vez por semana. Windows la trae encendida: solo sirve si un programa o un Windows recortado la apagó.", en: "Turns back on the task Windows uses to defragment hard drives and TRIM SSDs once a week. Windows ships with it on: this only helps if a program or a stripped-down Windows turned it off." }
+benefit:  { es: "Un HDD fragmentado lee mucho más lento; un SSD sin TRIM pierde velocidad de escritura con el tiempo.", en: "A fragmented HDD reads much slower; an SSD without TRIM loses write speed over time." }
+tradeoff: { es: "Mientras trabaja, el disco va algo más lento. Windows la lanza con el PC sin usar.", en: "While it runs the disk is a little slower. Windows runs it while the PC is idle." }
+type: toggle
+changes:
+  - task: { path: '\Microsoft\Windows\Defrag\ScheduledDefrag', applied: enabled, default: disabled, optional: true }
+evidence: { status: pending, notes: "comprobar en un Windows recortado que la tarea existe" }
+sources: ["https://learn.microsoft.com/windows-server/administration/windows-commands/defrag"]

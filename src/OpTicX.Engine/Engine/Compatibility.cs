@@ -28,6 +28,7 @@ namespace OpTicX.Engine.Engine
                 {
                     case "desktop-only": if (s.IsLaptop) ok = false; break;
                     case "laptop-warn": break;
+                    case "no-hdd-system": if (s.SystemOnHdd) ok = false; break;
                     case "tamper-off": if (s.TamperProtectionOn) ok = false; break;
                     case "nvidia": case "amd": case "intel":
                         if (!s.GpuVendors.Contains(c, StringComparer.OrdinalIgnoreCase)) ok = false; break;

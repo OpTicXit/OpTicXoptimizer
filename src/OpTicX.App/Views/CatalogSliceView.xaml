@@ -67,6 +67,35 @@
                         <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Nav.Drivers}" Command="{Binding Go}" CommandParameter="{x:Static vm:Page.Drivers}" AutomationProperties.Name="{DynamicResource Nav.Drivers}"/>
                     </WrapPanel>
                 </StackPanel>
+                <StackPanel Visibility="{Binding IsDisks, Converter={StaticResource RowB2V}}" Margin="0,0,0,14">
+                    <TextBlock Text="{Binding CardsTitle}" Style="{StaticResource CardTitle}" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.LiveSetting="Polite"/>
+                    <ItemsControl ItemsSource="{Binding DiskCards}" IsTabStop="False">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,12,12">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Left" Style="{StaticResource IconTile}" VerticalAlignment="Top"><TextBlock Text="&#xEDA2;" Style="{StaticResource IconTileGlyph}"/></Border>
+                                        <StackPanel>
+                                            <WrapPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                                <Border Style="{StaticResource Pill}" Margin="8,0,0,0"><TextBlock Text="{Binding Kind}" FontSize="11"/></Border>
+                                            </WrapPanel>
+                                            <TextBlock Text="{Binding Note}" Style="{StaticResource Line}" FontSize="12" Margin="0,4,0,0"/>
+                                            <TextBlock Text="{Binding Health}" Style="{StaticResource Line}" FontSize="12" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding Warning}" Style="{StaticResource Line}" FontSize="12" TextWrapping="Wrap" Foreground="{StaticResource WarnBrush}" Visibility="{Binding HasWarning, Converter={StaticResource RowB2V}}"/>
+                                            <TextBlock Text="{Binding Speed}" Style="{StaticResource Line}" FontSize="12" TextWrapping="Wrap" Foreground="{StaticResource TextBrush}" AutomationProperties.LiveSetting="Polite"/>
+                                            <WrapPanel Margin="0,8,0,0" Visibility="{Binding CanUse, Converter={StaticResource RowB2V}}">
+                                                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Content="{DynamicResource Disks.Optimize}" Command="{Binding Optimize}" AutomationProperties.Name="{Binding OptimizeName}"/>
+                                                <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Disks.Test}" Command="{Binding Test}" AutomationProperties.Name="{Binding TestName}"/>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
                 <ItemsControl ItemsSource="{Binding Groups}" IsTabStop="False">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>

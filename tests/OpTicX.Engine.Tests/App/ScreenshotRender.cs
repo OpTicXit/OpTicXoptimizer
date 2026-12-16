@@ -139,7 +139,7 @@ public class ScreenshotRender
             if (vm.CurrentContent is MouseTestViewModel m) { m.ShowCheck = true; m.ButtonDown("Left", 0); m.WheelMoved(120); Wait(600); Shot("raton-chequeo"); m.ShowCheck = false; }
             File.WriteAllLines(Path.Combine(Path.GetTempPath(), "opticx-obs-shot", "live.txt"), new[] { "stream", "+delivery-optimization-off", "+gamedvr-off", "-discord-low-priority" });
             foreach (var kv in new Dictionary<Page, string> { { Page.Privacy, "privacidad" }, { Page.Services, "servicios" }, { Page.Debloat, "debloat" }, { Page.Programs, "programas" }, { Page.Cleanup, "limpieza" },
-                { Page.Repairs, "arreglos" }, { Page.Graphics, "grafica" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Fps, "medidor-fps" }, { Page.Streaming, "grabar-y-emitir" }, { Page.Latency, "latencia" }, { Page.Interrupts, "interrupciones" }, { Page.UsbRate, "hz-usb" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
+                { Page.Repairs, "arreglos" }, { Page.Graphics, "grafica" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Fps, "medidor-fps" }, { Page.Streaming, "grabar-y-emitir" }, { Page.Latency, "latencia" }, { Page.Interrupts, "interrupciones" }, { Page.UsbRate, "hz-usb" }, { Page.Disks, "discos" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
             { vm.Navigate.Execute(kv.Key); Wait(900); Shot(kv.Value); }
             { vm.Navigate.Execute(Page.Programs); var pg = (ToolPageViewModel)vm.CurrentContent; pg.SetFilter.Execute("installed"); Wait(900); Shot("programas-instalados");
               sayYes = true; pg.Rows.Single(r => r.Title == "Zap Player").Actions.Last().Command.Execute(null); Wait(900); sayYes = false; Shot("programas-restos"); pg.Actions[1].Command.Execute(null); pg.SetFilter.Execute("catalog"); }
@@ -272,6 +272,11 @@ public class ScreenshotRender
             reg.SetValue(@"HKCU\Software\Zap Player\Settings", "Volume", 80, Microsoft.Win32.RegistryValueKind.DWord);
             c.Uninstaller = new OpTicX.Engine.Tools.Uninstaller(reg, quiet, quiet, files, OpTicX.Engine.Tests.UninstallerTests.Roots, dir);
         }
+        c.Disks = () => new List<OpTicX.Engine.Tools.DiskInfo>
+        {
+            new OpTicX.Engine.Tools.DiskInfo { Number = 0, Model = "ST500DM002-1BD142", Bytes = 500_107_862_016, Kind = "hdd", Letters = { "C" }, System = true, Health = 0, Temperature = 38, Hours = 31840 },
+            new OpTicX.Engine.Tools.DiskInfo { Number = 1, Model = "SanDisk Ultra USB 3.0", Bytes = 30_752_636_928, Kind = "usb", Letters = { "E" }, Health = 0 },
+        };
         c.LogFile = Path.Combine(dir, "fake-log.txt"); Directory.CreateDirectory(dir);
         File.WriteAllLines(c.LogFile, new[] { "2026-12-10 18:00:00 | apply | game-mode-off | HKCU\\Software\\Microsoft\\GameBar:AutoGameModeEnabled | 1 -> 0", "2026-12-11 19:30:00 | revert | game-mode-off | HKCU\\Software\\Microsoft\\GameBar:AutoGameModeEnabled | 0 -> 1", "2026-12-12 09:10:00 | error | wu-off | sc.exe failed (5)" });
     }

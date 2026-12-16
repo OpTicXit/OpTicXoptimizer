@@ -1,0 +1,18 @@
+id: nvme-power-saving-off
+group: nvme-power-saving
+since: "0.9.5"
+category: power
+profiles: []
+risk: medium
+windows: { min: 19045 }
+conditions: [laptop-warn]
+name:     { es: "Quitar el reposo de los SSD NVMe", en: "Turn off NVMe SSD idle saving" }
+does:     { es: "Con el PC enchufado, el SSD NVMe deja de pasar a sus estados de ahorro cuando está sin usar. Se aplica dentro del plan «OpTicXit Power plan» del perfil Seguro; si desmarcas ese plan, no tiene efecto.", en: "With the PC plugged in, the NVMe SSD stops entering its power saving states when idle. It applies inside the 'OpTicXit Power plan' plan from the Safe profile; if you untick that plan, it has no effect." }
+benefit:  { es: "El disco responde al momento tras estar parado: menos microtirones al cargar.", en: "The drive answers at once after sitting idle: fewer micro-stutters while loading." }
+tradeoff: { es: "El SSD se calienta más y gasta algo más. En algunos modelos cambiar estos tiempos causa cuelgues: si pasa, deshazlo.", en: "The SSD runs hotter and uses a little more power. On some models changing these timeouts causes hangs: if it happens, undo it." }
+type: toggle
+changes:
+  - power-setting: { scheme: opticx, mode: ac, subgroup: 0012ee47-9041-4b5d-9b77-535fba8b1442, setting: d639518a-e56d-4345-8af2-b9f32fb26109, applied: '0', default: '200' }
+  - power-setting: { scheme: opticx, mode: ac, subgroup: 0012ee47-9041-4b5d-9b77-535fba8b1442, setting: d3d55efd-c1ff-424e-9dc3-441be7833010, applied: '0', default: '2000' }
+evidence: { status: pending, notes: "0 = sin paso a reposo; valores por defecto de Equilibrado por verificar en un PC con NVMe" }
+sources: ["https://learn.microsoft.com/windows-hardware/customize/power-settings/disk-settings-nvme-power-state-transition-latency-tolerance"]

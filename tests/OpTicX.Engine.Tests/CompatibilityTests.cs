@@ -20,6 +20,14 @@ public class CompatibilityTests
     static SystemInfo Sys(int build = 22631, bool laptop = false, params string[] gpus) =>
         new SystemInfo(build, laptop, new List<string>(gpus));
 
+    [Fact]
+    public void Compatibility_NoHddSystem_OnlyWhenWindowsIsNotOnAHardDrive()
+    {
+        var t = Tweak(null, null, "no-hdd-system");
+        Assert.True(Compatibility.IsCompatible(t, new SystemInfo(22631, false, new List<string>())));
+        Assert.False(Compatibility.IsCompatible(t, new SystemInfo(22631, false, new List<string>()) { SystemOnHdd = true }));
+    }
+
     [Fact] public void Compatibility_TamperOff()
     {
         var t = Tweak(null, null, "tamper-off");

@@ -4,10 +4,11 @@ category: services
 profiles: [extremo, torneo, hardcore]
 risk: medium
 windows: { min: 19045 }
+conditions: [no-hdd-system]
 name:     { es: "Desactivar SysMain (Superfetch)", en: "Turn off SysMain (Superfetch)" }
 does:     { es: "Desactiva el servicio SysMain: Windows deja de precargar en memoria las apps que más usas.", en: "Turns off the SysMain service: Windows stops preloading your most-used apps into memory." }
 benefit:  { es: "Menos lecturas de disco en segundo plano.", en: "Less background disk reading." }
-tradeoff: { es: "En discos duros (HDD) y con poca RAM, las apps tardan más en abrir. En un SSD casi no se nota.", en: "On hard drives (HDD) and with little RAM, apps take longer to open. On an SSD you will barely notice." }
+tradeoff: { es: "En discos duros (HDD) y con poca RAM, las apps tardan más en abrir. En un SSD casi no se nota. Si Windows está en un HDD, OpTicX no lo ofrece.", en: "On hard drives (HDD) and with little RAM, apps take longer to open. On an SSD you will barely notice. If Windows is on an HDD, OpTicX does not offer it." }
 type: toggle
 changes:
   - service: { name: SysMain, applied: disabled, default: auto }

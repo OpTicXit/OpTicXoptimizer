@@ -52,6 +52,36 @@ public class ToolPagesTests : IDisposable
     bool Ask(string t) { asked.Add(t); return answer; }
     static async Task Show(ToolPageViewModel vm) { vm.OnShown(); await vm.Current; }
 
+    [Fact]
+    public async Task Disks_ShowsTheGroupsOfTheDisksFound_AndOptimizesOrTestsOne()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory); while (!File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;
+        ctx.Catalog = CatalogLoader.LoadFromDirectory(Path.Combine(root.FullName, "catalog"));
+        Assert.Contains("no-hdd-system", ctx.Catalog.Tweaks.Single(t => t.Id == "sysmain-off").Conditions); // profiles leave SysMain on when Windows is on an HDD
+        var disks = new List<DiskInfo> { new DiskInfo { Number = 0, Model = "WDC", Bytes = 500_000_000_000, Kind = "hdd", Letters = { "C" }, System = true, Health = 0, Hours = 41000 } };
+        ctx.Disks = () => disks;
+        var optimized = new List<string>(); ctx.OptimizeDisk = l => { optimized.Add(l); return true; };
+        ctx.TestDisk = f => new SpeedResult { ReadMBs = 120, WriteMBs = 110, RandomMBs = 0.6 };
+        var loc = Loc(); var runner = new OperationRunner(null);
+        var rows = ctx.Catalog.Tweaks.Select(t => new TweakRowViewModel(t, ctx, loc, runner)).ToList();
+        CatalogSliceViewModel Make() => new CatalogSliceViewModel(Page.Disks, rows, ctx, loc, runner, Ask);
+
+        var vm = Make(); await vm.Detecting;
+        Assert.Equal("Disks.SystemHdd", vm.CardsTitle);
+        Assert.Equal(new[] { "Disks.Group.common", "Disks.Group.hdd" }, vm.Groups.Select(g => g.Title));
+        var card = Assert.Single(vm.DiskCards);
+        Assert.Equal("Disks.Kind.hdd", card.Kind); Assert.False(card.HasWarning);
+        answer = false; await vm.OptimizeAsync(disks[0], "C"); Assert.Empty(optimized);
+        answer = true; await vm.OptimizeAsync(disks[0], "C"); Assert.Equal(new[] { "C" }, optimized);
+        await vm.TestAsync(disks[0], "C", card); Assert.Equal("Disks.Speed", card.Speed);
+
+        disks.Add(new DiskInfo { Number = 1, Kind = "nvme", Letters = { "D" }, Health = 0, Wear = 95 });
+        vm = Make(); await vm.Detecting;
+        Assert.Equal(new[] { "Disks.Group.common", "Disks.Group.hdd", "Disks.Group.ssd", "Disks.Group.nvme" }, vm.Groups.Select(g => g.Title));
+        Assert.True(vm.DiskCards[1].HasWarning); // 95 % worn
+        Assert.Equal("Disks.Disk", vm.DiskCards[1].Name);
+    }
+
     [Theory, InlineData("nvidia", "intel", "Graphics.Both"), InlineData("amd", null, "Graphics.OnlyIntegrated"), InlineData("intel", null, "Graphics.OnlyIntegrated")]
     public async Task Graphics_ShowsOnlyWhatFitsTheCards(string first, string second, string title)
     {

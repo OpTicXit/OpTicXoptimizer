@@ -7,12 +7,30 @@ using OpTicX.App.Infrastructure;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Engine;
 using OpTicX.Engine.Hardware;
+using OpTicX.Engine.Tools;
 
 namespace OpTicX.App.ViewModels
 {
     public class SliceGroup { public string Title { get; set; } public IReadOnlyList<TweakRowViewModel> Rows { get; set; } }
 
     public class GpuCardRow { public string Name { get; set; } public string Kind { get; set; } public string Note { get; set; } }
+
+    public class DiskCardRow : ObservableObject
+    {
+        string speed = "";
+        public string Name { get; set; }
+        public string Kind { get; set; }
+        public string Note { get; set; }
+        public string Health { get; set; }
+        public string Warning { get; set; }
+        public bool HasWarning => !string.IsNullOrEmpty(Warning);
+        public string Speed { get => speed; set => Set(ref speed, value ?? ""); }
+        public bool CanUse { get; set; }
+        public string OptimizeName { get; set; }
+        public string TestName { get; set; }
+        public ICommand Optimize { get; set; }
+        public ICommand Test { get; set; }
+    }
 
     /// <summary>Privacy, Graphics and Debloat: the catalog rows of that page, the same objects the Catalog shows.</summary>
     public class CatalogSliceViewModel : ObservableObject
@@ -32,13 +50,15 @@ namespace OpTicX.App.ViewModels
             this.page = page; this.ctx = ctx; this.loc = loc; this.runner = runner; this.confirm = confirm; Startup = startup;
             Rows = rows.Where(r => Belongs(page, r)).ToList();
             if (IsGraphics) { vendors = ctx.System?.GpuVendors ?? new List<string>(); Detecting = DetectAsync(); }
+            if (IsDisks) Detecting = ReadDisksAsync();
             ApplyLow = new RelayCommand(_ => { var __ = ApplyLowAsync(); });
             ShowApps = new RelayCommand(_ => StartupTab = false);
             ShowStartup = new RelayCommand(_ => { StartupTab = true; Startup?.ShowStartup.Execute(null); });
-            loc.LanguageChanged += (s, e) => { foreach (var n in new[] { nameof(Title), nameof(Subtitle), nameof(Groups), nameof(Cards), nameof(CardsTitle) }) Raise(n); Message = ""; };
+            loc.LanguageChanged += (s, e) => { foreach (var n in new[] { nameof(Title), nameof(Subtitle), nameof(Groups), nameof(Cards), nameof(CardsTitle), nameof(DiskCards) }) Raise(n); Message = ""; };
         }
 
-        public static bool Belongs(Page page, TweakRowViewModel r) => page == Page.Privacy ? r.Category == "privacy" : page == Page.Graphics ? GraphicsGroup(r.Tweak) != null : r.Tweak.Id.StartsWith("appx-", StringComparison.Ordinal);
+        public static bool Belongs(Page page, TweakRowViewModel r) => page == Page.Privacy ? r.Category == "privacy" : page == Page.Graphics ? GraphicsGroup(r.Tweak) != null
+            : page == Page.Disks ? DiskGroups.ContainsKey(r.Tweak.Id) : r.Tweak.Id.StartsWith("appx-", StringComparison.Ordinal);
 
         public IReadOnlyList<TweakRowViewModel> Rows { get; }
         public string Title => loc.Text("Nav." + page);
@@ -46,6 +66,7 @@ namespace OpTicX.App.ViewModels
         public string Message { get => message; private set => Set(ref message, value); }
         public bool IsPrivacy => page == Page.Privacy;
         public bool IsGraphics => page == Page.Graphics;
+        public bool IsDisks => page == Page.Disks;
 
         // ---- Graphics: what this PC has, and only the settings that fit it.
         static readonly string[] Vendors = { "nvidia", "amd", "intel" };
@@ -70,7 +91,8 @@ namespace OpTicX.App.ViewModels
         }
 
         public bool CanChoose => gpus.Count > 1;
-        public string CardsTitle => !IsGraphics ? "" : loc.Text(!detected ? "Graphics.Detecting" : gpus.Count == 0 ? "Graphics.Unknown" : gpus.All(g => g.Integrated) ? "Graphics.OnlyIntegrated" : gpus.Any(g => g.Integrated) ? "Graphics.Both" : "Graphics.OnlyDedicated");
+        public string CardsTitle => IsDisks ? loc.Text(!disksRead ? "Disks.Detecting" : disks.Count == 0 ? "Disks.Unknown" : disks.Any(d => d.System && d.Kind == "hdd") ? "Disks.SystemHdd" : "Disks.Found")
+            : !IsGraphics ? "" : loc.Text(!detected ? "Graphics.Detecting" : gpus.Count == 0 ? "Graphics.Unknown" : gpus.All(g => g.Integrated) ? "Graphics.OnlyIntegrated" : gpus.Any(g => g.Integrated) ? "Graphics.Both" : "Graphics.OnlyDedicated");
         public IReadOnlyList<GpuCardRow> Cards => gpus.Select(g => new GpuCardRow
         {
             Name = g.Name, Kind = loc.Text(g.Integrated ? "Graphics.Integrated" : "Graphics.Dedicated"),
@@ -96,7 +118,99 @@ namespace OpTicX.App.ViewModels
         public ICommand ShowApps { get; }
         public ICommand ShowStartup { get; }
 
-        public IReadOnlyList<SliceGroup> Groups => IsGraphics ? GraphicsGroups : !IsPrivacy ? new[] { new SliceGroup { Title = loc.Text("Debloat.Apps"), Rows = Rows } }
+        // ---- Disks: what this PC has, its health, and the options that fit each kind of disk.
+        static readonly Dictionary<string, string> DiskGroups = new Dictionary<string, string>
+        {
+            ["opticx-power-plan"] = "common", ["ntfs-last-access-off"] = "common", ["ntfs-8dot3-off"] = "common", ["defrag-schedule-on"] = "common",
+            ["wsearch-off"] = "hdd", ["trim-on"] = "ssd", ["nvme-power-saving-off"] = "nvme",
+        };
+        IReadOnlyList<DiskInfo> disks = new DiskInfo[0];
+        List<DiskCardRow> diskCards = new List<DiskCardRow>();
+        bool disksRead;
+
+        async Task ReadDisksAsync()
+        {
+            if (ctx.Disks != null)
+                try { disks = await Task.Run(() => ctx.Disks()); } catch (Exception e) { ctx.Log?.Invoke("error | disks | " + e.Message); }
+            disksRead = true;
+            diskCards = disks.Select(DiskCard).ToList();
+            foreach (var n in new[] { nameof(DiskCards), nameof(CardsTitle), nameof(Groups) }) Raise(n);
+        }
+
+        public IReadOnlyList<DiskCardRow> DiskCards => diskCards;
+
+        DiskCardRow DiskCard(DiskInfo d)
+        {
+            string T(string k, params object[] a) => a.Length == 0 ? loc.Text(k) : string.Format(loc.Text(k), a);
+            var gb = d.Bytes / 1e9;
+            var note = new List<string> { gb >= 1000 ? (gb / 1000).ToString("0.#") + " TB" : gb.ToString("0") + " GB" };
+            if (d.Letters.Count > 0) note.Add(string.Join(" ", d.Letters.Select(l => l + ":")));
+            if (d.System) note.Add(T("Disks.System"));
+            var health = new List<string> { T(d.Health == 0 ? "Disks.Health.Good" : d.Health == 1 ? "Disks.Health.Warn" : d.Health == 2 ? "Disks.Health.Bad" : "Disks.Health.Unknown") };
+            if (d.Wear != null) health.Add(T("Disks.Wear", d.Wear));
+            if (d.Temperature > 0) health.Add(d.Temperature + " °C");
+            if (d.Hours != null) health.Add(T("Disks.Hours", d.Hours.Value.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)));
+            var failing = d.Health == 1 || d.Health == 2 || d.Wear >= 90 || d.ReadErrors > 0;
+            var letter = d.Letters.FirstOrDefault();
+            var card = new DiskCardRow
+            {
+                Name = string.IsNullOrEmpty(d.Model) ? T("Disks.Disk", d.Number) : d.Model, Kind = T("Disks.Kind." + d.Kind), Note = string.Join(" · ", note),
+                Health = string.Join(" · ", health), Warning = failing ? T("Disks.Failing") : "", CanUse = letter != null,
+                OptimizeName = T("Disks.Optimize") + ": " + letter + ":", TestName = T("Disks.Test") + ": " + letter + ":",
+            };
+            card.Optimize = new RelayCommand(_ => { var __ = OptimizeAsync(d, letter); });
+            card.Test = new RelayCommand(_ => { var __ = TestAsync(d, letter, card); });
+            return card;
+        }
+
+        public async Task OptimizeAsync(DiskInfo d, string letter)
+        {
+            if (runner.IsBusy) { Message = loc.Text("Tool.Busy"); return; }
+            if (ctx.OptimizeDisk == null || confirm == null || !confirm(string.Format(loc.Text(d.Kind == "hdd" ? "Disks.Optimize.ConfirmHdd" : "Disks.Optimize.ConfirmSsd"), letter))) return;
+            Message = string.Format(loc.Text("Disks.Optimizing"), letter);
+            var ok = false;
+            await runner.RunAsync(() => { try { ok = ctx.OptimizeDisk(letter); } catch (Exception e) { ctx.Log?.Invoke("error | optimize " + letter + " | " + e.Message); } });
+            ctx.Log?.Invoke((ok ? "disk | optimize " : "error | optimize ") + letter);
+            Message = string.Format(loc.Text(ok ? "Disks.Optimized" : "Disks.OptimizeFailed"), letter);
+        }
+
+        public async Task TestAsync(DiskInfo d, string letter, DiskCardRow card)
+        {
+            if (runner.IsBusy) { Message = loc.Text("Tool.Busy"); return; }
+            if (ctx.TestDisk == null) return;
+            // Windows' own disk: the temp folder; another disk: its root (the app runs as administrator).
+            var folder = d.System ? System.IO.Path.GetTempPath() : letter + ":\\";
+            Message = string.Format(loc.Text("Disks.Testing"), letter);
+            OpTicX.Engine.Tools.SpeedResult r = null; string err = null;
+            await runner.RunAsync(() =>
+            {
+                try
+                {
+                    if (new System.IO.DriveInfo(letter).AvailableFreeSpace < (1L << 30)) { err = loc.Text("Disks.NoSpace"); return; }
+                    r = ctx.TestDisk(folder);
+                }
+                catch (Exception e) { err = e.Message; ctx.Log?.Invoke("error | disk test " + letter + " | " + e.Message); }
+            });
+            if (r == null) { Message = string.Format(loc.Text("Disks.TestFailed"), letter, err); return; }
+            card.Speed = string.Format(loc.Text("Disks.Speed"), r.ReadMBs.ToString("N0"), r.WriteMBs.ToString("N0"), r.RandomMBs.ToString("N1"));
+            Message = "";
+        }
+
+        IReadOnlyList<SliceGroup> DiskSliceGroups
+        {
+            get
+            {
+                var kinds = disks.Where(d => d.Internal).Select(d => d.Kind).ToList();
+                var show = new List<string> { "common" };
+                if (kinds.Contains("hdd")) show.Add("hdd");
+                if (kinds.Contains("ssd") || kinds.Contains("nvme")) show.Add("ssd");
+                if (kinds.Contains("nvme")) show.Add("nvme");
+                if (disks.Count == 0 && disksRead) show.AddRange(new[] { "hdd", "ssd", "nvme" }); // unknown: show everything
+                return show.Select(g => new SliceGroup { Title = loc.Text("Disks.Group." + g), Rows = Rows.Where(r => DiskGroups[r.Tweak.Id] == g).ToList() }).Where(g => g.Rows.Count > 0).ToArray();
+            }
+        }
+
+        public IReadOnlyList<SliceGroup> Groups => IsGraphics ? GraphicsGroups : IsDisks ? (disksRead ? DiskSliceGroups : new SliceGroup[0]) : !IsPrivacy ? new[] { new SliceGroup { Title = loc.Text("Debloat.Apps"), Rows = Rows } }
             : PrivacyGroups.Select(g => new SliceGroup { Title = loc.Text("Privacy.Group." + g), Rows = Rows.Where(r => GroupOf(r.Tweak.Id) == g).ToList() }).Where(g => g.Rows.Count > 0).ToArray();
 
         static string GroupOf(string id)

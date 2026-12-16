@@ -13,6 +13,8 @@ namespace OpTicX.Engine.SystemAccess
         public List<string> GpuVendors { get; private set; }
         // 0 = unknown.
         public long TotalRamBytes { get; private set; }
+        // Windows is on a hard drive: options that only pay off on an SSD are not offered.
+        public bool SystemOnHdd { get; set; }
 
         // Read on every check, so Detect and "Refresh" see Tamper Protection switched off by hand.
         public bool TamperProtectionOn => _tamperOn();
@@ -55,7 +57,7 @@ namespace OpTicX.Engine.SystemAccess
                     if (v != null && !vendors.Contains(v)) vendors.Add(v);
                 }
             var reg = new WindowsRegistry();
-            return new SystemInfo(build, laptop, vendors, () => ReadTamperOn(reg), ReadTotalRam());
+            return new SystemInfo(build, laptop, vendors, () => ReadTamperOn(reg), ReadTotalRam()) { SystemOnHdd = OpTicX.Engine.Tools.Disks.SystemOnHdd() };
         }
 
         [StructLayout(LayoutKind.Sequential)]
