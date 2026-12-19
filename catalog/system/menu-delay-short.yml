@@ -1,8 +1,8 @@
 id: menu-delay-short
-group: menu-delay-short
+group: disks-startup
 since: "0.8"
 category: system
-profiles: []
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "Menús sin espera", en: "Menus without the wait" }

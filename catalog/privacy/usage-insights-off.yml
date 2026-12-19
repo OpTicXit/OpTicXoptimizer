@@ -1,8 +1,8 @@
 id: usage-insights-off
-group: usage-insights-off
+group: microsoft-data
 since: "0.7"
 category: privacy
-profiles: []
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 26100 }
 name:     { es: "Desactivar Usage and Quality Insights", en: "Turn off Usage and Quality Insights" }

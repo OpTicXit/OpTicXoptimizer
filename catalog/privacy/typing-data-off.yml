@@ -1,8 +1,8 @@
 id: typing-data-off
-group: typing-data-off
+group: search-voice
 since: "0.7"
 category: privacy
-profiles: []
+profiles: [competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "Desactivar la recopilación de escritura", en: "Turn off typing data collection" }

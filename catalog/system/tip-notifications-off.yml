@@ -1,8 +1,8 @@
 id: tip-notifications-off
-group: tip-notifications-off
+group: microsoft-data
 since: "0.7"
 category: system
-profiles: []
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "Silenciar los avisos de consejos y de inicio", en: "Silence tip and startup notifications" }

@@ -1,8 +1,8 @@
 id: tailored-experiences-off
-group: tailored-experiences-off
+group: microsoft-data
 since: "0.8"
 category: privacy
-profiles: []
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "Sin consejos basados en tus datos", en: "No tips based on your data" }

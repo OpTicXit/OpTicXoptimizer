@@ -1,8 +1,8 @@
 id: widgets-off
-group: widgets-off
+group: search-voice
 since: "0.8"
 category: privacy
-profiles: []
+profiles: [competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "Quitar los widgets", en: "Remove widgets" }

@@ -1,8 +1,8 @@
 id: audio-ducking-off
-group: audio-ducking-off
+group: audio-ducking
 since: "0.8"
 category: system
-profiles: []
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "No bajar el sonido durante una llamada", en: "Don't lower sounds during a call" }

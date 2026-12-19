@@ -295,9 +295,9 @@ namespace OpTicX.Engine.Tests
         {
             var cat = Load();
             Assert.All(cat.Tweaks, t => Assert.False(string.IsNullOrWhiteSpace(t.Benefit?.Es) || string.IsNullOrWhiteSpace(t.Benefit?.En), t.Id + " has no benefit"));
-            foreach (var id in new[] { "nvidia-p0-force", "nvidia-hdcp-off", "dma-protection-off", "security-notifications-off", "defender-scheduled-scans-off", "game-mode-off", "settings-sync-off", "sticky-keys-off" })
+            foreach (var id in new[] { "nvidia-p0-force", "nvidia-hdcp-off", "dma-protection-off", "security-notifications-off", "defender-scheduled-scans-off", "game-mode-off" })
                 Assert.Empty(cat.Tweaks.Single(t => t.Id == id).Profiles);
-            Assert.Equal(60, cat.Tweaks.Count(t => t.Profiles.Count > 0)); // the 0.6.4 number: a new entry in a profile needs the author's approval
+            Assert.Equal(101, cat.Tweaks.Count(t => t.Profiles.Count > 0)); // approved 2026-12-18 (60 + 41): a new entry in a profile needs the author's approval
         }
 
         [Fact]

@@ -234,6 +234,45 @@ groups:
     text: { es: "Registro de diagnóstico de energía apagado: sin datos de Sleep Study si investigas la batería en suspensión", en: "Power diagnostic logging off: no Sleep Study data if you investigate sleep battery drain" }
 
 # Status line shown while AME runs the engine; {0} = profile name.
+  disks-startup:
+    page: review
+    text: { es: "Discos y arranque: TRIM, optimización semanal y sin esperas al iniciar ni en los menús (no pierdes nada)", en: "Disks and startup: TRIM, weekly optimization and no waits at startup or in menus (you lose nothing)" }
+  microsoft-data:
+    page: review
+    text: { es: "Datos para Microsoft: sin encuestas, experimentos, consejos ni historial de actividad (no pierdes funciones)", en: "Data for Microsoft: no surveys, experiments, tips or activity history (you lose no features)" }
+  audio-ducking:
+    page: review
+    text: { es: "Sonido en llamadas: el juego ya no baja de volumen cuando hablas", en: "Sound during calls: the game no longer gets quieter when you talk" }
+  games-display:
+    page: review
+    text: { es: "Juegos: caché de sombreadores NVIDIA sin límite, los Hz más altos y mejoras para juegos en ventana (ocupa algo más de disco)", en: "Games: unlimited NVIDIA shader cache, the highest Hz and windowed game optimizations (uses a bit more disk)" }
+  gpu-performance:
+    page: review
+    text: { es: "Gráfica a rendimiento máximo y latencia baja: más consumo y calor; en portátiles, menos batería", en: "Graphics at maximum performance and low latency: more power use and heat; less battery on laptops" }
+  vsync-off:
+    page: review
+    text: { es: "Sincronización vertical apagada (NVIDIA): menos retraso, pero puede verse algún corte en la imagen", en: "Vertical sync off (NVIDIA): less delay, but you may see some tearing" }
+  small-extras:
+    page: review
+    text: { es: "Teclas especiales sin atajo, Nagle apagado y Discord sin aceleración por hardware (Discord puede ir algo menos fluido)", en: "Sticky keys shortcut off, Nagle off and Discord without hardware acceleration (Discord may feel slightly less smooth)" }
+  search-voice:
+    page: review
+    text: { es: "Sin widgets, sin nube en el buscador, sin voz en línea ni activación por voz: pierdes esas funciones", en: "No widgets, no cloud in search, no online speech or voice activation: you lose those features" }
+  background-saving:
+    page: review
+    text: { es: "Sin ahorro para programas de fondo ni SSD NVMe, y navegadores cerrados del todo: más consumo; avisos del navegador solo con él abierto", en: "No saving for background programs or NVMe SSDs, and browsers fully closed: more power use; browser alerts only while it is open" }
+  visual-effects:
+    page: review
+    text: { es: "Sin animaciones ni transparencia: Windows se ve más plano", en: "No animations or transparency: Windows looks flatter" }
+  settings-sync:
+    page: review
+    text: { es: "Sin sincronizar ajustes entre tus PC con tu cuenta de Microsoft", en: "No syncing settings between your PCs with your Microsoft account" }
+  extra-apps:
+    page: review
+    text: { es: "Quitar Copilot, Dev Home, Power Automate y LinkedIn (se reinstalan desde la Tienda)", en: "Remove Copilot, Dev Home, Power Automate and LinkedIn (reinstall them from the Store)" }
+  discord-priority:
+    page: torneo
+    text: { es: "Discord con prioridad baja: con el procesador lleno, tu voz puede cortarse", en: "Discord at low priority: with a full processor, your voice may cut out" }
 status:
   install: { es: "Instalando OpTicXoptimizer", en: "Installing OpTicXoptimizer" }
   apply:   { es: "Aplicando el perfil {0}", en: "Applying the {0} profile" }

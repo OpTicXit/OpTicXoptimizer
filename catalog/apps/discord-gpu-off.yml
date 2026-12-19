@@ -1,8 +1,8 @@
 id: discord-gpu-off
-group: discord-gpu-off
+group: small-extras
 since: "0.8"
 category: apps
-profiles: []
+profiles: [competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "Discord: quitar la aceleración por hardware", en: "Discord: turn off hardware acceleration" }

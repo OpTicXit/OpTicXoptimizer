@@ -1,8 +1,8 @@
 id: settings-sync-off
-group: settings-sync-off
+group: settings-sync
 since: "0.7"
 category: privacy
-profiles: []
+profiles: [extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "Desactivar la sincronización de ajustes", en: "Turn off settings sync" }

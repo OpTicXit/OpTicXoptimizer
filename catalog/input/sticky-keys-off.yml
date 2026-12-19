@@ -1,8 +1,8 @@
 id: sticky-keys-off
-group: sticky-keys-off
+group: small-extras
 since: "0.7"
 category: input
-profiles: []
+profiles: [competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "Quitar los atajos de Teclas especiales", en: "Turn off the Sticky Keys shortcuts" }

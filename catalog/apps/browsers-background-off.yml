@@ -1,8 +1,8 @@
 id: browsers-background-off
-group: browsers-background-off
+group: background-saving
 since: "0.7"
 category: apps
-profiles: []
+profiles: [extremo, torneo, hardcore]
 risk: medium
 windows: { min: 19045 }
 name:     { es: "Navegadores: cerrar del todo al cerrarlos", en: "Browsers: fully close when you close them" }

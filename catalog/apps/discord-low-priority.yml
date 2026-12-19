@@ -1,8 +1,8 @@
 id: discord-low-priority
-group: discord-low-priority
+group: discord-priority
 since: "0.7"
 category: apps
-profiles: []
+profiles: [torneo, hardcore]
 risk: medium
 windows: { min: 19045 }
 name:     { es: "Discord con prioridad baja", en: "Discord at low priority" }

@@ -1,8 +1,8 @@
 id: startup-delay-off
-group: startup-delay-off
+group: disks-startup
 since: "0.7"
 category: system
-profiles: []
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "Quitar la espera de los programas de inicio", en: "Remove the startup program delay" }

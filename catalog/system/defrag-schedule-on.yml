@@ -1,8 +1,8 @@
 id: defrag-schedule-on
-group: defrag-schedule-on
+group: disks-startup
 since: "0.9.5"
 category: system
-profiles: []
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "Mantener la optimización semanal de los discos", en: "Keep the weekly drive optimization" }

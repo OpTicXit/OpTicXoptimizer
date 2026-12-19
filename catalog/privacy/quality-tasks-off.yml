@@ -1,8 +1,8 @@
 id: quality-tasks-off
-group: quality-tasks-off
+group: microsoft-data
 since: "0.7"
 category: privacy
-profiles: []
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "Apagar las tareas de calidad y medición", en: "Turn off quality and benchmark tasks" }

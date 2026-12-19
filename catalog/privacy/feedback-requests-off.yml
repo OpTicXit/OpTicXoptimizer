@@ -1,8 +1,8 @@
 id: feedback-requests-off
-group: feedback-requests-off
+group: microsoft-data
 since: "0.7"
 category: privacy
-profiles: []
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 19045 }
 name:     { es: "Desactivar las encuestas de Windows", en: "Turn off Windows feedback requests" }

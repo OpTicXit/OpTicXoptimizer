@@ -1,8 +1,8 @@
 id: nvme-power-saving-off
-group: nvme-power-saving
+group: background-saving
 since: "0.9.5"
 category: power
-profiles: []
+profiles: [extremo, torneo, hardcore]
 risk: medium
 windows: { min: 19045 }
 conditions: [laptop-warn]

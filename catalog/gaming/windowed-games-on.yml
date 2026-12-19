@@ -1,8 +1,8 @@
 id: windowed-games-on
-group: windowed-games-on
+group: games-display
 since: "0.8"
 category: gaming
-profiles: []
+profiles: [seguro, competitivo, extremo, torneo, hardcore]
 risk: low
 windows: { min: 22621 }
 name:     { es: "Optimizaciones para juegos en ventana", en: "Optimizations for windowed games" }
