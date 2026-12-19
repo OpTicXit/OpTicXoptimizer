@@ -354,3 +354,12 @@ Antes: punto de restauración, y otro ratón o teclado a mano por si el que prue
 3. «Optimizar» en un HDD desfragmenta (tarda) y en un SSD hace TRIM (segundos).
 4. Con Windows en un HDD: el catálogo marca «Desactivar SysMain» como no compatible y aplicar Extremo deja SysMain en automático.
 5. Con un NVMe: «Quitar el reposo de los SSD NVMe» aplica y se deshace sin cuelgues.
+
+## 30. Aspecto, idiomas, latencia y perfiles de gráfica (0.9.6)
+
+1. **Ajustes → Aspecto**: cambia a Claro, pulsa «Reiniciar»: toda la app sale clara y legible (botones morados con texto blanco). Vuelve a Oscuro. Con el arcoíris activado, la marca del menú cambia de color despacio y se para al cambiar de ventana.
+2. **Inicio**: con una carga en el PC, el uso de CPU y GPU se parece al del Administrador de tareas; con MSI Afterburner abierto la temperatura de la CPU sale sin «aprox.».
+3. **Ajustes → Idioma**: Português, Français y Deutsch cambian toda la interfaz; en un Windows en otro idioma no soportado sale en inglés.
+4. **Latencia de drivers**: «Aplicar corrección» pide confirmación, activa 4 ajustes y el botón pasa a «Deshacer», que los quita.
+5. **Overclock** con MSI Afterburner abierto y tras «Buscar»: salen 5 perfiles; «Aplicar» cambia los valores en Afterburner. «Guardar en Afterburner» deja las ranuras 1 a 5 con esos valores al reabrir Afterburner, y una copia `.opticx-backup` junto al archivo del perfil.
+6. **Perfiles**: Seguro muestra 28 funciones, Competitivo 72, Extremo 88 y Torneo 98.
