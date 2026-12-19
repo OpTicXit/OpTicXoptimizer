@@ -5,16 +5,20 @@ using OpTicX.Engine.Catalog;
 
 namespace OpTicX.App.Infrastructure
 {
-    // Language choice ("es" | "en"), persisted in a text file. Swapping the WPF dictionary is App's job.
+    // Language choice (one of Supported), persisted in a text file. Swapping the WPF dictionary is App's job.
     public class Localizer : ObservableObject
     {
         readonly string settingsFile;
         string language;
 
+        /// <summary>Every language the app ships. Texts a language lacks show in English; catalog and guide texts exist in Spanish and English only.</summary>
+        public static readonly string[] Supported = { "es", "en", "pt", "fr", "de" };
+
         public Localizer(string settingsFile, CultureInfo uiCulture)
         {
             this.settingsFile = settingsFile;
-            language = Read() ?? (uiCulture.TwoLetterISOLanguageName == "es" ? "es" : "en");
+            var windows = uiCulture.TwoLetterISOLanguageName;
+            language = Read() ?? (Array.IndexOf(Supported, windows) >= 0 ? windows : "en");
         }
 
         public event EventHandler LanguageChanged;
@@ -24,7 +28,7 @@ namespace OpTicX.App.Infrastructure
             get => language;
             set
             {
-                if (value != "es" && value != "en") return;
+                if (Array.IndexOf(Supported, value) < 0) return;
                 if (!Set(ref language, value)) return;
                 Save();
                 LanguageChanged?.Invoke(this, EventArgs.Empty);
@@ -46,7 +50,7 @@ namespace OpTicX.App.Infrastructure
             try
             {
                 var v = File.Exists(settingsFile) ? File.ReadAllText(settingsFile).Trim() : null;
-                return v == "es" || v == "en" ? v : null;
+                return Array.IndexOf(Supported, v) >= 0 ? v : null;
             }
             catch (IOException) { return null; }
             catch (UnauthorizedAccessException) { return null; }

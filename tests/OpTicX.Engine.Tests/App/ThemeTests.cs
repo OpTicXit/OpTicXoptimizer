@@ -43,18 +43,18 @@ public class ThemeTests
     });
 
     [Theory]
-    [InlineData("Bg.Main", "#FF08090E")]
-    [InlineData("Bg.Secondary", "#FF0B0C14")]
-    [InlineData("Bg.Card", "#FF11131E")]
-    [InlineData("Bg.Elevated", "#FF1A1D2C")]
-    [InlineData("Accent.Primary", "#FF8B5CF6")]
-    [InlineData("Accent.Light", "#FFA78BFA")]
-    [InlineData("Accent.Pink", "#FFD46BFF")]
-    [InlineData("State.Success", "#FF10B981")]
-    [InlineData("State.Warning", "#FFF59E0B")]
-    [InlineData("State.Error", "#FFEF4444")]
-    [InlineData("Text.Primary", "#FFF4F5FB")]
-    [InlineData("Text.Secondary", "#FF9AA0B8")]
+    [InlineData("Bg.Main", "#FF07070D")]
+    [InlineData("Bg.Secondary", "#FF0A0A14")]
+    [InlineData("Bg.Card", "#FF10111D")]
+    [InlineData("Bg.Elevated", "#FF191B2B")]
+    [InlineData("Accent.Primary", "#FF9D5CFF")]
+    [InlineData("Accent.Light", "#FFB794FF")]
+    [InlineData("Accent.Pink", "#FFFF4FD8")]
+    [InlineData("State.Success", "#FF22E39B")]
+    [InlineData("State.Warning", "#FFFFB020")]
+    [InlineData("State.Error", "#FFFF4D6A")]
+    [InlineData("Text.Primary", "#FFF5F6FF")]
+    [InlineData("Text.Secondary", "#FFA3A9C4")]
     public void Palette_ExactColors(string key, string color) => Sta.Run(() =>
         Assert.Equal(color, ((SolidColorBrush)Sta.Load("Theme/Theme.xaml")[key]).Color.ToString()));
 
@@ -77,7 +77,7 @@ public class ThemeTests
     public void BrandGradient_IsCyanBlueViolet() => Sta.Run(() =>
     {
         var g = (LinearGradientBrush)Sta.Load("Theme/Theme.xaml")["Brand.Gradient"];
-        Assert.Equal(new[] { "#FF08C9F5", "#FF168BFF", "#FF7655F7" }, new[] { g.GradientStops[0].Color.ToString(), g.GradientStops[1].Color.ToString(), g.GradientStops[2].Color.ToString() });
+        Assert.Equal(new[] { "#FF00E5FF", "#FF168BFF", "#FF8A55FF" }, new[] { g.GradientStops[0].Color.ToString(), g.GradientStops[1].Color.ToString(), g.GradientStops[2].Color.ToString() });
     });
 
     [Fact]
@@ -132,5 +132,61 @@ public class ThemeTests
     {
         var d = Sta.Load("Theme/Theme.xaml");
         Assert.Equal(((SolidColorBrush)d[key]).Color, ((SolidColorBrush)d[old]).Color);
+    });
+
+    [Fact]
+    public void LightPalette_HasEveryDarkKey() => Sta.Run(() =>
+    {
+        var dark = Sta.Load("Theme/Colors.xaml"); var light = Sta.Load("Theme/ColorsLight.xaml");
+        foreach (var k in dark.Keys) { Assert.True(light.Contains(k), "light misses " + k); Assert.Equal(dark[k].GetType(), light[k].GetType()); }
+        Assert.Equal(dark.Count, light.Count);
+    });
+
+    static double Luminance(Color c)
+    {
+        double L(byte v) { var x = v / 255.0; return x <= 0.03928 ? x / 12.92 : Math.Pow((x + 0.055) / 1.055, 2.4); }
+        return 0.2126 * L(c.R) + 0.7152 * L(c.G) + 0.0722 * L(c.B);
+    }
+
+    // Text colours stay readable (WCAG 4.5:1) on cards and on the window, in both palettes.
+    [Theory]
+    [InlineData("Theme/Colors.xaml")]
+    [InlineData("Theme/ColorsLight.xaml")]
+    public void TextColours_Read_OnBothGrounds(string file) => Sta.Run(() =>
+    {
+        var d = Sta.Load(file);
+        foreach (var ground in new[] { "Bg.Card", "Bg.Main" })
+            foreach (var k in new[] { "Text.Primary", "Text.Secondary", "Text.Soft", "Accent.Light", "State.Warning", "State.Error", "State.Success", "Tone.Red", "Tone.Amber", "Tone.Green", "Tone.Cyan" })
+            {
+                double a = Luminance(((SolidColorBrush)d[k]).Color), b = Luminance(((SolidColorBrush)d[ground]).Color);
+                var ratio = (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
+                Assert.True(ratio >= 4.5, file + ": " + k + " on " + ground + " is " + ratio.ToString("0.0"));
+            }
+    });
+
+    [Fact]
+    public void EveryTemplate_Applies_InLight() => Sta.Run(() =>
+    {
+        var theme = Sta.Load("Theme/Theme.xaml"); OpTicX.App.App.UsePalette(theme, () => Sta.Load("Theme/ColorsLight.xaml"));
+        var strings = Sta.Load("Strings/Strings.es.xaml");
+        foreach (var c in new System.Windows.Controls.Control[] { new System.Windows.Controls.Button(), new System.Windows.Controls.CheckBox(), new System.Windows.Controls.RadioButton(), new OpTicX.App.Controls.StatusTag() })
+        {
+            c.Resources.MergedDictionaries.Add(theme); c.Resources.MergedDictionaries.Add(strings);
+            Assert.True(c.ApplyTemplate());
+        }
+        Assert.Equal(Color.FromRgb(0xF3, 0xF4, 0xFB), ((SolidColorBrush)theme["Bg.Main"]).Color);
+        var card = new System.Windows.Controls.Border(); card.Resources.MergedDictionaries.Add(theme); card.Style = (Style)theme["Card"];
+        Assert.NotEqual(Color.FromRgb(0x10, 0x11, 0x1D), (card.Background as SolidColorBrush)?.Color ?? Colors.White); // no dark card left in the light theme
+    });
+
+    [Fact]
+    public void Rainbow_KeepsMovingUnderAStyle() => Sta.Run(() =>
+    {
+        var b = OpTicX.App.Controls.Rainbow.Create(new[] { Colors.Red, Colors.Lime, Colors.Blue }, out var clock);
+        var s = new Style(typeof(System.Windows.Controls.Border)); s.Setters.Add(new Setter(System.Windows.Controls.Border.BackgroundProperty, b)); s.Seal();
+        Assert.False(b.IsFrozen);
+        Assert.Equal(4, b.GradientStops.Count); // the first colour closes the loop
+        Assert.Equal(b.GradientStops[0].Color, b.GradientStops[3].Color);
+        Assert.NotNull(clock.Controller);
     });
 }

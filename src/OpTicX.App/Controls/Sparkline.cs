@@ -20,8 +20,11 @@ namespace OpTicX.App.Controls
         public Brush Stroke { get => (Brush)GetValue(StrokeProperty); set => SetValue(StrokeProperty, value); }
         public bool Grid { get => (bool)GetValue(GridProperty); set => SetValue(GridProperty, value); }
 
-        static readonly Pen GridDash = Frozen(new Pen(new SolidColorBrush(Color.FromArgb(0x1F, 255, 255, 255)), 1) { DashStyle = new DashStyle(new double[] { 3, 5 }, 0) });
-        static readonly Pen GridLine = Frozen(new Pen(new SolidColorBrush(Color.FromArgb(0x0D, 255, 255, 255)), 1));
+        // Faint lines in the text colour: light on the dark theme, dark on the light one. The theme never changes while the app runs.
+        static Pen gridDash, gridLine;
+        static Color Ink => (Application.Current?.TryFindResource("Text.Primary") as SolidColorBrush)?.Color ?? Colors.White;
+        static Pen GridDash => gridDash ?? (gridDash = Frozen(new Pen(new SolidColorBrush(Color.FromArgb(0x1F, Ink.R, Ink.G, Ink.B)), 1) { DashStyle = new DashStyle(new double[] { 3, 5 }, 0) }));
+        static Pen GridLine => gridLine ?? (gridLine = Frozen(new Pen(new SolidColorBrush(Color.FromArgb(0x0D, Ink.R, Ink.G, Ink.B)), 1)));
         static Pen Frozen(Pen p) { p.Freeze(); return p; }
 
         protected override void OnRender(DrawingContext dc)

@@ -1,0 +1,38 @@
+using System;
+using System.Linq;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+
+namespace OpTicX.App.Controls
+{
+    /// <summary>
+    /// One rainbow brush for the whole app: the colours slide slowly along it. It is animated before any style uses it,
+    /// so styles cannot freeze it. 30 frames a second, and it stops whenever the app is not in front (a game is),
+    /// so it costs nothing while you play.
+    /// </summary>
+    public static class Rainbow
+    {
+        public static LinearGradientBrush Create(Color[] colors, out AnimationClock clock)
+        {
+            var stops = new GradientStopCollection();
+            // The first colour again at the end: the repeat has no seam.
+            var all = colors.Concat(new[] { colors[0] }).ToArray();
+            for (var i = 0; i < all.Length; i++) stops.Add(new GradientStop(all[i], (double)i / (all.Length - 1)));
+            var move = new TranslateTransform();
+            var brush = new LinearGradientBrush(stops, new Point(0, 0), new Point(1, 0)) { SpreadMethod = GradientSpreadMethod.Repeat, RelativeTransform = move };
+            var slide = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(8)) { RepeatBehavior = RepeatBehavior.Forever };
+            Timeline.SetDesiredFrameRate(slide, 30);
+            clock = slide.CreateClock();
+            move.ApplyAnimationClock(TranslateTransform.XProperty, clock);
+            return brush;
+        }
+
+        /// <summary>Runs only while one of the app's windows is in front.</summary>
+        public static void FollowFocus(Application app, AnimationClock clock)
+        {
+            app.Activated += (s, e) => clock.Controller?.Resume();
+            app.Deactivated += (s, e) => clock.Controller?.Pause();
+        }
+    }
+}

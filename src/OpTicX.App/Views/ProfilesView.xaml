@@ -51,7 +51,7 @@
                             <Grid Background="Transparent" ctl:Fx.Lift="True">
                             <Border Style="{StaticResource HoverCard}" Margin="6,0,6,12" Padding="12">
                                 <Grid>
-                                <Control x:Name="Glow" Style="{StaticResource TopGlow}" Margin="-13,-13,-13,0" Foreground="#10B981"/>
+                                <Control x:Name="Glow" Style="{StaticResource TopGlow}" Margin="-13,-13,-13,0" Foreground="{StaticResource State.Success}"/>
                                 <StackPanel>
                                     <Button HorizontalContentAlignment="Stretch" Command="{Binding DataContext.SelectPreview, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Id}">
                                         <Button.Style>

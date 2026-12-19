@@ -102,7 +102,7 @@ namespace OpTicX.App.Controls
             if (Open) { RenderArc(dc, c, size); return; }
             const double thick = 10;
             double r = size / 2 - thick / 2;
-            var track = new Pen(Find("Bg.Elevated", Brushes.DimGray), thick);
+            var track = new Pen(Find("Border.Subtle", Brushes.DimGray), thick);
             dc.DrawEllipse(null, track, c, r, r);
             double shown = (double)GetValue(ShownProperty);
             if (shown > 0.001)

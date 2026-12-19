@@ -744,10 +744,70 @@ namespace OpTicX.App.ViewModels
     public class LatencyViewModel : ToolPageViewModel
     {
         const int Shown = 10;
+        /// <summary>Low-risk power saving that wakes devices late: the usual cause of latency spikes no driver update fixes. The plan first: the USB/PCIe values live inside it.</summary>
+        public static readonly string[] Fix = { "opticx-power-plan", "usb-pcie-power-off", "usb-device-power-off", "nic-power-off" };
+        public const int GuideSteps = 6;
         readonly CliContext ctx;
+        readonly Action catalogChanged;
         DriverReport report;
+        Dictionary<string, TweakState> states = new Dictionary<string, TweakState>();
 
-        public LatencyViewModel(CliContext ctx, Localizer loc, OperationRunner runner) : base(Page.Latency, "Hardware", loc, runner, null) { this.ctx = ctx; }
+        public LatencyViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm = null, Action catalogChanged = null)
+            : base(Page.Latency, "Hardware", loc, runner, confirm) { this.ctx = ctx; this.catalogChanged = catalogChanged; }
+
+        IEnumerable<TweakDefinition> FixTweaks => Fix.Select(id => ctx.Catalog?.Tweaks.FirstOrDefault(t => t.Id == id)).Where(t => t != null);
+
+        protected override void Load() => Run(T("Tool.Loading"), ReadStates);
+        void ReadStates() => states = FixTweaks.ToDictionary(t => t.Id, t => ctx.Engine.Detect(t));
+
+        void ApplyFix()
+        {
+            var todo = FixTweaks.Where(t => states.TryGetValue(t.Id, out var s) && s != TweakState.Applied && s != TweakState.NotCompatible).ToList();
+            if (todo.Count == 0) { Message = T("Latency.FixDone"); return; }
+            if (!Ask(T("Latency.FixConfirm", string.Join("\n", todo.Select(t => "• " + Loc.Pick(t.Name)))))) return;
+            var failed = new List<string>();
+            Run(T("Tool.Working"), () =>
+            {
+                foreach (var t in todo)
+                {
+                    var ok = false;
+                    try { ok = ctx.Engine.Apply(t); } catch (Exception e) { ctx.Log?.Invoke("error | " + t.Id + " | " + e.Message); }
+                    if (!ok) failed.Add(Loc.Pick(t.Name));
+                    ctx.Activity?.Append(ActivityKind.Apply, t.Id, ok);
+                }
+                ReadStates();
+            }, () => { Message = failed.Count == 0 ? T("Latency.FixApplied") : T("Latency.FixFailed", string.Join(", ", failed)); catalogChanged?.Invoke(); });
+        }
+
+        void UndoFix() => Run(T("Tool.Working"), () =>
+        {
+            foreach (var t in FixTweaks.Where(t => states.TryGetValue(t.Id, out var s) && s == TweakState.Applied && ctx.Engine.HasOriginals(t)))
+            {
+                var ok = false;
+                try { ctx.Engine.Revert(t); ok = true; } catch (Exception e) { ctx.Log?.Invoke("error | " + t.Id + " | " + e.Message); }
+                ctx.Activity?.Append(ActivityKind.Revert, t.Id, ok);
+            }
+            ReadStates();
+        }, () => { Message = T("Latency.FixUndone"); catalogChanged?.Invoke(); });
+
+        IEnumerable<ToolRow> FixRows()
+        {
+            yield return new ToolRow { IsHeader = true, Title = T("Latency.FixHeader") };
+            var usable = FixTweaks.Where(t => states.TryGetValue(t.Id, out var s) && s != TweakState.NotCompatible).ToList();
+            var on = usable.Count(t => states[t.Id] == TweakState.Applied);
+            var all = on == usable.Count;
+            if (usable.Count > 0) yield return new ToolRow
+            {
+                Id = "fix", Title = T("Latency.FixTitle"), Note = T("Latency.FixNote"),
+                Detail = string.Join(" · ", usable.Select(t => Loc.Pick(t.Name))),
+                State = T("Latency.FixCount", on, usable.Count), StateKind = all ? ToolState.Good : on > 0 ? ToolState.Warn : ToolState.None,
+                Actions = !all ? new[] { Act("Latency.FixRun", ApplyFix, true) }
+                    : usable.Any(t => ctx.Engine.HasOriginals(t)) ? new[] { Act("Services.Undo", UndoFix) } : new ToolAction[0],
+            };
+            yield return new ToolRow { IsHeader = true, Title = T("Latency.GuideHeader") };
+            for (var i = 1; i <= GuideSteps; i++)
+                yield return new ToolRow { Id = "guide" + i, Title = T("Latency.Guide" + i), Note = T("Latency.Guide" + i + ".Note") };
+        }
 
         public override IReadOnlyList<ToolAction> Actions => ctx.Latency == null ? new ToolAction[0]
             : new[] { Act("Latency.Run", () => Run(T("Latency.Running", DriverLatency.RunSeconds), () => report = ctx.Latency.Measure(), () => Message = T("Latency.Done")), true) };
@@ -757,9 +817,9 @@ namespace OpTicX.App.ViewModels
 
         protected override IEnumerable<ToolRow> Build()
         {
-            if (report == null) { yield return new ToolRow { Id = "how", Title = T("Latency.How"), Note = T("Latency.How.Note") }; yield break; }
+            if (report == null) { yield return new ToolRow { Id = "how", Title = T("Latency.How"), Note = T("Latency.How.Note") }; foreach (var r in FixRows()) yield return r; yield break; }
             var worst = report.Drivers.FirstOrDefault();
-            if (worst == null) { yield return new ToolRow { Id = "verdict", Title = T("Latency.None") }; yield break; }
+            if (worst == null) { yield return new ToolRow { Id = "verdict", Title = T("Latency.None") }; foreach (var r in FixRows()) yield return r; yield break; }
             var kind = Kind(worst.WorstMs);
             yield return new ToolRow
             {
@@ -775,6 +835,7 @@ namespace OpTicX.App.ViewModels
                     Note = d.Long == 0 ? "" : T("Latency.Long", d.Long, Ms(DriverLatency.WarnMs)),
                     Detail = string.Join(", ", new[] { d.File, d.Company }.Where(x => x != "").Concat(new[] { T("Latency.Use", d.Count.ToString("N0", CultureInfo.CurrentCulture), (d.TotalMs / (DriverLatency.RunSeconds * 10)).ToString("0.00", CultureInfo.CurrentCulture)) })),
                 };
+            foreach (var r in FixRows()) yield return r;
         }
 
         string Name(DriverTime d) => d.Description != "" ? d.Description : d.File != "" ? d.File : T("Latency.Unknown");

@@ -62,6 +62,16 @@ namespace OpTicX.App.ViewModels
         }
         public bool CloseToTray { get => Options.CloseToTray; set { Options.CloseToTray = value; Raise(nameof(CloseToTray)); } }
         public bool RememberWindow { get => Options.RememberWindow; set { Options.RememberWindow = value; Raise(nameof(RememberWindow)); } }
+        // The look is read once at start: changing it asks for a restart.
+        string startTheme; bool? startRainbow;
+        void Look(Action change) { if (startTheme == null) { startTheme = Options.Theme; startRainbow = Options.Rainbow; } change(); foreach (var n in new[] { nameof(ThemeDark), nameof(ThemeLight), nameof(ThemeSystem), nameof(Rainbow), nameof(NeedsRestart) }) Raise(n); }
+        public bool ThemeDark { get => Options.Theme == "dark"; set { if (value) Look(() => Options.Theme = "dark"); } }
+        public bool ThemeLight { get => Options.Theme == "light"; set { if (value) Look(() => Options.Theme = "light"); } }
+        public bool ThemeSystem { get => Options.Theme == "system"; set { if (value) Look(() => Options.Theme = "system"); } }
+        public bool Rainbow { get => Options.Rainbow; set => Look(() => Options.Rainbow = value); }
+        public bool NeedsRestart => startTheme != null && (startTheme != Options.Theme || startRainbow != Options.Rainbow);
+        /// <summary>Set by the app: starts a new copy with the new look.</summary>
+        public ICommand RestartApp { get; set; }
         public bool SoftwareDrawing { get => Options.SoftwareDrawing; set { Options.SoftwareDrawing = value; SoftwareDrawingChanged?.Invoke(value); Raise(nameof(SoftwareDrawing)); } }
 
         // Set by MainViewModel before the window binds; null when the catalog (and so the wallpaper store) did not load.

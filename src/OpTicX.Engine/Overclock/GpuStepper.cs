@@ -336,6 +336,24 @@ namespace OpTicX.Engine.Overclock
             return found;
         }
 
+        /// <summary>Applies one of the five profiles (GpuProfiles.For) right away; the values before it stay as "mine" for RestoreMine.</summary>
+        public MacmApplyResult ApplyProfile(MacmGpu gpu, int slot)
+        {
+            var fresh = Fresh(gpu);
+            if (fresh == null) return Gone(gpu, "profile");
+            var verified = GpuProfiles.Verified(State(fresh.GpuId));
+            if (verified == null) return MacmApplyResult.NotAvailable;
+            var values = GpuProfiles.For(fresh, verified, slot);
+            if (values.Count == 0) return MacmApplyResult.NotAvailable;
+            var st = State(fresh.GpuId);
+            if (st.Originals.Count == 0)
+                foreach (var kv in Usable(fresh)) st.Originals[kv.Key] = kv.Value.Value;
+            var r = _macm.Apply(fresh.Index, values, ApplyTimeout, fresh.GpuId);
+            Save();
+            Log("overclock | " + fresh.GpuId + " | profile " + slot + " " + string.Join(", ", values.Select(kv => kv.Key + "=" + kv.Value)) + " | " + r);
+            return r;
+        }
+
         public MacmApplyResult RestoreMine(MacmGpu gpu) => Restore(gpu, false);
         public MacmApplyResult RestoreFactory(MacmGpu gpu) => Restore(gpu, true);
 

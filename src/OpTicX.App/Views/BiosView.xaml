@@ -110,8 +110,8 @@
                                                         <Style TargetType="TextBlock">
                                                             <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
                                                             <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding State}" Value="{x:Static hw:BiosState.Good}"><Setter Property="Foreground" Value="#34D399"/></DataTrigger>
-                                                                <DataTrigger Binding="{Binding State}" Value="{x:Static hw:BiosState.Check}"><Setter Property="Foreground" Value="#FBBF24"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding State}" Value="{x:Static hw:BiosState.Good}"><Setter Property="Foreground" Value="{StaticResource Tone.Green}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding State}" Value="{x:Static hw:BiosState.Check}"><Setter Property="Foreground" Value="{StaticResource Tone.Amber}"/></DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
                                                     </TextBlock.Style>

@@ -54,8 +54,9 @@ namespace OpTicX.App
             try { showMe = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, @"Local\OpTicXoptimizer-" + CopyId(), out first); }
             catch (Exception ex) when (ex is UnauthorizedAccessException || ex is System.Threading.WaitHandleCannotBeOpenedException) { } // the name is taken by something else: open as always
             // With --software the copy that lost the graphics card may still be closing: not a second window.
-            if (!first && !software) { if (!e.Args.Contains(StartupTask.HiddenArg)) showMe.Set(); Shutdown(); return; }
+            if (!first && !software && !e.Args.Contains(RestartArg)) { if (!e.Args.Contains(StartupTask.HiddenArg)) showMe.Set(); Shutdown(); return; }
             options = new AppOptions(AppOptions.DefaultFile);
+            ApplyTheme(options); // before the first window: no style has read a colour yet
             Draw(software || options.SoftwareDrawing);
             var hidden = e.Args.Contains(StartupTask.HiddenArg);
             var intro = hidden ? null : new Views.IntroWindow();
@@ -81,6 +82,7 @@ namespace OpTicX.App
                     vm.Settings.Options = options;
                     vm.Settings.Startup = StartupTask.CreateDefault(System.Reflection.Assembly.GetExecutingAssembly().Location);
                     vm.Settings.SoftwareDrawingChanged = Draw;
+                    vm.Settings.RestartApp = new RelayCommand(_ => Restart(RestartArg));
                     var w = new MainWindow { DataContext = vm };
                     Place(w);
                     var shown = false;
@@ -128,7 +130,12 @@ namespace OpTicX.App
 
         // WPF cannot draw again in this process once the graphics card fails it (a game can take all its memory): start over, drawing with the processor.
         // Never in the middle of an operation: it finishes first, the window just stays still.
-        void RestartWithoutGpu()
+        void RestartWithoutGpu() => Restart(DrawingLoss.SoftwareArg);
+
+        public const string RestartArg = "--restart";
+
+        /// <summary>A new copy of the app replaces this one (the theme can only change on a fresh start).</summary>
+        void Restart(string arg)
         {
             var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
             t.Tick += (s, a) =>
@@ -139,12 +146,43 @@ namespace OpTicX.App
                 {
                     vm?.EndLive();
                     tray?.Dispose();
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(System.Reflection.Assembly.GetExecutingAssembly().Location, DrawingLoss.SoftwareArg) { UseShellExecute = false })?.Dispose();
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(System.Reflection.Assembly.GetExecutingAssembly().Location, arg) { UseShellExecute = false })?.Dispose();
                 }
                 catch (Exception ex) { LogError("restart", ex); }
                 System.Diagnostics.Process.GetCurrentProcess().Kill(); // a normal close would draw
             };
             t.Start();
+        }
+
+        // Picks the palette and the moving rainbow. WPF freezes a colour once a style uses it, so this works only before the first window.
+        void ApplyTheme(AppOptions o)
+        {
+            var theme = Resources.MergedDictionaries.FirstOrDefault(d => d.Source != null && d.Source.OriginalString.EndsWith("Theme/Theme.xaml", StringComparison.OrdinalIgnoreCase));
+            if (theme != null && IsLight(o.Theme))
+                UsePalette(theme, () => new ResourceDictionary { Source = new Uri("/OpTicXoptimizer;component/Theme/ColorsLight.xaml", UriKind.Relative) });
+            // Windows' own "animation effects" switch off means no moving rainbow either.
+            if (!o.Rainbow || !SystemParameters.ClientAreaAnimation || !(TryFindResource("Rainbow.Colors") is System.Windows.Media.Color[] colors)) return;
+            Resources["Accent.Cool"] = Controls.Rainbow.Create(colors, out var clock);
+            Controls.Rainbow.FollowFocus(this, clock);
+        }
+
+        /// <summary>Replaces every copy of Colors.xaml under <paramref name="d"/>: Controls and Components merge their own.</summary>
+        public static void UsePalette(ResourceDictionary d, Func<ResourceDictionary> palette)
+        {
+            for (var i = 0; i < d.MergedDictionaries.Count; i++)
+            {
+                var m = d.MergedDictionaries[i];
+                if (m.Source != null && m.Source.OriginalString.EndsWith("Colors.xaml", StringComparison.OrdinalIgnoreCase)) d.MergedDictionaries[i] = palette();
+                else UsePalette(m, palette);
+            }
+        }
+
+        static bool IsLight(string theme)
+        {
+            if (theme == "light") return true;
+            if (theme != "system") return false;
+            try { return Equals(Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 0), 1); }
+            catch (Exception) { return false; }
         }
 
         static void Draw(bool software) => System.Windows.Media.RenderOptions.ProcessRenderMode = software ? System.Windows.Interop.RenderMode.SoftwareOnly : System.Windows.Interop.RenderMode.Default;

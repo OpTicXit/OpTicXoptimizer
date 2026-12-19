@@ -14,7 +14,7 @@
                     <ControlTemplate TargetType="HeaderedContentControl">
                         <StackPanel>
                             <DockPanel>
-                                <Border DockPanel.Dock="Right" VerticalAlignment="Center" CornerRadius="9" Padding="8,2" Background="#0FFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1">
+                                <Border DockPanel.Dock="Right" VerticalAlignment="Center" CornerRadius="9" Padding="8,2" Background="{StaticResource Ov.0F}" BorderBrush="{StaticResource Ov.1A}" BorderThickness="1">
                                     <TextBlock FontSize="11" FontFamily="{StaticResource Font.Mono}" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="NoWrap">
                                         <Run Text="{DynamicResource Monitor.Peak}"/> <Run Text="{Binding Content.Peak, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"/>
                                     </TextBlock>

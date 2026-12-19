@@ -34,6 +34,8 @@ namespace OpTicX.Engine.Power
         public CpuScore Before, After;
         /// <summary>Smallest gain that counts, in %: it grows with how much this PC varies on its own.</summary>
         public double Margin;
+        /// <summary>The PC varied so much on its own that the test could not tell a better value from luck.</summary>
+        public bool Noisy => Margin >= CpuTuner.NoisyMargin;
         public double Gain => After == null ? 0 : (After.Against(Before) - 1) * 100;
     }
 
@@ -44,6 +46,8 @@ namespace OpTicX.Engine.Power
     public class CpuTuner
     {
         public const double MinGain = 1.5;
+        /// <summary>From here on, in %, the result is called unreliable instead of «you already had the best».</summary>
+        public const double NoisyMargin = 10;
 
         // The ones that decide how fast the processor gets to its top speed, with the values worth trying. Only those this PC accepts are used.
         static readonly KeyValuePair<string, uint[]>[] Levers =

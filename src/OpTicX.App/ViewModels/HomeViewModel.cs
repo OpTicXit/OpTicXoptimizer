@@ -87,6 +87,8 @@ namespace OpTicX.App.ViewModels
         public int GaugeApplied { get => gaugeApplied; private set => Set(ref gaugeApplied, value); }
         public int GaugeTotal { get => gaugeTotal; private set => Set(ref gaugeTotal, value); }
         public double GaugeValue => gaugeTotal == 0 ? 0 : (double)gaugeApplied / gaugeTotal;
+        /// <summary>No profile yet: the card asks to choose one instead of showing an empty ring.</summary>
+        public bool HasProfile => gaugeTotal > 0;
         public string GaugeLabel => gaugeTotal == 0 ? Dash : gaugeApplied + "/" + gaugeTotal;
         public string GaugeCaption => string.Format(loc.Text("Home.GaugeCaption"), ProfileLabel, gaugeApplied, gaugeTotal);
         public string CpuText { get => cpuText; private set => Set(ref cpuText, value); }
@@ -101,12 +103,14 @@ namespace OpTicX.App.ViewModels
 
         public static IReadOnlyList<Meter> BuildMeters(LiveSample l, HardwareInfo hw, long totalRam, DriveUsage c, Func<string, string> t)
         {
-            Meter M(string title, string model, double? temp, double? pct, string useKey)
+            // The ring is always the use in %, so the four read alike; the temperature goes underneath.
+            Meter M(string title, string model, double? temp, double? pct, string useKey, bool approx = false)
             {
                 var m = new Meter { Title = title, Model = string.IsNullOrWhiteSpace(model) ? Dash : model.Trim() };
-                if (temp.HasValue) { m.Value = Clamp(temp.Value / 100); m.Big = temp.Value.ToString("0", Inv); m.Unit = "°C"; m.Caption = t("Home.Meter.Temp"); }
-                else if (pct.HasValue) { m.Value = Clamp(pct.Value / 100); m.Big = pct.Value.ToString("0", Inv); m.Unit = "%"; m.Caption = t(useKey); }
-                else { m.Big = Dash; m.Unit = ""; m.Caption = t(useKey); }
+                var deg = temp.HasValue ? temp.Value.ToString("0", Inv) + " °C" + (approx ? " " + t("Home.Meter.Approx") : "") : null;
+                if (pct.HasValue) { m.Value = Clamp(pct.Value / 100); m.Big = pct.Value.ToString("0", Inv); m.Unit = "%"; m.Caption = t(useKey) + (deg == null ? "" : " · " + deg); }
+                else if (temp.HasValue) { m.Value = Clamp(temp.Value / 100); m.Big = temp.Value.ToString("0", Inv); m.Unit = "°C"; m.Caption = t(approx ? "Home.Meter.TempBoard" : "Home.Meter.Temp"); }
+                else { m.Big = ""; m.Unit = ""; m.Caption = t("Home.Meter.NoData"); }
                 return m;
             }
             var gs = l?.Sensors?.Gpus?.FirstOrDefault();
@@ -114,8 +118,9 @@ namespace OpTicX.App.ViewModels
             double? disk = c == null || c.TotalBytes <= 0 ? (double?)null : 100.0 * (c.TotalBytes - c.FreeBytes) / c.TotalBytes;
             return new List<Meter>
             {
-                M("CPU", hw?.Cpu?.Name, l?.Sensors?.CpuTempC, l?.Cpu, "Home.Meter.Use"),
-                M("GPU", hw?.Gpus?.FirstOrDefault(g => !string.IsNullOrEmpty(g.Name))?.Name ?? gs?.Name, gs?.TempC, l?.Gpu, "Home.Meter.Use"),
+                M("CPU", hw?.Cpu?.Name, l?.Sensors?.CpuTempC, l?.Cpu, "Home.Meter.Use", l?.Sensors?.CpuTempFromBoard == true),
+                // The name of the card whose temperature is shown, not the first one listed (often the integrated one).
+                M("GPU", gs?.TempC != null && !string.IsNullOrWhiteSpace(gs.Name) ? gs.Name : hw?.Gpus?.FirstOrDefault(g => !string.IsNullOrEmpty(g.Name))?.Name ?? gs?.Name, gs?.TempC, l?.Gpu, "Home.Meter.Use"),
                 M("RAM", hw == null || hw.TotalRamBytes <= 0 ? null : Gb(hw.TotalRamBytes), null, ram, "Home.Meter.Use"),
                 M(t("Home.Meter.Disk"), c == null ? null : "C: · " + Gb(c.TotalBytes), null, disk, "Home.Meter.Used"),
             };
@@ -238,7 +243,7 @@ namespace OpTicX.App.ViewModels
             var members = id == null ? new List<TweakRowViewModel>() : ProfileMath.Members(rows, id).ToList();
             GaugeTotal = members.Count;
             GaugeApplied = members.Count(r => r.Status == RowStatus.Applied);
-            Raise(nameof(GaugeValue)); Raise(nameof(GaugeLabel)); Raise(nameof(GaugeCaption));
+            Raise(nameof(GaugeValue)); Raise(nameof(GaugeLabel)); Raise(nameof(GaugeCaption)); Raise(nameof(HasProfile));
             Recent = activity?.ReadLast(5) ?? new List<ActivityEntry>(); Raise(nameof(Recent));
             Drives = Live.Drives(); Raise(nameof(Drives));
             if (system != null) System = BuildSystem(lastHw);

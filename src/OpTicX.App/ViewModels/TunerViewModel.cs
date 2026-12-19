@@ -90,7 +90,7 @@ namespace OpTicX.App.ViewModels
             message = error != null ? string.Format(loc.Text("Tool.Failed"), error.Message)
                 : r == null ? loc.Text("Tune.NoSettings")
                 : r.Stop != TuneStop.None ? loc.Text("Tune.Stop." + r.Stop)
-                : string.Format(loc.Text(r.Changes.Count > 0 ? "Tune.Better" : "Tune.Same"), r.Tested, (r.Changes.Count > 0 ? r.Gain : r.Margin).ToString("0.0", CultureInfo.CurrentCulture));
+                : string.Format(loc.Text(r.Changes.Count > 0 ? "Tune.Better" : r.Noisy ? "Tune.Noisy" : "Tune.Same"), r.Tested, (r.Changes.Count > 0 ? r.Gain : r.Margin).ToString("0.0", CultureInfo.CurrentCulture));
             RaiseAll();
             if (r != null) applied?.Invoke();
         }

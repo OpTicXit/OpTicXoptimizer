@@ -15,7 +15,23 @@ public class LocalizerTests
 
     [Fact]
     public void Localizer_DefaultsToEnglishOtherwise() =>
-        Assert.Equal("en", new Localizer(TempFile(), new CultureInfo("fr-FR")).Language);
+        Assert.Equal("en", new Localizer(TempFile(), new CultureInfo("ru-RU")).Language);
+
+    [Theory]
+    [InlineData("pt-BR", "pt")]
+    [InlineData("pt-PT", "pt")]
+    [InlineData("fr-CA", "fr")]
+    [InlineData("de-AT", "de")]
+    public void Localizer_FollowsWindows_WhenTheAppHasTheLanguage(string culture, string lang) =>
+        Assert.Equal(lang, new Localizer(TempFile(), new CultureInfo(culture)).Language);
+
+    [Fact]
+    public void Localizer_NewLanguages_PickEnglishCatalogText()
+    {
+        var l = new Localizer(TempFile(), new CultureInfo("de-DE"));
+        Assert.Equal("en text", l.Pick(new LocalizedText { Es = "es", En = "en text" }));
+        l.Language = "xx"; Assert.Equal("de", l.Language); // unknown codes are ignored
+    }
 
     [Fact]
     public void Localizer_PersistsChoice()
@@ -64,6 +80,20 @@ public class LocalizerTests
     {
         var es = Strs("es").Keys.ToList(); var en = Strs("en").Keys.ToList();
         Assert.Empty(es.Except(en)); Assert.Empty(en.Except(es));
+    }
+
+    // pt, fr and de have every English key (their own or English through the merge), and the same {0} placeholders as English.
+    [Theory]
+    [InlineData("pt")]
+    [InlineData("fr")]
+    [InlineData("de")]
+    public void Strings_NewLanguages_CoverEnglish_WithSamePlaceholders(string lang)
+    {
+        var en = Strs("en"); var d = new System.Collections.Generic.Dictionary<string, string>();
+        Sta.Run(() => { var r = Sta.Load("Strings/Strings." + lang + ".xaml"); foreach (var k in en.Keys) d[k] = r[k] as string; });
+        Assert.Empty(en.Keys.Where(k => string.IsNullOrWhiteSpace(d[k])));
+        System.Func<string, string> holes = s => string.Join(",", System.Text.RegularExpressions.Regex.Matches(s, @"\{\d+[^}]*\}").Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value).OrderBy(x => x));
+        Assert.Empty(en.Keys.Where(k => holes(en[k]) != holes(d[k])).Select(k => k + ": " + d[k]));
     }
 
     [Fact]

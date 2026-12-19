@@ -86,7 +86,7 @@ public class ControlsTests
         t.Resources.MergedDictionaries.Add(Sta.Load("Strings/Strings.es.xaml"));
         t.Status = RowStatus.Applied;
         Assert.Equal("Aplicada", t.Text);
-        Assert.Equal("#FF10B981", ((System.Windows.Media.SolidColorBrush)t.Foreground).Color.ToString());
+        Assert.Equal("#FF22E39B", ((System.Windows.Media.SolidColorBrush)t.Foreground).Color.ToString()); // State.Success
         t.Status = RowStatus.NotCompatible;
         Assert.Equal(0.6, t.Opacity);
     });

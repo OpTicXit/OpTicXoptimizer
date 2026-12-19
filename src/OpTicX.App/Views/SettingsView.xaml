@@ -25,12 +25,41 @@
                     <StackPanel Orientation="Horizontal">
                         <Button Content="{DynamicResource Lang.Es}" Style="{StaticResource LangButton}" Margin="0,0,8,0"
                                 CommandParameter="es" AutomationProperties.Name="{DynamicResource Lang.Es}"/>
-                        <Button Content="{DynamicResource Lang.En}" Style="{StaticResource LangButton}"
+                        <Button Content="{DynamicResource Lang.En}" Style="{StaticResource LangButton}" Margin="0,0,8,0"
                                 CommandParameter="en" AutomationProperties.Name="{DynamicResource Lang.En}"/>
+                        <Button Content="{DynamicResource Lang.Pt}" Style="{StaticResource LangButton}" Margin="0,0,8,0"
+                                CommandParameter="pt" AutomationProperties.Name="{DynamicResource Lang.Pt}"/>
+                        <Button Content="{DynamicResource Lang.Fr}" Style="{StaticResource LangButton}" Margin="0,0,8,0"
+                                CommandParameter="fr" AutomationProperties.Name="{DynamicResource Lang.Fr}"/>
+                        <Button Content="{DynamicResource Lang.De}" Style="{StaticResource LangButton}" Margin="0,0,8,0"
+                                CommandParameter="de" AutomationProperties.Name="{DynamicResource Lang.De}"/>
                     </StackPanel>
                     <TextBlock Text="{DynamicResource Guide.ReplayInfo}" Style="{StaticResource Caption}" Margin="0,16,0,8"/>
                     <Button Content="{DynamicResource Guide.Replay}" Command="{Binding ReplayGuide}" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left"
                             AutomationProperties.Name="{DynamicResource Guide.Replay}"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource Settings.Look}" Style="{StaticResource CardTitle}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <RadioButton GroupName="Theme" Content="{DynamicResource Settings.Theme.Dark}" IsChecked="{Binding ThemeDark}" Margin="0,0,24,0"/>
+                        <RadioButton GroupName="Theme" Content="{DynamicResource Settings.Theme.Light}" IsChecked="{Binding ThemeLight}" Margin="0,0,24,0"/>
+                        <RadioButton GroupName="Theme" Content="{DynamicResource Settings.Theme.System}" IsChecked="{Binding ThemeSystem}"/>
+                    </StackPanel>
+                    <DockPanel Margin="0,16,0,0">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="16,0,0,0" IsChecked="{Binding Rainbow}"
+                                  AutomationProperties.Name="{DynamicResource Settings.Rainbow}"/>
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource Settings.Rainbow}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{DynamicResource Settings.Rainbow.Info}" Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <StackPanel Margin="0,16,0,0" Visibility="{Binding NeedsRestart, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{DynamicResource Settings.Look.Restart}" Foreground="{StaticResource WarnBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <Button Content="{DynamicResource Settings.Look.RestartNow}" Command="{Binding RestartApp}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left"
+                                AutomationProperties.Name="{DynamicResource Settings.Look.RestartNow}"/>
+                    </StackPanel>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" Margin="0,12,0,0">

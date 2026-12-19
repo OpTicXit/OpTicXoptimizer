@@ -6,6 +6,7 @@
              xmlns:ctl="clr-namespace:OpTicX.App.Controls">
     <UserControl.Resources>
         <views:BytesToGbConverter x:Key="Gb"/>
+        <BooleanToVisibilityConverter x:Key="BoolVis"/>
         <views:ActivityKindConverter x:Key="Kind"/>
         <views:ResourceKeyConverter x:Key="ResKey"/>
         <Style x:Key="CounterNumber" TargetType="TextBlock">
@@ -75,7 +76,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <DockPanel Margin="0,4">
-                                <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Background="#26F59E0B" BorderBrush="#59F59E0B" Foreground="#FCD34D" FontWeight="SemiBold" Padding="18,5" Margin="12,0,0,0" Content="{DynamicResource Home.Review.Open}" Command="{Binding Open}"
+                                <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Background="#26F59E0B" BorderBrush="#59F59E0B" Foreground="{StaticResource Tone.AmberSoft}" FontWeight="SemiBold" Padding="18,5" Margin="12,0,0,0" Content="{DynamicResource Home.Review.Open}" Command="{Binding Open}"
                                         Visibility="{Binding HasPage, Converter={StaticResource RowB2V}}" AutomationProperties.Name="{DynamicResource Home.Review.Open}" AutomationProperties.HelpText="{Binding Text}"/>
                                 <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource State.Warning}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                 <TextBlock Text="{Binding Text}" Foreground="{StaticResource Text.Primary}" TextWrapping="Wrap" VerticalAlignment="Center"/>
@@ -98,7 +99,7 @@
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Margin="4,0" Padding="12,10" CornerRadius="10" Background="#0AFFFFFF" BorderBrush="#14FFFFFF" BorderThickness="1">
+                            <Border Margin="4,0" Padding="12,10" CornerRadius="10" Background="{StaticResource Ov.0A}" BorderBrush="{StaticResource Ov.14}" BorderThickness="1">
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource SectionLabel}">
                                         <TextBlock.Text><MultiBinding Converter="{StaticResource ResKey}"><Binding Path="LabelKey"/><Binding Path="DataContext.ProfileLabel" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text>
@@ -116,7 +117,14 @@
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <Border Style="{StaticResource Card}" Margin="0,0,8,0">
                 <StackPanel>
-                    <DockPanel>
+                    <StackPanel Margin="0,0,0,4">
+                        <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding HasProfile}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                        <TextBlock Text="{DynamicResource Home.NoProfile}" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="{DynamicResource Home.NoProfile.Info}" Style="{StaticResource Secondary}" TextWrapping="Wrap" Margin="0,4,0,10"/>
+                        <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Content="{DynamicResource Home.ChooseProfile}" Command="{Binding ChangeProfile}"
+                                AutomationProperties.Name="{DynamicResource Home.ChooseProfile}"/>
+                    </StackPanel>
+                    <DockPanel Visibility="{Binding HasProfile, Converter={StaticResource BoolVis}}">
                         <ctl:RingGauge DockPanel.Dock="Left" Width="140" Height="140" Margin="0,0,16,0"
                                        Value="{Binding GaugeValue}" Label="{Binding GaugeLabel}"
                                        AutomationProperties.Name="{Binding GaugeCaption}"/>
@@ -177,18 +185,15 @@
             </Border>
         </Grid>
 
-        <TextBlock Text="{DynamicResource Home.Tools}" Style="{StaticResource CardTitle}" Margin="0,20,0,8"/>
-        <UniformGrid Columns="2" Margin="0,4,0,0">
-            <Border Style="{StaticResource Card}" Margin="0,0,8,0">
-                <StackPanel>
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+        <UniformGrid Columns="2">
+                <StackPanel Margin="0,0,16,0">
                     <TextBlock Text="{DynamicResource Home.Tool.Temperature}" Style="{StaticResource CardTitle}" Margin="0,0,0,8"/>
                     <ItemsControl ItemsSource="{Binding TempLines}">
                         <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Foreground="{StaticResource Text.Primary}" TextWrapping="Wrap" Margin="0,2"/></DataTemplate></ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
-            </Border>
-            <Border Style="{StaticResource Card}" Margin="8,0,0,0" DataContext="{Binding Tools}">
-                <StackPanel>
+                <StackPanel DataContext="{Binding Tools}" Margin="16,0,0,0">
                     <TextBlock Text="{DynamicResource Home.Tool.Processes}" Style="{StaticResource CardTitle}" Margin="0,0,0,4"/>
                     <TextBlock Text="{Binding ProcessText}" Style="{StaticResource Secondary}" TextWrapping="Wrap"/>
                     <ItemsControl ItemsSource="{Binding ProcessRows}" Margin="0,4,0,0">
@@ -203,8 +208,8 @@
                     </ItemsControl>
                     <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding ShowProcesses}" Content="{DynamicResource Home.Proc.Show}" AutomationProperties.Name="{DynamicResource Home.Proc.Show}"/>
                 </StackPanel>
-            </Border>
         </UniformGrid>
+        </Border>
 
         <Grid Margin="0,16,0,0">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>

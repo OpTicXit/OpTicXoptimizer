@@ -84,14 +84,17 @@ public class ScreenshotRender
     public void Render_AllPagesAtAllSizes() => Sta.Run(() =>
     {
         if (System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS") != "1") return;
-        var en = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_LANG") == "en"; // English shots for the landing page
+        var lang = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_LANG") ?? "es"; var en = lang != "es"; // English shots for the landing page; pt/fr/de to check translations
         var outDir = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_DIR") ?? OutDir(); Directory.CreateDirectory(outDir);
         var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
         try
         {
             app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Theme.xaml"));
+            var themeDict = app.Resources.MergedDictionaries[app.Resources.MergedDictionaries.Count - 1];
+            if (System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_THEME") == "light") OpTicX.App.App.UsePalette(themeDict, () => Sta.Load("Theme/ColorsLight.xaml"));
+            if (System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_RAINBOW") == "1") app.Resources["Accent.Cool"] = OpTicX.App.Controls.Rainbow.Create((System.Windows.Media.Color[])app.TryFindResource("Rainbow.Colors"), out _);
             app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Brand.xaml"));
-            app.Resources.MergedDictionaries.Add(Sta.Load(en ? "Strings/Strings.en.xaml" : "Strings/Strings.es.xaml"));
+            app.Resources.MergedDictionaries.Add(Sta.Load("Strings/Strings." + lang + ".xaml"));
             System.Threading.SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(System.Windows.Threading.Dispatcher.CurrentDispatcher));
             var dir = Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName());
             var loc = new Localizer(Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo(en ? "en-US" : "es-ES"));

@@ -56,8 +56,31 @@ namespace OpTicX.App
                     };
                 }
                 if (e.NewValue is INotifyPropertyChanged n)
-                    n.PropertyChanged += (_, a) => { if (a.PropertyName == "CurrentContent") PlayPageTransition(); };
+                    n.PropertyChanged += (_, a) => { if (a.PropertyName == "CurrentContent") { PlayPageTransition(); FoldNav(); } };
+                FoldNav();
             };
+            // One group open at a time, so the whole menu fits without scrolling.
+            SecGeneral.Checked += OnlyThisGroup; SecOptimize.Checked += OnlyThisGroup; SecGame.Checked += OnlyThisGroup; SecHardware.Checked += OnlyThisGroup; SecSystem.Checked += OnlyThisGroup;
+        }
+
+        System.Collections.Generic.IEnumerable<KeyValuePair<System.Windows.Controls.Primitives.ToggleButton, System.Windows.Controls.Panel>> NavGroups()
+        {
+            var all = ((System.Windows.Controls.Panel)SecGeneral.Parent).Children;
+            for (var i = 0; i + 1 < all.Count; i++)
+                if (all[i] is System.Windows.Controls.Primitives.ToggleButton t && all[i + 1] is System.Windows.Controls.Panel p) yield return new KeyValuePair<System.Windows.Controls.Primitives.ToggleButton, System.Windows.Controls.Panel>(t, p);
+        }
+
+        void OnlyThisGroup(object sender, RoutedEventArgs e)
+        {
+            foreach (var g in NavGroups()) if (g.Key != sender) g.Key.IsChecked = false;
+        }
+
+        /// <summary>Opens the group of the page on screen; pages outside the groups (Settings) leave the menu as it is.</summary>
+        void FoldNav()
+        {
+            if (!(DataContext is ViewModels.MainViewModel m)) return;
+            var mine = NavGroups().FirstOrDefault(g => g.Value.Children.OfType<System.Windows.Controls.Button>().Any(b => Equals(b.CommandParameter, m.CurrentPage)));
+            if (mine.Key != null) foreach (var g in NavGroups()) g.Key.IsChecked = g.Key == mine.Key;
         }
 
         static readonly DoubleAnimation Breath = MakeBreath();

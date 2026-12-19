@@ -9,18 +9,6 @@
         <ResourceDictionary Source="Components.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 
-    <!-- Old key names kept as the new palette (same values as Colors.xaml) so existing views load unchanged. -->
-    <SolidColorBrush x:Key="BackgroundBrush" Color="#08090E"/>
-    <SolidColorBrush x:Key="SidebarBrush" Color="#0B0C14"/>
-    <SolidColorBrush x:Key="CardBrush" Color="#11131E"/>
-    <SolidColorBrush x:Key="TextBrush" Color="#F4F5FB"/>
-    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9AA0B8"/>
-    <SolidColorBrush x:Key="AccentBrush" Color="#A78BFA"/>
-    <SolidColorBrush x:Key="WarnBrush" Color="#F59E0B"/>
-    <SolidColorBrush x:Key="SwitchOffBrush" Color="#1A1D2C"/>
-    <SolidColorBrush x:Key="OnAccentBrush" Color="#F4F5FB"/>
-    <SolidColorBrush x:Key="AccentBackgroundBrush" Color="#2E8B5CF6"/>
-    <SolidColorBrush x:Key="WarnBackgroundBrush" Color="#1FF59E0B"/>
     <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}"/>
 
     <Style TargetType="TextBlock">
@@ -106,8 +94,8 @@
         <Setter Property="ctl:ColumnsPanel.Wide" Value="{Binding IsExpanded}"/>
     </Style>
     <Style x:Key="Tag" TargetType="Border">
-        <Setter Property="Background" Value="#14FFFFFF"/>
-        <Setter Property="BorderBrush" Value="#1AFFFFFF"/>
+        <Setter Property="Background" Value="{StaticResource Ov.14}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Ov.1A}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="10"/>
         <Setter Property="Padding" Value="8,2"/>

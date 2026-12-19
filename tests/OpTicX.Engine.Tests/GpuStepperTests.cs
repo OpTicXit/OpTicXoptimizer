@@ -551,5 +551,48 @@ namespace OpTicX.Engine.Tests
             Assert.Equal(MacmApplyResult.Timeout, Assert.Single(found).Value);
             Assert.Equal(StepStatus.Testing, s.State("VEN_10DE&DEV_25A2").Steps.Single().Status);
         }
+
+        [Fact]
+        public void Profiles_need_a_tested_limit_and_split_it_in_five()
+        {
+            var v = FakeMacmView.Valid();
+            var s = Stepper(v);
+            var g = Gpu(v);
+            Assert.Null(GpuProfiles.Verified(s.State(g.GpuId)));
+            Assert.Equal(MacmApplyResult.NotAvailable, s.ApplyProfile(g, 3)); // nothing tested: nothing applied
+            for (var n = 0; n < 3; n++) Assert.Equal(MacmApplyResult.Applied, Step(s, v));
+            var verified = GpuProfiles.Verified(s.State(g.GpuId));
+            Assert.NotNull(verified); Assert.False(verified.ContainsKey("ThermalLimit"));
+            g = Gpu(v);
+            var top = GpuProfiles.For(g, verified, 5); var mid = GpuProfiles.For(g, verified, 3); var low = GpuProfiles.For(g, verified, 1);
+            foreach (var k in top.Keys)
+            {
+                var c = g.Control(k);
+                Assert.Equal(c.Default, low[k]);
+                Assert.Equal(Math.Max(c.Default, verified[k]) - (k == "PowerLimit" ? 0 : (Math.Max(c.Default, verified[k]) - c.Default) % 1000), top[k]);
+                Assert.InRange(mid[k], low[k], top[k]);
+                if (k != "PowerLimit") Assert.Equal(0, (mid[k] - c.Default) % 1000); // whole MHz
+            }
+            Assert.Equal(MacmApplyResult.Applied, s.ApplyProfile(Gpu(v), 1));
+            Assert.Equal(83, v.GetEntry(0, ThermalCur)); // never touched
+            Assert.Equal(Gpu(v).PowerLimit.Default, v.GetEntry(0, PowerCur));
+            Assert.Contains(_log, l => l.Contains("profile 1"));
+        }
+
+        [Fact]
+        public void Afterburner_slot_keeps_other_lines_and_sections()
+        {
+            var lines = new List<string> { "[Startup]", "Format=2", "CoreClkBoost=", "", "[Profile2]", "Format=2", "ThermalLimit=83", "CoreClkBoost=1000", "VFCurve=00AB", "[Profile3]", "PowerLimit=90" };
+            var r = AfterburnerProfiles.Set(lines, "Profile2", new Dictionary<string, int> { { "CoreBoost", 50000 }, { "PowerLimit", 110 } });
+            Assert.Equal(new[] { "[Startup]", "Format=2", "CoreClkBoost=", "", "[Profile2]", "Format=2", "ThermalLimit=83", "CoreClkBoost=50000", "VFCurve=", "PowerLimit=110", "[Profile3]", "PowerLimit=90" }, r);
+            var added = AfterburnerProfiles.Set(new List<string> { "[Startup]", "Format=2" }, "Profile5", new Dictionary<string, int> { { "MemoryBoost", 200000 } });
+            Assert.Equal(new[] { "[Startup]", "Format=2", "", "[Profile5]", "Format=2", "MemClkBoost=200000" }, added);
+            var path = Path.Combine(_dir, "gpu.cfg"); File.WriteAllLines(path, lines);
+            AfterburnerProfiles.Write(path, 4, new Dictionary<string, int> { { "PowerLimit", 100 } });
+            AfterburnerProfiles.Write(path, 4, new Dictionary<string, int> { { "PowerLimit", 105 } });
+            Assert.Equal(lines, File.ReadAllLines(path + ".opticx-backup")); // the copy is the original, not the first write
+            Assert.Contains("PowerLimit=105", File.ReadAllLines(path));
+            Assert.Throws<ArgumentOutOfRangeException>(() => AfterburnerProfiles.Write(path, 6, new Dictionary<string, int>()));
+        }
 }
 }

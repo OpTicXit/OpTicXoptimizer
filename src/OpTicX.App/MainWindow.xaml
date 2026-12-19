@@ -46,8 +46,8 @@
                     </TextBlock>
                 </Border>
                 <Grid x:Name="Bar" HorizontalAlignment="Left" Margin="-17,-6,0,-6" Width="11" Visibility="Collapsed" IsHitTestVisible="False">
-                    <Border Background="{StaticResource Accent.Primary}" CornerRadius="5" Opacity="0.25"/>
-                    <Border Width="3" Margin="0,3" CornerRadius="1.5" Background="{StaticResource Accent.Light}"/>
+                    <Border Background="{StaticResource Accent.Cool}" CornerRadius="5" Opacity="0.25"/>
+                    <Border Width="3" Margin="0,3" CornerRadius="1.5" Background="{StaticResource Accent.Cool}"/>
                 </Grid>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock x:Name="Icon" Text="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" FontFamily="{StaticResource IconFont}" FontSize="16" Width="24" VerticalAlignment="Center" Foreground="{StaticResource Text.Secondary}"/>
@@ -80,7 +80,7 @@
             <Setter Property="Margin" Value="8,1"/>
             <Setter Property="Padding" Value="12,9"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#C3C7DA"/>
+            <Setter Property="Foreground" Value="{StaticResource Text.Soft}"/>
             <Setter Property="ToolTipService.InitialShowDelay" Value="200"/>
             <Setter Property="ToolTipService.Placement" Value="Right"/>
             <Style.Triggers>
@@ -133,7 +133,7 @@
                 <DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True">
                     <Setter Property="IsHitTestVisible" Value="False"/>
                     <Setter Property="Focusable" Value="False"/>
-                    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton"><Border Height="1" Margin="18,8" Background="#14FFFFFF"/></ControlTemplate></Setter.Value></Setter>
+                    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton"><Border Height="1" Margin="18,8" Background="{StaticResource Ov.14}"/></ControlTemplate></Setter.Value></Setter>
                 </DataTrigger>
             </Style.Triggers>
         </Style>
@@ -164,14 +164,14 @@
         <Border Grid.ColumnSpan="2" Background="{StaticResource Ambient.Violet}" IsHitTestVisible="False"/>
         <Border Grid.ColumnSpan="2" Background="{StaticResource Ambient.Cyan}" IsHitTestVisible="False"/>
         <Border Grid.ColumnSpan="2" Background="{StaticResource Ambient.Dots}" IsHitTestVisible="False"/>
-        <DockPanel Background="#8C08090E">
+        <DockPanel Background="{StaticResource Scrim.8C}">
             <DockPanel.Style>
                 <Style TargetType="DockPanel">
                     <Setter Property="Width" Value="236"/>
                     <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="Width" Value="64"/></DataTrigger></Style.Triggers>
                 </Style>
             </DockPanel.Style>
-            <Border DockPanel.Dock="Right" Width="1" Background="#12FFFFFF"/>
+            <Border DockPanel.Dock="Right" Width="1" Background="{StaticResource Ov.12}"/>
             <Grid DockPanel.Dock="Top" Margin="16,12,12,8">
                 <!-- Wide: logo and name, collapse button at the right. Compact: logo centred, the button under it. -->
                 <StackPanel Orientation="Horizontal">
@@ -199,14 +199,14 @@
             </Grid>
             <!-- Foot: settings, update check, and how much is applied. -->
             <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,12">
-                <Border Height="1" Background="#12FFFFFF" Margin="16,0,16,8"/>
+                <Border Height="1" Background="{StaticResource Ov.12}" Margin="16,0,16,8"/>
                 <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Settings}" Content="{DynamicResource Nav.Settings}" Tag="&#xE713;"
                         AutomationProperties.Name="{DynamicResource Nav.Settings}"/>
                 <Button Command="{Binding Updates.Check}" Style="{StaticResource MenuRow}" Margin="8,1" BorderBrush="Transparent"
                         ToolTip="{Binding Updates.StatusText}" AutomationProperties.Name="{DynamicResource Update.Check}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE895;" FontFamily="{StaticResource IconFont}" FontSize="16" Width="24" Foreground="{StaticResource Text.Secondary}" VerticalAlignment="Center"/>
-                        <TextBlock Text="{DynamicResource Update.Check}" Style="{StaticResource WideOnlyText}" Margin="10,0,0,0" Foreground="#C3C7DA" VerticalAlignment="Center"/>
+                        <TextBlock Text="{DynamicResource Update.Check}" Style="{StaticResource WideOnlyText}" Margin="10,0,0,0" Foreground="{StaticResource Text.Soft}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <StackPanel Margin="20,10,20,0" Style="{StaticResource WideOnly}">
@@ -265,12 +265,6 @@
                             AutomationProperties.Name="{DynamicResource Nav.Graphics}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Disks}" Content="{DynamicResource Nav.Disks}" Tag="&#xEDA2;"
                             AutomationProperties.Name="{DynamicResource Nav.Disks}"/>
-                    <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.GameGpu}" Content="{DynamicResource Nav.GameGpu}" Tag="&#xE7FC;"
-                            AutomationProperties.Name="{DynamicResource Nav.GameGpu}"/>
-                    <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Fps}" Content="{DynamicResource Nav.Fps}" Tag="&#xE916;"
-                            AutomationProperties.Name="{DynamicResource Nav.Fps}"/>
-                    <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Streaming}" Content="{DynamicResource Nav.Streaming}" Tag="&#xE714;"
-                            AutomationProperties.Name="{DynamicResource Nav.Streaming}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Privacy}" Content="{DynamicResource Nav.Privacy}" Tag="&#xE72E;"
                             AutomationProperties.Name="{DynamicResource Nav.Privacy}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Services}" Content="{DynamicResource Nav.Services}" Tag="&#xE912;"
@@ -279,6 +273,25 @@
                             AutomationProperties.Name="{DynamicResource Nav.Debloat}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Programs}" Content="{DynamicResource Nav.Programs}" Tag="&#xE896;"
                             AutomationProperties.Name="{DynamicResource Nav.Programs}"/>
+                </StackPanel>
+                <ToggleButton x:Name="SecGame" Style="{StaticResource NavSection}" Content="{DynamicResource Nav.Section.Game}"/>
+                <StackPanel>
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions><Condition Binding="{Binding IsChecked, ElementName=SecGame}" Value="False"/><Condition Binding="{Binding IsCompact, ElementName=Root}" Value="False"/></MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.GameGpu}" Content="{DynamicResource Nav.GameGpu}" Tag="&#xE7FC;"
+                            AutomationProperties.Name="{DynamicResource Nav.GameGpu}"/>
+                    <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Fps}" Content="{DynamicResource Nav.Fps}" Tag="&#xE916;"
+                            AutomationProperties.Name="{DynamicResource Nav.Fps}"/>
+                    <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Streaming}" Content="{DynamicResource Nav.Streaming}" Tag="&#xE714;"
+                            AutomationProperties.Name="{DynamicResource Nav.Streaming}"/>
                 </StackPanel>
                 <ToggleButton x:Name="SecHardware" Style="{StaticResource NavSection}" Content="{DynamicResource Nav.Section.Hardware}"/>
                 <StackPanel>
@@ -335,7 +348,7 @@
         </DockPanel>
         <Grid Grid.Column="1">
             <Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-            <Border Height="1" VerticalAlignment="Bottom" Background="#12FFFFFF"/>
+            <Border Height="1" VerticalAlignment="Bottom" Background="{StaticResource Ov.12}"/>
             <Grid Margin="24,0,8,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
@@ -346,7 +359,7 @@
                         <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding Search}"/></TextBox.InputBindings>
                     </TextBox>
                     <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="12,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                    <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,7,0" CornerRadius="5" Padding="6,1,6,2" Background="#12FFFFFF" BorderBrush="#1CFFFFFF" BorderThickness="1" IsHitTestVisible="False">
+                    <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,7,0" CornerRadius="5" Padding="6,1,6,2" Background="{StaticResource Ov.12}" BorderBrush="{StaticResource Ov.1C}" BorderThickness="1" IsHitTestVisible="False">
                         <TextBlock Text="Ctrl+K" FontFamily="{StaticResource Font.Mono}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="NoWrap"/>
                     </Border>
                     <TextBlock Text="{DynamicResource Shell.Search}" Foreground="{StaticResource TextSecondaryBrush}" Margin="36,0,62,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" IsHitTestVisible="False" TextWrapping="NoWrap">
@@ -378,10 +391,10 @@
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Text" Value="{DynamicResource Shell.State.Stable}"/>
-                                        <Setter Property="Foreground" Value="#34D399"/>
+                                        <Setter Property="Foreground" Value="{StaticResource Tone.Green}"/>
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding State}" Value="Review"><Setter Property="Text" Value="{DynamicResource Shell.State.Review}"/><Setter Property="Foreground" Value="#FBBF24"/></DataTrigger>
-                                            <DataTrigger Binding="{Binding State}" Value="Error"><Setter Property="Text" Value="{DynamicResource Shell.State.Error}"/><Setter Property="Foreground" Value="#F87171"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding State}" Value="Review"><Setter Property="Text" Value="{DynamicResource Shell.State.Review}"/><Setter Property="Foreground" Value="{StaticResource Tone.Amber}"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding State}" Value="Error"><Setter Property="Text" Value="{DynamicResource Shell.State.Error}"/><Setter Property="Foreground" Value="{StaticResource Tone.Red}"/></DataTrigger>
                                         </Style.Triggers>
                                     </Style>
                                 </TextBlock.Style>
@@ -402,7 +415,7 @@
                         </Border>
                     </Grid>
                     <Button Style="{StaticResource BarIcon}" Content="&#xE713;" Command="{Binding OpenSettings}" AutomationProperties.Name="{DynamicResource Shell.OpenSettings}" Margin="4,0,0,0"/>
-                    <Border Width="1" Height="20" Background="#1CFFFFFF" Margin="10,0"/>
+                    <Border Width="1" Height="20" Background="{StaticResource Ov.1C}" Margin="10,0"/>
                     <Button Style="{StaticResource BarIcon}" FontSize="10" Content="&#xE921;" Click="OnMinimize" AutomationProperties.Name="{DynamicResource Shell.Minimize}"/>
                     <Button Style="{StaticResource BarIcon}" FontSize="10" Content="&#xE922;" Click="OnMaximize" AutomationProperties.Name="{DynamicResource Shell.Maximize}"/>
                     <Button Style="{StaticResource CloseIcon}" FontSize="10" Content="&#xE8BB;" Click="OnClose" AutomationProperties.Name="{DynamicResource Shell.Close}"/>
@@ -459,7 +472,7 @@
                     </views:LoadErrorView.Style>
                 </views:LoadErrorView>
                 <!-- Welcome: first open after the playbook (welcome.txt written by the finish step), shown once. -->
-                <Grid Grid.RowSpan="2" Background="#D905060A">
+                <Grid Grid.RowSpan="2" Background="{StaticResource Scrim.D9}">
                     <Grid.Style>
                         <Style TargetType="Grid">
                             <Style.Triggers><DataTrigger Binding="{Binding Welcome}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
@@ -489,7 +502,7 @@
                 <ctl:ToastHost Grid.RowSpan="2" x:Name="Toasts" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
             </Grid>
             <!-- Status bar: what is applied, and the way back from anywhere (Revertir todo asks first). -->
-            <Border Grid.Row="2" BorderBrush="#12FFFFFF" BorderThickness="0,1,0,0" Background="#8C08090E" Padding="24,8">
+            <Border Grid.Row="2" BorderBrush="{StaticResource Ov.12}" BorderThickness="0,1,0,0" Background="{StaticResource Scrim.8C}" Padding="24,8">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Command="{Binding RevertAll}" Style="{StaticResource DangerButton}" Padding="14,6" AutomationProperties.Name="{DynamicResource Settings.RevertAll}">
                         <StackPanel Orientation="Horizontal">
@@ -519,7 +532,7 @@
                     <Style.Triggers><DataTrigger Binding="{Binding IsOpen}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
                 </Style>
             </Grid.Style>
-            <Path x:Name="GuideDim" Fill="#B305060A" IsHitTestVisible="False"/>
+            <Path x:Name="GuideDim" Fill="{StaticResource Scrim.B3}" IsHitTestVisible="False"/>
             <Path x:Name="GuideSpot" Stroke="{StaticResource Accent.Cool}" StrokeThickness="1.5" IsHitTestVisible="False"/>
             <Border Width="400" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,44,84" Style="{StaticResource OverlayCard}" Padding="22" BorderBrush="{StaticResource Accent.Cool}" BorderThickness="1.5" AutomationProperties.Name="{Binding Title}">
                 <StackPanel>
@@ -528,7 +541,7 @@
                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border x:Name="Seg" Height="4" CornerRadius="2" Margin="2,0" Background="#1CFFFFFF"/>
+                                <Border x:Name="Seg" Height="4" CornerRadius="2" Margin="2,0" Background="{StaticResource Ov.1C}"/>
                                 <DataTemplate.Triggers><DataTrigger Binding="{Binding}" Value="True"><Setter TargetName="Seg" Property="Background" Value="{StaticResource Accent.Cool}"/></DataTrigger></DataTemplate.Triggers>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -559,7 +572,7 @@
                     <Style.Triggers><DataTrigger Binding="{Binding ShowHelp}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
                 </Style>
             </Grid.Style>
-            <Border Background="#A605060A" MouseLeftButtonDown="OnHelpBackdrop"/>
+            <Border Background="{StaticResource Scrim.A6}" MouseLeftButtonDown="OnHelpBackdrop"/>
             <Border Width="460" HorizontalAlignment="Right" Margin="0,60,16,16" Style="{StaticResource OverlayCard}" Padding="24,20" AutomationProperties.Name="{Binding HelpTitle}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,22">
@@ -595,10 +608,10 @@
                     <Style.Triggers><DataTrigger Binding="{Binding IsOpen}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
                 </Style>
             </Grid.Style>
-            <Border Background="#A605060A" IsHitTestVisible="False"/>
+            <Border Background="{StaticResource Scrim.A6}" IsHitTestVisible="False"/>
             <Border Width="600" MaxHeight="600" Margin="24,64,24,24" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource OverlayCard}" Padding="0" AutomationProperties.Name="{Binding Title}">
                 <DockPanel>
-                    <Border DockPanel.Dock="Top" CornerRadius="15,15,0,0" Padding="24,20" BorderBrush="#1CFFFFFF" BorderThickness="0,0,0,1">
+                    <Border DockPanel.Dock="Top" CornerRadius="15,15,0,0" Padding="24,20" BorderBrush="{StaticResource Ov.1C}" BorderThickness="0,0,0,1">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                 <GradientStop Color="#3306B6D4" Offset="0"/><GradientStop Color="#476366F1" Offset="0.5"/><GradientStop Color="#1F8B5CF6" Offset="1"/>

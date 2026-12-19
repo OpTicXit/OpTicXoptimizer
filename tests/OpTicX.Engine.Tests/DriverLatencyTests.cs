@@ -7,7 +7,11 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using OpTicX.App.Infrastructure;
 using OpTicX.App.ViewModels;
+using OpTicX.Engine.Backup;
+using OpTicX.Engine.Catalog;
+using OpTicX.Engine.Changes;
 using OpTicX.Engine.Engine;
+using OpTicX.Engine.Tests.Fakes;
 using OpTicX.Engine.SystemAccess;
 using OpTicX.Engine.Tools;
 using Xunit;
@@ -73,11 +77,39 @@ public class DriverLatencyTests
     {
         var file = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         var vm = new LatencyViewModel(new CliContext { Latency = Meter() }, new Localizer(file, new CultureInfo("es-ES")), new OperationRunner());
-        vm.OnShown(); await vm.Current; Assert.Equal("how", Assert.Single(vm.Rows).Id);
+        vm.OnShown(); await vm.Current; Assert.Equal("how", vm.Rows[0].Id); Assert.DoesNotContain(vm.Rows, r => r.Id == "fix"); // no catalog: guide only
         async Task<ToolRow> Go() { vm.Actions[0].Command.Execute(null); await vm.Current; return vm.Rows[0]; }
         trace.Calls = new[] { C(0xFFFFF80000002010, 90) }; var v = await Go(); Assert.Equal("Latency.Good", v.Title); Assert.Equal(ToolState.Good, v.StateKind); Assert.Equal("", v.Warning);
         trace.Calls = new[] { C(0xFFFFF80000002010, 1200) }; v = await Go(); Assert.Equal("Latency.Fix.network", v.Note); Assert.Equal(ToolState.Bad, v.StateKind); Assert.Equal("Latency.Once", v.Warning);
         trace.Calls = Enumerable.Repeat(C(0xFFFFF80000002010, 700), 5).ToArray(); trace.Lost = 1; v = await Go(); Assert.Equal(ToolState.Warn, v.StateKind); Assert.Equal("Latency.Lost", v.Warning);
         trace.Calls = new KeyValuePair<ulong, double>[0]; Assert.Equal("Latency.None", (await Go()).Title);
+    }
+
+    [Fact]
+    public async Task Page_AppliesTheFixAfterAsking_AndUndoesIt()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "opticx-lat-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
+        try
+        {
+            var reg = new FakeRegistry();
+            TweakDefinition T(string id) => new TweakDefinition { Id = id, Name = new LocalizedText { Es = id, En = id }, Changes = new List<ChangeSpec> { new ChangeSpec { Registry = new RegistrySpec { Path = @"HKCU\Software\" + id, Name = "v", Kind = "dword", Applied = "1", Default = "0" } } } };
+            var catalog = new Catalog(); catalog.Tweaks.AddRange(LatencyViewModel.Fix.Select(T));
+            var ctx = new CliContext { Catalog = catalog, Registry = reg,
+                Engine = new TweakEngine(new BackupStore(Path.Combine(dir, "m"), Path.Combine(dir, "u")), t => new ChangeFactory(reg, null, null, null).Create(t), _ => true, _ => { }) };
+            ctx.Engine.Apply(catalog.Tweaks[0]); // the plan was already on: not asked again
+            string asked = null; var answer = false; var changed = 0;
+            var vm = new LatencyViewModel(ctx, new Localizer(Path.Combine(dir, "l.txt"), new CultureInfo("es-ES")) { Resource = k => k == "Latency.FixConfirm" ? "{0}" : null }, new OperationRunner(), q => { asked = q; return answer; }, () => changed++);
+            vm.OnShown(); await vm.Current;
+            ToolRow Fix() => vm.Rows.Single(r => r.Id == "fix");
+            Assert.Equal(ToolState.Warn, Fix().StateKind); Assert.Equal(LatencyViewModel.GuideSteps, vm.Rows.Count(r => r.Id?.StartsWith("guide") == true));
+            Fix().Actions.Single().Command.Execute(null); await vm.Current;
+            Assert.DoesNotContain(LatencyViewModel.Fix[0], asked); Assert.Contains(LatencyViewModel.Fix[3], asked); Assert.Equal(0, changed); // said no: nothing changed
+            answer = true; Fix().Actions.Single().Command.Execute(null); await vm.Current;
+            Assert.Equal(ToolState.Good, Fix().StateKind); Assert.Equal("Latency.FixApplied", vm.Message); Assert.Equal(1, changed);
+            Assert.All(catalog.Tweaks, t => Assert.Equal(TweakState.Applied, ctx.Engine.Detect(t)));
+            Fix().Actions.Single().Command.Execute(null); await vm.Current; // undo
+            Assert.Equal("Latency.FixUndone", vm.Message); Assert.All(catalog.Tweaks, t => Assert.NotEqual(TweakState.Applied, ctx.Engine.Detect(t)));
+        }
+        finally { Directory.Delete(dir, true); }
     }
 }

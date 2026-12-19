@@ -47,15 +47,15 @@ namespace OpTicX.Engine.SystemAccess
                 {
                     if (DateTime.UtcNow - _gpuScanned >= GpuRescan) Rescan();
                     if (_gpu.Count == 0) return null;
-                    double sum = 0;
+                    var values = new List<KeyValuePair<string, double>>();
                     List<string> dead = null;
                     foreach (var kv in _gpu)
                     {
-                        try { var v = kv.Value.NextValue(); if (!double.IsNaN(v)) sum += v; }
+                        try { var v = kv.Value.NextValue(); if (!float.IsNaN(v)) values.Add(new KeyValuePair<string, double>(kv.Key, v)); }
                         catch { (dead ?? (dead = new List<string>())).Add(kv.Key); } // that process ended; drop only it
                     }
                     if (dead != null) foreach (var k in dead) { _gpu[k].Dispose(); _gpu.Remove(k); }
-                    return Math.Min(100, Math.Max(0, sum));
+                    return Busiest(values);
                 }
                 catch
                 {
@@ -65,6 +65,25 @@ namespace OpTicX.Engine.SystemAccess
                     return null;
                 }
             }
+        }
+
+        static readonly System.Text.RegularExpressions.Regex Engine = new System.Text.RegularExpressions.Regex(@"luid_(\w+?)_phys_(\d+)_eng_(\d+)_engtype_(\w+)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        /// <summary>
+        /// Like Task Manager: each engine adds up its processes, a graphics chip is as busy as its busiest engine,
+        /// and the reading is the busiest chip. Adding all chips together counted the integrated and the dedicated one as one.
+        /// </summary>
+        public static double Busiest(IEnumerable<KeyValuePair<string, double>> instances)
+        {
+            var engines = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+            foreach (var i in instances)
+            {
+                var m = Engine.Match(i.Key);
+                if (!m.Success) continue;
+                var key = m.Groups[1].Value + "|" + m.Groups[2].Value + "|" + m.Groups[3].Value;
+                engines[key] = (engines.TryGetValue(key, out var v) ? v : 0) + i.Value;
+            }
+            return engines.Count == 0 ? 0 : Math.Min(100, Math.Max(0, engines.Values.Max()));
         }
 
         private static double? Clamp(float v)
@@ -98,7 +117,8 @@ namespace OpTicX.Engine.SystemAccess
             _gpuScanned = DateTime.UtcNow;
             // No GPU Engine category (old Windows or driver) throws here: handled by the caller as a failure.
             var names = new PerformanceCounterCategory("GPU Engine").GetInstanceNames()
-                .Where(n => n.IndexOf("engtype_3D", StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+                .Where(n => n.IndexOf("engtype_3D", StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf("engtype_Compute", StringComparison.OrdinalIgnoreCase) >= 0
+                    || n.IndexOf("engtype_Video", StringComparison.OrdinalIgnoreCase) >= 0).ToList(); // what games, CUDA and video use; copy engines only move data
             foreach (var gone in _gpu.Keys.Where(k => !names.Contains(k)).ToList())
             { _gpu[gone].Dispose(); _gpu.Remove(gone); }
             foreach (var n in names)

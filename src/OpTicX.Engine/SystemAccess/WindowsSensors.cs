@@ -22,6 +22,8 @@ namespace OpTicX.Engine.SystemAccess
     public class SensorSnapshot
     {
         public double? CpuMhz, CpuTempC;
+        /// <summary>The temperature came from the board's thermal zone, not the processor's own sensor: approximate.</summary>
+        public bool CpuTempFromBoard;
         public List<GpuSensors> Gpus = new List<GpuSensors>();
         public List<DiskSensors> Disks = new List<DiskSensors>();
     }
@@ -44,13 +46,18 @@ namespace OpTicX.Engine.SystemAccess
         DateTime _cpuFailed = DateTime.MinValue, _zonesFailed = DateTime.MinValue, _disksAt = DateTime.MinValue;
         List<DiskSensors> _disks = new List<DiskSensors>();
         Nvml _nvml; bool _nvmlTried;
+        byte[] _mahm;
+        bool _precise = true;
         Adl _adl; bool _adlTried;
 
         public SensorSnapshot Read()
         {
             lock (_gate)
             {
-                var s = new SensorSnapshot { CpuMhz = CpuMhz(), CpuTempC = CpuTemp() };
+                var s = new SensorSnapshot { CpuMhz = CpuMhz() };
+                _mahm = AfterburnerMonitoring.TryRead(_mahm);
+                s.CpuTempC = AfterburnerMonitoring.CpuTemp(_mahm);
+                if (s.CpuTempC == null) { s.CpuTempC = CpuTemp(); s.CpuTempFromBoard = s.CpuTempC != null; }
                 if (!_nvmlTried) { _nvmlTried = true; _nvml = Nvml.TryOpen(); }
                 if (_nvml != null) try { s.Gpus.AddRange(_nvml.Read()); } catch { _nvml.Dispose(); _nvml = null; }
                 if (!_adlTried) { _adlTried = true; _adl = Adl.TryOpen(); }
@@ -86,8 +93,10 @@ namespace OpTicX.Engine.SystemAccess
                 if (DateTime.UtcNow - _zonesFailed < Retry) return null;
                 try
                 {
-                    _zones = new PerformanceCounterCategory("Thermal Zone Information").GetInstanceNames()
-                        .Select(n => new PerformanceCounter("Thermal Zone Information", "Temperature", n, true)).ToList();
+                    // Tenths of a kelvin where Windows has it (10 and later); whole kelvin otherwise.
+                    var cat = new PerformanceCounterCategory("Thermal Zone Information");
+                    _precise = cat.CounterExists("High Precision Temperature");
+                    _zones = cat.GetInstanceNames().Select(n => new PerformanceCounter("Thermal Zone Information", _precise ? "High Precision Temperature" : "Temperature", n, true)).ToList();
                 }
                 catch { _zonesFailed = DateTime.UtcNow; return null; }
             }
@@ -96,8 +105,8 @@ namespace OpTicX.Engine.SystemAccess
             {
                 try
                 {
-                    var c = z.NextValue() - 273.15; // Kelvin
-                    if (c > 5 && c < 125 && (best == null || c > best)) best = Math.Round(c);
+                    var c = z.NextValue() / (_precise ? 10 : 1) - 273.15; // kelvin
+                    if (c > 5 && c < 125 && (best == null || c > best)) best = Math.Round(c, 1);
                 }
                 catch { }
             }

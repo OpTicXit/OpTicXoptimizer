@@ -390,7 +390,7 @@ namespace OpTicX.App.ViewModels
                 case Page.Cleanup: v = new CleanupViewModel(Context, Localizer, runner, confirm); break;
                 case Page.GameGpu: v = new GameGpuViewModel(Context, Localizer, runner, () => PickGame()); break;
                 case Page.Streaming: v = new StreamingViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null), key => Toast?.Invoke(Localizer.Text(key))); break;
-                case Page.Latency: v = new LatencyViewModel(Context, Localizer, runner); break;
+                case Page.Latency: v = new LatencyViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null)); break;
                 case Page.Fps: v = new FpsViewModel(Context, Localizer, runner, confirm); break;
                 case Page.Interrupts: v = new InterruptsViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null)); break;
                 case Page.UsbRate: v = new UsbRateViewModel(Context, Localizer, runner, confirm, OpenUrl, () => PickZip(), () => Navigate.Execute(Page.Mouse), () => Catalog.RefreshAll.Execute(null)); break;

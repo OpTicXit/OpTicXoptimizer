@@ -436,6 +436,7 @@ namespace OpTicX.App.ViewModels
             }
             else { stepMode = StepMode.None; hasProposal = false; hasOriginals = false; stepValues = new Dictionary<string, int>(); }
             StepText = StepLine();
+            RenderProfiles();
             Raise(nameof(ShowPassLimit)); Raise(nameof(LimitReason));
             RaiseCommands(); passLimit.RaiseCanExecuteChanged();
         }

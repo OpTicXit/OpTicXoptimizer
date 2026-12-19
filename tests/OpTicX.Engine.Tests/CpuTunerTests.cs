@@ -113,6 +113,9 @@ public class CpuTunerTests : IDisposable
         Assert.Single(PowerBackupKeys.Saved(ctx.Engine)); // only what stayed changed can be restored
         Assert.Equal(0u, TunerViewModel.Tuned(ctx)[Epp]);
         vm.Undo.Execute(null); await vm.Current; Assert.Equal(50u, p.Values[Epp]); Assert.Empty(TunerViewModel.Tuned(ctx)); Assert.False(vm.CanUndo); Assert.True(refreshed >= 2);
+
+        var n = 0; vm.Bench = stop => { var v = n++ % 2 == 0 ? 1.3 : 1; return new CpuScore { All = v, One = v, Burst = v }; }; // only noise
+        await Go(); Assert.Equal("Tune.Noisy", vm.Message); Assert.False(vm.CanUndo); Assert.Equal(50u, p.Values[Epp]);
     }
 
     [Fact]

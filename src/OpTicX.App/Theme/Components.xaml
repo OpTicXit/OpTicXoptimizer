@@ -18,7 +18,7 @@
     <Style x:Key="OverlayCard" TargetType="Border" BasedOn="{StaticResource Card}">
         <Setter Property="Background" Value="{StaticResource Bg.Card}"/>
         <Setter Property="CornerRadius" Value="16"/>
-        <Setter Property="Effect"><Setter.Value><DropShadowEffect BlurRadius="40" ShadowDepth="10" Direction="270" Opacity="0.7" Color="#000000"/></Setter.Value></Setter>
+        <Setter Property="Effect"><Setter.Value><DropShadowEffect BlurRadius="40" ShadowDepth="10" Direction="270" Opacity="0.7" Color="{StaticResource Shadow.Color}"/></Setter.Value></Setter>
     </Style>
     <!-- Light on a card's top edge in the Foreground colour. Put it first in a Grid inside the card; the negative margin undoes the card's padding. -->
     <Style x:Key="TopGlow" TargetType="Control">
@@ -72,6 +72,8 @@
     <Style x:Key="PageEyebrow" TargetType="TextBlock" BasedOn="{StaticResource SectionLabel}">
         <Setter Property="Foreground" Value="{StaticResource Accent.Light}"/>
         <Setter Property="Margin" Value="0,0,0,4"/>
+        <!-- Hidden: it repeated the sidebar group above every title. Kept so the views need no change. -->
+        <Setter Property="Visibility" Value="Collapsed"/>
     </Style>
     <Style x:Key="PageTitle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource Font.Title}"/>
@@ -118,7 +120,7 @@
                             <TextBlock Text="{TemplateBinding Icon}" FontFamily="{StaticResource IconFont}" FontSize="24"
                                        Foreground="{StaticResource Text.Secondary}" Margin="0,0,0,8"/>
                             <TextBlock Text="{TemplateBinding Title}" Style="{StaticResource CardTitle}"/>
-                            <Border Background="#14FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" CornerRadius="10" Padding="8,2"
+                            <Border Background="{StaticResource Ov.14}" BorderBrush="{StaticResource Ov.26}" BorderThickness="1" CornerRadius="10" Padding="8,2"
                                     HorizontalAlignment="Left" Margin="0,8,0,0">
                                 <TextBlock Text="{DynamicResource Common.Pending}" FontSize="12" Foreground="{StaticResource Text.Secondary}" TextWrapping="NoWrap"/>
                             </Border>
