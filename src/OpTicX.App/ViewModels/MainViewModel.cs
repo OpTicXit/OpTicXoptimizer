@@ -466,7 +466,7 @@ namespace OpTicX.App.ViewModels
             : currentPage == Page.Catalog && IsLoaded ? Catalog
             : currentPage == Page.Home && IsLoaded ? home ?? (home = new HomeViewModel(Catalog.Rows, Context.ProfileFile, Localizer, () => Navigate.Execute(Page.Profiles), OpenReview,
                     live ?? (live = liveFactory()), Context.Activity, Context.Hardware, WindowsName, userName)
-                    { Tools = HomeTools, Facts = HomeFacts, Open = p => Navigate.Execute(p) })
+                    { Tools = HomeTools, Facts = HomeFacts, Open = p => Navigate.Execute(p), Options = Settings.Options })
             : currentPage == Page.Profiles && IsLoaded ? profiles ?? (profiles = new ProfilesViewModel(Catalog.Rows, Context, runner, Localizer, WindowsName))
             : currentPage == Page.Network && IsLoaded ? network ?? (network = new NetworkViewModel(Catalog.Rows, Localizer, NetworkReader, Pinger,
                     Context.Commands, t => Toast?.Invoke(t)))

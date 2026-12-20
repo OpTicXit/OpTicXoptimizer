@@ -23,6 +23,11 @@
     <sys:String x:Key="Settings.Theme.System">Same as Windows</sys:String>
     <sys:String x:Key="Settings.Rainbow">Moving rainbow</sys:String>
     <sys:String x:Key="Settings.Rainbow.Info">The colours slide along the active menu bar and the progress bars. It stops whenever OpTicX is not in front, for example while you play, so it costs nothing in the game.</sys:String>
+    <sys:String x:Key="Settings.Animations">Animations</sys:String>
+    <sys:String x:Key="Settings.Animations.Info">OpTicX's transitions and motion effects. If Windows has animations off, they're off here too. The rainbow changes after a restart.</sys:String>
+    <sys:String x:Key="Settings.Toasts">Pop-up notices</sys:String>
+    <sys:String x:Key="Settings.Toasts.Info">Short messages in the corner when something is applied, reverted or finished. When off, errors still show.</sys:String>
+    <sys:String x:Key="A11y.Sparkline">{0} values; last {1}, between {2} and {3}</sys:String>
     <sys:String x:Key="Settings.Look.Restart">The new look shows after restarting OpTicX.</sys:String>
     <sys:String x:Key="Settings.Look.RestartNow">Restart now</sys:String>
     <sys:String x:Key="Settings.Startup">Application startup</sys:String>
@@ -978,6 +983,14 @@
     <sys:String x:Key="Privacy.Group.ai">Artificial intelligence</sys:String>
     <sys:String x:Key="Debloat.Apps">Windows apps</sys:String>
     <sys:String x:Key="Debloat.Startup">Startup programs</sys:String>
+    <sys:String x:Key="Guide.Title">First steps</sys:String>
+    <sys:String x:Key="Guide.Ok">Got it</sys:String>
+    <sys:String x:Key="Guide.1">What it does: changes Windows settings for gaming, one by one, saying what you gain and what you lose. It saves the original value before writing.</sys:String>
+    <sys:String x:Key="Guide.2">What it doesn't do: it never touches the BIOS or voltages, never turns Defender off and promises no FPS: what isn't measured shows as «pending».</sys:String>
+    <sys:String x:Key="Guide.3">Apply a profile: in Profiles pick one, review the list of changes and confirm. A restore point is created first.</sys:String>
+    <sys:String x:Key="Guide.4">Undo: every option turns off in the Catalog and the Log undoes any change; there is also «Revert all».</sys:String>
+    <sys:String x:Key="Guide.5">Measure: in the FPS meter play a minute before and another after a change, and OpTicX says whether it got better, worse or stayed the same.</sys:String>
+    <sys:String x:Key="Guide.6">Risk: low takes away nothing you use; medium may remove a feature someone uses; high removes protections and always asks you to confirm.</sys:String>
     <sys:String x:Key="Home.Review">To review</sys:String>
     <sys:String x:Key="Home.Review.None">Nothing to review.</sys:String>
     <sys:String x:Key="Home.Review.Open">View</sys:String>

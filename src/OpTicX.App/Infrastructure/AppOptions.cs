@@ -28,6 +28,11 @@ namespace OpTicX.App.Infrastructure
         /// <summary>"dark", "light" or "system" (follows Windows). Read once at start.</summary>
         public string Theme { get => values.TryGetValue("theme", out var v) && (v == "light" || v == "system") ? v : "dark"; set => Put("theme", value == "dark" ? null : value); }
         public bool Rainbow { get => !Is("rainbow-off"); set => Put("rainbow-off", !value); }
+        /// <summary>The short first-steps guide on Home was dismissed.</summary>
+        public bool GuideSeen { get => Is("guide-seen"); set => Put("guide-seen", value); }
+        public bool Animations { get => !Is("animations-off"); set => Put("animations-off", !value); }
+        /// <summary>Pop-up notices in the corner; errors still show.</summary>
+        public bool Toasts { get => !Is("toasts-off"); set => Put("toasts-off", !value); }
 
         bool Is(string key) => values.TryGetValue(key, out var v) && v == "1";
         void Put(string key, bool value) => Put(key, value ? "1" : null);

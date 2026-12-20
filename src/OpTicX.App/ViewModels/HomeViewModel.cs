@@ -52,6 +52,12 @@ namespace OpTicX.App.ViewModels
         string cpuText = Dash, gpuText = Dash, ramText = Dash;
         IReadOnlyList<double> cpuPoints = new double[0], gpuPoints = new double[0], ramPoints = new double[0];
 
+        // First steps: shown on Home until the user dismisses it (remembered in the app options).
+        AppOptions options;
+        public AppOptions Options { get => options; set { options = value; Raise(nameof(ShowGuide)); } }
+        public bool ShowGuide => options != null && !options.GuideSeen;
+        public ICommand DismissGuide => new RelayCommand(_ => { if (options != null) { options.GuideSeen = true; Raise(nameof(ShowGuide)); } });
+
         public HomeViewModel(IEnumerable<TweakRowViewModel> rows, string profileFile, Localizer loc, Action goToProfiles,
             Action<string> openReview, LiveReadings live, ActivityLog activity, IHardwareSource hardware,
             Func<string> windowsName, string userName)

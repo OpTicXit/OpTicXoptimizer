@@ -160,8 +160,10 @@ namespace OpTicX.App
             var theme = Resources.MergedDictionaries.FirstOrDefault(d => d.Source != null && d.Source.OriginalString.EndsWith("Theme/Theme.xaml", StringComparison.OrdinalIgnoreCase));
             if (theme != null && IsLight(o.Theme))
                 UsePalette(theme, () => new ResourceDictionary { Source = new Uri("/OpTicXoptimizer;component/Theme/ColorsLight.xaml", UriKind.Relative) });
-            // Windows' own "animation effects" switch off means no moving rainbow either.
-            if (!o.Rainbow || !SystemParameters.ClientAreaAnimation || !(TryFindResource("Rainbow.Colors") is System.Windows.Media.Color[] colors)) return;
+            Controls.Motion.AppEnabled = o.Animations;
+            Controls.ToastHost.Muted = !o.Toasts;
+            // Windows' own "animation effects" switch off (or OpTicX's) means no moving rainbow either.
+            if (!o.Rainbow || !Controls.Motion.Enabled || !(TryFindResource("Rainbow.Colors") is System.Windows.Media.Color[] colors)) return;
             Resources["Accent.Cool"] = Controls.Rainbow.Create(colors, out var clock);
             Controls.Rainbow.FollowFocus(this, clock);
         }

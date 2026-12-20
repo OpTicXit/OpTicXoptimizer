@@ -25,6 +25,11 @@
     <sys:String x:Key="Settings.Theme.System">Igual ao Windows</sys:String>
     <sys:String x:Key="Settings.Rainbow">Arco-íris em movimento</sys:String>
     <sys:String x:Key="Settings.Rainbow.Info">As cores deslizam pela barra do menu ativo e pelas barras de progresso. Para sozinho sempre que o OpTicX não está à frente, por exemplo enquanto você joga, então não gasta nada no jogo.</sys:String>
+    <sys:String x:Key="Settings.Animations">Animações</sys:String>
+    <sys:String x:Key="Settings.Animations.Info">Transições e efeitos de movimento do OpTicX. Se o Windows estiver com as animações desligadas, aqui também ficam. O arco-íris muda ao reiniciar.</sys:String>
+    <sys:String x:Key="Settings.Toasts">Avisos pop-up</sys:String>
+    <sys:String x:Key="Settings.Toasts.Info">Mensagens curtas no canto ao aplicar, reverter ou terminar algo. Desligados, os erros continuam aparecendo.</sys:String>
+    <sys:String x:Key="A11y.Sparkline">{0} valores; último {1}, entre {2} e {3}</sys:String>
     <sys:String x:Key="Settings.Look.Restart">O novo visual aparece ao reiniciar o OpTicX.</sys:String>
     <sys:String x:Key="Settings.Look.RestartNow">Reiniciar agora</sys:String>
     <sys:String x:Key="Settings.Startup">Inicialização do aplicativo</sys:String>
@@ -973,6 +978,14 @@
     <sys:String x:Key="Privacy.Group.ai">Inteligência artificial</sys:String>
     <sys:String x:Key="Debloat.Apps">Apps do Windows</sys:String>
     <sys:String x:Key="Debloat.Startup">Programas de inicialização</sys:String>
+    <sys:String x:Key="Guide.Title">Primeiros passos</sys:String>
+    <sys:String x:Key="Guide.Ok">Entendi</sys:String>
+    <sys:String x:Key="Guide.1">O que faz: muda ajustes do Windows para jogar, um a um, explicando o que você ganha e o que perde. Antes de gravar, guarda o valor original.</sys:String>
+    <sys:String x:Key="Guide.2">O que não faz: não mexe na BIOS nem nas tensões, não desliga o Defender e não promete FPS: o que não foi medido aparece como «pendente».</sys:String>
+    <sys:String x:Key="Guide.3">Aplicar um perfil: em Perfis escolha um, revise a lista de mudanças e confirme. Um ponto de restauração é criado antes.</sys:String>
+    <sys:String x:Key="Guide.4">Desfazer: cada opção se desliga no Catálogo e o Registro desfaz qualquer mudança; também há «Reverter tudo».</sys:String>
+    <sys:String x:Key="Guide.5">Medir: no Medidor de FPS jogue um minuto antes e outro depois de uma mudança, e o OpTicX diz se melhorou, piorou ou não mudou.</sys:String>
+    <sys:String x:Key="Guide.6">Risco: baixo não tira nada que você usa; médio pode tirar uma função que alguém usa; alto tira proteções e sempre pede confirmação.</sys:String>
     <sys:String x:Key="Home.Review">Por revisar</sys:String>
     <sys:String x:Key="Home.Review.None">Nada a revisar.</sys:String>
     <sys:String x:Key="Home.Review.Open">Ver</sys:String>

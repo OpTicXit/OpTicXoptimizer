@@ -20,6 +20,16 @@ namespace OpTicX.App.Controls
         public Brush Stroke { get => (Brush)GetValue(StrokeProperty); set => SetValue(StrokeProperty, value); }
         public bool Grid { get => (bool)GetValue(GridProperty); set => SetValue(GridProperty, value); }
 
+        // Spoken summary: how many points, the last one and the range. The caller's AutomationProperties.Name says what and in which unit.
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new TextPeer(this, () =>
+        {
+            var p = Points;
+            if (p == null || p.Count == 0) return "";
+            string N(double v) => v.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture);
+            var f = TryFindResource("A11y.Sparkline") as string ?? "{0}: {1} ({2}–{3})";
+            return string.Format(f, p.Count, N(p[p.Count - 1]), N(System.Linq.Enumerable.Min(p)), N(System.Linq.Enumerable.Max(p)));
+        });
+
         // Faint lines in the text colour: light on the dark theme, dark on the light one. The theme never changes while the app runs.
         static Pen gridDash, gridLine;
         static Color Ink => (Application.Current?.TryFindResource("Text.Primary") as SolidColorBrush)?.Color ?? Colors.White;

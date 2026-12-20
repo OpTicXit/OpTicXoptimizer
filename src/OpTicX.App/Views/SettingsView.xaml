@@ -55,6 +55,22 @@
                             <TextBlock Text="{DynamicResource Settings.Rainbow.Info}" Style="{StaticResource Caption}" Margin="0,2,0,0"/>
                         </StackPanel>
                     </DockPanel>
+                    <DockPanel Margin="0,16,0,0">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="16,0,0,0" IsChecked="{Binding Animations}"
+                                  AutomationProperties.Name="{DynamicResource Settings.Animations}" AutomationProperties.HelpText="{DynamicResource Settings.Animations.Info}"/>
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource Settings.Animations}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{DynamicResource Settings.Animations.Info}" Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,16,0,0">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="16,0,0,0" IsChecked="{Binding Toasts}"
+                                  AutomationProperties.Name="{DynamicResource Settings.Toasts}" AutomationProperties.HelpText="{DynamicResource Settings.Toasts.Info}"/>
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource Settings.Toasts}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{DynamicResource Settings.Toasts.Info}" Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
                     <StackPanel Margin="0,16,0,0" Visibility="{Binding NeedsRestart, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="{DynamicResource Settings.Look.Restart}" Foreground="{StaticResource WarnBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
                         <Button Content="{DynamicResource Settings.Look.RestartNow}" Command="{Binding RestartApp}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left"

@@ -2678,6 +2678,7 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 
 - CPU, gráfica, RAM y disco en vivo, datos del equipo, perfil actual y actividad reciente.
 - «Por revisar» avisa de: procesador a 90 °C o más o gráfica a 85 °C o más durante 30 segundos, disco con menos del 10 % libre, RAM por debajo de su velocidad, dos módulos de RAM en el mismo canal, gráfica de sobremesa con menos carriles PCIe de los que admite (solo se compara el ancho, no la generación, que baja en reposo), fallos de la gráfica, apagados y errores de hardware de los últimos 7 días, y reinicio pendiente, y Modo de juego apagado (se recomienda encendido; se deshace en el Catálogo o en Configuración).
+- «Primeros pasos»: una tarjeta corta con qué hace y qué no hace OpTicX, cómo aplicar un perfil, cómo deshacer, cómo medir FPS y qué significa cada riesgo. Se cierra una vez y no vuelve.
 - Gestor de procesos: agrupa por programa según la memoria que usa y deja cerrarlo. Los de Windows no aparecen.
 - **Modifica:** nada, salvo cerrar el programa que elijas.
 
@@ -2860,6 +2861,7 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 - Idioma, guía de 10 pasos, actualizaciones y fondo de pantalla de OpTicX, con copia del anterior.
 - Abrir OpTicX al iniciar sesión, oculto junto al reloj. Solo con la app instalada en Archivos de programa: crea una tarea programada.
 - Al cerrar, seguir junto al reloj; recordar el tamaño y la posición de la ventana; desactivar la aceleración por hardware de OpTicX. Todo viene apagado.
+- Tema oscuro, claro o según Windows; arcoíris en movimiento; animaciones (se apagan también si Windows las tiene apagadas) y avisos emergentes (apagados, los errores se siguen mostrando). Los avisos se leen con lector de pantalla, y los anillos, gráficas y etiquetas dicen su valor.
 - **Modifica:** el fondo de pantalla y, si activas el inicio, la tarea programada de OpTicX.
 
 En cualquier página: buscador con Ctrl+K, avisos, «Revertir todo» y menú plegable.

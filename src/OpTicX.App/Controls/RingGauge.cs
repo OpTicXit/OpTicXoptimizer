@@ -43,6 +43,8 @@ namespace OpTicX.App.Controls
 
         Brush Find(string key, Brush fallback) => TryFindResource(key) as Brush ?? fallback;
 
+        protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new TextPeer(this, () => (Label + " " + Caption).Trim());
+
         FormattedText Text(string s, double size, Brush b, FontWeight w) =>
             new FormattedText(s ?? "", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface(TryFindResource("Font.Title") as FontFamily ?? new FontFamily("Segoe UI"), FontStyles.Normal, w, FontStretches.Normal),
                 size, b, VisualTreeHelper.GetDpi(this).PixelsPerDip);

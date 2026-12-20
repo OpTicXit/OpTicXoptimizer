@@ -25,6 +25,11 @@
     <sys:String x:Key="Settings.Theme.System">Comme Windows</sys:String>
     <sys:String x:Key="Settings.Rainbow">Arc-en-ciel animé</sys:String>
     <sys:String x:Key="Settings.Rainbow.Info">Les couleurs glissent sur la barre du menu actif et sur les barres de progression. Il s'arrête dès qu'OpTicX n'est pas au premier plan, par exemple pendant que vous jouez : il ne coûte rien en jeu.</sys:String>
+    <sys:String x:Key="Settings.Animations">Animations</sys:String>
+    <sys:String x:Key="Settings.Animations.Info">Transitions et effets de mouvement d'OpTicX. Si Windows a désactivé les animations, elles le sont ici aussi. L'arc-en-ciel change au redémarrage.</sys:String>
+    <sys:String x:Key="Settings.Toasts">Notifications</sys:String>
+    <sys:String x:Key="Settings.Toasts.Info">Messages courts dans le coin quand quelque chose est appliqué, annulé ou terminé. Désactivées, les erreurs restent affichées.</sys:String>
+    <sys:String x:Key="A11y.Sparkline">{0} valeurs ; dernière {1}, entre {2} et {3}</sys:String>
     <sys:String x:Key="Settings.Look.Restart">Le nouvel aspect s'affiche après le redémarrage d'OpTicX.</sys:String>
     <sys:String x:Key="Settings.Look.RestartNow">Redémarrer maintenant</sys:String>
     <sys:String x:Key="Settings.Startup">Démarrage de l'application</sys:String>
@@ -973,6 +978,14 @@
     <sys:String x:Key="Privacy.Group.ai">Intelligence artificielle</sys:String>
     <sys:String x:Key="Debloat.Apps">Applis de Windows</sys:String>
     <sys:String x:Key="Debloat.Startup">Programmes au démarrage</sys:String>
+    <sys:String x:Key="Guide.Title">Premiers pas</sys:String>
+    <sys:String x:Key="Guide.Ok">Compris</sys:String>
+    <sys:String x:Key="Guide.1">Ce qu'il fait : il modifie des réglages de Windows pour le jeu, un par un, en expliquant ce que vous gagnez et perdez. Il garde la valeur d'origine avant d'écrire.</sys:String>
+    <sys:String x:Key="Guide.2">Ce qu'il ne fait pas : il ne touche ni au BIOS ni aux tensions, n'éteint pas Defender et ne promet aucun FPS : ce qui n'est pas mesuré apparaît « en attente ».</sys:String>
+    <sys:String x:Key="Guide.3">Appliquer un profil : dans Profils, choisissez-en un, vérifiez la liste des changements et confirmez. Un point de restauration est créé avant.</sys:String>
+    <sys:String x:Key="Guide.4">Annuler : chaque option se désactive dans le Catalogue et le Journal annule n'importe quel changement ; il y a aussi « Tout annuler ».</sys:String>
+    <sys:String x:Key="Guide.5">Mesurer : dans le Compteur de FPS, jouez une minute avant et une autre après un changement, et OpTicX dit si c'est mieux, moins bien ou pareil.</sys:String>
+    <sys:String x:Key="Guide.6">Risque : faible n'enlève rien que vous utilisez ; moyen peut retirer une fonction que quelqu'un utilise ; élevé retire des protections et demande toujours confirmation.</sys:String>
     <sys:String x:Key="Home.Review">À vérifier</sys:String>
     <sys:String x:Key="Home.Review.None">Rien à vérifier.</sys:String>
     <sys:String x:Key="Home.Review.Open">Voir</sys:String>

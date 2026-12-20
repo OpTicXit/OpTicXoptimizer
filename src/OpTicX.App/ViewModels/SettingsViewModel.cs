@@ -72,6 +72,8 @@ namespace OpTicX.App.ViewModels
         public bool NeedsRestart => startTheme != null && (startTheme != Options.Theme || startRainbow != Options.Rainbow);
         /// <summary>Set by the app: starts a new copy with the new look.</summary>
         public ICommand RestartApp { get; set; }
+        public bool Animations { get => Options.Animations; set { Options.Animations = value; OpTicX.App.Controls.Motion.AppEnabled = value; Raise(nameof(Animations)); } }
+        public bool Toasts { get => Options.Toasts; set { Options.Toasts = value; OpTicX.App.Controls.ToastHost.Muted = !value; Raise(nameof(Toasts)); } }
         public bool SoftwareDrawing { get => Options.SoftwareDrawing; set { Options.SoftwareDrawing = value; SoftwareDrawingChanged?.Invoke(value); Raise(nameof(SoftwareDrawing)); } }
 
         // Set by MainViewModel before the window binds; null when the catalog (and so the wallpaper store) did not load.

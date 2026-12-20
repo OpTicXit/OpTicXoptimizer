@@ -25,6 +25,11 @@
     <sys:String x:Key="Settings.Theme.System">Wie Windows</sys:String>
     <sys:String x:Key="Settings.Rainbow">Bewegter Regenbogen</sys:String>
     <sys:String x:Key="Settings.Rainbow.Info">Die Farben gleiten über die Leiste des aktiven Menüs und die Fortschrittsbalken. Er hält an, sobald OpTicX nicht im Vordergrund ist, zum Beispiel beim Spielen, und kostet im Spiel daher nichts.</sys:String>
+    <sys:String x:Key="Settings.Animations">Animationen</sys:String>
+    <sys:String x:Key="Settings.Animations.Info">Übergänge und Bewegungseffekte von OpTicX. Sind Animationen in Windows aus, sind sie es auch hier. Der Regenbogen ändert sich nach einem Neustart.</sys:String>
+    <sys:String x:Key="Settings.Toasts">Hinweis-Pop-ups</sys:String>
+    <sys:String x:Key="Settings.Toasts.Info">Kurze Meldungen in der Ecke, wenn etwas angewendet, rückgängig gemacht oder beendet wurde. Aus: Fehler werden weiter angezeigt.</sys:String>
+    <sys:String x:Key="A11y.Sparkline">{0} Werte; zuletzt {1}, zwischen {2} und {3}</sys:String>
     <sys:String x:Key="Settings.Look.Restart">Das neue Aussehen erscheint nach einem Neustart von OpTicX.</sys:String>
     <sys:String x:Key="Settings.Look.RestartNow">Jetzt neu starten</sys:String>
     <sys:String x:Key="Settings.Startup">App-Start</sys:String>
@@ -973,6 +978,14 @@
     <sys:String x:Key="Privacy.Group.ai">Künstliche Intelligenz</sys:String>
     <sys:String x:Key="Debloat.Apps">Windows-Apps</sys:String>
     <sys:String x:Key="Debloat.Startup">Autostart-Programme</sys:String>
+    <sys:String x:Key="Guide.Title">Erste Schritte</sys:String>
+    <sys:String x:Key="Guide.Ok">Verstanden</sys:String>
+    <sys:String x:Key="Guide.1">Was es tut: Es ändert Windows-Einstellungen fürs Spielen, eine nach der anderen, und sagt, was du gewinnst und verlierst. Vor dem Schreiben sichert es den Originalwert.</sys:String>
+    <sys:String x:Key="Guide.2">Was es nicht tut: Es fasst weder BIOS noch Spannungen an, schaltet Defender nicht aus und verspricht keine FPS: Was nicht gemessen ist, steht als «ausstehend».</sys:String>
+    <sys:String x:Key="Guide.3">Profil anwenden: Unter Profile eines wählen, die Liste der Änderungen prüfen und bestätigen. Vorher wird ein Wiederherstellungspunkt erstellt.</sys:String>
+    <sys:String x:Key="Guide.4">Rückgängig: Jede Option lässt sich im Katalog ausschalten, und das Protokoll macht jede Änderung rückgängig; dazu gibt es «Alles zurücksetzen».</sys:String>
+    <sys:String x:Key="Guide.5">Messen: Im FPS-Messer eine Minute vor und eine nach einer Änderung spielen, und OpTicX sagt, ob es besser, schlechter oder gleich wurde.</sys:String>
+    <sys:String x:Key="Guide.6">Risiko: niedrig nimmt nichts weg, was du nutzt; mittel kann eine Funktion entfernen, die jemand nutzt; hoch entfernt Schutzfunktionen und fragt immer nach.</sys:String>
     <sys:String x:Key="Home.Review">Zu prüfen</sys:String>
     <sys:String x:Key="Home.Review.None">Nichts zu prüfen.</sys:String>
     <sys:String x:Key="Home.Review.Open">Ansehen</sys:String>

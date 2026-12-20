@@ -25,6 +25,24 @@
         <TextBlock Text="{Binding Greeting}" Style="{StaticResource PageTitle}"/>
         <TextBlock Text="{Binding StateText}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,16"/>
 
+        <!-- First steps (16.2): short, translatable, dismissed once. -->
+        <Border Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="{Binding ShowGuide, Converter={StaticResource RowB2V}}"
+                AutomationProperties.Name="{DynamicResource Guide.Title}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" VerticalAlignment="Top" Style="{StaticResource PrimaryButton}" Content="{DynamicResource Guide.Ok}" Command="{Binding DismissGuide}"
+                        AutomationProperties.Name="{DynamicResource Guide.Ok}" Margin="16,0,0,0"/>
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource Guide.Title}" Style="{StaticResource CardTitle}" Margin="0,0,0,4"/>
+                    <TextBlock Text="{DynamicResource Guide.1}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <TextBlock Text="{DynamicResource Guide.2}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <TextBlock Text="{DynamicResource Guide.3}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <TextBlock Text="{DynamicResource Guide.4}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <TextBlock Text="{DynamicResource Guide.5}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <TextBlock Text="{DynamicResource Guide.6}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
         <!-- Arc cards (IQON): temperature when a sensor gives it, otherwise usage. -->
         <ItemsControl ItemsSource="{Binding Meters}" Margin="-6,0,-6,10" Focusable="False" AlternationCount="4">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
