@@ -99,6 +99,11 @@ namespace OpTicX.App.ViewModels
                 {
                     try { res.RestorePointCreated = ctx.CreateRestorePoint != null && ctx.CreateRestorePoint("OpTicXoptimizer", log); }
                     catch (Exception e) { log("error | restore point | " + e.Message); }
+                    // A photo of before, so the Log page can show what this apply changed.
+                    var dir = OpTicX.Engine.Tools.Snapshots.DirFor(ctx.LogFile);
+                    if (dir != null && ctx.Engine != null)
+                        try { OpTicX.Engine.Tools.Snapshots.Save(dir, DateTime.Now, OpTicX.Engine.Tools.Snapshots.Take(ctx.Services, ctx.Startup, ctx.Catalog?.Tweaks, t => ctx.Engine.Detect(t))); }
+                        catch (Exception e) { log("error | snapshot | " + e.Message); }
                 }
                 foreach (var i in chosen)
                 {

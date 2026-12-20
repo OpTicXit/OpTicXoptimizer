@@ -20,6 +20,9 @@ namespace OpTicX.Engine.Tools
         const string Format = "yyyyMMdd-HHmmss";
         const int Kept = 20;
 
+        // Photos live next to the log; null when there is no log.
+        public static string DirFor(string logFile) => logFile == null ? null : Path.Combine(Path.GetDirectoryName(logFile), "snapshots");
+
         // Keys are "kind|name": service, startup, option.
         public static SortedDictionary<string, string> Take(IServiceList services, IStartupItems startup, IEnumerable<TweakDefinition> catalog, Func<TweakDefinition, TweakState> detect)
         {

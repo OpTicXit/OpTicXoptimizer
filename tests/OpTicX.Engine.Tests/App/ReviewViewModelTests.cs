@@ -80,6 +80,16 @@ public class ReviewViewModelTests : ReviewFixture
     }
 
     [Fact]
+    public void ReviewApply_TakesAPhotoOfBefore_NextToTheLog()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("a", "torneo"));
+        ctx.LogFile = Path.Combine(dir, "logs", "log.txt");
+        new ReviewViewModel("torneo", rows, ctx, runner, loc, opened.Add).Apply.Execute(null);
+        var photo = Assert.Single(OpTicX.Engine.Tools.Snapshots.All(Path.Combine(dir, "logs", "snapshots")));
+        Assert.Equal("NotApplied", OpTicX.Engine.Tools.Snapshots.Load(photo)["option|a"]);
+    }
+
+    [Fact]
     public void Review_OptInItem_UncheckedByDefault()
     {
         var r = Review("torneo", Def("a", "torneo"), Def("o", "torneo", optIn: true));

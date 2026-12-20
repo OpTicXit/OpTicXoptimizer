@@ -972,14 +972,14 @@ namespace OpTicX.App.ViewModels
     {
         readonly CliContext ctx;
         readonly Func<string, string> savePath;
-        IReadOnlyList<ErrorGroup> errors; IReadOnlyList<DiskHealth> disks; IReadOnlyList<DriverProblem> drivers; IReadOnlyList<TimerSample> timer;
+        IReadOnlyList<ErrorGroup> errors; IReadOnlyList<DiskHealth> disks; IReadOnlyList<DriverProblem> drivers; IReadOnlyList<TimerSample> timer; IReadOnlyList<OverlayApp> overlays;
 
         public DiagnosticsViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, string> savePath)
             : base(Page.Diagnostics, "System", loc, runner, null) { this.ctx = ctx; this.savePath = savePath; }
 
         public override IReadOnlyList<ToolAction> Actions => new[]
         { Act("Diag.Timer.Run", () => Run(T("Diag.Timer.Running"), () => timer = ctx.Diagnostics?.TimerTest()), true), Act("Tool.Refresh", Load), Act("Tool.Export", Export) };
-        protected override void Load() => Run(T("Tool.Loading"), () => { errors = ctx.Diagnostics?.Errors(30); disks = ctx.Diagnostics?.Disks(); drivers = ctx.Diagnostics?.Drivers(); });
+        protected override void Load() => Run(T("Tool.Loading"), () => { errors = ctx.Diagnostics?.Errors(30); disks = ctx.Diagnostics?.Disks(); drivers = ctx.Diagnostics?.Drivers(); overlays = Overlays.Running(Overlays.ProcessNames()); });
 
         ToolRow Head(string key) => new ToolRow { IsHeader = true, Title = T(key) };
         ToolRow Good(string key) => new ToolRow { Title = T(key), State = T("Diag.Good"), StateKind = ToolState.Good };
@@ -1008,6 +1008,11 @@ namespace OpTicX.App.ViewModels
             if (drivers?.Count == 0) yield return Good("Diag.Drivers.None");
             foreach (var d in drivers ?? new DriverProblem[0])
                 yield return new ToolRow { Title = d.Name, Detail = T("Diag.Code", d.Code), Note = T(d.Code == 28 ? "Diag.Code.Missing" : "Diag.Code.Other"), State = T("Diag.Check"), StateKind = ToolState.Warn };
+
+            yield return Head("Diag.Overlays");
+            if (overlays?.Count == 0) yield return Good("Diag.Overlays.None");
+            foreach (var o in overlays ?? new OverlayApp[0])
+                yield return new ToolRow { Title = o.Name, Note = T("Diag.Overlay.Note", T("Diag.Overlay.Where." + o.Id)), State = T("Diag.Overlay.Open"), StateKind = ToolState.None };
 
             yield return Head("Diag.Timer");
             if (timer == null || timer.Count == 0) { yield return new ToolRow { Title = T("Diag.Timer.Not"), Note = T("Diag.Timer.Note") }; yield break; }
@@ -1058,7 +1063,7 @@ namespace OpTicX.App.ViewModels
         IReadOnlyList<SnapshotDiff> diff; // null = the log is shown, not a comparison
 
         public LogViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm, Func<string, string> savePath, Action changed, IStartupItems startup = null)
-            : base(Page.Log, "System", loc, runner, confirm, "all", "applied", "reverted", "errors") { this.ctx = ctx; this.savePath = savePath; this.changed = changed; this.startup = startup; }
+            : base(Page.Log, "System", loc, runner, confirm, "all", "applied", "reverted", "errors") { this.ctx = ctx; this.savePath = savePath; this.changed = changed; this.startup = startup ?? ctx?.Startup; }
 
         public override bool HasSearch => true;
         public override IReadOnlyList<ToolAction> Actions
@@ -1076,7 +1081,7 @@ namespace OpTicX.App.ViewModels
         protected override void Load() => Run(T("Tool.Loading"), Read);
 
         // ---- Photo of the system: taken by hand, compared with the present.
-        string SnapshotDir => ctx.LogFile == null ? null : Path.Combine(Path.GetDirectoryName(ctx.LogFile), "snapshots");
+        string SnapshotDir => Snapshots.DirFor(ctx.LogFile);
         SortedDictionary<string, string> Photo() => Snapshots.Take(ctx.Services, startup, ctx.Catalog?.Tweaks, t => ctx.Engine.Detect(t));
 
         void TakeSnapshot()
@@ -1183,8 +1188,9 @@ namespace OpTicX.App.ViewModels
 
         void Export()
         {
-            var path = savePath?.Invoke("OpTicX-registro.txt");
+            var path = savePath?.Invoke(diff != null ? "OpTicX-comparacion.txt" : "OpTicX-registro.txt");
             if (path == null) return;
+            if (diff != null) { Message = Reports.Save(path, string.Join(Environment.NewLine, DiffRows().Select(r => r.Title + " | " + r.Detail + " | " + r.Note)), Loc); return; }
             Message = Reports.Save(path, string.Join(Environment.NewLine, Visible().Select(e =>
                 string.Join(" | ", new[] { e.At.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture), e.Action, e.Source, e.Key, e.Change }.Where(x => x.Length > 0)))), Loc);
         }

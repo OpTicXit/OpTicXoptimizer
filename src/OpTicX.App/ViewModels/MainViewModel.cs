@@ -418,7 +418,7 @@ namespace OpTicX.App.ViewModels
                 case Page.UsbRate: v = new UsbRateViewModel(Context, Localizer, runner, confirm, OpenUrl, () => PickZip(), () => Navigate.Execute(Page.Mouse), () => Catalog.RefreshAll.Execute(null)); break;
                 case Page.Repairs: v = new RepairsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;
                 case Page.Diagnostics: v = new DiagnosticsViewModel(Context, Localizer, runner, n => SavePath(n)); break;
-                case Page.Log: v = new LogViewModel(Context, Localizer, runner, confirm, n => SavePath(n), () => Catalog.RefreshAll.Execute(null), new OpTicX.Engine.Tools.WindowsStartupItems()); break;
+                case Page.Log: v = new LogViewModel(Context, Localizer, runner, confirm, n => SavePath(n), () => Catalog.RefreshAll.Execute(null)); break;
                 default: return null;
             }
             return tools[p] = v;

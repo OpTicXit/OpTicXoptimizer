@@ -2842,6 +2842,7 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 
 - Errores de los últimos 30 días: gráfica que dejó de responder (4101), apagados (41), errores de hardware (WHEA), de disco y programas cerrados.
 - Salud de los discos y dispositivos con problemas de driver.
+- Superposiciones abiertas: Discord, Steam, NVIDIA, RivaTuner, Xbox Game Bar, Overwolf, Medal y Ubisoft Connect, con dónde apagar la de cada uno. Solo mira qué programas están abiertos; no lee sus ajustes ni toca sus archivos.
 - Prueba del temporizador: cuánto dura de verdad una espera de 1 ms con cada resolución.
 - Exporta un informe sin nombres, rutas personales, IP ni números de serie.
 - **Modifica:** nada.
@@ -2849,7 +2850,7 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 ### Registro
 
 - Cada cambio con su valor de antes y de después, buscador, filtros, deshacer y exportar.
-- **Fotos del sistema:** «Tomar foto» guarda el tipo de inicio de los servicios, los programas de inicio y el estado de cada opción del catálogo en un archivo de texto (se guardan las 20 últimas, junto al registro). «Comparar» enseña qué cambió desde la última foto.
+- **Fotos del sistema:** «Tomar foto» guarda el tipo de inicio de los servicios, los programas de inicio y el estado de cada opción del catálogo en un archivo de texto (se guardan las 20 últimas, junto al registro). «Comparar» enseña qué cambió desde la última foto, y «Exportar» guarda esa comparación. Al aplicar un perfil se toma una foto sola, justo después del punto de restauración.
 - **Modifica:** solo lo que deshagas.
 
 ### Ajustes

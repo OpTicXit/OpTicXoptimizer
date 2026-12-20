@@ -41,6 +41,7 @@ namespace OpTicX.Engine.Engine
         public MacmClient Macm;
         public GpuStepper GpuStepper;
         public OpTicX.Engine.Tools.IServiceList Services;
+        public OpTicX.Engine.Tools.IStartupItems Startup;
         public System.Collections.Generic.IReadOnlyList<OpTicX.Engine.Tools.CleanArea> CleanAreas;
         public System.Collections.Generic.IReadOnlyList<OpTicX.Engine.Tools.Repair> Repairs;
         public OpTicX.Engine.Tools.ProgramList Programs;
@@ -158,6 +159,7 @@ namespace OpTicX.Engine.Engine
         {
             var slow = new ProcessRunner(3600000);
             Services = new OpTicX.Engine.Tools.WindowsServices(Registry);
+            Startup = new OpTicX.Engine.Tools.WindowsStartupItems();
             CleanAreas = OpTicX.Engine.Tools.Cleaner.DefaultAreas(slow, Registry);
             Repairs = OpTicX.Engine.Tools.Repairs.All(Commands, slow, Registry, RevertCoreIsolation);
             Programs = OpTicX.Engine.Tools.ProgramList.Load(Path.Combine(notesDir, "programs.yml"));
