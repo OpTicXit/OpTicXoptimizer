@@ -86,6 +86,35 @@ public class MainViewModelTests
         Assert.False(OpTicX.Engine.Install.ProfileSeen.Changed(ctx.ProfileSeenFile, ctx.Catalog, "competitivo")); // noted: the next start says nothing
     }
 
+    [Theory]
+    [InlineData("added", true)]
+    [InlineData("old-file", false)] // written by a version without the list: never restart on a guess
+    [InlineData("same", false)]
+    public async System.Threading.Tasks.Task Update_ThatAddsProfileSettings_AppliesThemAndRestarts_Once(string what, bool restarts)
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName());
+        Directory.CreateDirectory(dir);
+        var ctx = MainWindowSmokeTests.FakeCtx(dir);
+        ctx.ProfileSeenFile = Path.Combine(dir, "profile-seen.txt");
+        File.WriteAllText(ctx.ProfileFile, "competitivo");
+        var extra = Valid(); extra.Id = "new-in-profile"; extra.Changes[0].Registry.Path = @"HKCU\Software\NewInProfile";
+        var rest = ctx.Catalog.Tweaks.ToList();
+        OpTicX.Engine.Install.ProfileSeen.Save(ctx.ProfileSeenFile, new Catalog { Tweaks = what == "same" ? rest.Concat(new[] { extra }).ToList() : rest });
+        if (what == "old-file") File.WriteAllLines(ctx.ProfileSeenFile, File.ReadAllLines(ctx.ProfileSeenFile).Select(l => l.Split('|')[0]));
+        ctx.Catalog = new Catalog { Tweaks = rest.Concat(new[] { extra }).ToList() };
+        var calls = new List<string>();
+        var vm = new MainViewModel(() => ctx, Loc())
+        {
+            ApplyAdded = (c, added, p, v, t) => { calls.Add(p + ":" + string.Join(",", added)); return new OpTicX.Engine.Install.ReapplyResult { Applied = 1, RestartRequested = true }; }
+        };
+        Assert.True(vm.IsLoaded, string.Join(";", vm.LoadErrors));
+        Assert.Equal(restarts ? 1 : 0, OpTicX.Engine.Install.ProfileSeen.Added(ctx.ProfileSeenFile, ctx.Catalog, "competitivo")?.Count ?? 0);
+        Assert.Equal(restarts, await vm.RunImportantUpdateAsync());
+        Assert.Equal(restarts ? new[] { "competitivo:new-in-profile" } : new string[0], calls);
+        Assert.False(await vm.RunImportantUpdateAsync()); // noted before the restart: no loop
+        Assert.Equal(restarts ? 1 : 0, calls.Count);
+    }
+
     static CliContext Ctx(TweakDefinition t) => new CliContext { Catalog = new Catalog { Tweaks = new List<TweakDefinition> { t } } };
 
     [Fact]

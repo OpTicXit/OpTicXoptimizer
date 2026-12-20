@@ -626,6 +626,20 @@ namespace OpTicX.Engine.Tests
             Assert.Equal(due, ProfileReapply.IsDue(_ctx.ProfileFile, Marker, new Version(0, 6, 4)));
         }
 
+        [Fact] public void ApplyAdded_AppliesOnlyNewOnes_RestartsOnlyWhenSomethingApplied()
+        {
+            _ctx.ReapplyFile = Marker;
+            var r = ProfileReapply.ApplyAdded(_ctx, new[] { "a-id" }, "competitivo", new Version(0, 9, 7), "msg");
+            Assert.Equal(1, r.Applied);
+            Assert.Equal("0", _changes["a-id"].Value);
+            Assert.Equal("1", _changes["b-id"].Value); // not new: left alone
+            Assert.True(r.RestartRequested);
+            _cmd.Calls.Clear();
+            var again = ProfileReapply.ApplyAdded(_ctx, new[] { "a-id" }, "competitivo", new Version(0, 9, 7), "msg"); // already on
+            Assert.Equal(0, again.Applied);
+            Assert.DoesNotContain(_cmd.Calls, c => c.Key == "shutdown.exe");
+        }
+
         [Fact] public void Reapply_OnlyTweaksWithOriginals_RunsGuard_MarksThenRestarts()
         {
             Profile("competitivo");
@@ -638,7 +652,7 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("0", _changes["a-id"].Value);
             Assert.Equal("1", _changes["b-id"].Value); // never applied by the user: left alone
             Assert.Contains(_cmd.Calls, c => c.Key == "reagentc.exe" && c.Value == "/enable");
-            Assert.Contains(_cmd.Calls, c => c.Key == "shutdown.exe" && c.Value == "/r /t 5 /c \"msg\"");
+            Assert.Contains(_cmd.Calls, c => c.Key == "shutdown.exe" && c.Value == "/r /t 10 /c \"msg\"");
             Assert.True(r.RestartRequested);
             Assert.Equal("0.6.4", File.ReadAllText(Marker).Trim());
             var e = _ctx.Activity.ReadLast(1).Single();

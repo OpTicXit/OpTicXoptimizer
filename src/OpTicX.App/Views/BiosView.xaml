@@ -112,6 +112,7 @@
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding State}" Value="{x:Static hw:BiosState.Good}"><Setter Property="Foreground" Value="{StaticResource Tone.Green}"/></DataTrigger>
                                                                 <DataTrigger Binding="{Binding State}" Value="{x:Static hw:BiosState.Check}"><Setter Property="Foreground" Value="{StaticResource Tone.Amber}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding State}" Value="{x:Static hw:BiosState.Available}"><Setter Property="Foreground" Value="{StaticResource AccentBrush}"/></DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
                                                     </TextBlock.Style>

@@ -11,6 +11,8 @@ namespace OpTicX.Engine.Hardware
         public string BoardMaker, BoardModel, BiosMaker, BiosVersion;
         public DateTime? BiosDate;
         public bool? Uefi, SecureBoot, Virtualization;
+        // Deeper reads for the BIOS page: ECC memory, USB-C ports, Intel AMT (vPro) and Modern Standby (S0ix).
+        public bool? Ecc, TypeC, Amt, ModernStandby;
 
         // WMI CIM_DATETIME: the first 8 characters are yyyyMMdd.
         public static DateTime? ParseWmiDate(string s)
@@ -40,8 +42,38 @@ namespace OpTicX.Engine.Hardware
             Wmi("SELECT VirtualizationFirmwareEnabled FROM Win32_Processor", o => { if (o["VirtualizationFirmwareEnabled"] is bool b) f.Virtualization = b; });
             // With a hypervisor running (Hyper-V, WSL2, VBS / Memory integrity) the processor reports false although it is on in the BIOS.
             Wmi("SELECT HypervisorPresent FROM Win32_ComputerSystem", o => { if (o["HypervisorPresent"] is bool h && h) f.Virtualization = true; });
+            Wmi("SELECT MemoryErrorCorrection FROM Win32_PhysicalMemoryArray", o =>
+            { try { var v = Convert.ToInt32(o["MemoryErrorCorrection"]); f.Ecc = v >= 5 && v <= 7 ? true : v == 3 ? false : (bool?)null; } catch { } }); // 3 none, 5-7 ECC
+            f.TypeC = Any("SELECT Name FROM Win32_PnPEntity WHERE Name LIKE '%UCSI%' OR Name LIKE '%Type-C%' OR Name LIKE '%USB-C%'");
+            f.Amt = Any("SELECT Name FROM Win32_PnPEntity WHERE Name LIKE '%Active Management%'");
+            f.ModernStandby = AoAc();
             ReadFlags(f);
             return f;
+        }
+
+        [System.Runtime.InteropServices.DllImport("powrprof.dll")]
+        [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.U1)]
+        static extern bool GetPwrCapabilities(IntPtr caps);
+
+        // SYSTEM_POWER_CAPABILITIES.AoAc is the 21st one-byte field (offset 20).
+        static bool? AoAc()
+        {
+            var buf = System.Runtime.InteropServices.Marshal.AllocHGlobal(256);
+            try { return GetPwrCapabilities(buf) ? System.Runtime.InteropServices.Marshal.ReadByte(buf, 20) != 0 : (bool?)null; }
+            catch (Exception) { return null; }
+            finally { System.Runtime.InteropServices.Marshal.FreeHGlobal(buf); }
+        }
+
+        static bool? Any(string query)
+        {
+            try
+            {
+                using (var s = new ManagementObjectSearcher(query))
+                using (var r = s.Get())
+                    foreach (ManagementBaseObject o in r) { o.Dispose(); return true; }
+                return false;
+            }
+            catch (Exception) { return null; }
         }
 
         public void ReadFlags(FirmwareInfo f)

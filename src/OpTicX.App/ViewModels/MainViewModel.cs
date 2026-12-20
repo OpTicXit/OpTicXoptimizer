@@ -197,13 +197,36 @@ namespace OpTicX.App.ViewModels
         // Important update: re-applies the saved profile once and restarts Windows. True when a restart was asked for.
         public async Task<bool> RunImportantUpdateAsync()
         {
-            if (!IsLoaded || Context.ReapplyFile == null || !ProfileReapply.IsDue(Context.ProfileFile, Context.ReapplyFile, ProfileReapply.RequiredSince)) return false;
-            Toast?.Invoke(string.Format(Localizer.Text("Reapply.Running"), ActiveProfileText));
+            if (!IsLoaded) return false;
             ReapplyResult res = null;
             var current = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
             var text = Localizer.Text("Reapply.Restart");
-            await runner.RunAsync(() => res = reapply(Context, current, text));
+            if (Context.ReapplyFile != null && ProfileReapply.IsDue(Context.ProfileFile, Context.ReapplyFile, ProfileReapply.RequiredSince))
+            {
+                Toast?.Invoke(string.Format(Localizer.Text("Reapply.Running"), ActiveProfileText));
+                await runner.RunAsync(() => res = reapply(Context, current, text));
+                return res != null && res.RestartRequested;
+            }
+            // An update that adds settings to the user's profile applies them and restarts Windows.
+            var profile = SavedProfile();
+            if (Context.ProfileSeenFile == null || !CatalogValidator.KnownProfiles.Contains(profile)) return false;
+            var added = ProfileSeen.Added(Context.ProfileSeenFile, Context.Catalog, profile);
+            if (added == null || added.Count == 0) return false;
+            // Noted first: if this fails, never restart (it would come back on every start).
+            try { ProfileSeen.Save(Context.ProfileSeenFile, Context.Catalog, Context.EnsureDataDir); }
+            catch (Exception e) { Context.Log?.Invoke("error | profile-seen | " + e.Message); return false; }
+            Toast?.Invoke(string.Format(Localizer.Text("Reapply.Added"), ActiveProfileText, added.Count));
+            await runner.RunAsync(() => res = ApplyAdded(Context, added, profile, current, text));
             return res != null && res.RestartRequested;
+        }
+
+        // Replaced by tests.
+        public Func<CliContext, IReadOnlyList<string>, string, Version, string, ReapplyResult> ApplyAdded { get; set; } = (c, a, p, v, t) => ProfileReapply.ApplyAdded(c, a, p, v, t);
+
+        string SavedProfile()
+        {
+            try { if (Context.ProfileFile != null && System.IO.File.Exists(Context.ProfileFile)) return System.IO.File.ReadAllText(Context.ProfileFile).Trim(); } catch { }
+            return null;
         }
 
         // Start-up arguments from the self-update hand-off.
@@ -222,8 +245,7 @@ namespace OpTicX.App.ViewModels
         string ProfileChanged()
         {
             if (!IsLoaded || Context.ProfileSeenFile == null) return null;
-            string profile = null;
-            try { if (Context.ProfileFile != null && System.IO.File.Exists(Context.ProfileFile)) profile = System.IO.File.ReadAllText(Context.ProfileFile).Trim(); } catch { }
+            var profile = SavedProfile();
             var changed = CatalogValidator.KnownProfiles.Contains(profile) && ProfileSeen.Changed(Context.ProfileSeenFile, Context.Catalog, profile);
             try { ProfileSeen.Save(Context.ProfileSeenFile, Context.Catalog, Context.EnsureDataDir); }
             catch (Exception e) { Context.Log?.Invoke("error | profile-seen | " + e.Message); }

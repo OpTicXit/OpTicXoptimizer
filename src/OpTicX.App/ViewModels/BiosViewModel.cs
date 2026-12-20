@@ -51,6 +51,7 @@ namespace OpTicX.App.ViewModels
         readonly SynchronizationContext ui;
         FirmwareInfo info;
         RamReport ram;
+        HardwareInfo hw;
         bool loading;
         IReadOnlyList<BiosItemRow> items = new BiosItemRow[0];
 
@@ -126,13 +127,13 @@ namespace OpTicX.App.ViewModels
             LoadTask = done.Task;
             Task.Run(() =>
             {
-                FirmwareInfo f = null; RamReport r = null;
+                FirmwareInfo f = null; RamReport r = null; HardwareInfo h = null;
                 try { f = firmware?.Read(); } catch { }
-                try { var hw = hardware?.Read(); if (hw != null && hw.Ram.Count > 0) r = RamAnalysis.Analyze(hw, overclock); } catch { }
-                return Tuple.Create(f, r);
+                try { h = hardware?.Read(); if (h != null && h.Ram.Count > 0) r = RamAnalysis.Analyze(h, overclock); } catch { }
+                return Tuple.Create(f, r, h);
             }).ContinueWith(t => Post(() =>
             {
-                ram = t.Result.Item2; Info = t.Result.Item1 ?? new FirmwareInfo();
+                ram = t.Result.Item2; hw = t.Result.Item3; Info = t.Result.Item1 ?? new FirmwareInfo();
                 Render(); IsLoading = false; done.TrySetResult(true);
             }));
         }
@@ -142,14 +143,14 @@ namespace OpTicX.App.ViewModels
             var now = today();
             all = content.Items.Select(i =>
             {
-                var st = BiosRules.StateOf(i.Id, info, ram, now);
+                var st = BiosRules.StateOf(i.Id, info, ram, now, hw);
                 return new BiosItemRow
                 {
                     Id = i.Id, Name = loc.Pick(i.Name), What = loc.Pick(i.What), Advice = loc.Pick(i.Advice), Where = loc.Pick(i.Where),
                     State = st, StateText = loc.Text("Bios.State." + st), Category = i.Category, Risk = i.Risk, Done = done.Contains(i.Id), DoneChanged = MarkDone,
                     Benefit = i.Benefit == null ? "" : loc.Pick(i.Benefit), Cons = i.Cons == null ? "" : loc.Pick(i.Cons), Back = i.Back == null ? "" : loc.Pick(i.Back),
                 };
-            }).ToList();
+            }).OrderBy(r => BiosRules.Rank(r.State)).ToList(); // stable: same-state items keep the file's order
             Filter();
             RaiseInfo();
         }

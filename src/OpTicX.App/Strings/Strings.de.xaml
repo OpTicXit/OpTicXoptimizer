@@ -483,6 +483,7 @@
     <sys:String x:Key="Update.Available">Eine neue Version von OpTicX ist verfügbar ({0}).</sys:String>
     <sys:String x:Key="Update.Later">Nicht jetzt</sys:String>
     <sys:String x:Key="Reapply.Running">Das wichtige Update wird auf dein Profil {0} angewendet…</sys:String>
+    <sys:String x:Key="Reapply.Added">Dein Profil {0} hat {1} neue Einstellungen: Sie werden angewendet, dann startet der PC in wenigen Sekunden neu…</sys:String>
     <sys:String x:Key="Reapply.Restart">OpTicX hat ein wichtiges Update angewendet. Der PC startet in 5 Sekunden neu.</sys:String>
     <sys:String x:Key="Update.InstallNow">Jetzt installieren</sys:String>
     <sys:String x:Key="Update.Installing">Herunterladen und Signatur prüfen…</sys:String>
@@ -638,6 +639,8 @@
     <sys:String x:Key="Bios.State.Good">Gut</sys:String>
     <sys:String x:Key="Bios.State.Check">Prüfen</sys:String>
     <sys:String x:Key="Bios.State.Unknown">Nicht feststellbar</sys:String>
+    <sys:String x:Key="Bios.State.Available">Möglich</sys:String>
+    <sys:String x:Key="Bios.State.NotApplicable">Nicht bei deinem PC</sys:String>
     <sys:String x:Key="Bios.Guide">Anleitung ansehen</sys:String>
     <sys:String x:Key="Bios.Where">Wo:</sys:String>
     <sys:String x:Key="Cat.FilterNew">Neu</sys:String>

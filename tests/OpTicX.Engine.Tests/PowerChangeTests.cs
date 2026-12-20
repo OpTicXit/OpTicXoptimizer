@@ -164,6 +164,15 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("/setactive " + Opt, Args().Last());
         }
 
+        [Fact] public void PowerScheme_Opticx_HiddenButExisting_IsUsed()
+        {
+            Set("/duplicatescheme " + High + " " + Opt, "no", 1);
+            Set("/duplicatescheme " + Bal + " " + Opt, "already exists", 1);
+            Scheme("opticx").Write(Opt);
+            Assert.Contains("/query " + Opt, Args());
+            Assert.Equal("/setactive " + Opt, Args().Last());
+        }
+
         [Fact] public void PowerSetting_OpticxScheme_WritesByGuid()
         {
             Set("/getactivescheme", "GUID: " + Bal);

@@ -9,7 +9,9 @@ using YamlDotNet.Serialization.NamingConventions;
 
 namespace OpTicX.Engine.Hardware
 {
-    public enum BiosState { Good, Check, Unknown }
+    // Good: already as advised. Check: worth changing. Available: your PC has it (Windows cannot read its value).
+    // NotApplicable: your processor, board or kind of PC does not have it. Unknown: could not tell.
+    public enum BiosState { Good, Check, Unknown, Available, NotApplicable }
 
     public class BiosItem
     {
@@ -49,11 +51,22 @@ namespace OpTicX.Engine.Hardware
 
     public static class BiosRules
     {
-        public static BiosState StateOf(string id, FirmwareInfo fw, RamReport ram, DateTime today)
+        static readonly System.Text.RegularExpressions.Regex RebarGpu = new System.Text.RegularExpressions.Regex(
+            @"RTX\s*(30|40|50)\d\d|RX\s*(6|7|9)\d{3}|\bArc\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        public static BiosState StateOf(string id, FirmwareInfo fw, RamReport ram, DateTime today, HardwareInfo hw = null)
         {
+            var cpu = (hw?.Cpu?.Manufacturer ?? "") + " " + (hw?.Cpu?.Name ?? "");
+            bool? intel = hw?.Cpu == null ? (bool?)null : cpu.IndexOf("Intel", StringComparison.OrdinalIgnoreCase) >= 0;
+            bool? laptop = hw == null ? (bool?)null : hw.IsLaptop;
+            // Desktop-only menus: laptop makers lock them.
+            BiosState Desktop() => laptop == null ? BiosState.Unknown : laptop.Value ? BiosState.NotApplicable : BiosState.Available;
+            BiosState IntelOnly(bool desktopOnly) => intel == null ? BiosState.Unknown : !intel.Value || (desktopOnly && laptop == true) ? BiosState.NotApplicable : BiosState.Available;
+            BiosState Has(bool? v) => v == true ? BiosState.Available : v == false ? BiosState.NotApplicable : BiosState.Unknown;
             switch (id)
             {
                 case "xmp-expo":
+                    if (laptop == true) return BiosState.NotApplicable;
                     if (ram == null) return BiosState.Unknown;
                     return ram.Issues.Contains(RamIssue.BelowRated) || ram.Issues.Contains(RamIssue.BelowPartNumber) ? BiosState.Check : BiosState.Good;
                 case "secure-boot": return Flag(fw?.SecureBoot);
@@ -62,10 +75,27 @@ namespace OpTicX.Engine.Hardware
                 case "bios-update":
                     if (fw?.BiosDate == null) return BiosState.Unknown;
                     return fw.BiosDate.Value < today.Date.AddYears(-2) ? BiosState.Check : BiosState.Good;
-                default: return BiosState.Unknown;
+                case "resizable-bar":
+                    if (hw == null || hw.Gpus.Count == 0) return BiosState.Unknown;
+                    if (!hw.Gpus.Any(g => RebarGpu.IsMatch(g.Name ?? ""))) return BiosState.NotApplicable;
+                    return fw?.Uefi == false ? BiosState.Check : BiosState.Available; // needs UEFI
+                case "s0ix": return Has(fw?.ModernStandby);
+                case "ecc": return fw?.Ecc == true ? BiosState.Good : fw?.Ecc == false ? BiosState.NotApplicable : BiosState.Unknown;
+                case "type-c": return Has(fw?.TypeC);
+                case "vpro-amt":
+                    if (intel == false) return BiosState.NotApplicable;
+                    return fw?.Amt == true ? BiosState.Check : fw?.Amt == false ? BiosState.NotApplicable : BiosState.Unknown;
+                case "speed-shift": case "efficiency-turbo": return IntelOnly(false);
+                case "enhanced-turbo": return IntelOnly(true);
+                case "fans": case "pbo-power-limits": case "memory-power-down": case "memory-training": case "spread-spectrum": case "prochot":
+                    return Desktop();
+                default: return hw?.Cpu == null ? BiosState.Unknown : BiosState.Available; // every current board has it
             }
         }
 
         static BiosState Flag(bool? v) => v == true ? BiosState.Good : v == false ? BiosState.Check : BiosState.Unknown;
+
+        /// <summary>Order on the page: what to change first, what is not for this PC last.</summary>
+        public static int Rank(BiosState s) => s == BiosState.Check ? 0 : s == BiosState.Available ? 1 : s == BiosState.Good ? 2 : s == BiosState.Unknown ? 3 : 4;
     }
 }

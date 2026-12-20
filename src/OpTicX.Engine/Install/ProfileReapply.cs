@@ -61,13 +61,39 @@ namespace OpTicX.Engine.Install
             }
             try { ctx.Activity?.Append(ActivityKind.ProfileChange, string.IsNullOrEmpty(profile) ? "?" : profile, res.Errors.Count == 0, res.Applied + " reaplicadas"); } catch { }
             log("reapply | " + current.ToString(3) + " | applied " + res.Applied + " | errors " + res.Errors.Count);
+            Restart(ctx, restartText, res);
+            return res;
+        }
+
+        /// <summary>Asks Windows to restart in a few seconds with the given message. Never throws.</summary>
+        public static void Restart(CliContext ctx, string restartText, ReapplyResult res)
+        {
             try
             {
-                var r = ctx.Commands.Run("shutdown.exe", "/r /t 5 /c \"" + (restartText ?? "").Replace("\"", "'") + "\"");
+                var r = ctx.Commands.Run("shutdown.exe", "/r /t 10 /c \"" + (restartText ?? "").Replace("\"", "'") + "\"");
                 res.RestartRequested = r.ExitCode == 0;
                 if (r.ExitCode != 0) res.Errors.Add("shutdown exit " + r.ExitCode);
             }
             catch (Exception e) { res.Errors.Add("shutdown: " + e.Message); }
+        }
+
+        /// <summary>After an update that adds settings to the user's profile: applies those new ones (not the ones the user had left out), keeps the boot menu usable and restarts Windows.</summary>
+        public static ReapplyResult ApplyAdded(CliContext ctx, IEnumerable<string> added, string profile, Version current, string restartText)
+        {
+            var res = new ReapplyResult();
+            Action<string> log = m => { try { ctx.Log?.Invoke(m); } catch { } };
+            var ids = new HashSet<string>(added, StringComparer.Ordinal);
+            foreach (var t in ctx.Catalog.Tweaks.Where(t => ids.Contains(t.Id)))
+            {
+                try { if (ctx.Engine.Detect(t) == TweakState.NotApplied && ctx.Engine.Apply(t)) res.Applied++; }
+                catch (Exception e) { res.Errors.Add(t.Id + ": " + e.Message); log("error | added | " + t.Id + " | " + e.Message); }
+            }
+            try { BootGuard.Run(ctx.Commands, ctx.Registry, log); } catch (Exception e) { res.Errors.Add("boot-guard: " + e.Message); }
+            try { MarkDone(ctx.ReapplyFile, current, ctx.EnsureDataDir); } catch (Exception e) { log("error | added | marker | " + e.Message); }
+            try { ctx.Activity?.Append(ActivityKind.ProfileChange, profile, res.Errors.Count == 0, res.Applied + " nuevas"); } catch { }
+            log("added | " + current.ToString(3) + " | " + profile + " | applied " + res.Applied + " | errors " + res.Errors.Count);
+            // Nothing new got applied (all incompatible or already on): no reason to restart the PC.
+            if (res.Applied > 0) Restart(ctx, restartText, res);
             return res;
         }
     }

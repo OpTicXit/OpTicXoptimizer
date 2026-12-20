@@ -63,8 +63,10 @@ namespace OpTicX.Engine.Changes
                 if (list.IndexOf("OpTicX Alto rendimiento", StringComparison.OrdinalIgnoreCase) >= 0) runner.Run("powercfg.exe", "/changename " + OpticxGuid + " \"" + OpticxName + "\"");
                 return;
             }
-            if (runner.Run("powercfg.exe", "/duplicatescheme " + HighGuid + " " + OpticxGuid).ExitCode != 0)
-                PowercfgOk(runner, "/duplicatescheme " + BalancedGuid + " " + OpticxGuid);
+            if (runner.Run("powercfg.exe", "/duplicatescheme " + HighGuid + " " + OpticxGuid).ExitCode != 0
+                && runner.Run("powercfg.exe", "/duplicatescheme " + BalancedGuid + " " + OpticxGuid).ExitCode != 0)
+                // Some laptops hide the plan from /list while it exists ("already exists"): use it if /query finds it.
+                PowercfgOk(runner, "/query " + OpticxGuid);
             PowercfgOk(runner, "/changename " + OpticxGuid + " \"" + OpticxName + "\"");
         }
 
@@ -81,8 +83,9 @@ namespace OpTicX.Engine.Changes
         {
             var guid = Resolve(value);
             if (guid == OpticxGuid) EnsureOpticx(_runner);
-            else if (!Powercfg("/list").ToLowerInvariant().Contains(guid))
-                Powercfg("/duplicatescheme " + (guid == UltimateGuid ? UltimateSource : guid) + " " + guid);
+            else if (!Powercfg("/list").ToLowerInvariant().Contains(guid)
+                && _runner.Run("powercfg.exe", "/duplicatescheme " + (guid == UltimateGuid ? UltimateSource : guid) + " " + guid).ExitCode != 0)
+                Powercfg("/query " + guid);
             Powercfg("/setactive " + guid);
             if (_spec.Applied == "ultimate" && guid != UltimateGuid) _runner.Run("powercfg.exe", "/delete " + UltimateGuid);
         }

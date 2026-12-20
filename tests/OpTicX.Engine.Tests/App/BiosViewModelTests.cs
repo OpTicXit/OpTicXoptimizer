@@ -87,10 +87,10 @@ public class BiosViewModelTests
     [Fact] public async System.Threading.Tasks.Task Bios_Items_StatesFromFirmware_AndMissingValuesAreDashes()
     {
         var vm = await Make(new FirmwareInfo { SecureBoot = false, BoardMaker = "ASUS" });
-        Assert.Equal(new[] { "xmp-expo", "secure-boot", "resizable-bar" }, vm.Items.Select(i => i.Id).ToArray());
-        Assert.Equal(BiosState.Unknown, vm.Items[0].State); // no RAM modules read
-        Assert.True(vm.Items[0].HasGuide);
-        Assert.Equal(BiosState.Check, vm.Items[1].State);
+        Assert.Equal(new[] { "secure-boot", "xmp-expo", "resizable-bar" }, vm.Items.Select(i => i.Id).ToArray()); // what to change first
+        Assert.Equal(BiosState.Check, vm.Items[0].State);
+        Assert.Equal(BiosState.Unknown, vm.Items[1].State); // no RAM modules read
+        Assert.True(vm.Items[1].HasGuide);
         Assert.Equal(BiosState.Unknown, vm.Items[2].State);
         Assert.Equal("ASUS", vm.Board);
         Assert.Equal("—", vm.Bios);

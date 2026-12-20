@@ -20,6 +20,36 @@ public class BiosTests
         Assert.Null(FirmwareInfo.ParseWmiDate("2024ab15xxxx"));
     }
 
+    static HardwareInfo Hw(string cpu, bool laptop, params string[] gpus) => new HardwareInfo
+    {
+        Cpu = new CpuInfo { Name = cpu, Manufacturer = cpu.StartsWith("Intel") ? "GenuineIntel" : "AuthenticAMD" }, IsLaptop = laptop,
+        Gpus = gpus.Select(g => new GpuInfo { Name = g }).ToList(),
+    };
+
+    [Fact] public void Bios_StateOf_FromHardware()
+    {
+        var athlonLaptop = Hw("AMD Athlon Silver 3050U", true, "AMD Radeon(TM) Graphics");
+        var intelDesktop = Hw("Intel Core i5-12600K", false, "NVIDIA GeForce RTX 3060");
+        Assert.Equal(BiosState.NotApplicable, BiosRules.StateOf("speed-shift", null, null, Today, athlonLaptop));
+        Assert.Equal(BiosState.Available, BiosRules.StateOf("speed-shift", null, null, Today, intelDesktop));
+        Assert.Equal(BiosState.NotApplicable, BiosRules.StateOf("enhanced-turbo", null, null, Today, Hw("Intel Core i5-1235U", true)));
+        Assert.Equal(BiosState.NotApplicable, BiosRules.StateOf("fans", null, null, Today, athlonLaptop));
+        Assert.Equal(BiosState.Available, BiosRules.StateOf("fans", null, null, Today, intelDesktop));
+        Assert.Equal(BiosState.NotApplicable, BiosRules.StateOf("xmp-expo", null, null, Today, athlonLaptop));
+        Assert.Equal(BiosState.NotApplicable, BiosRules.StateOf("resizable-bar", null, null, Today, athlonLaptop));
+        Assert.Equal(BiosState.Available, BiosRules.StateOf("resizable-bar", new FirmwareInfo { Uefi = true }, null, Today, intelDesktop));
+        Assert.Equal(BiosState.Check, BiosRules.StateOf("resizable-bar", new FirmwareInfo { Uefi = false }, null, Today, intelDesktop));
+        Assert.Equal(BiosState.Available, BiosRules.StateOf("resizable-bar", null, null, Today, Hw("AMD Ryzen 5 5600", false, "AMD Radeon RX 6600")));
+        Assert.Equal(BiosState.NotApplicable, BiosRules.StateOf("vpro-amt", new FirmwareInfo { Amt = true }, null, Today, athlonLaptop));
+        Assert.Equal(BiosState.Check, BiosRules.StateOf("vpro-amt", new FirmwareInfo { Amt = true }, null, Today, intelDesktop));
+        Assert.Equal(BiosState.Available, BiosRules.StateOf("s0ix", new FirmwareInfo { ModernStandby = true }, null, Today, athlonLaptop));
+        Assert.Equal(BiosState.NotApplicable, BiosRules.StateOf("s0ix", new FirmwareInfo { ModernStandby = false }, null, Today, athlonLaptop));
+        Assert.Equal(BiosState.Good, BiosRules.StateOf("ecc", new FirmwareInfo { Ecc = true }, null, Today, intelDesktop));
+        Assert.Equal(BiosState.NotApplicable, BiosRules.StateOf("type-c", new FirmwareInfo { TypeC = false }, null, Today, intelDesktop));
+        Assert.Equal(BiosState.Available, BiosRules.StateOf("c-states", null, null, Today, athlonLaptop));
+        Assert.Equal(BiosState.Unknown, BiosRules.StateOf("c-states", null, null, Today));
+    }
+
     [Fact] public void Bios_StateOf_Rules()
     {
         var below = new RamReport(); below.Issues.Add(RamIssue.BelowRated);
