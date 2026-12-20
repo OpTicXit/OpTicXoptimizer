@@ -266,4 +266,11 @@ public class CatalogValidatorTests
         var c = Dev(); c.Registry = Valid().Changes[0].Registry;
         ExpectBroken("exactly one change type", t => t.Changes = new List<ChangeSpec> { c });
     }
+
+    [Fact] public void UndoOnly_cannot_sit_in_a_profile()
+    {
+        ExpectBroken("undo-only option cannot be in a profile", t => t.Conditions = new List<string> { "undo-only" });
+        var ok = Valid(); ok.Profiles = new List<string>(); ok.Conditions = new List<string> { "undo-only" };
+        Assert.Empty(Run(ok));
+    }
 }

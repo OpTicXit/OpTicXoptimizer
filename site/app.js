@@ -24,11 +24,11 @@ const PROFILES = [
     adds: ["Turns off processor and kernel protections that can slow the PC down.", "Apaga protecciones del procesador y del núcleo que pueden costar rendimiento."],
     lose: ["Protection from advanced attacks (Spectre, Meltdown, malicious drivers) and fast search.", "Protección frente a ataques avanzados (Spectre, Meltdown, drivers maliciosos) y la búsqueda rápida."], daily: ["Yes, with care", "Sí, con cuidado"] },
   { id: "torneo", risk: "high", name: ["Tournament", "Torneo"], who: ["A PC used mostly to play, by someone who runs nothing suspicious.", "Un PC casi solo para jugar, de alguien que no ejecuta nada dudoso."],
-    adds: ["Turns off Defender, SmartScreen, admin prompts and automatic updates. Readies the PC for 8000 Hz mice.", "Apaga Defender, SmartScreen, los avisos de administrador y las actualizaciones automáticas. Prepara el PC para ratones a 8000 Hz."],
-    lose: ["Your antivirus and security warnings. The Store and Game Pass keep working.", "El antivirus y los avisos de seguridad. La Tienda y Game Pass siguen funcionando."], daily: ["Only if you know what you are doing", "Solo si sabes lo que haces"] },
+    adds: ["Turns off SmartScreen, admin prompts and automatic updates. Readies the PC for 8000 Hz mice.", "Apaga SmartScreen, los avisos de administrador y las actualizaciones automáticas. Prepara el PC para ratones a 8000 Hz."],
+    lose: ["Security warnings. Defender, the Store and Game Pass keep working.", "Los avisos de seguridad. Defender, la Tienda y Game Pass siguen funcionando."], daily: ["Only if you know what you are doing", "Solo si sabes lo que haces"] },
   { id: "hardcore", risk: "high", name: ["Hardcore", "Hardcore"], who: ["Benchmarks, LAN or offline PCs.", "PCs para benchmarks, LAN o sin conexión."],
-    adds: ["Takes out everything it can, even when it breaks things or adds no speed.", "Quita todo lo que se puede, aunque rompa cosas o no dé velocidad."],
-    lose: ["All of Windows Update and admin control. The Store and Game Pass may stop working.", "Windows Update entero y el control de administrador. La Tienda y Game Pass pueden dejar de funcionar."], daily: ["No", "No"] }
+    adds: ["Tournament plus settings that add no speed, such as hiding Windows Security.", "Torneo más ajustes que no dan velocidad, como ocultar Seguridad de Windows."],
+    lose: ["Nothing beyond Tournament. Defender, the Store and Game Pass keep working.", "Nada más que Torneo. Defender, la Tienda y Game Pass siguen funcionando."], daily: ["No", "No"] }
 ];
 const SHOTS = [
   ["graphics", ["Graphics", "Gráfica"], ["Detects your cards, integrated or dedicated, and shows only the settings for that brand.", "Detecta tus gráficas, integradas o dedicadas, y enseña solo los ajustes de esa marca."]],

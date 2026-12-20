@@ -11,8 +11,8 @@ Cada perfil incluye **todo lo del anterior** y añade un escalón. En cualquier 
 | 1 | [Seguro / Safe](1-seguro.md) | Cualquiera, también portátiles y PCs de trabajo | Ajustes de juego sin pérdidas: Game DVR, MMCSS, red, energía, anuncios | Casi nada: grabar clips con la Barra de juegos y las sugerencias de Windows | Sí |
 | 2 | [Competitivo / Competitive](2-competitivo.md) | PC gaming que también se usa para todo lo demás | Quita servicios, apps y ahorros de energía que no sirven para jugar. Muestra las opciones de energía ocultas | Imprimir, fax, mapas, algunas apps, hibernación, Copilot | Sí |
 | 3 | [Extremo / Extreme](3-extremo.md) | Jugador competitivo que quiere cada FPS | Quita protecciones del procesador y del núcleo que cuestan rendimiento | Protección frente a ataques avanzados (Spectre/Meltdown, drivers maliciosos), búsqueda rápida | Sí, con cuidado |
-| 4 | [Torneo / Tournament](4-torneo.md) | PC dedicado sobre todo a jugar; el usuario no ejecuta cosas raras | Quita las capas de seguridad que gastan recursos: Defender, SmartScreen, avisos de UAC, actualizaciones automáticas. Prepara el PC para periféricos a 8000 Hz | El antivirus y los avisos de seguridad. Windows ya no se actualiza solo. **Tienda y Game Pass siguen funcionando** | Solo si sabes lo que haces |
-| 5 | [Hardcore](5-hardcore.md) | PC para benchmarks, LAN u offline, para experimentar | Todo lo que se puede quitar, aunque rompa cosas o no dé rendimiento | UAC completo y Windows Update entero. **La Tienda y Game Pass pueden dejar de funcionar** | No |
+| 4 | [Torneo / Tournament](4-torneo.md) | PC dedicado sobre todo a jugar; el usuario no ejecuta cosas raras | Quita SmartScreen, los avisos de UAC y las actualizaciones automáticas. Prepara el PC para periféricos a 8000 Hz | Los avisos de seguridad; Defender sigue activo. Windows ya no se actualiza solo. **Tienda y Game Pass siguen funcionando** | Solo si sabes lo que haces |
+| 5 | [Hardcore](5-hardcore.md) | PC para benchmarks, LAN u offline, para experimentar | Torneo más ajustes que no dan rendimiento (ocultar Seguridad de Windows, desmarcado) | Nada más que Torneo. **Defender, Tienda y Game Pass siguen funcionando** | No |
 
 Además: [Energía avanzada](energia-avanzada.md), es decir, las opciones de energía ocultas (desde Competitivo) y la pantalla de la app para verlas e investigarlas.
 
@@ -24,13 +24,13 @@ Streaming y edición en el mismo PC → Competitivo (desmarca Clipchamp si lo us
 
 ## Qué separa Torneo de Hardcore
 
-Pregunta para elegir: **¿Este PC necesita la Tienda o Game Pass, o actualizarse alguna vez?** Sí → Torneo. No → Hardcore.
+Desde el 20/12/2026 ningún perfil apaga Defender ni rompe la Tienda, Xbox, Game Pass o los anticheats. «Desactivar UAC por completo» y «Desactivar Windows Update» siguen en el catálogo, solo a mano y con su aviso; las dos opciones que apagaban Defender están retiradas: solo se pueden deshacer.
 
 - **Torneo** quita las protecciones que **consumen recursos**, pero deja el PC **entero**:
   - la Tienda, la app Xbox y Game Pass siguen abriendo;
   - Windows se puede actualizar a mano.
-- **Hardcore** quita también lo que **no da rendimiento** o **rompe cosas**: UAC completo, Windows Update entero, páginas de Configuración, lectura de DVD. Es para quien quiere el sistema "pelado" como MiniOS y acepta las consecuencias.
-- **Ambos se revierten desde la app.** Muchos cambios necesitan reiniciar para volver: Defender, VBS, mitigaciones, hipervisor y UAC.
+- **Hardcore** añade ajustes que **no dan rendimiento**, como ocultar páginas de Configuración. No rompe la Tienda ni Game Pass.
+- **Ambos se revierten desde la app.** Muchos cambios necesitan reiniciar para volver: VBS, mitigaciones, hipervisor y UAC.
 
 ## Lo que ningún perfil hace
 

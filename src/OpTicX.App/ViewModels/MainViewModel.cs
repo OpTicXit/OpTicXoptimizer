@@ -439,6 +439,9 @@ namespace OpTicX.App.ViewModels
                 if (e.Kind == "gpu-reset" || e.Kind == "power-loss" || e.Kind == "hardware") list.Add(new ReviewFact(e.Kind, e.Count.ToString(), Page.Diagnostics));
             try
             {
+                // Game Mode is recommended on; it stays the user's choice (the catalog option undoes or redoes it).
+                if (Context.Registry != null && Context.Registry.GetValue(@"HKCU\Software\Microsoft\GameBar", "AutoGameModeEnabled") is int gm && gm == 0)
+                    list.Add(new ReviewFact("GameMode", "", Page.Catalog));
                 // Laptops are wired x8 or x4 at the factory even when the chip supports x16, so only desktops are told.
                 if (Context.Registry != null && hw != null && !hw.IsLaptop)
                     foreach (var g in OpTicX.Engine.Tools.PcieLinks.Gpus(Context.Registry, OpTicX.Engine.Tools.PcieLinks.FromWindows))

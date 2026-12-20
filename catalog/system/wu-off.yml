@@ -1,7 +1,7 @@
 id: wu-off
 group: wu-off
 category: system
-profiles: [hardcore]
+profiles: []
 risk: high
 windows: { min: 19045 }
 name:     { es: "Desactivar Windows Update", en: "Turn off Windows Update" }

@@ -19,6 +19,10 @@ namespace OpTicX.Engine.Tools
         public double Low;
         /// <summary>Average change between one frame and the next, in ms.</summary>
         public double Jitter;
+        /// <summary>FPS of the slowest 0.1 % of the frames; 0 in runs saved before 0.9.8.</summary>
+        public double Low01;
+        /// <summary>Frame time in ms: average, and the 95th and 99th percentile (lower is better); 0 in older runs.</summary>
+        public double FrameMs, P95, P99;
 
         /// <summary>From the moment of each frame (100 ns). Null when there are too few to say anything.</summary>
         public static FrameRun From(IEnumerable<long> ticks)
@@ -26,8 +30,12 @@ namespace OpTicX.Engine.Tools
             var t = ticks.OrderBy(x => x).ToList();
             if (t.Count < 100) return null;
             var ms = t.Skip(1).Select((x, i) => (x - t[i]) / 10000.0).ToList();
-            var worst = ms.OrderByDescending(x => x).Take(Math.Max(1, ms.Count / 100)).Average();
-            return new FrameRun { Fps = 1000 / ms.Average(), Low = 1000 / worst, Jitter = ms.Skip(1).Select((x, i) => Math.Abs(x - ms[i])).Average() };
+            var slow = ms.OrderByDescending(x => x).ToList();
+            var worst = slow.Take(Math.Max(1, ms.Count / 100)).Average();
+            var worst01 = slow.Take(Math.Max(1, ms.Count / 1000)).Average();
+            var fast = slow.AsEnumerable().Reverse().ToList();
+            double Pct(double p) => fast[Math.Min(fast.Count - 1, (int)Math.Ceiling(p * fast.Count) - 1)]; // nearest-rank
+            return new FrameRun { Fps = 1000 / ms.Average(), Low = 1000 / worst, Low01 = 1000 / worst01, Jitter = ms.Skip(1).Select((x, i) => Math.Abs(x - ms[i])).Average(), FrameMs = ms.Average(), P95 = Pct(0.95), P99 = Pct(0.99) };
         }
     }
 
@@ -132,7 +140,7 @@ namespace OpTicX.Engine.Tools
             return (runtime.Count * 2 >= kernel.Count ? runtime : kernel).Select(f => f.Ticks);
         }
 
-        // One line per run: side|date|fps|low|jitter, after a first line with the game. It survives the restart many options need.
+        // One line per run: side|date|fps|low|jitter[|low01|frame|p95|p99], after a first line with the game. It survives the restart many options need.
         public FrameTest Load()
         {
             var test = new FrameTest();
@@ -143,9 +151,9 @@ namespace OpTicX.Engine.Tools
                 test.Game = lines.FirstOrDefault() ?? "";
                 foreach (var p in lines.Skip(1).Select(l => l.Split('|')))
                 {
-                    if (p.Length != 5) continue;
-                    double N(int i) => double.Parse(p[i], CultureInfo.InvariantCulture);
-                    var run = new FrameRun { At = DateTime.Parse(p[1], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind), Fps = N(2), Low = N(3), Jitter = N(4) };
+                    if (p.Length != 5 && p.Length != 9) continue;
+                    double N(int i) => i < p.Length ? double.Parse(p[i], CultureInfo.InvariantCulture) : 0;
+                    var run = new FrameRun { At = DateTime.Parse(p[1], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind), Fps = N(2), Low = N(3), Jitter = N(4), Low01 = N(5), FrameMs = N(6), P95 = N(7), P99 = N(8) };
                     if (run.Fps > 0 && run.Low > 0) (p[0] == "after" ? test.After : test.Before).Add(run);
                 }
                 return test;
@@ -157,7 +165,8 @@ namespace OpTicX.Engine.Tools
         {
             if (FilePath == null) return;
             EnsureDir?.Invoke(Path.GetDirectoryName(FilePath));
-            string Line(string side, FrameRun r) => string.Join("|", side, r.At.ToString("o", CultureInfo.InvariantCulture), r.Fps.ToString("R", CultureInfo.InvariantCulture), r.Low.ToString("R", CultureInfo.InvariantCulture), r.Jitter.ToString("R", CultureInfo.InvariantCulture));
+            string D(double v) => v.ToString("R", CultureInfo.InvariantCulture);
+            string Line(string side, FrameRun r) => string.Join("|", side, r.At.ToString("o", CultureInfo.InvariantCulture), D(r.Fps), D(r.Low), D(r.Jitter), D(r.Low01), D(r.FrameMs), D(r.P95), D(r.P99));
             File.WriteAllLines(FilePath, new[] { test.Game }.Concat(test.Before.Select(r => Line("before", r))).Concat(test.After.Select(r => Line("after", r))));
         }
 

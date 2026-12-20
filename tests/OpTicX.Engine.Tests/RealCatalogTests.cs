@@ -100,7 +100,6 @@ namespace OpTicX.Engine.Tests
             ["wsearch-off"] = ("search-index", "extremo", "medium"),
             ["sysmain-off"] = ("sysmain", "extremo", "medium"),
             ["fast-shutdown"] = ("fast-shutdown", "extremo", "medium"),
-            ["defender-realtime-off"] = ("defender", "torneo", "high"),
             ["smartscreen-off"] = ("smartscreen", "torneo", "high"),
             ["uac-no-prompt"] = ("uac-silent", "torneo", "high"),
             ["wu-manual"] = ("wu-manual", "torneo", "high"),
@@ -109,8 +108,6 @@ namespace OpTicX.Engine.Tests
             ["cpu-idle-off"] = ("cpu-idle", "torneo", "medium"),
             ["xhci-msi-affinity"] = ("usb-interrupts", "torneo", "high"),
             // docs/perfiles/5-hardcore.md.
-            ["uac-off"] = ("uac-off", "hardcore", "high"),
-            ["wu-off"] = ("wu-off", "hardcore", "high"),
             ["settings-hide-security"] = ("settings-pages", "hardcore", "high"),
         };
 
@@ -132,7 +129,7 @@ namespace OpTicX.Engine.Tests
             {
                 ["cpu-mitigations"] = "extremo", ["vbs-hvci"] = "extremo", ["defender-exclusions"] = "extremo",
                 ["search-index"] = "review", ["sysmain"] = "review", ["fast-shutdown"] = "review",
-                ["defender"] = "torneo", ["smartscreen"] = "torneo", ["uac-silent"] = "torneo", ["wu-manual"] = "torneo",
+                ["smartscreen"] = "torneo", ["uac-silent"] = "torneo", ["wu-manual"] = "torneo",
                 ["hypervisor"] = "torneo", ["usb-device-power"] = "review", ["cpu-idle"] = "torneo", ["usb-interrupts"] = "torneo",
             };
             var byId = Load().Tweaks.ToDictionary(t => t.Id);
@@ -156,7 +153,7 @@ namespace OpTicX.Engine.Tests
             // id -> opt-in ("Marcados por defecto (decidido)" in 5-hardcore.md).
             var optIn = new Dictionary<string, bool>
             {
-                ["uac-off"] = false, ["wu-off"] = false, ["settings-hide-security"] = true,
+                ["settings-hide-security"] = true, // uac-off and wu-off left Hardcore 2026-12-20: they break the Store and Game Pass
             };
             foreach (var kv in optIn)
             {
@@ -297,7 +294,7 @@ namespace OpTicX.Engine.Tests
             Assert.All(cat.Tweaks, t => Assert.False(string.IsNullOrWhiteSpace(t.Benefit?.Es) || string.IsNullOrWhiteSpace(t.Benefit?.En), t.Id + " has no benefit"));
             foreach (var id in new[] { "nvidia-p0-force", "nvidia-hdcp-off", "dma-protection-off", "security-notifications-off", "defender-scheduled-scans-off", "game-mode-off" })
                 Assert.Empty(cat.Tweaks.Single(t => t.Id == id).Profiles);
-            Assert.Equal(101, cat.Tweaks.Count(t => t.Profiles.Count > 0)); // approved 2026-12-18 (60 + 41): a new entry in a profile needs the author's approval
+            Assert.Equal(98, cat.Tweaks.Count(t => t.Profiles.Count > 0)); // 101 approved 2026-12-18; 2026-12-20 the author kept Defender on and the Store working: defender-realtime-off, uac-off, wu-off left. A new entry in a profile needs the author's approval
         }
 
         [Fact]

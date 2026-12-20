@@ -42,7 +42,7 @@ namespace OpTicX.Build
             var sb = new StringBuilder("# Revisión del catálogo\n\n");
             sb.Append("Generado con `dotnet run --project tools/OpTicX.Build -c Release -- --review`. No lo edites a mano: cambia el catálogo y vuelve a generarlo.\n\n");
             sb.Append("Cada perfil incluye todo lo del anterior, así que cada función aparece solo en el primer perfil que la trae. ");
-            sb.Append("Opciones: `opt-in` = desmarcada por defecto; `desktop-only` = no disponible en portátiles; `laptop-warn` = aviso en portátiles; `tamper-off` = necesita la Protección contra alteraciones apagada; `no-printer`, `no-bluetooth`, `no-work`, `no-remote` = no se ofrece si el PC usa impresora, Bluetooth, cuenta de trabajo o Escritorio remoto.\n");
+            sb.Append("Opciones: `opt-in` = desmarcada por defecto; `desktop-only` = no disponible en portátiles; `laptop-warn` = aviso en portátiles; `tamper-off` = necesita la Protección contra alteraciones apagada; `no-printer`, `no-bluetooth`, `no-work`, `no-remote` = no se ofrece si el PC usa impresora, Bluetooth, cuenta de trabajo o Escritorio remoto.\n; `undo-only` = retirada: OpTicX ya no la aplica, solo se puede deshacer");
             var ordered = new List<TweakDefinition>();
             for (var i = 0; i < ladder.Length; i++)
             {

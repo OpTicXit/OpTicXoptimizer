@@ -28,6 +28,7 @@ namespace OpTicX.Engine.Engine
                 {
                     case "desktop-only": if (s.IsLaptop) ok = false; break;
                     case "laptop-warn": break;
+                    case "undo-only": break; // still detected and undone; Apply refuses it
                     case "no-hdd-system": if (s.SystemOnHdd) ok = false; break;
                     case "tamper-off": if (s.TamperProtectionOn) ok = false; break;
                     case "no-printer": if (s.Needs?.Printer == true) ok = false; break;

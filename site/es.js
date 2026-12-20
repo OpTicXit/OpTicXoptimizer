@@ -72,7 +72,7 @@ const ES = {
   "get.warn": "<strong>Antes de empezar:</strong> OpTicX cambia ajustes de Windows y sigue en desarrollo. Guarda tu trabajo, ten una copia de lo importante y empieza por el perfil Seguro.",
   "faq.title": "Preguntas",
   "q1": "¿Tendré más FPS?", "a1": "Puede. Un PC limitado por el procesador, o con muchas cosas en segundo plano, es el que más puede ganar. Un PC potente y limpio quizá no note nada. Cada ajuste dice qué esperar, incluso cuando el beneficio no está demostrado.",
-  "q2": "¿Tengo que apagar el antivirus para instalarlo?", "a2": "No. Solo los perfiles Torneo y Hardcore apagan Defender, con su propio aviso, y puedes desmarcarlo.",
+  "q2": "¿Tengo que apagar el antivirus para instalarlo?", "a2": "No. Ningún perfil apaga Defender.",
   "q3": "¿Puede darme problemas con un anticheat?", "a3": "Algunos anticheats, como Vanguard o FACEIT, pueden exigir el aislamiento del núcleo (VBS/HVCI). El perfil Extremo y los superiores lo apagan. Si juegas a esos juegos, desmárcalo o quédate en Seguro o Competitivo.",
   "q4": "¿Por qué Windows me avisa al abrirlo?", "a4": "El programa todavía no tiene un certificado de pago reconocido por Microsoft, así que SmartScreen puede decir que el editor es desconocido. Descárgalo solo desde nuestra página de GitHub. Las actualizaciones dentro de la app se comprueban con nuestra propia clave.",
   "q5": "¿Qué no se puede deshacer?", "a5": "Los archivos que borres con Limpieza no vuelven. El playbook también repara el menú de arranque y la recuperación de Windows, y esa reparación se queda. Todos los demás ajustes vuelven a como los tenías, algunos después de reiniciar.",

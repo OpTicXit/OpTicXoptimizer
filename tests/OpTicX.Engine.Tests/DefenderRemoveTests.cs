@@ -36,7 +36,9 @@ namespace OpTicX.Engine.Tests
             var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
             while (dir != null && !File.Exists(Path.Combine(dir.FullName, "OpTicX.sln"))) dir = dir.Parent;
             Assert.NotNull(dir);
-            return CatalogLoader.LoadFromDirectory(Path.Combine(dir.FullName, "catalog")).Tweaks.Single(t => t.Id == "defender-remove");
+            var t = CatalogLoader.LoadFromDirectory(Path.Combine(dir.FullName, "catalog")).Tweaks.Single(x => x.Id == "defender-remove");
+            t.Conditions.Remove("undo-only"); // these tests cover the service writes; the withdrawal has its own test
+            return t;
         }
 
         ChangeFactory Factory() => new ChangeFactory(_reg, _normal, new NullScheduler(), _trusted);
@@ -69,6 +71,21 @@ namespace OpTicX.Engine.Tests
             var t = Real();
             Assert.Contains("tamper-off", t.Conditions);
             Assert.False(Compatibility.IsCompatible(t, new SystemInfo(22631, false, new List<string>(), true)));
+        }
+
+        [Fact] public void Withdrawn_option_is_never_applied_but_still_undone()
+        {
+            var t = Real();
+            var e = Engine();
+            e.Apply(t); // applied by an older version
+            t.Conditions.Add("undo-only");
+            Assert.True(e.HasOriginals(t));
+            var calls = _trusted.Calls.Count;
+            Assert.False(e.Apply(t));
+            Assert.Equal(calls, _trusted.Calls.Count); // nothing written
+            foreach (var n in Defaults.Keys) _reg.SetValue(@"HKLM\SYSTEM\CurrentControlSet\Services\" + n, "Start", 4, RegistryValueKind.DWord);
+            e.RevertSaved(t);
+            Assert.True(_trusted.Calls.Count > calls); // the undo still runs
         }
 
         [Fact] public void DefenderRemove_RevertSurvivesMissingServiceOriginal()

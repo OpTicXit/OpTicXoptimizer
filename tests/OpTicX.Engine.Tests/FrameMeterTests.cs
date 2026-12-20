@@ -43,6 +43,29 @@ public class FrameMeterTests : IDisposable
         var r = FrameRun.From(ticks);
         Assert.Equal(1000 / 10.4, r.Fps, 3); Assert.Equal(20, r.Low, 3); Assert.InRange(r.Jitter, 0.7, 0.9);
         Assert.Null(FrameRun.From(ticks.Take(99)));
+        Assert.Equal(10.4, r.FrameMs, 3); Assert.Equal(10, r.P95, 3); Assert.Equal(10, r.P99, 3); Assert.Equal(20, r.Low01, 3);
+    }
+
+    [Fact]
+    public void Run_PointOnePercentAndPercentiles()
+    {
+        // 2000 frames: one of 100 ms, 29 of 40 ms, the rest 10 ms.
+        long t = 0; var ticks = new List<long> { 0 };
+        for (var i = 1; i <= 2000; i++) ticks.Add(t += (i == 1000 ? 100 : i % 69 == 0 ? 40 : 10) * 10000L);
+        var r = FrameRun.From(ticks);
+        Assert.Equal(1000 / 70.0, r.Low01, 3);   // the 2 slowest frames: 100 and 40 ms
+        Assert.Equal(10, r.P95, 3);
+        Assert.Equal(40, r.P99, 3);              // 30 slow frames are more than the top 1 % (20)
+    }
+
+    [Fact]
+    public void Load_ReadsRunsSavedBeforeTheNewMetrics()
+    {
+        var m = Meter();
+        Directory.CreateDirectory(Path.GetDirectoryName(m.FilePath));
+        File.WriteAllText(m.FilePath, "game\nbefore|2026-12-01T10:00:00.0000000|100|60|1.5");
+        var run = Assert.Single(m.Load().Before);
+        Assert.Equal(100, run.Fps); Assert.Equal(0, run.P99); Assert.Equal(0, run.Low01);
     }
 
     [Theory]
@@ -138,5 +161,24 @@ public class FrameMeterTests : IDisposable
         await Do("Fps.Reset"); Assert.Equal("verdict", vm.Rows[0].Id);
         answer = true; await Do("Fps.Reset"); Assert.Equal("how1", vm.Rows[0].Id); Assert.Empty(ctx.Frames.Load().Before);
         trace.Fps = 1; await Do("Fps.Before"); Assert.Equal("Fps.Problem.NoFrames", vm.Message);
+    }
+
+    class OneScreen : OpTicX.Engine.Overclock.IDisplayModes
+    {
+        public int Hz;
+        public IReadOnlyList<OpTicX.Engine.Overclock.DisplayInfo> List() => new[] { new OpTicX.Engine.Overclock.DisplayInfo { Device = "d", Hz = Hz } };
+        public string SetHz(string device, int hz, bool save) => throw new InvalidOperationException("the FPS page only reads");
+    }
+
+    [Theory]
+    [InlineData(60, "Fps.Hz.State.Steady")]
+    [InlineData(144, "Fps.Hz.State.Below")]
+    public async Task Page_ComparesTheLastRunWithTheScreenHz(int hz, string expected)
+    {
+        var ctx = new CliContext { Frames = Meter(), Displays = new OneScreen { Hz = hz } };
+        var vm = new FpsViewModel(ctx, new Localizer(Path.Combine(dir, "l.txt"), new System.Globalization.CultureInfo("es-ES")), new OperationRunner(), _ => true);
+        vm.OnShown(); await vm.Current;
+        vm.Actions.Single(a => a.Label == "Fps.Before").Command.Execute(null); await vm.Current;
+        Assert.Equal(expected, vm.Rows.Single(r => r.Id == "hz").State);
     }
 }

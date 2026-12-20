@@ -480,6 +480,7 @@ namespace OpTicX.App.ViewModels
     {
         readonly CliContext ctx;
         FrameTest test = new FrameTest();
+        int hz; // refresh of the fastest screen, 0 = unknown
 
         public FpsViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm)
             : base(Page.Fps, "Optimize", loc, runner, confirm) { this.ctx = ctx; }
@@ -497,7 +498,12 @@ namespace OpTicX.App.ViewModels
             }
         }
 
-        protected override void Load() { test = ctx.Frames?.Load() ?? test; Raise(nameof(Actions)); Render(); }
+        protected override void Load()
+        {
+            test = ctx.Frames?.Load() ?? test;
+            try { hz = ctx.Displays?.List().Select(d => d.Hz).DefaultIfEmpty(0).Max() ?? 0; } catch (Exception) { hz = 0; }
+            Raise(nameof(Actions)); Render();
+        }
 
         void Measure(bool after)
         {
@@ -545,6 +551,19 @@ namespace OpTicX.App.ViewModels
                 yield return Compare("Fps.Average", r => r.Fps, true);
                 yield return Compare("Fps.Low", r => r.Low, true);
                 yield return Compare("Fps.Jitter", r => r.Jitter, false);
+                // Runs saved before 0.9.8 have no 0.1 % low or percentiles.
+                if (test.Before.Concat(test.After).All(r => r.P99 > 0))
+                {
+                    yield return Compare("Fps.Low01", r => r.Low01, false);
+                    yield return Compare("Fps.P99", r => r.P99, false);
+                }
+            }
+            var last = test.After.LastOrDefault() ?? test.Before.LastOrDefault();
+            if (last != null && hz > 0)
+            {
+                // What counts is holding the screen's refresh in the worst moments, not the average.
+                var how = last.Low >= hz ? "Steady" : last.Fps >= hz ? "Dips" : "Below";
+                yield return new ToolRow { Id = "hz", Title = T("Fps.Hz", hz), Note = T("Fps.Hz." + how, hz), State = T("Fps.Hz.State." + how), StateKind = how == "Steady" ? ToolState.Good : how == "Dips" ? ToolState.Warn : ToolState.None };
             }
             foreach (var side in new[] { new { Key = "Fps.Runs.Before", Runs = test.Before }, new { Key = "Fps.Runs.After", Runs = test.After } })
             {
@@ -553,7 +572,7 @@ namespace OpTicX.App.ViewModels
                 for (var i = 0; i < side.Runs.Count; i++)
                 {
                     var run = side.Runs[i];
-                    yield return new ToolRow { Id = side.Key + i, Title = T("Fps.Run", i + 1, N(run.Fps)), Note = T("Fps.Run.Note", N(run.Low), N(run.Jitter)), Detail = run.At.ToString("g", CultureInfo.CurrentCulture), Actions = new[] { Act("Fps.Remove", () => Remove(run)) } };
+                    yield return new ToolRow { Id = side.Key + i, Title = T("Fps.Run", i + 1, N(run.Fps)), Note = T("Fps.Run.Note", N(run.Low), N(run.Jitter)) + (run.P99 > 0 ? " " + T("Fps.Run.More", N(run.Low01), N(run.FrameMs), N(run.P95), N(run.P99)) : ""), Detail = run.At.ToString("g", CultureInfo.CurrentCulture), Actions = new[] { Act("Fps.Remove", () => Remove(run)) } };
                 }
             }
         }

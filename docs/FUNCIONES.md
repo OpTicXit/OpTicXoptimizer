@@ -2,7 +2,7 @@
 
 Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve para buscar qué optimizaciones faltan.
 
-- **Estado:** código del 20/12/2026 (v0.9.7 y lo preparado para 0.9.8).
+- **Estado:** código del 20/12/2026 (v0.9.8).
 - **Origen:** las tablas de los apartados 4 a 10 salen del catálogo, las notas y el código, no de memoria. Si cambian, hay que volver a generar este documento.
 - **Para buscar ideas:** ve directo al [apartado 13](#13-qué-falta-ideas-para-añadir) y comprueba antes el [apartado 12](#12-lo-que-opticx-no-hace-a-propósito).
 
@@ -29,7 +29,7 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 | Opciones del catálogo | 165: 153 con interruptor y 12 solo informativas |
 | Cambios concretos que escriben | 268 |
 | Riesgo | 106 bajo, 30 medio, 29 alto |
-| Opciones en algún perfil | 101; las otras 64 solo se activan a mano |
+| Opciones en algún perfil | 98; las otras 67 solo se activan a mano |
 | Ajustes de energía con nota propia | 173, de los que «OpTicXit Power plan» escribe 48 |
 | Servicios clasificados | 60 bloqueados, 10 de Defender y 73 con aviso de qué se pierde |
 | Ajustes de BIOS explicados | 36 |
@@ -100,22 +100,22 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Seguro | 28 | 28 | Mejora captura, red y energía sin quitar nada que uses. También para portátiles. |
 | Competitivo | 72 | 44 | Quita servicios, apps y ahorros de energía que no sirven para jugar. |
 | Extremo | 88 | 16 | Quita las protecciones del procesador y del núcleo que cuestan rendimiento. |
-| Torneo | 98 | 10 | Quita Defender, SmartScreen, avisos de UAC y actualizaciones automáticas. La Tienda y Game Pass siguen funcionando. |
-| Hardcore | 101 | 3 | Quita también UAC completo y Windows Update. La Tienda y Game Pass pueden dejar de funcionar. |
+| Torneo | 97 | 9 | Quita SmartScreen, los avisos de UAC y las actualizaciones automáticas. Defender, la Tienda y Game Pass siguen funcionando. |
+| Hardcore | 98 | 1 | No da más rendimiento que Torneo: solo quita avisos. Defender, la Tienda y Game Pass siguen funcionando. |
 
 **Seguro añade:** Desactivar las optimizaciones de pantalla completa, Desactivar la grabación en segundo plano (Game DVR), Activar la programación de GPU acelerada por hardware, Más prioridad para los juegos (MMCSS), Desactivar MPO (superposiciones de varios planos), NVIDIA: usar los Hz más altos, NVIDIA: caché de sombreadores sin límite, Menos CPU reservada para tareas de fondo, Optimizaciones para juegos en ventana, Quitar el límite de red de Windows, Que el mantenimiento no despierte el PC, OpTicXit Power plan, No guardar el historial de actividad, Quitar los anuncios y las sugerencias de Windows, Impedir que las apps se ejecuten en segundo plano, Edge: no enviar datos de uso, Desactivar los experimentos de Microsoft, Desactivar las encuestas de Windows, Apagar las tareas de calidad y medición, Sin consejos basados en tus datos, Telemetría al mínimo, Desactivar Usage and Quality Insights, No bajar el sonido durante una llamada, Mantener la optimización semanal de los discos, Menús sin espera, Quitar la espera de los programas de inicio, Silenciar los avisos de consejos y de inicio, Mantener activado TRIM.
 
 **Competitivo añade:** Quitar Clipchamp, Quitar Microsoft Family, Quitar Centro de opiniones, Quitar Mapas, Quitar Microsoft Noticias, Quitar Microsoft Solitaire Collection, Quitar Microsoft Teams, Quitar Sugerencias, Quitar Microsoft To Do, Quitar El Tiempo, Discord: quitar la aceleración por hardware, NVIDIA: latencia baja, NVIDIA: preferir rendimiento máximo, NVIDIA: texturas en alto rendimiento, NVIDIA: apagar la sincronización vertical, Quitar la aceleración del ratón, Quitar los atajos de Teclas especiales, Desactivar el algoritmo de Nagle, Quitar el ahorro de energía de la tarjeta de red, AMD: gráfica integrada a máximo rendimiento, Procesador: priorizar el rendimiento, Mantener despiertos todos los núcleos del procesador, Desactivar la hibernación, Intel: gráfica integrada a máximo rendimiento, Mostrar las opciones de energía ocultas, Quitar el ahorro de energía de USB y PCIe, Quitar la nube y los destacados del buscador, Desactivar Copilot, Chat, Cortana y la búsqueda web, Desactivar el servicio de telemetría, Desactivar la voz en línea, Apagar el registro de diagnóstico de energía (Sleep Study), Apagar las tareas de recopilación de datos, Desactivar la recopilación de escritura, Desactivar la activación por voz, Quitar los widgets, Apagar las funciones de IA de Windows, Desactivar el servicio de impresión, Desactivar servicios que no se usan para jugar, Desactivar Delivery Optimization, Desactivar el Fault Tolerant Heap, Resolución del temporizador para todo el sistema, No crear nombres cortos 8.3 en NTFS, No guardar la fecha de último acceso, Más CPU para el programa activo.
 
-**Extremo añade:** Quitar Copilot, Quitar Dev Home, Quitar LinkedIn, Quitar Power Automate, Navegadores: cerrar del todo al cerrarlos, Quitar el reposo de los SSD NVMe, No frenar los programas en segundo plano, Desactivar la sincronización de ajustes, Quitar las mitigaciones de Spectre y Meltdown, Excluir las carpetas de juegos del análisis de Defender, Desactivar el aislamiento del núcleo (VBS) y la integridad de memoria (HVCI), Desactivar SysMain (Superfetch), Desactivar la indexación de búsqueda, Quitar las animaciones de ventanas, Cerrar rápido las apps colgadas al apagar, Quitar la transparencia.
+**Extremo añade:** Quitar Copilot, Quitar Dev Home, Quitar LinkedIn, Quitar Power Automate, Navegadores: cerrar del todo al cerrarlos, Quitar el reposo de los SSD NVMe, No frenar los programas en segundo plano, Desactivar la sincronización de ajustes, Quitar las mitigaciones de Spectre y Meltdown, Excluir las carpetas de juegos del análisis de Defender, Desactivar el aislamiento del núcleo (VBS) y la integridad de memoria (HVCI) (desmarcada por defecto), Desactivar SysMain (Superfetch), Desactivar la indexación de búsqueda, Quitar las animaciones de ventanas, Cerrar rápido las apps colgadas al apagar, Quitar la transparencia.
 
-**Torneo añade:** Discord con prioridad baja, Quitar el ahorro de energía de cada dispositivo USB, Atender el controlador USB en otro núcleo (desmarcada por defecto), Desactivar los estados de reposo del procesador (desmarcada por defecto), Desactivar la protección en tiempo real de Microsoft Defender, Desactivar SmartScreen, UAC sin avisos, Desactivar el hipervisor de Windows, Desactivar el almacenamiento reservado, Windows Update solo a mano.
+**Torneo añade:** Discord con prioridad baja, Quitar el ahorro de energía de cada dispositivo USB, Atender el controlador USB en otro núcleo (desmarcada por defecto), Desactivar los estados de reposo del procesador (desmarcada por defecto), Desactivar SmartScreen, UAC sin avisos, Desactivar el hipervisor de Windows, Desactivar el almacenamiento reservado, Windows Update solo a mano.
 
-**Hardcore añade:** Ocultar Seguridad de Windows en Configuración (desmarcada por defecto), Desactivar UAC por completo, Desactivar Windows Update.
+**Hardcore añade:** Ocultar Seguridad de Windows en Configuración (desmarcada por defecto).
 
 **Al cambiar de perfil:** la app enseña qué se aplica y qué se revierte, crea un punto de restauración y solo escribe cuando confirmas. Extremo y Torneo piden aceptar el riesgo; Hardcore pide escribir su nombre.
 
-**En ningún perfil:** Quitar Outlook (nuevo), Quitar Enlace Móvil, Brave: quitar la aceleración por hardware, Chrome: quitar la aceleración por hardware, Edge: quitar la aceleración por hardware, Que OneDrive no arranque con Windows, Opera GX: fondo y aceleración, Usar el DNS de Cloudflare, Usar el DNS de Google, Usar el DNS de Quad9, AMD: qué tocar en AMD Software, AMD: apagar el reposo profundo (ULPS), DXVK en juegos antiguos, Limitar los FPS, Desactivar el Modo Juego, Intel: qué tocar en Intel Graphics Software, Lossless Scaling, NVIDIA: limitar los FPS a tu pantalla, NVIDIA: desactivar HDCP, NVIDIA: OpenGL en varios núcleos, NVIDIA: forzar la frecuencia máxima, NVIDIA: quitar todo el ahorro de energía, NVIDIA: quitar el límite de temperatura, Special K, Desactivar el Bluetooth, Rechazar desvíos de red no pedidos, No reaccionar a cortes breves del cable, Ajustes de red que no te dan nada, Avisar de cada paquete de red al momento, Fijar la ventana de descarga TCP, Aviso de congestión de red (ECN), TCP Chimney, un ajuste retirado, No agrupar los datos recibidos (RSC), Marcas de tiempo TCP siempre activas, Desactivar el Wi-Fi, Apagar el procesador de eventos de energía, Apagar la suspensión moderna, Plan «Máximo rendimiento» de Windows, Desactivar el seguimiento del Reproductor, Quitar Microsoft Defender por completo, Quitar los análisis programados de Defender, Permitir siempre los dispositivos DMA externos, Desactivar PowerShell 2.0, Ocultar los avisos de Seguridad de Windows, Temporizador sin pausas en reposo, Usar el reloj de la placa (HPET), Usar el pulso de la placa, Ajustes peligrosos que otros venden, No cifrar el disco automáticamente, Desactivar temporizadores y controladores heredados, Desactivar dispositivos que casi nadie usa, Mantener el núcleo de Windows en la RAM, Abrir el Explorador en «Este equipo», Desactivar la impresión por Internet, Desactivar Carpetas de trabajo, Ver las extensiones de los archivos, Quitar el tope de espera de los discos SATA, Prioridad del reloj (IRQ8), Más hilos de trabajo del sistema, Caché de archivos grande, Apagar el diagnóstico automático de la RAM, No unir páginas de memoria iguales, Desactivar la precarga de programas, Agrupar servicios en menos procesos svchost.
+**En ningún perfil:** Quitar Outlook (nuevo), Quitar Enlace Móvil, Brave: quitar la aceleración por hardware, Chrome: quitar la aceleración por hardware, Edge: quitar la aceleración por hardware, Que OneDrive no arranque con Windows, Opera GX: fondo y aceleración, Usar el DNS de Cloudflare, Usar el DNS de Google, Usar el DNS de Quad9, AMD: qué tocar en AMD Software, AMD: apagar el reposo profundo (ULPS), DXVK en juegos antiguos, Limitar los FPS, Desactivar el Modo Juego, Intel: qué tocar en Intel Graphics Software, Lossless Scaling, NVIDIA: limitar los FPS a tu pantalla, NVIDIA: desactivar HDCP, NVIDIA: OpenGL en varios núcleos, NVIDIA: forzar la frecuencia máxima, NVIDIA: quitar todo el ahorro de energía, NVIDIA: quitar el límite de temperatura, Special K, Desactivar el Bluetooth, Rechazar desvíos de red no pedidos, No reaccionar a cortes breves del cable, Ajustes de red que no te dan nada, Avisar de cada paquete de red al momento, Fijar la ventana de descarga TCP, Aviso de congestión de red (ECN), TCP Chimney, un ajuste retirado, No agrupar los datos recibidos (RSC), Marcas de tiempo TCP siempre activas, Desactivar el Wi-Fi, Apagar el procesador de eventos de energía, Apagar la suspensión moderna, Plan «Máximo rendimiento» de Windows, Desactivar el seguimiento del Reproductor, Desactivar la protección en tiempo real de Microsoft Defender, Quitar Microsoft Defender por completo, Quitar los análisis programados de Defender, Permitir siempre los dispositivos DMA externos, Desactivar PowerShell 2.0, Ocultar los avisos de Seguridad de Windows, Desactivar UAC por completo, Temporizador sin pausas en reposo, Usar el reloj de la placa (HPET), Usar el pulso de la placa, Ajustes peligrosos que otros venden, No cifrar el disco automáticamente, Desactivar temporizadores y controladores heredados, Desactivar dispositivos que casi nadie usa, Mantener el núcleo de Windows en la RAM, Abrir el Explorador en «Este equipo», Desactivar la impresión por Internet, Desactivar Carpetas de trabajo, Ver las extensiones de los archivos, Quitar el tope de espera de los discos SATA, Prioridad del reloj (IRQ8), Más hilos de trabajo del sistema, Caché de archivos grande, Apagar el diagnóstico automático de la RAM, No unir páginas de memoria iguales, Desactivar la precarga de programas, Agrupar servicios en menos procesos svchost, Desactivar Windows Update.
 
 ## 4. Catálogo completo
 
@@ -1439,7 +1439,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 #### Desactivar Windows Update
 
-*`wu-off` · riesgo alto · perfil Hardcore*
+*`wu-off` · riesgo alto · solo a mano*
 
 - **Qué hace:** Desactiva los servicios Windows Update (wuauserv) y Orquestador de actualizaciones (UsoSvc), y pausa las actualizaciones hasta 2099. Windows deja de buscar, descargar e instalar actualizaciones, también a mano.
 - **Qué ganas:** Windows Update no usa la red ni el disco, ni reinicia el PC.
@@ -2196,9 +2196,9 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 #### Desactivar la protección en tiempo real de Microsoft Defender
 
-*`defender-realtime-off` · riesgo alto · perfil Torneo y superiores · necesita apagar a mano la Protección contra alteraciones*
+*`defender-realtime-off` · riesgo alto · solo a mano · necesita apagar a mano la Protección contra alteraciones · **retirada: solo se puede deshacer***
 
-- **Qué hace:** Con directivas, apaga la protección en tiempo real de Defender, la supervisión de comportamiento, el análisis de descargas y adjuntos, la protección en la nube y el envío de muestras a Microsoft. Menos uso de CPU y disco, sobre todo al cargar juegos. Solo se aplica si apagaste a mano la Protección contra alteraciones; si sigue encendida, se omite. Necesita reiniciar.
+- **Qué hace:** Retirada: OpTicX ya no la aplica para que Defender siga protegiendo el PC; si la aplicaste antes, aquí puedes deshacerla. Con directivas, apaga la protección en tiempo real de Defender, la supervisión de comportamiento, el análisis de descargas y adjuntos, la protección en la nube y el envío de muestras a Microsoft. Menos uso de CPU y disco, sobre todo al cargar juegos. Solo se aplica si apagaste a mano la Protección contra alteraciones; si sigue encendida, se omite. Necesita reiniciar.
 - **Qué ganas:** Menos uso de procesador y disco al abrir archivos.
 - **Qué pierdes:** No hay antivirus en tiempo real: una descarga maliciosa se ejecuta sin freno. Ten otro antivirus o no uses este PC para banca ni descargas. Se omite si la Protección contra alteraciones sigue encendida, y Windows puede reactivar Defender tras una actualización grande.
 - **Fuente:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-defender>, <https://learn.microsoft.com/defender-endpoint/tamper-protection-overview>
@@ -2215,9 +2215,9 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 #### Quitar Microsoft Defender por completo
 
-*`defender-remove` · riesgo alto · solo a mano · necesita apagar a mano la Protección contra alteraciones*
+*`defender-remove` · riesgo alto · solo a mano · necesita apagar a mano la Protección contra alteraciones · **retirada: solo se puede deshacer***
 
-- **Qué hace:** Apaga Defender del todo desactivando sus servicios y controladores (WinDefend, WdNisSvc, WdNisDrv, WdFilter, WdBoot y Sense). Solo se aplica si apagaste a mano la Protección contra alteraciones; si sigue encendida, se omite. Es totalmente reversible desde la app y necesita reiniciar. Solo desactiva los servicios: para los interruptores de protección en tiempo real aplica también el perfil Torneo o Hardcore (Desactivar la protección en tiempo real de Microsoft Defender).
+- **Qué hace:** Retirada: OpTicX ya no la aplica para que Defender siga protegiendo el PC; si la aplicaste antes, aquí puedes deshacerla. Apaga Defender del todo desactivando sus servicios y controladores (WinDefend, WdNisSvc, WdNisDrv, WdFilter, WdBoot y Sense). Solo se aplica si apagaste a mano la Protección contra alteraciones; si sigue encendida, se omite. Es totalmente reversible desde la app y necesita reiniciar. Solo desactiva los servicios: para los interruptores de protección en tiempo real aplica también el perfil Torneo o Hardcore (Desactivar la protección en tiempo real de Microsoft Defender).
 - **Qué ganas:** Libera la memoria y el procesador que usa el antivirus.
 - **Qué pierdes:** No hay antivirus en absoluto. Úsalo solo en un PC que no uses para banca ni descargas, o que tenga otro antivirus instalado.
 - **Fuente:** <https://learn.microsoft.com/defender-endpoint/tamper-protection-overview>
@@ -2328,7 +2328,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 #### Desactivar UAC por completo
 
-*`uac-off` · riesgo alto · perfil Hardcore*
+*`uac-off` · riesgo alto · solo a mano*
 
 - **Qué hace:** Desactiva el Control de cuentas de usuario (EnableLUA = 0): en una cuenta de administrador, todos los programas se ejecutan como administrador sin preguntar. Necesita reiniciar.
 - **Qué ganas:** Ningún aviso de permisos. No mejora los FPS.
@@ -2341,7 +2341,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 #### Desactivar el aislamiento del núcleo (VBS) y la integridad de memoria (HVCI)
 
-*`vbs-hvci-off` · riesgo alto · perfil Extremo y superiores*
+*`vbs-hvci-off` · riesgo alto · perfil Extremo y superiores · desmarcada por defecto*
 
 - **Qué hace:** Apaga la seguridad basada en virtualización que protege el núcleo de Windows, y con ella la integridad de memoria. Microsoft reconoce que puede restar rendimiento en juegos. Necesita reiniciar.
 - **Qué ganas:** Puede dar más FPS, sobre todo en procesadores sin aceleración para esta protección.
@@ -2677,7 +2677,7 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 ### Inicio
 
 - CPU, gráfica, RAM y disco en vivo, datos del equipo, perfil actual y actividad reciente.
-- «Por revisar» avisa de: procesador a 90 °C o más o gráfica a 85 °C o más durante 30 segundos, disco con menos del 10 % libre, RAM por debajo de su velocidad, dos módulos de RAM en el mismo canal, gráfica de sobremesa con menos carriles PCIe de los que admite (solo se compara el ancho, no la generación, que baja en reposo), fallos de la gráfica, apagados y errores de hardware de los últimos 7 días, y reinicio pendiente.
+- «Por revisar» avisa de: procesador a 90 °C o más o gráfica a 85 °C o más durante 30 segundos, disco con menos del 10 % libre, RAM por debajo de su velocidad, dos módulos de RAM en el mismo canal, gráfica de sobremesa con menos carriles PCIe de los que admite (solo se compara el ancho, no la generación, que baja en reposo), fallos de la gráfica, apagados y errores de hardware de los últimos 7 días, y reinicio pendiente, y Modo de juego apagado (se recomienda encendido; se deshace en el Catálogo o en Configuración).
 - Gestor de procesos: agrupa por programa según la memoria que usa y deja cerrarlo. Los de Windows no aparecen.
 - **Modifica:** nada, salvo cerrar el programa que elijas.
 
@@ -2733,7 +2733,9 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 
 ### Medidor de FPS
 
-- Mide un minuto de un juego antes y después de un cambio: FPS medios, 1 % bajo (media del 1 % de fotogramas más lentos) y variación entre fotogramas.
+- Mide un minuto de un juego antes y después de un cambio: FPS medios, 1 % bajo (media del 1 % de fotogramas más lentos), 0,1 % bajo, tiempo por fotograma medio, p95 y p99, y variación entre fotogramas. El resultado se decide con la media y el 1 % bajo; el resto informa.
+- Compara la última pasada con los Hz de la pantalla: estable si el 1 % bajo llega a los Hz, con bajones si solo llega la media, por debajo si ni la media llega. Las medidas de antes de 0.9.8 se siguen leyendo, sin las métricas nuevas.
+- Mide el momento en que el juego entrega cada fotograma a Windows; no es una medida del retraso completo de clic a pantalla.
 - Lee los avisos que Windows ya publica con cada fotograma (DXGI, D3D9 y el núcleo gráfico, para Vulkan y OpenGL). No entra en el juego.
 - Resultado: mejora, sin efecto, empeora o mixto. Solo cuenta una diferencia del 3 % o más, y más si las medidas varían más entre sí. Con menos de 3 medidas por lado sale como provisional.
 - No cambia nada en Windows. Guarda las medidas en `%ProgramData%\OpTicXoptimizer\fps.txt` y no las envía.
@@ -3033,6 +3035,8 @@ En `C:\ProgramData\OpTicXoptimizer`: valores originales, perfil, registro, activ
 | Copiar archivos dentro de un juego (DXVK, Special K) | Los anticheats pueden expulsar la cuenta. Solo se informa |
 | Bajar `MouseDataQueueSize` | A 8000 Hz se pierden movimientos |
 | Saltarse la Protección contra alteraciones | La apaga el usuario a mano |
+| Apagar o quitar Defender | Decisión del 20/12/2026: Defender sigue protegiendo. Las dos opciones antiguas están retiradas: solo se pueden deshacer |
+| Romper la Tienda, Xbox, Game Pass o los anticheats desde un perfil | UAC completo y Windows Update desactivado quedan solo a mano; el aislamiento del núcleo viene desmarcado |
 | Desbloquear el firmware de la gráfica o pedir que se apague el arranque seguro | Rompe anticheats y BitLocker |
 | Limpiar el registro de eventos o el historial de Defender | Quita información para diagnosticar |
 | Bloquear formatear o arrancar desde USB | Decisión fija del autor |

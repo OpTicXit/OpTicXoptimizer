@@ -1,7 +1,7 @@
 id: uac-off
 group: uac-off
 category: security
-profiles: [hardcore]
+profiles: []
 risk: high
 windows: { min: 19045 }
 name:     { es: "Desactivar UAC por completo", en: "Turn off UAC completely" }

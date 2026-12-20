@@ -2,6 +2,7 @@ id: vbs-hvci-off
 group: vbs-hvci
 category: security
 profiles: [extremo, torneo, hardcore]
+opt-in: true
 risk: high
 windows: { min: 19045 }
 name:     { es: "Desactivar el aislamiento del núcleo (VBS) y la integridad de memoria (HVCI)", en: "Turn off core isolation (VBS) and memory integrity (HVCI)" }

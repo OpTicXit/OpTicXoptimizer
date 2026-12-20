@@ -15,8 +15,8 @@ profile-page:
   description: { es: "Elige un perfil. Cada uno incluye todo lo del anterior.", en: "Pick a profile. Each one includes everything in the one before." }
   # 4th option: AME Wizard shows at most 4, so Torneo and Hardcore get their own page (pages.profile-max).
   option:
-    es: "Torneo o Hardcore: además quita el antivirus y las actualizaciones automáticas de Windows. Eliges cuál en la página siguiente."
-    en: "Tournament or Hardcore: also removes the antivirus and automatic Windows updates. You pick which on the next page."
+    es: "Torneo o Hardcore: además quita avisos de seguridad y las actualizaciones automáticas de Windows. Defender sigue activo. Eliges cuál en la página siguiente."
+    en: "Tournament or Hardcore: also removes security prompts and automatic Windows updates. Defender stays on. You pick which on the next page."
 
 # Radio option text (name + one line) and the bare name used in status texts.
 profiles:
@@ -33,12 +33,12 @@ profiles:
     en: "Extreme: also removes processor and kernel protections that can cost performance. Use it with care."
     name: { es: "Extremo", en: "Extreme" }
   torneo:
-    es: "Torneo: sin antivirus, y Windows solo se actualiza cuando lo haces a mano. ¿Necesitas la Tienda, Game Pass o actualizar Windows? Elige este."
-    en: "Tournament: no antivirus, and Windows only updates when you do it by hand. Need the Store, Game Pass or Windows updates? Pick this one."
+    es: "Torneo: sin SmartScreen ni avisos de UAC, y Windows solo se actualiza cuando lo haces a mano. Defender, la Tienda y Game Pass siguen funcionando."
+    en: "Tournament: no SmartScreen or UAC prompts, and Windows only updates when you do it by hand. Defender, the Store and Game Pass keep working."
     name: { es: "Torneo", en: "Tournament" }
   hardcore:
-    es: "Hardcore: quita todo lo posible, aunque rompa cosas: la Tienda y Game Pass pueden fallar, Windows no se actualiza y muchos cambios piden reiniciar. ¿No necesitas nada de eso? Elige este."
-    en: "Hardcore: removes everything it can, even if things break: the Store and Game Pass may fail, Windows won't update and many changes need a restart. Need none of that? Pick this one."
+    es: "Hardcore: Torneo y además puede ocultar Seguridad de Windows en Configuración. No da más rendimiento que Torneo; Defender, la Tienda y Game Pass siguen funcionando."
+    en: "Hardcore: Tournament, and it can also hide Windows Security in Settings. No more speed than Tournament; Defender, the Store and Game Pass keep working."
     name: { es: "Hardcore", en: "Hardcore" }
 
 pages:
@@ -49,20 +49,20 @@ pages:
   extremo:
     description: { es: "Extremo: protecciones del procesador y del núcleo", en: "Extreme: processor and kernel protections" }
     top-line:
-      es: "Esto quita protecciones frente a ataques avanzados (Spectre, Meltdown, drivers maliciosos) a cambio de rendimiento. Algunos anticheats (como Vanguard o FACEIT) exigen VBS/HVCI: si juegas a esos, desmarca el aislamiento del núcleo. Se deshace desde la app, pero necesita reiniciar."
-      en: "This removes protection against advanced attacks (Spectre, Meltdown, malicious drivers) in exchange for performance. Some anticheats (such as Vanguard or FACEIT) require VBS/HVCI: if you play those, untick core isolation. You can undo it in the app, but it needs a restart."
+      es: "Esto quita protecciones frente a ataques avanzados (Spectre, Meltdown, drivers maliciosos) a cambio de rendimiento. Algunos anticheats (como Vanguard o FACEIT) exigen VBS/HVCI, así que el aislamiento del núcleo viene desmarcado: márcalo solo si no juegas a esos. Se deshace desde la app, pero necesita reiniciar."
+      en: "This removes protection against advanced attacks (Spectre, Meltdown, malicious drivers) in exchange for performance. Some anticheats (such as Vanguard or FACEIT) require VBS/HVCI, so core isolation comes unticked: tick it only if you don't play those. You can undo it in the app, but it needs a restart."
   torneo:
-    description: { es: "Torneo: antivirus, avisos de seguridad y actualizaciones", en: "Tournament: antivirus, security prompts and updates" }
+    description: { es: "Torneo: avisos de seguridad y actualizaciones", en: "Tournament: security prompts and updates" }
     top-line:
-      es: "Si quieres Defender desactivado, apaga a mano la Protección contra alteraciones: Seguridad de Windows → Protección antivirus y contra amenazas → Administrar la configuración. Si no, Defender se salta y todo lo demás se aplica igual. Sin Defender, ten otro antivirus o no uses este PC para banca ni descargas."
-      en: "If you want Defender off, turn off Tamper Protection by hand: Windows Security → Virus & threat protection → Manage settings. If you don't, Defender is skipped and everything else still applies. Without Defender, have another antivirus or don't use this PC for banking or downloads."
-    bottom-line: { es: "Abrir la configuración de Seguridad de Windows", en: "Open Windows Security settings" }
-    link: "windowsdefender://threatsettings"
+      es: "Sin SmartScreen ni avisos de UAC, cualquier programa descargado se abre y obtiene permisos de administrador sin preguntar. Defender sigue protegiendo el PC. Todo se deshace desde la app."
+      en: "Without SmartScreen or UAC prompts, any downloaded program opens and gets administrator rights without asking. Defender keeps protecting the PC. You can undo it all in the app."
+    bottom-line: { es: "Abrir Windows Update para actualizar a mano", en: "Open Windows Update to update by hand" }
+    link: "ms-settings:windowsupdate"
   hardcore:
     description: { es: "Hardcore: lo que rompe funciones o no da rendimiento", en: "Hardcore: things that break features or add no speed" }
     top-line:
-      es: "La Tienda y Game Pass pueden dejar de funcionar, y Windows ya no se actualizará. Todo se deshace desde la app, pero muchos cambios necesitan reiniciar."
-      en: "The Store and Game Pass may stop working, and Windows will no longer update. You can undo it all in the app, but many changes need a restart."
+      es: "Solo añade ajustes que no dan rendimiento. Defender, la Tienda y Game Pass siguen funcionando, y todo se deshace desde la app."
+      en: "It only adds settings that give no speed. Defender, the Store and Game Pass keep working, and you can undo it all in the app."
   hardcore-confirm:
     description: { es: "¿Seguro que quieres aplicar Hardcore?", en: "Are you sure you want to apply Hardcore?" }
     top-line:
@@ -193,9 +193,6 @@ groups:
   reserved-storage:
     page: torneo
     text: { es: "Sin almacenamiento reservado: recuperas unos 7 GB, pero las actualizaciones pueden necesitar más espacio libre", en: "No reserved storage: you get about 7 GB back, but updates may need more free space" }
-  defender:
-    page: torneo
-    text: { es: "Defender en tiempo real: sin antivirus (se omite si la Protección contra alteraciones sigue encendida)", en: "Defender real-time protection: no antivirus (skipped while Tamper Protection is on)" }
   smartscreen:
     page: torneo
     text: { es: "SmartScreen: sin avisos al abrir programas descargados (Edge mantiene los suyos)", en: "SmartScreen: no warnings when opening downloaded programs (Edge keeps its own)" }
@@ -217,12 +214,6 @@ groups:
   usb-interrupts:
     page: torneo
     text: { es: "Interrupciones del USB (para 8000 Hz): si falla, el USB deja de funcionar hasta revertir", en: "USB interrupts (for 8000 Hz): if it fails, USB stops working until you revert" }
-  uac-off:
-    page: hardcore
-    text: { es: "UAC desactivado por completo: todo corre como administrador y las apps de la Tienda pueden no abrir", en: "UAC fully off: everything runs as administrator and Store apps may not open" }
-  wu-off:
-    page: hardcore
-    text: { es: "Windows Update desactivado: ningún parche, ni a mano; la Tienda y Game Pass pueden fallar", en: "Windows Update off: no patches, not even by hand; the Store and Game Pass may fail" }
   settings-pages:
     page: hardcore
     text: { es: "Ocultar Seguridad de Windows en Configuración (Rendimiento: ninguno)", en: "Hide Windows Security in Settings (Performance: none)" }

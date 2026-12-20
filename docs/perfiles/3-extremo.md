@@ -1,5 +1,7 @@
 # 3. Extremo
 
+> **Cambio del 20/12/2026 (decisión del autor):** el aislamiento del núcleo (VBS/HVCI) viene desmarcado, porque algunos anticheats lo exigen.
+
 [← Competitivo](2-competitivo.md) · [Comparativa](README.md) · Siguiente: [Torneo →](4-torneo.md)
 
 **Para quién:** el jugador competitivo que quiere cada FPS y entiende lo que cede.

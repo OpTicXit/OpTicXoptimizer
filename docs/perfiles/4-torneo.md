@@ -1,5 +1,7 @@
 # 4. Torneo (Tournament)
 
+> **Cambio del 20/12/2026 (decisión del autor):** Defender ya no se desactiva. «Desactivar la protección en tiempo real» salió del perfil y quedó retirada (solo se puede deshacer). El resto de esta hoja es el diseño original.
+
 [← Extremo](3-extremo.md) · [Comparativa](README.md) · Siguiente: [Hardcore →](5-hardcore.md)
 
 **Para quién:** un PC dedicado sobre todo a jugar, de alguien que no descarga ni ejecuta cosas de origen dudoso.

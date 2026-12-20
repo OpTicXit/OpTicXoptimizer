@@ -12,7 +12,7 @@ namespace OpTicX.Engine.Catalog
         static readonly string[] RegistryKinds = { "dword", "qword", "string" };
         static readonly string[] Risks = { "low", "medium", "high" };
         static readonly string[] Types = { "toggle", "action", "info" };
-        static readonly string[] Conditions = { "desktop-only", "laptop-warn", "tamper-off", "nvidia", "amd", "intel", "no-hdd-system", "no-printer", "no-bluetooth", "no-work", "no-remote" };
+        static readonly string[] Conditions = { "desktop-only", "laptop-warn", "tamper-off", "nvidia", "amd", "intel", "no-hdd-system", "no-printer", "no-bluetooth", "no-work", "no-remote", "undo-only" };
         // .NET, DirectPlay and old components for games, Media Features (codecs games use), virtualization, WSL and Hyper-V.
         static readonly string[] KeptFeatures = { "NetFx", "WCF-", "DirectPlay", "LegacyComponents", "MediaPlayback", "WindowsMediaPlayer", "VirtualMachinePlatform", "HypervisorPlatform", "Microsoft-Hyper-V", "Microsoft-Windows-Subsystem-Linux", "Containers" };
         static readonly string[] ServiceStates = { "disabled", "manual", "auto", "delayed-auto", "boot", "system" };
@@ -49,6 +49,7 @@ namespace OpTicX.Engine.Catalog
                 if (Blank(t.Group)) err("missing group");
                 if (!Risks.Contains(t.Risk)) err("unknown risk '" + t.Risk + "'");
                 if (!Types.Contains(t.Type)) err("unknown type '" + t.Type + "'");
+                if (t.Conditions != null && t.Conditions.Contains("undo-only") && t.Profiles != null && t.Profiles.Count > 0) err("an undo-only option cannot be in a profile");
                 foreach (var c in (t.Conditions ?? new List<string>()).Where(c => !Conditions.Contains(c) && !Engine.Compatibility.RamMin.IsMatch(c))) err("unknown condition '" + c + "'");
 
                 if (Blank(t.Name?.Es) || Blank(t.Name?.En) || Blank(t.Does?.Es) || Blank(t.Does?.En)) err("missing text");

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert";
 
 const site = dirname(fileURLToPath(import.meta.url)), root = join(site, "..", "catalog");
-const items = readdirSync(root, { recursive: true }).filter(f => f.endsWith(".yml")).sort().filter(f => !/^type: info/m.test(readFileSync(join(root, f), "utf8"))).map(f => { // only what can be turned on
+const items = readdirSync(root, { recursive: true }).filter(f => f.endsWith(".yml")).sort().filter(f => !/^type: info|^conditions:.*undo-only/m.test(readFileSync(join(root, f), "utf8"))).map(f => { // only what can be turned on (withdrawn ones are undo-only)
   const y = readFileSync(join(root, f), "utf8");
   const one = k => { const m = y.match(new RegExp("^" + k + ":\\s*(.+?)\\s*$", "m")); assert(m, f + ": no " + k); return m[1]; };
   // shortcut: reads the one-line { es: "", en: "" } style every catalog file uses; a different style stops here with the file name.

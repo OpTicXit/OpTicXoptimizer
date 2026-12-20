@@ -47,11 +47,11 @@ OpTicXoptimizer has two parts:
 | 🟢 **Safe** | Everyone | Tweaks that take nothing away: Game DVR, MMCSS, network throttling, HAGS, power plan… |
 | 🟡 **Competitive** | Players who want more | Safe + services a gaming PC doesn't use, USB/CPU/network power saving… |
 | 🟠 **Extreme** | Those who accept the risk | Competitive + CPU mitigations and core isolation, with a dedicated warning |
-| 🔴 **Tournament** | A PC dedicated to gaming | Extreme + no Defender, SmartScreen or UAC prompts, manual updates, ready for 8000 Hz peripherals. The Store and Game Pass keep working |
-| ☠️ **Hardcore** | Benchmarks, LAN, offline | Tournament + UAC and Windows Update fully off. The Store and Game Pass may stop working |
+| 🔴 **Tournament** | A PC dedicated to gaming | Extreme + no SmartScreen or UAC prompts, manual updates, ready for 8000 Hz peripherals. Defender, the Store and Game Pass keep working |
+| ☠️ **Hardcore** | Benchmarks, LAN, offline | Tournament + settings that add no speed (hide Windows Security, unticked). Defender, the Store and Game Pass keep working |
 
 Before anything is applied you see **the grouped list of changes with their warnings**, and you can untick what you don't want.
-Defender is only turned off by **Tournament** and **Hardcore**; **Extreme** only adds exclusions for game folders. Windows Update goes manual in Tournament and is turned off in Hardcore. Pausing it from the app with any profile is planned. Each comes with its own warning, and everything can be reverted from the app.
+No profile turns Defender off: **Extreme** only adds exclusions for game folders. No profile breaks the Store, the Xbox app, Game Pass or anticheats: core isolation comes unticked because some anticheats require it. Windows Update goes manual in Tournament. Pausing it from the app with any profile is planned. Each comes with its own warning, and everything can be reverted from the app.
 
 ## How it works
 

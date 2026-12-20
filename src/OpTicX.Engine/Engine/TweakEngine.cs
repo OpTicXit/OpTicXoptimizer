@@ -53,6 +53,12 @@ namespace OpTicX.Engine.Engine
         // Returns false (and logs a skip) when the tweak is not compatible.
         public bool Apply(TweakDefinition t)
         {
+            // Withdrawn options (Defender kept on): whoever applied one can still undo it, nobody applies it again.
+            if (t.Conditions != null && t.Conditions.Contains("undo-only"))
+            {
+                _log("skip | " + t.Id + " | withdrawn, undo only");
+                return false;
+            }
             if (Detect(t) == TweakState.NotCompatible)
             {
                 _log("skip | " + t.Id + " | not compatible");

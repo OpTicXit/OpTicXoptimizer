@@ -41,6 +41,8 @@ namespace OpTicX.App.ViewModels
         public event Action Changed;
 
         public TweakDefinition Tweak { get; }
+        // Withdrawn: shown only while applied, so it can be undone.
+        public bool IsRetired => Tweak.Conditions != null && Tweak.Conditions.Contains("undo-only");
         public string Name => loc.Pick(Tweak.Name);
         public string Does => loc.Pick(Tweak.Does);
         public string Tradeoff => Tweak.Tradeoff == null ? "" : loc.Pick(Tweak.Tradeoff);

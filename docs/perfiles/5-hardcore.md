@@ -1,5 +1,7 @@
 # 5. Hardcore
 
+> **Cambio del 20/12/2026 (decisión del autor):** ningún perfil rompe la Tienda, Xbox, Game Pass ni los anticheats, y Defender sigue activo. «UAC completo» y «Windows Update desactivado» salieron del perfil (siguen en el catálogo, solo a mano). Hardcore queda como Torneo más «Ocultar Seguridad de Windows» (desmarcada). El resto de esta hoja es el diseño original.
+
 [← Torneo](4-torneo.md) · [Comparativa](README.md)
 
 **Para quién:** un PC para benchmarks, LAN, juego offline o para experimentar. No es para navegar, ni para banca, ni para trabajar.

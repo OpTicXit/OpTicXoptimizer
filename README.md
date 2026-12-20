@@ -47,11 +47,11 @@ OpTicXoptimizer tiene dos partes:
 | 🟢 **Seguro** | Todo el mundo | Ajustes que no te quitan nada: Game DVR, MMCSS, límite de red, HAGS, plan de energía… |
 | 🟡 **Competitivo** | Jugadores que quieren más | Seguro + servicios que un PC de gaming no usa, ahorro de energía de USB/CPU/red… |
 | 🟠 **Extremo** | Quien acepta el riesgo | Competitivo + mitigaciones de CPU y aislamiento del núcleo, con aviso específico |
-| 🔴 **Torneo** | PC dedicado a jugar | Extremo + sin Defender, SmartScreen ni avisos de UAC, actualizaciones manuales, listo para periféricos a 8000 Hz. La Tienda y Game Pass siguen funcionando |
-| ☠️ **Hardcore** | Benchmarks, LAN, offline | Torneo + UAC y Windows Update desactivados por completo. La Tienda y Game Pass pueden dejar de funcionar |
+| 🔴 **Torneo** | PC dedicado a jugar | Extremo + sin SmartScreen ni avisos de UAC, actualizaciones manuales, listo para periféricos a 8000 Hz. Defender, la Tienda y Game Pass siguen funcionando |
+| ☠️ **Hardcore** | Benchmarks, LAN, offline | Torneo + ajustes que no dan rendimiento (ocultar Seguridad de Windows, desmarcado). Defender, la Tienda y Game Pass siguen funcionando |
 
 Antes de aplicar ves **la lista de cambios agrupada, con sus avisos**, y puedes desmarcar lo que no quieras.
-Defender solo se desactiva en **Torneo** y **Hardcore**; **Extremo** solo le añade exclusiones para las carpetas de juegos. Windows Update pasa a manual en Torneo y se desactiva en Hardcore. Pausarlo desde la app con cualquier perfil está planeado. Cada uno tiene su aviso y todo se puede revertir desde la app.
+Ningún perfil desactiva Defender: **Extremo** solo le añade exclusiones para las carpetas de juegos. Ningún perfil rompe la Tienda, la app Xbox, Game Pass ni los anticheats: el aislamiento del núcleo viene desmarcado porque algunos anticheats lo exigen. Windows Update pasa a manual en Torneo. Pausarlo desde la app con cualquier perfil está planeado. Cada uno tiene su aviso y todo se puede revertir desde la app.
 
 ## Cómo funciona
 
