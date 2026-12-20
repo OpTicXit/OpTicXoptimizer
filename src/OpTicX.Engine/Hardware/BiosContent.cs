@@ -25,6 +25,19 @@ namespace OpTicX.Engine.Hardware
         public LocalizedText Benefit { get; set; }
         public LocalizedText Cons { get; set; }
         public LocalizedText Back { get; set; }
+        // Regex over the setting names the maker's WMI lists (FirmwareInfo.Settings).
+        public string Match { get; set; }
+        // Every laptop BIOS shows it (boot, Secure Boot, virtualization, updates): never hidden, even when the list leaves it out.
+        public bool Basic { get; set; }
+        // Catalog item that does the closest thing from Windows.
+        public string Windows { get; set; }
+    }
+
+    // Reason: null, or "NotListed" (the maker's list has no such setting) / "LaptopHidden" (no list, and laptops usually hide it).
+    public class BiosVerdict
+    {
+        public BiosState State;
+        public string Reason, Setting, Value;
     }
 
     public class BiosContent
@@ -91,6 +104,27 @@ namespace OpTicX.Engine.Hardware
                     return Desktop();
                 default: return hw?.Cpu == null ? BiosState.Unknown : BiosState.Available; // every current board has it
             }
+        }
+
+        public static BiosVerdict Judge(BiosItem item, FirmwareInfo fw, RamReport ram, DateTime today, HardwareInfo hw = null)
+        {
+            var v = new BiosVerdict { State = StateOf(item.Id, fw, ram, today, hw) };
+            if (item.Basic) return v;
+            if (fw?.Settings != null && !string.IsNullOrEmpty(item.Match))
+            {
+                System.Text.RegularExpressions.Regex rx;
+                try { rx = new System.Text.RegularExpressions.Regex(item.Match, System.Text.RegularExpressions.RegexOptions.IgnoreCase); }
+                catch (ArgumentException) { return v; }
+                var hit = fw.Settings.FirstOrDefault(kv => rx.IsMatch(kv.Key));
+                if (hit.Key == null) return new BiosVerdict { State = BiosState.NotApplicable, Reason = "NotListed" };
+                v.Setting = hit.Key; v.Value = hit.Value;
+                // The menu is there although this kind of PC usually hides it.
+                if (v.State == BiosState.NotApplicable || v.State == BiosState.Unknown) v.State = BiosState.Available;
+                return v;
+            }
+            if (hw?.IsLaptop == true && (v.State == BiosState.Available || v.State == BiosState.Unknown))
+                return new BiosVerdict { State = BiosState.NotApplicable, Reason = "LaptopHidden" };
+            return v;
         }
 
         static BiosState Flag(bool? v) => v == true ? BiosState.Good : v == false ? BiosState.Check : BiosState.Unknown;

@@ -647,6 +647,14 @@
     <sys:String x:Key="Bios.State.Unknown">Impossible à dire</sys:String>
     <sys:String x:Key="Bios.State.Available">Possible</sys:String>
     <sys:String x:Key="Bios.State.NotApplicable">Pas sur votre PC</sys:String>
+    <sys:String x:Key="Bios.Reason.NotListed">Absent de votre BIOS</sys:String>
+    <sys:String x:Key="Bios.Reason.LaptopHidden">Les portables le cachent souvent</sys:String>
+    <sys:String x:Key="Bios.Found">Dans votre BIOS, il s'appelle « {0} » et vaut « {1} ».</sys:String>
+    <sys:String x:Key="Bios.Found.Name">Dans votre BIOS, il s'appelle « {0} ».</sys:String>
+    <sys:String x:Key="Bios.List.Read">Votre fabricant publie la liste des réglages de ce BIOS ({0}). Ce qui n'y figure pas est marqué « Absent de votre BIOS ».</sys:String>
+    <sys:String x:Key="Bios.List.LaptopNone">Votre fabricant ne publie pas la liste des réglages du BIOS. Les portables ne gardent souvent que l'essentiel : le reste est marqué « Les portables le cachent souvent ».</sys:String>
+    <sys:String x:Key="Bios.List.None">Votre fabricant ne publie pas la liste des réglages du BIOS : noms et menus peuvent varier sur votre carte.</sys:String>
+    <sys:String x:Key="Bios.Windows">Faire l'équivalent depuis Windows</sys:String>
     <sys:String x:Key="Bios.Guide">Voir le guide</sys:String>
     <sys:String x:Key="Bios.Where">Où :</sys:String>
     <sys:String x:Key="Cat.FilterNew">Nouvelles</sys:String>
@@ -1004,7 +1012,9 @@
     <sys:String x:Key="News.Close">Compris</sys:String>
     <sys:String x:Key="News.Open">Voir sur GitHub</sys:String>
     <sys:String x:Key="News.Never">Ne plus afficher</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Paramètres de l'appli|Ouvrez OpTicX à la connexion, gardez-le près de l'horloge en le fermant ou désactivez son accélération matérielle.&#10;hardware|Hz USB|Faites lire par Windows votre contrôleur USB, votre souris ou votre clavier plus souvent. Aucun autre programme n'est nécessaire, et chaque changement revient tout seul si vous ne le gardez pas.&#10;hardware|Graphismes|Détecte votre carte, intégrée ou dédiée, et n'affiche que les réglages de votre marque. Sur NVIDIA, il change aussi ceux du pilote.&#10;new|Trouver la limite|OpTicX teste le processeur et la carte graphique de votre PC et garde ce qui va le plus vite sans erreurs.&#10;new|Compteur de FPS|Mesure votre jeu avant et après un changement et dit si cela a aidé.&#10;new|Enregistrer et streamer|Montre où OBS perd des images et prépare le PC avec le mode Direct.&#10;new|Latence des pilotes|Trouve quel pilote cause des saccades ou des craquements du son.&#10;improved|Énergie|Maintenant en onglets, et chaque réglage dit s'il est bon ou peut être amélioré.&#10;improved|Catalogue|59 nouvelles entrées, hors des profils. Ce qui est seulement à lire est sous 'Guides'.&#10;bios|BIOS|17 réglages de plus expliqués, y compris ceux qu'il vaut mieux ne pas toucher.</sys:String>
+    <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
+    <sys:String x:Key="News.ForVersion">0.9.9</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Une vraie page BIOS|Lit la liste des réglages publiée par le fabricant de votre carte et montre ce que votre BIOS possède, avec son nom et sa valeur.&#10;improved|Portables|Sans liste du fabricant, seul l'essentiel apparaît comme disponible ; le reste est marqué « Les portables le cachent souvent ».&#10;new|Le faire depuis Windows|Certains réglages du BIOS ont un bouton vers le réglage Windows équivalent, avec annulation.&#10;improved|Registre revu|Cinq options qui, selon Microsoft, ne font rien ou peuvent perdre des données quittent les profils. Vous pouvez les annuler dans le Catalogue.&#10;new|Nouvelles options|Priorité MMCSS, TCP immédiat, compteur de données et répétition des touches, à la main, et sept fiches qui expliquent les mythes.&#10;improved|Mises à jour|La mise à jour supprime les fichiers de la version précédente.&#10;improved|Defender et le Store|Aucun profil ne désactive Defender ni ne casse le Store, Xbox, Game Pass ou les anticheats.&#10;new|Compteur de FPS|0,1 % bas, p95, p99 et comparaison avec les Hz de votre écran.</sys:String>
     <sys:String x:Key="News.Tag.new">NOUVEAU</sys:String>
     <sys:String x:Key="News.Tag.improved">AMÉLIORÉ</sys:String>
     <sys:String x:Key="News.Tag.hardware">MATÉRIEL</sys:String>

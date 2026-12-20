@@ -1,0 +1,16 @@
+id: keyboard-delay-short
+group: small-extras
+since: "0.9.8"
+category: input
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Repetición de teclas más rápida al escribir", en: "Faster key repeat when typing" }
+does:     { es: "Acorta la espera antes de que una tecla mantenida se repita (de unos 500 ms a unos 250 ms). Solo cambia la sensación al escribir: los juegos leen la pulsación, no la repetición, así que no da FPS ni menos latencia. Se nota al volver a iniciar sesión.", en: "Shortens the wait before a held key repeats (from about 500 ms to about 250 ms). It only changes how typing feels: games read the key press, not the repeat, so it gives no FPS or lower latency. Takes effect after signing in again." }
+benefit:  { es: "Escribir y moverse por textos se siente más ágil.", en: "Typing and moving through text feel snappier." }
+tradeoff: { es: "Es más fácil repetir una letra sin querer.", en: "It is easier to repeat a letter by accident." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Control Panel\Keyboard', name: KeyboardDelay, kind: string, applied: '0', default: '1' }
+evidence: { status: pending, notes: "solo sensación; no medir FPS" }
+sources: ["https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa"]

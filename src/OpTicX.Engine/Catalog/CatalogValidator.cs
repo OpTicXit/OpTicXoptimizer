@@ -40,6 +40,8 @@ namespace OpTicX.Engine.Catalog
             var seen = new HashSet<string>();
             // Change key -> id of the first tweak that uses it. Case-insensitive: the registry is.
             var keyOwner = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            // A withdrawn option may share a key with the one that replaces it: the backup slot keeps the true original for both.
+            var retired = new HashSet<string>(catalog.Tweaks.Where(x => x.Conditions != null && x.Conditions.Contains("undo-only")).Select(x => x.Id));
             foreach (var t in catalog.Tweaks)
             {
                 var id = t.Id;
@@ -252,7 +254,11 @@ namespace OpTicX.Engine.Catalog
                     {
                         // The DNS providers share their target on purpose: the Network page keeps only one on, and the Catalog hides them.
                         if (c.Dns != null) { }
-                        else if (keyOwner.TryGetValue(key, out var owner) && owner != id) err("change key '" + key + "' is also used by tweak '" + owner + "'");
+                        else if (keyOwner.TryGetValue(key, out var owner) && owner != id)
+                        {
+                            if (retired.Contains(owner)) keyOwner[key] = id;
+                            else if (!retired.Contains(id)) err("change key '" + key + "' is also used by tweak '" + owner + "'");
+                        }
                         else keyOwner[key] = id;
                     }
                 }

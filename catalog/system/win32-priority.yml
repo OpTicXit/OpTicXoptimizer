@@ -1,11 +1,12 @@
 id: win32-priority
 group: foreground-priority
 category: system
-profiles: [competitivo, extremo, torneo, hardcore]
+profiles: []
 risk: low
+conditions: [undo-only]
 windows: { min: 19045 }
 name:     { es: "Más CPU para el programa activo", en: "More CPU for the active program" }
-does:     { es: "Da más tiempo de CPU a la ventana activa, que normalmente es el juego.", en: "Gives more CPU time to the active window, which is usually the game." }
+does:     { es: "Retirada: en Windows de escritorio, el valor de fábrica (2) ya da lo mismo que 38, así que no cambia nada. Si la aplicaste antes, aquí puedes deshacerla. Da más tiempo de CPU a la ventana activa, que normalmente es el juego.", en: "Withdrawn: on desktop Windows the default (2) already gives the same as 38, so it changes nothing. If you applied it before, you can undo it here. Gives more CPU time to the active window, which is usually the game." }
 benefit:  { es: "El juego responde mejor cuando hay programas de fondo.", en: "The game responds better when programs run in the background." }
 tradeoff: { es: "Las descargas y otras tareas de fondo van algo más lentas mientras juegas.", en: "Downloads and other background tasks run somewhat slower while you play." }
 type: toggle

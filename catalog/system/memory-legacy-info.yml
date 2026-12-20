@@ -1,0 +1,14 @@
+id: memory-legacy-info
+group: memory-legacy-info
+since: "0.9.8"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Ajustes de memoria antiguos o de servidor", en: "Old or server memory settings" }
+does:     { es: "IoPageLockLimit y SecondLevelDataCache ya no hacen nada en Windows actual: el sistema calcula solo esos valores. LargeSystemCache está pensado para servidores de archivos y en juegos puede ir peor. Quitar la compresión de memoria hace que un PC con poca RAM use más el disco. OpTicX no los aplica.", en: "IoPageLockLimit and SecondLevelDataCache no longer do anything on current Windows: the system works those values out itself. LargeSystemCache is meant for file servers and can be worse for games. Turning off memory compression makes a PC with little RAM use the disk more. OpTicX does not apply them." }
+benefit:  { es: "Evitas ajustes de memoria que no hacen nada o van peor.", en: "You avoid memory settings that do nothing or make things worse." }
+tradeoff: { es: "Ninguno: es solo información, OpTicX no cambia nada.", en: "None: it is information only, OpTicX changes nothing." }
+type: info
+evidence: { status: pending, notes: "IoPageLockLimit obsoleto: needs-verification con fuente primaria" }
+sources: ["https://learn.microsoft.com/previous-versions/windows/it-pro/windows-server-2003/cc784562(v=ws.10)", "https://learn.microsoft.com/powershell/module/mmagent/disable-mmagent"]

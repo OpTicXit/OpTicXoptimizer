@@ -94,6 +94,55 @@ public class BiosTests
             }
     }
 
+    static BiosContent Real()
+    {
+        var root = new DirectoryInfo(Directory.GetCurrentDirectory());
+        while (root != null && !File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;
+        return BiosContent.Load(Path.Combine(root.FullName, "catalog-notes", "bios.yml"));
+    }
+
+    // Part of what an HP Victus 15 (AMI F.34) lists through HP_BIOSSetting.
+    static readonly System.Collections.Generic.Dictionary<string, string> Victus = new System.Collections.Generic.Dictionary<string, string>
+    {
+        ["Fan Always On"] = "Enable", ["Action Keys Mode"] = "Disable", ["Network Boot"] = "Disable", ["Secure Boot"] = "Disable",
+        ["TPM State"] = "Enable", ["USB Boot"] = "Enable", ["Adaptive Battery Extender"] = "Enable", ["Hyper-Threading"] = "Enable",
+        ["Legacy Boot Order"] = "", ["UEFI Boot Order"] = "", ["SATA Emulation"] = "AHCI",
+    };
+
+    [Fact] public void Bios_Judge_UsesTheMakersList()
+    {
+        var c = Real();
+        var fw = new FirmwareInfo { Uefi = true, Virtualization = true, Settings = Victus };
+        var hw = Hw("AMD Ryzen 5 7535HS", true, "NVIDIA GeForce RTX 2050");
+        BiosVerdict J(string id) => BiosRules.Judge(c.Items.Single(i => i.Id == id), fw, null, Today, hw);
+        // Listed: shown with its real name and value, even on a laptop.
+        Assert.Equal(BiosState.Available, J("fans").State);
+        Assert.Equal("Fan Always On", J("fans").Setting); Assert.Equal("Enable", J("fans").Value);
+        // Not listed: not in this BIOS.
+        foreach (var id in new[] { "c-states", "aspm", "prefetchers", "pbo-power-limits", "xmp-expo", "wake-events", "debug-interfaces" })
+            Assert.Equal("NotListed", J(id).Reason);
+        // Basic ones keep their own state, listed or not (the Victus list leaves virtualization out).
+        Assert.Equal(BiosState.Good, J("virtualization").State); Assert.Null(J("virtualization").Reason);
+        Assert.Equal(BiosState.Check, BiosRules.Judge(c.Items.Single(i => i.Id == "secure-boot"), new FirmwareInfo { SecureBoot = false, Settings = Victus }, null, Today, hw).State);
+    }
+
+    [Fact] public void Bios_Judge_LaptopWithoutList_HidesAllButTheBasics()
+    {
+        var c = Real();
+        var hw = Hw("Intel Core i5-12450H", true, "NVIDIA GeForce RTX 3050 Laptop GPU");
+        var fw = new FirmwareInfo { Uefi = true };
+        Assert.Equal("LaptopHidden", BiosRules.Judge(c.Items.Single(i => i.Id == "c-states"), fw, null, Today, hw).Reason);
+        Assert.Equal("LaptopHidden", BiosRules.Judge(c.Items.Single(i => i.Id == "speed-shift"), fw, null, Today, hw).Reason);
+        Assert.Null(BiosRules.Judge(c.Items.Single(i => i.Id == "uefi"), fw, null, Today, hw).Reason);
+        // A desktop without a list keeps the general rules.
+        Assert.Null(BiosRules.Judge(c.Items.Single(i => i.Id == "c-states"), fw, null, Today, Hw("Intel Core i5-12600K", false)).Reason);
+        // Every item either is basic or has a pattern that compiles; Windows links point at real catalog items.
+        Assert.All(c.Items, i => { Assert.True(i.Basic || !string.IsNullOrEmpty(i.Match), i.Id); if (i.Match != null) new System.Text.RegularExpressions.Regex(i.Match); });
+        var root = new DirectoryInfo(Directory.GetCurrentDirectory());
+        while (!File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;
+        Assert.All(c.Items.Where(i => i.Windows != null), i => Assert.True(File.Exists(Path.Combine(root.FullName, "catalog", "power", i.Windows + ".yml")), i.Windows));
+    }
+
     [Fact] public void BiosContent_ItemWithMissingText_IsDropped()
     {
         var f = Path.Combine(Path.GetTempPath(), "bios-" + Guid.NewGuid() + ".yml");

@@ -32,6 +32,16 @@ public class CatalogValidatorTests
 
     [Fact] public void ValidCatalog_HasNoErrors() => Assert.Empty(Run(Valid()));
 
+    // A withdrawn option may share its key with the one that replaces it; two live options may not.
+    [Fact] public void SharedKey_OnlyWithAWithdrawnOption()
+    {
+        Assert.Contains(Run(Valid("a"), Valid("b")), e => e.StartsWith("b") && e.Contains("is also used by tweak"));
+        var old = Valid("a"); old.Conditions = new System.Collections.Generic.List<string> { "undo-only" }; old.Profiles = new System.Collections.Generic.List<string>();
+        Assert.Empty(Run(old, Valid("b")));
+        Assert.Empty(Run(Valid("b"), old));
+        Assert.Contains(Run(old, Valid("b"), Valid("c")), e => e.StartsWith("c") && e.Contains("is also used by tweak"));
+    }
+
     [Fact] public void DuplicateId() => Expect("duplicate id", Valid(), Valid());
 
     // A change whose applied value is the default never shows as applied on a stock PC: the row stays Partial.

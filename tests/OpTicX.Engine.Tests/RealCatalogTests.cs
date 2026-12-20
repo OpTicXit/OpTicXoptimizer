@@ -61,7 +61,6 @@ namespace OpTicX.Engine.Tests
             ["gamedvr-off"] = ("gaming-capture", "seguro", "low"),
             ["fso-off"] = ("fso", "seguro", "low"),
             ["mpo-off"] = ("mpo", "seguro", "low"),
-            ["mmcss-games"] = ("mmcss-games", "seguro", "low"),
             ["network-throttling-off"] = ("network", "seguro", "low"),
             ["system-responsiveness"] = ("system-responsiveness", "seguro", "low"),
             ["hags-on"] = ("hags", "seguro", "low"),
@@ -76,8 +75,6 @@ namespace OpTicX.Engine.Tests
             ["usb-pcie-power-off"] = ("usb-pcie-power", "competitivo", "low"),
             ["nic-power-off"] = ("network-power", "competitivo", "low"),
             ["cpu-boost-epp"] = ("cpu-boost", "competitivo", "low"),
-            ["win32-priority"] = ("foreground-priority", "competitivo", "low"),
-            ["global-timer-resolution"] = ("timer-resolution", "competitivo", "low"),
             ["power-hidden-visible"] = ("power-hidden", "competitivo", "low"),
             ["hibernation-off"] = ("hibernation", "competitivo", "low"),
             ["mouse-accel-off"] = ("mouse-accel", "competitivo", "low"),
@@ -99,7 +96,6 @@ namespace OpTicX.Engine.Tests
             ["defender-game-exclusions"] = ("defender-exclusions", "extremo", "medium"),
             ["wsearch-off"] = ("search-index", "extremo", "medium"),
             ["sysmain-off"] = ("sysmain", "extremo", "medium"),
-            ["fast-shutdown"] = ("fast-shutdown", "extremo", "medium"),
             ["smartscreen-off"] = ("smartscreen", "torneo", "high"),
             ["uac-no-prompt"] = ("uac-silent", "torneo", "high"),
             ["wu-manual"] = ("wu-manual", "torneo", "high"),
@@ -128,7 +124,7 @@ namespace OpTicX.Engine.Tests
             var pages = new Dictionary<string, string>
             {
                 ["cpu-mitigations"] = "extremo", ["vbs-hvci"] = "extremo", ["defender-exclusions"] = "extremo",
-                ["search-index"] = "review", ["sysmain"] = "review", ["fast-shutdown"] = "review",
+                ["search-index"] = "review", ["sysmain"] = "review",
                 ["smartscreen"] = "torneo", ["uac-silent"] = "torneo", ["wu-manual"] = "torneo",
                 ["hypervisor"] = "torneo", ["usb-device-power"] = "review", ["cpu-idle"] = "torneo", ["usb-interrupts"] = "torneo",
             };
@@ -183,6 +179,23 @@ namespace OpTicX.Engine.Tests
                 Assert.Equal(group, t.Group);
                 Assert.False(text.Groups.ContainsKey(group), group + " must not be in playbook.yml");
             }
+        }
+
+        // Settings Microsoft documents as unused, ignored or risky to data stay out of every profile (registry inventory, 0.9.8).
+        [Fact]
+        public void RealCatalog_RetiredRegistrySettings_StayOutOfProfiles()
+        {
+            var tweaks = Load().Tweaks;
+            foreach (var id in new[] { "mmcss-games", "win32-priority", "nagle-off", "global-timer-resolution", "large-system-cache" })
+                Assert.Contains("undo-only", tweaks.Single(t => t.Id == id).Conditions);
+            var fast = tweaks.Single(t => t.Id == "fast-shutdown");
+            Assert.Equal("high", fast.Risk); Assert.Empty(fast.Profiles);
+            var inProfiles = tweaks.Where(t => t.Profiles != null && t.Profiles.Count > 0).SelectMany(t => t.Changes ?? new List<Catalog.ChangeSpec>()).ToList();
+            Assert.DoesNotContain(inProfiles, c => c.Registry != null && new[] { "SFIO Priority", "GPU Priority", "GlobalTimerResolutionRequests", "AutoEndTasks", "IoPageLockLimit", "SecondLevelDataCache" }.Contains(c.Registry.Name));
+            foreach (var id in new[] { "mmcss-myths-info", "scheduler-quantum-info", "timer-resolution-info", "memory-legacy-info", "network-myths-info", "input-myths-info", "shutdown-timeouts-info" })
+                Assert.Equal("info", tweaks.Single(t => t.Id == id).Type);
+            foreach (var id in new[] { "mmcss-games-category", "tcp-ack-immediate", "ndu-off", "keyboard-delay-short" })
+                Assert.Empty(tweaks.Single(t => t.Id == id).Profiles);
         }
 
         [Fact]
@@ -294,7 +307,7 @@ namespace OpTicX.Engine.Tests
             Assert.All(cat.Tweaks, t => Assert.False(string.IsNullOrWhiteSpace(t.Benefit?.Es) || string.IsNullOrWhiteSpace(t.Benefit?.En), t.Id + " has no benefit"));
             foreach (var id in new[] { "nvidia-p0-force", "nvidia-hdcp-off", "dma-protection-off", "security-notifications-off", "defender-scheduled-scans-off", "game-mode-off" })
                 Assert.Empty(cat.Tweaks.Single(t => t.Id == id).Profiles);
-            Assert.Equal(98, cat.Tweaks.Count(t => t.Profiles.Count > 0)); // 101 approved 2026-12-18; 2026-12-20 the author kept Defender on and the Store working: defender-realtime-off, uac-off, wu-off left. A new entry in a profile needs the author's approval
+            Assert.Equal(93, cat.Tweaks.Count(t => t.Profiles.Count > 0)); // 101 approved 2026-12-18; 2026-12-20 the author kept Defender on and the Store working: defender-realtime-off, uac-off, wu-off left; then the registry inventory withdrew mmcss-games, win32-priority, nagle-off, global-timer-resolution and took fast-shutdown out. A new entry in a profile needs the author's approval
         }
 
         [Fact]

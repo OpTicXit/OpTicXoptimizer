@@ -2,7 +2,7 @@
 
 Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve para buscar qué optimizaciones faltan.
 
-- **Estado:** código del 20/12/2026 (v0.9.8).
+- **Estado:** código del 14/12/2026 (v0.9.1).
 - **Origen:** las tablas de los apartados 4 a 10 salen del catálogo, las notas y el código, no de memoria. Si cambian, hay que volver a generar este documento.
 - **Para buscar ideas:** ve directo al [apartado 13](#13-qué-falta-ideas-para-añadir) y comprueba antes el [apartado 12](#12-lo-que-opticx-no-hace-a-propósito).
 
@@ -26,25 +26,25 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 
 | Qué | Cuánto |
 |---|---|
-| Opciones del catálogo | 165: 153 con interruptor y 12 solo informativas |
-| Cambios concretos que escriben | 268 |
-| Riesgo | 106 bajo, 30 medio, 29 alto |
-| Opciones en algún perfil | 98; las otras 67 solo se activan a mano |
+| Opciones del catálogo | 176: 157 con interruptor y 19 solo informativas |
+| Cambios concretos que escriben | 272 |
+| Riesgo | 116 bajo, 30 medio, 30 alto |
+| Opciones en algún perfil | 93; las otras 83 solo se activan a mano |
 | Ajustes de energía con nota propia | 173, de los que «OpTicXit Power plan» escribe 48 |
 | Servicios clasificados | 60 bloqueados, 10 de Defender y 73 con aviso de qué se pierde |
 | Ajustes de BIOS explicados | 36 |
 | Guías paso a paso de BIOS | 22 |
 | Programas instalables | 33 |
 | Arreglos | 13, más la prueba de RAM de Windows |
-| Opciones con su efecto ya medido | 0 de 165 |
+| Opciones con su efecto ya medido | 0 de 176 |
 
-> **El dato más importante para decidir qué añadir:** 165 de las 165 opciones tienen la evidencia en «pendiente». Sabemos qué cambia cada una, pero no hay ninguna medida propia de cuánto mejora.
+> **El dato más importante para decidir qué añadir:** 176 de las 176 opciones tienen la evidencia en «pendiente». Sabemos qué cambia cada una, pero no hay ninguna medida propia de cuánto mejora.
 
 **Partes del sistema**
 
 | Parte | Qué es |
 |---|---|
-| `OpTicX.App` | La app de escritorio (WPF, .NET Framework 4.8). Se ejecuta como administrador. Español, inglés, portugués, francés y alemán. |
+| `OpTicX.App` | La app de escritorio (WPF, .NET Framework 4.8). Se ejecuta como administrador. Español e inglés. |
 | `OpTicX.Engine` | El motor: lee y escribe los cambios, guarda los originales, sensores, drivers, análisis y actualizaciones. |
 | `OpTicX.Cli` | Programa de consola que usa el playbook. |
 | `catalog/` | Un archivo YAML por opción: textos, riesgo, perfiles, cambios y fuentes. |
@@ -66,8 +66,8 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 
 | Tipo | Cómo lo hace | Usos en el catálogo |
 |---|---|---|
-| Registro | Escribe o borra un valor en HKLM o HKCU | 148 |
-| Servicio | Tipo de inicio con `sc.exe`. Los vitales están bloqueados en el motor | 20 |
+| Registro | Escribe o borra un valor en HKLM o HKCU | 150 |
+| Servicio | Tipo de inicio con `sc.exe`. Los vitales están bloqueados en el motor | 21 |
 | App de Windows | La quita solo para tu usuario, nunca para todos | 16 |
 | Valor de dispositivo | Un valor por cada dispositivo que coincida | 16 |
 | Tarea programada | La activa o desactiva | 16 |
@@ -77,8 +77,8 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 | TCP de Windows | `Set-NetTCPSetting` y `Set-NetOffloadGlobalSetting` | 4 |
 | Arranque | `bcdedit` | 4 |
 | DNS | `netsh`, solo IPv4 | 3 |
+| Adaptador de red | Un valor en cada adaptador | 3 |
 | Característica opcional | DISM, sin `/Remove`: vuelve a activarse sin descargar nada. .NET, DirectPlay, vídeo, virtualización, WSL y Hyper-V están protegidos | 3 |
-| Adaptador de red | Un valor en cada adaptador | 2 |
 | Plan de energía | Crea y activa «OpTicXit Power plan», copia de Alto rendimiento, o una copia de Máximo rendimiento | 2 |
 | Dispositivo | Lo desactiva con `pnputil` | 2 |
 | Discord | Una palabra de su `settings.json`, con copia | 1 |
@@ -97,17 +97,17 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 | Perfil | Opciones | Nuevas | Qué aporta |
 |---|---|---|---|
-| Seguro | 28 | 28 | Mejora captura, red y energía sin quitar nada que uses. También para portátiles. |
-| Competitivo | 72 | 44 | Quita servicios, apps y ahorros de energía que no sirven para jugar. |
-| Extremo | 88 | 16 | Quita las protecciones del procesador y del núcleo que cuestan rendimiento. |
-| Torneo | 97 | 9 | Quita SmartScreen, los avisos de UAC y las actualizaciones automáticas. Defender, la Tienda y Game Pass siguen funcionando. |
-| Hardcore | 98 | 1 | No da más rendimiento que Torneo: solo quita avisos. Defender, la Tienda y Game Pass siguen funcionando. |
+| Seguro | 27 | 27 | Mejora captura, red y energía sin quitar nada que uses. También para portátiles. |
+| Competitivo | 68 | 41 | Quita servicios, apps y ahorros de energía que no sirven para jugar. |
+| Extremo | 83 | 15 | Quita las protecciones del procesador y del núcleo que cuestan rendimiento. |
+| Torneo | 92 | 9 | Quita SmartScreen, los avisos de UAC y las actualizaciones automáticas. Defender, la Tienda y Game Pass siguen funcionando. |
+| Hardcore | 93 | 1 | No da más rendimiento que Torneo: solo quita avisos. Defender, la Tienda y Game Pass siguen funcionando. |
 
-**Seguro añade:** Desactivar las optimizaciones de pantalla completa, Desactivar la grabación en segundo plano (Game DVR), Activar la programación de GPU acelerada por hardware, Más prioridad para los juegos (MMCSS), Desactivar MPO (superposiciones de varios planos), NVIDIA: usar los Hz más altos, NVIDIA: caché de sombreadores sin límite, Menos CPU reservada para tareas de fondo, Optimizaciones para juegos en ventana, Quitar el límite de red de Windows, Que el mantenimiento no despierte el PC, OpTicXit Power plan, No guardar el historial de actividad, Quitar los anuncios y las sugerencias de Windows, Impedir que las apps se ejecuten en segundo plano, Edge: no enviar datos de uso, Desactivar los experimentos de Microsoft, Desactivar las encuestas de Windows, Apagar las tareas de calidad y medición, Sin consejos basados en tus datos, Telemetría al mínimo, Desactivar Usage and Quality Insights, No bajar el sonido durante una llamada, Mantener la optimización semanal de los discos, Menús sin espera, Quitar la espera de los programas de inicio, Silenciar los avisos de consejos y de inicio, Mantener activado TRIM.
+**Seguro añade:** Desactivar las optimizaciones de pantalla completa, Desactivar la grabación en segundo plano (Game DVR), Activar la programación de GPU acelerada por hardware, Desactivar MPO (superposiciones de varios planos), NVIDIA: usar los Hz más altos, NVIDIA: caché de sombreadores sin límite, Menos CPU reservada para tareas de fondo, Optimizaciones para juegos en ventana, Quitar el límite de red de Windows, Que el mantenimiento no despierte el PC, OpTicXit Power plan, No guardar el historial de actividad, Quitar los anuncios y las sugerencias de Windows, Impedir que las apps se ejecuten en segundo plano, Edge: no enviar datos de uso, Desactivar los experimentos de Microsoft, Desactivar las encuestas de Windows, Apagar las tareas de calidad y medición, Sin consejos basados en tus datos, Telemetría al mínimo, Desactivar Usage and Quality Insights, No bajar el sonido durante una llamada, Mantener la optimización semanal de los discos, Menús sin espera, Quitar la espera de los programas de inicio, Silenciar los avisos de consejos y de inicio, Mantener activado TRIM.
 
-**Competitivo añade:** Quitar Clipchamp, Quitar Microsoft Family, Quitar Centro de opiniones, Quitar Mapas, Quitar Microsoft Noticias, Quitar Microsoft Solitaire Collection, Quitar Microsoft Teams, Quitar Sugerencias, Quitar Microsoft To Do, Quitar El Tiempo, Discord: quitar la aceleración por hardware, NVIDIA: latencia baja, NVIDIA: preferir rendimiento máximo, NVIDIA: texturas en alto rendimiento, NVIDIA: apagar la sincronización vertical, Quitar la aceleración del ratón, Quitar los atajos de Teclas especiales, Desactivar el algoritmo de Nagle, Quitar el ahorro de energía de la tarjeta de red, AMD: gráfica integrada a máximo rendimiento, Procesador: priorizar el rendimiento, Mantener despiertos todos los núcleos del procesador, Desactivar la hibernación, Intel: gráfica integrada a máximo rendimiento, Mostrar las opciones de energía ocultas, Quitar el ahorro de energía de USB y PCIe, Quitar la nube y los destacados del buscador, Desactivar Copilot, Chat, Cortana y la búsqueda web, Desactivar el servicio de telemetría, Desactivar la voz en línea, Apagar el registro de diagnóstico de energía (Sleep Study), Apagar las tareas de recopilación de datos, Desactivar la recopilación de escritura, Desactivar la activación por voz, Quitar los widgets, Apagar las funciones de IA de Windows, Desactivar el servicio de impresión, Desactivar servicios que no se usan para jugar, Desactivar Delivery Optimization, Desactivar el Fault Tolerant Heap, Resolución del temporizador para todo el sistema, No crear nombres cortos 8.3 en NTFS, No guardar la fecha de último acceso, Más CPU para el programa activo.
+**Competitivo añade:** Quitar Clipchamp, Quitar Microsoft Family, Quitar Centro de opiniones, Quitar Mapas, Quitar Microsoft Noticias, Quitar Microsoft Solitaire Collection, Quitar Microsoft Teams, Quitar Sugerencias, Quitar Microsoft To Do, Quitar El Tiempo, Discord: quitar la aceleración por hardware, NVIDIA: latencia baja, NVIDIA: preferir rendimiento máximo, NVIDIA: texturas en alto rendimiento, NVIDIA: apagar la sincronización vertical, Quitar la aceleración del ratón, Quitar los atajos de Teclas especiales, Quitar el ahorro de energía de la tarjeta de red, AMD: gráfica integrada a máximo rendimiento, Procesador: priorizar el rendimiento, Mantener despiertos todos los núcleos del procesador, Desactivar la hibernación, Intel: gráfica integrada a máximo rendimiento, Mostrar las opciones de energía ocultas, Quitar el ahorro de energía de USB y PCIe, Quitar la nube y los destacados del buscador, Desactivar Copilot, Chat, Cortana y la búsqueda web, Desactivar el servicio de telemetría, Desactivar la voz en línea, Apagar el registro de diagnóstico de energía (Sleep Study), Apagar las tareas de recopilación de datos, Desactivar la recopilación de escritura, Desactivar la activación por voz, Quitar los widgets, Apagar las funciones de IA de Windows, Desactivar el servicio de impresión, Desactivar servicios que no se usan para jugar, Desactivar Delivery Optimization, Desactivar el Fault Tolerant Heap, No crear nombres cortos 8.3 en NTFS, No guardar la fecha de último acceso.
 
-**Extremo añade:** Quitar Copilot, Quitar Dev Home, Quitar LinkedIn, Quitar Power Automate, Navegadores: cerrar del todo al cerrarlos, Quitar el reposo de los SSD NVMe, No frenar los programas en segundo plano, Desactivar la sincronización de ajustes, Quitar las mitigaciones de Spectre y Meltdown, Excluir las carpetas de juegos del análisis de Defender, Desactivar el aislamiento del núcleo (VBS) y la integridad de memoria (HVCI) (desmarcada por defecto), Desactivar SysMain (Superfetch), Desactivar la indexación de búsqueda, Quitar las animaciones de ventanas, Cerrar rápido las apps colgadas al apagar, Quitar la transparencia.
+**Extremo añade:** Quitar Copilot, Quitar Dev Home, Quitar LinkedIn, Quitar Power Automate, Navegadores: cerrar del todo al cerrarlos, Quitar el reposo de los SSD NVMe, No frenar los programas en segundo plano, Desactivar la sincronización de ajustes, Quitar las mitigaciones de Spectre y Meltdown, Excluir las carpetas de juegos del análisis de Defender, Desactivar el aislamiento del núcleo (VBS) y la integridad de memoria (HVCI) (desmarcada por defecto), Desactivar SysMain (Superfetch), Desactivar la indexación de búsqueda, Quitar las animaciones de ventanas, Quitar la transparencia.
 
 **Torneo añade:** Discord con prioridad baja, Quitar el ahorro de energía de cada dispositivo USB, Atender el controlador USB en otro núcleo (desmarcada por defecto), Desactivar los estados de reposo del procesador (desmarcada por defecto), Desactivar SmartScreen, UAC sin avisos, Desactivar el hipervisor de Windows, Desactivar el almacenamiento reservado, Windows Update solo a mano.
 
@@ -115,13 +115,13 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 **Al cambiar de perfil:** la app enseña qué se aplica y qué se revierte, crea un punto de restauración y solo escribe cuando confirmas. Extremo y Torneo piden aceptar el riesgo; Hardcore pide escribir su nombre.
 
-**En ningún perfil:** Quitar Outlook (nuevo), Quitar Enlace Móvil, Brave: quitar la aceleración por hardware, Chrome: quitar la aceleración por hardware, Edge: quitar la aceleración por hardware, Que OneDrive no arranque con Windows, Opera GX: fondo y aceleración, Usar el DNS de Cloudflare, Usar el DNS de Google, Usar el DNS de Quad9, AMD: qué tocar en AMD Software, AMD: apagar el reposo profundo (ULPS), DXVK en juegos antiguos, Limitar los FPS, Desactivar el Modo Juego, Intel: qué tocar en Intel Graphics Software, Lossless Scaling, NVIDIA: limitar los FPS a tu pantalla, NVIDIA: desactivar HDCP, NVIDIA: OpenGL en varios núcleos, NVIDIA: forzar la frecuencia máxima, NVIDIA: quitar todo el ahorro de energía, NVIDIA: quitar el límite de temperatura, Special K, Desactivar el Bluetooth, Rechazar desvíos de red no pedidos, No reaccionar a cortes breves del cable, Ajustes de red que no te dan nada, Avisar de cada paquete de red al momento, Fijar la ventana de descarga TCP, Aviso de congestión de red (ECN), TCP Chimney, un ajuste retirado, No agrupar los datos recibidos (RSC), Marcas de tiempo TCP siempre activas, Desactivar el Wi-Fi, Apagar el procesador de eventos de energía, Apagar la suspensión moderna, Plan «Máximo rendimiento» de Windows, Desactivar el seguimiento del Reproductor, Desactivar la protección en tiempo real de Microsoft Defender, Quitar Microsoft Defender por completo, Quitar los análisis programados de Defender, Permitir siempre los dispositivos DMA externos, Desactivar PowerShell 2.0, Ocultar los avisos de Seguridad de Windows, Desactivar UAC por completo, Temporizador sin pausas en reposo, Usar el reloj de la placa (HPET), Usar el pulso de la placa, Ajustes peligrosos que otros venden, No cifrar el disco automáticamente, Desactivar temporizadores y controladores heredados, Desactivar dispositivos que casi nadie usa, Mantener el núcleo de Windows en la RAM, Abrir el Explorador en «Este equipo», Desactivar la impresión por Internet, Desactivar Carpetas de trabajo, Ver las extensiones de los archivos, Quitar el tope de espera de los discos SATA, Prioridad del reloj (IRQ8), Más hilos de trabajo del sistema, Caché de archivos grande, Apagar el diagnóstico automático de la RAM, No unir páginas de memoria iguales, Desactivar la precarga de programas, Agrupar servicios en menos procesos svchost, Desactivar Windows Update.
+**En ningún perfil:** Quitar Outlook (nuevo), Quitar Enlace Móvil, Brave: quitar la aceleración por hardware, Chrome: quitar la aceleración por hardware, Edge: quitar la aceleración por hardware, Que OneDrive no arranque con Windows, Opera GX: fondo y aceleración, Usar el DNS de Cloudflare, Usar el DNS de Google, Usar el DNS de Quad9, AMD: qué tocar en AMD Software, AMD: apagar el reposo profundo (ULPS), DXVK en juegos antiguos, Limitar los FPS, Desactivar el Modo Juego, Intel: qué tocar en Intel Graphics Software, Lossless Scaling, Prioridad alta para los hilos de juego registrados en MMCSS, Más prioridad para los juegos (MMCSS), Ajustes del programador multimedia que no hacen nada, NVIDIA: limitar los FPS a tu pantalla, NVIDIA: desactivar HDCP, NVIDIA: OpenGL en varios núcleos, NVIDIA: forzar la frecuencia máxima, NVIDIA: quitar todo el ahorro de energía, NVIDIA: quitar el límite de temperatura, Special K, MouseHoverTime y ForegroundLockTimeout, Repetición de teclas más rápida al escribir, Desactivar el Bluetooth, Rechazar desvíos de red no pedidos, No reaccionar a cortes breves del cable, Desactivar el algoritmo de Nagle, Apagar el contador de uso de datos, TCPNoDelay y DefaultTTL, Ajustes de red que no te dan nada, Avisar de cada paquete de red al momento, Confirmar al instante los paquetes TCP, Fijar la ventana de descarga TCP, Aviso de congestión de red (ECN), TCP Chimney, un ajuste retirado, No agrupar los datos recibidos (RSC), Marcas de tiempo TCP siempre activas, Desactivar el Wi-Fi, Apagar el procesador de eventos de energía, Apagar la suspensión moderna, Plan «Máximo rendimiento» de Windows, Desactivar el seguimiento del Reproductor, Desactivar la protección en tiempo real de Microsoft Defender, Quitar Microsoft Defender por completo, Quitar los análisis programados de Defender, Permitir siempre los dispositivos DMA externos, Desactivar PowerShell 2.0, Ocultar los avisos de Seguridad de Windows, Desactivar UAC por completo, Temporizador sin pausas en reposo, Usar el reloj de la placa (HPET), Usar el pulso de la placa, Ajustes peligrosos que otros venden, No cifrar el disco automáticamente, Desactivar temporizadores y controladores heredados, Desactivar dispositivos que casi nadie usa, Mantener el núcleo de Windows en la RAM, Abrir el Explorador en «Este equipo», Cerrar rápido las apps colgadas al apagar, Desactivar la impresión por Internet, Desactivar Carpetas de trabajo, Ver las extensiones de los archivos, Resolución del temporizador para todo el sistema, Quitar el tope de espera de los discos SATA, Prioridad del reloj (IRQ8), Más hilos de trabajo del sistema, Caché de archivos grande, Apagar el diagnóstico automático de la RAM, Ajustes de memoria antiguos o de servidor, No unir páginas de memoria iguales, Desactivar la precarga de programas, Win32PrioritySeparation, Tiempos de espera al apagar, Agrupar servicios en menos procesos svchost, Resolución del temporizador, Más CPU para el programa activo, Desactivar Windows Update.
 
 ## 4. Catálogo completo
 
 «No existe» significa que Windows trae ese valor sin crear. La columna «De fábrica» solo se usa si no hay un original guardado.
 
-### Gaming (27)
+### Gaming (29)
 
 #### AMD: qué tocar en AMD Software
 
@@ -238,11 +238,24 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 - **Qué pierdes:** Ver más fotogramas no es responder antes: añade retardo y gasta gráfica. Mala idea en juegos competitivos.
 - **Fuente:** <https://store.steampowered.com/app/993090/Lossless_Scaling/>
 
+#### Prioridad alta para los hilos de juego registrados en MMCSS
+
+*`mmcss-games-category` · riesgo medio · solo a mano*
+
+- **Qué hace:** Pone la categoría «High» en la tarea «Games» del programador multimedia de Windows. Solo afecta a juegos que registran sus hilos en esa tarea, que son pocos; en el resto no cambia nada.
+- **Qué ganas:** En los juegos que la usan, sus hilos ganan al resto de programas cuando el procesador va justo.
+- **Qué pierdes:** Microsoft pensó esta categoría para audio profesional: puede quitar tiempo al sonido o al sistema y causar chasquidos.
+- **Fuente:** <https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games\Scheduling Category` (string) | High | Medium |
+
 #### Más prioridad para los juegos (MMCSS)
 
-*`mmcss-games` · riesgo bajo · perfil Seguro y superiores*
+*`mmcss-games` · riesgo bajo · solo a mano · **retirada: solo se puede deshacer***
 
-- **Qué hace:** Da más prioridad de CPU y de disco a los juegos en el programador multimedia de Windows.
+- **Qué hace:** Retirada: según Microsoft, «SFIO Priority» no se usa y «Priority» se ignora con la categoría High; la parte útil está ahora en «Prioridad alta para los hilos de juego registrados en MMCSS». Si la aplicaste antes, aquí puedes deshacerla. Da más prioridad de CPU y de disco a los juegos en el programador multimedia de Windows.
 - **Qué ganas:** El juego espera menos cuando otros programas usan el procesador.
 - **Qué pierdes:** No pierdes nada visible.
 - **Fuente:** <https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service>
@@ -252,6 +265,15 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Registro | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games\Priority` (dword) | 6 | 2 |
 | Registro | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games\Scheduling Category` (string) | High | Medium |
 | Registro | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games\SFIO Priority` (string) | High | Normal |
+
+#### Ajustes del programador multimedia que no hacen nada
+
+*`mmcss-myths-info` · riesgo bajo · solo a mano · solo informa, no cambia nada*
+
+- **Qué hace:** Muchas guías cambian «GPU Priority», «SFIO Priority» o ponen «SystemResponsiveness» a 0. Según Microsoft, los dos primeros no se usan, y cualquier valor de SystemResponsiveness por debajo de 10 vuelve a 20, el de fábrica. Con la categoría «High», «Priority» se trata siempre como 2. OpTicX no los aplica.
+- **Qué ganas:** Sabes qué ajustes del programador multimedia no hace falta tocar.
+- **Qué pierdes:** Ninguno: es solo información, OpTicX no cambia nada.
+- **Fuente:** <https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service>
 
 #### Desactivar MPO (superposiciones de varios planos)
 
@@ -652,7 +674,29 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Ajuste de energía | USB 3 Link Power Mangement `d4e98f31-5ffe-4ce1-be31-1b38b384c009`, enchufado | 0 | 2 |
 | Ajuste de energía | Link State Power Management `ee12f906-d277-404b-b6da-e5fa1a576df5`, enchufado | 0 | 2 |
 
-### Entrada (4)
+### Entrada (6)
+
+#### MouseHoverTime y ForegroundLockTimeout
+
+*`input-myths-info` · riesgo bajo · solo a mano · solo informa, no cambia nada*
+
+- **Qué hace:** MouseHoverTime solo decide cuándo salen las descripciones al dejar el ratón quieto; no cambia el ratón en los juegos. ForegroundLockTimeout impide que otras ventanas te quiten el foco: bajarlo hace que una ventana emergente pueda sacarte del juego. OpTicX no los cambia.
+- **Qué ganas:** Evitas un ajuste que puede sacarte del juego.
+- **Qué pierdes:** Ninguno: es solo información, OpTicX no cambia nada.
+- **Fuente:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
+
+#### Repetición de teclas más rápida al escribir
+
+*`keyboard-delay-short` · riesgo bajo · solo a mano*
+
+- **Qué hace:** Acorta la espera antes de que una tecla mantenida se repita (de unos 500 ms a unos 250 ms). Solo cambia la sensación al escribir: los juegos leen la pulsación, no la repetición, así que no da FPS ni menos latencia. Se nota al volver a iniciar sesión.
+- **Qué ganas:** Escribir y moverse por textos se siente más ágil.
+- **Qué pierdes:** Es más fácil repetir una letra sin querer.
+- **Fuente:** <https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKCU\Control Panel\Keyboard\KeyboardDelay` (string) | 0 | 1 |
 
 #### Quitar la aceleración del ratón
 
@@ -714,7 +758,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Dispositivo | `Device Parameters\Interrupt Management\Affinity Policy\DevicePolicy` (dword) en la clave del dispositivo; PCI USBXHCI | 4 | no existe |
 | Dispositivo | `Device Parameters\Interrupt Management\Affinity Policy\AssignmentSetOverride` (binary) en la clave del dispositivo; PCI USBXHCI | el primer núcleo rápido que no es el 0 | no existe |
 
-### Red (14)
+### Red (17)
 
 #### Desactivar el Bluetooth
 
@@ -758,9 +802,9 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 #### Desactivar el algoritmo de Nagle
 
-*`nagle-off` · riesgo bajo · perfil Competitivo y superiores*
+*`nagle-off` · riesgo bajo · solo a mano · **retirada: solo se puede deshacer***
 
-- **Qué hace:** Hace que Windows envíe cada paquete TCP al momento y confirme cada uno recibido, en vez de agruparlos. Se aplica en cada tarjeta de red con dirección. Puede bajar algo el retardo en juegos antiguos; la mayoría de juegos actuales ya lo hacen por su cuenta.
+- **Qué hace:** Retirada: TCPNoDelay por tarjeta de red no está documentado para Windows actual; la parte documentada está ahora en «Confirmar al instante los paquetes TCP». Si la aplicaste antes, aquí puedes deshacerla. Hace que Windows envíe cada paquete TCP al momento y confirme cada uno recibido, en vez de agruparlos. Se aplica en cada tarjeta de red con dirección. Puede bajar algo el retardo en juegos antiguos; la mayoría de juegos actuales ya lo hacen por su cuenta.
 - **Qué ganas:** Puede bajar algo el retardo en juegos antiguos que usan TCP.
 - **Qué pierdes:** Más paquetes pequeños en la red; en descargas grandes no ganas nada. Un adaptador que conectes después no lo recibe hasta que vuelvas a aplicarlo.
 - **Fuente:** <https://learn.microsoft.com/troubleshoot/windows-client/networking/tcpip-and-nbt-configuration-parameters>
@@ -769,6 +813,28 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Adaptador de red | `TcpAckFrequency` (dword) en cada adaptador | 1 | no existe |
 | Adaptador de red | `TCPNoDelay` (dword) en cada adaptador | 1 | no existe |
+
+#### Apagar el contador de uso de datos
+
+*`ndu-off` · riesgo bajo · solo a mano*
+
+- **Qué hace:** Desactiva el driver que cuenta cuántos datos gasta cada programa (Ndu). No mejora los FPS ni el ping; sirve si sospechas que ese driver gasta memoria con tu tarjeta de red. Necesita reiniciar.
+- **Qué ganas:** Un driver menos funcionando siempre.
+- **Qué pierdes:** Configuración deja de mostrar el uso de datos y los límites de datos dejan de funcionar.
+- **Fuente:** <https://learn.microsoft.com/answers/questions/2189851/memory-leak-on-win2022-domain-controllers-icp-nonp>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Servicio | `Ndu` | disabled | auto |
+
+#### TCPNoDelay y DefaultTTL
+
+*`network-myths-info` · riesgo bajo · solo a mano · solo informa, no cambia nada*
+
+- **Qué hace:** Nagle lo desactiva cada juego en su propia conexión, no un valor del registro por tarjeta de red. DefaultTTL solo decide cuántos saltos aguanta un paquete y no cambia el ping. Además, casi todos los juegos competitivos usan UDP, donde ninguno de los dos actúa. OpTicX no los aplica.
+- **Qué ganas:** Evitas ajustes de red que no cambian el ping.
+- **Qué pierdes:** Ninguno: es solo información, OpTicX no cambia nada.
+- **Fuente:** <https://learn.microsoft.com/windows/win32/winsock/ipproto-tcp-socket-options>
 
 #### Ajustes de red que no te dan nada
 
@@ -822,6 +888,19 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Dispositivo | `SipsEnabled` (dword) en la clave del driver; PCI {4d36e972-e325-11ce-bfc1-08002be10318} (opcional: se salta si no existe) | 0 | no existe |
 | Dispositivo | `ReduceSpeedOnPowerDown` (dword) en la clave del driver; PCI {4d36e972-e325-11ce-bfc1-08002be10318} (opcional: se salta si no existe) | 0 | no existe |
 | Dispositivo | `DMACoalescing` (dword) en la clave del driver; PCI {4d36e972-e325-11ce-bfc1-08002be10318} (opcional: se salta si no existe) | 0 | no existe |
+
+#### Confirmar al instante los paquetes TCP
+
+*`tcp-ack-immediate` · riesgo bajo · solo a mano*
+
+- **Qué hace:** Hace que Windows confirme cada paquete TCP recibido sin esperar al siguiente. Solo cambia algo en juegos que usan TCP; la mayoría de shooters usan UDP y no lo notan.
+- **Qué ganas:** Algo menos de espera en juegos y servicios que van por TCP.
+- **Qué pierdes:** Un poco más de tráfico de confirmaciones. Microsoft no recomienda cambiarlo sin estudiar la red.
+- **Fuente:** <https://learn.microsoft.com/troubleshoot/windows-server/networking/registry-entry-control-tcp-acknowledgment-behavior>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Adaptador de red | `TcpAckFrequency` (dword) en cada adaptador | 1 | no existe |
 
 #### Fijar la ventana de descarga TCP
 
@@ -938,7 +1017,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | DNS | IPv4 de los adaptadores conectados | 9.9.9.9, 149.112.112.112 | lo que tenías |
 
-### Sistema (39)
+### Sistema (43)
 
 #### Quitar las animaciones de ventanas
 
@@ -1108,11 +1187,11 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 #### Cerrar rápido las apps colgadas al apagar
 
-*`fast-shutdown` · riesgo medio · perfil Extremo y superiores*
+*`fast-shutdown` · riesgo alto · solo a mano*
 
 - **Qué hace:** Al apagar o cerrar sesión, Windows no se queda esperando a las apps que no responden: las cierra él solo a los 2 segundos.
 - **Qué ganas:** El PC se apaga antes.
-- **Qué pierdes:** Al apagar, las apps con trabajo sin guardar se cierran sin preguntar y pierdes ese trabajo.
+- **Qué pierdes:** AutoEndTasks cierra los programas al apagar sin preguntar si quieres guardar: puedes perder trabajo sin guardar.
 - **Fuente:** <https://learn.microsoft.com/previous-versions/windows/it-pro/windows-2000-server/cc978624(v=technet.10)>
 
 | Tipo | Qué modifica | OpTicX pone | De fábrica |
@@ -1175,9 +1254,9 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 #### Resolución del temporizador para todo el sistema
 
-*`global-timer-resolution` · riesgo bajo · perfil Competitivo y superiores · Windows 11*
+*`global-timer-resolution` · riesgo bajo · solo a mano · **retirada: solo se puede deshacer** · Windows 11*
 
-- **Qué hace:** En Windows 11, la resolución fina del temporizador que pide un juego vuelve a aplicarse a todo el sistema, como en versiones antiguas de Windows.
+- **Qué hace:** Retirada: Windows reparte la resolución del temporizador por programa desde la versión 2004, y forzarla para todo el sistema gasta más batería sin dar FPS. Si la aplicaste antes, aquí puedes deshacerla. En Windows 11, la resolución fina del temporizador que pide un juego vuelve a aplicarse a todo el sistema, como en versiones antiguas de Windows.
 - **Qué ganas:** Fotogramas más regulares en juegos que limitan FPS con el temporizador de Windows.
 - **Qué pierdes:** Algo más de consumo de energía.
 - **Fuente:** <https://learn.microsoft.com/windows/win32/api/timeapi/nf-timeapi-timebeginperiod>
@@ -1241,9 +1320,9 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 #### Caché de archivos grande
 
-*`large-system-cache` · riesgo medio · solo a mano · **experimental** · 16 GB de RAM o más*
+*`large-system-cache` · riesgo medio · solo a mano · **experimental** · 16 GB de RAM o más · **retirada: solo se puede deshacer***
 
-- **Qué hace:** Da prioridad en la RAM a los archivos leídos antes que a los programas (LargeSystemCache). Es un ajuste para servidores de archivos. Solo con 16 GB de RAM o más. Necesita reiniciar.
+- **Qué hace:** Retirada: es un ajuste para servidores de archivos y en juegos puede ir peor. Si la aplicaste antes, aquí puedes deshacerla. Da prioridad en la RAM a los archivos leídos antes que a los programas (LargeSystemCache). Es un ajuste para servidores de archivos. Solo con 16 GB de RAM o más. Necesita reiniciar.
 - **Qué ganas:** Ninguno en juegos. Está aquí porque otros optimizadores lo venden.
 - **Qué pierdes:** Puede quitar memoria al juego y causar tirones. No recomendado.
 - **Fuente:** <https://learn.microsoft.com/previous-versions/windows/it-pro/windows-server-2003/cc784562(v=ws.10)>
@@ -1265,6 +1344,15 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Tarea programada | `\Microsoft\Windows\MemoryDiagnostic\ProcessMemoryDiagnosticEvents` (opcional: se salta si no existe) | disabled | enabled |
 | Tarea programada | `\Microsoft\Windows\MemoryDiagnostic\AutomaticOfflineMemoryDiagnostic` (opcional: se salta si no existe) | disabled | enabled |
+
+#### Ajustes de memoria antiguos o de servidor
+
+*`memory-legacy-info` · riesgo bajo · solo a mano · solo informa, no cambia nada*
+
+- **Qué hace:** IoPageLockLimit y SecondLevelDataCache ya no hacen nada en Windows actual: el sistema calcula solo esos valores. LargeSystemCache está pensado para servidores de archivos y en juegos puede ir peor. Quitar la compresión de memoria hace que un PC con poca RAM use más el disco. OpTicX no los aplica.
+- **Qué ganas:** Evitas ajustes de memoria que no hacen nada o van peor.
+- **Qué pierdes:** Ninguno: es solo información, OpTicX no cambia nada.
+- **Fuente:** <https://learn.microsoft.com/previous-versions/windows/it-pro/windows-server-2003/cc784562(v=ws.10)>, <https://learn.microsoft.com/powershell/module/mmagent/disable-mmagent>
 
 #### Menús sin espera
 
@@ -1344,6 +1432,24 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Almacenamiento reservado | DISM | desactivado | activado |
 
+#### Win32PrioritySeparation
+
+*`scheduler-quantum-info` · riesgo bajo · solo a mano · solo informa, no cambia nada*
+
+- **Qué hace:** Decide cuánto tiempo seguido usa el procesador cada programa y cuánto se favorece la ventana activa. En Windows de escritorio, el valor de fábrica (2) ya da turnos cortos, variables y el triple de tiempo a la ventana activa, lo mismo que el 38 que recomiendan muchas guías. Por eso OpTicX no lo cambia.
+- **Qué ganas:** Te ahorras un cambio que no aporta nada en tu edición de Windows.
+- **Qué pierdes:** Ninguno: es solo información, OpTicX no cambia nada.
+- **Fuente:** <https://learn.microsoft.com/windows/win32/procthread/scheduling-priorities>
+
+#### Tiempos de espera al apagar
+
+*`shutdown-timeouts-info` · riesgo bajo · solo a mano · solo informa, no cambia nada*
+
+- **Qué hace:** WaitToKillServiceTimeout ya es de unos 5 segundos en Windows 10 y 11. Bajarlo más puede cortar servicios antes de que guarden. AutoEndTasks cierra los programas sin preguntarte si quieres guardar. OpTicX no los aplica desde los perfiles.
+- **Qué ganas:** Evitas perder trabajo sin guardar al apagar.
+- **Qué pierdes:** Ninguno: es solo información, OpTicX no cambia nada.
+- **Fuente:** <https://learn.microsoft.com/windows/win32/shutdown/shutdown-changes-for-windows-vista>
+
 #### Quitar la espera de los programas de inicio
 
 *`startup-delay-off` · riesgo bajo · perfil Seguro y superiores*
@@ -1369,6 +1475,15 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Tipo | Qué modifica | OpTicX pone | De fábrica |
 |---|---|---|---|
 | Registro | `HKLM\SYSTEM\CurrentControlSet\Control\SvcHostSplitThresholdInKB` (dword) | 67108864 | 3670016 |
+
+#### Resolución del temporizador
+
+*`timer-resolution-info` · riesgo bajo · solo a mano · solo informa, no cambia nada*
+
+- **Qué hace:** Desde Windows 10 2004, cada programa pide su propia resolución del temporizador y no afecta a los demás; desde Windows 11, un programa minimizado o tapado no la tiene garantizada. Los juegos que la necesitan ya la piden. Forzarla para todo el sistema gasta más batería y no da FPS. OpTicX no lo hace.
+- **Qué ganas:** Entiendes por qué los juegos ya piden la resolución que necesitan.
+- **Qué pierdes:** Ninguno: es solo información, OpTicX no cambia nada.
+- **Fuente:** <https://learn.microsoft.com/windows/win32/api/timeapi/nf-timeapi-timebeginperiod>
 
 #### Silenciar los avisos de consejos y de inicio
 
@@ -1412,9 +1527,9 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 #### Más CPU para el programa activo
 
-*`win32-priority` · riesgo bajo · perfil Competitivo y superiores*
+*`win32-priority` · riesgo bajo · solo a mano · **retirada: solo se puede deshacer***
 
-- **Qué hace:** Da más tiempo de CPU a la ventana activa, que normalmente es el juego.
+- **Qué hace:** Retirada: en Windows de escritorio, el valor de fábrica (2) ya da lo mismo que 38, así que no cambia nada. Si la aplicaste antes, aquí puedes deshacerla. Da más tiempo de CPU a la ventana activa, que normalmente es el juego.
 - **Qué ganas:** El juego responde mejor cuando hay programas de fondo.
 - **Qué pierdes:** Las descargas y otras tareas de fondo van algo más lentas mientras juegas.
 - **Fuente:** <https://learn.microsoft.com/windows/win32/cimwin32prov/win32-operatingsystem>, <https://learn.microsoft.com/windows/win32/procthread/scheduling-priorities>
@@ -2869,6 +2984,8 @@ En cualquier página: buscador con Ctrl+K, avisos, «Revertir todo» y menú ple
 ## 8. BIOS y guías
 
 OpTicX solo los explica; nunca escribe en la BIOS.
+
+Si el fabricante publica la lista de ajustes de la BIOS (HP, Lenovo y Dell, por WMI, solo lectura), cada fila se compara con ella: si está, muestra su nombre real y su valor; si no, sale «No está en tu BIOS». Sin lista, en un portátil solo el arranque, el arranque seguro, la virtualización y la versión de la BIOS salen como disponibles; el resto sale «Tu portátil suele ocultarlo». Los estados de reposo del procesador, ASPM y LTR tienen un botón al ajuste parecido de Windows en el Catálogo. El modo de arranque se pregunta a Windows directamente cuando el registro no lo dice.
 
 | Ajuste | Tema | Qué es | Consejo | Beneficio | Contras | Riesgo |
 |---|---|---|---|---|---|---|

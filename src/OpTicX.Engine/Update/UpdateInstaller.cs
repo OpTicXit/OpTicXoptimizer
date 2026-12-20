@@ -43,10 +43,25 @@ namespace OpTicX.Engine.Update
             return Path.Combine(runner, "OpTicX.Cli.exe");
         }
 
+        // Removes what earlier versions left: every folder under the updates root but keep (the runner of the last
+        // update cannot delete itself), and installDir.old once the new install is in place (otherwise it is the copy Recover needs).
+        public static void CleanOld(string updatesRoot, string installDir = null, string keep = null)
+        {
+            if (Directory.Exists(updatesRoot))
+                foreach (var d in Directory.GetDirectories(updatesRoot))
+                    if (keep == null || !string.Equals(Path.GetFileName(d), keep, StringComparison.OrdinalIgnoreCase))
+                        try { Directory.Delete(d, true); } catch { } // still in use: the next update tries again
+            if (installDir == null) return;
+            var old = Path.GetFullPath(installDir).TrimEnd('\\', '/') + ".old";
+            if (Directory.Exists(old) && File.Exists(Path.Combine(installDir, "OpTicXoptimizer.exe")))
+                try { Directory.Delete(old, true); } catch { }
+        }
+
         public string Stage(AvailableUpdate u)
         {
             _secure(Path.GetDirectoryName(Path.GetFullPath(_root).TrimEnd('\\', '/')));
             _secure(_root);
+            CleanOld(_root, keep: u.Version.ToString(3));
             var dir = Path.Combine(_root, u.Version.ToString(3));
             if (Directory.Exists(dir)) Directory.Delete(dir, true);
             Directory.CreateDirectory(dir);

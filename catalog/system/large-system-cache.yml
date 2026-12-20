@@ -5,10 +5,10 @@ category: system
 profiles: []
 risk: medium
 experimental: true
-conditions: [ram-min-16]
+conditions: [ram-min-16, undo-only]
 windows: { min: 19045 }
 name:     { es: "Caché de archivos grande", en: "Large file cache" }
-does:     { es: "Da prioridad en la RAM a los archivos leídos antes que a los programas (LargeSystemCache). Es un ajuste para servidores de archivos. Solo con 16 GB de RAM o más. Necesita reiniciar.", en: "Gives files already read priority in RAM over programs (LargeSystemCache). It is a setting for file servers. Only with 16 GB of RAM or more. Needs a restart." }
+does:     { es: "Retirada: es un ajuste para servidores de archivos y en juegos puede ir peor. Si la aplicaste antes, aquí puedes deshacerla. Da prioridad en la RAM a los archivos leídos antes que a los programas (LargeSystemCache). Es un ajuste para servidores de archivos. Solo con 16 GB de RAM o más. Necesita reiniciar.", en: "Withdrawn: it is a setting for file servers and can be worse for games. If you applied it before, you can undo it here. Gives files already read priority in RAM over programs (LargeSystemCache). It is a setting for file servers. Only with 16 GB of RAM or more. Needs a restart." }
 benefit:  { es: "Ninguno en juegos. Está aquí porque otros optimizadores lo venden.", en: "None in games. It is here because other optimizers sell it." }
 tradeoff: { es: "Puede quitar memoria al juego y causar tirones. No recomendado.", en: "It can take memory away from the game and cause stutter. Not recommended." }
 type: toggle

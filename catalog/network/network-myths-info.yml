@@ -1,0 +1,14 @@
+id: network-myths-info
+group: network-myths-info
+since: "0.9.8"
+category: network
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "TCPNoDelay y DefaultTTL", en: "TCPNoDelay and DefaultTTL" }
+does:     { es: "Nagle lo desactiva cada juego en su propia conexión, no un valor del registro por tarjeta de red. DefaultTTL solo decide cuántos saltos aguanta un paquete y no cambia el ping. Además, casi todos los juegos competitivos usan UDP, donde ninguno de los dos actúa. OpTicX no los aplica.", en: "Each game turns off Nagle on its own connection, not a per-adapter registry value. DefaultTTL only decides how many hops a packet survives and does not change ping. Also, almost all competitive games use UDP, where neither applies. OpTicX does not apply them." }
+benefit:  { es: "Evitas ajustes de red que no cambian el ping.", en: "You avoid network settings that do not change ping." }
+tradeoff: { es: "Ninguno: es solo información, OpTicX no cambia nada.", en: "None: it is information only, OpTicX changes nothing." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/winsock/ipproto-tcp-socket-options"]

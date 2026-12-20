@@ -647,6 +647,14 @@
     <sys:String x:Key="Bios.State.Unknown">Não dá para saber</sys:String>
     <sys:String x:Key="Bios.State.Available">Dá para fazer</sys:String>
     <sys:String x:Key="Bios.State.NotApplicable">Não se aplica ao seu PC</sys:String>
+    <sys:String x:Key="Bios.Reason.NotListed">Não está na sua BIOS</sys:String>
+    <sys:String x:Key="Bios.Reason.LaptopHidden">Notebooks costumam ocultar</sys:String>
+    <sys:String x:Key="Bios.Found">Na sua BIOS se chama «{0}» e agora está em «{1}».</sys:String>
+    <sys:String x:Key="Bios.Found.Name">Na sua BIOS se chama «{0}».</sys:String>
+    <sys:String x:Key="Bios.List.Read">O fabricante publica a lista de ajustes desta BIOS ({0}). O que não está nela aparece como «Não está na sua BIOS».</sys:String>
+    <sys:String x:Key="Bios.List.LaptopNone">O fabricante não publica a lista de ajustes da BIOS. Notebooks costumam deixar só o básico, então o resto aparece como «Notebooks costumam ocultar».</sys:String>
+    <sys:String x:Key="Bios.List.None">O fabricante não publica a lista de ajustes da BIOS: nomes e menus podem variar na sua placa.</sys:String>
+    <sys:String x:Key="Bios.Windows">Fazer o equivalente no Windows</sys:String>
     <sys:String x:Key="Bios.Guide">Ver guia</sys:String>
     <sys:String x:Key="Bios.Where">Onde:</sys:String>
     <sys:String x:Key="Cat.FilterNew">Novas</sys:String>
@@ -1004,7 +1012,9 @@
     <sys:String x:Key="News.Close">Entendi</sys:String>
     <sys:String x:Key="News.Open">Ver no GitHub</sys:String>
     <sys:String x:Key="News.Never">Não mostrar de novo</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Configurações do app|Abra o OpTicX ao entrar, deixe-o junto ao relógio ao fechar ou desative a aceleração por hardware dele.&#10;hardware|Hz USB|Faça o Windows ler o controlador USB, o mouse ou o teclado com mais frequência. Não precisa de outro programa, e cada mudança volta sozinha se você não a mantiver.&#10;hardware|Gráficos|Detecta sua placa, integrada ou dedicada, e mostra só os ajustes da sua marca. Na NVIDIA também muda os do próprio driver.&#10;new|Encontrar o limite|O OpTicX testa o processador e a placa de vídeo do seu PC e fica com o que roda mais rápido sem erros.&#10;new|Medidor de FPS|Mede seu jogo antes e depois de uma mudança e diz se ajudou.&#10;new|Gravar e transmitir|Mostra onde o OBS perde quadros e prepara o PC com o Modo ao vivo.&#10;new|Latência de drivers|Encontra qual driver causa travadinhas ou estalos no som.&#10;improved|Energia|Agora em abas, e cada ajuste diz se está certo ou pode melhorar.&#10;improved|Catálogo|59 entradas novas, fora dos perfis. O que é só para ler fica em 'Guias'.&#10;bios|BIOS|Mais 17 ajustes explicados, incluindo os que é melhor não mexer.</sys:String>
+    <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
+    <sys:String x:Key="News.ForVersion">0.9.9</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Página BIOS real|Lê a lista de ajustes que o fabricante da sua placa publica e mostra o que a sua BIOS tem, com nome e valor.&#10;improved|Notebooks|Sem a lista do fabricante, só o básico aparece como disponível; o resto aparece como «Notebooks costumam ocultar».&#10;new|Fazer pelo Windows|Alguns ajustes da BIOS têm um botão para o ajuste parecido do Windows, com desfazer.&#10;improved|Registro revisado|Saem dos perfis cinco opções que, segundo a Microsoft, não fazem nada ou podem perder dados. Você pode desfazê-las no Catálogo.&#10;new|Opções novas|Prioridade MMCSS, TCP imediato, contador de dados e repetição de teclas, só à mão, e sete fichas que explicam os mitos.&#10;improved|Atualizações|Ao atualizar, os arquivos da versão anterior são apagados.&#10;improved|Defender e a Loja|Nenhum perfil desliga o Defender nem quebra a Loja, Xbox, Game Pass ou anticheats.&#10;new|Medidor de FPS|0,1 % baixo, p95, p99 e comparação com os Hz da sua tela.</sys:String>
     <sys:String x:Key="News.Tag.new">NOVO</sys:String>
     <sys:String x:Key="News.Tag.improved">MELHORADO</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

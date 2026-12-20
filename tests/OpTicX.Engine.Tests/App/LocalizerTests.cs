@@ -96,6 +96,21 @@ public class LocalizerTests
         Assert.Empty(en.Keys.Where(k => holes(en[k]) != holes(d[k])).Select(k => k + ": " + d[k]));
     }
 
+    // The "what's new" window opens after every update: its lines must be rewritten for each release, in every language.
+    [Theory]
+    [InlineData("es")]
+    [InlineData("en")]
+    [InlineData("pt")]
+    [InlineData("fr")]
+    [InlineData("de")]
+    public void News_DescribesThisVersion(string lang)
+    {
+        var app = typeof(Localizer).Assembly.GetName().Version.ToString(3);
+        var s = Strs(lang);
+        Assert.Equal(app, s["News.ForVersion"]);
+        Assert.True(s["News.Lines"].Split('\n').Length >= 3);
+    }
+
     [Fact]
     public void Strings_NoEmptyValues()
     {

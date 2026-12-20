@@ -1,0 +1,16 @@
+id: tcp-ack-immediate
+group: small-extras
+since: "0.9.8"
+category: network
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Confirmar al instante los paquetes TCP", en: "Acknowledge TCP packets at once" }
+does:     { es: "Hace que Windows confirme cada paquete TCP recibido sin esperar al siguiente. Solo cambia algo en juegos que usan TCP; la mayoría de shooters usan UDP y no lo notan.", en: "Makes Windows acknowledge every TCP packet it receives without waiting for the next one. It only changes something in games that use TCP; most shooters use UDP and won't notice." }
+benefit:  { es: "Algo menos de espera en juegos y servicios que van por TCP.", en: "Slightly less waiting in games and services that run over TCP." }
+tradeoff: { es: "Un poco más de tráfico de confirmaciones. Microsoft no recomienda cambiarlo sin estudiar la red.", en: "Slightly more acknowledgment traffic. Microsoft does not recommend changing it without studying the network." }
+type: toggle
+changes:
+  - tcpip-interface: { name: TcpAckFrequency, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "ausente = 2 según Microsoft; medir en un juego TCP" }
+sources: ["https://learn.microsoft.com/troubleshoot/windows-server/networking/registry-entry-control-tcp-acknowledgment-behavior"]

@@ -14,5 +14,5 @@ changes:
   - registry: { path: 'HKCU\System\GameConfigStore', name: GameDVR_HonorUserFSEBehaviorMode, kind: dword, applied: '1', default: '<absent>' }
   - registry: { path: 'HKCU\System\GameConfigStore', name: GameDVR_DXGIHonorFSEWindowsCompatible, kind: dword, applied: '1', default: '<absent>' }
   - registry: { path: 'HKCU\System\GameConfigStore', name: GameDVR_FSEBehavior, kind: dword, applied: '2', default: '<absent>' }
-evidence: { status: pending, notes: "valor por defecto por verificar en el PC de prueba" }
+evidence: { status: pending, notes: "Microsoft afirma que FSO rinde como la pantalla completa exclusiva; medir antes de mantenerlo en Seguro; posible conflicto con Auto HDR. valor por defecto por verificar en el PC de prueba" }
 sources: ["https://devblogs.microsoft.com/directx/demystifying-full-screen-optimizations/"]

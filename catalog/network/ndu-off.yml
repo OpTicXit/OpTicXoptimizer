@@ -1,0 +1,16 @@
+id: ndu-off
+group: small-extras
+since: "0.9.8"
+category: network
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Apagar el contador de uso de datos", en: "Turn off the data usage counter" }
+does:     { es: "Desactiva el driver que cuenta cuántos datos gasta cada programa (Ndu). No mejora los FPS ni el ping; sirve si sospechas que ese driver gasta memoria con tu tarjeta de red. Necesita reiniciar.", en: "Turns off the driver that counts how much data each program uses (Ndu). It does not improve FPS or ping; it helps if you suspect this driver uses memory with your network card. Needs a restart." }
+benefit:  { es: "Un driver menos funcionando siempre.", en: "One less driver running all the time." }
+tradeoff: { es: "Configuración deja de mostrar el uso de datos y los límites de datos dejan de funcionar.", en: "Settings stops showing data usage and data limits stop working." }
+type: toggle
+changes:
+  - service: { name: Ndu, applied: disabled, default: auto }
+evidence: { status: pending, notes: "Start=2 leído en E3; confirmar en instalación limpia; medir memoria no paginada; la fuente es un hilo de la comunidad de Microsoft, no documentación oficial" }
+sources: ["https://learn.microsoft.com/answers/questions/2189851/memory-leak-on-win2022-domain-controllers-icp-nonp"]

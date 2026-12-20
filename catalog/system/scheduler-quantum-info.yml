@@ -1,0 +1,14 @@
+id: scheduler-quantum-info
+group: scheduler-quantum-info
+since: "0.9.8"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Win32PrioritySeparation", en: "Win32PrioritySeparation" }
+does:     { es: "Decide cuánto tiempo seguido usa el procesador cada programa y cuánto se favorece la ventana activa. En Windows de escritorio, el valor de fábrica (2) ya da turnos cortos, variables y el triple de tiempo a la ventana activa, lo mismo que el 38 que recomiendan muchas guías. Por eso OpTicX no lo cambia.", en: "Decides how long each program uses the processor in a row and how much the active window is favoured. On desktop Windows the default (2) already gives short, variable turns and three times the time to the active window, the same as the 38 many guides recommend. That is why OpTicX does not change it." }
+benefit:  { es: "Te ahorras un cambio que no aporta nada en tu edición de Windows.", en: "You skip a change that adds nothing on your edition of Windows." }
+tradeoff: { es: "Ninguno: es solo información, OpTicX no cambia nada.", en: "None: it is information only, OpTicX changes nothing." }
+type: info
+evidence: { status: pending, notes: "equivalencia 2 = 38 en cliente según Windows Internals; verificar midiendo quantums" }
+sources: ["https://learn.microsoft.com/windows/win32/procthread/scheduling-priorities"]

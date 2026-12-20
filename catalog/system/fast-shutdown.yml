@@ -1,13 +1,13 @@
 id: fast-shutdown
 group: fast-shutdown
 category: system
-profiles: [extremo, torneo, hardcore]
-risk: medium
+profiles: []
+risk: high
 windows: { min: 19045 }
 name:     { es: "Cerrar rápido las apps colgadas al apagar", en: "Close hung apps quickly at shutdown" }
 does:     { es: "Al apagar o cerrar sesión, Windows no se queda esperando a las apps que no responden: las cierra él solo a los 2 segundos.", en: "When you shut down or sign out, Windows doesn't sit waiting for apps that aren't responding: it closes them by itself after 2 seconds." }
 benefit:  { es: "El PC se apaga antes.", en: "The PC shuts down sooner." }
-tradeoff: { es: "Al apagar, las apps con trabajo sin guardar se cierran sin preguntar y pierdes ese trabajo.", en: "At shutdown, apps with unsaved work are closed without asking and that work is lost." }
+tradeoff: { es: "AutoEndTasks cierra los programas al apagar sin preguntar si quieres guardar: puedes perder trabajo sin guardar.", en: "AutoEndTasks closes programs at shutdown without asking whether to save: you can lose unsaved work." }
 type: toggle
 changes:
   - registry: { path: 'HKCU\Control Panel\Desktop', name: AutoEndTasks, kind: string, applied: '1', default: '<absent>' }

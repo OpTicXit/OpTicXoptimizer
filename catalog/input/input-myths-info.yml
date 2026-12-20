@@ -1,0 +1,14 @@
+id: input-myths-info
+group: input-myths-info
+since: "0.9.8"
+category: input
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "MouseHoverTime y ForegroundLockTimeout", en: "MouseHoverTime and ForegroundLockTimeout" }
+does:     { es: "MouseHoverTime solo decide cuándo salen las descripciones al dejar el ratón quieto; no cambia el ratón en los juegos. ForegroundLockTimeout impide que otras ventanas te quiten el foco: bajarlo hace que una ventana emergente pueda sacarte del juego. OpTicX no los cambia.", en: "MouseHoverTime only decides when tooltips appear when the mouse rests; it does not change the mouse in games. ForegroundLockTimeout stops other windows from taking focus: lowering it lets a pop-up pull you out of the game. OpTicX does not change them." }
+benefit:  { es: "Evitas un ajuste que puede sacarte del juego.", en: "You avoid a setting that can pull you out of the game." }
+tradeoff: { es: "Ninguno: es solo información, OpTicX no cambia nada.", en: "None: it is information only, OpTicX changes nothing." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa"]

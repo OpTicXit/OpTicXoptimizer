@@ -1,7 +1,10 @@
 # BIOS page: the settings that matter, in display order. The app only explains; nothing is changed from Windows.
+# match: regex over the setting names the board maker lists (HP, Lenovo, Dell WMI); not listed = not in this BIOS.
+# basic: every laptop BIOS has it. windows: catalog item that does the closest thing from Windows.
 # Menu names change with the board maker and the BIOS version, so "where" gives the usual place, not an exact path.
 items:
   - id: xmp-expo
+    match: 'XMP|EXPO|DOCP|Memory Profile'
     name:
       es: Perfil de memoria (XMP / EXPO)
       en: Memory profile (XMP / EXPO)
@@ -26,6 +29,7 @@ items:
       es: "Desactiva el perfil. Si el PC no enciende, borra la CMOS con el botón o el puente de la placa."
       en: "Turn the profile off. If the PC does not start, clear the CMOS with the button or jumper on the board."
   - id: secure-boot
+    basic: true
     name:
       es: Arranque seguro y TPM 2.0
       en: Secure Boot and TPM 2.0
@@ -50,6 +54,7 @@ items:
       es: "Desactívalo en el mismo menú. Si usas BitLocker, ten a mano su clave de recuperación."
       en: "Turn it off in the same menu. If you use BitLocker, keep its recovery key at hand."
   - id: uefi
+    basic: true
     name:
       es: Modo de arranque UEFI
       en: UEFI boot mode
@@ -74,6 +79,7 @@ items:
       es: "Vuelve a activar CSM y el PC arrancará como antes."
       en: "Turn CSM back on and the PC starts as before."
   - id: virtualization
+    basic: true
     name:
       es: Virtualización (VT-x / SVM)
       en: Virtualization (VT-x / SVM)
@@ -98,6 +104,7 @@ items:
       es: "Cámbiala en el mismo menú; no afecta a tus archivos."
       en: "Change it in the same menu; your files are not affected."
   - id: resizable-bar
+    match: 'Resizable|Re-?Size BAR|ReBAR|Above 4G'
     name:
       es: Resizable BAR / Above 4G Decoding
       en: Resizable BAR / Above 4G Decoding
@@ -122,6 +129,7 @@ items:
       es: "Desactiva Re-Size BAR y luego Above 4G Decoding."
       en: "Turn off Re-Size BAR and then Above 4G Decoding."
   - id: bios-update
+    basic: true
     name:
       es: Versión de la BIOS
       en: BIOS version
@@ -146,6 +154,7 @@ items:
       es: "Muchas placas dejan instalar una versión anterior, pero no todas."
       en: "Many boards let you install an older version, but not all."
   - id: fans
+    match: '\bFan'
     name:
       es: "Curva de ventiladores"
       en: "Fan curve"
@@ -170,6 +179,7 @@ items:
       es: "Elige el perfil Standard."
       en: "Choose the Standard profile."
   - id: pbo-power-limits
+    match: 'PBO|Precision Boost|Power Limit|\bPL[12]\b|TDP'
     name:
       es: "Límites de potencia (PBO, PL1 y PL2)"
       en: "Power limits (PBO, PL1 and PL2)"
@@ -194,6 +204,7 @@ items:
       es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
       en: "Set it back to Auto or load the BIOS factory defaults."
   - id: prochot
+    match: 'PROCHOT'
     name:
       es: "PROCHOT (protección por calor)"
       en: "PROCHOT (heat protection)"
@@ -218,6 +229,7 @@ items:
       es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
       en: "Set it back to Auto or load the BIOS factory defaults."
   - id: t-states
+    match: 'T-?State|Throttl'
     name:
       es: "T-States (freno por temperatura)"
       en: "T-States (thermal throttling)"
@@ -242,6 +254,8 @@ items:
       es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
       en: "Set it back to Auto or load the BIOS factory defaults."
   - id: c-states
+    match: 'C-?States?\b|CState'
+    windows: cpu-idle-off
     name:
       es: "C-States (reposo del procesador)"
       en: "C-States (processor idle)"
@@ -266,6 +280,7 @@ items:
       es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
       en: "Set it back to Auto or load the BIOS factory defaults."
   - id: s0ix
+    match: 'Modern Standby|S0ix|Sleep State|Sleep Mode|Standby'
     name:
       es: "PEP y S0ix (suspensión moderna)"
       en: "PEP and S0ix (modern standby)"
@@ -290,6 +305,8 @@ items:
       es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
       en: "Set it back to Auto or load the BIOS factory defaults."
   - id: aspm
+    match: 'ASPM|Link State'
+    windows: usb-pcie-power-off
     name:
       es: "ASPM (ahorro de PCI Express)"
       en: "ASPM (PCI Express power saving)"
@@ -314,6 +331,7 @@ items:
       es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
       en: "Set it back to Auto or load the BIOS factory defaults."
   - id: power-gating
+    match: 'Power Gating'
     name:
       es: "Power Gating (apagado por zonas)"
       en: "Power Gating"
@@ -338,6 +356,7 @@ items:
       es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
       en: "Set it back to Auto or load the BIOS factory defaults."
   - id: ecc
+    match: '\bECC\b'
     name:
       es: "ECC (corrección de errores)"
       en: "ECC (error correction)"
@@ -362,6 +381,7 @@ items:
       es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
       en: "Set it back to Auto or load the BIOS factory defaults."
   - id: scrambler
+    match: 'Scrambl'
     name:
       es: "Memory Scrambler"
       en: "Memory Scrambler"
@@ -386,6 +406,7 @@ items:
       es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
       en: "Set it back to Auto or load the BIOS factory defaults."
   - id: self-refresh
+    match: 'Self.?Refresh'
     name:
       es: "Self Refresh de la RAM"
       en: "RAM Self Refresh"
@@ -410,6 +431,7 @@ items:
       es: "Ponlo otra vez en Auto o carga los valores de fábrica de la BIOS."
       en: "Set it back to Auto or load the BIOS factory defaults."
   - id: type-c
+    match: 'Type-?C|USB-?C|Thunderbolt'
     name:
       es: "USB Type-C y Thunderbolt"
       en: "USB Type-C and Thunderbolt"
@@ -434,6 +456,7 @@ items:
       es: "Actívalo en el mismo menú."
       en: "Turn it on in the same menu."
   - id: legacy-usb
+    match: 'Legacy USB|USB Legacy'
     name:
       es: "Legacy USB Support"
       en: "Legacy USB Support"
@@ -458,6 +481,8 @@ items:
       es: "Actívalo otra vez. Si el teclado no responde, prueba un puerto USB trasero o borra la CMOS."
       en: "Turn it on again. If the keyboard does not respond, try a rear USB port or clear the CMOS."
   - id: c1e
+    match: 'C1E'
+    windows: cpu-idle-off
     name: { es: "C1E (reposo ligero)", en: "C1E (light rest)" }
     what: { es: "Baja la frecuencia y el voltaje en cuanto un núcleo se queda sin trabajo. Según la placa se llama C1E o Enhanced Halt State.", en: "Lowers frequency and voltage as soon as a core runs out of work. Depending on the board it is called C1E or Enhanced Halt State." }
     advice: { es: "Déjalo en automático. Si quieres probar sin él, mide antes y después.", en: "Leave it on automatic. If you want to try without it, measure before and after." }
@@ -468,6 +493,8 @@ items:
     cons: { es: "Más calor y consumo sin hacer nada.", en: "More heat and power use while idle." }
     back: { es: "Vuelve a ponerlo en Auto.", en: "Set it back to Auto." }
   - id: deep-c-states
+    match: 'Package C|Deep C|\bC(6|7|8|10)\b'
+    windows: cpu-idle-off
     name: { es: "C6, C7 y límite del paquete", en: "C6, C7 and package limit" }
     what: { es: "Son los reposos más profundos: apagan núcleos enteros y, en el caso del paquete (Package C-State), casi todo el procesador.", en: "These are the deepest rests: they power off whole cores and, for the package (Package C-State), almost the whole processor." }
     advice: { es: "Déjalos en automático. Si buscas la mínima latencia en un sobremesa frío, limita primero solo el del paquete.", en: "Leave them on automatic. If you want the lowest latency on a cool desktop, limit only the package one first." }
@@ -478,6 +505,8 @@ items:
     cons: { es: "Más calor en reposo y, con C6 apagado, menos turbo cuando trabajan pocos núcleos: puedes perder FPS.", en: "More heat at idle and, with C6 off, less turbo when few cores are busy: you can lose FPS." }
     back: { es: "Vuelve a ponerlo en Auto.", en: "Set it back to Auto." }
   - id: c-state-demotion
+    match: 'Demotion|Un-?demotion'
+    windows: cpu-idle-off
     name: { es: "C-State Auto Demotion y Pre-Wake", en: "C-State Auto Demotion and Pre-Wake" }
     what: { es: "El procesador evita reposos profundos cuando prevé que lo vas a necesitar enseguida, y despierta antes de tiempo.", en: "The processor avoids deep rest when it expects to be needed soon, and wakes ahead of time." }
     advice: { es: "No los desactives. Quien los vende como mejora consigue lo contrario.", en: "Don't turn them off. Those who sell that as a gain get the opposite." }
@@ -488,6 +517,7 @@ items:
     cons: { es: "Sin ellos entra más en reposo profundo y tarda más en responder.", en: "Without them it enters deep rest more often and takes longer to respond." }
     back: { es: "Vuelve a activarlo o ponlo en Auto.", en: "Turn it back on or set it to Auto." }
   - id: speed-shift
+    match: 'Speed Shift|\bHWP\b'
     name: { es: "Speed Shift / HWP", en: "Speed Shift / HWP" }
     what: { es: "En Intel, el procesador elige su propia frecuencia en vez de esperar a Windows. Incluye HwP Autonomous y Fast MSR. En AMD el equivalente es CPPC.", en: "On Intel, the processor picks its own frequency instead of waiting for Windows. It includes HwP Autonomous and Fast MSR. On AMD the equivalent is CPPC." }
     advice: { es: "Déjalo activado, como viene de fábrica.", en: "Leave it on, as it ships." }
@@ -498,6 +528,7 @@ items:
     cons: { es: "Ninguno apreciable. Desactivarlo hace que responda más lento.", en: "None noticeable. Turning it off makes it respond more slowly." }
     back: { es: "Vuelve a activarlo o ponlo en Auto.", en: "Turn it back on or set it to Auto." }
   - id: efficiency-turbo
+    match: 'Turbo|Boost'
     name: { es: "Turbo y frecuencias de ahorro", en: "Energy-saving turbo and frequencies" }
     what: { es: "Energy Efficient Turbo, Energy Efficient P-State y Hardware Duty Cycling frenan un poco el procesador para gastar menos. No son una protección contra el calor.", en: "Energy Efficient Turbo, Energy Efficient P-State and Hardware Duty Cycling hold the processor back a little to save power. They are not a protection against heat." }
     advice: { es: "Cámbialo mejor desde la página Energía de OpTicX, que se deshace con un clic.", en: "Better change it from OpTicX's Power page, which undoes it with one click." }
@@ -508,6 +539,7 @@ items:
     cons: { es: "Más calor y consumo; un portátil dura menos con batería.", en: "More heat and power use; a laptop's battery lasts less." }
     back: { es: "Vuelve a ponerlo en Auto.", en: "Set it back to Auto." }
   - id: enhanced-turbo
+    match: 'Enhanced Turbo|Multi-?Core Enhancement|\bMCE\b'
     name: { es: "Multicore Enhancement y topes de frecuencia", en: "Multicore Enhancement and frequency caps" }
     what: { es: "Enhanced Turbo o MCE pone todos los núcleos al turbo máximo. P-State Capping y Ring Down Bin bajan la frecuencia para no pasarse. Cambiarlos es overclock.", en: "Enhanced Turbo or MCE sets every core to the maximum turbo. P-State Capping and Ring Down Bin lower the frequency to stay within limits. Changing them is overclocking." }
     advice: { es: "Solo con buena refrigeración. Haz antes el Análisis: si el procesador pasa de 85 °C, no lo toques.", en: "Only with good cooling. Run the Analysis first: if the processor goes over 85 °C, leave it." }
@@ -518,6 +550,7 @@ items:
     cons: { es: "Mucho más calor y consumo, y posibles cuelgues.", en: "Much more heat and power use, and possible crashes." }
     back: { es: "Vuelve a ponerlo en Auto.", en: "Set it back to Auto." }
   - id: prefetchers
+    match: 'Prefetch'
     name: { es: "Hardware Prefetcher", en: "Hardware Prefetcher" }
     what: { es: "El procesador adelanta lecturas de la RAM que cree que va a necesitar.", en: "The processor reads ahead from RAM what it expects to need." }
     advice: { es: "Déjalo activado, como viene de fábrica.", en: "Leave it on, as it ships." }
@@ -528,6 +561,7 @@ items:
     cons: { es: "Ninguno en un PC de juegos.", en: "None on a gaming PC." }
     back: { es: "Vuelve a activarlo o ponlo en Auto.", en: "Turn it back on or set it to Auto." }
   - id: boot-only-cpu
+    match: 'C6DRAM|AP Threads|Boot Performance'
     name: { es: "C6DRAM, AP Threads y Boot Performance Mode", en: "C6DRAM, AP Threads and Boot Performance Mode" }
     what: { es: "C6DRAM decide dónde se guarda el estado del procesador al reposar. Los otros dos solo actúan mientras arranca el PC.", en: "C6DRAM decides where the processor's state is kept while resting. The other two only act while the PC starts." }
     advice: { es: "Déjalos como están. No cambian nada dentro de un juego.", en: "Leave them as they are. They change nothing inside a game." }
@@ -538,6 +572,7 @@ items:
     cons: { es: "Ninguno apreciable.", en: "None noticeable." }
     back: { es: "Vuelve a ponerlo en Auto.", en: "Set it back to Auto." }
   - id: memory-power-down
+    match: 'Power.?Down'
     name: { es: "Power Down de la RAM", en: "RAM Power Down" }
     what: { es: "La RAM descansa en las pausas cortas. Aparece como Power Down Mode, Command Tristate, DDR PowerDown, LPMode o Max Power Savings.", en: "The RAM rests during short pauses. It appears as Power Down Mode, Command Tristate, DDR PowerDown, LPMode or Max Power Savings." }
     advice: { es: "En un sobremesa puedes desactivarlo y medir. En un portátil, déjalo en automático.", en: "On a desktop you can turn it off and measure. On a laptop, leave it on automatic." }
@@ -548,6 +583,7 @@ items:
     cons: { es: "Más calor y consumo. Con un perfil XMP justo puede volverlo inestable.", en: "More heat and power use. With a borderline XMP profile it can make it unstable." }
     back: { es: "Vuelve a ponerlo en Auto.", en: "Set it back to Auto." }
   - id: memory-training
+    match: 'Memory Training|Memory Context|Fast Boot'
     name: { es: "Round Trip Latency", en: "Round Trip Latency" }
     what: { es: "En cada arranque la placa busca el menor tiempo de ida y vuelta con la RAM. Es parte del overclock de memoria.", en: "At each start the board looks for the shortest round trip to the RAM. It is part of memory overclocking." }
     advice: { es: "Déjalo en automático salvo que ajustes la RAM a mano. Después pasa una prueba de memoria completa.", en: "Leave it on automatic unless you tune RAM by hand. Run a full memory test afterwards." }
@@ -558,6 +594,8 @@ items:
     cons: { es: "El PC puede no arrancar o dañar archivos con errores que no ves.", en: "The PC may not start, or may damage files with errors you don't see." }
     back: { es: "Vuelve a Auto. Si el PC no enciende, borra la CMOS con el botón o el puente de la placa.", en: "Set it back to Auto. If the PC does not start, clear the CMOS with the button or jumper on the board." }
   - id: pcie-ltr-clock
+    match: '\bLTR\b|Clock Gating|CLKREQ'
+    windows: usb-pcie-power-off
     name: { es: "LTR y Clock Gating de PCI Express", en: "PCI Express LTR and Clock Gating" }
     what: { es: "LTR deja que cada dispositivo diga cuánto puede esperar; Clock Gating para su reloj cuando no trabaja. Ambos ahorran energía.", en: "LTR lets each device say how long it can wait; Clock Gating stops its clock when it isn't working. Both save power." }
     advice: { es: "Déjalos en automático. Prueba antes el ahorro de PCI Express desde la página Energía.", en: "Leave them on automatic. Try PCI Express power saving from the Power page first." }
@@ -568,6 +606,7 @@ items:
     cons: { es: "Más consumo en reposo, y en un portátil la suspensión puede gastar más batería.", en: "More idle power use, and on a laptop sleep can drain more battery." }
     back: { es: "Vuelve a ponerlo en Auto.", en: "Set it back to Auto." }
   - id: pcie-ptm-payload
+    match: '\bPTM\b|Payload'
     name: { es: "PTM y tamaño de paquete de PCI Express", en: "PCI Express PTM and packet size" }
     what: { es: "PTM sincroniza los relojes de los dispositivos. Max Payload y Max Read Request fijan cuántos datos van en cada envío.", en: "PTM keeps device clocks in sync. Max Payload and Max Read Request set how much data goes in each transfer." }
     advice: { es: "Deja PTM activado y los tamaños en automático: la placa usa el mayor que admiten los dos lados.", en: "Leave PTM on and the sizes on automatic: the board uses the largest both sides support." }
@@ -578,6 +617,7 @@ items:
     cons: { es: "Un valor que un dispositivo no admite puede causar errores o que no aparezca.", en: "A value a device doesn't support can cause errors or make it disappear." }
     back: { es: "Vuelve a ponerlo en Auto.", en: "Set it back to Auto." }
   - id: wake-events
+    match: 'Wake|Power On by'
     name: { es: "Encendido por red, USB o alarma", en: "Wake by network, USB or alarm" }
     what: { es: "Wake on LAN, PME, Wake from S5 y similares dejan que la red, el Wi-Fi, el Bluetooth o una alarma enciendan el PC.", en: "Wake on LAN, PME, Wake from S5 and the like let the network, Wi-Fi, Bluetooth or an alarm turn the PC on." }
     advice: { es: "Apágalos si el PC se enciende solo. No cambian los FPS.", en: "Turn them off if the PC turns on by itself. They don't change FPS." }
@@ -588,6 +628,7 @@ items:
     cons: { es: "No podrás encenderlo a distancia, con un mando o a una hora fija.", en: "You can't turn it on remotely, with a controller or at a set time." }
     back: { es: "Vuelve a activarlo o ponlo en Auto.", en: "Turn it back on or set it to Auto." }
   - id: spread-spectrum
+    match: 'Spread Spectrum'
     name: { es: "Spread Spectrum", en: "Spread Spectrum" }
     what: { es: "Varía un poco los relojes para que el PC cause menos interferencias de radio.", en: "Varies the clocks slightly so the PC causes less radio interference." }
     advice: { es: "Déjalo en automático. Solo se quita al subir el reloj base (BCLK) en un overclock.", en: "Leave it on automatic. It is only turned off when raising the base clock (BCLK) in an overclock." }
@@ -598,6 +639,7 @@ items:
     cons: { es: "Más interferencias con radios o equipos cercanos.", en: "More interference with nearby radios or devices." }
     back: { es: "Vuelve a ponerlo en Auto.", en: "Set it back to Auto." }
   - id: vpro-amt
+    match: '\bAMT\b|Management Engine|vPro'
     name: { es: "Intel vPro / AMT", en: "Intel vPro / AMT" }
     what: { es: "Permite a una empresa administrar o borrar el PC a distancia (Remote Platform Erase, USB Provisioning). Los PC domésticos no suelen tenerlo.", en: "Lets a company manage or erase the PC remotely (Remote Platform Erase, USB Provisioning). Home PCs usually don't have it." }
     advice: { es: "Si es de tu empresa, no lo toques. Si es tuyo y aparece, puedes apagarlo.", en: "If it belongs to your company, leave it. If it is yours and it appears, you can turn it off." }
@@ -608,6 +650,7 @@ items:
     cons: { es: "En un PC de trabajo, tu empresa pierde el control del equipo.", en: "On a work PC, your company loses control of the computer." }
     back: { es: "Vuelve a activarlo o ponlo en Auto.", en: "Turn it back on or set it to Auto." }
   - id: hardware-errors
+    match: '\bAER\b|eDPC|PERR|SERR|SEFE|Three Strike|WHEA'
     name: { es: "Aviso de errores de hardware", en: "Hardware error reporting" }
     what: { es: "AER, eDPC, PERR, SERR, SEFE, URR o Three Strike avisan a Windows cuando el hardware falla.", en: "AER, eDPC, PERR, SERR, SEFE, URR or Three Strike tell Windows when the hardware fails." }
     advice: { es: "No los desactives. El fallo sigue ahí, pero dejas de verlo, y el Diagnóstico de OpTicX tampoco lo encuentra.", en: "Don't turn them off. The fault is still there, but you stop seeing it, and OpTicX's Diagnostics can't find it either." }
@@ -618,6 +661,7 @@ items:
     cons: { es: "Cuelgues sin explicación y archivos dañados sin aviso.", en: "Unexplained crashes and files damaged without warning." }
     back: { es: "Vuelve a activarlo o ponlo en Auto.", en: "Turn it back on or set it to Auto." }
   - id: debug-interfaces
+    match: 'Debug|Processor Trace|Trace Hub|JTAG'
     name: { es: "Interfaces de depuración", en: "Debug interfaces" }
     what: { es: "Debug Interface, Processor Trace, PCH Trace Hub, USB3 debug o JTAG son herramientas para fabricantes.", en: "Debug Interface, Processor Trace, PCH Trace Hub, USB3 debug or JTAG are tools for manufacturers." }
     advice: { es: "Ya vienen apagadas. Comprueba que sigan así y no busques FPS aquí.", en: "They ship turned off. Check they still are and don't look for FPS here." }

@@ -52,7 +52,8 @@ namespace OpTicX.App.ViewModels
             this.loc = loc; this.reader = reader; this.pinger = pinger; this.commands = commands; this.toast = toast;
             ui = SynchronizationContext.Current;
             var all = rows.ToList();
-            Rows = all.Where(r => r.Category == "network").OrderBy(r => r.Name, StringComparer.CurrentCulture).ToList();
+            // Withdrawn and info entries live in the Catalog only.
+            Rows = all.Where(r => r.Category == "network" && !r.IsRetired && !r.IsInfo).OrderBy(r => r.Name, StringComparer.CurrentCulture).ToList();
             DnsOptions = new[] { new DnsOption { Label = loc.Text("Net.Dns.Auto"), Servers = loc.Text("Net.Dns.AutoHint") } }
                 .Concat(all.Where(r => r.Category == "dns").OrderBy(r => r.Tweak.Id).Select(r => new DnsOption
                 {

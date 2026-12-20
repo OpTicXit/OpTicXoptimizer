@@ -63,6 +63,29 @@ namespace OpTicX.Engine.Tests
             Assert.True(File.Exists(Path.Combine(staging, "OpTicX.Cli.exe")));
         }
 
+        [Fact] public void Stage_RemovesOlderVersionFolders()
+        {
+            Directory.CreateDirectory(Path.Combine(Root, "0.2.9", "runner"));
+            Publish();
+            Stage();
+            Assert.Equal(new[] { VersionDir }, Directory.GetDirectories(Root));
+        }
+
+        [Fact] public void CleanOld_RemovesUpdatesAndOldInstall_ButKeepsOldWhenTheNewIsMissing()
+        {
+            var install = Path.Combine(_dir, "app");
+            Directory.CreateDirectory(Path.Combine(Root, "0.2.9", "runner"));
+            Directory.CreateDirectory(install + ".old");
+            UpdateInstaller.CleanOld(Root, install);
+            Assert.Empty(Directory.GetDirectories(Root));
+            Assert.True(Directory.Exists(install + ".old")); // no new exe yet: the old copy is the only good one
+
+            Directory.CreateDirectory(install);
+            File.WriteAllText(Path.Combine(install, "OpTicXoptimizer.exe"), "x");
+            UpdateInstaller.CleanOld(Root, install);
+            Assert.False(Directory.Exists(install + ".old"));
+        }
+
         [Fact] public void Stage_SecuresUpdatesFolderFirst()
         {
             Publish();

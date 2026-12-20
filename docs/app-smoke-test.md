@@ -379,3 +379,10 @@ Antes: punto de restauración, y otro ratón o teclado a mano por si el que prue
 5. **Ajustes:** apagar «Animaciones» quita las transiciones; apagar «Avisos emergentes» quita los avisos salvo los errores.
 6. **Narrador** (Win+Ctrl+Enter): en Inicio lee el valor de los anillos; en el Catálogo, el riesgo y el estado; los avisos se leen al salir.
 7. **Diagnóstico:** con Discord o Steam abiertos aparece «Superposiciones abiertas» con dónde apagar cada una.
+
+## 33. BIOS real, registro revisado y actualización limpia (0.9.9)
+1. **BIOS en un HP, Lenovo o Dell:** la tarjeta de la placa dice cuántos ajustes publica el fabricante. Las filas que están en la lista muestran «En tu BIOS se llama…»; las que no, «No está en tu BIOS». La virtualización y el arranque seguro nunca salen como «No está».
+2. **BIOS en un portátil de otra marca:** solo arranque, arranque seguro, virtualización y versión salen como disponibles; el resto, «Tu portátil suele ocultarlo». El modo de arranque no sale «—».
+3. **Botón «Hacer lo parecido desde Windows»:** en Estados C o ASPM abre el Catálogo con el ajuste buscado.
+4. **Catálogo:** las cinco opciones retiradas solo aparecen si están aplicadas y solo se deshacen. «Cerrar rápido las apps colgadas al apagar» pide confirmación (riesgo alto). La página Red no muestra Nagle ni fichas informativas.
+5. **Actualizar desde 0.9.8:** la ventana de novedades sale una vez con lo de 0.9.9. A los pocos segundos, `C:\ProgramData\OpTicXoptimizer\updates` queda vacía y no hay `OpTicXoptimizer.old` junto a la carpeta de instalación.

@@ -33,6 +33,11 @@ namespace OpTicX.App.ViewModels
         internal Action<BiosItemRow> DoneChanged;
         public bool Done { get => done; set { if (Set(ref done, value)) DoneChanged?.Invoke(this); } } // the user's own checklist; OpTicX cannot read these settings
         public bool HasGuide => Id == "xmp-expo";
+        // "In your BIOS it is called «X» and is set to «Y»." when the maker's list has it.
+        public string Found { get; set; } = "";
+        public bool HasFound => Found.Length > 0;
+        public string WindowsId { get; set; }
+        public bool HasWindows => WindowsId != null;
     }
 
     /// <summary>BIOS page: reads the board and firmware, explains the settings that matter. The only action is a confirmed restart into the firmware.</summary>
@@ -56,13 +61,14 @@ namespace OpTicX.App.ViewModels
         IReadOnlyList<BiosItemRow> items = new BiosItemRow[0];
 
         public BiosViewModel(IFirmwareSource firmware, IHardwareSource hardware, OverclockContent overclock, BiosContent content, ICommandRunner commands,
-            Func<string, bool> confirm, Action openOverclock, Localizer loc, Action<string> toast, Func<DateTime> today)
+            Func<string, bool> confirm, Action openOverclock, Localizer loc, Action<string> toast, Func<DateTime> today, Action<string> openCatalogItem = null)
         {
             this.firmware = firmware; this.hardware = hardware; this.overclock = overclock ?? OverclockContent.Empty; this.content = content ?? BiosContent.Empty;
             this.commands = commands; this.confirm = confirm; this.loc = loc; this.toast = toast; this.today = today ?? (() => DateTime.Today);
             ui = SynchronizationContext.Current;
             RebootToFirmware = new RelayCommand(_ => Reboot(), _ => CanReboot);
             OpenGuide = new RelayCommand(_ => openOverclock?.Invoke());
+            OpenWindows = new RelayCommand(id => openCatalogItem?.Invoke(id as string), id => openCatalogItem != null && id is string);
             SetCategory = new RelayCommand(c => { category = (string)c; Raise(nameof(Category)); Filter(); });
             loc.LanguageChanged += (s, e) => { Raise(nameof(Categories)); Render(); };
             Load();
@@ -94,6 +100,10 @@ namespace OpTicX.App.ViewModels
 
         public RelayCommand RebootToFirmware { get; }
         public ICommand OpenGuide { get; }
+        public ICommand OpenWindows { get; }
+        // Where the row states come from: the maker's own list, or general knowledge.
+        public string ListText => info?.Settings != null ? string.Format(loc.Text("Bios.List.Read"), info.Settings.Count)
+            : hw?.IsLaptop == true ? loc.Text("Bios.List.LaptopNone") : loc.Text("Bios.List.None");
         public Task LoadTask { get; private set; }
         public bool IsLoading { get => loading; private set => Set(ref loading, value); }
         public FirmwareInfo Info { get => info; private set { if (Set(ref info, value)) RaiseInfo(); } }
@@ -114,7 +124,7 @@ namespace OpTicX.App.ViewModels
 
         void RaiseInfo()
         {
-            foreach (var p in new[] { nameof(Board), nameof(Bios), nameof(BiosDate), nameof(BootMode), nameof(SecureBoot), nameof(CanReboot) }) Raise(p);
+            foreach (var p in new[] { nameof(Board), nameof(Bios), nameof(BiosDate), nameof(BootMode), nameof(SecureBoot), nameof(CanReboot), nameof(ListText) }) Raise(p);
             RebootToFirmware?.RaiseCanExecuteChanged(); // RelayCommand is not hooked to CommandManager
         }
 
@@ -143,11 +153,14 @@ namespace OpTicX.App.ViewModels
             var now = today();
             all = content.Items.Select(i =>
             {
-                var st = BiosRules.StateOf(i.Id, info, ram, now, hw);
+                var v = BiosRules.Judge(i, info, ram, now, hw);
+                var st = v.State;
                 return new BiosItemRow
                 {
                     Id = i.Id, Name = loc.Pick(i.Name), What = loc.Pick(i.What), Advice = loc.Pick(i.Advice), Where = loc.Pick(i.Where),
-                    State = st, StateText = loc.Text("Bios.State." + st), Category = i.Category, Risk = i.Risk, Done = done.Contains(i.Id), DoneChanged = MarkDone,
+                    Found = v.Setting == null ? "" : string.IsNullOrEmpty(v.Value) ? string.Format(loc.Text("Bios.Found.Name"), v.Setting) : string.Format(loc.Text("Bios.Found"), v.Setting, v.Value),
+                    WindowsId = i.Windows,
+                    State = st, StateText = loc.Text(v.Reason != null ? "Bios.Reason." + v.Reason : "Bios.State." + st), Category = i.Category, Risk = i.Risk, Done = done.Contains(i.Id), DoneChanged = MarkDone,
                     Benefit = i.Benefit == null ? "" : loc.Pick(i.Benefit), Cons = i.Cons == null ? "" : loc.Pick(i.Cons), Back = i.Back == null ? "" : loc.Pick(i.Back),
                 };
             }).OrderBy(r => BiosRules.Rank(r.State)).ToList(); // stable: same-state items keep the file's order

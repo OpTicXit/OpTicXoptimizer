@@ -1,0 +1,14 @@
+id: mmcss-myths-info
+group: mmcss-myths-info
+since: "0.9.8"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Ajustes del programador multimedia que no hacen nada", en: "Multimedia scheduler settings that do nothing" }
+does:     { es: "Muchas guías cambian «GPU Priority», «SFIO Priority» o ponen «SystemResponsiveness» a 0. Según Microsoft, los dos primeros no se usan, y cualquier valor de SystemResponsiveness por debajo de 10 vuelve a 20, el de fábrica. Con la categoría «High», «Priority» se trata siempre como 2. OpTicX no los aplica.", en: "Many guides change 'GPU Priority', 'SFIO Priority' or set 'SystemResponsiveness' to 0. According to Microsoft the first two are not used, and any SystemResponsiveness value below 10 goes back to 20, the default. With the 'High' category, 'Priority' is always treated as 2. OpTicX does not apply them." }
+benefit:  { es: "Sabes qué ajustes del programador multimedia no hace falta tocar.", en: "You know which multimedia scheduler settings you do not need to touch." }
+tradeoff: { es: "Ninguno: es solo información, OpTicX no cambia nada.", en: "None: it is information only, OpTicX changes nothing." }
+type: info
+evidence: { status: pending, notes: "documentado" }
+sources: ["https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service"]

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Management;
 using OpTicX.Engine.SystemAccess;
@@ -13,6 +14,9 @@ namespace OpTicX.Engine.Hardware
         public bool? Uefi, SecureBoot, Virtualization;
         // Deeper reads for the BIOS page: ECC memory, USB-C ports, Intel AMT (vPro) and Modern Standby (S0ix).
         public bool? Ecc, TypeC, Amt, ModernStandby;
+        // Setting name -> current value, as the board maker's WMI lists them (HP, Lenovo, Dell). null = the maker publishes no list.
+        // The list can leave out settings the menu does show, so a missing name is not proof on its own.
+        public IReadOnlyDictionary<string, string> Settings;
 
         // WMI CIM_DATETIME: the first 8 characters are yyyyMMdd.
         public static DateTime? ParseWmiDate(string s)
@@ -48,7 +52,48 @@ namespace OpTicX.Engine.Hardware
             f.Amt = Any("SELECT Name FROM Win32_PnPEntity WHERE Name LIKE '%Active Management%'");
             f.ModernStandby = AoAc();
             ReadFlags(f);
+            if (f.Uefi == null) f.Uefi = FirmwareType(); // some Windows builds no longer write PEFirmwareType
+            f.Settings = MakerSettings();
             return f;
+        }
+
+        // Read-only lists; each needs admin rights, which the app has.
+        static IReadOnlyDictionary<string, string> MakerSettings()
+        {
+            var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            void Add(string name, string value) { name = name?.Trim(); if (!string.IsNullOrEmpty(name) && !d.ContainsKey(name)) d[name] = value?.Trim() ?? ""; }
+            All(@"root\HP\InstrumentedBIOS", "SELECT Name, CurrentValue FROM HP_BIOSSetting", o => Add(o["Name"] as string, o["CurrentValue"] as string));
+            // Lenovo: "Name,Value" (some add ";[Optional:...]").
+            All(@"root\WMI", "SELECT CurrentSetting FROM Lenovo_BiosSetting", o =>
+            {
+                var s = (o["CurrentSetting"] as string ?? "").Split(';')[0];
+                var i = s.IndexOf(',');
+                if (i > 0) Add(s.Substring(0, i), s.Substring(i + 1));
+            });
+            All(@"root\dcim\sysman\biosattributes", "SELECT AttributeName, CurrentValue FROM EnumerationAttribute", o =>
+                Add(o["AttributeName"] as string, o["CurrentValue"] is string[] v && v.Length > 0 ? v[0] : o["CurrentValue"] as string));
+            return d.Count == 0 ? null : d;
+        }
+
+        static void All(string scope, string query, Action<ManagementBaseObject> read)
+        {
+            try
+            {
+                using (var s = new ManagementObjectSearcher(scope, query))
+                using (var r = s.Get())
+                    foreach (ManagementBaseObject o in r) using (o) try { read(o); } catch (Exception) { }
+            }
+            catch (Exception) { } // namespace or class missing: this maker
+        }
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        static extern bool GetFirmwareType(out int type);
+
+        // 1 = BIOS (legacy), 2 = UEFI.
+        static bool? FirmwareType()
+        {
+            try { return GetFirmwareType(out var t) ? t == 2 ? true : t == 1 ? false : (bool?)null : null; }
+            catch (Exception) { return null; }
         }
 
         [System.Runtime.InteropServices.DllImport("powrprof.dll")]

@@ -1,5 +1,7 @@
 # 2. Competitivo
 
+> **Cambio del 20/12/2026 (revisión del registro):** se retiran las opciones que, según la documentación de Microsoft, no hacen nada o pueden perder datos: la prioridad del programa activo (en Windows de escritorio el valor de fábrica ya equivale a 0x26), la resolución del temporizador para todo el sistema y el algoritmo de Nagle (TCPNoDelay por tarjeta no está documentado). Quien las tenga aplicadas puede deshacerlas en el Catálogo. Detalle en [Comparativa](README.md).
+
 [← Seguro](1-seguro.md) · [Comparativa](README.md) · Siguiente: [Extremo →](3-extremo.md)
 
 **Para quién:** un PC gaming que también se usa para navegar, estudiar o trabajar.
@@ -18,8 +20,6 @@ Origen: **D** = ya en el diseño · **C** = ya en el catálogo · **M** = visto 
 | Ahorro de energía de CPU | Núcleos siempre despiertos (sin *core parking*). | Más consumo y temperatura en reposo. **Aviso en portátiles.** | Medio | D |
 | Ahorro de energía USB y PCIe | Sin suspensión selectiva USB ni ahorro de enlace PCIe. Evita cortes de ratón, teclado o mando. | Más consumo. **Aviso en portátiles.** | Bajo | D |
 | Ahorro de energía de red | La tarjeta de red no entra en ahorro. | Más consumo. **Aviso en portátiles.** | Bajo | D |
-| Prioridad del programa activo | `Win32PrioritySeparation=0x26`: más tiempo de CPU para la ventana activa (el juego). | Descargas y otras tareas de fondo van algo más lentas mientras juegas. | Bajo | D |
-| Resolución del temporizador | `GlobalTimerResolutionRequests=1`: en Windows 11, el temporizador fino que pide un juego vuelve a valer para todo el sistema. | Algo más de consumo. | Bajo | D, M |
 | Opciones de energía ocultas, visibles | Muestra en "Opciones de energía → Configuración avanzada" **todos** los ajustes que Windows esconde (atributo `Attributes=2`, como `powercfg -attributes … -ATTRIB_HIDE`). Solo cambia la visibilidad, no los valores. Detalle en [Energía avanzada](energia-avanzada.md). | Nada. Esa ventana tiene más opciones. | Bajo | N |
 | Ajustes de energía avanzados (seleccionados) | Configura solo los que importan para jugar (ver la lista en [Energía avanzada](energia-avanzada.md#ajustes-que-configuran-los-perfiles)): preferencia de rendimiento del procesador, USB 3 sin ahorro de enlace, hubs USB sin suspensión. **En portátiles solo se tocan los valores "enchufado"**; los de batería quedan como estaban. | Más consumo y temperatura. **Aviso en portátiles.** | Bajo–medio | N |
 | Hibernación | `powercfg /h off`: libera varios GB de disco. | Hibernar y el **inicio rápido**. **Aviso en portátiles.** | Bajo | M |

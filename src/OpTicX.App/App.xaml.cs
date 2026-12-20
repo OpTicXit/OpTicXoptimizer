@@ -96,6 +96,10 @@ namespace OpTicX.App
                         shown = true; // the first time only, also when it started hidden: these talk to the user
                         if (await vm.RunImportantUpdateAsync()) return; // Windows restarts in a few seconds
                         vm.OnStartupArgs(e.Args);
+                        // The previous version goes once the runner that started us has exited.
+                        if (e.Args.Contains(OpTicX.Engine.Update.SelfUpdate.AfterUpdateArg))
+                            _ = System.Threading.Tasks.Task.Delay(5000).ContinueWith(_ => OpTicX.Engine.Update.UpdateInstaller.CleanOld(
+                                OpTicX.Engine.Update.UpdateInstaller.DefaultUpdatesRoot, OpTicX.Engine.Install.Installer.CreateDefault().TargetDir));
                         var updates = vm.Updates;
                         _ = System.Threading.Tasks.Task.Delay(3000).ContinueWith(_ => updates.CheckAsync(true), System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
                     }

@@ -88,7 +88,7 @@ namespace OpTicX.Engine.Update
             }
             Log("self-update | ok");
             try { Directory.Delete(Old, true); } catch { }
-            // The version folder also holds the running runner; what cannot go now is removed by the next Stage.
+            // The version folder also holds the running runner; what cannot go now the new app removes on its first start (UpdateInstaller.CleanOld).
             try { Directory.Delete(Path.GetDirectoryName(stagingFull), true); } catch { }
             Launch(AfterUpdateArg);
             return 0;

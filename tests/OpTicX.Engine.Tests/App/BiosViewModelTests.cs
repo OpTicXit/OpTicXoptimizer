@@ -33,6 +33,24 @@ public class BiosViewModelTests
         return vm;
     }
 
+    [Fact] public async System.Threading.Tasks.Task Bios_RowsShowTheMakersNameAndValue()
+    {
+        var vm = await Make(new FirmwareInfo { Uefi = true, Settings = new Dictionary<string, string> { ["Secure Boot"] = "Disable", ["XMP Profile"] = "Disabled" } });
+        Assert.Equal("Bios.List.Read", vm.ListText); // the test localizer has no strings: keys come back
+        var content = new BiosContent { Items = new List<BiosItem> { new BiosItem { Id = "xmp-expo", Name = T("x"), What = T("w"), Advice = T("a"), Where = T("x"), Match = "XMP", Windows = "cpu-idle-off" },
+                                                                   new BiosItem { Id = "aspm", Name = T("p"), What = T("w"), Advice = T("a"), Where = T("x"), Match = "ASPM" } } };
+        System.Threading.SynchronizationContext.SetSynchronizationContext(null);
+        string opened = null;
+        var vm2 = new BiosViewModel(new FakeFw { Info = new FirmwareInfo { Settings = new Dictionary<string, string> { ["XMP Profile"] = "Disabled" } } }, new NoHw(), null, content, run, q => true, null, Loc(), toasts.Add, () => new DateTime(2026, 12, 7), id => opened = id);
+        Assert.True(await vm2.LoadTask.InTime());
+        var xmp = vm2.Items.Single(i => i.Id == "xmp-expo");
+        Assert.Equal("Bios.Found", xmp.Found);
+        Assert.True(xmp.HasWindows);
+        vm2.OpenWindows.Execute(xmp.WindowsId); Assert.Equal("cpu-idle-off", opened);
+        Assert.Equal(BiosState.NotApplicable, vm2.Items.Single(i => i.Id == "aspm").State);
+        Assert.False(vm2.Items.Single(i => i.Id == "aspm").HasFound);
+    }
+
     string[] Calls() => run.Calls.Select(c => c.Key + "|" + c.Value).ToArray();
 
     [Fact] public async System.Threading.Tasks.Task Bios_SearchAndDone_AreKept()

@@ -1,0 +1,14 @@
+id: timer-resolution-info
+group: timer-resolution-info
+since: "0.9.8"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Resolución del temporizador", en: "Timer resolution" }
+does:     { es: "Desde Windows 10 2004, cada programa pide su propia resolución del temporizador y no afecta a los demás; desde Windows 11, un programa minimizado o tapado no la tiene garantizada. Los juegos que la necesitan ya la piden. Forzarla para todo el sistema gasta más batería y no da FPS. OpTicX no lo hace.", en: "Since Windows 10 2004 each program asks for its own timer resolution and does not affect the others; since Windows 11 a minimised or hidden program is not guaranteed it. Games that need it already ask for it. Forcing it for the whole system uses more battery and gives no FPS. OpTicX does not do it." }
+benefit:  { es: "Entiendes por qué los juegos ya piden la resolución que necesitan.", en: "You understand why games already ask for the resolution they need." }
+tradeoff: { es: "Ninguno: es solo información, OpTicX no cambia nada.", en: "None: it is information only, OpTicX changes nothing." }
+type: info
+evidence: { status: pending, notes: "documentado" }
+sources: ["https://learn.microsoft.com/windows/win32/api/timeapi/nf-timeapi-timebeginperiod"]

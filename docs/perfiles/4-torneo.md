@@ -37,7 +37,7 @@ Origen: **M** = visto en MiniOS · **N** = nuevo (propuesta).
   - Lo que más se nota es **menos variación** (*jitter*): el movimiento es más uniforme.
   - El retraso total (juego + render + monitor) suele ser de 10–30 ms, así que también cuentan los FPS, NVIDIA Reflex / AMD Anti-Lag y los Hz del monitor.
 
-**Qué añade Torneo para esto** (Competitivo ya trae sin ahorro de energía USB/PCIe, sin *core parking*, temporizador y ratón 1:1):
+**Qué añade Torneo para esto** (Competitivo ya trae sin ahorro de energía USB/PCIe, sin *core parking* y ratón 1:1):
 
 | Grupo | Qué hace | Qué pierdes | Riesgo | Origen |
 |---|---|---|---|---|

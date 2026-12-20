@@ -12,5 +12,5 @@ tradeoff: { es: "Un submenú puede abrirse sin querer al pasar el ratón.", en: 
 type: toggle
 changes:
   - registry: { path: 'HKCU\Control Panel\Desktop', name: MenuShowDelay, kind: string, applied: '50', default: '400' }
-evidence: { status: pending, notes: "" }
+evidence: { status: pending, notes: "solo sensación de escritorio, no FPS. " }
 sources: ["https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfoa"]

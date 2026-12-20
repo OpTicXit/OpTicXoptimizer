@@ -1,11 +1,12 @@
 id: mmcss-games
 group: mmcss-games
 category: gaming
-profiles: [seguro, competitivo, extremo, torneo, hardcore]
+profiles: []
 risk: low
+conditions: [undo-only]
 windows: { min: 19045 }
 name:     { es: "Más prioridad para los juegos (MMCSS)", en: "Higher priority for games (MMCSS)" }
-does:     { es: "Da más prioridad de CPU y de disco a los juegos en el programador multimedia de Windows.", en: "Gives games more CPU and disk priority in the Windows multimedia scheduler." }
+does:     { es: "Retirada: según Microsoft, «SFIO Priority» no se usa y «Priority» se ignora con la categoría High; la parte útil está ahora en «Prioridad alta para los hilos de juego registrados en MMCSS». Si la aplicaste antes, aquí puedes deshacerla. Da más prioridad de CPU y de disco a los juegos en el programador multimedia de Windows.", en: "Withdrawn: according to Microsoft, 'SFIO Priority' is not used and 'Priority' is ignored with the High category; the useful part is now in 'High priority for game threads registered with MMCSS'. If you applied it before, you can undo it here. Gives games more CPU and disk priority in the Windows multimedia scheduler." }
 benefit:  { es: "El juego espera menos cuando otros programas usan el procesador.", en: "The game waits less when other programs use the processor." }
 tradeoff: { es: "No pierdes nada visible.", en: "You lose nothing visible." }
 type: toggle

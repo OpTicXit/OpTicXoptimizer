@@ -229,6 +229,14 @@ namespace OpTicX.App.ViewModels
             return null;
         }
 
+        // Shows one catalog item: its name in the search box.
+        void OpenCatalogItem(string id)
+        {
+            var row = Catalog?.Rows.FirstOrDefault(r => r.Tweak.Id == id);
+            if (row == null) return;
+            Catalog.Search = row.Name; Catalog.Filter = CatalogFilter.All; CurrentPage = Page.Catalog;
+        }
+
         // Start-up arguments from the self-update hand-off.
         public void OnStartupArgs(string[] args)
         {
@@ -472,7 +480,7 @@ namespace OpTicX.App.ViewModels
                     Context.Commands, t => Toast?.Invoke(t)))
             : currentPage == Page.Monitor && IsLoaded ? monitor ?? (monitor = new MonitorViewModel(live ?? (live = liveFactory()), () => Context.System?.TotalRamBytes ?? 0, Localizer))
             : currentPage == Page.Bios && IsLoaded ? bios ?? (bios = new BiosViewModel(Context.Firmware, Context.Hardware, Context.OverclockContent, Context.BiosContent, Context.Commands,
-                    confirm, () => Navigate.Execute(Page.Overclock), Localizer, t => Toast?.Invoke(t), null) { DoneFile = userDir == null ? null : System.IO.Path.Combine(userDir, "bios-done.txt") })
+                    confirm, () => Navigate.Execute(Page.Overclock), Localizer, t => Toast?.Invoke(t), null, OpenCatalogItem) { DoneFile = userDir == null ? null : System.IO.Path.Combine(userDir, "bios-done.txt") })
             : currentPage == Page.Mouse && IsLoaded ? mouse ?? (mouse = new MouseTestViewModel(Localizer, s => Context?.Log?.Invoke(s)))
             : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer, null, Analysis, confirm))
             : currentPage == Page.Drivers && IsLoaded && Context.DriverStore != null && Context.DriverNotes != null && Context.DriverCleaner != null

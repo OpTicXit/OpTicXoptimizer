@@ -91,9 +91,6 @@ groups:
   mpo:
     page: review
     text: { es: "MPO (superposiciones de varios planos): en portátiles, algo más de consumo con vídeo", en: "MPO (multiplane overlays): on laptops, slightly higher power use with video" }
-  mmcss-games:
-    page: review
-    text: { es: "Prioridad de los juegos (MMCSS): no pierdes nada visible", en: "Game priority (MMCSS): you lose nothing visible" }
   system-responsiveness:
     page: review
     text: { es: "Reserva para tareas de fondo: el audio o el streaming de fondo puede ir algo peor", en: "Background task reserve: background audio or streaming may run slightly worse" }
@@ -133,12 +130,6 @@ groups:
   cpu-boost:
     page: review
     text: { es: "Preferencia de rendimiento del procesador: más consumo y temperatura (solo con el plan OpTicX); en portátil, solo cambia con el cargador (la batería no se toca)", en: "Processor performance preference: higher power use and temperature (OpTicX plan only); on a laptop, only plugged-in values change (battery untouched)" }
-  foreground-priority:
-    page: review
-    text: { es: "Prioridad del programa activo: las tareas de fondo van algo más lentas", en: "Active program priority: background tasks run somewhat slower" }
-  timer-resolution:
-    page: review
-    text: { es: "Resolución del temporizador: algo más de consumo", en: "Timer resolution: slightly higher power use" }
   power-hidden:
     page: review
     text: { es: "Opciones de energía ocultas: no pierdes nada", en: "Hidden power options: you lose nothing" }
@@ -172,9 +163,6 @@ groups:
   sysmain:
     page: review
     text: { es: "SysMain (Superfetch): en discos duros o con poca RAM, las apps tardan más en abrir", en: "SysMain (Superfetch): on hard drives or with little RAM, apps take longer to open" }
-  fast-shutdown:
-    page: review
-    text: { es: "Cierre rápido al apagar: las apps con trabajo sin guardar se cierran sin preguntar", en: "Fast shutdown: apps with unsaved work are closed without asking" }
   fth-off:
     page: review
     text: { es: "Sin Fault Tolerant Heap: un programa que falla a menudo ya no recibe parches automáticos de memoria", en: "No Fault Tolerant Heap: a program that crashes often no longer gets automatic memory workarounds" }

@@ -1,0 +1,14 @@
+id: shutdown-timeouts-info
+group: shutdown-timeouts-info
+since: "0.9.8"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Tiempos de espera al apagar", en: "Shutdown wait times" }
+does:     { es: "WaitToKillServiceTimeout ya es de unos 5 segundos en Windows 10 y 11. Bajarlo más puede cortar servicios antes de que guarden. AutoEndTasks cierra los programas sin preguntarte si quieres guardar. OpTicX no los aplica desde los perfiles.", en: "WaitToKillServiceTimeout is already about 5 seconds on Windows 10 and 11. Lowering it further can stop services before they save. AutoEndTasks closes programs without asking whether to save. OpTicX does not apply them from profiles." }
+benefit:  { es: "Evitas perder trabajo sin guardar al apagar.", en: "You avoid losing unsaved work at shutdown." }
+tradeoff: { es: "Ninguno: es solo información, OpTicX no cambia nada.", en: "None: it is information only, OpTicX changes nothing." }
+type: info
+evidence: { status: pending, notes: "5000 leído en E3; confirmar en instalación limpia" }
+sources: ["https://learn.microsoft.com/windows/win32/shutdown/shutdown-changes-for-windows-vista"]

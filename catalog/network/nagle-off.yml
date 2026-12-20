@@ -1,11 +1,12 @@
 id: nagle-off
 group: small-extras
 category: network
-profiles: [competitivo, extremo, torneo, hardcore]
+profiles: []
 risk: low
+conditions: [undo-only]
 windows: { min: 19045 }
 name:     { es: "Desactivar el algoritmo de Nagle", en: "Turn off Nagle's algorithm" }
-does:     { es: "Hace que Windows envíe cada paquete TCP al momento y confirme cada uno recibido, en vez de agruparlos. Se aplica en cada tarjeta de red con dirección. Puede bajar algo el retardo en juegos antiguos; la mayoría de juegos actuales ya lo hacen por su cuenta.", en: "Makes Windows send each TCP packet right away and acknowledge each one it receives, instead of batching them. It is set on every network adapter that has an address. It may lower lag a little in older games; most current games already do this themselves." }
+does:     { es: "Retirada: TCPNoDelay por tarjeta de red no está documentado para Windows actual; la parte documentada está ahora en «Confirmar al instante los paquetes TCP». Si la aplicaste antes, aquí puedes deshacerla. Hace que Windows envíe cada paquete TCP al momento y confirme cada uno recibido, en vez de agruparlos. Se aplica en cada tarjeta de red con dirección. Puede bajar algo el retardo en juegos antiguos; la mayoría de juegos actuales ya lo hacen por su cuenta.", en: "Withdrawn: per-adapter TCPNoDelay is not documented for current Windows; the documented part is now in 'Acknowledge TCP packets at once'. If you applied it before, you can undo it here. Makes Windows send each TCP packet right away and acknowledge each one it receives, instead of batching them. It is set on every network adapter that has an address. It may lower lag a little in older games; most current games already do this themselves." }
 benefit:  { es: "Puede bajar algo el retardo en juegos antiguos que usan TCP.", en: "Can slightly lower delay in older games that use TCP." }
 tradeoff: { es: "Más paquetes pequeños en la red; en descargas grandes no ganas nada. Un adaptador que conectes después no lo recibe hasta que vuelvas a aplicarlo.", en: "More small packets on the network; large downloads gain nothing. An adapter you connect later doesn't get it until you apply it again." }
 type: toggle

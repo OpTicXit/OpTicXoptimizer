@@ -1,0 +1,16 @@
+id: mmcss-games-category
+group: mmcss-games
+since: "0.9.8"
+category: gaming
+profiles: []
+risk: medium
+windows: { min: 19045 }
+name:     { es: "Prioridad alta para los hilos de juego registrados en MMCSS", en: "High priority for game threads registered with MMCSS" }
+does:     { es: "Pone la categoría «High» en la tarea «Games» del programador multimedia de Windows. Solo afecta a juegos que registran sus hilos en esa tarea, que son pocos; en el resto no cambia nada.", en: "Sets the 'High' category on the 'Games' task of the Windows multimedia scheduler. It only affects games that register their threads with that task, which are few; for the rest nothing changes." }
+benefit:  { es: "En los juegos que la usan, sus hilos ganan al resto de programas cuando el procesador va justo.", en: "In games that use it, their threads win over other programs when the processor is busy." }
+tradeoff: { es: "Microsoft pensó esta categoría para audio profesional: puede quitar tiempo al sonido o al sistema y causar chasquidos.", en: "Microsoft designed this category for pro audio: it can take time from sound or the system and cause crackles." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games', name: 'Scheduling Category', kind: string, applied: High, default: Medium }
+evidence: { status: pending, notes: "medir 1% bajo y cortes de audio en un juego que use AvSetMmThreadCharacteristics(\"Games\")" }
+sources: ["https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service"]

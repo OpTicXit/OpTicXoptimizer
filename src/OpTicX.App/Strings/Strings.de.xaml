@@ -647,6 +647,14 @@
     <sys:String x:Key="Bios.State.Unknown">Nicht feststellbar</sys:String>
     <sys:String x:Key="Bios.State.Available">Möglich</sys:String>
     <sys:String x:Key="Bios.State.NotApplicable">Nicht bei deinem PC</sys:String>
+    <sys:String x:Key="Bios.Reason.NotListed">Nicht in deinem BIOS</sys:String>
+    <sys:String x:Key="Bios.Reason.LaptopHidden">Laptops verstecken es meist</sys:String>
+    <sys:String x:Key="Bios.Found">In deinem BIOS heißt es „{0}“ und steht auf „{1}“.</sys:String>
+    <sys:String x:Key="Bios.Found.Name">In deinem BIOS heißt es „{0}“.</sys:String>
+    <sys:String x:Key="Bios.List.Read">Dein Hersteller veröffentlicht die Liste der Einstellungen dieses BIOS ({0}). Was nicht darin steht, ist als „Nicht in deinem BIOS“ markiert.</sys:String>
+    <sys:String x:Key="Bios.List.LaptopNone">Dein Hersteller veröffentlicht keine Liste der BIOS-Einstellungen. Laptops behalten meist nur das Nötigste, der Rest ist als „Laptops verstecken es meist“ markiert.</sys:String>
+    <sys:String x:Key="Bios.List.None">Dein Hersteller veröffentlicht keine Liste der BIOS-Einstellungen: Namen und Menüs können auf deinem Board abweichen.</sys:String>
+    <sys:String x:Key="Bios.Windows">Das Ähnliche in Windows erledigen</sys:String>
     <sys:String x:Key="Bios.Guide">Anleitung ansehen</sys:String>
     <sys:String x:Key="Bios.Where">Wo:</sys:String>
     <sys:String x:Key="Cat.FilterNew">Neu</sys:String>
@@ -1004,7 +1012,9 @@
     <sys:String x:Key="News.Close">Verstanden</sys:String>
     <sys:String x:Key="News.Open">Auf GitHub ansehen</sys:String>
     <sys:String x:Key="News.Never">Nicht mehr anzeigen</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|App-Einstellungen|Öffne OpTicX bei der Anmeldung, behalte es beim Schließen neben der Uhr oder schalte seine Hardwarebeschleunigung aus.&#10;hardware|USB-Hz|Lass Windows deinen USB-Controller, deine Maus oder Tastatur öfter abfragen. Kein weiteres Programm nötig, und jede Änderung kehrt von selbst zurück, wenn du sie nicht behältst.&#10;hardware|Grafik|Erkennt deine Karte, integriert oder dediziert, und zeigt nur die Einstellungen deiner Marke. Bei NVIDIA ändert es auch die des Treibers selbst.&#10;new|Grenze finden|OpTicX testet Prozessor und Grafikkarte deines PCs und behält, was ohne Fehler schneller läuft.&#10;new|FPS-Messer|Misst dein Spiel vor und nach einer Änderung und sagt, ob es geholfen hat.&#10;new|Aufnehmen und streamen|Zeigt, wo OBS Bilder verliert, und bereitet den PC mit dem Live-Modus vor.&#10;new|Treiberlatenz|Findet, welcher Treiber Ruckler oder Knacken im Ton verursacht.&#10;improved|Energie|Jetzt in Tabs, und jede Einstellung sagt, ob sie passt oder besser sein kann.&#10;improved|Katalog|59 neue Einträge außerhalb der Profile. Was nur zum Lesen ist, steht unter 'Anleitungen'.&#10;bios|BIOS|17 weitere Einstellungen erklärt, auch die, die man besser nicht anfasst.</sys:String>
+    <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
+    <sys:String x:Key="News.ForVersion">0.9.9</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Echte BIOS-Seite|Liest die Einstellungsliste, die dein Board-Hersteller veröffentlicht, und zeigt, was dein BIOS hat, mit Name und Wert.&#10;improved|Laptops|Ohne Herstellerliste gilt nur das Nötigste als verfügbar; der Rest erscheint als „Laptops verstecken es meist“.&#10;new|Über Windows erledigen|Einige BIOS-Einstellungen haben einen Knopf zur ähnlichen Windows-Einstellung, mit Rückgängig.&#10;improved|Registry geprüft|Fünf Optionen, die laut Microsoft nichts tun oder Daten verlieren können, verlassen die Profile. Du kannst sie im Katalog rückgängig machen.&#10;new|Neue Optionen|MMCSS-Priorität, sofortiges TCP, Datenzähler und Tastenwiederholung, nur von Hand, und sieben Einträge, die Mythen erklären.&#10;improved|Updates|Beim Aktualisieren werden die Dateien der vorherigen Version gelöscht.&#10;improved|Defender und Store|Kein Profil schaltet Defender aus oder macht Store, Xbox, Game Pass oder Anticheats kaputt.&#10;new|FPS-Messer|0,1 % Tief, p95, p99 und ein Vergleich mit den Hz deines Bildschirms.</sys:String>
     <sys:String x:Key="News.Tag.new">NEU</sys:String>
     <sys:String x:Key="News.Tag.improved">VERBESSERT</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
