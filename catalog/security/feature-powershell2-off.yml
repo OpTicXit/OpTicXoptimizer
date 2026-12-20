@@ -1,0 +1,16 @@
+id: feature-powershell2-off
+group: feature-powershell2
+since: "0.9.8"
+category: security
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar PowerShell 2.0", en: "Turn off PowerShell 2.0" }
+does:     { es: "Apaga la versión antigua de PowerShell, que Microsoft dejó de usar. La versión actual sigue funcionando igual. En Windows que ya no la traen, no aparece.", en: "Turns off the old version of PowerShell, which Microsoft retired. The current version keeps working the same. On Windows builds without it, it does not appear." }
+benefit:  { es: "Más seguridad: un programa malicioso no puede usar la versión antigua para saltarse las protecciones de la actual. No da más FPS.", en: "More security: malware can't use the old version to get around the protections of the current one. It gives no extra FPS." }
+tradeoff: { es: "Algún script o programa muy antiguo que exija PowerShell 2.0 dejará de funcionar. Puede pedir reiniciar.", en: "A very old script or program that requires PowerShell 2.0 stops working. It may ask for a restart." }
+type: toggle
+changes:
+  - optional-feature: { name: MicrosoftWindowsPowerShellV2Root, applied: disabled, default: enabled }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-hardware/manufacture/desktop/enable-or-disable-windows-features-using-dism"]

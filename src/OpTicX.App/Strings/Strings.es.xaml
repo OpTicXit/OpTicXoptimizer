@@ -348,6 +348,7 @@
     <sys:String x:Key="Overclock.RamIssue.BelowPartNumber">Por su número de pieza, tus módulos admiten {0} MT/s, pero van a {1} MT/s.</sys:String>
     <sys:String x:Key="Overclock.RamIssue.MixedModules">Hay módulos de distinto tamaño o velocidad: todos irán a la velocidad del más lento.</sys:String>
     <sys:String x:Key="Overclock.RamIssue.SingleChannelDesktop">Solo hay un módulo: sin doble canal la RAM rinde menos. Dos módulos iguales lo mejoran.</sys:String>
+    <sys:String x:Key="Overclock.RamIssue.SameChannel">Los dos módulos de RAM están en el mismo canal, así que solo uno trabaja a la vez y la RAM rinde casi la mitad. Mira el manual de la placa: casi siempre van en la 2.ª y la 4.ª ranura.</sys:String>
     <sys:String x:Key="Overclock.SysMainLowRam">Con poca RAM y disco duro, tener SysMain desactivado puede hacer que las apps tarden más en abrir.</sys:String>
     <sys:String x:Key="Overclock.Mem.PagingDisabled">El archivo de paginación está desactivado: con poca RAM, las apps y los juegos se pueden cerrar por falta de memoria. El cambio se nota tras reiniciar.</sys:String>
     <sys:String x:Key="Overclock.Mem.PagingFixedSmall">El archivo de paginación es fijo y pequeño (menos de 4 GB). Que lo gestione Windows evita cierres por falta de memoria. El cambio se nota tras reiniciar.</sys:String>
@@ -938,6 +939,21 @@
     <sys:String x:Key="Log.Undo">Deshacer</sys:String>
     <sys:String x:Key="Log.Undo.Confirm">{0} volverá a su valor original. ¿Continuar?</sys:String>
     <sys:String x:Key="Log.Undone">Deshecho.</sys:String>
+    <sys:String x:Key="Log.Snapshot.Take">Tomar foto del sistema</sys:String>
+    <sys:String x:Key="Log.Snapshot.Compare">Comparar con la última foto</sys:String>
+    <sys:String x:Key="Log.Snapshot.Back">Volver al historial</sys:String>
+    <sys:String x:Key="Log.Snapshot.Taken">Foto del sistema guardada ({0}).</sys:String>
+    <sys:String x:Key="Log.Snapshot.None">Aún no hay ninguna foto. Toma una antes de cambiar algo.</sys:String>
+    <sys:String x:Key="Log.Snapshot.Same">Nada ha cambiado desde la foto del {0}.</sys:String>
+    <sys:String x:Key="Log.Snapshot.Changes">Desde la foto del {0} han cambiado {1} cosas, las haya cambiado OpTicX, otro programa o Windows Update.</sys:String>
+    <sys:String x:Key="Log.Snapshot.Missing">No existe</sys:String>
+    <sys:String x:Key="Log.Snapshot.Changed">Cambió</sys:String>
+    <sys:String x:Key="Log.Snapshot.Kind.service">Servicio</sys:String>
+    <sys:String x:Key="Log.Snapshot.Kind.startup">Programa de inicio</sys:String>
+    <sys:String x:Key="Log.Snapshot.Kind.option">Opción del catálogo</sys:String>
+    <sys:String x:Key="Log.Snapshot.on">Activado</sys:String>
+    <sys:String x:Key="Log.Snapshot.off">Desactivado</sys:String>
+    <sys:String x:Key="Log.Snapshot.unreadable">No se pudo leer</sys:String>
     <sys:String x:Key="Privacy.ApplyLow">Activar las de riesgo bajo</sys:String>
     <sys:String x:Key="Privacy.Confirm" xml:space="preserve">Se activarán:&#10;&#10;{0}&#10;&#10;Cada una se puede deshacer. ¿Continuar?</sys:String>
     <sys:String x:Key="Privacy.AllOn">Las de riesgo bajo ya están activadas.</sys:String>
@@ -957,6 +973,8 @@
     <sys:String x:Key="Home.Review.GpuHot">La gráfica lleva 30 segundos a 85 °C o más (ahora {0} °C).</sys:String>
     <sys:String x:Key="Home.Review.Disk">Al disco {0} le queda menos del 10 % libre.</sys:String>
     <sys:String x:Key="Home.Review.Ram">La RAM funciona por debajo de su velocidad.</sys:String>
+    <sys:String x:Key="Home.Review.RamChannel">Los módulos de RAM están en el mismo canal. Cámbialos de ranura según el manual de la placa.</sys:String>
+    <sys:String x:Key="Home.Review.Pcie">Gráfica con menos carriles PCIe de los que admite ({0}). Míralo con un juego abierto; si sigue así, revisa la ranura, el cable riser o si un disco M.2 comparte esos carriles.</sys:String>
     <sys:String x:Key="Home.Review.gpu-reset">La gráfica dejó de responder {0} veces en 7 días.</sys:String>
     <sys:String x:Key="Home.Review.power-loss">El PC se apagó de golpe {0} veces en 7 días.</sys:String>
     <sys:String x:Key="Home.Review.hardware">Hay {0} errores de hardware en 7 días.</sys:String>

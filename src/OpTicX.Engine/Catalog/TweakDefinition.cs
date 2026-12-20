@@ -31,6 +31,10 @@ namespace OpTicX.Engine.Catalog
 
     // enabled|disabled; runs dism /Set-ReservedStorageState.
     public class ReservedStorageSpec { public string Applied { get; set; } public string Default { get; set; } }
+    // enabled|disabled; a Windows optional feature by its DISM name, turned off without removing its files.
+    public class OptionalFeatureSpec { public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    // on|off; Name is the program's entry in the startup list (Run value or shortcut name).
+    public class StartupItemSpec { public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } }
 
     // Disables/enables every present device whose HardwareID contains one of these substrings (pnputil).
     public class PnpDeviceSpec { public List<string> HardwareIds { get; set; } }
@@ -61,6 +65,8 @@ namespace OpTicX.Engine.Catalog
         public AppxSpec Appx { get; set; }
         public DefenderExclusionSpec DefenderExclusion { get; set; }
         public ReservedStorageSpec ReservedStorage { get; set; }
+        public OptionalFeatureSpec OptionalFeature { get; set; }
+        public StartupItemSpec StartupItem { get; set; }
         public PnpDeviceSpec PnpDevice { get; set; }
         public TcpipInterfaceSpec TcpipInterface { get; set; }
         public TcpGlobalSpec TcpGlobal { get; set; }

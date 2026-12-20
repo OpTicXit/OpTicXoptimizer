@@ -79,6 +79,28 @@ namespace OpTicX.Engine.Tests
             Assert.Contains(RamIssue.SingleChannelDesktop, RamAnalysis.Analyze(Hw(false, Mod(8)), Content()).Issues);
         }
 
+        static RamModule Slot(string locator, string bank) { var m = Mod(8); m.DeviceLocator = locator; m.BankLabel = bank; return m; }
+
+        [Theory]
+        [InlineData("ChannelA-DIMM1", "BANK 0", "A")]
+        [InlineData("DIMM 1", "P0 CHANNEL B", "B")]
+        [InlineData("DIMM_A2", "BANK 1", "A")]
+        [InlineData("B2", "", "B")]
+        [InlineData("Controller1-ChannelA-DIMM0", "BANK 0", "1A")]
+        [InlineData("DIMM 0", "BANK 0", null)]
+        [InlineData("Controller0-DIMM1", "BANK 0", null)]
+        [InlineData(null, null, null)]
+        public void Ram_channel_read_from_slot_names(string locator, string bank, string expected)
+            => Assert.Equal(expected, RamAnalysis.Channel(Slot(locator, bank)));
+
+        [Fact] public void Two_modules_in_one_channel_flagged_only_when_sure()
+        {
+            Assert.Contains(RamIssue.SameChannel, RamAnalysis.Analyze(Hw(false, Slot("ChannelA-DIMM0", "BANK 0"), Slot("ChannelA-DIMM1", "BANK 1")), Content()).Issues);
+            Assert.DoesNotContain(RamIssue.SameChannel, RamAnalysis.Analyze(Hw(false, Slot("ChannelA-DIMM1", "BANK 0"), Slot("ChannelB-DIMM1", "BANK 2")), Content()).Issues);
+            Assert.DoesNotContain(RamIssue.SameChannel, RamAnalysis.Analyze(Hw(false, Slot("ChannelA-DIMM1", "BANK 0"), Slot("DIMM 3", "BANK 2")), Content()).Issues);
+            Assert.DoesNotContain(RamIssue.SameChannel, RamAnalysis.Analyze(Hw(true, Slot("ChannelA-DIMM0", "BANK 0"), Slot("ChannelA-DIMM1", "BANK 1")), Content()).Issues);
+        }
+
         [Fact] public void Athlon_single_sodimm_laptop_has_no_issues()
         {
             var r = RamAnalysis.Analyze(Hw(true, Mod(4, 2400, 2400, form: 12)), Content());

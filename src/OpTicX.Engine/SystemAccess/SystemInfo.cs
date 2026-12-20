@@ -15,6 +15,8 @@ namespace OpTicX.Engine.SystemAccess
         public long TotalRamBytes { get; private set; }
         // Windows is on a hard drive: options that only pay off on an SSD are not offered.
         public bool SystemOnHdd { get; set; }
+        // What the PC uses (printer, Bluetooth, work account, Remote Desktop). Null = not checked: usage conditions pass.
+        public OpTicX.Engine.Tools.ServiceNeeds Needs { get; set; }
 
         // Read on every check, so Detect and "Refresh" see Tamper Protection switched off by hand.
         public bool TamperProtectionOn => _tamperOn();
@@ -57,7 +59,7 @@ namespace OpTicX.Engine.SystemAccess
                     if (v != null && !vendors.Contains(v)) vendors.Add(v);
                 }
             var reg = new WindowsRegistry();
-            return new SystemInfo(build, laptop, vendors, () => ReadTamperOn(reg), ReadTotalRam()) { SystemOnHdd = OpTicX.Engine.Tools.Disks.SystemOnHdd() };
+            return new SystemInfo(build, laptop, vendors, () => ReadTamperOn(reg), ReadTotalRam()) { SystemOnHdd = OpTicX.Engine.Tools.Disks.SystemOnHdd(), Needs = OpTicX.Engine.Tools.ServiceNeeds.Detect(reg, laptop) };
         }
 
         [StructLayout(LayoutKind.Sequential)]

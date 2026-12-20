@@ -1054,12 +1054,66 @@ namespace OpTicX.App.ViewModels
         IReadOnlyList<LogEntry> entries = new LogEntry[0];
         HashSet<string> canUndo = new HashSet<string>(StringComparer.OrdinalIgnoreCase); // tweak ids and "service:" keys
 
-        public LogViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm, Func<string, string> savePath, Action changed)
-            : base(Page.Log, "System", loc, runner, confirm, "all", "applied", "reverted", "errors") { this.ctx = ctx; this.savePath = savePath; this.changed = changed; }
+        readonly IStartupItems startup;
+        IReadOnlyList<SnapshotDiff> diff; // null = the log is shown, not a comparison
+
+        public LogViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm, Func<string, string> savePath, Action changed, IStartupItems startup = null)
+            : base(Page.Log, "System", loc, runner, confirm, "all", "applied", "reverted", "errors") { this.ctx = ctx; this.savePath = savePath; this.changed = changed; this.startup = startup; }
 
         public override bool HasSearch => true;
-        public override IReadOnlyList<ToolAction> Actions => new[] { Act("Tool.Refresh", Load), Act("Tool.Export", Export) };
+        public override IReadOnlyList<ToolAction> Actions
+        {
+            get
+            {
+                var list = new List<ToolAction> { Act("Tool.Refresh", Load), Act("Tool.Export", Export) };
+                if (SnapshotDir == null) return list;
+                list.Add(Act("Log.Snapshot.Take", TakeSnapshot));
+                list.Add(diff != null ? Act("Log.Snapshot.Back", () => { diff = null; Raise(nameof(Actions)); Message = ""; Render(); })
+                    : Act("Log.Snapshot.Compare", CompareSnapshot));
+                return list;
+            }
+        }
         protected override void Load() => Run(T("Tool.Loading"), Read);
+
+        // ---- Photo of the system: taken by hand, compared with the present.
+        string SnapshotDir => ctx.LogFile == null ? null : Path.Combine(Path.GetDirectoryName(ctx.LogFile), "snapshots");
+        SortedDictionary<string, string> Photo() => Snapshots.Take(ctx.Services, startup, ctx.Catalog?.Tweaks, t => ctx.Engine.Detect(t));
+
+        void TakeSnapshot()
+        {
+            if (ctx.Engine == null) return;
+            DateTime at = DateTime.Now;
+            Run(T("Tool.Working"), () => Snapshots.Save(SnapshotDir, at, Photo()), () => Message = T("Log.Snapshot.Taken", at.ToString("g", CultureInfo.CurrentCulture)));
+        }
+
+        void CompareSnapshot()
+        {
+            var last = Snapshots.All(SnapshotDir).FirstOrDefault();
+            if (last == null || ctx.Engine == null) { Message = T("Log.Snapshot.None"); return; }
+            IReadOnlyList<SnapshotDiff> found = null;
+            Run(T("Tool.Working"), () => found = Snapshots.Compare(Snapshots.Load(last), Photo()), () =>
+            {
+                diff = found; Raise(nameof(Actions));
+                Message = T(found.Count == 0 ? "Log.Snapshot.Same" : "Log.Snapshot.Changes", (Snapshots.TakenAt(last) ?? File.GetLastWriteTime(last)).ToString("g", CultureInfo.CurrentCulture), found.Count);
+                Render();
+            });
+        }
+
+        string StateText(string kind, string value) => value == null ? T("Log.Snapshot.Missing")
+            : kind == "service" ? Text("Services.Start." + value, value) : kind == "option" ? Text("Status." + value, value) : Text("Log.Snapshot." + value, value);
+        string Text(string key, string fallback) { var s = Loc.Text(key); return s == key || string.IsNullOrEmpty(s) ? fallback : s; }
+
+        IEnumerable<ToolRow> DiffRows()
+        {
+            foreach (var d in diff)
+            {
+                var t = d.Kind == "option" ? ctx.Catalog?.Tweaks.FirstOrDefault(x => x.Id == d.Name) : null;
+                var name = t != null ? Loc.Pick(t.Name) : d.Name;
+                var kind = T("Log.Snapshot.Kind." + d.Kind);
+                if (!Matches(name, kind, d.Name)) continue;
+                yield return new ToolRow { Title = name, Detail = kind, Note = StateText(d.Kind, d.Before) + " → " + StateText(d.Kind, d.After), State = T("Log.Snapshot.Changed"), StateKind = ToolState.Warn };
+            }
+        }
 
         void Read()
         {
@@ -1101,6 +1155,7 @@ namespace OpTicX.App.ViewModels
 
         protected override IEnumerable<ToolRow> Build()
         {
+            if (diff != null) { foreach (var r in DiffRows()) yield return r; yield break; }
             var undo = new HashSet<string>(); // only the newest entry of each option offers the undo
             foreach (var e in Visible().Take(Shown))
             {

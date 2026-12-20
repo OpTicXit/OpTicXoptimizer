@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace OpTicX.Engine.Overclock
 {
-    public enum RamIssue { BelowRated, BelowPartNumber, MixedModules, SingleChannelDesktop }
+    public enum RamIssue { BelowRated, BelowPartNumber, MixedModules, SingleChannelDesktop, SameChannel }
 
     public class RamReport
     {
@@ -39,7 +39,21 @@ namespace OpTicX.Engine.Overclock
             if (rep.PartNumberMts.HasValue && rep.ConfiguredMts > 0 && rep.PartNumberMts.Value > rep.ConfiguredMts) rep.Issues.Add(RamIssue.BelowPartNumber);
             if (ram.Select(m => m.CapacityBytes).Distinct().Count() > 1 || ram.Where(m => m.SpeedMts > 0).Select(m => m.SpeedMts).Distinct().Count() > 1) rep.Issues.Add(RamIssue.MixedModules);
             if (ram.Count == 1 && !hw.IsLaptop) rep.Issues.Add(RamIssue.SingleChannelDesktop);
+            var ch = ram.Select(Channel).ToList();
+            if (ram.Count >= 2 && !hw.IsLaptop && ch.All(x => x != null) && ch.Distinct().Count() == 1) rep.Issues.Add(RamIssue.SameChannel);
             return rep;
+        }
+
+        // Controller plus channel letter from the slot names, or null when the board does not say (DIMM 0, BANK 0, Controller0-DIMM1).
+        public static string Channel(RamModule m)
+        {
+            var bank = (m.BankLabel ?? "").ToUpperInvariant();
+            var slot = (m.DeviceLocator ?? "").ToUpperInvariant().Trim();
+            var all = bank + " " + slot;
+            var ctrl = Regex.Match(all, @"CONTROLLER\s*(\d)").Groups[1].Value;
+            var c = Regex.Match(all, @"CHANNEL\s*-?\s*([A-H])(?![A-Z])");
+            if (!c.Success) c = Regex.Match(slot, @"\A(?:DIMM[\s_-]*)?([A-H])[\s_-]?\d\z");
+            return c.Success ? ctrl + c.Groups[1].Value : null;
         }
 
         // First pattern that matches wins; invalid patterns are skipped.

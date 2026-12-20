@@ -1,0 +1,17 @@
+id: feature-internet-printing-off
+group: feature-internet-printing
+since: "0.9.8"
+category: system
+profiles: []
+risk: low
+conditions: [no-printer]
+windows: { min: 19045 }
+name:     { es: "Desactivar la impresión por Internet", en: "Turn off Internet Printing" }
+does:     { es: "Apaga el cliente que imprime en impresoras compartidas a través de una dirección web. No borra sus archivos, así que vuelve a activarse sin descargar nada.", en: "Turns off the client that prints to printers shared through a web address. Its files stay, so it turns back on without downloading anything." }
+benefit:  { es: "Un componente menos que Windows mantiene y una vía de red menos abierta. No da más FPS.", en: "One component less for Windows to keep and one network path less open. It gives no extra FPS." }
+tradeoff: { es: "No podrás imprimir en impresoras que se añaden por una dirección http. Puede pedir reiniciar. Si tienes una impresora instalada, no se ofrece.", en: "You can't print to printers added by an http address. It may ask for a restart. Not offered if a printer is installed." }
+type: toggle
+changes:
+  - optional-feature: { name: Printing-Foundation-InternetPrinting-Client, applied: disabled, default: enabled }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-hardware/manufacture/desktop/enable-or-disable-windows-features-using-dism"]

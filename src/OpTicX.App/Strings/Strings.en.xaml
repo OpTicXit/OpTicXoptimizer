@@ -348,6 +348,7 @@
     <sys:String x:Key="Overclock.RamIssue.BelowPartNumber">By their part number your modules support {0} MT/s, but they run at {1} MT/s.</sys:String>
     <sys:String x:Key="Overclock.RamIssue.MixedModules">The modules differ in size or speed: all of them will run at the speed of the slowest.</sys:String>
     <sys:String x:Key="Overclock.RamIssue.SingleChannelDesktop">There is only one module: without dual channel the RAM performs worse. Two matching modules improve it.</sys:String>
+    <sys:String x:Key="Overclock.RamIssue.SameChannel">Both RAM modules sit in the same channel, so they don't work in parallel and the RAM gives about half its bandwidth. Check the board manual: they almost always go in the 2nd and 4th slots.</sys:String>
     <sys:String x:Key="Overclock.SysMainLowRam">With little RAM and a hard drive, having SysMain turned off can make apps take longer to open.</sys:String>
     <sys:String x:Key="Overclock.Mem.PagingDisabled">The page file is turned off: with little RAM, apps and games can close for lack of memory. The change shows after a restart.</sys:String>
     <sys:String x:Key="Overclock.Mem.PagingFixedSmall">The page file is fixed and small (under 4 GB). Letting Windows manage it avoids closes for lack of memory. The change shows after a restart.</sys:String>
@@ -938,6 +939,21 @@
     <sys:String x:Key="Log.Undo">Undo</sys:String>
     <sys:String x:Key="Log.Undo.Confirm">{0} will go back to its original value. Continue?</sys:String>
     <sys:String x:Key="Log.Undone">Undone.</sys:String>
+    <sys:String x:Key="Log.Snapshot.Take">Take a system photo</sys:String>
+    <sys:String x:Key="Log.Snapshot.Compare">Compare with the last photo</sys:String>
+    <sys:String x:Key="Log.Snapshot.Back">Back to the history</sys:String>
+    <sys:String x:Key="Log.Snapshot.Taken">System photo saved ({0}).</sys:String>
+    <sys:String x:Key="Log.Snapshot.None">No photo yet. Take one before changing anything.</sys:String>
+    <sys:String x:Key="Log.Snapshot.Same">Nothing has changed since the photo of {0}.</sys:String>
+    <sys:String x:Key="Log.Snapshot.Changes">Since the photo of {0}, {1} things changed, whether OpTicX, another program or Windows Update changed them.</sys:String>
+    <sys:String x:Key="Log.Snapshot.Missing">Not there</sys:String>
+    <sys:String x:Key="Log.Snapshot.Changed">Changed</sys:String>
+    <sys:String x:Key="Log.Snapshot.Kind.service">Service</sys:String>
+    <sys:String x:Key="Log.Snapshot.Kind.startup">Startup program</sys:String>
+    <sys:String x:Key="Log.Snapshot.Kind.option">Catalog option</sys:String>
+    <sys:String x:Key="Log.Snapshot.on">On</sys:String>
+    <sys:String x:Key="Log.Snapshot.off">Off</sys:String>
+    <sys:String x:Key="Log.Snapshot.unreadable">Could not be read</sys:String>
     <sys:String x:Key="Privacy.ApplyLow">Turn on the low-risk ones</sys:String>
     <sys:String x:Key="Privacy.Confirm" xml:space="preserve">These will be turned on:&#10;&#10;{0}&#10;&#10;Each one can be undone. Continue?</sys:String>
     <sys:String x:Key="Privacy.AllOn">The low-risk ones are already on.</sys:String>
@@ -957,6 +973,8 @@
     <sys:String x:Key="Home.Review.GpuHot">The graphics card has been at 85 °C or more for 30 seconds (now {0} °C).</sys:String>
     <sys:String x:Key="Home.Review.Disk">Disk {0} has less than 10% free.</sys:String>
     <sys:String x:Key="Home.Review.Ram">The RAM runs below its rated speed.</sys:String>
+    <sys:String x:Key="Home.Review.RamChannel">The RAM modules sit in the same channel. Move them to the slots the board manual names.</sys:String>
+    <sys:String x:Key="Home.Review.Pcie">Graphics card on fewer PCIe lanes than it supports ({0}). Check with a game running; if it stays, check the slot, the riser cable or whether an M.2 drive shares those lanes.</sys:String>
     <sys:String x:Key="Home.Review.gpu-reset">The graphics card stopped responding {0} times in 7 days.</sys:String>
     <sys:String x:Key="Home.Review.power-loss">The PC shut down suddenly {0} times in 7 days.</sys:String>
     <sys:String x:Key="Home.Review.hardware">There are {0} hardware errors in 7 days.</sys:String>

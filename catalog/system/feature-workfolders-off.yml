@@ -1,0 +1,17 @@
+id: feature-workfolders-off
+group: feature-workfolders
+since: "0.9.8"
+category: system
+profiles: []
+risk: low
+conditions: [no-work]
+windows: { min: 19045 }
+name:     { es: "Desactivar Carpetas de trabajo", en: "Turn off Work Folders" }
+does:     { es: "Apaga la característica de Windows que sincroniza archivos con el servidor de una empresa. No borra sus archivos, así que vuelve a activarse sin descargar nada.", en: "Turns off the Windows feature that syncs files with a company server. Its files stay, so it turns back on without downloading anything." }
+benefit:  { es: "Un componente menos que Windows mantiene y actualiza. No da más FPS: en casa casi nunca funciona.", en: "One component less for Windows to keep and update. It gives no extra FPS: at home it almost never runs." }
+tradeoff: { es: "Si tu empresa usa Carpetas de trabajo, dejarás de sincronizar. Puede pedir reiniciar. No se ofrece en un PC del trabajo o del centro de estudios.", en: "If your company uses Work Folders, syncing stops. It may ask for a restart. Not offered on a work or school PC." }
+type: toggle
+changes:
+  - optional-feature: { name: WorkFolders-Client, applied: disabled, default: enabled }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-hardware/manufacture/desktop/enable-or-disable-windows-features-using-dism", "https://learn.microsoft.com/windows-server/storage/work-folders/work-folders-overview"]

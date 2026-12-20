@@ -14,6 +14,8 @@ namespace OpTicX.Engine.Overclock
         public string PartNumber { get; set; }
         public int SpeedMts { get; set; }
         public int ConfiguredMts { get; set; }
+        public string DeviceLocator { get; set; } // slot name, e.g. ChannelA-DIMM1, DIMM_A2
+        public string BankLabel { get; set; }     // e.g. P0 CHANNEL A, BANK 0
     }
 
     public class GpuInfo { public string Name { get; set; } public string Vendor { get; set; } } // nvidia|amd|intel|null

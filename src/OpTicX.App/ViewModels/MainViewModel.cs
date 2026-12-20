@@ -418,7 +418,7 @@ namespace OpTicX.App.ViewModels
                 case Page.UsbRate: v = new UsbRateViewModel(Context, Localizer, runner, confirm, OpenUrl, () => PickZip(), () => Navigate.Execute(Page.Mouse), () => Catalog.RefreshAll.Execute(null)); break;
                 case Page.Repairs: v = new RepairsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;
                 case Page.Diagnostics: v = new DiagnosticsViewModel(Context, Localizer, runner, n => SavePath(n)); break;
-                case Page.Log: v = new LogViewModel(Context, Localizer, runner, confirm, n => SavePath(n), () => Catalog.RefreshAll.Execute(null)); break;
+                case Page.Log: v = new LogViewModel(Context, Localizer, runner, confirm, n => SavePath(n), () => Catalog.RefreshAll.Execute(null), new OpTicX.Engine.Tools.WindowsStartupItems()); break;
                 default: return null;
             }
             return tools[p] = v;
@@ -430,12 +430,21 @@ namespace OpTicX.App.ViewModels
             var list = new List<ReviewFact>();
             try
             {
-                if (hw != null && hw.Ram.Count > 0 && Context.OverclockContent != null && OpTicX.Engine.Overclock.RamAnalysis.Analyze(hw, Context.OverclockContent).Issues
-                    .Any(i => i == OpTicX.Engine.Overclock.RamIssue.BelowRated || i == OpTicX.Engine.Overclock.RamIssue.BelowPartNumber)) list.Add(new ReviewFact("Ram", "", Page.Overclock));
+                var ram = hw != null && hw.Ram.Count > 0 && Context.OverclockContent != null ? OpTicX.Engine.Overclock.RamAnalysis.Analyze(hw, Context.OverclockContent).Issues : new List<OpTicX.Engine.Overclock.RamIssue>();
+                if (ram.Any(i => i == OpTicX.Engine.Overclock.RamIssue.BelowRated || i == OpTicX.Engine.Overclock.RamIssue.BelowPartNumber)) list.Add(new ReviewFact("Ram", "", Page.Overclock));
+                if (ram.Contains(OpTicX.Engine.Overclock.RamIssue.SameChannel)) list.Add(new ReviewFact("RamChannel", "", Page.Overclock));
             }
             catch (Exception) { }
             foreach (var e in Context.Diagnostics?.Errors(7) ?? new OpTicX.Engine.Tools.ErrorGroup[0])
                 if (e.Kind == "gpu-reset" || e.Kind == "power-loss" || e.Kind == "hardware") list.Add(new ReviewFact(e.Kind, e.Count.ToString(), Page.Diagnostics));
+            try
+            {
+                // Laptops are wired x8 or x4 at the factory even when the chip supports x16, so only desktops are told.
+                if (Context.Registry != null && hw != null && !hw.IsLaptop)
+                    foreach (var g in OpTicX.Engine.Tools.PcieLinks.Gpus(Context.Registry, OpTicX.Engine.Tools.PcieLinks.FromWindows))
+                        if (g.Narrow) list.Add(new ReviewFact("Pcie", g.Name + ": x" + g.Width + " / x" + g.MaxWidth, null));
+            }
+            catch (Exception) { }
             if (Context.Registry != null && OpTicX.Engine.Tools.PendingRestart.Any(Context.Registry)) list.Add(new ReviewFact("Restart", "", null));
             return list;
         }

@@ -105,6 +105,7 @@ namespace OpTicX.Engine.Engine
             {
                 Nvidia = new NvidiaDriver(), DiscordFile = DiscordSettingChange.DefaultFile, DiscordRunning = () => Running("Discord"),
                 DisplayHz = () => new WindowsDisplayModes().List().Select(d => d.Hz).DefaultIfEmpty(0).Max(),
+                Startup = new OpTicX.Engine.Tools.WindowsStartupItems(),
             };
             var sys = SystemInfo.Detect();
             var notesDir = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(catalogDir.TrimEnd('\\', '/'))), "catalog-notes");

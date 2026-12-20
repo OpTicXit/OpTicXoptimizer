@@ -33,7 +33,7 @@ namespace OpTicX.Engine.Overclock
             catch (Exception) { }
             try
             {
-                using (var s = new ManagementObjectSearcher("SELECT Capacity, SMBIOSMemoryType, FormFactor, Manufacturer, PartNumber, Speed, ConfiguredClockSpeed FROM Win32_PhysicalMemory"))
+                using (var s = new ManagementObjectSearcher("SELECT Capacity, SMBIOSMemoryType, FormFactor, Manufacturer, PartNumber, Speed, ConfiguredClockSpeed, DeviceLocator, BankLabel FROM Win32_PhysicalMemory"))
                 using (var r = s.Get())
                     foreach (ManagementBaseObject o in r)
                     {
@@ -42,7 +42,8 @@ namespace OpTicX.Engine.Overclock
                             CapacityBytes = o["Capacity"] == null ? 0 : Convert.ToInt64(o["Capacity"]),
                             SmbiosMemoryType = Int(o, "SMBIOSMemoryType"), FormFactor = Int(o, "FormFactor"),
                             Manufacturer = Str(o, "Manufacturer"), PartNumber = Str(o, "PartNumber"),
-                            SpeedMts = Int(o, "Speed"), ConfiguredMts = Int(o, "ConfiguredClockSpeed")
+                            SpeedMts = Int(o, "Speed"), ConfiguredMts = Int(o, "ConfiguredClockSpeed"),
+                            DeviceLocator = Str(o, "DeviceLocator"), BankLabel = Str(o, "BankLabel")
                         };
                         hw.Ram.Add(m);
                         hw.TotalRamBytes += m.CapacityBytes;

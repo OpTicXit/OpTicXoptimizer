@@ -343,6 +343,7 @@
     <sys:String x:Key="Overclock.RamIssue.BelowPartNumber">Laut Teilenummer schaffen deine Module {0} MT/s, laufen aber mit {1} MT/s.</sys:String>
     <sys:String x:Key="Overclock.RamIssue.MixedModules">Die Module unterscheiden sich in Größe oder Geschwindigkeit: Alle laufen mit der Geschwindigkeit des langsamsten.</sys:String>
     <sys:String x:Key="Overclock.RamIssue.SingleChannelDesktop">Es gibt nur ein Modul: Ohne Dual Channel leistet der RAM weniger. Zwei gleiche Module verbessern das.</sys:String>
+    <sys:String x:Key="Overclock.RamIssue.SameChannel">Beide RAM-Module stecken im selben Kanal, arbeiten also nicht parallel, und der RAM liefert nur etwa die halbe Bandbreite. Sieh im Handbuch des Mainboards nach: Meist gehören sie in den 2. und 4. Steckplatz.</sys:String>
     <sys:String x:Key="Overclock.SysMainLowRam">Mit wenig RAM und einer Festplatte kann ausgeschaltetes SysMain das Öffnen von Apps verlangsamen.</sys:String>
     <sys:String x:Key="Overclock.Mem.PagingDisabled">Die Auslagerungsdatei ist aus: Mit wenig RAM können Apps und Spiele mangels Speicher schließen. Die Änderung wirkt nach einem Neustart.</sys:String>
     <sys:String x:Key="Overclock.Mem.PagingFixedSmall">Die Auslagerungsdatei ist fest und klein (unter 4 GB). Wenn Windows sie verwaltet, gibt es keine Abbrüche mangels Speicher. Die Änderung wirkt nach einem Neustart.</sys:String>
@@ -933,6 +934,21 @@
     <sys:String x:Key="Log.Undo">Rückgängig</sys:String>
     <sys:String x:Key="Log.Undo.Confirm">{0} kehrt zu seinem ursprünglichen Wert zurück. Fortfahren?</sys:String>
     <sys:String x:Key="Log.Undone">Rückgängig gemacht.</sys:String>
+    <sys:String x:Key="Log.Snapshot.Take">Systemfoto aufnehmen</sys:String>
+    <sys:String x:Key="Log.Snapshot.Compare">Mit dem letzten Foto vergleichen</sys:String>
+    <sys:String x:Key="Log.Snapshot.Back">Zurück zum Verlauf</sys:String>
+    <sys:String x:Key="Log.Snapshot.Taken">Systemfoto gespeichert ({0}).</sys:String>
+    <sys:String x:Key="Log.Snapshot.None">Noch kein Foto. Nimm eines auf, bevor du etwas änderst.</sys:String>
+    <sys:String x:Key="Log.Snapshot.Same">Seit dem Foto vom {0} hat sich nichts geändert.</sys:String>
+    <sys:String x:Key="Log.Snapshot.Changes">Seit dem Foto vom {0} haben sich {1} Dinge geändert, ob durch OpTicX, ein anderes Programm oder Windows Update.</sys:String>
+    <sys:String x:Key="Log.Snapshot.Missing">Nicht vorhanden</sys:String>
+    <sys:String x:Key="Log.Snapshot.Changed">Geändert</sys:String>
+    <sys:String x:Key="Log.Snapshot.Kind.service">Dienst</sys:String>
+    <sys:String x:Key="Log.Snapshot.Kind.startup">Autostart-Programm</sys:String>
+    <sys:String x:Key="Log.Snapshot.Kind.option">Katalogoption</sys:String>
+    <sys:String x:Key="Log.Snapshot.on">An</sys:String>
+    <sys:String x:Key="Log.Snapshot.off">Aus</sys:String>
+    <sys:String x:Key="Log.Snapshot.unreadable">Nicht lesbar</sys:String>
     <sys:String x:Key="Privacy.ApplyLow">Die mit geringem Risiko einschalten</sys:String>
     <sys:String x:Key="Privacy.Confirm" xml:space="preserve">Diese werden eingeschaltet:&#10;&#10;{0}&#10;&#10;Jede lässt sich rückgängig machen. Fortfahren?</sys:String>
     <sys:String x:Key="Privacy.AllOn">Die mit geringem Risiko sind schon eingeschaltet.</sys:String>
@@ -952,6 +968,8 @@
     <sys:String x:Key="Home.Review.GpuHot">Die Grafikkarte liegt seit 30 Sekunden bei 85 °C oder mehr (jetzt {0} °C).</sys:String>
     <sys:String x:Key="Home.Review.Disk">Datenträger {0} hat weniger als 10 % frei.</sys:String>
     <sys:String x:Key="Home.Review.Ram">Der RAM läuft unter seiner Nenngeschwindigkeit.</sys:String>
+    <sys:String x:Key="Home.Review.RamChannel">Die RAM-Module stecken im selben Kanal. Stecke sie laut Mainboard-Handbuch um.</sys:String>
+    <sys:String x:Key="Home.Review.Pcie">Grafikkarte mit weniger PCIe-Lanes als möglich ({0}). Mit laufendem Spiel prüfen; bleibt es so, Steckplatz, Riser-Kabel oder eine M.2-SSD prüfen, die sich die Lanes teilt.</sys:String>
     <sys:String x:Key="Home.Review.gpu-reset">Die Grafikkarte reagierte {0}-mal in 7 Tagen nicht mehr.</sys:String>
     <sys:String x:Key="Home.Review.power-loss">Der PC ging {0}-mal in 7 Tagen plötzlich aus.</sys:String>
     <sys:String x:Key="Home.Review.hardware">Es gibt {0} Hardwarefehler in 7 Tagen.</sys:String>

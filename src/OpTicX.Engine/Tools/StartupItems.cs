@@ -12,12 +12,15 @@ namespace OpTicX.Engine.Tools
         public string Command;
         public string Where;      // "HKCU Run", "HKLM Run", "HKLM Run32", "User folder", "All users folder"
         public bool Enabled;
+        public bool Flagged;      // has a StartupApproved value; false = Windows never recorded a choice
     }
 
     public interface IStartupItems
     {
         IReadOnlyList<StartupItem> List();
         void SetEnabled(StartupItem item, bool enabled);
+        // Removes the StartupApproved value, so the item is on again exactly as before anyone touched it.
+        void ClearFlag(StartupItem item);
     }
 
     /// <summary>
@@ -74,7 +77,7 @@ namespace OpTicX.Engine.Tools
                 using (var b = RegistryKey.OpenBaseKey(s.Hive, RegistryView.Registry64))
                 using (var a = b.OpenSubKey(Approved + s.ApprovedName))
                     foreach (var e in entries)
-                        list.Add(new StartupItem { Name = e.Key, Command = e.Value, Where = s.Where, Enabled = IsEnabled(a?.GetValue(e.Key) as byte[]) });
+                        list.Add(new StartupItem { Name = e.Key, Command = e.Value, Where = s.Where, Enabled = IsEnabled(a?.GetValue(e.Key) as byte[]), Flagged = a?.GetValue(e.Key) != null });
             }
             return list;
         }
@@ -85,7 +88,16 @@ namespace OpTicX.Engine.Tools
             using (var b = RegistryKey.OpenBaseKey(s.Hive, RegistryView.Registry64))
             using (var a = b.CreateSubKey(Approved + s.ApprovedName))
                 a.SetValue(item.Name, Flag(enabled, DateTime.UtcNow), RegistryValueKind.Binary);
-            item.Enabled = enabled;
+            item.Enabled = enabled; item.Flagged = true;
+        }
+
+        public void ClearFlag(StartupItem item)
+        {
+            var s = Sources().First(x => x.Where == item.Where);
+            using (var b = RegistryKey.OpenBaseKey(s.Hive, RegistryView.Registry64))
+            using (var a = b.OpenSubKey(Approved + s.ApprovedName, true))
+                a?.DeleteValue(item.Name, false);
+            item.Enabled = true; item.Flagged = false;
         }
     }
 }

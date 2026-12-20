@@ -77,6 +77,7 @@ public class HomeToolsTests : IDisposable
         public bool Fail; public List<string> Sets = new List<string>();
         public IReadOnlyList<StartupItem> List() => new[] { new StartupItem { Name = "Steam", Where = "HKCU Run", Enabled = true } };
         public void SetEnabled(StartupItem i, bool on) { if (Fail) throw new UnauthorizedAccessException("denied"); Sets.Add(i.Name + "=" + on); }
+        public void ClearFlag(StartupItem i) => Sets.Add(i.Name + "=clear");
     }
 
     Localizer Loc() { Directory.CreateDirectory(dir); var l = new Localizer(Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("en-US")); return l; }

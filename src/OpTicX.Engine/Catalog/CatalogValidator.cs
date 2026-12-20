@@ -12,7 +12,9 @@ namespace OpTicX.Engine.Catalog
         static readonly string[] RegistryKinds = { "dword", "qword", "string" };
         static readonly string[] Risks = { "low", "medium", "high" };
         static readonly string[] Types = { "toggle", "action", "info" };
-        static readonly string[] Conditions = { "desktop-only", "laptop-warn", "tamper-off", "nvidia", "amd", "intel", "no-hdd-system" };
+        static readonly string[] Conditions = { "desktop-only", "laptop-warn", "tamper-off", "nvidia", "amd", "intel", "no-hdd-system", "no-printer", "no-bluetooth", "no-work", "no-remote" };
+        // .NET, DirectPlay and old components for games, Media Features (codecs games use), virtualization, WSL and Hyper-V.
+        static readonly string[] KeptFeatures = { "NetFx", "WCF-", "DirectPlay", "LegacyComponents", "MediaPlayback", "WindowsMediaPlayer", "VirtualMachinePlatform", "HypervisorPlatform", "Microsoft-Hyper-V", "Microsoft-Windows-Subsystem-Linux", "Containers" };
         static readonly string[] ServiceStates = { "disabled", "manual", "auto", "delayed-auto", "boot", "system" };
         static readonly string[] TaskStates = { "enabled", "disabled" };
         static readonly string[] SchemeAliases = { "balanced", "high-performance", "power-saver", "opticx", "ultimate" };
@@ -66,7 +68,7 @@ namespace OpTicX.Engine.Catalog
                 var tweakKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var c in changes)
                 {
-                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device, c.PowerAttributes, c.Appx, c.DefenderExclusion, c.ReservedStorage, c.PnpDevice, c.TcpipInterface, c.TcpGlobal, c.Mmagent, c.NvidiaSetting, c.DiscordAcceleration, c.Dns }.Where(x => x != null).ToList();
+                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device, c.PowerAttributes, c.Appx, c.DefenderExclusion, c.ReservedStorage, c.OptionalFeature, c.StartupItem, c.PnpDevice, c.TcpipInterface, c.TcpGlobal, c.Mmagent, c.NvidiaSetting, c.DiscordAcceleration, c.Dns }.Where(x => x != null).ToList();
                     if (specs.Count != 1) { err("change must have exactly one change type"); continue; }
 
                     string applied, def, key;
@@ -131,6 +133,24 @@ namespace OpTicX.Engine.Catalog
                         applied = c.ReservedStorage.Applied; def = c.ReservedStorage.Default; key = "reserved-storage";
                         valueOk = v => v == "disabled" || v == "enabled";
                         valueError = "reserved-storage value must be disabled or enabled";
+                    }
+                    else if (c.StartupItem != null)
+                    {
+                        var n = c.StartupItem.Name ?? "";
+                        applied = c.StartupItem.Applied; def = c.StartupItem.Default; key = "startup-item:" + n.ToLowerInvariant();
+                        if (n.Trim().Length == 0 || n.IndexOfAny(new[] { '\\', '/' }) >= 0) err("bad startup item name '" + n + "'");
+                        valueOk = v => v == "on" || v == "off";
+                        valueError = "startup-item value must be on or off";
+                    }
+                    else if (c.OptionalFeature != null)
+                    {
+                        var n = c.OptionalFeature.Name ?? "";
+                        applied = c.OptionalFeature.Applied; def = c.OptionalFeature.Default; key = "optional-feature:" + n;
+                        if (!Changes.OptionalFeatureChange.Name.IsMatch(n)) err("bad optional feature name '" + n + "'");
+                        // Games and tools depend on these: never offered.
+                        if (KeptFeatures.Any(k => n.StartsWith(k, StringComparison.OrdinalIgnoreCase))) err("optional feature '" + n + "' is kept on purpose");
+                        valueOk = v => v == "disabled" || v == "enabled";
+                        valueError = "optional-feature value must be disabled or enabled";
                     }
                     else if (c.PnpDevice != null)
                     {

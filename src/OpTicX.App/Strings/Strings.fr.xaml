@@ -343,6 +343,7 @@
     <sys:String x:Key="Overclock.RamIssue.BelowPartNumber">D'après leur référence, vos barrettes supportent {0} MT/s, mais elles tournent à {1} MT/s.</sys:String>
     <sys:String x:Key="Overclock.RamIssue.MixedModules">Les barrettes diffèrent en taille ou en vitesse : toutes tourneront à la vitesse de la plus lente.</sys:String>
     <sys:String x:Key="Overclock.RamIssue.SingleChannelDesktop">Il n'y a qu'une barrette : sans double canal, la RAM est moins performante. Deux barrettes identiques l'améliorent.</sys:String>
+    <sys:String x:Key="Overclock.RamIssue.SameChannel">Les deux barrettes de RAM sont sur le même canal : elles ne travaillent pas en parallèle et la RAM n'offre qu'environ la moitié de son débit. Consultez le manuel de la carte mère : elles vont presque toujours dans les 2e et 4e emplacements.</sys:String>
     <sys:String x:Key="Overclock.SysMainLowRam">Avec peu de RAM et un disque dur, désactiver SysMain peut rallonger l'ouverture des applis.</sys:String>
     <sys:String x:Key="Overclock.Mem.PagingDisabled">Le fichier d'échange est désactivé : avec peu de RAM, applis et jeux peuvent se fermer faute de mémoire. Le changement s'applique après un redémarrage.</sys:String>
     <sys:String x:Key="Overclock.Mem.PagingFixedSmall">Le fichier d'échange est fixe et petit (moins de 4 Go). Laisser Windows le gérer évite les fermetures faute de mémoire. Le changement s'applique après un redémarrage.</sys:String>
@@ -933,6 +934,21 @@
     <sys:String x:Key="Log.Undo">Annuler</sys:String>
     <sys:String x:Key="Log.Undo.Confirm">{0} va revenir à sa valeur d'origine. Continuer ?</sys:String>
     <sys:String x:Key="Log.Undone">Annulé.</sys:String>
+    <sys:String x:Key="Log.Snapshot.Take">Prendre une photo du système</sys:String>
+    <sys:String x:Key="Log.Snapshot.Compare">Comparer avec la dernière photo</sys:String>
+    <sys:String x:Key="Log.Snapshot.Back">Retour à l'historique</sys:String>
+    <sys:String x:Key="Log.Snapshot.Taken">Photo du système enregistrée ({0}).</sys:String>
+    <sys:String x:Key="Log.Snapshot.None">Aucune photo pour l'instant. Prenez-en une avant de changer quoi que ce soit.</sys:String>
+    <sys:String x:Key="Log.Snapshot.Same">Rien n'a changé depuis la photo du {0}.</sys:String>
+    <sys:String x:Key="Log.Snapshot.Changes">Depuis la photo du {0}, {1} éléments ont changé, que ce soit par OpTicX, un autre programme ou Windows Update.</sys:String>
+    <sys:String x:Key="Log.Snapshot.Missing">Absent</sys:String>
+    <sys:String x:Key="Log.Snapshot.Changed">Modifié</sys:String>
+    <sys:String x:Key="Log.Snapshot.Kind.service">Service</sys:String>
+    <sys:String x:Key="Log.Snapshot.Kind.startup">Programme au démarrage</sys:String>
+    <sys:String x:Key="Log.Snapshot.Kind.option">Option du catalogue</sys:String>
+    <sys:String x:Key="Log.Snapshot.on">Activé</sys:String>
+    <sys:String x:Key="Log.Snapshot.off">Désactivé</sys:String>
+    <sys:String x:Key="Log.Snapshot.unreadable">Illisible</sys:String>
     <sys:String x:Key="Privacy.ApplyLow">Activer celles à faible risque</sys:String>
     <sys:String x:Key="Privacy.Confirm" xml:space="preserve">Celles-ci vont être activées :&#10;&#10;{0}&#10;&#10;Chacune peut être annulée. Continuer ?</sys:String>
     <sys:String x:Key="Privacy.AllOn">Celles à faible risque sont déjà activées.</sys:String>
@@ -952,6 +968,8 @@
     <sys:String x:Key="Home.Review.GpuHot">La carte graphique est à 85 °C ou plus depuis 30 secondes (actuellement {0} °C).</sys:String>
     <sys:String x:Key="Home.Review.Disk">Le disque {0} a moins de 10 % d'espace libre.</sys:String>
     <sys:String x:Key="Home.Review.Ram">La RAM tourne sous sa vitesse nominale.</sys:String>
+    <sys:String x:Key="Home.Review.RamChannel">Les barrettes de RAM sont sur le même canal. Changez-les d'emplacement selon le manuel de la carte mère.</sys:String>
+    <sys:String x:Key="Home.Review.Pcie">Carte graphique sur moins de lignes PCIe qu'elle n'en accepte ({0}). Vérifiez avec un jeu lancé ; si cela reste, vérifiez le slot, le câble riser ou un SSD M.2 qui partage ces lignes.</sys:String>
     <sys:String x:Key="Home.Review.gpu-reset">La carte graphique a cessé de répondre {0} fois en 7 jours.</sys:String>
     <sys:String x:Key="Home.Review.power-loss">Le PC s'est éteint brusquement {0} fois en 7 jours.</sys:String>
     <sys:String x:Key="Home.Review.hardware">Il y a {0} erreurs matérielles en 7 jours.</sys:String>

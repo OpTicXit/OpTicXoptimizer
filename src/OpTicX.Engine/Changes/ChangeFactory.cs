@@ -32,6 +32,7 @@ namespace OpTicX.Engine.Changes
         public string DiscordFile { get; set; }
         public Func<bool> DiscordRunning { get; set; }
         public Func<int> DisplayHz { get; set; }
+        public OpTicX.Engine.Tools.IStartupItems Startup { get; set; }
 
         IEnumerable<IChange> ExpandNvidia(NvidiaSettingSpec s)
         {
@@ -63,6 +64,8 @@ namespace OpTicX.Engine.Changes
                 else if (c.Device != null) list.AddRange(ExpandDevice(c.Device));
                 else if (c.PowerAttributes != null) list.AddRange(ExpandPowerAttributes());
                 else if (c.ReservedStorage != null) list.Add(new ReservedStorageChange(c.ReservedStorage, _runner));
+                else if (c.OptionalFeature != null) list.Add(new OptionalFeatureChange(c.OptionalFeature, _runner));
+                else if (c.StartupItem != null) list.Add(new StartupItemChange(c.StartupItem, Startup));
                 else if (c.PnpDevice != null) list.AddRange(ExpandPnpDevice(c.PnpDevice));
                 else if (c.TcpipInterface != null) list.AddRange(Interfaces().Select(g => new RegistryChange(new RegistrySpec
                     { Path = DnsChange.InterfacesRoot + "\\" + g, Name = c.TcpipInterface.Name, Kind = c.TcpipInterface.Kind, Applied = c.TcpipInterface.Applied, Default = c.TcpipInterface.Default }, _reg)));

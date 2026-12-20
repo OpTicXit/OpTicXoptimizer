@@ -103,6 +103,32 @@ public class CompatibilityTests
         foreach (var bad in new[] { "ram-min-", "ram-min-x", "ram-min-16\n", "ram-min-12345" }) Assert.True(hasCondErr(bad), bad);
     }
 
+    // A PC that uses a printer, Bluetooth, a work account or Remote Desktop keeps the service behind it.
+    [Fact] public void UsageConditions_FollowWhatThePcUses()
+    {
+        Func<OpTicX.Engine.Tools.ServiceNeeds, SystemInfo> sys = n => new SystemInfo(22631, false, new List<string>()) { Needs = n };
+        var none = new OpTicX.Engine.Tools.ServiceNeeds();
+        var all = new OpTicX.Engine.Tools.ServiceNeeds { Printer = true, Bluetooth = true, Work = true, Remote = true };
+        foreach (var c in new[] { "no-printer", "no-bluetooth", "no-work", "no-remote" })
+        {
+            Assert.True(Compatibility.IsCompatible(Tweak(null, null, c), sys(none)), c);
+            Assert.False(Compatibility.IsCompatible(Tweak(null, null, c), sys(all)), c);
+            Assert.True(Compatibility.IsCompatible(Tweak(null, null, c), Sys()), c); // not checked (tests, old callers)
+        }
+        Assert.False(Compatibility.IsCompatible(Tweak(null, null, "no-printer"), sys(new OpTicX.Engine.Tools.ServiceNeeds { Printer = true })));
+        Assert.True(Compatibility.IsCompatible(Tweak(null, null, "no-printer"), sys(new OpTicX.Engine.Tools.ServiceNeeds { Bluetooth = true })));
+    }
+
+    [Fact] public void Catalog_UsageDependentServices_CheckTheUse()
+    {
+        var dir = new System.IO.DirectoryInfo(System.IO.Directory.GetCurrentDirectory());
+        while (dir != null && !System.IO.File.Exists(System.IO.Path.Combine(dir.FullName, "OpTicX.sln"))) dir = dir.Parent;
+        var cat = CatalogLoader.LoadFromDirectory(System.IO.Path.Combine(dir.FullName, "catalog"));
+        Assert.Contains("no-printer", cat.Tweaks.Single(t => t.Id == "print-spooler-off").Conditions);
+        Assert.Contains("no-work", cat.Tweaks.Single(t => t.Id == "wsearch-off").Conditions);
+        Assert.Contains("no-work", cat.Tweaks.Single(t => t.Id == "services-unused-off").Conditions);
+    }
+
     [Fact] public void UnknownCondition_Throws() =>
         Assert.Throws<ArgumentException>(() => Compatibility.IsCompatible(Tweak(null, null, "nvdia"), Sys()));
 

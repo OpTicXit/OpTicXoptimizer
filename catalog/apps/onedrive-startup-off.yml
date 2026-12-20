@@ -1,0 +1,16 @@
+id: onedrive-startup-off
+group: onedrive-startup
+since: "0.9.8"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Que OneDrive no arranque con Windows", en: "Keep OneDrive from starting with Windows" }
+does:     { es: "Apaga el inicio automático de OneDrive con la misma marca que usa el Administrador de tareas. OneDrive sigue instalado y tus archivos no se tocan. Solo aparece si OneDrive arranca con Windows.", en: "Turns off OneDrive's automatic start with the same flag Task Manager uses. OneDrive stays installed and your files are untouched. Only shown when OneDrive starts with Windows." }
+benefit:  { es: "Windows arranca un poco antes y OneDrive no sincroniza ni usa disco y red mientras juegas. No da más FPS por sí solo.", en: "Windows starts a little faster and OneDrive doesn't sync or use disk and network while you play. It gives no extra FPS by itself." }
+tradeoff: { es: "Tus archivos dejan de sincronizarse hasta que abras OneDrive tú mismo. Las carpetas Escritorio o Documentos guardadas en OneDrive no suben cambios mientras esté cerrado.", en: "Your files stop syncing until you open OneDrive yourself. Desktop or Documents folders kept in OneDrive don't upload changes while it's closed." }
+type: toggle
+changes:
+  - startup-item: { name: OneDrive, applied: 'off', default: 'on' }
+evidence: { status: pending, notes: "" }
+sources: ["https://support.microsoft.com/office/turn-off-disable-or-uninstall-onedrive-f32a17ce-3336-40fe-9c38-6efb09f944b0"]
