@@ -370,3 +370,12 @@ Antes: punto de restauración, y otro ratón o teclado a mano por si el que prue
 2. **Energía** en un portátil con Modern Standby: elegir el plan de OpTicX ya no muestra «Unable to create a new power scheme… already exists».
 3. **BIOS**: arriba salen los «Revisar», luego «Se puede hacer» y al final «No aplica a tu PC». En un portátil AMD, XMP, ventiladores, Speed Shift y vPro salen como «No aplica».
 4. **Menú lateral**: todos los grupos abiertos en dos columnas, sin nombres cortados; plegado, una columna de iconos.
+
+## 32. Perfiles sin apagar Defender, medidor de FPS y accesibilidad (0.9.8)
+1. **Perfiles:** Torneo y Hardcore ya no tienen «Desactivar la protección en tiempo real», «UAC completo» ni «Windows Update desactivado». En Extremo, el aislamiento del núcleo sale desmarcado.
+2. **Opciones retiradas:** en el Catálogo, «Desactivar la protección en tiempo real» y «Quitar Defender» solo aparecen si están aplicadas, y solo se pueden deshacer.
+3. **Inicio:** con el Modo de juego apagado, «Por revisar» lo dice. La tarjeta «Primeros pasos» sale una vez y «Entendido» la cierra para siempre.
+4. **Medidor de FPS:** tras medir, cada pasada muestra 0,1 % bajo, tiempo medio, p95 y p99, y hay una fila frente a los Hz de la pantalla. Las medidas de 0.9.7 se siguen leyendo.
+5. **Ajustes:** apagar «Animaciones» quita las transiciones; apagar «Avisos emergentes» quita los avisos salvo los errores.
+6. **Narrador** (Win+Ctrl+Enter): en Inicio lee el valor de los anillos; en el Catálogo, el riesgo y el estado; los avisos se leen al salir.
+7. **Diagnóstico:** con Discord o Steam abiertos aparece «Superposiciones abiertas» con dónde apagar cada una.

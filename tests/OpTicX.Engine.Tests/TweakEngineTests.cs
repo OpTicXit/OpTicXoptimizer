@@ -42,6 +42,33 @@ namespace OpTicX.Engine.Tests
             Assert.False(Engine(c).HasOriginals(_t));
         }
 
+        class DeniedChange : FakeChange
+        {
+            public DeniedChange(string key, string value, string applied, string def) : base(key, value, applied, def) { }
+            public override void Write(string value) { throw new UnauthorizedAccessException("Access to the registry key is denied."); }
+        }
+
+        [Fact] public void Apply_PermissionDenied_KeepsTheMessageAndTouchesNothing()
+        {
+            var c = new DeniedChange("a", "5", "0", "1");
+            var e = Assert.Throws<UnauthorizedAccessException>(() => Engine(c).Apply(_t));
+            Assert.Contains("denied", e.Message); // the UI shows this text, not a generic failure
+            Assert.Equal("5", c.ReadCurrent());
+            Assert.False(_backup.TryGet(c.Scope, c.Key, out _));
+        }
+
+        [Fact] public void Apply_FailingHalfway_IsPartialAndUndoesCleanly()
+        {
+            var first = new FakeChange("a", "5", "0", "1");
+            var second = new ThrowingChange("b", "7", "0", "1");
+            var engine = Engine(first, second);
+            Assert.Throws<InvalidOperationException>(() => engine.Apply(_t));
+            Assert.Equal(TweakState.Partial, engine.Detect(_t));
+            Engine(first).Revert(_t);
+            Assert.Equal("5", first.ReadCurrent());
+            Assert.Equal("7", second.ReadCurrent());
+        }
+
         [Fact] public void Apply_FailedWrite_KeepsOlderBackup()
         {
             var c = new ThrowingChange("a", "5", "0", "1");
