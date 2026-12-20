@@ -363,3 +363,10 @@ Antes: punto de restauración, y otro ratón o teclado a mano por si el que prue
 4. **Latencia de drivers**: «Aplicar corrección» pide confirmación, activa 4 ajustes y el botón pasa a «Deshacer», que los quita.
 5. **Overclock** con MSI Afterburner abierto y tras «Buscar»: salen 5 perfiles; «Aplicar» cambia los valores en Afterburner. «Guardar en Afterburner» deja las ranuras 1 a 5 con esos valores al reabrir Afterburner, y una copia `.opticx-backup` junto al archivo del perfil.
 6. **Perfiles**: Seguro muestra 28 funciones, Competitivo 72, Extremo 88 y Torneo 98.
+
+## 31. Reinicio por funciones nuevas, BIOS y menú (0.9.7)
+
+1. **Actualización que añade funciones a tu perfil** (de 0.9.7 a la siguiente que lo haga): al abrir la app sale el aviso «Tu perfil … tiene N ajustes nuevos» y Windows se reinicia a los 10 segundos. Al volver, abrir la app no reinicia otra vez.
+2. **Energía** en un portátil con Modern Standby: elegir el plan de OpTicX ya no muestra «Unable to create a new power scheme… already exists».
+3. **BIOS**: arriba salen los «Revisar», luego «Se puede hacer» y al final «No aplica a tu PC». En un portátil AMD, XMP, ventiladores, Speed Shift y vPro salen como «No aplica».
+4. **Menú lateral**: todos los grupos abiertos en dos columnas, sin nombres cortados; plegado, una columna de iconos.
