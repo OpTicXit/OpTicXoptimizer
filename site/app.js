@@ -172,6 +172,10 @@ function setLang(code) {
   document.querySelectorAll("[data-i18n-label]").forEach(e => e.setAttribute("aria-label", dict[e.dataset.i18nLabel]));
   document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.lang === "es") === !!L));
   $("playbook").href = `https://github.com/OpTicXit/OpTicXoptimizer/releases/latest/download/OpTicXoptimizer-${L ? "ES" : "EN"}.apbx`;
+  $("isoTitle").textContent = L ? "ISO de OpTicX Windows 11" : "OpTicX Windows 11 ISO";
+  $("isoDescription").textContent = L ? "Descarga la imagen personalizada de Windows 11 desde MediaFire." : "Download the customized Windows 11 image from MediaFire.";
+  $("isoNote").textContent = L ? "Revisa los detalles del archivo y verifica su hash SHA-256 antes de instalar." : "Check the file details and verify its SHA-256 hash before installing.";
+  $("isoButton").textContent = L ? "Descargar ISO de Windows 11" : "Download Windows 11 ISO";
   prism(); demo(); tour(); ladder(); filters(); catalog();
 }
 document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => {
