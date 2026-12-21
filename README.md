@@ -135,6 +135,8 @@ Todos los derechos reservados. Puedes leer el código, pero no copiarlo, modific
 
 Las fuentes Inter, JetBrains Mono y Plus Jakarta Sans son de sus autores y se incluyen con la licencia SIL Open Font License 1.1 (ver [sus textos](src/OpTicX.App/Fonts)).
 
+Los paisajes para el fondo de pantalla son fotos CC0 (dominio público) y las pinturas de fantasía y anime son de David Revoy ([peppercarrot.com](https://www.peppercarrot.com), CC BY 4.0, una de ellas CC BY-SA 4.0). Los detalles están en [CREDITS.txt](assets/wallpapers/CREDITS.txt).
+
 ## Actualizaciones
 
 La app busca versiones nuevas en los Releases de este repositorio al abrirse y con el botón «Buscar actualizaciones». Solo instala paquetes firmados con la clave de OpTicX.

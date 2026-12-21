@@ -87,7 +87,20 @@ namespace OpTicX.App.ViewModels
             catch (Exception e) { (ctx.Log ?? (s => { }))("error | notes-open | " + e.Message); } // the notes are already on the desktop; opening them is a courtesy
         }
 
-        async Task ApplyAsync()
+        /// <summary>For a laptop used on battery: settings that raise power use or heat stay out.</summary>
+        public void LeaveOutPowerHungry()
+        {
+            foreach (var i in items.Where(i => !i.IsRevert && Compatibility.PowerHungry(i.Row.Tweak))) i.IsChecked = false;
+        }
+
+        /// <summary>Settings that do nothing or do harm on that kind of disk stay out.</summary>
+        public void LeaveOutForDisk(string disk)
+        {
+            foreach (var i in items.Where(i => !i.IsRevert && Compatibility.WrongForDisk(i.Row.Tweak, disk))) i.IsChecked = false;
+        }
+
+        // progress: position, how many, name of the setting. Position 0 = saving how things are now; past the last = checking the result.
+        public async Task ApplyAsync(Action<int, int, string> progress = null)
         {
             var chosen = items.Where(i => i.IsChecked).ToList();
             var res = new ReviewResult();
@@ -95,6 +108,9 @@ namespace OpTicX.App.ViewModels
             await runner.RunAsync(() =>
             {
                 Action<string> log = ctx.Log ?? (s => { });
+                using ((ctx.Commands as OpTicX.Engine.SystemAccess.BatchRunner)?.Batch())
+                {
+                progress?.Invoke(0, chosen.Count, null);
                 if (chosen.Count > 0)
                 {
                     try { res.RestorePointCreated = ctx.CreateRestorePoint != null && ctx.CreateRestorePoint("OpTicXoptimizer", log); }
@@ -105,8 +121,10 @@ namespace OpTicX.App.ViewModels
                         try { OpTicX.Engine.Tools.Snapshots.Save(dir, DateTime.Now, OpTicX.Engine.Tools.Snapshots.Take(ctx.Services, ctx.Startup, ctx.Catalog?.Tweaks, t => ctx.Engine.Detect(t))); }
                         catch (Exception e) { log("error | snapshot | " + e.Message); }
                 }
+                var at = 0;
                 foreach (var i in chosen)
                 {
+                    progress?.Invoke(++at, chosen.Count, i.Row.Name);
                     try
                     {
                         if (i.IsRevert) { ctx.Engine.RevertSaved(i.Row.Tweak); res.Reverted++; }
@@ -118,6 +136,7 @@ namespace OpTicX.App.ViewModels
                         res.Errors.Add(i.Row.Tweak.Id + ": " + e.Message);
                     }
                 }
+                progress?.Invoke(chosen.Count + 1, chosen.Count, null);
                 try
                 {
                     (ctx.EnsureDataDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(ctx.ProfileFile));
@@ -138,6 +157,7 @@ namespace OpTicX.App.ViewModels
                 }
                 catch (Exception e) { log("error | notes | " + e.Message); res.Errors.Add("notes: " + e.Message); }
                 read = items.Select(i => TweakRowViewModel.Read(ctx, i.Row.Tweak)).ToList(); // takes seconds: not on the window's thread
+                }
             });
             // Back on the caller's (UI) thread: row status changes refresh bound views.
             for (var i = 0; i < items.Count; i++) if (read != null) items[i].Row.Show(read[i]); else items[i].Row.Refresh();

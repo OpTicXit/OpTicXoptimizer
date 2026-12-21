@@ -88,11 +88,11 @@ namespace OpTicX.Engine.Tools
 
         static int? Int(object v) => v == null ? (int?)null : Convert.ToInt32(v);
 
-        /// <summary>For SystemInfo: false when it cannot be read (a stripped Windows without the storage provider).</summary>
-        public static bool SystemOnHdd()
+        /// <summary>Kind of the disk with Windows; null when it cannot be read (a stripped Windows without the storage provider).</summary>
+        public static string SystemKind()
         {
-            try { return Read().Any(d => d.System && d.Kind == "hdd"); }
-            catch (Exception) { return false; }
+            try { return Read().FirstOrDefault(d => d.System)?.Kind; }
+            catch (Exception) { return null; }
         }
 
         /// <summary>Defragments a hard drive or sends TRIM to an SSD: Windows picks what fits the disk.</summary>

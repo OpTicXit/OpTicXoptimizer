@@ -101,24 +101,37 @@ namespace OpTicX.Engine.Wallpaper
                 _log("wallpaper | missing files in " + sourceDir);
                 return WallpaperResult.Missing;
             }
+            return Set(Sizes.Select(s => Path.Combine(sourceDir, FileName(s.W, s.H))), FileName(size.W, size.H));
+        }
+
+        /// Any other picture: copied to the per-user folder too, so it is undone like the OpTicX one.
+        public WallpaperResult ApplyPicture(string path)
+        {
+            if (KeepCustom) { _log("wallpaper | kept (keep-wallpaper)"); return WallpaperResult.Kept; }
+            if (!File.Exists(path)) { _log("wallpaper | missing " + path); return WallpaperResult.Missing; }
+            return Set(new[] { path }, Path.GetFileName(path));
+        }
+
+        WallpaperResult Set(IEnumerable<string> files, string name)
+        {
             try
             {
                 // Whatever is on screen now and is not ours is the user's latest choice: always the one to keep.
                 if (!IsOursActive) Backup();
                 Directory.CreateDirectory(WallpaperDir);
-                foreach (var s in Sizes) File.Copy(Path.Combine(sourceDir, FileName(s.W, s.H)), Path.Combine(WallpaperDir, FileName(s.W, s.H)), true);
+                foreach (var f in files) if (!string.Equals(Path.GetDirectoryName(Path.GetFullPath(f)), WallpaperDir, StringComparison.OrdinalIgnoreCase)) File.Copy(f, Path.Combine(WallpaperDir, Path.GetFileName(f)), true);
                 var style = _reg.GetValue(DesktopKey, "WallpaperStyle") as string;
                 var tile = _reg.GetValue(DesktopKey, "TileWallpaper") as string;
                 _reg.SetValue(DesktopKey, "WallpaperStyle", FillStyle, RegistryValueKind.String);
                 _reg.SetValue(DesktopKey, "TileWallpaper", "0", RegistryValueKind.String);
-                if (!_desktop.Set(Path.Combine(WallpaperDir, FileName(size.W, size.H))))
+                if (!_desktop.Set(Path.Combine(WallpaperDir, name)))
                 {
                     if (style != null) _reg.SetValue(DesktopKey, "WallpaperStyle", style, RegistryValueKind.String);
                     if (tile != null) _reg.SetValue(DesktopKey, "TileWallpaper", tile, RegistryValueKind.String);
                     _log("wallpaper | SystemParametersInfo failed");
                     return WallpaperResult.Failed;
                 }
-                _log("wallpaper | applied " + size.W + "x" + size.H);
+                _log("wallpaper | applied " + name);
                 return WallpaperResult.Applied;
             }
             catch (Exception e) { _log("wallpaper | failed | " + e.Message); return WallpaperResult.Failed; }

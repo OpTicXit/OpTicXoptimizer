@@ -1,12 +1,26 @@
 using System;
 using System.Management;
+using System.Threading.Tasks;
 
 namespace OpTicX.Engine.Engine
 {
     public static class RestorePoint
     {
-        // Never throws. 12 = MODIFY_SETTINGS, 100 = BEGIN_SYSTEM_CHANGE.
-        public static bool TryCreate(string description, Action<string> log)
+        static readonly TimeSpan Limit = TimeSpan.FromMinutes(3);
+
+        // Never throws. Windows gives no time limit for this call: past ours it counts as not created and Windows goes on by itself.
+        public static bool TryCreate(string description, Action<string> log) => Within(Limit, () => Create(description, log), log);
+
+        public static bool Within(TimeSpan limit, Func<bool> create, Action<string> log)
+        {
+            var t = Task.Run(create);
+            if (t.Wait(limit)) return t.Result;
+            try { log("restore point failed: no answer from Windows in " + limit.TotalSeconds + " s"); } catch { }
+            return false;
+        }
+
+        // 12 = MODIFY_SETTINGS, 100 = BEGIN_SYSTEM_CHANGE.
+        static bool Create(string description, Action<string> log)
         {
             try
             {

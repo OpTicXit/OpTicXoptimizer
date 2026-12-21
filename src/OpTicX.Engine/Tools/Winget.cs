@@ -66,6 +66,9 @@ namespace OpTicX.Engine.Tools
         }
 
         public bool Available => _exe != null;
+        /// <summary>Installers that came on the OpTicX ISO: used first, they need neither winget nor internet.</summary>
+        public OpTicX.Engine.Install.OfflinePrograms Offline { get; set; }
+        public bool NeedsInternet(string id) => Offline?.Has(id) != true;
 
         /// <summary>Ids already installed, from winget's own export. Empty when it cannot be read.</summary>
         public HashSet<string> Installed()
@@ -87,6 +90,7 @@ namespace OpTicX.Engine.Tools
         /// <summary>Installs one program. The user must have accepted its licence first. Null = done; else a text key or code.</summary>
         public string Install(string id)
         {
+            if (!NeedsInternet(id)) return Offline.Install(id);
             if (_exe == null) return "missing";
             if (!IsId(id)) throw new ArgumentException("Bad program id");
             var code = _run.Run(_exe, "install --id " + id + " --exact --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity").ExitCode;

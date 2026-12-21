@@ -50,5 +50,13 @@ namespace OpTicX.Engine.Engine
 
         public static bool NeedsLaptopWarning(TweakDefinition t, SystemInfo s) =>
             s.IsLaptop && t.Conditions != null && t.Conditions.Contains("laptop-warn");
+
+        // Raises power use or heat, or is meant for desktops only: a laptop used on battery is better without it.
+        public static bool PowerHungry(TweakDefinition t) =>
+            t.Conditions != null && (t.Conditions.Contains("laptop-warn") || t.Conditions.Contains("desktop-only"));
+
+        /// <param name="disk">What the user says Windows is on: hdd, ssd, m2 (SATA), nvme or flash (eMMC, SD).</param>
+        public static bool WrongForDisk(TweakDefinition t, string disk) =>
+            disk == "hdd" && t.Conditions?.Contains("no-hdd-system") == true || disk != "nvme" && t.Id.StartsWith("nvme-", StringComparison.Ordinal);
     }
 }

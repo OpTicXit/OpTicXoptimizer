@@ -2311,9 +2311,9 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 #### Desactivar la protección en tiempo real de Microsoft Defender
 
-*`defender-realtime-off` · riesgo alto · solo a mano · necesita apagar a mano la Protección contra alteraciones · **retirada: solo se puede deshacer***
+*`defender-realtime-off` · riesgo alto · solo a mano · necesita apagar a mano la Protección contra alteraciones*
 
-- **Qué hace:** Retirada: OpTicX ya no la aplica para que Defender siga protegiendo el PC; si la aplicaste antes, aquí puedes deshacerla. Con directivas, apaga la protección en tiempo real de Defender, la supervisión de comportamiento, el análisis de descargas y adjuntos, la protección en la nube y el envío de muestras a Microsoft. Menos uso de CPU y disco, sobre todo al cargar juegos. Solo se aplica si apagaste a mano la Protección contra alteraciones; si sigue encendida, se omite. Necesita reiniciar.
+- **Qué hace:** Con directivas, apaga la protección en tiempo real de Defender, la supervisión de comportamiento, el análisis de descargas y adjuntos, la protección en la nube y el envío de muestras a Microsoft. Menos uso de CPU y disco, sobre todo al cargar juegos. Solo se aplica si apagaste a mano la Protección contra alteraciones; si sigue encendida, se omite. Necesita reiniciar.
 - **Qué ganas:** Menos uso de procesador y disco al abrir archivos.
 - **Qué pierdes:** No hay antivirus en tiempo real: una descarga maliciosa se ejecuta sin freno. Ten otro antivirus o no uses este PC para banca ni descargas. Se omite si la Protección contra alteraciones sigue encendida, y Windows puede reactivar Defender tras una actualización grande.
 - **Fuente:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-defender>, <https://learn.microsoft.com/defender-endpoint/tamper-protection-overview>

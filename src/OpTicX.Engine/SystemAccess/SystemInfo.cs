@@ -15,6 +15,8 @@ namespace OpTicX.Engine.SystemAccess
         public long TotalRamBytes { get; private set; }
         // Windows is on a hard drive: options that only pay off on an SSD are not offered.
         public bool SystemOnHdd { get; set; }
+        // As Disks.Kind says; null = unknown.
+        public string SystemDisk { get; private set; }
         // What the PC uses (printer, Bluetooth, work account, Remote Desktop). Null = not checked: usage conditions pass.
         public OpTicX.Engine.Tools.ServiceNeeds Needs { get; set; }
 
@@ -59,7 +61,8 @@ namespace OpTicX.Engine.SystemAccess
                     if (v != null && !vendors.Contains(v)) vendors.Add(v);
                 }
             var reg = new WindowsRegistry();
-            return new SystemInfo(build, laptop, vendors, () => ReadTamperOn(reg), ReadTotalRam()) { SystemOnHdd = OpTicX.Engine.Tools.Disks.SystemOnHdd(), Needs = OpTicX.Engine.Tools.ServiceNeeds.Detect(reg, laptop) };
+            var disk = OpTicX.Engine.Tools.Disks.SystemKind();
+            return new SystemInfo(build, laptop, vendors, () => ReadTamperOn(reg), ReadTotalRam()) { SystemDisk = disk, SystemOnHdd = disk == "hdd", Needs = OpTicX.Engine.Tools.ServiceNeeds.Detect(reg, laptop) };
         }
 
         [StructLayout(LayoutKind.Sequential)]

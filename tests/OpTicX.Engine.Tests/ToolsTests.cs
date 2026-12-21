@@ -155,7 +155,7 @@ public class ToolsTests : IDisposable
     public void Programs_FileIsValid()
     {
         var l = ProgramList.Load(Path.Combine(Path.GetDirectoryName(CatalogDir), "catalog-notes", "programs.yml"));
-        Assert.Equal(33, l.Items.Count);
+        Assert.Equal(34, l.Items.Count);
         Assert.Equal(l.Items.Count, l.Items.Select(i => i.Id).Distinct().Count());
         Assert.All(l.Items, i => Assert.False(string.IsNullOrEmpty(i.What.Es) || string.IsNullOrEmpty(i.What.En)));
     }

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows.Controls;
 using OpTicX.App.Controls;
 using OpTicX.App.ViewModels;
@@ -6,6 +7,54 @@ using Xunit;
 
 public class ControlsTests
 {
+    [Fact]
+    public void FirstBootWindow_ShowsThePickedProfile_AndReviewIsOffUntilClicked() => Sta.Run(() =>
+    {
+        var vm = new OpTicX.App.ViewModels.FirstBootViewModel(new OpTicX.Engine.Engine.CliContext(), new OpTicX.App.Infrastructure.Localizer(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opticx-" + System.IO.Path.GetRandomFileName(), "l.txt"), new System.Globalization.CultureInfo("es-ES")), "torneo", true, "nvme", (p, l, d, t) => throw new System.InvalidOperationException("not asked"));
+        var w = new OpTicX.App.Views.FirstBootWindow(k => "[" + k + "]", () => { }, () => { }, () => false);
+        Assert.False(((Button)w.FindName("MainButton")).IsEnabled); // nothing to choose until the PC has been read
+        w.Ready(vm);
+        Assert.True(((Button)w.FindName("MainButton")).IsEnabled);
+        Assert.True(((RadioButton)w.FindName("DiskNvme")).IsChecked);
+        void Click(string b) => ((Button)w.FindName(b)).RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        bool Seen(string p) => ((System.Windows.UIElement)w.FindName(p)).Visibility == System.Windows.Visibility.Visible;
+        Click("MainButton"); Assert.True(Seen("UsePart")); Assert.False(Seen("DiskPart"));
+        Click("ApplyButton"); Assert.True(Seen("DiskPart")); Assert.False(Seen("UsePart"));
+        Click("ApplyButton"); Assert.True(Seen("ProfilePart"));
+        Assert.Equal("[FirstBoot.Apply]", ((Button)w.FindName("ApplyButton")).Content); // no programs or settings here: the last page
+        Click("BackButton"); Assert.True(Seen("DiskPart"));
+        var cards = ((System.Windows.Controls.Primitives.UniformGrid)w.FindName("ProfileCards")).Children.OfType<RadioButton>().ToList();
+        Assert.Equal(new[] { "seguro", "competitivo", "extremo", "torneo", "hardcore", "" }, cards.Select(c => (string)c.Tag));
+        Assert.Equal("torneo", cards.Single(c => c.IsChecked == true).Tag);
+        Assert.Equal("[FirstBoot.Offline]", ((TextBlock)w.FindName("ProgramsNote")).Text);
+        Assert.Equal("[Prof.Desc.torneo]", System.Windows.Automation.AutomationProperties.GetHelpText(cards[3]));
+        Assert.Equal("[FirstBoot.Review]", System.Windows.Automation.AutomationProperties.GetName((System.Windows.DependencyObject)w.FindName("ReviewButton")));
+        Assert.True(((RadioButton)w.FindName("LaptopCard")).IsChecked);
+        Assert.False(w.Review);
+        w.Close();
+    });
+
+    [Fact]
+    public void FirstBootWindow_EndsInTheRestart_WithNoWayToTheApp() => Sta.Run(() =>
+    {
+        OpTicX.App.Controls.Motion.AppEnabled = false; var restarts = 0;
+        try
+        {
+            var vm = new FirstBootViewModel(new OpTicX.Engine.Engine.CliContext(), new OpTicX.App.Infrastructure.Localizer(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opticx-" + System.IO.Path.GetRandomFileName(), "l.txt"), new System.Globalization.CultureInfo("es-ES")), "torneo", true, "nvme", (p, l, d, t) => System.Threading.Tasks.Task.FromResult(0));
+            var w = new OpTicX.App.Views.FirstBootWindow(k => k == "FirstBoot.Countdown" ? "in {0}" : k, () => { }, () => restarts++, () => false);
+            w.Ready(vm);
+            void Click(string b) => ((Button)w.FindName(b)).RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            foreach (var b in new[] { "MainButton", "ApplyButton", "ApplyButton", "ApplyButton" }) Click(b);
+            Assert.Equal("in 20", ((TextBlock)w.FindName("Message")).Text);
+            Assert.Equal(System.Windows.Visibility.Collapsed, ((Button)w.FindName("LaterButton")).Visibility);
+            Assert.Equal(0, restarts);
+            Click("MainButton"); Click("MainButton");
+            Assert.Equal(1, restarts); Assert.True(w.Restarting);
+            w.Close();
+        }
+        finally { OpTicX.App.Controls.Motion.AppEnabled = true; }
+    });
+
     [Fact]
     public void RingGauge_ClampsValue() => Sta.Run(() =>
     {

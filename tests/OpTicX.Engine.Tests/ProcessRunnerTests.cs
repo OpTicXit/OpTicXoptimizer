@@ -37,6 +37,15 @@ namespace OpTicX.Engine.Tests
             Assert.True(sw.ElapsedMilliseconds < 10000, "Run did not return promptly after the timeout");
         }
 
+        [Fact] public void Run_KeepsTheOutput_WhenTheThreadPoolIsBusy()
+        {
+            using (var free = new System.Threading.ManualResetEventSlim())
+            {
+                for (var i = 0; i < 100; i++) System.Threading.ThreadPool.QueueUserWorkItem(_ => free.Wait(20000));
+                try { Assert.Equal("ok", new ProcessRunner().Run("cmd.exe", "/c echo ok").Output); } finally { free.Set(); }
+            }
+        }
+
         [Fact] public void Run_Echo_ReturnsOutput()
         {
             var r = new ProcessRunner().Run("cmd.exe", "/c echo ok");

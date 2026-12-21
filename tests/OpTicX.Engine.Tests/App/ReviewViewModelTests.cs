@@ -90,6 +90,28 @@ public class ReviewViewModelTests : ReviewFixture
     }
 
     [Fact]
+    public void LeaveOutPowerHungry_UnchecksOnlyWhatUsesMoreBattery()
+    {
+        var hungry = Def("h", "torneo"); hungry.Conditions = new List<string> { "laptop-warn" };
+        var r = Review("torneo", Def("a", "torneo"), hungry);
+        r.LeaveOutPowerHungry();
+        Assert.True(Item(r, "a").IsChecked);
+        Assert.False(Item(r, "h").IsChecked);
+    }
+
+    [Theory]
+    [InlineData("hdd", false, false)] [InlineData("ssd", true, false)] [InlineData("m2", true, false)] [InlineData("flash", true, false)] [InlineData("nvme", true, true)]
+    public void LeaveOutForDisk_UnchecksWhatDoesNotFitTheDisk(string disk, bool noHdd, bool nvme)
+    {
+        var s = Def("s", "torneo"); s.Conditions = new List<string> { "no-hdd-system" };
+        var r = Review("torneo", Def("a", "torneo"), s, Def("nvme-x", "torneo"));
+        r.LeaveOutForDisk(disk);
+        Assert.True(Item(r, "a").IsChecked);
+        Assert.Equal(noHdd, Item(r, "s").IsChecked);
+        Assert.Equal(nvme, Item(r, "nvme-x").IsChecked);
+    }
+
+    [Fact]
     public void Review_OptInItem_UncheckedByDefault()
     {
         var r = Review("torneo", Def("a", "torneo"), Def("o", "torneo", optIn: true));

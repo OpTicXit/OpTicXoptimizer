@@ -52,6 +52,16 @@ namespace OpTicX.Engine.Tests
         object Reg(string n) => _reg.GetValue(WallpaperStore.DesktopKey, n);
         WallpaperStore Store() => new WallpaperStore(_reg, _desk, User, Transcoded, _log.Add);
 
+        [Fact] public void ApplyPicture_IsUndoneLikeOurs()
+        {
+            var pic = Path.Combine(_dir, "forest.jpg"); File.WriteAllText(pic, "f"); var s = Store();
+            Assert.Equal(WallpaperResult.Missing, s.ApplyPicture(pic + "x")); Assert.Equal(Previous, Reg("WallPaper"));
+            Assert.Equal(WallpaperResult.Applied, s.ApplyPicture(pic));
+            Assert.Equal(Path.Combine(s.WallpaperDir, "forest.jpg"), Reg("WallPaper")); Assert.True(s.IsOursActive);
+            Assert.Equal(RestoreResult.Restored, s.RestoreIfOurs()); Assert.Equal(Previous, Reg("WallPaper"));
+            s.KeepCustom = true; Assert.Equal(WallpaperResult.Kept, s.ApplyPicture(pic));
+        }
+
         [Fact] public void Apply_BacksUpThenSetsFill()
         {
             var s = Store();

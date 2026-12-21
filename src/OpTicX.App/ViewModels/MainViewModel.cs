@@ -86,7 +86,7 @@ namespace OpTicX.App.ViewModels
             HideUpdateBanner = new RelayCommand(_ => UpdateBannerHidden = true);
             Settings.Updates = Updates;
             if (Context?.Wallpaper != null)
-                Settings.Personalization = new PersonalizationViewModel(Context.Wallpaper, Context.WallpaperSource, localizer, t => Toast?.Invoke(t));
+                Settings.Personalization = new PersonalizationViewModel(Context.Wallpaper, Context.WallpaperSource, localizer, t => Toast?.Invoke(t)) { Menu = Context.Registry == null ? null : new OpTicX.Engine.Tools.DesktopMenu(Context.Registry, System.Reflection.Assembly.GetExecutingAssembly().Location) };
             Welcome = WelcomeViewModel.TryLoad(Context?.WelcomeFile, localizer, p => { if (IsLoaded || p == Page.Settings) CurrentPage = p; }, OpenInstallNotes,
                 () => { Welcome = null; if (guideAfterWelcome) { guideAfterWelcome = false; Guide.Open(); } }, s => Context?.Log?.Invoke(s));
             // The tour lives next to the welcome marker; it opens once, after the welcome panel when there is one.
@@ -347,7 +347,19 @@ namespace OpTicX.App.ViewModels
         // Catalog, Home and Profiles are built on first visit (they read system state) and share the catalog rows.
         public CatalogViewModel Catalog => catalog ?? (catalog = BuildCatalog());
 
-        void OpenReview(string id)
+        // First sign-in after an OpTicX ISO install: the whole profile, confirmed in the welcome. Returns how many settings failed.
+        public async System.Threading.Tasks.Task<int> ApplyProfileAsync(string id, bool laptop, string disk, Action<string, double> progress = null)
+        {
+            var r = new ReviewViewModel(id, Catalog.Rows, Context, runner, Localizer, _ => { });
+            if (laptop) r.LeaveOutPowerHungry();
+            r.LeaveOutForDisk(disk);
+            await r.ApplyAsync((at, of, name) => progress?.Invoke(at == 0 ? Localizer.Text("FirstBoot.Saving")
+                : at > of ? Localizer.Text("FirstBoot.Checking") : string.Format(Localizer.Text("FirstBoot.Setting"), at, of, name), Math.Min(1, at / (of + 1.0))));
+            home?.Refresh(); RaiseStatus();
+            return r.Result?.Errors.Count ?? 1;
+        }
+
+        public void OpenReview(string id)
         {
             CurrentPage = Page.Profiles;
             (CurrentContent as ProfilesViewModel)?.OpenReviewFor(id);

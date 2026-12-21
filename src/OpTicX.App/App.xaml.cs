@@ -59,7 +59,12 @@ namespace OpTicX.App
             ApplyTheme(options); // before the first window: no style has read a colour yet
             Draw(software || options.SoftwareDrawing);
             var hidden = e.Args.Contains(StartupTask.HiddenArg);
-            var intro = hidden ? null : new Views.IntroWindow();
+            // First sign-in after an OpTicX ISO install: the welcome comes first, with the profile picked in the edition list. Nothing applies from here.
+            var picked = !hidden && e.Args.Contains(IsoProfile.FirstBootArg) ? IsoProfile.Take(IsoProfile.DefaultFile) : null;
+            string review = null;
+            var ready = !hidden && picked == null && e.Args.Contains(StartupTask.ReadyArg);
+            Views.ReadyWindow card = null;
+            var intro = hidden || ready || picked != null ? null : new Views.IntroWindow();
             MainWindow = null; // the intro is not the app's window: dialogs and the startup-failure check use the real one
             // The catalog and system detection load in the background while the intro plays, so its spinner keeps turning.
             var context = System.Threading.Tasks.Task.Run(() => CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")));
@@ -70,19 +75,25 @@ namespace OpTicX.App
                 try { c.Live?.End(); } catch (Exception ex) { LogError("live", ex); } // left over from a crash: put back before reading
                 return CatalogViewModel.ReadAll(c);
             });
+            System.Threading.Tasks.Task building = null;
+            System.Threading.Tasks.Task Built() => building ?? (building = Build());
+            async System.Threading.Tasks.Task Build()
+            {
+                System.Collections.Generic.IReadOnlyDictionary<string, TweakReading> read = null;
+                try { read = await readings; } catch { } // a failure surfaces below, through MainViewModel's load-error page
+                vm = new MainViewModel(() => context.GetAwaiter().GetResult(), localizer,
+                    msg => ConfirmDialog.Ask(MainWindow, msg, T("Dialog.Yes"), T("Dialog.No")),
+                    startSelfUpdate: StartSelfUpdate, readings: read);
+                vm.Settings.Options = options;
+                vm.Settings.Startup = StartupTask.CreateDefault(System.Reflection.Assembly.GetExecutingAssembly().Location);
+                vm.Settings.SoftwareDrawingChanged = Draw;
+                vm.Settings.RestartApp = new RelayCommand(_ => Restart(RestartArg));
+            }
             async void Open()
             {
                 try
                 {
-                    System.Collections.Generic.IReadOnlyDictionary<string, TweakReading> read = null;
-                    try { read = await readings; } catch { } // a failure surfaces below, through MainViewModel's load-error page
-                    vm = new MainViewModel(() => context.GetAwaiter().GetResult(), localizer,
-                        msg => ConfirmDialog.Ask(MainWindow, msg, T("Dialog.Yes"), T("Dialog.No")),
-                        startSelfUpdate: StartSelfUpdate, readings: read);
-                    vm.Settings.Options = options;
-                    vm.Settings.Startup = StartupTask.CreateDefault(System.Reflection.Assembly.GetExecutingAssembly().Location);
-                    vm.Settings.SoftwareDrawingChanged = Draw;
-                    vm.Settings.RestartApp = new RelayCommand(_ => Restart(RestartArg));
+                    await Built();
                     var w = new MainWindow { DataContext = vm };
                     Place(w);
                     var shown = false;
@@ -96,6 +107,7 @@ namespace OpTicX.App
                         shown = true; // the first time only, also when it started hidden: these talk to the user
                         if (await vm.RunImportantUpdateAsync()) return; // Windows restarts in a few seconds
                         vm.OnStartupArgs(e.Args);
+                        if (review != null) vm.OpenReview(review);
                         // The previous version goes once the runner that started us has exited.
                         if (e.Args.Contains(OpTicX.Engine.Update.SelfUpdate.AfterUpdateArg))
                             _ = System.Threading.Tasks.Task.Delay(5000).ContinueWith(_ => OpTicX.Engine.Update.UpdateInstaller.CleanOld(
@@ -119,8 +131,62 @@ namespace OpTicX.App
                     if (showMe != null) System.Threading.ThreadPool.RegisterWaitForSingleObject(showMe, (_, __) => Dispatcher.BeginInvoke(new Action(Show)), null, -1, false);
                     if (hidden) Hide(); else Show();
                 }
-                finally { intro?.FadeOutAndClose(); }
+                finally { intro?.FadeOutAndClose(); card?.Close(); }
             }
+            async void Welcome()
+            {
+                CliContext setup = null; FirstBootViewModel chosen = null;
+                var welcome = new Views.FirstBootWindow(T,
+                    () => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:network") { UseShellExecute = true })?.Dispose(); } catch (Exception ex) { LogError("first-boot", ex); } },
+                    () =>
+                    {
+                        try { StartupTask.Ready(System.Reflection.Assembly.GetExecutingAssembly().Location).Set(true); } catch (Exception ex) { LogError("first-boot", ex); }
+                        setup.Commands.Run("shutdown.exe", "/r /t 1"); // with a time, Windows does not wait for other programs
+                    });
+                // The app opens as usual after it. While this window is still there, so the app does not end between the two.
+                welcome.Closing += (s, c) =>
+                {
+                    if (c.Cancel || welcome.Restarting) return;
+                    if (welcome.Review) review = chosen.Profile;
+                    MainWindow = null;
+                    intro = new Views.IntroWindow();
+                    MainWindow = null;
+                    intro.Finished += (_, __) => Open();
+                    intro.Show();
+                };
+                welcome.Show();
+                try
+                {
+                    setup = await context;
+                    var use = IsoProfile.TakeUse(IsoProfile.DefaultUseFile);
+                    welcome.Ready(chosen = new FirstBootViewModel(setup, localizer, picked, use ?? setup.System?.IsLaptop == true, setup.System?.SystemDisk,
+                        async (profile, laptop, disk, tell) => { await Built(); return await vm.ApplyProfileAsync(profile, laptop, disk, tell); }));
+                    await Built();
+                    if (!welcome.IsVisible) return;
+                    vm.ResumeLive(); // the parts in the corner: Home's own readings
+                    welcome.ShowParts(vm.CurrentContent as HomeViewModel);
+                }
+                catch (Exception ex) { LogError("first-boot", ex); if (setup == null) welcome.Close(); } // the app itself shows what failed to load
+            }
+            async void Ready()
+            {
+                var opening = false;
+                card = new Views.ReadyWindow(T, () => { opening = true; Open(); },
+                    url => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true })?.Dispose(); } catch (Exception ex) { LogError("ready", ex); } });
+                card.Closed += (s, a) => { if (!opening) Shutdown(); };
+                MainWindow = null;
+                card.Show();
+                try
+                {
+                    await System.Threading.Tasks.Task.Run(() => StartupTask.Remove(StartupTask.ReadyName)); // once
+                    var c = await context;
+                    var hw = await System.Threading.Tasks.Task.Run(() => c.Hardware.Read());
+                    card.ShowPc(string.Join("\n", new[] { hw.Cpu?.Name, string.Join(" + ", hw.Gpus.Select(g => g.Name)), hw.TotalRamBytes > 0 ? Math.Round(hw.TotalRamBytes / 1073741824.0) + " GB RAM" : null }.Where(x => !string.IsNullOrWhiteSpace(x))));
+                }
+                catch (Exception ex) { LogError("ready", ex); }
+            }
+            if (picked != null) { Welcome(); return; }
+            if (ready) { Ready(); return; }
             if (hidden) { ShutdownMode = ShutdownMode.OnMainWindowClose; Open(); return; }
             intro.Finished += (s, a) => Open();
             intro.Show();
@@ -240,7 +306,7 @@ namespace OpTicX.App
                 () =>
                 {
                     CloseOtherWindow();
-                    try { StartupTask.Remove(); } catch (Exception ex) { log("error | uninstall | " + ex.Message); }
+                    try { StartupTask.Remove(); StartupTask.Remove(StartupTask.ReadyName); new OpTicX.Engine.Tools.DesktopMenu(new OpTicX.Engine.SystemAccess.WindowsRegistry(), "").Set(false); } catch (Exception ex) { log("error | uninstall | " + ex.Message); }
                     try { Installer.CreateDefault().Uninstall(); }
                     catch (Exception ex) { log("error | uninstall | " + ex); throw; }
                 },

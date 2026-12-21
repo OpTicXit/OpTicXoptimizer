@@ -555,7 +555,7 @@ public class MainWindowSmokeTests : System.IDisposable
             texts = new List<string>(); CollectText(w, texts);
             foreach (var n in new[] { "Ajustes", "General", "Apariencia", "Aplicación", "Seguridad", "Sistema", "Acerca de OpTicX" }) Assert.Contains(n, texts);
             var snames = Descend<System.Windows.Controls.Button>(w).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)).ToList();
-            foreach (var n in new[] { "Revertir todo", "Abrir registro", "Español", "English", "Buscar actualizaciones", "Aplicar fondo de OpTicX", "Restaurar mi fondo anterior" }) Assert.Contains(n, snames);
+            foreach (var n in new[] { "Revertir todo", "Abrir registro", "Español", "English", "Buscar actualizaciones", "Poner este fondo", "Restaurar mi fondo anterior" }) Assert.Contains(n, snames);
             Assert.Contains("Personalización de Windows", texts);
             // The welcome panel from welcome.txt, shown once and the marker gone.
             Assert.Contains("¡Bienvenido a OpTicX!", texts);

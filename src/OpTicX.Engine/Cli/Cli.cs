@@ -101,7 +101,7 @@ namespace OpTicX.Engine.Engine
             var dir = DataDir;
             var log = new FileLog(DefaultLogFile, SecureDataDirectory.Ensure).Write;
             var registry = new WindowsRegistry();
-            var commands = new ProcessRunner();
+            var commands = new BatchRunner(new ProcessRunner());
             var factory = new ChangeFactory(registry, commands, new ComTaskScheduler(), new TrustedInstallerRunner())
             {
                 Nvidia = new NvidiaDriver(), DiscordFile = DiscordSettingChange.DefaultFile, DiscordRunning = () => Running("Discord"),
@@ -163,7 +163,7 @@ namespace OpTicX.Engine.Engine
             CleanAreas = OpTicX.Engine.Tools.Cleaner.DefaultAreas(slow, Registry);
             Repairs = OpTicX.Engine.Tools.Repairs.All(Commands, slow, Registry, RevertCoreIsolation);
             Programs = OpTicX.Engine.Tools.ProgramList.Load(Path.Combine(notesDir, "programs.yml"));
-            Winget = new OpTicX.Engine.Tools.Winget(slow, OpTicX.Engine.Tools.Winget.FindExe(Registry, File.Exists));
+            Winget = new OpTicX.Engine.Tools.Winget(slow, OpTicX.Engine.Tools.Winget.FindExe(Registry, File.Exists)) { Offline = new OpTicX.Engine.Install.OfflinePrograms(slow, OpTicX.Engine.Install.OfflinePrograms.DefaultDir, global::System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es") };
             Disks = OpTicX.Engine.Tools.Disks.Read;
             OptimizeDisk = l => OpTicX.Engine.Tools.Disks.Optimize(slow, l);
             TestDisk = f => OpTicX.Engine.Tools.Disks.Speed(f);

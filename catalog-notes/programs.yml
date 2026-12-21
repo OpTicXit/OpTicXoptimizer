@@ -96,6 +96,14 @@ items:
     what:
       es: Mensajería rápida, sincronizada con el móvil.
       en: Fast messaging, synced with your phone.
+  - id: RARLab.WinRAR
+    name: WinRAR
+    publisher: win.rar GmbH
+    url: https://www.win-rar.com/
+    group: tools
+    what:
+      es: Abre y crea archivos RAR y ZIP. Es de prueba; 7-Zip es gratis y también los abre.
+      en: Opens and creates RAR and ZIP files. It is a trial; 7-Zip is free and opens them too.
   - id: 7zip.7zip
     name: 7-Zip
     publisher: Igor Pavlov

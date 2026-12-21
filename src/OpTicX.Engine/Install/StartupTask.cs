@@ -18,11 +18,15 @@ namespace OpTicX.Engine.Install
     public class StartupTask : IStartupTask
     {
         public const string Name = "OpTicXoptimizer startup", HiddenArg = "--hidden";
+        // Once, after the restart that ends the welcome of an OpTicX ISO install.
+        public const string ReadyName = "OpTicXoptimizer ready", ReadyArg = "--ready";
         const int NotFound = unchecked((int)0x80070002);
-        readonly string _exe, _installDir;
+        readonly string _exe, _installDir, _name, _arg;
 
-        public StartupTask(string exe, string installDir) { _exe = exe; _installDir = installDir; }
-        public static StartupTask CreateDefault(string exe) => new StartupTask(exe, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "OpTicXoptimizer"));
+        public StartupTask(string exe, string installDir, string name = Name, string arg = HiddenArg) { _exe = exe; _installDir = installDir; _name = name; _arg = arg; }
+        static readonly string DefaultDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "OpTicXoptimizer");
+        public static StartupTask CreateDefault(string exe) => new StartupTask(exe, DefaultDir);
+        public static StartupTask Ready(string exe) => new StartupTask(exe, DefaultDir, ReadyName, ReadyArg);
 
         // A task with administrator rights for an exe anyone can replace would hand those rights to anyone.
         public bool Available => string.Equals(Path.GetDirectoryName(Path.GetFullPath(_exe)), Path.GetFullPath(_installDir), StringComparison.OrdinalIgnoreCase);
@@ -30,7 +34,7 @@ namespace OpTicX.Engine.Install
         public bool IsOn => Work(folder =>
         {
             dynamic t = null;
-            try { t = folder.GetTask(Name); return (bool)t.Enabled; }
+            try { t = folder.GetTask(_name); return (bool)t.Enabled; }
             catch (FileNotFoundException) { return false; }
             catch (COMException e) when (e.HResult == NotFound) { return false; }
             finally { if (t != null) Marshal.FinalReleaseComObject(t); }
@@ -38,15 +42,15 @@ namespace OpTicX.Engine.Install
 
         public void Set(bool on)
         {
-            if (!on) { Remove(); return; }
+            if (!on) { Remove(_name); return; }
             if (!Available) throw new InvalidOperationException("the app is not in its installed folder");
             string sid; using (var id = WindowsIdentity.GetCurrent()) sid = id.User.Value;
-            Work(folder => { Marshal.FinalReleaseComObject(folder.RegisterTask(Name, Xml(_exe, sid), 6 /* create or update */, null, null, 3 /* only while signed in */, null)); return true; });
+            Work(folder => { Marshal.FinalReleaseComObject(folder.RegisterTask(_name, Xml(_exe, sid, _arg), 6 /* create or update */, null, null, 3 /* only while signed in */, null)); return true; });
         }
 
-        public static void Remove() => Work(folder =>
+        public static void Remove(string name = Name) => Work(folder =>
         {
-            try { folder.DeleteTask(Name, 0); }
+            try { folder.DeleteTask(name, 0); }
             catch (FileNotFoundException) { }
             catch (COMException e) when (e.HResult == NotFound) { }
             return true;
@@ -60,12 +64,12 @@ namespace OpTicX.Engine.Install
         }
 
         // On battery too, with no time limit: Windows' defaults would skip it on an unplugged laptop and close the app after three days.
-        public static string Xml(string exe, string sid) =>
+        public static string Xml(string exe, string sid, string arg = HiddenArg) =>
             "<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">"
             + "<Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + sid + "</UserId><Delay>PT10S</Delay></LogonTrigger></Triggers>"
             + "<Principals><Principal id=\"Author\"><UserId>" + sid + "</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals>"
             + "<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>"
             + "<ExecutionTimeLimit>PT0S</ExecutionTimeLimit><Priority>7</Priority></Settings>"
-            + "<Actions Context=\"Author\"><Exec><Command>" + SecurityElement.Escape(exe) + "</Command><Arguments>" + HiddenArg + "</Arguments></Exec></Actions></Task>";
+            + "<Actions Context=\"Author\"><Exec><Command>" + SecurityElement.Escape(exe) + "</Command><Arguments>" + arg + "</Arguments></Exec></Actions></Task>";
     }
 }

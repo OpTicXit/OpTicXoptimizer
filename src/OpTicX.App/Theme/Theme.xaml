@@ -223,4 +223,28 @@
             </StackPanel>
         </Border>
     </DataTemplate>
+    <!-- Wallpaper thumbnails. No scroller of its own: the page around it scrolls. -->
+    <Style x:Key="WallpaperGallery" TargetType="ListBox">
+        <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBox"><ItemsPresenter/></ControlTemplate></Setter.Value></Setter>
+        <Setter Property="ItemTemplate"><Setter.Value>
+            <DataTemplate><Viewbox Stretch="Uniform"><Image Source="{Binding Image}" Width="160" Height="90" Stretch="UniformToFill"/></Viewbox></DataTemplate>
+        </Setter.Value></Setter>
+        <Setter Property="ItemContainerStyle"><Setter.Value>
+            <Style TargetType="ListBoxItem">
+                <Setter Property="Cursor" Value="Hand"/><Setter Property="ToolTip" Value="{Binding Name}"/><Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                <Setter Property="Template"><Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Box" Margin="0,0,8,8" Padding="2" CornerRadius="4" BorderThickness="2" BorderBrush="#1AFFFFFF" Background="#0DFFFFFF"><ContentPresenter/></Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#66FFFFFF"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#08C9F5"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#FFFFFF"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value></Setter>
+            </Style>
+        </Setter.Value></Setter>
+    </Style>
 </ResourceDictionary>

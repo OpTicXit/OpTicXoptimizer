@@ -135,6 +135,8 @@ All rights reserved. You may read the code, but not copy, modify or redistribute
 
 The Inter, JetBrains Mono and Plus Jakarta Sans fonts belong to their authors and are included under the SIL Open Font License 1.1 (see [the licence texts](src/OpTicX.App/Fonts)).
 
+The landscape wallpapers are CC0 (public domain) photographs, and the fantasy and anime paintings are by David Revoy ([peppercarrot.com](https://www.peppercarrot.com), CC BY 4.0, one of them CC BY-SA 4.0). The details are in [CREDITS.txt](assets/wallpapers/CREDITS.txt).
+
 ## Updates
 
 The app looks for new versions in this repository's Releases when it opens and with the "Check for updates" button. It only installs packages signed with the OpTicX key.

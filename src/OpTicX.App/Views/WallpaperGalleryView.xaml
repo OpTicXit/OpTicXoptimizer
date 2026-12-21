@@ -1,0 +1,31 @@
+<UserControl x:Class="OpTicX.App.Views.WallpaperGalleryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Categories, the pictures of the one chosen, and the user's own. DataContext: WallpaperGallery. -->
+    <StackPanel>
+        <ListBox ItemsSource="{Binding Groups}" SelectedItem="{Binding Group}" Background="Transparent" BorderThickness="0" Margin="0,0,-8,4" AutomationProperties.Name="{Binding Title}">
+            <ListBox.Template><ControlTemplate TargetType="ListBox"><ItemsPresenter/></ControlTemplate></ListBox.Template>
+            <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+            <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" FontSize="13" Foreground="{DynamicResource Text.Primary}"/></DataTemplate></ListBox.ItemTemplate>
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                    <Setter Property="Template"><Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border x:Name="Box" Margin="0,0,8,8" Padding="9,6" CornerRadius="8" BorderThickness="2" BorderBrush="#1AFFFFFF" Background="#0DFFFFFF"><ContentPresenter/></Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Background" Value="#1AFFFFFF"/></Trigger>
+                                <Trigger Property="IsSelected" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#08C9F5"/><Setter TargetName="Box" Property="Background" Value="#22168BFF"/></Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#FFFFFF"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value></Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+        </ListBox>
+        <ListBox ItemsSource="{Binding Shown}" SelectedItem="{Binding Picked}" Style="{DynamicResource WallpaperGallery}" Margin="0,0,-8,0" AutomationProperties.Name="{Binding Title}">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemWidth="123"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+        </ListBox>
+        <Button Content="{Binding OwnText}" Style="{DynamicResource SecondaryButton}" Padding="16,8" Margin="0,4,0,0" HorizontalAlignment="Left" Click="OnOwn" AutomationProperties.Name="{Binding OwnText}"/>
+    </StackPanel>
+</UserControl>
