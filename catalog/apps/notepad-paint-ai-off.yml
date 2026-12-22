@@ -1,0 +1,19 @@
+id: notepad-paint-ai-off
+group: notepad-paint-ai-off
+since: "0.9.13"
+category: apps
+profiles: []
+risk: low
+windows: { min: 22621 }
+name:     { es: "Bloc de notas y Paint sin IA", en: "Notepad and Paint without AI" }
+does:     { es: "Apaga las funciones de IA del Bloc de notas (reescribir y resumir) y de Paint (Cocreator, crear imágenes y relleno generativo).", en: "Turns off the AI features in Notepad (rewrite and summarize) and Paint (Cocreator, image creator and generative fill)." }
+benefit:  { es: "Desaparece Copilot de esas dos apps.", en: "Copilot is gone from those two apps." }
+tradeoff: { es: "No podrás usar esas funciones. Lo demás de las dos apps sigue igual.", en: "You cannot use those features. Everything else in both apps stays the same." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\WindowsNotepad', name: DisableAIFeatures, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint', name: DisableCocreator, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint', name: DisableGenerativeFill, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint', name: DisableImageCreator, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/manage-notepad", "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai"]

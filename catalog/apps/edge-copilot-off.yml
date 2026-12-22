@@ -1,0 +1,22 @@
+id: edge-copilot-off
+group: edge-copilot-off
+since: "0.9.13"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Edge: sin Copilot ni IA", en: "Edge: no Copilot or AI" }
+does:     { es: "Con directivas oficiales, quita de Edge las sugerencias de Copilot en la barra de direcciones y en el clic derecho, impide que Copilot lea la página, apaga los temas creados con IA y borra el modelo de IA que Edge guarda en el disco.", en: "Through official policies, removes Copilot suggestions from Edge's address bar and right-click menu, stops Copilot from reading the page, turns off AI themes and deletes the AI model Edge keeps on the disk." }
+benefit:  { es: "Menos cosas en pantalla y más espacio libre si Edge había descargado el modelo.", en: "Less on screen, and more free space if Edge had downloaded the model." }
+tradeoff: { es: "Edge dirá que lo gestiona tu organización. Si has iniciado sesión en Edge con una cuenta personal de Microsoft, Edge puede ignorar casi todas; la del modelo sí se cumple.", en: "Edge will say your organization manages it. If you are signed in to Edge with a personal Microsoft account, Edge may ignore most of them; the model one does apply." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: CopilotAddressBarSuggestionsEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: CommercialCopilotContextMenuEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: CopilotPageContext, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: EdgeEntraCopilotPageContext, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: CopilotNewTabPageEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: AIGenThemesEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: GenAILocalFoundationalModelSettings, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/deployedge/microsoft-edge-policies/copilotaddressbarsuggestionsenabled", "https://learn.microsoft.com/deployedge/microsoft-edge-policies/commercialcopilotcontextmenuenabled", "https://learn.microsoft.com/deployedge/microsoft-edge-policies/copilotpagecontext", "https://learn.microsoft.com/deployedge/microsoft-edge-policies/genailocalfoundationalmodelsettings"]

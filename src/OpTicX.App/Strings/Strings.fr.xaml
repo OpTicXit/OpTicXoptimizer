@@ -998,6 +998,16 @@
     <sys:String x:Key="Privacy.Group.ads">Publicités et suggestions</sys:String>
     <sys:String x:Key="Privacy.Group.ai">Intelligence artificielle</sys:String>
     <sys:String x:Key="Debloat.Apps">Applis de Windows</sys:String>
+    <sys:String x:Key="Copilot.Title" xml:space="preserve">Supprimer entièrement Copilot</sys:String>
+    <sys:String x:Key="Copilot.Note" xml:space="preserve">Retire ses applis et le désactive dans Windows, Edge, le Bloc-notes et Paint. Recall, Cortana, la recherche web de Démarrer et les actualités d’Edge disparaissent aussi.</sys:String>
+    <sys:String x:Key="Copilot.Count" xml:space="preserve">{0} sur {1} faits</sys:String>
+    <sys:String x:Key="Copilot.Remove" xml:space="preserve">Supprimer Copilot</sys:String>
+    <sys:String x:Key="Copilot.Undo" xml:space="preserve">Le remettre</sys:String>
+    <sys:String x:Key="Copilot.Confirm" xml:space="preserve">Sera appliqué :&#10;&#10;{0}&#10;&#10;La suppression ne concerne que votre compte et reste réversible. Continuer ?</sys:String>
+    <sys:String x:Key="Copilot.UndoConfirm" xml:space="preserve">Sera annulé, y compris ce que vous aviez déjà activé depuis le Catalogue ou un profil :&#10;&#10;{0}&#10;&#10;Continuer ?</sys:String>
+    <sys:String x:Key="Copilot.Done" xml:space="preserve">Copilot supprimé. Redémarrez le PC pour terminer.</sys:String>
+    <sys:String x:Key="Copilot.Undone" xml:space="preserve">Copilot est de retour. Redémarrez le PC pour terminer.</sys:String>
+    <sys:String x:Key="Copilot.Failed" xml:space="preserve">Échec pour : {0}. Le reste est fait. Consultez le Journal.</sys:String>
     <sys:String x:Key="Debloat.Startup">Programmes au démarrage</sys:String>
     <sys:String x:Key="Guide.Title">Premiers pas</sys:String>
     <sys:String x:Key="Guide.Ok">Compris</sys:String>
@@ -1026,8 +1036,8 @@
     <sys:String x:Key="News.Open">Voir sur GitHub</sys:String>
     <sys:String x:Key="News.Never">Ne plus afficher</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.12</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Profils NVIDIA|Choisissez votre carte et un mode : latence, performances ou qualité. Un bouton enregistre le .nip et l’applique.&#10;new|Windows Featured|Des fonctions cachées de Windows utiles aux jeux, et réversibles.&#10;new|Intel APO et fiches d’information|Un guide pour activer APO, et les explications sans interrupteur sur leur propre page.&#10;new|Des profils qui se confirment|L’app vérifie chaque réglage et revérifie tout après le redémarrage.&#10;new|Compacter Windows, Update, Defender et Edge|Nouvelles options, à activer à la main. Chacune dit ce que vous perdez.&#10;improved|Plus rapide|Elle s’ouvre plus vite et consomme moins une fois ouverte.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.13</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">new|Supprimer entièrement Copilot|Dans Debloat : un bouton retire ses applis et le désactive dans Windows, Edge, le Bloc-notes et Paint. C’est réversible.&#10;new|Store sans mises à jour automatiques|Dans Debloat : le Store fonctionne toujours et vous mettez à jour quand vous voulez.&#10;new|Edge, Bloc-notes et Paint sans IA|Aussi séparément, si vous ne voulez en retirer qu’une partie.</sys:String>
     <sys:String x:Key="News.Tag.new">NOUVEAU</sys:String>
     <sys:String x:Key="News.Tag.improved">AMÉLIORÉ</sys:String>
     <sys:String x:Key="News.Tag.hardware">MATÉRIEL</sys:String>

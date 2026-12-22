@@ -1003,6 +1003,16 @@
     <sys:String x:Key="Privacy.Group.ads">Ads and suggestions</sys:String>
     <sys:String x:Key="Privacy.Group.ai">Artificial intelligence</sys:String>
     <sys:String x:Key="Debloat.Apps">Windows apps</sys:String>
+    <sys:String x:Key="Copilot.Title" xml:space="preserve">Remove Copilot completely</sys:String>
+    <sys:String x:Key="Copilot.Note" xml:space="preserve">Removes its apps and turns it off in Windows, Edge, Notepad and Paint. Recall, Cortana, web search in Start and Edge news go too.</sys:String>
+    <sys:String x:Key="Copilot.Count" xml:space="preserve">{0} of {1} done</sys:String>
+    <sys:String x:Key="Copilot.Remove" xml:space="preserve">Remove Copilot</sys:String>
+    <sys:String x:Key="Copilot.Undo" xml:space="preserve">Bring it back</sys:String>
+    <sys:String x:Key="Copilot.Confirm" xml:space="preserve">This will be applied:&#10;&#10;{0}&#10;&#10;It is removed for your user only and can be undone. Continue?</sys:String>
+    <sys:String x:Key="Copilot.UndoConfirm" xml:space="preserve">This will be undone, including what you already had on from the Catalog or a profile:&#10;&#10;{0}&#10;&#10;Continue?</sys:String>
+    <sys:String x:Key="Copilot.Done" xml:space="preserve">Copilot removed. Restart the PC to finish.</sys:String>
+    <sys:String x:Key="Copilot.Undone" xml:space="preserve">Copilot is back. Restart the PC to finish.</sys:String>
+    <sys:String x:Key="Copilot.Failed" xml:space="preserve">Could not do: {0}. The rest is done. See the Log.</sys:String>
     <sys:String x:Key="Debloat.Startup">Startup programs</sys:String>
     <sys:String x:Key="Guide.Title">First steps</sys:String>
     <sys:String x:Key="Guide.Ok">Got it</sys:String>
@@ -1032,8 +1042,8 @@
     <sys:String x:Key="News.Never">Do not show again</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.12</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|NVIDIA profiles|Choose your card and a mode: latency, performance or quality. One button saves the .nip and applies it.&#10;new|Windows Featured|Hidden Windows features that help games, and you can go back.&#10;new|Intel APO and info cards|A guide to turn APO on, and the explanations without a switch on their own page.&#10;new|Profiles that confirm themselves|The app checks every setting and goes over it all again after restarting.&#10;new|Compact Windows, Update, Defender and Edge|New options, manual only. Each one says what you lose.&#10;improved|Faster|It opens sooner and uses less while open.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.13</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">new|Remove Copilot completely|In Debloat: one button removes its apps and turns it off in Windows, Edge, Notepad and Paint. It can be undone.&#10;new|Store without automatic updates|In Debloat: the Store still works and you update when you want.&#10;new|Edge, Notepad and Paint without AI|Also one by one, if you only want to remove a part.</sys:String>
     <sys:String x:Key="News.Tag.new">NEW</sys:String>
     <sys:String x:Key="News.Tag.improved">IMPROVED</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

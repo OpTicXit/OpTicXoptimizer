@@ -2,7 +2,7 @@
 
 Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve para buscar qué optimizaciones faltan.
 
-- **Estado:** código del 22/12/2026 (v0.9.12).
+- **Estado:** código del 22/12/2026 (v0.9.13).
 - **Origen:** las tablas de los apartados 4 a 10 salen del catálogo, las notas y el código, no de memoria. Las cifras y los apartados 3 y 4 se regeneran con `OpTicX.Build.exe --docs`; el resto se revisa a mano.
 - **Para buscar ideas:** ve directo al [apartado 13](#13-qué-falta-ideas-para-añadir) y comprueba antes el [apartado 12](#12-lo-que-opticx-no-hace-a-propósito).
 
@@ -26,19 +26,19 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 
 | Qué | Cuánto |
 |---|---|
-| Opciones del catálogo | 265: 230 con interruptor y 35 solo informativas |
-| Cambios concretos que escriben | 407 |
-| Riesgo | 192 bajo, 40 medio, 33 alto |
-| Opciones en algún perfil | 95; las otras 170 solo se activan a mano |
+| Opciones del catálogo | 269: 234 con interruptor y 35 solo informativas |
+| Cambios concretos que escriben | 420 |
+| Riesgo | 195 bajo, 41 medio, 33 alto |
+| Opciones en algún perfil | 95; las otras 174 solo se activan a mano |
 | Ajustes de energía con nota propia | 173, de los que «OpTicXit Power plan» escribe 48 |
 | Servicios clasificados | 60 bloqueados, 10 de Defender y 73 con aviso de qué se pierde |
 | Ajustes de BIOS explicados | 36 |
 | Guías paso a paso de BIOS | 22 |
 | Programas instalables | 33 |
 | Arreglos | 13, más la prueba de RAM de Windows |
-| Opciones con su efecto ya medido | 0 de 265 |
+| Opciones con su efecto ya medido | 0 de 269 |
 
-> **El dato más importante para decidir qué añadir:** 265 de las 265 opciones tienen la evidencia en «pendiente». Sabemos qué cambia cada una, pero no hay ninguna medida propia de cuánto mejora.
+> **El dato más importante para decidir qué añadir:** 269 de las 269 opciones tienen la evidencia en «pendiente». Sabemos qué cambia cada una, pero no hay ninguna medida propia de cuánto mejora.
 
 **Partes del sistema**
 
@@ -66,9 +66,9 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 
 | Tipo | Cómo lo hace | Usos en el catálogo |
 |---|---|---|
-| Registro | Escribe o borra un valor en HKLM o HKCU | 214 |
+| Registro | Escribe o borra un valor en HKLM o HKCU | 226 |
 | Servicio | Tipo de inicio con `sc.exe`. Los vitales están bloqueados en el motor | 61 |
-| App de Windows | La quita solo para tu usuario, nunca para todos | 16 |
+| App de Windows | La quita solo para tu usuario, nunca para todos | 17 |
 | Valor de dispositivo | Un valor por cada dispositivo que coincida | 16 |
 | Tarea programada | La activa o desactiva | 32 |
 | Ajuste de energía | `powercfg`, dentro del plan de OpTicX | 13 |
@@ -116,7 +116,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 **Al cambiar de perfil:** la app enseña qué se aplica y qué se revierte, crea un punto de restauración y solo escribe cuando confirmas. Extremo y Torneo piden aceptar el riesgo; Hardcore pide escribir su nombre.
 
-**En ningún perfil:** AMD: qué tocar en AMD Software, AMD: apagar el reposo profundo (ULPS), HDR automático en los juegos, Superresolución automática (Auto SR), DirectStorage, DXVK en juegos antiguos, Frecuencia de pantalla dinámica, Limitar los FPS, Modo Juego, Desactivar el Modo Juego, Desactivar el servicio de grabación de Game Bar, Desactivar las interrupciones de la gráfica, Portátiles con dos gráficas (CASO), Intel: optimización por juego (APO), Intel Binary Optimization Tool, Intel: núcleos rápidos y de eficiencia, Intel: qué tocar en Intel Graphics Software, Intel Core Ultra 200S: arreglo de rendimiento, Intel de 13.ª y 14.ª: evitar cuelgues, Sonido estéreo con el micrófono abierto, Lossless Scaling, Más prioridad para los juegos (MMCSS), Prioridad alta para los hilos de juego registrados en MMCSS, Ajustes del programador multimedia que no hacen nada, Ratones de muchos Hz sin tirones, Arreglo de los tirones con el ratón, Driver NVMe nativo, NVIDIA: limitar los FPS a tu pantalla, NVIDIA: desactivar HDCP, NVIDIA: OpenGL en varios núcleos, NVIDIA: forzar la frecuencia máxima, NVIDIA: quitar todo el ahorro de energía, NVIDIA: quitar el límite de temperatura, Más rendimiento en AMD Ryzen, Sombreadores ya preparados (Advanced Shader Delivery), Special K, Frecuencia variable en más juegos, Modo Xbox, Apagar el procesador de eventos de energía, Apagar la suspensión moderna, Plan «Máximo rendimiento» de Windows, MouseHoverTime y ForegroundLockTimeout, Repetición de teclas más rápida al escribir, Desactivar el Bluetooth, Rechazar desvíos de red no pedidos, Desactivar el ayudante de IP, No reaccionar a cortes breves del cable, Desactivar el algoritmo de Nagle, Apagar el contador de uso de datos, TCPNoDelay y DefaultTTL, Ajustes de red que no te dan nada, Avisar de cada paquete de red al momento, Copiar más rápido desde un NAS, Confirmar al instante los paquetes TCP, Fijar la ventana de descarga TCP, Aviso de congestión de red (ECN), TCP Chimney, un ajuste retirado, No agrupar los datos recibidos (RSC), Marcas de tiempo TCP siempre activas, Desactivar los túneles Teredo, No conectar a redes Wi-Fi sugeridas, Desactivar el Wi-Fi, Usar el DNS de Cloudflare, Usar el DNS de Google, Usar el DNS de Quad9, Desactivar la reproducción automática, Temporizador sin pausas en reposo, Usar el reloj de la placa (HPET), Usar el pulso de la placa, Desactivar Reanudar (seguir lo que hacías en el móvil), Ajustes peligrosos que otros venden, No cifrar el disco automáticamente, Desactivar temporizadores y controladores heredados, Desactivar dispositivos que casi nadie usa, Mantener el núcleo de Windows en la RAM, Mover ventanas solo con el borde, Apertura rápida del Explorador, Tener el Explorador listo de antemano, Abrir el Explorador en «Este equipo», Cerrar rápido las apps colgadas al apagar, Desactivar la impresión por Internet, Quitar Imprimir en PDF, Desactivar Carpetas de trabajo, Quitar los documentos XPS, Ver las extensiones de los archivos, Resolución del temporizador para todo el sistema, Quitar el tope de espera de los discos SATA, Prioridad del reloj (IRQ8), Más hilos de trabajo del sistema, Caché de archivos grande, Quitar efectos del Explorador, Quitar el desenfoque al iniciar sesión, Quitar el aviso de poco espacio, Baja latencia al abrir programas, Baja latencia en Inicio y menús, Desactivar tareas de fondo poco útiles, Apagar el diagnóstico automático de la RAM, Ajustes de memoria antiguos o de servidor, Dar más memoria al sistema de archivos, No unir páginas de memoria iguales, Desactivar la precarga de programas, No iniciar sesión solo tras actualizar, Desactivar el diagnóstico programado, Win32PrioritySeparation, No buscar accesos directos rotos, Tiempos de espera al apagar, Desactivar el sensor de almacenamiento, Agrupar servicios en menos procesos svchost, Mostrar iconos en vez de miniaturas, Resolución del temporizador, Más CPU para el programa activo, Desactivar Windows Update por completo, Desactivar Windows Update sin tocar la Tienda ni Xbox, Desactivar la red móvil, Desactivar los datos de contactos y mensajes, Dejar de compartir archivos en la red, Desactivar la ubicación, Desactivar el servicio Windows Insider, Desactivar el inventario de compatibilidad, Desactivar los discos iSCSI, Desactivar el seguimiento de accesos directos, Desactivar la zona con cobertura móvil, Desactivar los pagos y el NFC, Desactivar los archivos sin conexión, Desactivar el control parental, Desactivar el servicio de teléfono, Desactivar el asistente de compatibilidad, Desactivar la instalación de apps a distancia, Desactivar los servicios de escáner, Desactivar los sensores, Desactivar las tarjetas inteligentes, Dejar de buscar aparatos en la red, Desactivar las pantallas inalámbricas, Desactivar los servicios de Xbox, Desactivar el inventario de programas, No registrar qué programas usas, Desactivar el historial del portapapeles, Desactivar seguir en otro dispositivo, No descargar iconos y apps de aparatos, Desactivar los informes de error, No descargar fuentes de Internet, Desactivar el seguimiento del Reproductor, No descargar ajustes remotos de Microsoft, Quitar «Terminar de configurar el PC», No actualizar los modelos de voz, Quitar Outlook (nuevo), Quitar Enlace Móvil, Brave: quitar la aceleración por hardware, No descargar el modelo de IA de Chrome, Chrome: quitar la aceleración por hardware, Ahorro de memoria en Chrome, Quitar los añadidos de Edge, Edge: quitar la aceleración por hardware, Edge: menos conexiones por su cuenta, No precargar pestañas nuevas en Edge, Edge: sin noticias, recompensas ni sugerencias, Edge: dormir las pestañas a los 5 minutos, Dormir las pestañas de Edge que no usas, Edge: que EdgeUpdate no trabaje en segundo plano, Edge: apagar los servicios de EdgeUpdate, Que OneDrive no arranque con Windows, Opera GX: fondo y aceleración, Desactivar la protección en tiempo real de Microsoft Defender, Desactivar Microsoft Defender por completo, Quitar los análisis programados de Defender, Permitir siempre los dispositivos DMA externos, Desactivar PowerShell 2.0, Desactivar la Asistencia remota, Ocultar los avisos de Seguridad de Windows, Desactivar UAC por completo.
+**En ningún perfil:** AMD: qué tocar en AMD Software, AMD: apagar el reposo profundo (ULPS), HDR automático en los juegos, Superresolución automática (Auto SR), DirectStorage, DXVK en juegos antiguos, Frecuencia de pantalla dinámica, Limitar los FPS, Modo Juego, Desactivar el Modo Juego, Desactivar el servicio de grabación de Game Bar, Desactivar las interrupciones de la gráfica, Portátiles con dos gráficas (CASO), Intel: optimización por juego (APO), Intel Binary Optimization Tool, Intel: núcleos rápidos y de eficiencia, Intel: qué tocar en Intel Graphics Software, Intel Core Ultra 200S: arreglo de rendimiento, Intel de 13.ª y 14.ª: evitar cuelgues, Sonido estéreo con el micrófono abierto, Lossless Scaling, Más prioridad para los juegos (MMCSS), Prioridad alta para los hilos de juego registrados en MMCSS, Ajustes del programador multimedia que no hacen nada, Ratones de muchos Hz sin tirones, Arreglo de los tirones con el ratón, Driver NVMe nativo, NVIDIA: limitar los FPS a tu pantalla, NVIDIA: desactivar HDCP, NVIDIA: OpenGL en varios núcleos, NVIDIA: forzar la frecuencia máxima, NVIDIA: quitar todo el ahorro de energía, NVIDIA: quitar el límite de temperatura, Más rendimiento en AMD Ryzen, Sombreadores ya preparados (Advanced Shader Delivery), Special K, Frecuencia variable en más juegos, Modo Xbox, Apagar el procesador de eventos de energía, Apagar la suspensión moderna, Plan «Máximo rendimiento» de Windows, MouseHoverTime y ForegroundLockTimeout, Repetición de teclas más rápida al escribir, Desactivar el Bluetooth, Rechazar desvíos de red no pedidos, Desactivar el ayudante de IP, No reaccionar a cortes breves del cable, Desactivar el algoritmo de Nagle, Apagar el contador de uso de datos, TCPNoDelay y DefaultTTL, Ajustes de red que no te dan nada, Avisar de cada paquete de red al momento, Copiar más rápido desde un NAS, Confirmar al instante los paquetes TCP, Fijar la ventana de descarga TCP, Aviso de congestión de red (ECN), TCP Chimney, un ajuste retirado, No agrupar los datos recibidos (RSC), Marcas de tiempo TCP siempre activas, Desactivar los túneles Teredo, No conectar a redes Wi-Fi sugeridas, Desactivar el Wi-Fi, Usar el DNS de Cloudflare, Usar el DNS de Google, Usar el DNS de Quad9, Desactivar la reproducción automática, Temporizador sin pausas en reposo, Usar el reloj de la placa (HPET), Usar el pulso de la placa, Desactivar Reanudar (seguir lo que hacías en el móvil), Ajustes peligrosos que otros venden, No cifrar el disco automáticamente, Desactivar temporizadores y controladores heredados, Desactivar dispositivos que casi nadie usa, Mantener el núcleo de Windows en la RAM, Mover ventanas solo con el borde, Apertura rápida del Explorador, Tener el Explorador listo de antemano, Abrir el Explorador en «Este equipo», Cerrar rápido las apps colgadas al apagar, Desactivar la impresión por Internet, Quitar Imprimir en PDF, Desactivar Carpetas de trabajo, Quitar los documentos XPS, Ver las extensiones de los archivos, Resolución del temporizador para todo el sistema, Quitar el tope de espera de los discos SATA, Prioridad del reloj (IRQ8), Más hilos de trabajo del sistema, Caché de archivos grande, Quitar efectos del Explorador, Quitar el desenfoque al iniciar sesión, Quitar el aviso de poco espacio, Baja latencia al abrir programas, Baja latencia en Inicio y menús, Desactivar tareas de fondo poco útiles, Apagar el diagnóstico automático de la RAM, Ajustes de memoria antiguos o de servidor, Dar más memoria al sistema de archivos, No unir páginas de memoria iguales, Desactivar la precarga de programas, No iniciar sesión solo tras actualizar, Desactivar el diagnóstico programado, Win32PrioritySeparation, No buscar accesos directos rotos, Tiempos de espera al apagar, Desactivar el sensor de almacenamiento, Agrupar servicios en menos procesos svchost, Mostrar iconos en vez de miniaturas, Resolución del temporizador, Más CPU para el programa activo, Desactivar Windows Update por completo, Desactivar Windows Update sin tocar la Tienda ni Xbox, Desactivar la red móvil, Desactivar los datos de contactos y mensajes, Dejar de compartir archivos en la red, Desactivar la ubicación, Desactivar el servicio Windows Insider, Desactivar el inventario de compatibilidad, Desactivar los discos iSCSI, Desactivar el seguimiento de accesos directos, Desactivar la zona con cobertura móvil, Desactivar los pagos y el NFC, Desactivar los archivos sin conexión, Desactivar el control parental, Desactivar el servicio de teléfono, Desactivar el asistente de compatibilidad, Desactivar la instalación de apps a distancia, Desactivar los servicios de escáner, Desactivar los sensores, Desactivar las tarjetas inteligentes, Dejar de buscar aparatos en la red, Desactivar las pantallas inalámbricas, Desactivar los servicios de Xbox, Desactivar el inventario de programas, No registrar qué programas usas, Desactivar el historial del portapapeles, Desactivar seguir en otro dispositivo, No descargar iconos y apps de aparatos, Desactivar los informes de error, No descargar fuentes de Internet, Desactivar el seguimiento del Reproductor, No descargar ajustes remotos de Microsoft, Quitar «Terminar de configurar el PC», No actualizar los modelos de voz, Quitar Microsoft 365 Copilot, Quitar Outlook (nuevo), Quitar Enlace Móvil, Brave: quitar la aceleración por hardware, No descargar el modelo de IA de Chrome, Chrome: quitar la aceleración por hardware, Ahorro de memoria en Chrome, Edge: sin Copilot ni IA, Quitar los añadidos de Edge, Edge: quitar la aceleración por hardware, Edge: menos conexiones por su cuenta, No precargar pestañas nuevas en Edge, Edge: sin noticias, recompensas ni sugerencias, Edge: dormir las pestañas a los 5 minutos, Dormir las pestañas de Edge que no usas, Edge: que EdgeUpdate no trabaje en segundo plano, Edge: apagar los servicios de EdgeUpdate, Bloc de notas y Paint sin IA, Que OneDrive no arranque con Windows, Opera GX: fondo y aceleración, Microsoft Store: sin actualizaciones automáticas, Desactivar la protección en tiempo real de Microsoft Defender, Desactivar Microsoft Defender por completo, Quitar los análisis programados de Defender, Permitir siempre los dispositivos DMA externos, Desactivar PowerShell 2.0, Desactivar la Asistencia remota, Ocultar los avisos de Seguridad de Windows, Desactivar UAC por completo.
 
 ## 4. Catálogo completo
 
@@ -2955,7 +2955,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Registro | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI\AllowRecallEnablement` (dword) | 0 | no existe |
 | Registro | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI\DisableClickToDo` (dword) | 1 | no existe |
 
-### Aplicaciones (34)
+### Aplicaciones (38)
 
 #### Quitar Clipchamp
 
@@ -3034,6 +3034,19 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Tipo | Qué modifica | OpTicX pone | De fábrica |
 |---|---|---|---|
 | App de Windows | `7EE7776C.LinkedInforWindows` | desinstalada para tu usuario | instalada |
+
+#### Quitar Microsoft 365 Copilot
+
+*`appx-m365-copilot` · riesgo bajo · solo a mano*
+
+- **Qué hace:** Desinstala para tu usuario la app Microsoft 365 Copilot, que antes se llamaba Office.
+- **Qué ganas:** Una app menos que se actualiza o trabaja de fondo.
+- **Qué pierdes:** Pierdes el acceso rápido a tus documentos de Office. Word, Excel y PowerPoint siguen igual. Puedes reinstalarla desde la Tienda.
+- **Fuente:** <https://learn.microsoft.com/powershell/module/appx/remove-appxpackage>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| App de Windows | `Microsoft.MicrosoftOfficeHub` | desinstalada para tu usuario | instalada |
 
 #### Quitar Mapas
 
@@ -3259,6 +3272,25 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Registro | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\Discord.exe\PerfOptions\CpuPriorityClass` (dword) | 5 | no existe |
 
+#### Edge: sin Copilot ni IA
+
+*`edge-copilot-off` · riesgo bajo · solo a mano*
+
+- **Qué hace:** Con directivas oficiales, quita de Edge las sugerencias de Copilot en la barra de direcciones y en el clic derecho, impide que Copilot lea la página, apaga los temas creados con IA y borra el modelo de IA que Edge guarda en el disco.
+- **Qué ganas:** Menos cosas en pantalla y más espacio libre si Edge había descargado el modelo.
+- **Qué pierdes:** Edge dirá que lo gestiona tu organización. Si has iniciado sesión en Edge con una cuenta personal de Microsoft, Edge puede ignorar casi todas; la del modelo sí se cumple.
+- **Fuente:** <https://learn.microsoft.com/deployedge/microsoft-edge-policies/copilotaddressbarsuggestionsenabled>, <https://learn.microsoft.com/deployedge/microsoft-edge-policies/commercialcopilotcontextmenuenabled>, <https://learn.microsoft.com/deployedge/microsoft-edge-policies/copilotpagecontext>, <https://learn.microsoft.com/deployedge/microsoft-edge-policies/genailocalfoundationalmodelsettings>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKLM\SOFTWARE\Policies\Microsoft\Edge\CopilotAddressBarSuggestionsEnabled` (dword) | 0 | no existe |
+| Registro | `HKLM\SOFTWARE\Policies\Microsoft\Edge\CommercialCopilotContextMenuEnabled` (dword) | 0 | no existe |
+| Registro | `HKLM\SOFTWARE\Policies\Microsoft\Edge\CopilotPageContext` (dword) | 0 | no existe |
+| Registro | `HKLM\SOFTWARE\Policies\Microsoft\Edge\EdgeEntraCopilotPageContext` (dword) | 0 | no existe |
+| Registro | `HKLM\SOFTWARE\Policies\Microsoft\Edge\CopilotNewTabPageEnabled` (dword) | 0 | no existe |
+| Registro | `HKLM\SOFTWARE\Policies\Microsoft\Edge\AIGenThemesEnabled` (dword) | 0 | no existe |
+| Registro | `HKLM\SOFTWARE\Policies\Microsoft\Edge\GenAILocalFoundationalModelSettings` (dword) | 1 | no existe |
+
 #### Quitar los añadidos de Edge
 
 *`edge-extras-off` · riesgo bajo · solo a mano*
@@ -3391,6 +3423,22 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Servicio | `edgeupdate` | disabled | delayed-auto |
 | Servicio | `edgeupdatem` | disabled | manual |
 
+#### Bloc de notas y Paint sin IA
+
+*`notepad-paint-ai-off` · riesgo bajo · solo a mano · Windows 11 22H2 o posterior*
+
+- **Qué hace:** Apaga las funciones de IA del Bloc de notas (reescribir y resumir) y de Paint (Cocreator, crear imágenes y relleno generativo).
+- **Qué ganas:** Desaparece Copilot de esas dos apps.
+- **Qué pierdes:** No podrás usar esas funciones. Lo demás de las dos apps sigue igual.
+- **Fuente:** <https://learn.microsoft.com/windows/client-management/manage-notepad>, <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKLM\SOFTWARE\Policies\WindowsNotepad\DisableAIFeatures` (dword) | 1 | no existe |
+| Registro | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint\DisableCocreator` (dword) | 1 | no existe |
+| Registro | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint\DisableGenerativeFill` (dword) | 1 | no existe |
+| Registro | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint\DisableImageCreator` (dword) | 1 | no existe |
+
 #### Que OneDrive no arranque con Windows
 
 *`onedrive-startup-off` · riesgo bajo · solo a mano*
@@ -3412,6 +3460,19 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 - **Qué ganas:** Más memoria libre si dejas el navegador abierto al jugar.
 - **Qué pierdes:** Sin aceleración, el vídeo usa más procesador.
 - **Fuente:** <https://help.opera.com/en/latest/>
+
+#### Microsoft Store: sin actualizaciones automáticas
+
+*`store-auto-update-off` · riesgo medio · solo a mano*
+
+- **Qué hace:** Activa la directiva oficial que impide a la Tienda descargar e instalar actualizaciones de apps por su cuenta. La Tienda sigue abriendo e instalando, y puedes actualizar a mano desde su página de descargas.
+- **Qué ganas:** Ninguna descarga de la Tienda empieza mientras juegas.
+- **Qué pierdes:** Las apps y los juegos de la Tienda y Xbox se quedan en su versión, sin arreglos de seguridad, hasta que los actualices tú. Algún juego en línea puede pedir la versión nueva para entrar.
+- **Fuente:** <https://learn.microsoft.com/windows/client-management/mdm/policy-csp-applicationmanagement#allowappstoreautoupdate>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKLM\SOFTWARE\Policies\Microsoft\WindowsStore\AutoDownload` (dword) | 2 | no existe |
 
 ### Seguridad (14)
 

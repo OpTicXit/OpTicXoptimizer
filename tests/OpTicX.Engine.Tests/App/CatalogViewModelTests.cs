@@ -134,6 +134,22 @@ public class CatalogViewModelTests : IDisposable
 
     // It used to say "Windows build 19045-" on almost every row, whatever the cause.
     [Fact]
+    public async Task One_button_takes_every_piece_of_Copilot_off_and_brings_it_back()
+    {
+        loc.Resource = k => k;
+        var ids = CatalogSliceViewModel.Copilot; var ctx = Ctx(ids.Concat(new[] { "appx-maps" }).Select(i => Def(i, i, i)).ToArray());
+        fakes["windows-ai-off"].Value = "0"; compatible["notepad-paint-ai-off"] = false; // one already on, one this Windows does not have
+        var asked = new List<string>(); var yes = false;
+        var rows = ctx.Catalog.Tweaks.Select(t => new TweakRowViewModel(t, ctx, loc, runner)).ToList(); rows.ForEach(r => r.Refresh());
+        var vm = new CatalogSliceViewModel(Page.Debloat, rows, ctx, loc, runner, t => { asked.Add(t); return yes; });
+        await vm.CopilotAsync(true); Assert.Single(asked); Assert.Equal("7", fakes["appx-copilot"].Value); // said no
+        yes = true; await vm.CopilotAsync(true);
+        Assert.All(ids.Where(i => i != "notepad-paint-ai-off"), i => Assert.Equal("0", fakes[i].Value));
+        Assert.Equal("7", fakes["appx-maps"].Value); Assert.False(vm.CopilotLeft); Assert.True(vm.CopilotUndo);
+        await vm.CopilotAsync(false); Assert.Equal("7", fakes["appx-copilot"].Value); Assert.True(vm.CopilotLeft); Assert.False(vm.CopilotUndo);
+    }
+
+    [Fact]
     public void NotCompatible_SaysTheRealCause()
     {
         loc.Resource = k => k;

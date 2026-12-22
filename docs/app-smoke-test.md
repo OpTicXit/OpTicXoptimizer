@@ -404,3 +404,8 @@ Antes: punto de restauración, y otro ratón o teclado a mano por si el que prue
 5. **Limpieza, Compactar Windows:** el espacio libre sube y pasa a «Compactado». Descompactar lo devuelve.
 6. **Windows Update sin tocar la Tienda:** tras reiniciar, buscar actualizaciones no encuentra nada, y se instalan un juego de la Tienda y otro de Game Pass.
 7. **Edge:** los ajustes salen en `edge://policy`. Con EdgeUpdate frenado, Acerca de Microsoft Edge todavía actualiza.
+
+## 36. Copilot y Tienda (0.9.13)
+1. **Debloat, «Eliminar Copilot»:** pregunta con la lista, y al terminar no están Copilot ni Microsoft 365 Copilot en Inicio. Tras reiniciar, el Bloc de notas y Paint no muestran funciones de IA y `edge://policy` enseña las directivas.
+2. **«Recuperarlo»:** vuelven las dos apps si queda una copia en el PC; si no, dice cuál no pudo.
+3. **Tienda sin actualizaciones automáticas:** en los ajustes de la Tienda, «Actualizaciones de la aplicación» sale apagado y bloqueado. Instalar y actualizar a mano funciona.

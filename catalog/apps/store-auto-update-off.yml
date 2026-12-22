@@ -1,0 +1,16 @@
+id: store-auto-update-off
+group: store-auto-update-off
+since: "0.9.13"
+category: apps
+profiles: []
+risk: medium
+windows: { min: 19045 }
+name:     { es: "Microsoft Store: sin actualizaciones automáticas", en: "Microsoft Store: no automatic updates" }
+does:     { es: "Activa la directiva oficial que impide a la Tienda descargar e instalar actualizaciones de apps por su cuenta. La Tienda sigue abriendo e instalando, y puedes actualizar a mano desde su página de descargas.", en: "Turns on the official policy that stops the Store from downloading and installing app updates on its own. The Store still opens and installs, and you can update by hand from its downloads page." }
+benefit:  { es: "Ninguna descarga de la Tienda empieza mientras juegas.", en: "No Store download starts while you play." }
+tradeoff: { es: "Las apps y los juegos de la Tienda y Xbox se quedan en su versión, sin arreglos de seguridad, hasta que los actualices tú. Algún juego en línea puede pedir la versión nueva para entrar.", en: "Store and Xbox apps and games stay on their version, without security fixes, until you update them. Some online games may ask for the new version before you can play." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\WindowsStore', name: AutoDownload, kind: dword, applied: '2', default: '<absent>' }
+evidence: { status: pending, notes: "Valor comprobado en WindowsStore.admx de 26300.10251." }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-applicationmanagement#allowappstoreautoupdate"]

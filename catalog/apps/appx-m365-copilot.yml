@@ -1,0 +1,16 @@
+id: appx-m365-copilot
+group: appx-m365-copilot
+since: "0.9.13"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar Microsoft 365 Copilot", en: "Remove Microsoft 365 Copilot" }
+does:     { es: "Desinstala para tu usuario la app Microsoft 365 Copilot, que antes se llamaba Office.", en: "Uninstalls the Microsoft 365 Copilot app, formerly called Office, for your user." }
+benefit:  { es: "Una app menos que se actualiza o trabaja de fondo.", en: "One app less updating or working in the background." }
+tradeoff: { es: "Pierdes el acceso rápido a tus documentos de Office. Word, Excel y PowerPoint siguen igual. Puedes reinstalarla desde la Tienda.", en: "You lose quick access to your Office documents. Word, Excel and PowerPoint stay as they are. You can reinstall it from the Store." }
+type: toggle
+changes:
+  - appx: { package: Microsoft.MicrosoftOfficeHub, applied: absent, default: present }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/powershell/module/appx/remove-appxpackage"]

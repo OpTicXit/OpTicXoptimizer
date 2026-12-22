@@ -108,7 +108,7 @@ namespace OpTicX.App.ViewModels
         }
         // DNS providers are picked one at a time on the Network page; two on at once would fight over the same servers.
         public const string HiddenCategory = "dns";
-        public const string NewVersion = "0.9.12";
+        public const string NewVersion = "0.9.13";
         public ICommand RefreshAll { get; }
         public ICommand SetFilter { get; }
         public ICommand SetLanguage { get; }

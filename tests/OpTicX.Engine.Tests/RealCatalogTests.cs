@@ -182,6 +182,13 @@ namespace OpTicX.Engine.Tests
         }
 
         [Fact]
+        public void RealCatalog_HasEveryPieceTheCopilotButtonUses()
+        {
+            var ids = Load().Tweaks.Select(t => t.Id).ToList();
+            Assert.All(OpTicX.App.ViewModels.CatalogSliceViewModel.Copilot, id => Assert.Contains(id, ids));
+        }
+
+        [Fact]
         public void RealCatalog_AppOnlyHasNoProfiles()
         {
             var byId = Load().Tweaks.ToDictionary(t => t.Id);

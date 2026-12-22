@@ -48,7 +48,16 @@ namespace OpTicX.App.ViewModels
         {
             Go = new RelayCommand(p => navigate?.Invoke(p));
             this.page = page; this.ctx = ctx; this.loc = loc; this.runner = runner; this.confirm = confirm; Startup = startup;
+            rows = rows.ToList();
             Rows = rows.Where(r => Belongs(page, r)).ToList();
+            if (IsDebloat)
+            {
+                copilot = Copilot.Select(id => rows.FirstOrDefault(r => r.Tweak.Id == id)).Where(r => r != null).ToList();
+                foreach (var r in copilot) r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status)) RaiseCopilot(); };
+                loc.LanguageChanged += (s, e) => RaiseCopilot();
+            }
+            RemoveCopilot = new RelayCommand(_ => { var __ = CopilotAsync(true); });
+            RestoreCopilot = new RelayCommand(_ => { var __ = CopilotAsync(false); });
             if (IsGraphics) { vendors = ctx.System?.GpuVendors ?? new List<string>(); Detecting = DetectAsync(); }
             if (IsDisks) Detecting = ReadDisksAsync();
             ApplyLow = new RelayCommand(_ => { var __ = ApplyLowAsync(); });
@@ -58,7 +67,8 @@ namespace OpTicX.App.ViewModels
         }
 
         public static bool Belongs(Page page, TweakRowViewModel r) => page == Page.Info ? r.IsInfo : page == Page.Privacy ? r.Category == "privacy" : page == Page.Graphics ? GraphicsGroup(r.Tweak) != null
-            : page == Page.Disks ? DiskGroups.ContainsKey(r.Tweak.Id) : page == Page.Featured ? FeaturedGroups.ContainsKey(r.Tweak.Id) : r.Tweak.Id.StartsWith("appx-", StringComparison.Ordinal);
+            : page == Page.Disks ? DiskGroups.ContainsKey(r.Tweak.Id) : page == Page.Featured ? FeaturedGroups.ContainsKey(r.Tweak.Id) : r.Tweak.Id.StartsWith("appx-", StringComparison.Ordinal) || DebloatIds.Contains(r.Tweak.Id);
+        static readonly string[] DebloatIds = { "store-auto-update-off", "edge-copilot-off", "notepad-paint-ai-off" };
 
         public IReadOnlyList<TweakRowViewModel> Rows { get; }
         public string Title => loc.Text(page == Page.Info ? "Info.Title" : "Nav." + page);
@@ -70,6 +80,40 @@ namespace OpTicX.App.ViewModels
         public bool IsGraphics => page == Page.Graphics;
         public bool IsDisks => page == Page.Disks;
         public bool IsFeatured => page == Page.Featured;
+
+        // ---- Copilot: Windows has no single switch, so one button goes over every place it lives in.
+        public static readonly string[] Copilot = { "appx-copilot", "appx-m365-copilot", "copilot-cortana-off", "windows-ai-off", "notepad-paint-ai-off", "edge-copilot-off", "edge-extras-off", "edge-quiet" };
+        readonly IReadOnlyList<TweakRowViewModel> copilot = new TweakRowViewModel[0];
+        public ICommand RemoveCopilot { get; }
+        public ICommand RestoreCopilot { get; }
+        public bool IsDebloat => page == Page.Debloat;
+        IEnumerable<TweakRowViewModel> CopilotUsable => copilot.Where(r => r.Status != RowStatus.NotCompatible && r.HasSwitch);
+        public bool CopilotLeft => CopilotUsable.Any(r => r.Status != RowStatus.Applied);
+        public bool CopilotUndo => CopilotUsable.Any(r => r.IsOn);
+        public string CopilotState => string.Format(loc.Text("Copilot.Count"), CopilotUsable.Count(r => r.Status == RowStatus.Applied), CopilotUsable.Count());
+        public string CopilotParts => string.Join(" · ", CopilotUsable.Select(r => r.Name));
+        void RaiseCopilot() { foreach (var n in new[] { nameof(CopilotLeft), nameof(CopilotUndo), nameof(CopilotState), nameof(CopilotParts) }) Raise(n); }
+
+        public async Task CopilotAsync(bool remove)
+        {
+            if (runner.IsBusy) { Message = loc.Text("Tool.Busy"); return; }
+            var todo = CopilotUsable.Where(r => remove ? r.Status != RowStatus.Applied : r.IsOn).ToList();
+            if (todo.Count == 0 || confirm == null || !confirm(string.Format(loc.Text(remove ? "Copilot.Confirm" : "Copilot.UndoConfirm"), string.Join("\n", todo.Select(r => "• " + r.Name))))) return;
+            var failed = new List<string>(); var read = new Dictionary<TweakRowViewModel, TweakReading>();
+            await runner.RunAsync(() =>
+            {
+                foreach (var r in todo)
+                {
+                    var ok = false;
+                    try { if (remove) ok = ctx.Engine.Apply(r.Tweak); else { ctx.Engine.Revert(r.Tweak); ok = true; } } catch (Exception e) { ctx.Log?.Invoke("error | " + r.Tweak.Id + " | " + e.Message); }
+                    if (!ok) failed.Add(r.Name);
+                    ctx.Activity?.Append(remove ? ActivityKind.Apply : ActivityKind.Revert, r.Tweak.Id, ok);
+                    read[r] = TweakRowViewModel.Read(ctx, r.Tweak);
+                }
+            });
+            foreach (var r in read) r.Key.Show(r.Value);
+            Message = failed.Count > 0 ? string.Format(loc.Text("Copilot.Failed"), string.Join(", ", failed)) : loc.Text(remove ? "Copilot.Done" : "Copilot.Undone");
+        }
 
         // ---- Graphics: what this PC has, and only the settings that fit it.
         static readonly string[] Vendors = { "nvidia", "amd", "intel" };
