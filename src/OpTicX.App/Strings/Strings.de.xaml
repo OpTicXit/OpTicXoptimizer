@@ -1047,8 +1047,8 @@
     <sys:String x:Key="News.Open">Auf GitHub ansehen</sys:String>
     <sys:String x:Key="News.Never">Nicht mehr anzeigen</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.14</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Zwei neue Energiepläne|OpTicX Equilibrio für Leistung und Akku und OpTicX Ultra Max Performance für das Maximum. Unter Energie.&#10;new|Profile für AMD|Drei Modi für Radeon-Grafikkarten und eine Seite für Ryzen-Prozessoren, auch X3D.&#10;new|Programme in zwei Teilen|Aus offiziellen Quellen installieren oder ohne Reste entfernen. Mit Edge und Battle.net.&#10;improved|Flüssiger Start|Die Startanimation und die Karten mit «Mehr Informationen» laufen ohne Ruckeln.&#10;improved|Weniger Arbeitsspeicher|Während du spielst oder ein anderes Programm nutzt, gibt OpTicX die Grafikkarte frei und belegt deutlich weniger Speicher.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.15</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Defender geht ganz aus|Die Option «Microsoft Defender vollständig deaktivieren» brachte einen Fehler und wurde nicht angewendet. Jetzt behoben.</sys:String>
     <sys:String x:Key="News.Tag.new">NEU</sys:String>
     <sys:String x:Key="News.Tag.improved">VERBESSERT</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

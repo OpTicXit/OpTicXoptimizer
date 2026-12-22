@@ -1053,8 +1053,8 @@
     <sys:String x:Key="News.Never">Do not show again</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.14</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Two new power plans|OpTicX Equilibrio, for performance and battery, and OpTicX Ultra Max Performance, all out. In Power.&#10;new|Profiles for AMD|Three modes for Radeon cards and a page for Ryzen processors, X3D included.&#10;new|Programs in two halves|Install from official sources, or remove without leaving anything behind. With Edge and Battle.net.&#10;improved|Smooth opening|The start animation and the «More information» cards move without stutter.&#10;improved|Less memory|While you play or use another program, OpTicX lets go of the graphics card and takes up much less memory.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.15</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Defender turns off fully|The option «Turn off Microsoft Defender completely» gave an error and did not apply. It works now.</sys:String>
     <sys:String x:Key="News.Tag.new">NEW</sys:String>
     <sys:String x:Key="News.Tag.improved">IMPROVED</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

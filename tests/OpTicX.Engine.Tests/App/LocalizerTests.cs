@@ -108,7 +108,7 @@ public class LocalizerTests
         var app = typeof(Localizer).Assembly.GetName().Version.ToString(3);
         var s = Strs(lang);
         Assert.Equal(app, s["News.ForVersion"]);
-        Assert.True(s["News.Lines"].Split('\n').Length >= 3);
+        Assert.True(s["News.Lines"].Split('\n').Length >= 1); // a patch release may carry a single note
     }
 
     [Fact]

@@ -118,6 +118,13 @@ namespace OpTicX.Engine.SystemAccess
                 //    CreateProcessWithTokenW (step 4) needs only SeImpersonatePrivilege, which an
                 //    elevated admin token already holds — unlike CreateProcessAsUser, which would
                 //    also need SeAssignPrimaryTokenPrivilege/SeIncreaseQuotaPrivilege.
+                //
+                //    TrustedInstaller runs as SYSTEM, and the DACL on its token does not grant the
+                //    Administrators group access: OpenProcessToken fails with ERROR_ACCESS_DENIED (5)
+                //    until SeDebugPrivilege is on, which lets an elevated admin open any process's token.
+                try { Privilege.Enable("SeDebugPrivilege"); }
+                catch (System.ComponentModel.Win32Exception ex)
+                { throw new InvalidOperationException("TrustedInstallerRunner: cannot enable SeDebugPrivilege (need admin) — " + ex.Message, ex); }
                 proc = OpenProcess(PROCESS_QUERY_INFORMATION, false, pid);
                 if (proc == IntPtr.Zero) Throw("cannot open the TrustedInstaller process (pid " + pid + ")");
                 if (!OpenProcessToken(proc, TOKEN_DUPLICATE | TOKEN_QUERY, out procToken))
