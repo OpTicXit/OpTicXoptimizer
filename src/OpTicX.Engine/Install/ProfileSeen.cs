@@ -30,14 +30,14 @@ namespace OpTicX.Engine.Install
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { return null; }
         }
 
-        /// <summary>Settings the profile has now and did not have last time. Null when unknown (nothing recorded, or written by a version without the list).</summary>
+        /// <summary>Settings the profile has now and did not have last time, but not the ones that come unticked: those are the user's call. Null when unknown (nothing recorded, or written by a version without the list).</summary>
         public static IReadOnlyList<string> Added(string file, Catalog.Catalog catalog, string profile)
         {
             var line = Line(file, profile);
             var bar = line?.IndexOf('|') ?? -1;
             if (bar < 0) return null;
             var before = new HashSet<string>(line.Substring(bar + 1).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries), StringComparer.Ordinal);
-            return Members(catalog, profile).Select(t => t.Id).Where(id => !before.Contains(id)).ToList();
+            return Members(catalog, profile).Where(t => !t.OptIn).Select(t => t.Id).Where(id => !before.Contains(id)).ToList();
         }
 
         // Nothing recorded yet = not changed: the review is only opened when there is something new to show.

@@ -36,7 +36,8 @@ namespace OpTicX.Engine.Update
     public class UpdateChecker
     {
         public const string ManifestName = "update.json";
-        public const string SigName = "update.json.sig";
+        public const string SigName = "update.json.sig2";      // the current key's
+        public const string LegacySigName = "update.json.sig"; // the first key's: only 0.9.9 and older read it, this app never does
         public static string ZipNameFor(Version v) => "OpTicX-" + v.ToString(3) + ".zip";
 
         readonly IUpdateSource _source;

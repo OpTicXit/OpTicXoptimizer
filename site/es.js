@@ -17,7 +17,7 @@ const ES = {
   "hero.lead": "OpTicX prepara Windows 10 y 11 para jugar. Te enseña las ventajas y los inconvenientes de cada cambio, y recuerda los ajustes que tenías para que puedas volver atrás.",
   "hero.cta": "Descargar OpTicX",
   "hero.cta2": "Explorar funciones",
-  "hero.fine": "100 % gratis: sin pagos, sin suscripción y sin cuenta. Cerca de 2 MB, en español e inglés.",
+  "hero.fine": "100 % gratis: sin pagos, sin suscripción y sin cuenta. Cerca de 20 MB, en español e inglés.",
   "hero.chip1": "Tu valor se guarda antes de cada cambio",
   "hero.sample": "La app real, con datos de ejemplo.",
   "f1.t": "Rendimiento del sistema",

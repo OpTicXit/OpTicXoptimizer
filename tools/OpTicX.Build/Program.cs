@@ -64,14 +64,17 @@ namespace OpTicX.Build
             var outDir = Path.GetFullPath(Path.Combine(root, outName));
             if (!outDir.StartsWith(root + Path.DirectorySeparatorChar)) { Console.Error.WriteLine("--out debe quedar dentro del repo."); return 2; }
 
+            string Arg(string name) { var i = Array.IndexOf(args, name); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
+            var relDir = Path.Combine(outDir, "release");
+            if (args.Contains("--sign"))
+                return Release.Sign(relDir, Arg("--key") ?? Path.Combine(Release.DefaultKeyDir, Release.PrivateName), Arg("--old-key") ?? Path.Combine(Release.DefaultKeyDir, Release.LegacyPrivateName), Release.InstalledKeys());
             if (args.Contains("--release"))
             {
-                string Arg(string name) { var i = Array.IndexOf(args, name); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
-                var relDir = Path.Combine(outDir, "release");
                 var layout = Path.Combine(relDir, "app");
                 if (Directory.Exists(relDir)) Directory.Delete(relDir, true);
                 BuildAppLayout(root, appDir, cliDir, layout);
-                return Release.Make(layout, relDir, version, Arg("--key") ?? Path.Combine(Release.DefaultKeyDir, Release.PrivateName), Arg("--notes-es"), Arg("--notes-en"));
+                string Notes(string lang) { var f = Path.Combine(root, "docs", "releases", version + "-" + lang + ".md"); return Arg("--notes-" + lang) ?? (File.Exists(f) ? File.ReadAllText(f) : ""); }
+                return Release.Prepare(layout, relDir, version, Notes("es"), Notes("en"));
             }
 
             var sevenZip = Find7Zip();

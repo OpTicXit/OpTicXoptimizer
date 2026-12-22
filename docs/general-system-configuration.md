@@ -314,8 +314,8 @@ Un ajuste que encaje en estos tipos se añade con un YAML nuevo. Si no encaja, n
 ### 6.5 Actualizaciones
 
 - Consulta la última versión publicada en GitHub (`releases/latest`).
-- **`update.json`** tiene los campos `version`, `zip`, `notes {es, en}` y `reapplySince`. Va firmado en `update.json.sig` con la clave RSA de OpTicX. La clave privada queda fuera del repositorio.
-- **Archivos de cada versión** (los nombres no cambian): `OpTicX-<ver>.zip`, `update.json`, `update.json.sig`, `OpTicXoptimizer-ES.apbx` y `OpTicXoptimizer-EN.apbx`.
+- **`update.json`** tiene los campos `version`, `zip`, `notes {es, en}` y `reapplySince`. Va firmado dos veces: `update.json.sig2` (llave actual, la única que acepta la app desde la 0.9.10) y `update.json.sig` (llave antigua, para la 0.9.9 y anteriores). Las llaves privadas quedan fuera del repositorio. Ver [cambio-de-llaves.md](cambio-de-llaves.md).
+- **Archivos de cada versión** (los nombres no cambian): `OpTicX-<ver>.zip`, `update.json`, `update.json.sig`, `update.json.sig2`, `OpTicXoptimizer-ES.apbx` y `OpTicXoptimizer-EN.apbx`.
 - Antes de instalar comprueba la firma y la huella del zip. Desde cualquier versión se salta directamente a la última.
 
 ### 6.6 Playbook (AME Wizard)

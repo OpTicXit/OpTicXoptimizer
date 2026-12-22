@@ -257,7 +257,7 @@ Comprobaciones en el PC real (Athlon Silver, 4 GB) con la interfaz nueva. Las ca
 2. **Sin internet**: con el cable o el wifi quitados, la app abre normal y no muestra ningún aviso; el botón «Buscar actualizaciones» dice que no se pudo comprobar.
 3. **Ya al día**: con la 0.2.0 instalada y el Release v0.2.0 publicado, el botón dice «Ya tienes la última versión».
 4. **Actualizar**: con una versión de prueba más nueva publicada, aparece la campana con 1 y la franja en Inicio; «Instalar ahora» cierra la app, la vuelve a abrir en la versión nueva y muestra «Actualizar el equipo» (la revisión del perfil instalado).
-5. **Firma inválida**: un Release con `update.json.sig` cambiado muestra «La actualización no está firmada por OpTicX; no se instaló nada.» y la app sigue en su versión.
+5. **Firma inválida**: un Release con `update.json.sig2` cambiado (`update.json.sig` en la 0.9.9 y anteriores) muestra «La actualización no está firmada por OpTicX; no se instaló nada.» y la app sigue en su versión.
 6. **Copia de las claves**: las dos claves privadas de `%USERPROFILE%\.opticx` están copiadas en un USB.
 
 ## 21. Marca, fondo de pantalla y bienvenida (planes 10 y 11)
@@ -386,3 +386,10 @@ Antes: punto de restauración, y otro ratón o teclado a mano por si el que prue
 3. **Botón «Hacer lo parecido desde Windows»:** en Estados C o ASPM abre el Catálogo con el ajuste buscado.
 4. **Catálogo:** las cinco opciones retiradas solo aparecen si están aplicadas y solo se deshacen. «Cerrar rápido las apps colgadas al apagar» pide confirmación (riesgo alto). La página Red no muestra Nagle ni fichas informativas.
 5. **Actualizar desde 0.9.8:** la ventana de novedades sale una vez con lo de 0.9.9. A los pocos segundos, `C:\ProgramData\OpTicXoptimizer\updates` queda vacía y no hay `OpTicXoptimizer.old` junto a la carpeta de instalación.
+
+## 34. Llaves nuevas, diseño y opciones desmarcadas (0.9.10)
+1. **Actualizar desde 0.9.9 con el perfil Competitivo:** la app se actualiza sola, no reinicia el PC y «NVIDIA: calidad de imagen mínima» sigue sin aplicar.
+2. **Actualizar desde una versión más antigua** (por ejemplo 0.9.5): va directa a la 0.9.10.
+3. **Temas:** cambiar entre claro, oscuro y neón no reinicia la app ni deja textos ilegibles.
+4. **Ventana:** al cerrar y abrir, conserva el tamaño.
+5. **Novedades:** la ventana sale una vez con lo de la 0.9.10.

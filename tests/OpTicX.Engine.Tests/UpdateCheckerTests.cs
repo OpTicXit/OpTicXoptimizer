@@ -20,6 +20,7 @@ namespace OpTicX.Engine.Tests
             {
                 ["OpTicX-" + version + ".zip"] = "https://x/zip",
                 ["update.json"] = "https://x/json",
+                ["update.json.sig2"] = "https://x/sig2",
                 ["update.json.sig"] = "https://x/sig",
             },
         };
@@ -44,7 +45,7 @@ namespace OpTicX.Engine.Tests
         public void BadTag_IsNull(string tag) => Assert.Null(Check(FakeUpdateSource.Full(tag, "0.3.0")));
         [Fact] public void MissingSig_IsNull()
         {
-            var r = FakeUpdateSource.Full("v0.3.0", "0.3.0"); r.Assets.Remove("update.json.sig");
+            var r = FakeUpdateSource.Full("v0.3.0", "0.3.0"); r.Assets.Remove("update.json.sig2"); // the old key's signature alone is not enough
             Assert.Null(Check(r));
         }
         [Fact] public void GitHubJson_Parses_AndDropsNonHttps()
