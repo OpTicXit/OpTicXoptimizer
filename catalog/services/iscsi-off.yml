@@ -1,0 +1,17 @@
+id: iscsi-off
+group: iscsi-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: low
+conditions: [no-work]
+windows: { min: 19045 }
+name:     { es: "Desactivar los discos iSCSI", en: "Turn off iSCSI drives" }
+does:     { es: "Desactiva el servicio que conecta discos de un servidor a través de la red.", en: "Turns off the service that connects a server's drives over the network." }
+benefit:  { es: "Un servicio menos que Windows pueda arrancar. No da FPS.", en: "One less service Windows may start. It gives no FPS." }
+tradeoff: { es: "Los discos iSCSI de un NAS dejan de aparecer. Las carpetas compartidas normales siguen igual.", en: "iSCSI drives on a NAS stop showing up. Normal shared folders are not affected." }
+type: toggle
+changes:
+  - service: { name: MSiSCSI, applied: disabled, default: manual }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services"]

@@ -15,6 +15,9 @@ namespace OpTicX.App.Controls
         /// <summary>The processor draws the screen: a fresh Windows without its graphics driver. Continuous motion would take it from the real work.</summary>
         public static bool DrawnByCpu => RenderCapability.Tier >> 16 < 2 || BasicDisplay();
 
+        /// <summary>A modest PC: nothing that moves without end.</summary>
+        public static bool Light { get; } = Infrastructure.Memory.Little || DrawnByCpu;
+
         // Microsoft's basic driver is always listed under ROOT; under PCI it is driving a real card.
         static bool BasicDisplay()
         {

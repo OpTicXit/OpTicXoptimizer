@@ -1,0 +1,20 @@
+id: contacts-services-off
+group: contacts-services-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: low
+conditions: [no-work]
+windows: { min: 19045 }
+name:     { es: "Desactivar los datos de contactos y mensajes", en: "Turn off contact and message data" }
+does:     { es: "Desactiva cuatro servicios que guardan contactos, calendario y mensajes para las apps de Windows. Se nota al volver a iniciar sesión.", en: "Turns off four services that store contacts, calendar and messages for Windows apps. Takes effect after signing in again." }
+benefit:  { es: "Hasta cuatro servicios menos por cada usuario conectado. No da FPS.", en: "Up to four less services for each signed-in user. It gives no FPS." }
+tradeoff: { es: "El correo, el calendario y los contactos de Windows pueden quedarse vacíos. Un programa de correo propio, como Thunderbird, no se ve afectado.", en: "Windows mail, calendar and contacts may stay empty. A separate mail program such as Thunderbird is not affected." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Services\PimIndexMaintenanceSvc', name: Start, kind: dword, applied: '4', default: '3' }
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Services\UnistoreSvc', name: Start, kind: dword, applied: '4', default: '3' }
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Services\UserDataSvc', name: Start, kind: dword, applied: '4', default: '3' }
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Services\MessagingService', name: Start, kind: dword, applied: '4', default: '3' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services", "https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration"]

@@ -1,0 +1,17 @@
+id: program-compat-off
+group: program-compat-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar el asistente de compatibilidad", en: "Turn off the compatibility assistant" }
+does:     { es: "Desactiva el servicio que vigila cada programa que abres para avisar de problemas con programas antiguos.", en: "Turns off the service that watches each program you open to warn about problems with old programs." }
+benefit:  { es: "Un servicio menos en marcha al abrir programas.", en: "One less service running when you open programs." }
+tradeoff: { es: "Windows deja de avisar y de proponer arreglos cuando un programa o un juego antiguo falla.", en: "Windows stops warning and offering fixes when an old program or game fails." }
+type: toggle
+changes:
+  - service: { name: PcaSvc, applied: disabled, default: auto }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat', name: DisablePCA, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services", "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-appcompat"]

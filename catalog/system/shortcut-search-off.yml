@@ -1,0 +1,17 @@
+id: shortcut-search-off
+group: shortcut-search-off
+since: "0.9.10"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "No buscar accesos directos rotos", en: "Don't hunt for broken shortcuts" }
+does:     { es: "Si un acceso directo no encuentra su programa, Windows no se pone a buscarlo por el disco ni por la red.", en: "If a shortcut can't find its program, Windows doesn't search the drive or the network for it." }
+benefit:  { es: "Un acceso directo roto responde al momento en vez de hacerte esperar.", en: "A broken shortcut answers at once instead of making you wait." }
+tradeoff: { es: "Los accesos directos de programas movidos no se arreglan solos.", en: "Shortcuts to moved programs don't repair themselves." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer', name: LinkResolveIgnoreLinkInfo, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer', name: NoResolveTrack, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-windowsexplorer", "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-startmenu"]

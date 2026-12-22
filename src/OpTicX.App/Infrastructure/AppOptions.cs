@@ -23,10 +23,11 @@ namespace OpTicX.App.Infrastructure
         public static string DefaultFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpTicXoptimizer", "app.txt");
 
         public bool CloseToTray { get => Is("close-to-tray"); set => Put("close-to-tray", value); }
-        public bool RememberWindow { get => Is("remember-window"); set { Put("remember-window", value); if (!value) Put("window", null); } }
+        /// <summary>On unless turned off.</summary>
+        public bool RememberWindow { get => !Is("remember-window-off"); set { Put("remember-window-off", !value); if (!value) Put("window", null); } }
         public bool SoftwareDrawing { get => Is("software-drawing"); set => Put("software-drawing", value); }
-        /// <summary>"dark", "light" or "system" (follows Windows). Read once at start.</summary>
-        public string Theme { get => values.TryGetValue("theme", out var v) && (v == "light" || v == "system") ? v : "dark"; set => Put("theme", value == "dark" ? null : value); }
+        /// <summary>"dark", "light", "neon" or "system" (follows Windows).</summary>
+        public string Theme { get => values.TryGetValue("theme", out var v) && (v == "light" || v == "neon" || v == "system") ? v : "dark"; set => Put("theme", value == "dark" ? null : value); }
         public bool Rainbow { get => !Is("rainbow-off"); set => Put("rainbow-off", !value); }
         /// <summary>The short first-steps guide on Home was dismissed.</summary>
         public bool GuideSeen { get => Is("guide-seen"); set => Put("guide-seen", value); }

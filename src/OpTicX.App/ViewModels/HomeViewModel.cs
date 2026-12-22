@@ -241,8 +241,8 @@ namespace OpTicX.App.ViewModels
             customized = !string.IsNullOrEmpty(id) && ProfileMath.IsCustomized(rows, id);
             ProfileId = string.IsNullOrEmpty(id) ? null : id;
             Raise(nameof(ProfileLabel));
-            AppliedCount = rows.Count(r => r.Status == RowStatus.Applied);
-            NotAppliedCount = rows.Count(r => r.Status == RowStatus.NotApplied);
+            AppliedCount = rows.Count(r => r.Counts && r.IsOn);
+            NotAppliedCount = rows.Count(r => r.Counts && r.Status == RowStatus.NotApplied);
             RevertedByWindowsCount = rows.Count(r => r.Status == RowStatus.RevertedByWindows);
             stateKey = rows.Any(r => r.Status == RowStatus.Error) ? "Error" : rows.Any(r => r.Status == RowStatus.RevertedByWindows) ? "Review" : "Stable";
             Raise(nameof(StateText));

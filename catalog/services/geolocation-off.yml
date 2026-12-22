@@ -1,0 +1,17 @@
+id: geolocation-off
+group: geolocation-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: low
+conditions: [laptop-warn]
+windows: { min: 19045 }
+name:     { es: "Desactivar la ubicación", en: "Turn off location" }
+does:     { es: "Desactiva el servicio que calcula dónde está el PC y se lo dice a las apps.", en: "Turns off the service that works out where the PC is and tells apps." }
+benefit:  { es: "Un servicio menos y más privacidad.", en: "One less service and more privacy." }
+tradeoff: { es: "El tiempo, los mapas, Encontrar mi dispositivo y la zona horaria automática no sabrán dónde estás.", en: "Weather, maps, Find my device and the automatic time zone won't know where you are." }
+type: toggle
+changes:
+  - service: { name: lfsvc, applied: disabled, default: manual }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services"]

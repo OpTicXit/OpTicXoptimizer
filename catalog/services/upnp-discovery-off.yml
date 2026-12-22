@@ -1,0 +1,17 @@
+id: upnp-discovery-off
+group: upnp-discovery-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: medium
+windows: { min: 19045 }
+name:     { es: "Dejar de buscar aparatos en la red", en: "Stop looking for devices on the network" }
+does:     { es: "Desactiva los servicios que buscan televisores, altavoces y otros aparatos UPnP de tu casa.", en: "Turns off the services that look for TVs, speakers and other UPnP devices at home." }
+benefit:  { es: "Menos avisos circulando por la red local.", en: "Less chatter on the local network." }
+tradeoff: { es: "No podrás enviar vídeo a la tele desde Windows, y algún juego puede no abrir puertos en el router por su cuenta (NAT estricta).", en: "You can't cast video to a TV from Windows, and some games may not open router ports by themselves (strict NAT)." }
+type: toggle
+changes:
+  - service: { name: SSDPSRV, applied: disabled, default: manual }
+  - service: { name: upnphost, applied: disabled, default: manual }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services"]

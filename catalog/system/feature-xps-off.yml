@@ -1,0 +1,17 @@
+id: feature-xps-off
+group: feature-xps-off
+since: "0.9.10"
+category: system
+profiles: []
+risk: low
+conditions: [no-work]
+windows: { min: 19045 }
+name:     { es: "Quitar los documentos XPS", en: "Remove XPS documents" }
+does:     { es: "Apaga la impresora virtual XPS, un formato antiguo de Microsoft parecido al PDF. Puede pedir reiniciar.", en: "Turns off the XPS virtual printer, an old Microsoft format similar to PDF. It may ask for a restart." }
+benefit:  { es: "Un componente de impresión menos que casi nadie usa. No da FPS.", en: "One less printing component that hardly anyone uses. It gives no FPS." }
+tradeoff: { es: "No podrás crear documentos XPS, y alguna impresora que los necesite puede fallar.", en: "You can't create XPS documents, and a printer that needs them may fail." }
+type: toggle
+changes:
+  - optional-feature: { name: Printing-XPSServices-Features, applied: disabled, default: enabled }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-hardware/manufacture/desktop/enable-or-disable-windows-features-using-dism"]

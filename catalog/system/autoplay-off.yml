@@ -1,0 +1,16 @@
+id: autoplay-off
+group: autoplay-off
+since: "0.9.10"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar la reproducción automática", en: "Turn off AutoPlay" }
+does:     { es: "Windows no abre ni pregunta nada al conectar un USB, un disco o una tarjeta.", en: "Windows doesn't open or ask anything when you plug in a USB drive, a disk or a card." }
+benefit:  { es: "Ninguna ventana encima del juego al conectar algo, y más seguridad con USB ajenos.", en: "No window over your game when you plug something in, and safer with other people's USB drives." }
+tradeoff: { es: "Tendrás que abrir el USB tú desde el Explorador.", en: "You have to open the USB drive yourself from File Explorer." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer', name: NoDriveTypeAutoRun, kind: dword, applied: '255', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/shell/autoplay-reg", "https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration"]

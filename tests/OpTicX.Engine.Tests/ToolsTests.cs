@@ -123,7 +123,7 @@ public class ToolsTests : IDisposable
     {
         var a = Cleaner.DefaultAreas(run, reg);
         Assert.Equal(new[] { "temp", "reports", "thumbnails", "updates" }, a.Where(x => x.OnByDefault).Select(x => x.Id));
-        Assert.Equal(new[] { "recycle", "shaders", "windows-old" }, a.Where(x => !x.OnByDefault).Select(x => x.Id));
+        Assert.Equal(new[] { "apps", "recycle", "shaders", "windows-old" }, a.Where(x => !x.OnByDefault).Select(x => x.Id));
         reg.SetValue(@"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired", "x", 1, RegistryValueKind.DWord);
         Assert.Equal("Clean.Blocked.Restart", a.Single(x => x.Id == "updates").Blocked());
     }

@@ -45,7 +45,7 @@
                     </StackPanel>
                     <StackPanel>
                         <TextBlock Text="{Binding Text}" Style="{StaticResource Line}" Margin="0,12,0,6"/>
-                        <TextBlock Text="{Binding CountText}" Style="{StaticResource Line}" FontSize="12" Margin="0,0,0,12" ToolTip="{Binding OffNames}"/>
+                        <TextBlock Text="{Binding CountText}" Style="{StaticResource Line}" FontSize="13" Margin="0,0,0,12" ToolTip="{Binding OffNames}"/>
                         <Border BorderBrush="{StaticResource Border.Subtle}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
                             <StackPanel>
                                 <DockPanel>
@@ -144,7 +144,7 @@
                         <WrapPanel>
                             <TextBlock Text="{Binding Title}" ToolTip="{Binding Id}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" Margin="0,0,10,0"/>
                             <Border Style="{StaticResource Tag}" Margin="0">
-                                <TextBlock Text="{Binding State}" FontSize="12">
+                                <TextBlock Text="{Binding State}" FontSize="13">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
@@ -155,8 +155,8 @@
                             </Border>
                         </WrapPanel>
                         <TextBlock Text="{Binding Detail}" ToolTip="{Binding Detail}" Style="{StaticResource Line}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
-                        <TextBlock Text="{Binding Note}" Style="{StaticResource Line}" FontSize="12" Margin="0,3,0,0"/>
-                        <TextBlock Text="{Binding Warning}" Style="{StaticResource Line}" FontSize="12" Foreground="{StaticResource WarnBrush}" Margin="0,3,0,0"/>
+                        <TextBlock Text="{Binding Note}" Style="{StaticResource Line}" FontSize="13" Margin="0,3,0,0"/>
+                        <TextBlock Text="{Binding Warning}" Style="{StaticResource Line}" FontSize="13" Foreground="{StaticResource WarnBrush}" Margin="0,3,0,0"/>
                     </StackPanel>
                 </DockPanel>
             </Border>

@@ -1,0 +1,16 @@
+id: mobile-hotspot-off
+group: mobile-hotspot-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar la zona con cobertura móvil", en: "Turn off the mobile hotspot" }
+does:     { es: "Desactiva el servicio que comparte la conexión de este PC con otros equipos por Wi-Fi.", en: "Turns off the service that shares this PC's connection with other devices over Wi-Fi." }
+benefit:  { es: "Un servicio menos que Windows pueda arrancar. No da FPS.", en: "One less service Windows may start. It gives no FPS." }
+tradeoff: { es: "No podrás usar el PC como punto Wi-Fi.", en: "You can't use the PC as a Wi-Fi hotspot." }
+type: toggle
+changes:
+  - service: { name: icssvc, applied: disabled, default: manual }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services"]

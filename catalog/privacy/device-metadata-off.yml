@@ -1,0 +1,16 @@
+id: device-metadata-off
+group: device-metadata-off
+since: "0.9.10"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "No descargar iconos y apps de aparatos", en: "Don't download device icons and apps" }
+does:     { es: "Al conectar un aparato, Windows no baja de Internet su foto, su ficha ni la app del fabricante.", en: "When you plug in a device, Windows doesn't download its picture, details or the maker's app." }
+benefit:  { es: "Evita que un ratón o un teclado instale su programa sin pedirlo.", en: "Keeps a mouse or keyboard from installing its program without asking." }
+tradeoff: { es: "Verás iconos genéricos y tendrás que instalar tú el programa del fabricante.", en: "You'll see generic icons and have to install the maker's program yourself." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Device Metadata', name: PreventDeviceMetadataFromNetwork, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-deviceinstallation", "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"]

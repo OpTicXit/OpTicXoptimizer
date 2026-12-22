@@ -44,6 +44,18 @@ namespace OpTicX.Engine.Tests
             foreach (var c in Load().Tweaks.Select(t => t.Category).Distinct()) Assert.Contains(c, text.Categories.Keys);
         }
 
+        // Windows would refuse to start, sign in or get online without these: no option may name one.
+        [Fact]
+        public void RealCatalog_NoOptionTouchesAVitalService()
+        {
+            foreach (var t in Load().Tweaks)
+                foreach (var c in t.Changes ?? new List<ChangeSpec>())
+                {
+                    if (c.Service?.Applied == "disabled") Assert.False(OpTicX.Engine.Tools.ServiceRules.IsVital(c.Service.Name), t.Id + ": " + c.Service.Name);
+                    if (c.Registry?.Name == "Start") Assert.False(OpTicX.Engine.Tools.ServiceRules.IsVital(Path.GetFileName(c.Registry.Path)), t.Id + ": " + c.Registry.Path);
+                }
+        }
+
         [Fact]
         public void RealCatalog_LoadsAndIsValid()
         {
@@ -90,6 +102,8 @@ namespace OpTicX.Engine.Tests
             ["appx-todo"] = ("apps-preinstalled", "competitivo", "low"),
             ["appx-teams"] = ("apps-preinstalled", "competitivo", "low"),
             ["appx-family"] = ("apps-preinstalled", "competitivo", "low"),
+            ["nvidia-min-quality"] = ("nvidia-min-quality", "competitivo", "low"),
+            ["nvidia-ansel-off"] = ("nvidia-min-quality", "competitivo", "low"),
             // docs/perfiles/3-extremo.md and 4-torneo.md (incl. 8000 Hz peripherals).
             ["cpu-mitigations-off"] = ("cpu-mitigations", "extremo", "high"),
             ["vbs-hvci-off"] = ("vbs-hvci", "extremo", "high"),
@@ -307,7 +321,27 @@ namespace OpTicX.Engine.Tests
             Assert.All(cat.Tweaks, t => Assert.False(string.IsNullOrWhiteSpace(t.Benefit?.Es) || string.IsNullOrWhiteSpace(t.Benefit?.En), t.Id + " has no benefit"));
             foreach (var id in new[] { "nvidia-p0-force", "nvidia-hdcp-off", "dma-protection-off", "security-notifications-off", "defender-scheduled-scans-off", "game-mode-off" })
                 Assert.Empty(cat.Tweaks.Single(t => t.Id == id).Profiles);
-            Assert.Equal(93, cat.Tweaks.Count(t => t.Profiles.Count > 0)); // 101 approved 2026-12-18; 2026-12-20 the author kept Defender on and the Store working: defender-realtime-off, uac-off, wu-off left; then the registry inventory withdrew mmcss-games, win32-priority, nagle-off, global-timer-resolution and took fast-shutdown out. A new entry in a profile needs the author's approval
+            Assert.Equal(95, cat.Tweaks.Count(t => t.Profiles.Count > 0)); // 2026-12-22: the author added nvidia-min-quality and nvidia-ansel-off, unticked. Before: 101 approved 2026-12-18; 2026-12-20 the author kept Defender on and the Store working: defender-realtime-off, uac-off, wu-off left; then the registry inventory withdrew mmcss-games, win32-priority, nagle-off, global-timer-resolution and took fast-shutdown out. A new entry in a profile needs the author's approval
+        }
+
+        // One unticked box from Competitive up. Ansel is a tweak of its own: a card that refuses it must not leave the rest half applied.
+        [Fact]
+        public void RealCatalog_NvidiaMinQuality_IsOneUntickedPlaybookBox()
+        {
+            var cat = Load();
+            var group = cat.Tweaks.Where(t => t.Group == "nvidia-min-quality").ToList();
+            Assert.Equal(new[] { "nvidia-ansel-off", "nvidia-min-quality" }, group.Select(t => t.Id).OrderBy(x => x, StringComparer.Ordinal));
+            Assert.All(group, t => { Assert.True(t.OptIn); Assert.Contains("nvidia", t.Conditions); });
+            Assert.Equal("ANSEL_ALLOW", Assert.Single(group.Single(t => t.Id == "nvidia-ansel-off").Changes).NvidiaSetting.Name);
+            foreach (var lang in new[] { "es", "en" })
+            {
+                var pb = PlaybookGenerator.Generate(cat, LoadText(), lang, "1.0.0");
+                var boxes = System.Xml.Linq.XDocument.Parse(pb.Conf).Descendants("CheckboxOption").Where(o => o.Element("Name").Value.EndsWith("-nvidia-min-quality")).ToList();
+                Assert.Equal(new[] { "comp", "ext", "tor", "hc" }.Select(p => p + "-nvidia-min-quality"), boxes.Select(o => o.Element("Name").Value));
+                Assert.All(boxes, o => Assert.Equal("false", o.Attribute("IsChecked").Value));
+                Assert.Contains("--apply-group nvidia-min-quality --profile competitivo", pb.MainYml);
+                Assert.DoesNotContain("--apply-group nvidia-min-quality --profile seguro", pb.MainYml);
+            }
         }
 
         [Fact]

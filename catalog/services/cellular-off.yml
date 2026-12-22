@@ -1,0 +1,19 @@
+id: cellular-off
+group: cellular-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: low
+conditions: [desktop-only]
+windows: { min: 19045 }
+name:     { es: "Desactivar la red móvil", en: "Turn off mobile broadband" }
+does:     { es: "Desactiva los servicios de tarjeta SIM: conexión 4G/5G, mensajes SMS y hora por red móvil.", en: "Turns off the SIM card services: 4G/5G connection, SMS messages and time over the mobile network." }
+benefit:  { es: "Tres servicios menos que Windows pueda arrancar. No da FPS.", en: "Three less services Windows may start. It gives no FPS." }
+tradeoff: { es: "Un módem USB 4G/5G dejará de conectar desde Windows.", en: "A 4G/5G USB modem stops connecting from Windows." }
+type: toggle
+changes:
+  - service: { name: WwanSvc, applied: disabled, default: manual }
+  - service: { name: SmsRouter, applied: disabled, default: manual }
+  - service: { name: autotimesvc, applied: disabled, default: manual }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services"]

@@ -1,0 +1,17 @@
+id: ip-helper-off
+group: ip-helper-off
+since: "0.9.10"
+category: network
+profiles: []
+risk: medium
+experimental: true
+windows: { min: 19045 }
+name:     { es: "Desactivar el ayudante de IP", en: "Turn off IP Helper" }
+does:     { es: "Desactiva el servicio que crea túneles IPv6 y avisa a los programas de los cambios de red.", en: "Turns off the service that creates IPv6 tunnels and tells programs about network changes." }
+benefit:  { es: "Un servicio menos en marcha. No está demostrado que baje el ping.", en: "One less service running. It isn't proven to lower ping." }
+tradeoff: { es: "Pueden fallar el chat de grupo de Xbox, algunas VPN y las redes de WSL.", en: "Xbox party chat, some VPNs and WSL networking may fail." }
+type: toggle
+changes:
+  - service: { name: iphlpsvc, applied: disabled, default: auto }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services"]

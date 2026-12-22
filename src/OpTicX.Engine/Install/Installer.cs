@@ -18,15 +18,17 @@ namespace OpTicX.Engine.Install
         readonly string _desktopDir;
         readonly Action<string> _scheduleDelete;
         readonly Action<string> _closeRunning;
+        readonly Action<string, bool> _precompile;
 
         public string TargetDir { get; }
         string Exe => Path.Combine(TargetDir, ExeName);
         string Lnk => Path.Combine(_startMenuDir, DisplayName + ".lnk");
         string DesktopLnk => Path.Combine(_desktopDir, "OpTicX.lnk");
 
-        public Installer(IRegistry registry, IShortcuts shortcuts, string targetDir, string startMenuDir, string desktopDir, Action<string> scheduleDelete, Action<string> closeRunning = null)
+        public Installer(IRegistry registry, IShortcuts shortcuts, string targetDir, string startMenuDir, string desktopDir, Action<string> scheduleDelete, Action<string> closeRunning = null, Action<string, bool> precompile = null)
         {
             _closeRunning = closeRunning ?? (_ => { });
+            _precompile = precompile ?? ((_, __) => { });
             _registry = registry;
             _shortcuts = shortcuts;
             TargetDir = Path.GetFullPath(targetDir);
@@ -47,7 +49,21 @@ namespace OpTicX.Engine.Install
                 CreateNoWindow = true,
                 WorkingDirectory = Path.GetTempPath(), // not inside dir, or rmdir cannot remove it
             })?.Dispose(),
-            CloseRunningApp);
+            CloseRunningApp,
+            Precompile);
+
+        // Windows turns the app into native code once, in the background, so every start skips that work: it matters most on a slow processor.
+        // Best effort: without it the app works the same, only opens slower.
+        static void Precompile(string exe, bool on)
+        {
+            try
+            {
+                var ngen = Path.Combine(System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory(), "ngen.exe");
+                using (var p = Process.Start(new ProcessStartInfo(ngen, (on ? "install \"" + exe + "\" /queue:1" : "uninstall \"" + exe + "\"") + " /nologo /silent") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Environment.SystemDirectory }))
+                    p?.WaitForExit(15000);
+            }
+            catch (Exception e) when (e is System.ComponentModel.Win32Exception || e is InvalidOperationException) { }
+        }
 
         // An open (or hung) app locks its DLLs and the copy stops halfway, so instances running from dir are closed first.
         static void CloseRunningApp(string dir)
@@ -102,6 +118,7 @@ namespace OpTicX.Engine.Install
             _registry.SetValue(UninstallKey, "UninstallString", "\"" + Exe + "\" --uninstall", RegistryValueKind.String);
             _registry.SetValue(UninstallKey, "NoModify", 1, RegistryValueKind.DWord);
             _registry.SetValue(UninstallKey, "NoRepair", 1, RegistryValueKind.DWord);
+            _precompile(Exe, true);
         }
 
         static string Norm(string p) => Path.GetFullPath(p).TrimEnd('\\', '/');
@@ -113,6 +130,7 @@ namespace OpTicX.Engine.Install
             _shortcuts.Delete(Lnk);
             _shortcuts.Delete(DesktopLnk);
             _registry.DeleteKey(UninstallKey);
+            _precompile(Exe, false);
             _scheduleDelete(TargetDir);
         }
     }

@@ -1,0 +1,16 @@
+id: phone-service-off
+group: phone-service-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar el servicio de teléfono", en: "Turn off the phone service" }
+does:     { es: "Desactiva el servicio que lleva las llamadas de telefonía dentro de Windows.", en: "Turns off the service that handles phone calls inside Windows." }
+benefit:  { es: "Un servicio menos que Windows pueda arrancar. No da FPS.", en: "One less service Windows may start. It gives no FPS." }
+tradeoff: { es: "Las apps de llamadas que usen la telefonía de Windows y Enlace Móvil dejan de llamar.", en: "Calling apps that use Windows telephony, and Phone Link calls, stop working." }
+type: toggle
+changes:
+  - service: { name: PhoneSvc, applied: disabled, default: manual }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services"]

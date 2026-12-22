@@ -1,0 +1,19 @@
+id: sensors-off
+group: sensors-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: low
+conditions: [desktop-only]
+windows: { min: 19045 }
+name:     { es: "Desactivar los sensores", en: "Turn off the sensors" }
+does:     { es: "Desactiva los servicios de sensores de giro, luz y presencia, que un PC de sobremesa no tiene.", en: "Turns off the rotation, light and presence sensor services, which a desktop PC doesn't have." }
+benefit:  { es: "Tres servicios menos que Windows pueda arrancar. No da FPS.", en: "Three less services Windows may start. It gives no FPS." }
+tradeoff: { es: "El brillo y el giro automáticos dejan de funcionar en una pantalla que los tenga.", en: "Automatic brightness and rotation stop working on a screen that has them." }
+type: toggle
+changes:
+  - service: { name: SensorService, applied: disabled, default: manual }
+  - service: { name: SensrSvc, applied: disabled, default: manual }
+  - service: { name: SensorDataService, applied: disabled, default: manual }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services"]

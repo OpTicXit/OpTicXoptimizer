@@ -1,0 +1,17 @@
+id: scanner-services-off
+group: scanner-services-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar los servicios de escáner", en: "Turn off the scanner services" }
+does:     { es: "Desactiva los servicios que hablan con escáneres y algunas cámaras de fotos.", en: "Turns off the services that talk to scanners and some photo cameras." }
+benefit:  { es: "Dos servicios menos que Windows pueda arrancar. No da FPS.", en: "Two less services Windows may start. It gives no FPS." }
+tradeoff: { es: "No podrás escanear ni importar fotos de algunas cámaras.", en: "You can't scan or import photos from some cameras." }
+type: toggle
+changes:
+  - service: { name: stisvc, applied: disabled, default: manual }
+  - service: { name: WiaRpc, applied: disabled, default: manual }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services"]

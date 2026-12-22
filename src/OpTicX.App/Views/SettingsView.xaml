@@ -43,11 +43,12 @@
             <Border Style="{StaticResource Card}" Margin="0,12,0,0">
                 <StackPanel>
                     <TextBlock Text="{DynamicResource Settings.Look}" Style="{StaticResource CardTitle}"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <WrapPanel Margin="0,12,0,0">
                         <RadioButton GroupName="Theme" Content="{DynamicResource Settings.Theme.Dark}" IsChecked="{Binding ThemeDark}" Margin="0,0,24,0"/>
                         <RadioButton GroupName="Theme" Content="{DynamicResource Settings.Theme.Light}" IsChecked="{Binding ThemeLight}" Margin="0,0,24,0"/>
+                        <RadioButton GroupName="Theme" Content="{DynamicResource Settings.Theme.Neon}" IsChecked="{Binding ThemeNeon}" Margin="0,0,24,0"/>
                         <RadioButton GroupName="Theme" Content="{DynamicResource Settings.Theme.System}" IsChecked="{Binding ThemeSystem}"/>
-                    </StackPanel>
+                    </WrapPanel>
                     <DockPanel Margin="0,16,0,0">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="16,0,0,0" IsChecked="{Binding Rainbow}"
                                   AutomationProperties.Name="{DynamicResource Settings.Rainbow}"/>
@@ -72,11 +73,6 @@
                             <TextBlock Text="{DynamicResource Settings.Toasts.Info}" Style="{StaticResource Caption}" Margin="0,2,0,0"/>
                         </StackPanel>
                     </DockPanel>
-                    <StackPanel Margin="0,16,0,0" Visibility="{Binding NeedsRestart, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="{DynamicResource Settings.Look.Restart}" Foreground="{StaticResource WarnBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                        <Button Content="{DynamicResource Settings.Look.RestartNow}" Command="{Binding RestartApp}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left"
-                                AutomationProperties.Name="{DynamicResource Settings.Look.RestartNow}"/>
-                    </StackPanel>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" Margin="0,12,0,0">
@@ -135,15 +131,6 @@
                     <TextBlock Text="{DynamicResource Settings.Acceleration.Windows}" Style="{StaticResource Caption}" Margin="0,16,0,8"/>
                     <Button Content="{DynamicResource Settings.Acceleration.Go}" Command="{Binding OpenGraphics}" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left"
                             AutomationProperties.Name="{DynamicResource Settings.Acceleration.Go}"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Apariencia -->
-            <TextBlock Text="{DynamicResource Settings.Appearance}" Style="{StaticResource SectionTitle}"/>
-            <Border Style="{StaticResource Card}">
-                <StackPanel>
-                    <TextBlock Text="{DynamicResource Settings.Theme}" Style="{StaticResource Caption}"/>
-                    <TextBlock Text="{DynamicResource Settings.ThemeDark}" Margin="0,4,0,0"/>
                 </StackPanel>
             </Border>
 

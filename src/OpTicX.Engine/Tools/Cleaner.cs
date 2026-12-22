@@ -22,6 +22,7 @@ namespace OpTicX.Engine.Tools
         public static IReadOnlyList<CleanArea> DefaultAreas(ICommandRunner commands, IRegistry reg)
         {
             var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            var roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             var common = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
             var win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
             var drive = Path.GetPathRoot(win);
@@ -35,6 +36,8 @@ namespace OpTicX.Engine.Tools
                 Files("thumbnails", true, TimeSpan.Zero, "thumbcache_*.db", new[] { Path.Combine(local, @"Microsoft\Windows\Explorer") }),
                 // A half-installed update still needs its files.
                 Files("updates", true, TimeSpan.FromDays(1), null, new[] { Path.Combine(win, @"SoftwareDistribution\Download") }, () => PendingRestart.Any(reg) ? "Clean.Blocked.Restart" : null),
+                Files("apps", false, TimeSpan.Zero, null, new[] { "discord", "discordptb", "discordcanary" }.SelectMany(a => new[] { "Cache", "Code Cache", "GPUCache" }.Select(c => Path.Combine(roaming, a, c)))
+                    .Concat(new[] { Path.Combine(local, @"Microsoft\Windows\INetCache") })),
                 new CleanArea { Id = "recycle", Scan = RecycleBin.Query, Clean = RecycleBin.Empty },
                 Files("shaders", false, TimeSpan.Zero, null, new[] { Path.Combine(local, "D3DSCache"), Path.Combine(local, @"NVIDIA\DXCache"), Path.Combine(local, @"NVIDIA\GLCache"),
                     Path.Combine(local, @"AMD\DxCache"), Path.Combine(local, @"AMD\DxcCache"), Path.Combine(local, @"AMD\VkCache") }),

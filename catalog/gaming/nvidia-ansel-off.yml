@@ -1,0 +1,18 @@
+id: nvidia-ansel-off
+group: nvidia-min-quality
+since: "0.9.10"
+category: gaming
+profiles: [competitivo, extremo, torneo, hardcore]
+opt-in: true
+risk: low
+conditions: [nvidia]
+windows: { min: 19045 }
+name:     { es: "NVIDIA: desactivar Ansel", en: "NVIDIA: turn off Ansel" }
+does:     { es: "No permite que los juegos carguen Ansel, la herramienta de capturas de NVIDIA. Es el perfil global del driver.", en: "Doesn't let games load Ansel, NVIDIA's screenshot tool. It is the driver's global profile." }
+benefit:  { es: "Una pieza menos cargada dentro del juego. No esperes más FPS.", en: "One less piece loaded inside the game. Don't expect more FPS." }
+tradeoff: { es: "Pierdes el modo foto de Ansel en los juegos que lo usan.", en: "You lose Ansel's photo mode in the games that use it." }
+type: toggle
+changes:
+  - nvidia-setting: { name: ANSEL_ALLOW, applied: '0' }
+evidence: { status: pending, notes: "" }
+sources: ["https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h"]

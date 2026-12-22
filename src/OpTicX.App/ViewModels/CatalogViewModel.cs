@@ -23,6 +23,9 @@ namespace OpTicX.App.ViewModels
         public string LabelKey { get; set; }
     }
 
+    /// <summary>Entry of the category list. Id null = all of them.</summary>
+    public class CategoryItem { public string Id { get; set; } public int Count { get; set; } }
+
     public class CatalogViewModel : ObservableObject
     {
         readonly ListCollectionView view;
@@ -37,6 +40,8 @@ namespace OpTicX.App.ViewModels
             ProfileOptions = new[] { new ProfileOption { LabelKey = "Cat.ProfileAll" } }
                 .Concat(CatalogValidator.KnownProfiles.Select(p => new ProfileOption { Id = p, LabelKey = "Profile." + p })).ToList();
             Categories = ctx.Catalog.Tweaks.Select(t => t.Category).Where(c => c != null && c != HiddenCategory).Distinct().ToList();
+            var switches = ctx.Catalog.Tweaks.Where(t => t.Type != "info" && t.Category != null && t.Category != HiddenCategory && t.Conditions?.Contains("undo-only") != true).ToList();
+            CategoryItems = new[] { new CategoryItem { Count = switches.Count } }.Concat(Categories.Select(c => new CategoryItem { Id = c, Count = switches.Count(t => t.Category == c) })).ToList();
             Rows = new ObservableCollection<TweakRowViewModel>(ctx.Catalog.Tweaks.Select(t => new TweakRowViewModel(t, ctx, loc, runner, confirm, readings != null && readings.TryGetValue(t.Id ?? "", out var r) ? r : null)));
             view = new ListCollectionView(Rows) { Filter = Matches };
             view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(TweakRowViewModel.Category)));
@@ -65,7 +70,7 @@ namespace OpTicX.App.ViewModels
             // One of each category in turn: neighbours often wait for the same PowerShell listing.
             var mixed = ctx.Catalog.Tweaks.Where(t => t.Id != null).GroupBy(t => t.Category).SelectMany(g => g.Select((t, i) => (t, i))).OrderBy(x => x.i).Select(x => x.t);
             Parallel.ForEach(Partitioner.Create(mixed, EnumerablePartitionerOptions.NoBuffering),
-                new ParallelOptions { MaxDegreeOfParallelism = 4 }, t => all[t.Id] = TweakRowViewModel.Read(ctx, t));
+                new ParallelOptions { MaxDegreeOfParallelism = Memory.Little ? 2 : 4 }, t => all[t.Id] = TweakRowViewModel.Read(ctx, t));
             return all;
         }
 
@@ -80,12 +85,13 @@ namespace OpTicX.App.ViewModels
         }
         // DNS providers are picked one at a time on the Network page; two on at once would fight over the same servers.
         public const string HiddenCategory = "dns";
-        public const string NewVersion = "0.8";
+        public const string NewVersion = "0.9.10";
         public ICommand RefreshAll { get; }
         public ICommand SetFilter { get; }
         public ICommand SetLanguage { get; }
         public ICommand SetCategory { get; }
         public System.Collections.Generic.IReadOnlyList<string> Categories { get; }
+        public System.Collections.Generic.IReadOnlyList<CategoryItem> CategoryItems { get; }
 
         // Segoe MDL2 Assets glyph per catalog category; a generic tag for unknown ones.
         public static string CategoryIcon(string category)

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpTicX: a free Windows optimizer for gaming you can undo</title>
 <meta name="description" content="OpTicX is a free optimizer that tunes Windows 10 and 11 for gaming. It shows the benefits and drawbacks of every change and remembers your settings so you can go back.">
-<meta name="theme-color" content="#080D1B">
+<meta name="theme-color" content="#090812">
 <meta property="og:type" content="website">
 <meta property="og:title" content="OpTicX: a free Windows optimizer for gaming you can undo">
 <meta property="og:description" content="Completely free. See the benefits and drawbacks of every change, and get your own settings back whenever you want.">
@@ -14,11 +14,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.ico">
 <link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js");</script>
 <script defer src="catalog.js"></script>
 <script defer src="es.js"></script>
-<script defer src="light.js"></script>
 <script defer src="app.js"></script>
-<script>if (window.WebGL2RenderingContext && matchMedia("(min-height: 35rem) and (prefers-reduced-motion: no-preference)").matches) document.documentElement.classList.add("live");</script>
+<script defer src="light.js"></script>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" class="defs">
@@ -27,105 +27,166 @@
     <path fill="#7655F7" d="M50 53.5 71.5 75 50 96.5 28.5 75Z"/><path fill="#1F5FE0" d="M25 28.5 46.5 50 25 71.5 3.5 50Z"/>
     <path fill="#fff" fill-opacity=".2" d="M50 3.5 71.5 25H28.5ZM75 28.5 96.5 50H53.5ZM50 53.5 71.5 75H28.5ZM25 28.5 46.5 50H3.5Z"/>
   </symbol>
+  <!-- Icons: one 24 px grid, 1.6 px stroke, drawn for this page. -->
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 5 13.5h6l-1 8 8-11h-6Z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8 4.5 5.6v5.6c0 4.6 3 8.3 7.5 10 4.500-1.700 7.500-5.400 7.500-10V5.600Z"/><path d="m8.700 11.900 2.300 2.300 4.300-4.500"/></symbol>
+  <symbol id="i-control" viewBox="0 0 24 24"><path d="M4 7h9M18.500 7H20M4 17h1.500M11 17h9"/><circle cx="15.700" cy="7" r="2.700"/><circle cx="8.200" cy="17" r="2.700"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 4.700-9 4.700-9-4.700Z"/><path d="m3 12.200 9 4.700 9-4.700M3 16.600l9 4.700 9-4.700"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3.500 12a8.500 8.500 0 1 0 2.700-6.200L3.500 8.300"/><path d="M3.500 3.500v4.800h4.800M12 7.500V12l3.200 2"/></symbol>
+  <symbol id="i-gem" viewBox="0 0 24 24"><path d="M7 4h10l4.500 5.500L12 20.500 2.500 9.500Z"/><path d="M2.500 9.500h19M12 20.500 8 9.500 10 4M12 20.500l4-11L14 4"/></symbol>
+  <symbol id="i-pad" viewBox="0 0 24 24"><path d="M7.500 6.500h9c2.600 0 4 1.800 4.500 4.600l.8 4.700c.4 2.500-2.400 3.700-4 1.900L15.500 15h-7l-2.300 2.700c-1.600 1.800-4.400.6-4-1.900l.8-4.700C3.500 8.300 4.900 6.500 7.500 6.500Z"/><path d="M8.500 9v3.400M6.800 10.700h3.400M15.300 9.600h.01M17 11.800h.01"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M9 15c-.5-5.500 3-11 11.500-11.500C20 12 14.500 15.500 9 15Z"/><path d="M9.300 11H5.500L3.500 14l5.500 1 1 5.500 3-2v-3.800M4.500 17.500l-1 3 3-1"/><circle cx="15" cy="9" r="1.600"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M7 3.500h10V9a5 5 0 0 1-10 0Z"/><path d="M7 5.500H3.500C3.500 9 5 10.500 7.400 10.700M17 5.500h3.500c0 3.500-1.500 5-3.900 5.200M12 14v3.500M8 20.500h8M9.500 20.500c0-1.800 1-3 2.500-3s2.500 1.200 2.500 3"/></symbol>
+  <symbol id="i-skull" viewBox="0 0 24 24"><path d="M12 3a8 8 0 0 0-8 8c0 2.700 1.200 4.700 3.200 6v3.500h9.600V17c2-1.300 3.200-3.300 3.200-6a8 8 0 0 0-8-8Z"/><circle cx="8.800" cy="11.500" r="1.700"/><circle cx="15.200" cy="11.500" r="1.700"/><path d="M10.500 20.500v-2M13.500 20.500v-2M12 14.300v.900"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3.500v11M7.500 10.500l4.500 4.500 4.500-4.500M4 16.500V20h16v-3.500"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6.500v6.500H4ZM13.500 4H20v6.500h-6.500ZM4 13.500h6.500V20H4ZM13.500 13.500H20V20h-6.500Z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-panes" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3 5.300 10.800 4.200v7.300H3ZM11.900 4 21 2.700v8.800h-9.100ZM3 12.500h7.800v7.300L3 18.700ZM11.900 12.500H21v8.800L11.900 20Z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3 4.500v13.500c4 0 7 .5 9 2 2-1.500 5-2 9-2V4.500c-4 0-7 .5-9 2ZM12 6.500V20"/></symbol>
+  <symbol id="i-mouse" viewBox="0 0 24 24"><path d="M6 9.500a6 6 0 0 1 12 0v5a6 6 0 0 1-12 0ZM12 3.500V10M6 10h12"/></symbol>
+  <symbol id="i-net" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c3 2.500 3.800 5.500 3.800 8.500S15 18 12 20.500C9 18 8.200 15 8.200 12S9 6 12 3.500Z"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><path d="M4 4.500h16v6H4ZM4 13.500h16v6H4ZM7.500 7.500h.01M7.500 16.500h.01M11 7.500h5.500M11 16.500h5.500"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5.500 10.500h13v10h-13ZM8.500 10.500V7.500a3.500 3.500 0 0 1 7 0v3M12 14.500v2.500"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.800v3M12 18.200v3M2.800 12h3M18.200 12h3M5.500 5.500l2.100 2.100M16.400 16.400l2.100 2.100M18.500 5.500l-2.100 2.100M7.600 16.400l-2.100 2.100"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><path d="M6.500 6.500h11v11h-11ZM10 10h4v4h-4ZM9 3v3.500M15 3v3.500M9 17.500V21M15 17.500V21M3 9h3.500M3 15h3.500M17.500 9H21M17.500 15H21"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 1.800A10.200 10.200 0 0 0 8.800 21.700c.5.100.7-.2.700-.5v-1.800c-2.800.6-3.400-1.200-3.400-1.200-.5-1.200-1.100-1.500-1.100-1.500-.9-.6.100-.6.100-.6 1 .1 1.500 1 1.500 1 .9 1.600 2.400 1.100 3 .9.100-.7.400-1.100.6-1.400-2.300-.3-4.600-1.100-4.600-5 0-1.100.4-2 1-2.700-.1-.3-.4-1.300.1-2.700 0 0 .9-.3 2.800 1a9.700 9.700 0 0 1 5.100 0c1.900-1.300 2.800-1 2.800-1 .5 1.400.2 2.400.1 2.700.6.700 1 1.600 1 2.700 0 3.900-2.400 4.700-4.600 5 .4.300.7.900.7 1.900v2.700c0 .3.200.6.700.5A10.200 10.200 0 0 0 12 1.800Z"/></symbol>
 </svg>
+<div class="lamps" aria-hidden="true"><i></i><i></i></div>
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 
-<header class="top">
+<header class="top" id="top">
   <div class="wrap bar">
-    <a class="brand" href="#main"><svg aria-hidden="true"><use href="#mark"/></svg>OpTicX</a>
-    <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="nav" data-i18n="nav.menu">Menu</button>
+    <a class="brand" href="#home"><svg aria-hidden="true"><use href="#mark"/></svg>OpTicX</a>
+    <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="nav" data-i18n-label="nav.menu" aria-label="Menu"><i></i><i></i><i></i></button>
     <nav id="nav" data-i18n-label="nav.label" aria-label="Sections">
-      <a href="#tuning" data-i18n="nav.tune">What it does</a>
-      <a href="#inside" data-i18n="nav.inside">The app</a>
+      <a href="#home" data-i18n="nav.home">Home</a>
+      <a href="#features" data-i18n="nav.features">Features</a>
       <a href="#profiles" data-i18n="nav.profiles">Profiles</a>
-      <a href="#safety" data-i18n="nav.safe">Undo</a>
-      <a href="#catalog" data-i18n="nav.catalog">All settings</a>
+      <a href="#safety" data-i18n="nav.safe">Reversibility</a>
+      <a href="#catalog" data-i18n="nav.catalog">Catalog</a>
+      <a href="#install" data-i18n="nav.get">Downloads</a>
       <a href="#questions" data-i18n="nav.faq">Questions</a>
     </nav>
     <div class="lang" role="group" data-i18n-label="lang.label" aria-label="Language">
       <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
       <button type="button" data-lang="es" lang="es" aria-label="Español" aria-pressed="false">ES</button>
     </div>
-    <a class="btn small" href="#install" data-i18n="cta.download">Download</a>
   </div>
 </header>
 
 <main id="main">
-<section class="scene" id="scene">
-<div class="stage" data-at="0">
+<section class="hero" id="home">
   <canvas id="light" aria-hidden="true"></canvas>
-  <div class="hero wrap">
-    <h1 data-i18n="hero.title"><span>Tune Windows for gaming.</span> <span>Keep the way back.</span></h1>
-    <p class="lead" data-i18n="hero.lead">OpTicX is a completely free optimizer for Windows 10 and 11. It shows the benefits and drawbacks of every change, and remembers the settings you had so you can go back.</p>
-    <div class="actions">
-      <a class="btn" href="#install" data-i18n="hero.cta">Download for Windows</a>
-      <a class="btn ghost" href="#catalog" data-i18n="hero.cta2">See all the settings</a>
+  <div class="wrap hero-grid">
+    <div class="pitch">
+      <p class="tag" data-i18n="hero.tag">Windows performance platform</p>
+      <h1 data-i18n="hero.title"><span>Your PC.</span> <span>Your rules.</span></h1>
+      <p class="lead" data-i18n="hero.lead">OpTicX tunes Windows 10 and 11 for gaming. It shows the benefits and drawbacks of every change, and remembers the settings you had so you can go back.</p>
+      <div class="actions">
+        <a class="btn" href="#install"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="hero.cta">Download OpTicX</span></a>
+        <a class="btn ghost" href="#features"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg><span data-i18n="hero.cta2">Explore the features</span></a>
+      </div>
+      <p class="free"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span data-i18n="hero.fine">100% free: no payments, no subscription, no account. About 2 MB, in English and Spanish.</span></p>
     </div>
-    <p class="fine" data-i18n="hero.fine">100% free: no payments, no subscription, no account. About 2 MB, in English and Spanish.</p>
+    <div class="device" id="device">
+      <div class="screen"><img id="heroImg" src="img/monitor-en.webp" width="1366" height="768" alt="" fetchpriority="high" decoding="async"></div>
+      <p class="chip one"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span data-i18n="hero.chip1">Your value is saved before each change</span></p>
+      <p class="chip two"><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg><span id="heroCount"></span></p>
+      <p class="fine" data-i18n="hero.sample">The real app, with sample data.</p>
+    </div>
   </div>
+</section>
 
-    <div class="prism wrap" id="prism" role="group" data-i18n-label="prism.label" aria-label="What a setting is made of">
-      <div class="white">
+<section id="features" class="tight">
+  <div class="wrap">
+    <h2 class="sr" data-i18n="nav.features">Features</h2>
+    <ul class="six">
+      <li class="panel" data-reveal><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg><div class="mini m-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <h3 data-i18n="f1.t">System performance</h3><p data-i18n="f1.d">Cuts background work and power saving that can get in the way of a game. How much you gain depends on your PC.</p></li>
+      <li class="panel" data-reveal><svg class="i" aria-hidden="true"><use href="#i-control"/></svg><div class="mini m-switch" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h3 data-i18n="f2.t">Total control</h3><p data-i18n="f2.d">Each setting has its own switch. In the app, nothing changes until you turn it on.</p></li>
+      <li class="panel" data-reveal><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><div class="mini m-text" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h3 data-i18n="f3.t">Transparency</h3><p data-i18n="f3.d">You read what each setting does, what you gain and what you lose before you touch it.</p></li>
+      <li class="panel" data-reveal><svg class="i" aria-hidden="true"><use href="#i-layers"/></svg><div class="mini m-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <h3 data-i18n="f4.t">Profiles you can edit</h3><p data-i18n="f4.d">Five starting points, from Safe to Hardcore. Untick anything you don't want.</p></li>
+      <li class="panel" data-reveal><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><div class="mini m-back" aria-hidden="true"><i></i><i></i></div>
+        <h3 data-i18n="f5.t">Reversibility</h3><p data-i18n="f5.d">It writes down the value you had before each change, and that is the one it gives back.</p></li>
+      <li class="panel" data-reveal><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg><div class="mini m-zero" aria-hidden="true">0</div>
+        <h3 data-i18n="f6.t">Free, all of it</h3><p data-i18n="f6.d">Every profile and every setting. No payments, no subscription and no account.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section id="anatomy">
+  <div class="wrap">
+    <h2 data-i18n="prism.label" data-reveal>What a setting is made of</h2>
+    <div class="prism" id="prism" data-reveal>
+      <div class="white panel">
         <p class="fine" data-i18n="prism.in">A real setting goes in</p>
         <p class="what" id="prismName" aria-live="polite"></p>
-        <button type="button" class="link" id="prismNext" data-i18n="prism.next">Try another one</button>
+        <button type="button" class="btn ghost small" id="prismNext" data-i18n="prism.next">Try another one</button>
       </div>
-      <div class="ray" aria-hidden="true"></div>
-      <svg class="glass" aria-hidden="true"><use href="#mark"/></svg>
-      <svg class="fan" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="r1"><stop stop-color="#08C9F5" stop-opacity=".95"/><stop offset="1" stop-color="#08C9F5" stop-opacity=".18"/></linearGradient>
-          <linearGradient id="r2"><stop stop-color="#FF7A92" stop-opacity=".9"/><stop offset="1" stop-color="#FF7A92" stop-opacity=".16"/></linearGradient>
-          <linearGradient id="r3"><stop stop-color="#8E72FF" stop-opacity=".95"/><stop offset="1" stop-color="#8E72FF" stop-opacity=".2"/></linearGradient>
-        </defs>
-        <path fill="url(#r1)" d="M0 138 100 4V92L0 146Z"/><path fill="url(#r2)" d="M0 146 100 106V194L0 154Z"/><path fill="url(#r3)" d="M0 154 100 208V296L0 162Z"/>
-      </svg>
+      <div class="glass" aria-hidden="true">
+        <svg class="fan" viewBox="0 0 300 300" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="r0"><stop stop-color="#F5F2FF" stop-opacity="0"/><stop offset="1" stop-color="#F5F2FF"/></linearGradient>
+            <linearGradient id="r1"><stop stop-color="#22D3EE" stop-opacity=".9"/><stop offset="1" stop-color="#22D3EE" stop-opacity=".12"/></linearGradient>
+            <linearGradient id="r2"><stop stop-color="#FF6B8B" stop-opacity=".85"/><stop offset="1" stop-color="#FF6B8B" stop-opacity=".1"/></linearGradient>
+            <linearGradient id="r3"><stop stop-color="#8B5CF6" stop-opacity=".95"/><stop offset="1" stop-color="#8B5CF6" stop-opacity=".16"/></linearGradient>
+          </defs>
+          <path class="beam" fill="url(#r0)" d="M0 147H150V153H0Z"/>
+          <g class="rays"><path fill="url(#r1)" d="M150 143 300 14V86L150 149Z"/><path fill="url(#r2)" d="M150 149 300 114V186L150 151Z"/><path fill="url(#r3)" d="M150 151 300 214V286L150 157Z"/></g>
+        </svg>
+        <svg class="crystal"><use href="#mark"/></svg>
+      </div>
       <dl class="colors">
-        <div class="gain"><dt data-i18n="prism.gain">What you gain</dt><dd id="prismGain"></dd></div>
-        <div class="cost"><dt data-i18n="prism.cost">What you lose</dt><dd id="prismCost"></dd></div>
-        <div class="back"><dt data-i18n="prism.back">The way back</dt><dd data-i18n="prism.backd">The same switch, and you get the value you had, not the factory one.</dd></div>
+        <div class="gain panel"><dt data-i18n="prism.gain">What you gain</dt><dd id="prismGain"></dd></div>
+        <div class="cost panel"><dt data-i18n="prism.cost">What you lose</dt><dd id="prismCost"></dd></div>
+        <div class="back panel"><dt data-i18n="prism.back">The way back</dt><dd data-i18n="prism.backd">The same switch, and you get the value you had, not the factory one.</dd></div>
       </dl>
     </div>
-  <div class="window"><img id="heroImg" src="img/monitor-en.webp" width="1366" height="768" alt="" fetchpriority="low" decoding="async"></div>
-</div>
+  </div>
 </section>
 
 <section id="tuning">
   <div class="wrap">
-    <h2 data-i18n="tune.title">It works on your PC, not on an average one</h2>
-    <p class="intro" data-i18n="tune.intro">Most of what slows a game down depends on your parts. OpTicX measures them first and changes things after.</p>
-  </div>
-  <div class="wrap climb">
-    <div><h3 data-i18n="t1.t">Finds the limit, and stays below it</h3><p data-i18n="t1.d">It raises your graphics card step by step with MSI Afterburner and checks its calculations at each one. At the first mistake it goes back and leaves a margin. For the processor, it tries the power settings at their extremes and keeps only what runs faster.</p></div>
-    <svg viewBox="0 0 1200 560" role="img" data-i18n-label="t1.alt" aria-label="Steps going up: the last one fails, and the value kept is two steps below">
-      <path class="fill" d="M0 560V500H150V430H300V360H450V290H600V220H750V560Z"/>
-      <path class="ok" pathLength="1" d="M0 500H150V430H300V360H450V290H600V220H750"/>
-      <path class="over" d="M750 220V150H900V80H1050"/><path class="keep" d="M750 220H1200"/>
-      <path class="fail" d="M1050 46 1084 80 1050 114 1016 80Z"/><path class="kept" d="M675 186 709 220 675 254 641 220Z"/>
-      <text class="tfail" x="1000" y="62" text-anchor="end" data-i18n="t1.fail">First mistake</text><text class="tkeep" x="1200" y="262" text-anchor="end" data-i18n="t1.keep">Stays here</text>
-    </svg>
-  </div>
-  <div class="wrap pair">
-    <div>
-      <div class="bars" aria-hidden="true"><i style="--w:72%" data-i18n="t2.1">Before</i><i class="now" style="--w:84%" data-i18n="t2.2">After</i></div>
-      <h3 data-i18n="t2.t">Tells you if it helped</h3><p data-i18n="t2.d">The FPS meter compares your game before and after. Small differences don't count as a win.</p>
+    <h2 data-i18n="tune.title" data-reveal>It works on your PC, not on an average one</h2>
+    <p class="intro" data-i18n="tune.intro" data-reveal>Most of what slows a game down depends on your parts. OpTicX measures them first and changes things after.</p>
+    <div class="lab">
+      <div class="climb panel" data-reveal>
+        <div><h3 data-i18n="t1.t">Finds the limit, and stays below it</h3><p data-i18n="t1.d">It raises your graphics card step by step with MSI Afterburner and checks its calculations at each one. At the first mistake it goes back and leaves a margin. For the processor, it tries the power settings at their extremes and keeps only what runs faster.</p></div>
+        <svg viewBox="0 0 1200 560" role="img" data-i18n-label="t1.alt" aria-label="Steps going up: the last one fails, and the value kept is two steps below">
+          <defs><linearGradient id="cf" x2="0" y2="1"><stop stop-color="#8B5CF6" stop-opacity=".42"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></linearGradient><linearGradient id="cl"><stop stop-color="#8B5CF6"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs>
+          <path class="fill" d="M0 560V500H150V430H300V360H450V290H600V220H750V560Z"/>
+          <path class="ok" pathLength="1" d="M0 500H150V430H300V360H450V290H600V220H750"/>
+          <path class="over" d="M750 220V150H900V80H1050"/><path class="keep" d="M750 220H1200"/>
+          <path class="fail" d="M1050 46 1084 80 1050 114 1016 80Z"/><path class="kept" d="M675 186 709 220 675 254 641 220Z"/>
+          <text class="tfail" x="1000" y="62" text-anchor="end" data-i18n="t1.fail">First mistake</text><text class="tkeep" x="1200" y="262" text-anchor="end" data-i18n="t1.keep">Stays here</text>
+        </svg>
+      </div>
+      <div class="panel" data-reveal>
+        <div class="bars" aria-hidden="true"><i style="--w:72%" data-i18n="t2.1">Before</i><i class="now" style="--w:84%" data-i18n="t2.2">After</i></div>
+        <h3 data-i18n="t2.t">Tells you if it helped</h3><p data-i18n="t2.d">The FPS meter compares your game before and after. Small differences don't count as a win.</p>
+      </div>
+      <div class="panel" data-reveal>
+        <div class="ticks" aria-hidden="true"><i style="--h:14%"></i><i style="--h:18%"></i><i style="--h:12%"></i><i style="--h:22%"></i><i style="--h:16%"></i><i style="--h:94%"></i><i style="--h:20%"></i><i style="--h:14%"></i><i style="--h:26%"></i><i style="--h:12%"></i><i style="--h:18%"></i><i style="--h:70%"></i><i style="--h:16%"></i><i style="--h:12%"></i><i style="--h:20%"></i><i style="--h:14%"></i><i style="--h:18%"></i><i style="--h:12%"></i><i style="--h:24%"></i><i style="--h:15%"></i></div>
+        <h3 data-i18n="t3.t">Names the driver that stutters</h3><p data-i18n="t3.d">One minute of measuring shows which driver holds the processor for too long, and what to do about it.</p>
+      </div>
+      <div class="air panel" data-reveal>
+        <div><h3 data-i18n="t4.t">Goes live with you</h3><p data-i18n="t4.d">It reads OBS's own records and tells you where frames were lost. Live mode prepares the PC, and puts everything back when you close OBS.</p></div>
+        <ul class="where"><li data-i18n="t4.1">Graphics card</li><li data-i18n="t4.2">Encoder</li><li data-i18n="t4.3">Connection</li></ul>
+      </div>
     </div>
-    <div>
-      <div class="ticks" aria-hidden="true"><i style="--h:14%"></i><i style="--h:18%"></i><i style="--h:12%"></i><i style="--h:22%"></i><i style="--h:16%"></i><i style="--h:94%"></i><i style="--h:20%"></i><i style="--h:14%"></i><i style="--h:26%"></i><i style="--h:12%"></i><i style="--h:18%"></i><i style="--h:70%"></i><i style="--h:16%"></i><i style="--h:12%"></i><i style="--h:20%"></i><i style="--h:14%"></i><i style="--h:18%"></i><i style="--h:12%"></i><i style="--h:24%"></i><i style="--h:15%"></i></div>
-      <h3 data-i18n="t3.t">Names the driver that stutters</h3><p data-i18n="t3.d">One minute of measuring shows which driver holds the processor for too long, and what to do about it.</p>
-    </div>
-  </div>
-  <div class="wrap air">
-    <h3 data-i18n="t4.t">Goes live with you</h3><p data-i18n="t4.d">It reads OBS's own records and tells you where frames were lost. Live mode prepares the PC, and puts everything back when you close OBS.</p>
-    <ul class="where"><li data-i18n="t4.1">Graphics card</li><li data-i18n="t4.2">Encoder</li><li data-i18n="t4.3">Connection</li></ul>
   </div>
 </section>
 
 <section id="inside">
   <div class="wrap">
-    <h2 data-i18n="in.title">One app for the whole PC</h2>
-    <p class="intro" data-i18n="in.intro">Everything has its own page, and "Revert all" is in the corner of every one of them.</p>
-    <div class="tour">
+    <h2 data-i18n="in.title" data-reveal>One app for the whole PC</h2>
+    <p class="intro" data-i18n="in.intro" data-reveal>Everything has its own page, and "Revert all" is in the corner of every one of them.</p>
+    <div class="tour panel" data-reveal>
       <div class="tabs" role="tablist" aria-orientation="vertical" data-i18n-label="in.title" aria-label="One app for the whole PC" id="tabs"></div>
       <div class="shot" role="tabpanel" id="panel" tabindex="0">
         <p id="shotText"></p>
@@ -133,7 +194,7 @@
         <p class="fine" data-i18n="in.sample">Screens from the app with sample data.</p>
       </div>
     </div>
-    <dl class="more">
+    <dl class="more" data-reveal>
       <div><dt data-i18n="more.1">PC analysis</dt><dd data-i18n="more.1d">Measures temperature with a short test, or while you play, and works out sensible limits for your PC.</dd></div>
       <div><dt data-i18n="more.2">Power</dt><dd data-i18n="more.2d">Compare the Windows recommendation with the OpTicXit plan, hidden settings included. It only changes plugged-in values.</dd></div>
       <div><dt data-i18n="more.3">Drivers</dt><dd data-i18n="more.3d">See which ones are in use, old or unused. Only unused ones can be removed, with a copy saved first.</dd></div>
@@ -146,58 +207,50 @@
 
 <section id="profiles">
   <div class="wrap">
-    <h2 data-i18n="prof.title">Five profiles, all of them free</h2>
-    <p class="intro" data-i18n="prof.intro">No subscription and no paid extras. They differ in how much they change in Windows, and we tell you the drawbacks first. Each profile includes the one before, and you can untick whatever you want.</p>
-    <div class="ladder" role="radiogroup" data-i18n-label="nav.profiles" aria-label="Profiles" id="ladder"></div>
-    <div class="profile" id="profile" aria-live="polite"></div>
+    <h2 data-i18n="prof.title" data-reveal>Choose how far to go</h2>
+    <p class="intro" data-i18n="prof.intro" data-reveal>There are five profiles, all free. They differ in how much they change in Windows, and we tell you the drawbacks first. Each profile includes the one before, and you can untick whatever you want.</p>
+    <div class="ladder" role="radiogroup" data-i18n-label="nav.profiles" aria-label="Profiles" id="ladder" data-reveal></div>
+    <div class="profile panel" id="profile" aria-live="polite" data-reveal></div>
   </div>
 </section>
 
-<section id="limits">
-  <div class="wrap">
-    <div class="never">
-      <h2 data-i18n="never.title">Things OpTicX will not do</h2>
-      <ul>
-        <li data-i18n="never.1">Promise you a number of extra FPS. It depends on your PC, and we have no published measurements yet.</li>
-        <li data-i18n="never.2">Get around Defender's Tamper Protection. If you want it off, you turn it off by hand.</li>
-        <li data-i18n="never.3">Stop you from formatting the PC or starting from a USB drive.</li>
-        <li data-i18n="never.4">Touch voltages or write to your BIOS. It explains the BIOS settings; you change them.</li>
-        <li data-i18n="never.6">Trade safety for a promise: no removing write-cache flushing, graphics card recovery or hardware error warnings.</li>
-        <li data-i18n="never.5">Track you. The app has no telemetry: it contacts GitHub to look for updates, and to fetch the USB driver if you ask for it.</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section id="safety" class="violet">
+<section id="safety">
   <div class="wrap">
     <div class="safe">
-      <div>
-        <h2 data-i18n="safe.title">Your value, not the factory one</h2>
+      <div data-reveal>
+        <h2 data-i18n="safe.title">You decide. Always.</h2>
+        <p class="strong" data-i18n="safe.sub">Your value, not the factory one.</p>
         <p class="intro" data-i18n="safe.intro">Before each change, OpTicX writes down what you had. Try it here: choose a value, apply the setting and undo it.</p>
+        <ol class="flow" id="flow" data-step="0">
+          <li><svg class="i" aria-hidden="true"><use href="#i-control"/></svg><span data-i18n="flow.1">Your value</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="flow.2">Written down</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg><span data-i18n="flow.3">Setting applied</span></li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span data-i18n="flow.4">Your value again</span></li>
+        </ol>
+        <p class="warn" data-i18n="safe.limits"><strong>There are exceptions.</strong> Files deleted with Cleanup and the boot repair made by the playbook stay as they are. <a href="#q-undo">See what can't be undone</a></p>
       </div>
-    <form class="demo" id="demo">
-      <h2 data-i18n="demo.title">Change a setting, then undo it</h2>
-      <p data-i18n="demo.intro">This is a real Windows setting: how much CPU is kept for background tasks. Say you had already changed it yourself.</p>
-      <label for="mine"><span data-i18n="demo.mine">Your value</span> <output id="mineOut" for="mine">40 %</output></label>
-      <input type="range" id="mine" min="0" max="100" step="10" value="40">
-      <dl class="lanes">
-        <div class="lane ours"><dt>OpTicX</dt><dd><b id="ours">40 %</b><span id="oursNote"></span></dd></div>
-        <div class="lane"><dt data-i18n="demo.pack">A tweak pack that resets to defaults</dt><dd><b id="pack">40 %</b><span id="packNote"></span></dd></div>
-      </dl>
-      <button type="submit" class="btn wide" id="demoBtn">Apply the setting</button>
-      <p class="fine" data-i18n="demo.note">Only a demonstration. This page changes nothing on your PC.</p>
-      <p class="sr" role="status" id="demoStatus"></p>
-    </form>
+      <form class="demo panel" id="demo" data-reveal>
+        <h3 data-i18n="demo.title">Change a setting, then undo it</h3>
+        <p data-i18n="demo.intro">This is a real Windows setting: how much CPU is kept for background tasks. Say you had already changed it yourself.</p>
+        <label for="mine"><span data-i18n="demo.mine">Your value</span> <output id="mineOut" for="mine">40 %</output></label>
+        <input type="range" id="mine" min="0" max="100" step="10" value="40">
+        <dl class="lanes">
+          <div class="lane ours"><dt>OpTicX</dt><dd><b id="ours">40 %</b><span id="oursNote"></span></dd></div>
+          <div class="lane"><dt data-i18n="demo.pack">A tweak pack that resets to defaults</dt><dd><b id="pack">40 %</b><span id="packNote"></span></dd></div>
+        </dl>
+        <button type="submit" class="btn wide" id="demoBtn">Apply the setting</button>
+        <p class="fine" data-i18n="demo.note">Only a demonstration. This page changes nothing on your PC.</p>
+        <p class="sr" role="status" id="demoStatus"></p>
+      </form>
     </div>
   </div>
 </section>
 
 <section id="difference">
   <div class="wrap">
-    <h2 data-i18n="diff.title">What we do differently</h2>
-    <p class="intro" data-i18n="diff.intro">Most tweak packs are a script: you run it, hope, and reinstall Windows if something breaks. OpTicX treats your PC as yours.</p>
-    <div class="scroll" tabindex="0" role="region" data-i18n-label="diff.title" aria-label="What we do differently">
+    <h2 data-i18n="diff.title" data-reveal>What we do differently</h2>
+    <p class="intro" data-i18n="diff.intro" data-reveal>Most tweak packs are a script: you run it, hope, and reinstall Windows if something breaks. OpTicX treats your PC as yours.</p>
+    <div class="scroll panel" tabindex="0" role="region" data-i18n-label="diff.title" aria-label="What we do differently" data-reveal>
     <table class="versus">
       <thead><tr><td></td><th scope="col" data-i18n="diff.them">Typical tweak pack</th><th scope="col">OpTicX</th></tr></thead>
       <tbody>
@@ -211,9 +264,9 @@
     </table>
     </div>
     <div class="sold">
-      <h3 data-i18n="sell.title">What others charge for</h3>
-      <p class="intro" data-i18n="sell.intro">Some optimizers sell long lists of settings. We sorted the most common ones by what they do, from documentation and from Windows itself. We have no published measurements yet; the FPS meter in the app lets you check on your own PC.</p>
-      <div class="scroll" tabindex="0" role="region" data-i18n-label="sell.title" aria-label="What others charge for">
+      <h3 data-i18n="sell.title" data-reveal>What others charge for</h3>
+      <p class="intro" data-i18n="sell.intro" data-reveal>Some optimizers sell long lists of settings. We sorted the most common ones by what they do, from documentation and from Windows itself. We have no published measurements yet; the FPS meter in the app lets you check on your own PC.</p>
+      <div class="scroll panel" tabindex="0" role="region" data-i18n-label="sell.title" aria-label="What others charge for" data-reveal>
       <table class="versus">
         <thead><tr><td></td><th scope="col" data-i18n="sell.them">The settings</th><th scope="col">OpTicX</th></tr></thead>
         <tbody>
@@ -228,87 +281,132 @@
   </div>
 </section>
 
+<section id="limits">
+  <div class="wrap never">
+    <h2 data-i18n="never.title" data-reveal>Things OpTicX will not do</h2>
+    <ul>
+      <li data-reveal data-i18n="never.1">Promise you a number of extra FPS. It depends on your PC, and we have no published measurements yet.</li>
+      <li data-reveal data-i18n="never.2">Get around Defender's Tamper Protection. If you want it off, you turn it off by hand.</li>
+      <li data-reveal data-i18n="never.3">Stop you from formatting the PC or starting from a USB drive.</li>
+      <li data-reveal data-i18n="never.4">Touch voltages or write to your BIOS. It explains the BIOS settings; you change them.</li>
+      <li data-reveal data-i18n="never.6">Trade safety for a promise: no removing write-cache flushing, graphics card recovery or hardware error warnings.</li>
+      <li data-reveal data-i18n="never.5">Track you. The app has no telemetry: it contacts GitHub to look for updates, and to fetch the USB driver if you ask for it.</li>
+    </ul>
+  </div>
+</section>
+
 <section id="catalog">
   <div class="wrap">
-    <h2><span data-i18n="cat.title">Every setting, in the open</span></h2>
-    <p class="intro" data-i18n="cat.intro">This is the full catalog, with the same texts you read in the app. Open any of them to see its drawbacks.</p>
-    <div class="filters">
-      <label class="field"><span data-i18n="cat.search">Search</span><input type="search" id="q" autocomplete="off"></label>
-      <label class="field"><span data-i18n="cat.kind">Category</span><select id="kind"></select></label>
-      <label class="field"><span data-i18n="cat.risk">Risk</span><select id="risk"></select></label>
-      <p id="count" role="status"></p>
+    <h2 data-i18n="cat.title" data-reveal>Every setting, in the open</h2>
+    <p class="intro" data-i18n="cat.intro" data-reveal>This is the full catalog, with the same texts you read in the app. Open any of them to see its drawbacks.</p>
+    <div class="console panel" data-reveal>
+      <div class="filters">
+        <label class="search"><span class="sr" data-i18n="cat.search">Search the settings</span><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="q" autocomplete="off" data-i18n-ph="cat.search" placeholder="Search the settings"></label>
+        <div class="segment" role="radiogroup" data-i18n-label="cat.risk" aria-label="Risk" id="risk"></div>
+      </div>
+      <div class="kinds" role="radiogroup" data-i18n-label="cat.kind" aria-label="Category" id="kind"></div>
+      <div class="results">
+        <p id="count" role="status"></p>
+        <div id="list" class="list"></div>
+        <button type="button" class="btn ghost" id="moreBtn"></button>
+      </div>
     </div>
-    <div id="list" class="list"></div>
-    <button type="button" class="btn ghost" id="moreBtn"></button>
   </div>
 </section>
 
 <section id="install">
   <div class="wrap">
-    <h2 data-i18n="get.title">Get OpTicX</h2>
-    <p class="intro" data-i18n="get.intro">For Windows 10 (22H2) and Windows 11. There are two ways in, and both give you the same app.</p>
+    <h2 data-i18n="get.title" data-reveal>Get OpTicX</h2>
+    <p class="intro" data-i18n="get.intro" data-reveal>For Windows 10 (22H2) and Windows 11. The playbook and the ZIP give you the same app; the ISO is a complete Windows 11.</p>
     <div class="ways">
-      <div>
-        <h3 data-i18n="get.a">Install it with a profile</h3>
-        <ol>
-          <li data-i18n="get.a1">Download <a href="https://amelabs.net/" rel="noopener">AME</a>, the free program that runs Windows playbooks.</li>
-          <li data-i18n="get.a2">Download the OpTicX playbook with the button below and open it in AME.</li>
-          <li data-i18n="get.a3">Pick a profile, untick what you don't want and let it finish.</li>
-          <li data-i18n="get.a4">Restart. "OpTicXoptimizer menu" is now in your Start menu.</li>
-        </ol>
-        <a class="btn" id="playbook" href="https://github.com/OpTicXit/OpTicXoptimizer/releases/latest/download/OpTicXoptimizer-EN.apbx" data-i18n="get.abtn">Download the playbook</a>
+      <div class="way panel" data-reveal>
+        <div class="plate" aria-hidden="true"><svg class="i"><use href="#i-panes"/></svg></div>
+        <h3 data-i18n="iso.t">OpTicX Windows 11 ISO</h3>
+        <p data-i18n="iso.d">The customized Windows 11 image, to install the system from scratch.</p>
+        <dl><div><dt data-i18n="get.size">Size</dt><dd data-i18n="iso.size">9.42 GB, ISO</dd></div><div><dt data-i18n="get.from">Hosted on</dt><dd>MediaFire</dd></div></dl>
+        <p class="fine" data-i18n="iso.note">Check the file details and verify its SHA-256 hash before installing.</p>
+        <a class="btn" href="https://www.mediafire.com/file/hjoe6d6qj6lbrcx/OpTicX-Windows11.iso/file" target="_blank" rel="noopener noreferrer" id="isoButton"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="iso.btn">Download the ISO</span></a>
       </div>
-      <div>
+      <div class="way panel star" data-reveal>
+        <div class="plate" aria-hidden="true"><svg><use href="#mark"/></svg></div>
+        <h3 data-i18n="app.t">OpTicX app</h3>
+        <p data-i18n="app.d">Only the app, without installing a profile. You turn on the settings you want, one by one.</p>
+        <dl><div><dt data-i18n="get.version">Version</dt><dd data-rel="v">0.9.9</dd></div><div><dt data-i18n="get.size">Size</dt><dd><span data-rel="app">2.6 MB</span>, ZIP</dd></div></dl>
+        <p class="fine" data-i18n="app.note">It opens the latest release on GitHub, where the ZIP file is.</p>
+        <a class="btn" href="https://github.com/OpTicXit/OpTicXoptimizer/releases/latest" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg><span data-i18n="get.bbtn">Open the latest release</span></a>
+      </div>
+      <div class="way panel" data-reveal>
+        <div class="plate" aria-hidden="true"><svg class="i"><use href="#i-book"/></svg></div>
+        <h3 data-i18n="book.t">OpTicX Playbook</h3>
+        <p data-i18n="book.d">Installs the app and applies the profile you pick, all in one go. It runs in AME, a free program.</p>
+        <dl><div><dt data-i18n="get.version">Version</dt><dd data-rel="v">0.9.9</dd></div><div><dt data-i18n="get.size">Size</dt><dd><span data-rel="book">1.7 MB</span>, APBX</dd></div></dl>
+        <p class="fine" data-i18n="book.note">This button downloads the English playbook.</p>
+        <a class="btn" id="playbook" href="https://github.com/OpTicXit/OpTicXoptimizer/releases/latest/download/OpTicXoptimizer-EN.apbx"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="get.abtn">Download the playbook</span></a>
+      </div>
+    </div>
+    <div class="how">
+      <div data-reveal>
         <h3 data-i18n="get.b">Only the app</h3>
         <ol>
           <li data-i18n="get.b1">Download the ZIP file from the latest release on GitHub.</li>
           <li data-i18n="get.b2">Unpack it in a folder and open OpTicXoptimizer.exe.</li>
           <li data-i18n="get.b3">Nothing changes until you turn something on.</li>
         </ol>
-        <a class="btn ghost" href="https://github.com/OpTicXit/OpTicXoptimizer/releases/latest" rel="noopener" data-i18n="get.bbtn">Open the latest release</a>
       </div>
-      <div class="iso-download">
-        <h3 id="isoTitle">OpTicX Windows 11 ISO</h3>
-        <p id="isoDescription">Download the customized Windows 11 image from MediaFire.</p>
-        <p class="fine" id="isoNote">Check the file details and verify its SHA-256 hash before installing.</p>
-        <a class="btn" href="https://www.mediafire.com/file/hjoe6d6qj6lbrcx/OpTicX-Windows11.iso/file" target="_blank" rel="noopener noreferrer" id="isoButton">Download Windows 11 ISO</a>
+      <div data-reveal>
+        <h3 data-i18n="get.a">Install it with a profile</h3>
+        <ol>
+          <li data-i18n="get.a1">Download <a href="https://amelabs.net/" rel="noopener">AME</a>, the free program that runs Windows playbooks.</li>
+          <li data-i18n="get.a2">Download the OpTicX playbook with the button above and open it in AME.</li>
+          <li data-i18n="get.a3">Pick a profile, untick what you don't want and let it finish.</li>
+          <li data-i18n="get.a4">Restart. "OpTicXoptimizer menu" is now in your Start menu.</li>
+        </ol>
       </div>
     </div>
-    <p class="warn" data-i18n="get.warn"><strong>Before you start:</strong> OpTicX changes Windows settings and is still in active development. Save your work, keep a backup of what matters, and begin with the Safe profile.</p>
+    <p class="warn" data-i18n="get.warn" data-reveal><strong>Before you start:</strong> OpTicX changes Windows settings and is still in active development. Save your work, keep a backup of what matters, and begin with the Safe profile.</p>
   </div>
 </section>
 
 <section id="questions">
   <div class="wrap">
-    <h2 data-i18n="faq.title">Questions</h2>
-    <details><summary data-i18n="q1">Will I get more FPS?</summary><p data-i18n="a1">Maybe. A PC held back by its processor, or with many things running in the background, has the most to gain. A clean, powerful PC may notice nothing. Each setting says what to expect, even when the benefit is unproven.</p></details>
-    <details><summary data-i18n="q2">Do I have to turn off my antivirus to install it?</summary><p data-i18n="a2">No. No profile turns Defender off.</p></details>
-    <details><summary data-i18n="q3">Can it get me in trouble with an anticheat?</summary><p data-i18n="a3">Some anticheats, such as Vanguard or FACEIT, may require core isolation (VBS/HVCI). The Extreme profile and above turn it off. If you play those games, untick it or stay on Safe or Competitive.</p></details>
-    <details><summary data-i18n="q4">Why does Windows warn me when I open it?</summary><p data-i18n="a4">The program has no paid Microsoft-recognized certificate yet, so SmartScreen may say the publisher is unknown. Download it only from our GitHub page. Updates inside the app are checked against our own key.</p></details>
-    <details><summary data-i18n="q5">What can't be undone?</summary><p data-i18n="a5">Files you delete with Cleanup are gone. The playbook also repairs the Windows boot menu and recovery, and that repair stays. Every other setting goes back to what you had, some after a restart.</p></details>
-    <details><summary data-i18n="q6">How do I remove OpTicX?</summary><p data-i18n="a6">Uninstall it from Windows Settings like any other program. It asks whether to put all your settings back first.</p></details>
-    <details><summary data-i18n="q7">Does it work on laptops?</summary><p data-i18n="a7">Yes. The power plan only changes plugged-in values. Expect more heat and fan noise with the stronger options; the app warns you about them.</p></details>
-    <details><summary data-i18n="q8">Can I read the code?</summary><p data-i18n="a8">Yes, all of it is <a href="https://github.com/OpTicXit/OpTicXoptimizer" rel="noopener">public on GitHub</a>. You can read it, but copying or redistributing it needs the author's permission.</p></details>
+    <h2 data-i18n="faq.title" data-reveal>Frequently asked questions</h2>
+    <div class="faq">
+    <details data-reveal><summary data-i18n="q1">Will I get more FPS?</summary><p data-i18n="a1">Maybe. A PC held back by its processor, or with many things running in the background, has the most to gain. A clean, powerful PC may notice nothing. Each setting says what to expect, even when the benefit is unproven.</p></details>
+    <details data-reveal><summary data-i18n="q2">Do I have to turn off my antivirus to install it?</summary><p data-i18n="a2">No. No profile turns Defender off.</p></details>
+    <details data-reveal><summary data-i18n="q3">Can it get me in trouble with an anticheat?</summary><p data-i18n="a3">Some anticheats, such as Vanguard or FACEIT, may require core isolation (VBS/HVCI). The Extreme profile and above turn it off. If you play those games, untick it or stay on Safe or Competitive.</p></details>
+    <details data-reveal><summary data-i18n="q4">Why does Windows warn me when I open it?</summary><p data-i18n="a4">The program has no paid Microsoft-recognized certificate yet, so SmartScreen may say the publisher is unknown. Download it only from our GitHub page. Updates inside the app are checked against our own key.</p></details>
+    <details data-reveal id="q-undo"><summary data-i18n="q5">What can't be undone?</summary><p data-i18n="a5">Files you delete with Cleanup are gone. The playbook also repairs the Windows boot menu and recovery, and that repair stays. Every other setting goes back to what you had, some after a restart.</p></details>
+    <details data-reveal><summary data-i18n="q6">How do I remove OpTicX?</summary><p data-i18n="a6">Uninstall it from Windows Settings like any other program. It asks whether to put all your settings back first.</p></details>
+    <details data-reveal><summary data-i18n="q7">Does it work on laptops?</summary><p data-i18n="a7">Yes. The power plan only changes plugged-in values. Expect more heat and fan noise with the stronger options; the app warns you about them.</p></details>
+    <details data-reveal><summary data-i18n="q8">Can I read the code?</summary><p data-i18n="a8">Yes, all of it is <a href="https://github.com/OpTicXit/OpTicXoptimizer" rel="noopener">public on GitHub</a>. You can read it, but copying or redistributing it needs the author's permission.</p></details>
+    </div>
   </div>
 </section>
 
 <section class="end">
-  <svg class="join" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#08C9F5" d="M0 0H333L500 200Z"/><path fill="#FF7A92" d="M333 0H667L500 200Z"/><path fill="#7655F7" d="M667 0H1000L500 200Z"/><path fill="#EAF0FF" d="M500 199 1000 400.5H0Z"/></svg>
-  <svg class="core" aria-hidden="true"><use href="#mark"/></svg>
   <div class="wrap">
-    <h2 data-i18n="end.title">Start with the Safe profile</h2>
-    <p class="intro" data-i18n="end.intro">It takes away almost nothing, and it is the quickest way to see how OpTicX works.</p>
-    <a class="btn" href="#install" data-i18n="hero.cta">Download for Windows</a>
+    <div class="finale" data-reveal>
+      <svg class="core" aria-hidden="true"><use href="#mark"/></svg>
+      <h2 data-i18n="end.title">Start with the Safe profile</h2>
+      <p class="intro" data-i18n="end.intro">It takes away almost nothing, and it is the quickest way to see how OpTicX works.</p>
+      <a class="btn" href="#install"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="hero.cta">Download OpTicX</span></a>
+    </div>
   </div>
 </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p><a href="https://github.com/OpTicXit/OpTicXoptimizer" rel="noopener">GitHub</a> <a href="https://github.com/OpTicXit/OpTicXoptimizer/releases" rel="noopener" data-i18n="foot.rel">Release notes</a> <a href="https://github.com/OpTicXit/OpTicXoptimizer/issues" rel="noopener" data-i18n="foot.bug">Report a problem</a></p>
-    <p class="fine" data-i18n="foot.legal">© 2026 OpTicXit. All rights reserved. Windows and Xbox are trademarks of Microsoft; OpTicX is not affiliated with Microsoft, AME or MSI.</p>
+    <div class="foot">
+      <div><a class="brand" href="#home"><svg aria-hidden="true"><use href="#mark"/></svg>OpTicX</a><p data-i18n="foot.motto">Your PC. Your rules.</p></div>
+      <nav data-i18n-label="foot.nav" aria-label="Footer">
+        <a href="#features" data-i18n="nav.features">Features</a><a href="#inside" data-i18n="nav.inside">The app</a><a href="#profiles" data-i18n="nav.profiles">Profiles</a><a href="#safety" data-i18n="nav.safe">Reversibility</a>
+        <a href="#catalog" data-i18n="nav.catalog">Catalog</a><a href="#install" data-i18n="nav.get">Downloads</a><a href="#questions" data-i18n="nav.faq">Questions</a>
+      </nav>
+      <p class="links"><a href="https://github.com/OpTicXit/OpTicXoptimizer" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a> <a href="https://github.com/OpTicXit/OpTicXoptimizer/releases" rel="noopener" data-i18n="foot.rel">Release notes</a> <a href="https://github.com/OpTicXit/OpTicXoptimizer/issues" rel="noopener" data-i18n="foot.bug">Report a problem</a></p>
+    </div>
+    <p class="fine legal"><span data-i18n="foot.legal">© 2026 OpTicXit. All rights reserved. Windows and Xbox are trademarks of Microsoft; OpTicX is not affiliated with Microsoft, AME or MSI.</span> <span class="ver">v<span data-rel="v">0.9.9</span></span></p>
   </div>
-  <p class="huge" aria-hidden="true">OpTicX</p>
 </footer>
 </body>
 </html>

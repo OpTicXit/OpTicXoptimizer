@@ -71,7 +71,7 @@
                                             <DockPanel>
                                                 <Border DockPanel.Dock="Right" Style="{StaticResource Pill}" VerticalAlignment="Top"
                                                         Visibility="{Binding IsActive, Converter={StaticResource B2V}}">
-                                                    <TextBlock Text="{DynamicResource Prof.Active}" FontSize="12" Foreground="{StaticResource AccentBrush}"/>
+                                                    <TextBlock Text="{DynamicResource Prof.Active}" FontSize="13" Foreground="{StaticResource AccentBrush}"/>
                                                 </Border>
                                                 <Grid Width="46" Height="46" HorizontalAlignment="Left">
                                                     <Border CornerRadius="12" Background="{Binding Foreground, ElementName=Glow}" Opacity="0.15"/>
@@ -80,13 +80,13 @@
                                                 </Grid>
                                             </DockPanel>
                                             <TextBlock FontFamily="{StaticResource Font.Title}" FontSize="17" FontWeight="Bold" Margin="0,10,0,0" Foreground="{StaticResource TextBrush}"><TextBlock.Text><MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}"><Binding Path="NameKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>
-                                            <TextBlock Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,4,0,0"><TextBlock.Text><MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}"><Binding Path="DescKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>
-                                            <TextBlock Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0"><TextBlock.Text><MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}"><Binding Path="BenefitsKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>
-                                            <TextBlock Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,8,0,0"><TextBlock.Text><MultiBinding Converter="{x:Static views:CountLabelConverter.Instance}"><Binding Path="Count"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>
+                                            <TextBlock Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" FontSize="13" Margin="0,4,0,0"><TextBlock.Text><MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}"><Binding Path="DescKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>
+                                            <TextBlock Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0"><TextBlock.Text><MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}"><Binding Path="BenefitsKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>
+                                            <TextBlock Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Margin="0,8,0,0"><TextBlock.Text><MultiBinding Converter="{x:Static views:CountLabelConverter.Instance}"><Binding Path="Count"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>
                                             <!-- Where the profile sits between security and performance. -->
                                             <DockPanel Margin="0,12,0,0">
-                                                <TextBlock DockPanel.Dock="Right" Text="{DynamicResource Prof.Performance}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                                <TextBlock Text="{DynamicResource Prof.Security}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                <TextBlock DockPanel.Dock="Right" Text="{DynamicResource Prof.Performance}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                <TextBlock Text="{DynamicResource Prof.Security}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
                                             </DockPanel>
                                             <ProgressBar Margin="0,5,0,0" Maximum="5" Value="{Binding Balance, Mode=OneWay}" Foreground="{Binding Tag, ElementName=Glow}" AutomationProperties.Name="{DynamicResource Prof.Balance}"/>
                                         </StackPanel>

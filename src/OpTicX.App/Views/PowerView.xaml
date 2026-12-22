@@ -72,7 +72,7 @@
                 <StackPanel Grid.Column="1" Margin="16,12,16,12">
                     <WrapPanel>
                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <TextBlock x:Name="StateLabel" Text="{Binding StateText}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <TextBlock x:Name="StateLabel" Text="{Binding StateText}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                     </WrapPanel>
                     <!-- What it does: the OpTicX note; Windows' own description only when there is no note. -->
                     <TextBlock Text="{Binding NoteText}" Margin="0,5,0,0" Foreground="{StaticResource TextSecondaryBrush}"/>
@@ -80,7 +80,7 @@
                             Visibility="{Binding CanImprove, Converter={StaticResource B2V}}" AutomationProperties.Name="{Binding UseBestText}" AutomationProperties.HelpText="{Binding Name}"/>
                     <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ErrorMessage}"/>
                     <Expander Style="{StaticResource Collapsible}" Margin="0,6,0,0" AutomationProperties.Name="{DynamicResource Power.Details}" AutomationProperties.HelpText="{Binding Name}">
-                        <Expander.Header><TextBlock Text="{DynamicResource Power.Details}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/></Expander.Header>
+                        <Expander.Header><TextBlock Text="{DynamicResource Power.Details}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"/></Expander.Header>
                         <StackPanel Margin="0,4,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding RecommendedText}" FontWeight="SemiBold"/>
@@ -109,12 +109,12 @@
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,12,16,12">
                     <StackPanel Width="170" Margin="0,0,12,0">
-                        <TextBlock FontSize="12" Margin="2,0,0,4" Foreground="{StaticResource TextSecondaryBrush}"><Run Text="{DynamicResource Power.Ac}"/><Run Text=" "/><Run Text="{Binding Units, Mode=OneWay}"/></TextBlock>
+                        <TextBlock FontSize="13" Margin="2,0,0,4" Foreground="{StaticResource TextSecondaryBrush}"><Run Text="{DynamicResource Power.Ac}"/><Run Text=" "/><Run Text="{Binding Units, Mode=OneWay}"/></TextBlock>
                         <ComboBox Style="{StaticResource OptionBox}" SelectedValue="{Binding Ac}" AutomationProperties.Name="{DynamicResource Power.Ac}" AutomationProperties.HelpText="{Binding Name}"/>
                         <TextBox Style="{StaticResource NumberBox}" HorizontalAlignment="Left" Text="{Binding Ac, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{DynamicResource Power.Ac}" AutomationProperties.HelpText="{Binding Name}"/>
                     </StackPanel>
                     <StackPanel Width="170">
-                        <TextBlock FontSize="12" Margin="2,0,0,4" Foreground="{StaticResource TextSecondaryBrush}"><Run Text="{DynamicResource Power.Dc}"/><Run Text=" "/><Run Text="{Binding Units, Mode=OneWay}"/></TextBlock>
+                        <TextBlock FontSize="13" Margin="2,0,0,4" Foreground="{StaticResource TextSecondaryBrush}"><Run Text="{DynamicResource Power.Dc}"/><Run Text=" "/><Run Text="{Binding Units, Mode=OneWay}"/></TextBlock>
                         <ComboBox Style="{StaticResource OptionBox}" SelectedValue="{Binding Dc}" AutomationProperties.Name="{DynamicResource Power.Dc}" AutomationProperties.HelpText="{Binding Name}"/>
                         <TextBox Style="{StaticResource NumberBox}" HorizontalAlignment="Left" Text="{Binding Dc, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{DynamicResource Power.Dc}" AutomationProperties.HelpText="{Binding Name}"/>
                     </StackPanel>
@@ -163,7 +163,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="14" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                            <TextBlock Text="{Binding Count}" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding Count}" FontSize="13" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
                         </StackPanel>
                     </Button>
                 </DataTemplate>
@@ -254,7 +254,7 @@
                         <StackPanel>
                             <WrapPanel>
                                 <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Power.Option.Windows}" VerticalAlignment="Center"/>
-                                <Border Style="{StaticResource Pill}" Margin="8,0,0,0" Visibility="{Binding WindowsActive, Converter={StaticResource B2V}}"><TextBlock Text="{DynamicResource Power.Active}" FontSize="11"/></Border>
+                                <Border Style="{StaticResource Pill}" Margin="8,0,0,0" Visibility="{Binding WindowsActive, Converter={StaticResource B2V}}"><TextBlock Text="{DynamicResource Power.Active}" FontSize="12"/></Border>
                             </WrapPanel>
                             <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Power.Option.Windows.Body}"/>
                         </StackPanel>
@@ -267,7 +267,7 @@
                         <StackPanel>
                             <WrapPanel>
                                 <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Power.Option.Opticx}" VerticalAlignment="Center"/>
-                                <Border Style="{StaticResource Pill}" Margin="8,0,0,0" Visibility="{Binding OpticxActive, Converter={StaticResource B2V}}"><TextBlock Text="{DynamicResource Power.Active}" FontSize="11"/></Border>
+                                <Border Style="{StaticResource Pill}" Margin="8,0,0,0" Visibility="{Binding OpticxActive, Converter={StaticResource B2V}}"><TextBlock Text="{DynamicResource Power.Active}" FontSize="12"/></Border>
                             </WrapPanel>
                             <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Power.Option.Opticx.Body}"/>
                         </StackPanel>
@@ -277,12 +277,12 @@
             <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,12">
                 <StackPanel>
                     <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Power.CompareTitle}"/>
-                    <Grid Margin="0,10,0,4"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{DynamicResource Power.Col.Setting}" TextWrapping="Wrap" Margin="0,0,10,0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/><TextBlock Grid.Column="1" Text="{DynamicResource Power.Col.Now}" TextWrapping="Wrap" Margin="0,0,10,0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/><TextBlock Grid.Column="2" Text="{DynamicResource Power.Col.Windows}" TextWrapping="Wrap" Margin="0,0,10,0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/><TextBlock Grid.Column="3" Text="{DynamicResource Power.Col.Opticx}" TextWrapping="Wrap" Margin="0,0,10,0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/><TextBlock Grid.Column="4" Text="{DynamicResource Power.Col.Why}" TextWrapping="Wrap" Margin="0,0,10,0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/></Grid>
+                    <Grid Margin="0,10,0,4"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{DynamicResource Power.Col.Setting}" TextWrapping="Wrap" Margin="0,0,10,0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13"/><TextBlock Grid.Column="1" Text="{DynamicResource Power.Col.Now}" TextWrapping="Wrap" Margin="0,0,10,0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13"/><TextBlock Grid.Column="2" Text="{DynamicResource Power.Col.Windows}" TextWrapping="Wrap" Margin="0,0,10,0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13"/><TextBlock Grid.Column="3" Text="{DynamicResource Power.Col.Opticx}" TextWrapping="Wrap" Margin="0,0,10,0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13"/><TextBlock Grid.Column="4" Text="{DynamicResource Power.Col.Why}" TextWrapping="Wrap" Margin="0,0,10,0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13"/></Grid>
                     <ItemsControl ItemsSource="{Binding Compare}" IsTabStop="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="{x:Type vm:PowerCompareRow}">
                                 <Border BorderBrush="{StaticResource SwitchOffBrush}" BorderThickness="0,1,0,0" Padding="0,6">
-                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{Binding Name}" TextWrapping="Wrap" Margin="0,0,10,0"/><TextBlock Grid.Column="1" Text="{Binding Now}" TextWrapping="Wrap" Margin="0,0,10,0"/><TextBlock Grid.Column="2" Text="{Binding Windows}" TextWrapping="Wrap" Margin="0,0,10,0"/><TextBlock Grid.Column="3" Text="{Binding Opticx}" TextWrapping="Wrap" Margin="0,0,10,0"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Style.Triggers><DataTrigger Binding="{Binding Differs}" Value="True"><Setter Property="Foreground" Value="{StaticResource AccentBrush}"/><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock><TextBlock Grid.Column="4" Text="{Binding Why}" TextWrapping="Wrap" Margin="0,0,10,0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/></Grid>
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{Binding Name}" TextWrapping="Wrap" Margin="0,0,10,0"/><TextBlock Grid.Column="1" Text="{Binding Now}" TextWrapping="Wrap" Margin="0,0,10,0"/><TextBlock Grid.Column="2" Text="{Binding Windows}" TextWrapping="Wrap" Margin="0,0,10,0"/><TextBlock Grid.Column="3" Text="{Binding Opticx}" TextWrapping="Wrap" Margin="0,0,10,0"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Style.Triggers><DataTrigger Binding="{Binding Differs}" Value="True"><Setter Property="Foreground" Value="{StaticResource AccentBrush}"/><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock><TextBlock Grid.Column="4" Text="{Binding Why}" TextWrapping="Wrap" Margin="0,0,10,0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13"/></Grid>
                                 </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

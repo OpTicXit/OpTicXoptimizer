@@ -17,6 +17,7 @@ namespace OpTicX.Engine.SystemAccess
         RecordCallback callback; // kept here: Windows calls it for as long as the recording lasts
         Thread reader;
         ulong session, consumer;
+        int failed; // records our own code could not read
 
         /// <summary>kernelFlags: EVENT_TRACE_FLAG_* for the kernel's own events; their time stamps stay in performance counter ticks. 0 = normal providers, in 100 ns.</summary>
         public EtwSession(string name, uint kernelFlags = 0) { this.name = name; this.kernelFlags = kernelFlags; }
@@ -37,8 +38,11 @@ namespace OpTicX.Engine.SystemAccess
         /// <summary>Ends the recording once every pending event has been delivered. Returns how many Windows dropped.</summary>
         public int Stop()
         {
+            if (reader == null) return 0; // never started, or stopped already
             var lost = Control(); // ends ProcessTrace too, after the last buffer
-            if (reader != null && !reader.Join(10000)) lost++; // still delivering: the recording is not whole
+            if (lost < 0) lost = 1; // another program ended it before us: the recording is not whole
+            if (!reader.Join(10000)) lost++; // still delivering: same
+            lost += failed;
             CloseTrace(consumer);
             reader = null;
             return lost;
@@ -46,7 +50,9 @@ namespace OpTicX.Engine.SystemAccess
 
         void Open(Action<IntPtr> onRecord)
         {
-            callback = new RecordCallback(onRecord);
+            failed = 0;
+            // Windows calls this from native code: an exception leaving it would close the app.
+            callback = r => { try { onRecord(r); } catch (Exception) { failed++; } };
             IntPtr text = Marshal.StringToHGlobalUni(name), log = Zeroed(LogFileSize);
             try
             {
@@ -76,11 +82,11 @@ namespace OpTicX.Engine.SystemAccess
             finally { Marshal.FreeHGlobal(filter); Marshal.FreeHGlobal(ids); }
         }
 
-        // Stops the session by name; returns the events and buffers it lost.
+        // Stops the session by name; returns the events and buffers it lost, or -1 when it was not running.
         int Control()
         {
             var p = Properties();
-            try { return ControlTrace(0, name, p, StopSession) == 0 ? Marshal.ReadInt32(p, 88) + Marshal.ReadInt32(p, 100) : 0; }
+            try { return ControlTrace(0, name, p, StopSession) == 0 ? Marshal.ReadInt32(p, 88) + Marshal.ReadInt32(p, 100) : -1; }
             finally { Marshal.FreeHGlobal(p); }
         }
 

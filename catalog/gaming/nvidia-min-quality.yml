@@ -1,0 +1,26 @@
+id: nvidia-min-quality
+group: nvidia-min-quality
+since: "0.9.10"
+category: gaming
+profiles: [competitivo, extremo, torneo, hardcore]
+opt-in: true
+risk: low
+conditions: [nvidia]
+windows: { min: 19045 }
+name:     { es: "NVIDIA: calidad de imagen mínima", en: "NVIDIA: minimum image quality" }
+does:     { es: "Fuerza en todos los juegos el filtrado de texturas más barato, sin filtro anisotrópico, y apaga el FXAA y la oclusión ambiental del driver. También deja activada la caché de sombreadores. Es el perfil global de NVIDIA; un juego con perfil propio puede usar otros valores.", en: "Forces the cheapest texture filtering in every game, with no anisotropic filtering, and turns off the driver's FXAA and ambient occlusion. It also keeps the shader cache on. It is NVIDIA's global profile; a game with its own profile may use other values." }
+benefit:  { es: "Algunos FPS en gráficas modestas. Si la frena el calor o el procesador, no se nota.", en: "A few FPS on modest cards. Not noticeable if heat or the processor is holding it back." }
+tradeoff: { es: "Los suelos y paredes lejanos se ven borrosos, aunque el juego pida más calidad.", en: "Distant floors and walls look blurry, even if the game asks for higher quality." }
+type: toggle
+changes:
+  - nvidia-setting: { name: ANISO_MODE_LEVEL, applied: '1' }
+  - nvidia-setting: { name: ANISO_MODE_SELECTOR, applied: '1' }
+  - nvidia-setting: { name: PS_TEXFILTER_ANISO_OPTS2, applied: '1' }
+  - nvidia-setting: { name: PS_TEXFILTER_BILINEAR_IN_ANISO, applied: '1' }
+  - nvidia-setting: { name: PS_TEXFILTER_DISABLE_TRILIN_SLOPE, applied: '0' }
+  - nvidia-setting: { name: PS_TEXFILTER_NO_NEG_LODBIAS, applied: '0' }
+  - nvidia-setting: { name: FXAA_ENABLE, applied: '0' }
+  - nvidia-setting: { name: AO_MODE, applied: '0' }
+  - nvidia-setting: { name: PS_SHADERDISKCACHE, applied: '1' }
+evidence: { status: pending, notes: "" }
+sources: ["https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h"]

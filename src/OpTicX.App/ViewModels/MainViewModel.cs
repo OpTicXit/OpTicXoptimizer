@@ -43,9 +43,9 @@ namespace OpTicX.App.ViewModels
 
         public MainViewModel(Func<CliContext> loadContext, Localizer localizer, Func<string, bool> confirm = null, Func<LiveReadings> liveFactory = null, string userName = null,
             Func<UpdateChecker> updateChecker = null, Func<AvailableUpdate, string> stageUpdate = null, Action<string> startSelfUpdate = null,
-            Func<CliContext, Version, string, ReapplyResult> reapply = null, IReadOnlyDictionary<string, TweakReading> readings = null)
+            Func<CliContext, Version, string, ReapplyResult> reapply = null, IReadOnlyDictionary<string, TweakReading> readings = null, bool readingLater = false)
         {
-            this.readings = readings;
+            this.readings = readings; this.readingLater = readingLater;
             this.confirm = confirm;
             this.reapply = reapply ?? ProfileReapply.Run;
             this.userName = userName ?? Environment.UserName;
@@ -104,6 +104,16 @@ namespace OpTicX.App.ViewModels
         }
 
         readonly IReadOnlyDictionary<string, TweakReading> readings; // read before the window opened
+        bool readingLater; // the rows are made without a state; ShowReadings brings it before the window is seen
+
+        /// <summary>The states read meanwhile. Null = that failed: each row reads its own.</summary>
+        public void ShowReadings(IReadOnlyDictionary<string, TweakReading> read)
+        {
+            readingLater = false;
+            if (!IsLoaded || catalog == null) return;
+            foreach (var r in catalog.Rows) if (read != null && read.TryGetValue(r.Tweak.Id ?? "", out var x)) r.Show(x); else r.Refresh();
+            home?.Refresh(); RaiseStatus();
+        }
         public bool IsBusy => runner.IsBusy;
         bool guideAfterWelcome;
         readonly string userDir;
@@ -156,7 +166,7 @@ namespace OpTicX.App.ViewModels
                 var d = new Dictionary<Page, string>();
                 if (!IsLoaded) return d;
                 foreach (var p in NewPages) if (!seen.Contains(p)) d[p] = Localizer.Text("Nav.New");
-                void Count(Page p, IEnumerable<TweakRowViewModel> rows) { var l = rows.Where(r => r.HasSwitch).ToList(); if (!d.ContainsKey(p) && l.Count > 0) d[p] = l.Count(r => r.IsOn) + "/" + l.Count; }
+                void Count(Page p, IEnumerable<TweakRowViewModel> rows) { var l = rows.Where(r => r.Counts).ToList(); if (!d.ContainsKey(p) && l.Count > 0) d[p] = l.Count(r => r.IsOn) + "/" + l.Count; }
                 Count(Page.Catalog, Catalog.Rows);
                 Count(Page.Privacy, Catalog.Rows.Where(r => CatalogSliceViewModel.Belongs(Page.Privacy, r)));
                 Count(Page.Graphics, Catalog.Rows.Where(r => CatalogSliceViewModel.Belongs(Page.Graphics, r) && r.Status != RowStatus.NotCompatible));
@@ -298,8 +308,8 @@ namespace OpTicX.App.ViewModels
         public ICommand RevertAll { get; }
 
         // Status bar and sidebar card.
-        public int AppliedCount => !IsLoaded ? 0 : Catalog.Rows.Count(r => r.IsOn);
-        public int TotalCount => !IsLoaded ? 0 : Catalog.Rows.Count(r => !r.IsInfo);
+        public int AppliedCount => !IsLoaded ? 0 : Catalog.Rows.Count(r => r.Counts && r.IsOn);
+        public int TotalCount => !IsLoaded ? 0 : Catalog.Rows.Count(r => r.Counts);
         public string StatusText => AppliedCount == 0 ? Localizer.Text("Bar.None") : string.Format(Localizer.Text("Bar.Applied"), AppliedCount);
         public string AppliedOfText => string.Format(Localizer.Text("Bar.AppliedOf"), AppliedCount, TotalCount);
         public string ActiveProfileText
@@ -474,7 +484,7 @@ namespace OpTicX.App.ViewModels
 
         CatalogViewModel BuildCatalog()
         {
-            var c = new CatalogViewModel(Context, Localizer, runner, confirm, readings);
+            var c = new CatalogViewModel(Context, Localizer, runner, confirm, readingLater ? Context.Catalog.Tweaks.Where(t => t.Id != null).ToDictionary(t => t.Id, t => new TweakReading { Status = RowStatus.NotApplied }) : readings);
             foreach (var r in c.Rows)
                 r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status)) { Raise(nameof(State)); Raise(nameof(NotificationCount)); RaiseStatus(); } };
             return c;

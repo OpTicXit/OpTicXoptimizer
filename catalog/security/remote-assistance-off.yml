@@ -1,0 +1,17 @@
+id: remote-assistance-off
+group: remote-assistance-off
+since: "0.9.10"
+category: security
+profiles: []
+risk: low
+conditions: [no-work]
+windows: { min: 19045 }
+name:     { es: "Desactivar la Asistencia remota", en: "Turn off Remote Assistance" }
+does:     { es: "Impide pedir ayuda a otra persona para que controle este PC con la Asistencia remota de Windows.", en: "Prevents asking someone else to control this PC through Windows Remote Assistance." }
+benefit:  { es: "Una entrada menos a tu PC. No da FPS.", en: "One less way into your PC. It gives no FPS." }
+tradeoff: { es: "Quien te ayude tendrá que usar otro programa, como Asistencia rápida.", en: "Whoever helps you has to use another program, such as Quick Assist." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services', name: fAllowToGetHelp, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/azure/governance/policy/samples/guest-configuration-baseline-windows-server-2025"]

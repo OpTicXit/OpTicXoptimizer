@@ -1,0 +1,17 @@
+id: ntfs-memory-more
+group: ntfs-memory-more
+since: "0.9.10"
+category: system
+profiles: []
+risk: medium
+experimental: true
+windows: { min: 19045 }
+name:     { es: "Dar más memoria al sistema de archivos", en: "Give the file system more memory" }
+does:     { es: "Sube el límite de memoria que NTFS usa para recordar los archivos abiertos (valor 2). Necesita reiniciar.", en: "Raises the memory limit NTFS uses to remember open files (value 2). Needs a restart." }
+benefit:  { es: "Microsoft dice que puede ayudar si se abren y cierran muchos archivos. En juegos está sin demostrar: mídelo.", en: "Microsoft says it can help when many files are opened and closed. In games it is unproven: measure it." }
+tradeoff: { es: "Quita memoria a lo demás, y Microsoft avisa de que puede bajar el rendimiento general. No lo uses con 8 GB o menos.", en: "It takes memory from everything else, and Microsoft warns it may lower overall performance. Don't use it with 8 GB or less." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem', name: NtfsMemoryUsage, kind: dword, applied: '2', default: '0' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/administration/windows-commands/fsutil-behavior"]

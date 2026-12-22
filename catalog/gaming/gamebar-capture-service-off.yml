@@ -1,0 +1,16 @@
+id: gamebar-capture-service-off
+group: gamebar-capture-service-off
+since: "0.9.10"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar el servicio de grabación de Game Bar", en: "Turn off the Game Bar recording service" }
+does:     { es: "Desactiva el servicio que graba partidas y emite en directo desde Xbox Game Bar. Se nota al volver a iniciar sesión.", en: "Turns off the service that records and streams games from Xbox Game Bar. Takes effect after signing in again." }
+benefit:  { es: "Asegura que Windows no graba de fondo mientras juegas.", en: "Makes sure Windows isn't recording in the background while you play." }
+tradeoff: { es: "No podrás grabar ni emitir con Game Bar. OBS, NVIDIA y AMD siguen igual.", en: "You can't record or stream with Game Bar. OBS, NVIDIA and AMD are not affected." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Services\BcastDVRUserService', name: Start, kind: dword, applied: '4', default: '3' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services", "https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration"]

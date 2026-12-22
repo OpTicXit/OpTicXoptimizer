@@ -1,0 +1,16 @@
+id: insider-service-off
+group: insider-service-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar el servicio Windows Insider", en: "Turn off the Windows Insider service" }
+does:     { es: "Desactiva el servicio que ofrece versiones de prueba de Windows.", en: "Turns off the service that offers preview builds of Windows." }
+benefit:  { es: "Un servicio menos si no pruebas versiones preliminares. No da FPS.", en: "One less service if you don't try preview builds. It gives no FPS." }
+tradeoff: { es: "No podrás entrar en el programa Insider ni recibir versiones de prueba.", en: "You can't join the Insider program or get preview builds." }
+type: toggle
+changes:
+  - service: { name: wisvc, applied: disabled, default: manual }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services"]

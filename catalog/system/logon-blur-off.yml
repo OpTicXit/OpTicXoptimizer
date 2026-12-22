@@ -1,0 +1,16 @@
+id: logon-blur-off
+group: logon-blur-off
+since: "0.9.10"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar el desenfoque al iniciar sesión", en: "Remove the blur when signing in" }
+does:     { es: "Muestra nítido el fondo de la pantalla de inicio de sesión, sin el efecto de cristal.", en: "Shows the sign-in background sharp, without the glass effect." }
+benefit:  { es: "Un efecto menos que dibujar al encender. No cambia nada dentro de los juegos.", en: "One less effect to draw at startup. It changes nothing inside games." }
+tradeoff: { es: "El fondo se ve nítido al escribir la contraseña. Solo cambia el aspecto.", en: "The background stays sharp while you type your password. Only the look changes." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', name: DisableAcrylicBackgroundOnLogon, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration", "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-logon"]

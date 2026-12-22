@@ -27,6 +27,7 @@ Origen: **D** = ya en el diseño · **C** = ya en el catálogo · **M** = visto 
 | Último acceso NTFS | `NtfsDisableLastAccessUpdate=1`: el disco no escribe la fecha de último acceso en cada lectura. | Algunos programas de copia o limpieza usan esa fecha. | Bajo | M |
 | Copilot, Chat, Cortana y búsqueda web | Directivas `TurnOffWindowsCopilot`, `ChatIcon=3`, `AllowCortana=0`, sin sugerencias web en Inicio. | Copilot, Chat de Teams en la barra y resultados de Bing en Inicio. | Bajo | M |
 | Apps preinstaladas | Quita Clipchamp, Noticias, Tiempo, Solitario, Sugerencias, Centro de opiniones, Mapas, To Do, Teams personal, Family. **Mantiene** la Tienda, Xbox, Game Pass, Fotos, Calculadora, Bloc de notas, Paint, Terminal y Recortes. | Esas apps. Se reinstalan desde la Tienda. | Bajo | D |
+| NVIDIA: calidad de imagen mínima (**desmarcado por defecto**) | Perfil global del driver: sin filtro anisotrópico, filtrado de texturas más barato, sin FXAA ni oclusión ambiental del driver, y sin Ansel. Añadido el 22/12/2026 por decisión del autor. | Texturas lejanas borrosas y el modo foto de Ansel. | Bajo | N |
 
 ## Qué **no** toca
 

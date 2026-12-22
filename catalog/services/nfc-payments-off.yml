@@ -1,0 +1,17 @@
+id: nfc-payments-off
+group: nfc-payments-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: low
+conditions: [desktop-only]
+windows: { min: 19045 }
+name:     { es: "Desactivar los pagos y el NFC", en: "Turn off payments and NFC" }
+does:     { es: "Desactiva el servicio de pagos por contacto, que solo usan los equipos con lector NFC.", en: "Turns off the contactless payment service, only used by devices with an NFC reader." }
+benefit:  { es: "Un servicio menos que Windows pueda arrancar. No da FPS.", en: "One less service Windows may start. It gives no FPS." }
+tradeoff: { es: "No podrás usar un lector NFC con las apps de Windows.", en: "You can't use an NFC reader with Windows apps." }
+type: toggle
+changes:
+  - service: { name: SEMgrSvc, applied: disabled, default: manual }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services"]

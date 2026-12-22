@@ -62,17 +62,16 @@ namespace OpTicX.App.ViewModels
         }
         public bool CloseToTray { get => Options.CloseToTray; set { Options.CloseToTray = value; Raise(nameof(CloseToTray)); } }
         public bool RememberWindow { get => Options.RememberWindow; set { Options.RememberWindow = value; Raise(nameof(RememberWindow)); } }
-        // The look is read once at start: changing it asks for a restart.
-        string startTheme; bool? startRainbow;
-        void Look(Action change) { if (startTheme == null) { startTheme = Options.Theme; startRainbow = Options.Rainbow; } change(); foreach (var n in new[] { nameof(ThemeDark), nameof(ThemeLight), nameof(ThemeSystem), nameof(Rainbow), nameof(NeedsRestart) }) Raise(n); }
-        public bool ThemeDark { get => Options.Theme == "dark"; set { if (value) Look(() => Options.Theme = "dark"); } }
-        public bool ThemeLight { get => Options.Theme == "light"; set { if (value) Look(() => Options.Theme = "light"); } }
-        public bool ThemeSystem { get => Options.Theme == "system"; set { if (value) Look(() => Options.Theme = "system"); } }
+        /// <summary>Set by the app: puts the new colours on right away.</summary>
+        public Action LookChanged { get; set; }
+        void Look(Action change) { change(); foreach (var n in new[] { nameof(ThemeDark), nameof(ThemeLight), nameof(ThemeNeon), nameof(ThemeSystem), nameof(Rainbow) }) Raise(n); LookChanged?.Invoke(); }
+        void PickTheme(string theme) { if (Options.Theme != theme) Look(() => Options.Theme = theme); }
+        public bool ThemeDark { get => Options.Theme == "dark"; set { if (value) PickTheme("dark"); } }
+        public bool ThemeLight { get => Options.Theme == "light"; set { if (value) PickTheme("light"); } }
+        public bool ThemeNeon { get => Options.Theme == "neon"; set { if (value) PickTheme("neon"); } }
+        public bool ThemeSystem { get => Options.Theme == "system"; set { if (value) PickTheme("system"); } }
         public bool Rainbow { get => Options.Rainbow; set => Look(() => Options.Rainbow = value); }
-        public bool NeedsRestart => startTheme != null && (startTheme != Options.Theme || startRainbow != Options.Rainbow);
-        /// <summary>Set by the app: starts a new copy with the new look.</summary>
-        public ICommand RestartApp { get; set; }
-        public bool Animations { get => Options.Animations; set { Options.Animations = value; OpTicX.App.Controls.Motion.AppEnabled = value; Raise(nameof(Animations)); } }
+        public bool Animations { get => Options.Animations; set { Options.Animations = value; OpTicX.App.Controls.Motion.AppEnabled = value; Raise(nameof(Animations)); LookChanged?.Invoke(); } }
         public bool Toasts { get => Options.Toasts; set { Options.Toasts = value; OpTicX.App.Controls.ToastHost.Muted = !value; Raise(nameof(Toasts)); } }
         public bool SoftwareDrawing { get => Options.SoftwareDrawing; set { Options.SoftwareDrawing = value; SoftwareDrawingChanged?.Invoke(value); Raise(nameof(SoftwareDrawing)); } }
 

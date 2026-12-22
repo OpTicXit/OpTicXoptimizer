@@ -1,0 +1,17 @@
+id: error-reporting-off
+group: error-reporting-off
+since: "0.9.10"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar los informes de error", en: "Turn off error reports" }
+does:     { es: "Windows no reúne ni envía informes cuando un programa se cierra solo, y se desactiva la tarea que los manda.", en: "Windows doesn't collect or send reports when a program crashes, and the task that sends them is turned off." }
+benefit:  { es: "Si un juego se cierra solo, no hay espera ni disco ocupado creando el informe.", en: "If a game crashes, there is no wait and no busy drive while the report is made." }
+tradeoff: { es: "Microsoft y el estudio no reciben el fallo, y será más difícil averiguar por qué se cerró.", en: "Microsoft and the studio don't get the crash, and finding out why it closed will be harder." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting', name: Disabled, kind: dword, applied: '1', default: '<absent>' }
+  - task: { path: '\Microsoft\Windows\Windows Error Reporting\QueueReporting', applied: disabled, default: enabled, optional: true }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration"]

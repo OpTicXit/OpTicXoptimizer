@@ -1,0 +1,16 @@
+id: thumbnails-off
+group: thumbnails-off
+since: "0.9.10"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Mostrar iconos en vez de miniaturas", en: "Show icons instead of thumbnails" }
+does:     { es: "El Explorador enseña el icono del archivo en vez de crear una miniatura de cada foto y vídeo.", en: "File Explorer shows the file's icon instead of making a thumbnail of each photo and video." }
+benefit:  { es: "Las carpetas con muchas fotos o vídeos abren antes en discos lentos y con poca memoria.", en: "Folders with many photos or videos open sooner on slow drives and with little memory." }
+tradeoff: { es: "No verás el contenido de fotos y vídeos sin abrirlos.", en: "You can't see what photos and videos show without opening them." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name: IconsOnly, kind: dword, applied: '1', default: '0' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration"]

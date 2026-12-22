@@ -1,0 +1,17 @@
+id: gpu-preemption-off
+group: gpu-preemption-off
+since: "0.9.10"
+category: gaming
+profiles: []
+risk: high
+experimental: true
+windows: { min: 19045 }
+name:     { es: "Desactivar las interrupciones de la gráfica", en: "Turn off GPU preemption" }
+does:     { es: "Impide que Windows interrumpa un trabajo de la gráfica para colar otro (EnablePreemption = 0). Necesita reiniciar.", en: "Stops Windows from interrupting one GPU job to slip in another (EnablePreemption = 0). Needs a restart." }
+benefit:  { es: "Sin demostrar. Otros optimizadores lo venden como menos retraso; Microsoft lo describe solo para depurar drivers.", en: "Unproven. Other optimizers sell it as less delay; Microsoft describes it only for debugging drivers." }
+tradeoff: { es: "Puede dar tirones, pantalla negra o cuelgues del driver, sobre todo con dos pantallas, vídeo de fondo o grabando. Si notas algo raro, deshazlo.", en: "It can cause stutter, a black screen or driver hangs, above all with two screens, background video or recording. If anything looks wrong, undo it." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler', name: EnablePreemption, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-hardware/drivers/display/debugging-tips-for-wddm-drivers"]

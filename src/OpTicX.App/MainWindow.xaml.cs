@@ -20,44 +20,85 @@ namespace OpTicX.App
         public MainWindow()
         {
             InitializeComponent();
+            // One section open at a time, so the whole menu stays in sight.
+            foreach (var g in NavList.Children.OfType<NavGroup>())
+                g.Toggled += (s, e) => { if (g.IsOpen) foreach (var o in NavList.Children.OfType<NavGroup>()) if (o != g) o.IsOpen = false; };
             SizeChanged += (s, e) => IsCompact = userCompact ?? ActualWidth < 1200;
             // A maximized chrome window overhangs the screen by its resize border.
             StateChanged += (s, e) => Frame.Margin = WindowState == WindowState.Maximized ? new Thickness(SystemParameters.WindowResizeBorderThickness.Left + 1) : new Thickness(0);
             // Live readings run only while Home is visible and the window is not minimised.
-            Loaded += (s, e) => (DataContext as ViewModels.MainViewModel)?.ResumeLive();
+            Loaded += (s, e) => Model?.ResumeLive();
             StateChanged += (s, e) =>
             {
-                if (WindowState == WindowState.Minimized) (DataContext as ViewModels.MainViewModel)?.PauseLive();
-                else (DataContext as ViewModels.MainViewModel)?.ResumeLive();
+                if (WindowState == WindowState.Minimized) { Model?.PauseLive(); Infrastructure.Memory.GiveBack(); }
+                else Model?.ResumeLive();
             };
-            IsVisibleChanged += (s, e) => { var m = DataContext as ViewModels.MainViewModel; if (IsVisible) m?.ResumeLive(); else m?.PauseLive(); };
+            IsVisibleChanged += (s, e) => { if (IsVisible) Model?.ResumeLive(); else Model?.PauseLive(); };
             PreviewKeyDown += (s, e) =>
             {
                 if (e.Key == System.Windows.Input.Key.Escape && DataContext is ViewModels.MainViewModel g && g.Guide.IsOpen) { g.Guide.Skip.Execute(null); e.Handled = true; }
                 if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control) { SearchBox.Focus(); SearchBox.SelectAll(); e.Handled = true; }
             };
             // The state dot breathes only while the window is in front: nothing to draw behind a game.
-            Activated += (s, e) => { if (Motion.Enabled) StateHalo.BeginAnimation(OpacityProperty, Breath); };
+            Activated += (s, e) => { if (Motion.Enabled && !Motion.Light) StateHalo.BeginAnimation(OpacityProperty, Breath); };
             Deactivated += (s, e) => StateHalo.BeginAnimation(OpacityProperty, null);
             Frame.SizeChanged += (s, e) => SpotGuide();
             PreviewMouseWheel += WheelPastInnerLists;
             MouseWheel += WheelOutsideTheList;
             DataContextChanged += (s, e) =>
             {
-                if (e.NewValue is ViewModels.MainViewModel m)
-                {
-                    m.Toast += t => Toasts.Show(t, ToastKind.Info);
-                    // Guide keyboard path: focus «Siguiente» when it opens; Esc skips it.
-                    m.Guide.PropertyChanged += (_, a) =>
-                    {
-                        if (a.PropertyName == nameof(ViewModels.GuideViewModel.Index)) SpotGuide();
-                        if (a.PropertyName == nameof(ViewModels.GuideViewModel.IsOpen) && m.Guide.IsOpen)
-                            Dispatcher.BeginInvoke(new System.Action(() => GuideNext.Focus()), System.Windows.Threading.DispatcherPriority.Input);
-                    };
-                }
-                if (e.NewValue is INotifyPropertyChanged n)
-                    n.PropertyChanged += (_, a) => { if (a.PropertyName == "CurrentContent") PlayPageTransition(); };
+                Listen(e.OldValue as ViewModels.MainViewModel, false);
+                Listen(e.NewValue as ViewModels.MainViewModel, true);
+                ShowSection();
             };
+        }
+
+        bool retired;
+        ViewModels.MainViewModel Model => retired ? null : DataContext as ViewModels.MainViewModel;
+
+        void Listen(ViewModels.MainViewModel m, bool on)
+        {
+            if (m == null) return;
+            m.Toast -= OnToast; m.Guide.PropertyChanged -= OnGuide; m.PropertyChanged -= OnModel;
+            if (!on) return;
+            m.Toast += OnToast; m.Guide.PropertyChanged += OnGuide; m.PropertyChanged += OnModel;
+        }
+
+        void OnToast(string t) => Toasts.Show(t, ToastKind.Info);
+
+        // Guide keyboard path: focus «Siguiente» when it opens; Esc skips it.
+        void OnGuide(object s, PropertyChangedEventArgs a)
+        {
+            if (a.PropertyName == nameof(ViewModels.GuideViewModel.Index)) SpotGuide();
+            if (a.PropertyName == nameof(ViewModels.GuideViewModel.IsOpen) && Model?.Guide.IsOpen == true)
+                Dispatcher.BeginInvoke(new System.Action(() => GuideNext.Focus()), System.Windows.Threading.DispatcherPriority.Input);
+        }
+
+        void OnModel(object s, PropertyChangedEventArgs a)
+        {
+            if (a.PropertyName == "CurrentContent") PlayPageTransition();
+            if (a.PropertyName == "CurrentPage") ShowSection();
+        }
+
+        /// <summary>Takes the place of a window made with another look: where it was, how it was, and how far down its page.</summary>
+        public void Follow(MainWindow old)
+        {
+            var r = old.RestoreBounds;
+            if (!r.IsEmpty) { WindowStartupLocation = WindowStartupLocation.Manual; Left = r.Left; Top = r.Top; Width = r.Width; Height = r.Height; }
+            WindowState = old.WindowState;
+            userCompact = old.userCompact;
+            var at = old.MainList()?.VerticalOffset ?? 0;
+            Loaded += (s, e) => Dispatcher.BeginInvoke(new System.Action(() => MainList()?.ScrollToVerticalOffset(at)), System.Windows.Threading.DispatcherPriority.Loaded);
+        }
+
+        /// <summary>Closes it without touching what the new window now runs.</summary>
+        public void Retire() { Listen(Model, false); retired = true; Close(); }
+
+        // The menu follows the open page, wherever the jump came from.
+        void ShowSection()
+        {
+            if (!(DataContext is ViewModels.MainViewModel m)) return;
+            foreach (var g in NavList.Children.OfType<NavGroup>()) if (g.HasCurrent = g.Holds(m.CurrentPage)) g.IsOpen = true;
         }
 
         static readonly DoubleAnimation Breath = MakeBreath();
@@ -124,7 +165,8 @@ namespace OpTicX.App
                 if (CanScroll(v, e.Delta)) { if (inner || combo) { Scroll(v, e.Delta); e.Handled = true; } return; }
                 inner = true;
             }
-            if (combo) { ScrollMain(e.Delta); e.Handled = true; }
+            // A list with nothing to scroll (the catalog's categories) would swallow the wheel: the page's main list takes it.
+            if (combo || inner && e.OriginalSource is Visual o && Page.IsAncestorOf(o)) { ScrollMain(e.Delta); e.Handled = true; }
         }
 
         // Titles and buttons sit outside the list: the wheel there moves the page's main list. Overlays are not part of Page.
@@ -136,9 +178,11 @@ namespace OpTicX.App
             if (ScrollMain(e.Delta)) e.Handled = true;
         }
 
+        ScrollViewer MainList() => Lists(Page).Where(x => x.IsVisible && x.ScrollableHeight > 0).OrderByDescending(x => x.ActualWidth * x.ActualHeight).FirstOrDefault();
+
         bool ScrollMain(int delta)
         {
-            var main = Lists(Page).Where(x => x.IsVisible && x.ScrollableHeight > 0).OrderByDescending(x => x.ActualWidth * x.ActualHeight).FirstOrDefault();
+            var main = MainList();
             if (main != null) Scroll(main, delta);
             return main != null;
         }

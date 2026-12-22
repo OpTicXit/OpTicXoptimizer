@@ -1,0 +1,20 @@
+id: xbox-services-off
+group: xbox-services-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: medium
+windows: { min: 19045 }
+name:     { es: "Desactivar los servicios de Xbox", en: "Turn off the Xbox services" }
+does:     { es: "Desactiva los cuatro servicios de Xbox (cuenta, partidas guardadas, red y mandos) y la tarea que sube las partidas.", en: "Turns off the four Xbox services (account, saved games, network and accessories) and the task that uploads saves." }
+benefit:  { es: "Cuatro servicios y una tarea menos si solo juegas en Steam, Epic u otras tiendas.", en: "Four services and a task less if you only play on Steam, Epic or other stores." }
+tradeoff: { es: "Dejan de funcionar Game Pass, la app Xbox y los juegos que entran con cuenta de Xbox, como Minecraft o Forza. Algunos mandos de Xbox pierden funciones.", en: "Game Pass, the Xbox app and games that sign in with an Xbox account, such as Minecraft or Forza, stop working. Some Xbox controllers lose features." }
+type: toggle
+changes:
+  - service: { name: XblAuthManager, applied: disabled, default: manual }
+  - service: { name: XblGameSave, applied: disabled, default: manual }
+  - service: { name: XboxNetApiSvc, applied: disabled, default: manual }
+  - service: { name: XboxGipSvc, applied: disabled, default: manual }
+  - task: { path: '\Microsoft\XblGameSave\XblGameSaveTask', applied: disabled, default: enabled, optional: true }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services", "https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration"]

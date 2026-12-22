@@ -1,0 +1,16 @@
+id: edge-sleeping-tabs-on
+group: edge-sleeping-tabs-on
+since: "0.9.10"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Dormir las pestañas de Edge que no usas", en: "Put unused Edge tabs to sleep" }
+does:     { es: "Obliga a Edge a dormir las pestañas de fondo cuando llevan un rato sin usarse.", en: "Makes Edge put background tabs to sleep after a while without use." }
+benefit:  { es: "Libera memoria y procesador si dejas Edge abierto mientras juegas.", en: "Frees memory and processor if you leave Edge open while playing." }
+tradeoff: { es: "Una pestaña dormida tarda un momento en volver. Edge dirá que lo gestiona tu organización.", en: "A sleeping tab takes a moment to come back. Edge will say your organization manages it." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: SleepingTabsEnabled, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/deployedge/microsoft-edge-browser-policies/sleepingtabsenabled"]

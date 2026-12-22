@@ -1,0 +1,16 @@
+id: edge-preload-off
+group: edge-preload-off
+since: "0.9.10"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "No precargar pestañas nuevas en Edge", en: "Don't preload new tabs in Edge" }
+does:     { es: "Edge deja de preparar por adelantado la página de nueva pestaña.", en: "Edge stops getting the new tab page ready in advance." }
+benefit:  { es: "Algo menos de memoria con Edge abierto.", en: "Slightly less memory with Edge open." }
+tradeoff: { es: "La pestaña nueva tarda un poco más en aparecer. Edge dirá que lo gestiona tu organización.", en: "A new tab takes a little longer to appear. Edge will say your organization manages it." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: NewTabPagePrerenderEnabled, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/deployedge/microsoft-edge-policies/NewTabPagePrerenderEnabled"]

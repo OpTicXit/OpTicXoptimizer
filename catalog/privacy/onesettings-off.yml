@@ -1,0 +1,16 @@
+id: onesettings-off
+group: onesettings-off
+since: "0.9.10"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "No descargar ajustes remotos de Microsoft", en: "Don't download remote settings from Microsoft" }
+does:     { es: "Impide que Windows pida al servicio OneSettings cambios de configuración a distancia.", en: "Stops Windows from asking the OneSettings service for remote configuration changes." }
+benefit:  { es: "Menos conexiones de fondo y ningún cambio que no hayas hecho tú.", en: "Fewer background connections and no change you didn't make." }
+tradeoff: { es: "Microsoft avisa de que las apps que usan ese servicio pueden dejar de funcionar.", en: "Microsoft warns that apps using that service may stop working." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection', name: DisableOneSettingsDownloads, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-system"]

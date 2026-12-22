@@ -28,7 +28,7 @@ public class AppOptionsTests : IDisposable
     public void EverythingStartsOff_AndIsRemembered()
     {
         var o = new AppOptions(FilePath);
-        Assert.False(o.CloseToTray || o.RememberWindow || o.SoftwareDrawing);
+        Assert.False(o.CloseToTray || o.SoftwareDrawing); Assert.True(o.RememberWindow);
         o.CloseToTray = true; o.SoftwareDrawing = true; o.SoftwareDrawing = false;
         o = new AppOptions(FilePath); Assert.True(o.CloseToTray); Assert.False(o.SoftwareDrawing);
         File.WriteAllText(FilePath, "junk\n=\nclose-to-tray=maybe"); Assert.False(new AppOptions(FilePath).CloseToTray);
@@ -38,14 +38,14 @@ public class AppOptionsTests : IDisposable
     public void TheWindowComesBack_OnlyWhereItCanBeReached()
     {
         var o = new AppOptions(FilePath);
-        o.SaveWindow(new Rect(10, 20, 1200, 700), false); Assert.Null(o.Window(Screen, out _)); // not asked to remember
+        o.RememberWindow = false; o.SaveWindow(new Rect(10, 20, 1200, 700), false); Assert.Null(o.Window(Screen, out _)); // asked not to remember
         o.RememberWindow = true; o.SaveWindow(Rect.Empty, false); Assert.Null(o.Window(Screen, out _));
         o.SaveWindow(new Rect(-1500, 20.4, 1200, 700), true);
         o = new AppOptions(FilePath);
         Assert.Equal(new Rect(-1500, 20, 1200, 700), o.Window(new Rect(-1920, 0, 3840, 1080), out var max)); Assert.True(max);
         Assert.Null(o.Window(Screen, out _)); // that screen is gone
         o.SaveWindow(new Rect(0, 0, 5000, 4000), false); Assert.Equal(Screen, o.Window(Screen, out _));
-        File.WriteAllText(FilePath, "remember-window=1\nwindow=a b c d"); Assert.Null(new AppOptions(FilePath).Window(Screen, out _));
+        File.WriteAllText(FilePath, "window=a b c d"); Assert.Null(new AppOptions(FilePath).Window(Screen, out _));
         o.RememberWindow = false; o.RememberWindow = true; Assert.Null(o.Window(Screen, out _)); // turning it off forgets
     }
 

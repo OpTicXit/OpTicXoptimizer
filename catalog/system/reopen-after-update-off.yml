@@ -1,0 +1,16 @@
+id: reopen-after-update-off
+group: reopen-after-update-off
+since: "0.9.10"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "No iniciar sesión solo tras actualizar", en: "Don't sign in alone after an update" }
+does:     { es: "Tras reiniciar por una actualización, Windows espera a que entres tú en vez de abrir tu sesión por detrás.", en: "After restarting for an update, Windows waits for you instead of opening your session behind the lock screen." }
+benefit:  { es: "Los programas de inicio no se cargan hasta que entras.", en: "Startup programs don't load until you sign in." }
+tradeoff: { es: "La primera entrada después de actualizar tarda un poco más.", en: "The first sign-in after an update takes a little longer." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', name: DisableAutomaticRestartSignOn, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/security/windows-authentication/winlogon-automatic-restart-sign-on-arso"]

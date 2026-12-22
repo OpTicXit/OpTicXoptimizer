@@ -1,0 +1,16 @@
+id: clipboard-history-off
+group: clipboard-history-off
+since: "0.9.10"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar el historial del portapapeles", en: "Turn off clipboard history" }
+does:     { es: "Windows guarda solo lo último que copias, no la lista que sale con Win + V.", en: "Windows keeps only the last thing you copy, not the list shown by Win + V." }
+benefit:  { es: "Contraseñas y textos copiados no se quedan guardados. No da FPS.", en: "Copied passwords and text aren't kept. It gives no FPS." }
+tradeoff: { es: "Win + V deja de mostrar lo que copiaste antes.", en: "Win + V no longer shows what you copied before." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', name: AllowClipboardHistory, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-experience"]

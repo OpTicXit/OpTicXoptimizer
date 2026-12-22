@@ -18,6 +18,7 @@ namespace OpTicX.App
         TrayIcon tray;
         System.Threading.EventWaitHandle showMe;
         bool quitting, software, drawingLost, telling;
+        Action reopen; // set once the main window exists
 
         protected override void OnExit(ExitEventArgs e) { tray?.Dispose(); vm?.EndLive(); base.OnExit(e); }
         // Signing out must never be held back by a window that hides instead of closing.
@@ -27,6 +28,9 @@ namespace OpTicX.App
         {
             base.OnStartup(e);
             software = e.Args.Contains(DrawingLoss.SoftwareArg);
+            // Windows notes which code the start uses and gets it ready on another core next time. Only in the folder that just administrators can write.
+            try { if (Directory.Exists(CliContext.DataDir)) { System.Runtime.ProfileOptimization.SetProfileRoot(CliContext.DataDir); System.Runtime.ProfileOptimization.StartProfile("start.jit"); } }
+            catch (Exception) { }
             // Any other thread: Windows closes the app, but the log says why.
             AppDomain.CurrentDomain.UnhandledException += (s, a) => LogError("crash", a.ExceptionObject);
             // Last resort for an elevated app: log, tell the user, keep running.
@@ -54,9 +58,9 @@ namespace OpTicX.App
             try { showMe = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, @"Local\OpTicXoptimizer-" + CopyId(), out first); }
             catch (Exception ex) when (ex is UnauthorizedAccessException || ex is System.Threading.WaitHandleCannotBeOpenedException) { } // the name is taken by something else: open as always
             // With --software the copy that lost the graphics card may still be closing: not a second window.
-            if (!first && !software && !e.Args.Contains(RestartArg)) { if (!e.Args.Contains(StartupTask.HiddenArg)) showMe.Set(); Shutdown(); return; }
+            if (!first && !software) { if (!e.Args.Contains(StartupTask.HiddenArg)) showMe.Set(); Shutdown(); return; }
             options = new AppOptions(AppOptions.DefaultFile);
-            ApplyTheme(options); // before the first window: no style has read a colour yet
+            ApplyTheme(options, true);
             Draw(software || options.SoftwareDrawing);
             var hidden = e.Args.Contains(StartupTask.HiddenArg);
             // First sign-in after an OpTicX ISO install: the welcome comes first, with the profile picked in the edition list. Nothing applies from here.
@@ -64,39 +68,73 @@ namespace OpTicX.App
             string review = null;
             var ready = !hidden && picked == null && e.Args.Contains(StartupTask.ReadyArg);
             Views.ReadyWindow card = null;
-            var intro = hidden || ready || picked != null ? null : new Views.IntroWindow();
-            MainWindow = null; // the intro is not the app's window: dialogs and the startup-failure check use the real one
-            // The catalog and system detection load in the background while the intro plays, so its spinner keeps turning.
+            var intro = hidden || ready || picked != null ? null : new IntroThread(ex => LogError("intro", ex));
+            // The catalog and system detection load in the background while the intro plays.
             var context = System.Threading.Tasks.Task.Run(() => CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog")));
             // So does the state of every option: read on the window's own thread it froze the app for seconds, longer with a game running.
-            var readings = System.Threading.Tasks.Task.Run(async () =>
+            var calm = System.Threading.Tasks.Task.Run(async () =>
             {
                 var c = await context;
                 try { c.Live?.End(); } catch (Exception ex) { LogError("live", ex); } // left over from a crash: put back before reading
-                return CatalogViewModel.ReadAll(c);
+                return c;
             });
-            System.Threading.Tasks.Task building = null;
+            var readings = System.Threading.Tasks.Task.Run(async () => CatalogViewModel.ReadAll(await calm));
+            System.Threading.Tasks.Task making = null, building = null;
+            System.Threading.Tasks.Task Made() => making ?? (making = Make());
             System.Threading.Tasks.Task Built() => building ?? (building = Build());
+            // The states come in when they are read; until then nothing is shown or applied.
             async System.Threading.Tasks.Task Build()
             {
+                await Made();
                 System.Collections.Generic.IReadOnlyDictionary<string, TweakReading> read = null;
-                try { read = await readings; } catch { } // a failure surfaces below, through MainViewModel's load-error page
+                try { read = await readings; } catch { } // a failure surfaces through MainViewModel's load-error page
+                vm.ShowReadings(read);
+            }
+            async System.Threading.Tasks.Task Make()
+            {
+                try { await calm; } catch { }
                 vm = new MainViewModel(() => context.GetAwaiter().GetResult(), localizer,
                     msg => ConfirmDialog.Ask(MainWindow, msg, T("Dialog.Yes"), T("Dialog.No")),
-                    startSelfUpdate: StartSelfUpdate, readings: read);
+                    startSelfUpdate: StartSelfUpdate, readingLater: true);
                 vm.Settings.Options = options;
                 vm.Settings.Startup = StartupTask.CreateDefault(System.Reflection.Assembly.GetExecutingAssembly().Location);
                 vm.Settings.SoftwareDrawingChanged = Draw;
-                vm.Settings.RestartApp = new RelayCommand(_ => Restart(RestartArg));
+                vm.Settings.LookChanged = () => Dispatcher.BeginInvoke(new Action(() => { if (reopen != null) reopen(); else ApplyTheme(options); })); // after the click that asked for it
             }
             async void Open()
             {
                 try
                 {
-                    await Built();
-                    var w = new MainWindow { DataContext = vm };
-                    Place(w);
+                    await Made();
                     var shown = false;
+                    MainWindow w = null; // the lambdas below always mean the one in use
+                    w = Create();
+                    Place(w);
+                    // A style keeps the colours it was made with, so the new look comes with a new window: same place, same page.
+                    reopen = () =>
+                    {
+                        ApplyTheme(options);
+                        var old = w;
+                        w = Create();
+                        w.Follow(old);
+                        MainWindow = w;
+                        if (old.IsVisible) w.Show();
+                        old.Retire();
+                    };
+                    MainWindow Create()
+                    {
+                        var x = new MainWindow { DataContext = vm };
+                        x.Closing += Closing;
+                        return x;
+                    }
+                    void Closing(object s, System.ComponentModel.CancelEventArgs c)
+                    {
+                        if (s != w) return; // the one a new look replaced
+                        options.SaveWindow(w.RestoreBounds, w.WindowState == WindowState.Maximized);
+                        if (quitting || !options.CloseToTray) return;
+                        c.Cancel = true;
+                        Dispatcher.BeginInvoke(new Action(() => { Hide(); tray.Tell(); })); // a window cannot change while it is closing
+                    }
                     async void Show()
                     {
                         if (tray != null) tray.Visible = false;
@@ -120,18 +158,15 @@ namespace OpTicX.App
                         if (tray == null) tray = new TrayIcon(T, Show, () => { quitting = true; Shutdown(); });
                         tray.Visible = true;
                         w.Hide();
+                        Memory.GiveBack();
                     }
-                    w.Closing += (_, c) =>
-                    {
-                        options.SaveWindow(w.RestoreBounds, w.WindowState == WindowState.Maximized);
-                        if (quitting || !options.CloseToTray) return;
-                        c.Cancel = true;
-                        Dispatcher.BeginInvoke(new Action(() => { Hide(); tray.Tell(); })); // a window cannot change while it is closing
-                    };
                     if (showMe != null) System.Threading.ThreadPool.RegisterWaitForSingleObject(showMe, (_, __) => Dispatcher.BeginInvoke(new Action(Show)), null, -1, false);
+                    // Built behind the intro while the states were being read.
+                    await Built();
+                    if (intro != null) await intro.Finished;
                     if (hidden) Hide(); else Show();
                 }
-                finally { intro?.FadeOutAndClose(); card?.Close(); }
+                finally { if (!hidden) ShutdownMode = ShutdownMode.OnLastWindowClose; intro?.FadeOutAndClose(); card?.Close(); }
             }
             async void Welcome()
             {
@@ -149,10 +184,9 @@ namespace OpTicX.App
                     if (c.Cancel || welcome.Restarting) return;
                     if (welcome.Review) review = chosen.Profile;
                     MainWindow = null;
-                    intro = new Views.IntroWindow();
-                    MainWindow = null;
-                    intro.Finished += (_, __) => Open();
-                    intro.Show();
+                    ShutdownMode = ShutdownMode.OnExplicitShutdown; // the intro does not count as a window of the app
+                    intro = new IntroThread(ex => LogError("intro", ex));
+                    Open();
                 };
                 welcome.Show();
                 try
@@ -188,8 +222,7 @@ namespace OpTicX.App
             if (picked != null) { Welcome(); return; }
             if (ready) { Ready(); return; }
             if (hidden) { ShutdownMode = ShutdownMode.OnMainWindowClose; Open(); return; }
-            intro.Finished += (s, a) => Open();
-            intro.Show();
+            Open();
         }
 
         static void LogError(string kind, object error)
@@ -202,9 +235,7 @@ namespace OpTicX.App
         // Never in the middle of an operation: it finishes first, the window just stays still.
         void RestartWithoutGpu() => Restart(DrawingLoss.SoftwareArg);
 
-        public const string RestartArg = "--restart";
-
-        /// <summary>A new copy of the app replaces this one (the theme can only change on a fresh start).</summary>
+        /// <summary>A new copy of the app replaces this one.</summary>
         void Restart(string arg)
         {
             var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
@@ -214,6 +245,7 @@ namespace OpTicX.App
                 t.Stop();
                 try
                 {
+                    if (MainWindow is MainWindow open) options.SaveWindow(open.RestoreBounds, open.WindowState == WindowState.Maximized);
                     vm?.EndLive();
                     tray?.Dispose();
                     System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(System.Reflection.Assembly.GetExecutingAssembly().Location, arg) { UseShellExecute = false })?.Dispose();
@@ -224,16 +256,23 @@ namespace OpTicX.App
             t.Start();
         }
 
-        // Picks the palette and the moving rainbow. WPF freezes a colour once a style uses it, so this works only before the first window.
-        void ApplyTheme(AppOptions o)
+        // Puts in the palette and the moving rainbow. WPF freezes a colour once a style uses it, so the whole theme is loaded again: windows made after this wear it.
+        void ApplyTheme(AppOptions o, bool first = false)
         {
             var theme = Resources.MergedDictionaries.FirstOrDefault(d => d.Source != null && d.Source.OriginalString.EndsWith("Theme/Theme.xaml", StringComparison.OrdinalIgnoreCase));
-            if (theme != null && IsLight(o.Theme))
-                UsePalette(theme, () => new ResourceDictionary { Source = new Uri("/OpTicXoptimizer;component/Theme/ColorsLight.xaml", UriKind.Relative) });
+            if (theme != null)
+            {
+                var fresh = first ? theme : new ResourceDictionary { Source = new Uri("/OpTicXoptimizer;component/Theme/Theme.xaml", UriKind.Relative) };
+                var palette = IsLight(o.Theme) ? "ColorsLight" : o.Theme == "neon" ? "ColorsNeon" : null;
+                if (palette != null) UsePalette(fresh, () => new ResourceDictionary { Source = new Uri("/OpTicXoptimizer;component/Theme/" + palette + ".xaml", UriKind.Relative) });
+                Resources.Remove("Accent.Cool"); // the rainbow of the look before
+                Resources.MergedDictionaries[Resources.MergedDictionaries.IndexOf(theme)] = fresh;
+            }
+            Controls.Sparkline.ThemeChanged();
             Controls.Motion.AppEnabled = o.Animations;
             Controls.ToastHost.Muted = !o.Toasts;
             // Windows' own "animation effects" switch off (or OpTicX's) means no moving rainbow either.
-            if (!o.Rainbow || !Controls.Motion.Enabled || !(TryFindResource("Rainbow.Colors") is System.Windows.Media.Color[] colors)) return;
+            if (!o.Rainbow || !Controls.Motion.Enabled || Controls.Motion.Light || !(TryFindResource("Rainbow.Colors") is System.Windows.Media.Color[] colors)) { Controls.Rainbow.FollowFocus(this, null); return; }
             Resources["Accent.Cool"] = Controls.Rainbow.Create(colors, out var clock);
             Controls.Rainbow.FollowFocus(this, clock);
         }

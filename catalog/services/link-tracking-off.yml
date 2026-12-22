@@ -1,0 +1,17 @@
+id: link-tracking-off
+group: link-tracking-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: low
+conditions: [no-work]
+windows: { min: 19045 }
+name:     { es: "Desactivar el seguimiento de accesos directos", en: "Turn off shortcut tracking" }
+does:     { es: "Desactiva el servicio que apunta adónde se mueve cada archivo para arreglar los accesos directos rotos.", en: "Turns off the service that notes where each file moves so broken shortcuts can be repaired." }
+benefit:  { es: "Un servicio menos en marcha desde que enciendes el PC.", en: "One less service running from the moment the PC starts." }
+tradeoff: { es: "Si mueves un programa de carpeta, su acceso directo puede dejar de encontrarlo.", en: "If you move a program to another folder, its shortcut may no longer find it." }
+type: toggle
+changes:
+  - service: { name: TrkWks, applied: disabled, default: auto }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services"]

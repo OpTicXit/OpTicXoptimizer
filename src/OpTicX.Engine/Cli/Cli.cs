@@ -77,7 +77,7 @@ namespace OpTicX.Engine.Engine
         public string ProfileSeenFile; // what each profile did the last time the app ran (see ProfileSeen)
         public string ReapplyFile; // last version that applied the profile (see ProfileReapply)
 
-        static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer");
+        public static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer");
         public static readonly string DefaultSessionFile = Path.Combine(DataDir, "playbook-session.txt");
         public static readonly string DefaultLogFile = Path.Combine(DataDir, "log.txt");
         public static readonly string DefaultBootGuardFile = Path.Combine(DataDir, "boot-guard.txt");

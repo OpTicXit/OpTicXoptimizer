@@ -1,0 +1,16 @@
+id: low-disk-warning-off
+group: low-disk-warning-off
+since: "0.9.10"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar el aviso de poco espacio", en: "Remove the low disk space warning" }
+does:     { es: "Windows deja de avisar cuando a un disco le queda poco espacio.", en: "Windows stops warning when a drive is running out of space." }
+benefit:  { es: "Ningún aviso encima del juego si tienes un disco casi lleno a propósito. No da FPS.", en: "No warning over your game if you keep a drive almost full on purpose. It gives no FPS." }
+tradeoff: { es: "Puedes quedarte sin espacio sin enterarte, y Windows va mal con el disco lleno.", en: "You may run out of space without noticing, and Windows runs badly with a full drive." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer', name: NoLowDiskSpaceChecks, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/win32/api/shlobj_core/ne-shlobj_core-restrictions"]

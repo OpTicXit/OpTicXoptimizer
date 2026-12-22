@@ -1,0 +1,16 @@
+id: smb-throttling-off
+group: smb-throttling-off
+since: "0.9.10"
+category: network
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Copiar más rápido desde un NAS", en: "Copy faster from a NAS" }
+does:     { es: "Quita el freno que Windows pone a las copias por red cuando la conexión tarda en responder. Necesita reiniciar.", en: "Removes the limit Windows puts on network copies when the connection is slow to respond. Needs a restart." }
+benefit:  { es: "Puede acelerar las copias grandes con otro PC o un NAS. No cambia el ping ni los FPS.", en: "It can speed up big copies with another PC or a NAS. It doesn't change ping or FPS." }
+tradeoff: { es: "Una copia grande puede ocupar toda la conexión mientras dura.", en: "A big copy may take up the whole connection while it lasts." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters', name: DisableBandwidthThrottling, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration"]

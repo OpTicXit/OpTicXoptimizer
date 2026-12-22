@@ -1,0 +1,16 @@
+id: chrome-memory-saver-on
+group: chrome-memory-saver-on
+since: "0.9.10"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Ahorro de memoria en Chrome", en: "Memory saver in Chrome" }
+does:     { es: "Obliga a Chrome a descargar las pestañas de fondo cuando llevan un rato sin usarse.", en: "Makes Chrome unload background tabs after a while without use." }
+benefit:  { es: "Libera memoria si dejas Chrome abierto mientras juegas. Se nota sobre todo con 8 GB o menos.", en: "Frees memory if you leave Chrome open while playing. Most noticeable with 8 GB or less." }
+tradeoff: { es: "Una pestaña descargada se recarga al volver. Chrome dirá que lo gestiona tu organización.", en: "An unloaded tab reloads when you return. Chrome will say your organization manages it." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Google\Chrome', name: HighEfficiencyModeEnabled, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://chromeenterprise.google/policies/high-efficiency-mode-enabled/"]

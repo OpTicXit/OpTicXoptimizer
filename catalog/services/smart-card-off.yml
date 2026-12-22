@@ -1,0 +1,19 @@
+id: smart-card-off
+group: smart-card-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: low
+conditions: [no-work]
+windows: { min: 19045 }
+name:     { es: "Desactivar las tarjetas inteligentes", en: "Turn off smart cards" }
+does:     { es: "Desactiva los tres servicios que leen tarjetas con chip, como el DNI electrónico o una tarjeta de empresa.", en: "Turns off the three services that read chip cards, such as an electronic ID or a company card." }
+benefit:  { es: "Tres servicios menos que Windows pueda arrancar. No da FPS.", en: "Three less services Windows may start. It gives no FPS." }
+tradeoff: { es: "No podrás usar el DNI electrónico, certificados en tarjeta ni algunas llaves USB de firma.", en: "You can't use an electronic ID, certificates on a card or some USB signing keys." }
+type: toggle
+changes:
+  - service: { name: SCardSvr, applied: disabled, default: manual }
+  - service: { name: ScDeviceEnum, applied: disabled, default: manual }
+  - service: { name: SCPolicySvc, applied: disabled, default: manual }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services"]

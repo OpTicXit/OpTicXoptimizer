@@ -1,0 +1,16 @@
+id: chrome-ai-model-off
+group: chrome-ai-model-off
+since: "0.9.10"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "No descargar el modelo de IA de Chrome", en: "Don't download Chrome's AI model" }
+does:     { es: "Impide que Chrome baje su modelo de IA al disco, y borra el que ya haya bajado.", en: "Stops Chrome from downloading its AI model to disk, and deletes one already downloaded." }
+benefit:  { es: "Recupera el espacio que ocupa el modelo y evita una descarga grande de fondo.", en: "Gets back the space the model takes and avoids a big background download." }
+tradeoff: { es: "Las funciones de Chrome que usan ese modelo dejan de ir. Chrome dirá que lo gestiona tu organización.", en: "Chrome features that use that model stop working. Chrome will say your organization manages it." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Google\Chrome', name: GenAILocalFoundationalModelSettings, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://chromeenterprise.google/policies/gen-ai-local-foundational-model-settings/"]

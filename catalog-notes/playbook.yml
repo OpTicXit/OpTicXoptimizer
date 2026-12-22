@@ -231,6 +231,9 @@ groups:
   vsync-off:
     page: review
     text: { es: "Sincronización vertical apagada (NVIDIA): menos retraso, pero puede verse algún corte en la imagen", en: "Vertical sync off (NVIDIA): less delay, but you may see some tearing" }
+  nvidia-min-quality:
+    page: review
+    text: { es: "NVIDIA, calidad de imagen mínima y sin Ansel: algunos FPS más, pero texturas lejanas borrosas", en: "NVIDIA, minimum image quality and no Ansel: a few more FPS, but blurry distant textures" }
   small-extras:
     page: review
     text: { es: "Teclas especiales sin atajo, Nagle apagado y Discord sin aceleración por hardware (Discord puede ir algo menos fluido)", en: "Sticky keys shortcut off, Nagle off and Discord without hardware acceleration (Discord may feel slightly less smooth)" }

@@ -1,0 +1,16 @@
+id: app-inventory-off
+group: app-inventory-off
+since: "0.9.10"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar el inventario de programas", en: "Turn off the program inventory" }
+does:     { es: "Windows deja de hacer la lista de tus programas, archivos y drivers para enviarla a Microsoft.", en: "Windows stops listing your programs, files and drivers to send to Microsoft." }
+benefit:  { es: "Menos trabajo de fondo y más privacidad.", en: "Less background work and more privacy." }
+tradeoff: { es: "Windows puede no avisarte de un programa incompatible antes de una versión nueva.", en: "Windows may not warn you about an incompatible program before a new version." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat', name: DisableInventory, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-appcompat", "https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration"]

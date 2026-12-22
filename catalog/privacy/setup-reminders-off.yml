@@ -1,0 +1,16 @@
+id: setup-reminders-off
+group: setup-reminders-off
+since: "0.9.10"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar «Terminar de configurar el PC»", en: "Remove \"Finish setting up your PC\"" }
+does:     { es: "Quita la pantalla que a veces sale al iniciar sesión para ofrecerte servicios de Microsoft.", en: "Removes the screen that sometimes appears at sign-in to offer you Microsoft services." }
+benefit:  { es: "Llegas al escritorio sin pantallas de por medio. No da FPS.", en: "You reach the desktop with no screen in the way. It gives no FPS." }
+tradeoff: { es: "Windows ya no te recuerda las opciones de Microsoft que dejaste sin configurar. Siguen en Configuración.", en: "Windows no longer reminds you of the Microsoft options you left unset. They are still in Settings." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement', name: ScoobeSystemSettingEnabled, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration"]

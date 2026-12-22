@@ -1,0 +1,17 @@
+id: feature-print-pdf-off
+group: feature-print-pdf-off
+since: "0.9.10"
+category: system
+profiles: []
+risk: low
+conditions: [no-work]
+windows: { min: 19045 }
+name:     { es: "Quitar Imprimir en PDF", en: "Remove Print to PDF" }
+does:     { es: "Apaga la impresora virtual que guarda documentos en PDF. Puede pedir reiniciar.", en: "Turns off the virtual printer that saves documents as PDF. It may ask for a restart." }
+benefit:  { es: "Un componente de impresión menos. No da FPS.", en: "One less printing component. It gives no FPS." }
+tradeoff: { es: "Los programas no podrán guardar en PDF con «Imprimir». Los navegadores siguen pudiendo.", en: "Programs can't save as PDF through Print. Browsers still can." }
+type: toggle
+changes:
+  - optional-feature: { name: Printing-PrintToPDFServices-Features, applied: disabled, default: enabled }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-hardware/manufacture/desktop/enable-or-disable-windows-features-using-dism"]

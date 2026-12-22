@@ -1,0 +1,139 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Neon palette: same keys as Colors.xaml. Black ground; magenta leads, cyan marks live readings, card edges glow. -->
+    <SolidColorBrush x:Key="Bg.Main" Color="#030307"/>
+    <SolidColorBrush x:Key="Bg.Secondary" Color="#06060D"/>
+    <SolidColorBrush x:Key="Bg.Card" Color="#0A0A14"/>
+    <SolidColorBrush x:Key="Bg.Elevated" Color="#15152A"/>
+    <SolidColorBrush x:Key="Accent.Primary" Color="#FF2BD6"/>
+    <SolidColorBrush x:Key="Accent.Light" Color="#FF86E8"/>
+    <SolidColorBrush x:Key="Accent.Pink" Color="#A96BFF"/>
+    <SolidColorBrush x:Key="Accent.Indigo" Color="#4D7CFF"/>
+    <SolidColorBrush x:Key="Accent.Cyan" Color="#00F0FF"/>
+    <SolidColorBrush x:Key="State.Success" Color="#39FF14"/>
+    <SolidColorBrush x:Key="State.Warning" Color="#FFC400"/>
+    <SolidColorBrush x:Key="State.Error" Color="#FF4366"/>
+    <SolidColorBrush x:Key="Text.Primary" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Text.Secondary" Color="#A9B4D8"/>
+    <SolidColorBrush x:Key="Text.Soft" Color="#D3DAF2"/>
+
+    <SolidColorBrush x:Key="Border.Subtle" Color="#2B2B4D"/>
+    <SolidColorBrush x:Key="Border.Hot" Color="#8CFF2BD6"/>
+    <SolidColorBrush x:Key="Fill.Hover" Color="#2BFF2BD6"/>
+
+    <!-- Light tones for text and small marks on dark ground. -->
+    <SolidColorBrush x:Key="Tone.Red" Color="#FF7A8E"/>
+    <SolidColorBrush x:Key="Tone.RedSoft" Color="#FFD0D8"/>
+    <SolidColorBrush x:Key="Tone.Amber" Color="#FFD23F"/>
+    <SolidColorBrush x:Key="Tone.AmberSoft" Color="#FFD970"/>
+    <SolidColorBrush x:Key="Tone.Green" Color="#6BFF4D"/>
+    <SolidColorBrush x:Key="Tone.Cyan" Color="#6FF7FF"/>
+
+    <!-- Thin light over the dark ground (hover, borders, tracks), by strength. -->
+    <SolidColorBrush x:Key="Ov.0A" Color="#0AFFFFFF"/>
+    <SolidColorBrush x:Key="Ov.0F" Color="#0FFFFFFF"/>
+    <SolidColorBrush x:Key="Ov.12" Color="#12FFFFFF"/>
+    <SolidColorBrush x:Key="Ov.14" Color="#14FFFFFF"/>
+    <SolidColorBrush x:Key="Ov.1A" Color="#1AFFFFFF"/>
+    <SolidColorBrush x:Key="Ov.1C" Color="#1CFFFFFF"/>
+    <SolidColorBrush x:Key="Ov.24" Color="#24FFFFFF"/>
+    <SolidColorBrush x:Key="Ov.26" Color="#26FFFFFF"/>
+    <SolidColorBrush x:Key="Ov.33" Color="#33FFFFFF"/>
+    <SolidColorBrush x:Key="Ov.47" Color="#47FFFFFF"/>
+    <SolidColorBrush x:Key="Ov.4D" Color="#4DFFFFFF"/>
+    <SolidColorBrush x:Key="Ov.80" Color="#80FFFFFF"/>
+    <!-- Shades over the window behind a dialog or the sidebar, by strength. -->
+    <SolidColorBrush x:Key="Scrim.66" Color="#66080A12"/>
+    <SolidColorBrush x:Key="Scrim.8C" Color="#8C08090E"/>
+    <SolidColorBrush x:Key="Scrim.A6" Color="#A605060A"/>
+    <SolidColorBrush x:Key="Scrim.B3" Color="#B305060A"/>
+    <SolidColorBrush x:Key="Scrim.D9" Color="#D905060A"/>
+    <Color x:Key="Shadow.Color">#000000</Color>
+
+    <!-- Old key names, same palette. -->
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#030307"/>
+    <SolidColorBrush x:Key="SidebarBrush" Color="#06060D"/>
+    <SolidColorBrush x:Key="CardBrush" Color="#0A0A14"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A9B4D8"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF86E8"/>
+    <SolidColorBrush x:Key="WarnBrush" Color="#FFC400"/>
+    <SolidColorBrush x:Key="SwitchOffBrush" Color="#15152A"/>
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="AccentBackgroundBrush" Color="#33FF2BD6"/>
+    <SolidColorBrush x:Key="WarnBackgroundBrush" Color="#1FFFC400"/>
+
+    <!-- Brand (cyan -> blue -> violet): logo only. -->
+    <LinearGradientBrush x:Key="Brand.Gradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#00E5FF" Offset="0"/>
+        <GradientStop Color="#168BFF" Offset="0.5"/>
+        <GradientStop Color="#8A55FF" Offset="1"/>
+    </LinearGradientBrush>
+    <!-- Indigo to violet: primary button, filled tabs. Dark enough for white text at 4.5:1. -->
+    <LinearGradientBrush x:Key="Accent.Gradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#C0149B" Offset="0"/>
+        <GradientStop Color="#7A1FE0" Offset="1"/>
+    </LinearGradientBrush>
+    <!-- Cyan to violet: guide frame, active-nav bar, progress bars. No text on it. App swaps in the moving rainbow when it is on. -->
+    <LinearGradientBrush x:Key="Accent.Cool" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#00F0FF" Offset="0"/>
+        <GradientStop Color="#A96BFF" Offset="0.5"/>
+        <GradientStop Color="#FF2BD6" Offset="1"/>
+    </LinearGradientBrush>
+    <!-- The rainbow's colours: bright, for dark ground. -->
+    <x:Array x:Key="Rainbow.Colors" Type="Color">
+        <Color>#FF2BD6</Color><Color>#FF4366</Color><Color>#FFC400</Color><Color>#39FF14</Color><Color>#00F0FF</Color><Color>#4D7CFF</Color><Color>#A96BFF</Color>
+    </x:Array>
+
+    <!-- The main card on Home. -->
+    <LinearGradientBrush x:Key="Hero.Fill" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#4DFF2BD6" Offset="0"/>
+        <GradientStop Color="#2EA96BFF" Offset="0.55"/>
+        <GradientStop Color="#3300F0FF" Offset="1"/>
+    </LinearGradientBrush>
+    <!-- Card: glass over the ambient background, lit along the top edge. Overlays use Bg.Card (opaque). -->
+    <SolidColorBrush x:Key="Card.Fill" Color="#D90A0A14"/>
+    <LinearGradientBrush x:Key="Card.Border" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#7000F0FF" Offset="0"/>
+        <GradientStop Color="#38A96BFF" Offset="0.35"/>
+        <GradientStop Color="#30FF2BD6" Offset="1"/>
+    </LinearGradientBrush>
+
+    <!-- Window background: violet glow top left, a cyan one bottom right, and a faint dot texture. -->
+    <RadialGradientBrush x:Key="Ambient.Violet" Center="0.12,0" GradientOrigin="0.12,0" RadiusX="0.6" RadiusY="0.75">
+        <GradientStop Color="#3DFF2BD6" Offset="0"/>
+        <GradientStop Color="#1AA96BFF" Offset="0.45"/>
+        <GradientStop Color="#00A96BFF" Offset="1"/>
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="Ambient.Cyan" Center="0.95,1" GradientOrigin="0.95,1" RadiusX="0.5" RadiusY="0.6">
+        <GradientStop Color="#3300F0FF" Offset="0"/>
+        <GradientStop Color="#0000F0FF" Offset="1"/>
+    </RadialGradientBrush>
+    <DrawingBrush x:Key="Ambient.Dots" TileMode="Tile" Viewport="0,0,22,22" ViewportUnits="Absolute">
+        <DrawingBrush.Drawing>
+            <GeometryDrawing Brush="#0DFFFFFF">
+                <GeometryDrawing.Geometry><GeometryGroup><RectangleGeometry Rect="0,0,1,1"/><RectangleGeometry Rect="21.99,21.99,0.01,0.01"/></GeometryGroup></GeometryDrawing.Geometry>
+            </GeometryDrawing>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+    <!-- The mouse drawing on the mouse test. -->
+    <LinearGradientBrush x:Key="Mouse.Body" StartPoint="0.2,0" EndPoint="0.8,1">
+        <GradientStop Color="#23273B" Offset="0"/><GradientStop Color="#141726" Offset="0.6"/><GradientStop Color="#0D0F1A" Offset="1"/>
+    </LinearGradientBrush>
+    <!-- Opacity masks for the light on a card's top edge. -->
+    <LinearGradientBrush x:Key="Mask.Line" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#00000000" Offset="0.04"/>
+        <GradientStop Color="#FF000000" Offset="0.5"/>
+        <GradientStop Color="#00000000" Offset="0.96"/>
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="Mask.Glow" Center="0.5,0" GradientOrigin="0.5,0" RadiusX="0.5" RadiusY="1">
+        <GradientStop Color="#FF000000" Offset="0"/>
+        <GradientStop Color="#00000000" Offset="1"/>
+    </RadialGradientBrush>
+
+    <!-- Our own copies in Fonts/, then the Windows ones. Mono: readings, versions, addresses. -->
+    <FontFamily x:Key="Font.Body">/OpTicXoptimizer;component/Fonts/#Inter, Segoe UI</FontFamily>
+    <FontFamily x:Key="Font.Title">/OpTicXoptimizer;component/Fonts/#Plus Jakarta Sans, /OpTicXoptimizer;component/Fonts/#Inter, Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="Font.Mono">/OpTicXoptimizer;component/Fonts/#JetBrains Mono, Cascadia Mono, Consolas</FontFamily>
+    <FontFamily x:Key="IconFont">Segoe MDL2 Assets</FontFamily>
+</ResourceDictionary>

@@ -25,7 +25,9 @@ public class DriverLatencyTests
         public KeyValuePair<ulong, double>[] Calls = new KeyValuePair<ulong, double>[0]; public int Lost, Stops;
         public void Start(Action<ulong, double> on) { foreach (var c in Calls) on(c.Key, c.Value); }
         public int Stop() { Stops++; return Lost; }
-        public IReadOnlyList<KeyValuePair<ulong, string>> Drivers() => new[] { new KeyValuePair<ulong, string>(0xFFFFF80000002000, @"\SystemRoot\System32\drivers\ndis.sys"), new KeyValuePair<ulong, string>(0xFFFFF80000001000, @"\SystemRoot\System32\DriverStore\nvlddmkm.sys") };
+        public int Discarded { get; set; }
+        public List<LoadedDriver> Loaded = new List<LoadedDriver> { new LoadedDriver { Start = 0xFFFFF80000002000, Size = 0x1000, File = @"\SystemRoot\System32\drivers\ndis.sys" }, new LoadedDriver { Start = 0xFFFFF80000001000, Size = 0x1000, File = @"\SystemRoot\System32\DriverStore\nvlddmkm.sys" } };
+        public IReadOnlyList<LoadedDriver> Drivers() => Loaded.ToList();
     }
     readonly Fake trace = new Fake();
     DriverLatency Meter() => new DriverLatency { Trace = trace, Wait = _ => { }, Describe = f => f.EndsWith("ndis.sys") ? new KeyValuePair<string, string>("Net", "MS") : default(KeyValuePair<string, string>) };
@@ -38,6 +40,49 @@ public class DriverLatencyTests
         Assert.Equal(new[] { "nvlddmkm.sys", "ndis.sys", "" }, r.Drivers.Select(d => d.File));
         Assert.Equal(1.5, r.Drivers[0].WorstMs, 6); Assert.Equal(1.9, r.Drivers[0].TotalMs, 6); Assert.Equal(1, r.Drivers[0].Long); Assert.Equal("gpu", r.Drivers[0].Kind);
         Assert.Equal(2, r.Drivers[1].Count); Assert.Equal(0, r.Drivers[1].Long); Assert.Equal("Net", r.Drivers[1].Description); Assert.False(r.Lost);
+    }
+
+    // The report that read 11,287,773 ms: one record with a start time of 0.
+    [Fact]
+    public void ImpossibleTimes_AreLeftOut_AndCounted()
+    {
+        trace.Discarded = 2; trace.Calls = new[] { C(0xFFFFF80000002010, 90), C(0xFFFFF80000002010, 11287773e3), C(0xFFFFF80000002010, double.NaN), C(0xFFFFF80000002010, -5) };
+        var r = Meter().Measure();
+        Assert.Equal(0.09, Assert.Single(r.Drivers).WorstMs, 6); Assert.Equal(1, r.Drivers[0].Count); Assert.Equal(5, r.Discarded);
+    }
+
+    [Fact]
+    public void Culprit_IsTheOneThatRepeats_NotASingleSpike()
+    {
+        trace.Calls = Enumerable.Repeat(C(0xFFFFF80000002010, 900), 50).Concat(new[] { C(0xFFFFF80000001000, 3000) }).ToArray();
+        var r = Meter().Measure(); Assert.Equal("nvlddmkm.sys", r.Drivers[0].File); Assert.Equal("ndis.sys", r.Culprit.File);
+        trace.Calls = new[] { C(0xFFFFF80000001000, 3000), C(0xFFFFF80000002010, 50) }; Assert.Equal("nvlddmkm.sys", Meter().Measure().Culprit.File);
+    }
+
+    [Fact]
+    public void AddressOutsideEveryDriver_BlamesNobody_AndLateDriversAreFound()
+    {
+        trace.Calls = new[] { C(0xFFFFF80000003000, 700), C(0xFFFFF80000009010, 20) };
+        var m = Meter(); m.Wait = _ => trace.Loaded.Add(new LoadedDriver { Start = 0xFFFFF80000009000, Size = 0x100, File = @"\SystemRoot\late.sys" });
+        Assert.Equal(new[] { "", "late.sys" }, m.Measure().Drivers.Select(d => d.File));
+        trace.Loaded.Clear(); Assert.Empty(Meter().Measure().Drivers);
+    }
+
+    [Fact]
+    public void Sleep_IsNoticed()
+    {
+        double now = 0; var m = Meter(); m.Clock = () => now; m.Wait = _ => now += 60; Assert.False(m.Measure().Interrupted);
+        m.Wait = _ => now += 4000; var r = m.Measure(); Assert.True(r.Interrupted); Assert.Equal(4000, r.Seconds, 6);
+    }
+
+    // Read only: the list Windows gives for real.
+    [Fact]
+    public void RealDrivers_HaveSizeAndFile()
+    {
+        IReadOnlyList<LoadedDriver> all;
+        try { all = new RoutineTrace().Drivers(); } catch (System.ComponentModel.Win32Exception) { return; } // not administrator: Windows refuses the privilege
+        Assert.All(all, d => { Assert.True(d.Size > 0); Assert.False(string.IsNullOrEmpty(d.File)); });
+        if (all.Count > 0) Assert.Contains(all, d => d.File.EndsWith("ntoskrnl.exe", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
@@ -56,17 +101,17 @@ public class DriverLatencyTests
     public void Path_FromTheKernels(string kernel, string expected) => Assert.Equal(expected, DriverLatency.ToPath(kernel, @"C:\Windows"));
 
     [Theory]
-    [InlineData("ce1dbfb4-137e-4da6-87b0-3f59aa102cbc", 68, 1100, true)] [InlineData("ce1dbfb4-137e-4da6-87b0-3f59aa102cbc", 67, 1100, true)]
+    [InlineData("ce1dbfb4-137e-4da6-87b0-3f59aa102cbc", 68, 1100, true)] [InlineData("ce1dbfb4-137e-4da6-87b0-3f59aa102cbc", 68, 1100, false, 0)] [InlineData("ce1dbfb4-137e-4da6-87b0-3f59aa102cbc", 68, 1100, false, 899)] [InlineData("ce1dbfb4-137e-4da6-87b0-3f59aa102cbc", 67, 1100, true)]
     [InlineData("ce1dbfb4-137e-4da6-87b0-3f59aa102cbc", 46, 1100, false)] [InlineData("ce1dbfb4-137e-4da6-87b0-3f59aa102cbc", 68, 900, false)] [InlineData("2cb15d1d-5fc1-11d2-abe1-00a0c911f518", 68, 1100, false)]
-    public void Parse_ReadsTheWindowsRecord(string provider, byte kind, long end, bool expected)
+    public void Parse_ReadsTheWindowsRecord(string provider, byte kind, long end, bool expected, long entry = 1000)
     {
         IntPtr rec = Marshal.AllocHGlobal(112), data = Marshal.AllocHGlobal(24);
         try
         {
             Marshal.Copy(new byte[112], 0, rec, 112); Marshal.Copy(new byte[24], 0, data, 24);
             Marshal.WriteInt64(rec, 16, end); Marshal.Copy(new Guid(provider).ToByteArray(), 0, rec + 24, 16); Marshal.WriteByte(rec, 45, kind); Marshal.WriteInt16(rec, 86, 16); Marshal.WriteIntPtr(rec, 96, data);
-            Marshal.WriteInt64(data, 0, 1000); Marshal.WriteInt64(data, 8, unchecked((long)0xFFFFF80000001000));
-            Assert.Equal(expected, RoutineTrace.Parse(rec, 10000000, out var routine, out var us));
+            Marshal.WriteInt64(data, 0, entry); Marshal.WriteInt64(data, 8, unchecked((long)0xFFFFF80000001000));
+            Assert.Equal(expected, RoutineTrace.Parse(rec, 10000000, 900, out var routine, out var us));
             if (expected) { Assert.Equal(0xFFFFF80000001000, routine); Assert.Equal(10, us, 6); }
         }
         finally { Marshal.FreeHGlobal(rec); Marshal.FreeHGlobal(data); }

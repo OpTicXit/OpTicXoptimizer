@@ -1,0 +1,21 @@
+id: maintenance-extra-tasks-off
+group: maintenance-extra-tasks-off
+since: "0.9.10"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar tareas de fondo poco útiles", en: "Turn off background tasks of little use" }
+does:     { es: "Desactiva seis tareas: uso del disco, aviso de programas al inicio, avisos de ubicación y de mapas, y dos de red móvil.", en: "Turns off six tasks: disk usage, startup app notices, location and map notices, and two for mobile networks." }
+benefit:  { es: "Menos trabajo de fondo cuando el PC está en reposo. No da FPS medibles.", en: "Less background work while the PC is idle. It gives no measurable FPS." }
+tradeoff: { es: "Windows deja de avisar cuando un programa nuevo se añade al inicio.", en: "Windows stops telling you when a new program adds itself to startup." }
+type: toggle
+changes:
+  - task: { path: '\Microsoft\Windows\DiskFootprint\Diagnostics', applied: disabled, default: enabled, optional: true }
+  - task: { path: '\Microsoft\Windows\Application Experience\StartupAppTask', applied: disabled, default: enabled, optional: true }
+  - task: { path: '\Microsoft\Windows\Location\WindowsActionDialog', applied: disabled, default: enabled, optional: true }
+  - task: { path: '\Microsoft\Windows\Maps\MapsToastTask', applied: disabled, default: enabled, optional: true }
+  - task: { path: '\Microsoft\Windows\Management\Provisioning\Cellular', applied: disabled, default: enabled, optional: true }
+  - task: { path: '\Microsoft\Windows\WwanSvc\NotificationTask', applied: disabled, default: enabled, optional: true }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration"]

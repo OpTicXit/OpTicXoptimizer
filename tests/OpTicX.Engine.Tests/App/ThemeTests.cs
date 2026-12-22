@@ -134,11 +134,13 @@ public class ThemeTests
         Assert.Equal(((SolidColorBrush)d[key]).Color, ((SolidColorBrush)d[old]).Color);
     });
 
-    [Fact]
-    public void LightPalette_HasEveryDarkKey() => Sta.Run(() =>
+    [Theory]
+    [InlineData("Theme/ColorsLight.xaml")]
+    [InlineData("Theme/ColorsNeon.xaml")]
+    public void OtherPalettes_HaveEveryDarkKey(string file) => Sta.Run(() =>
     {
-        var dark = Sta.Load("Theme/Colors.xaml"); var light = Sta.Load("Theme/ColorsLight.xaml");
-        foreach (var k in dark.Keys) { Assert.True(light.Contains(k), "light misses " + k); Assert.Equal(dark[k].GetType(), light[k].GetType()); }
+        var dark = Sta.Load("Theme/Colors.xaml"); var light = Sta.Load(file);
+        foreach (var k in dark.Keys) { Assert.True(light.Contains(k), file + " misses " + k); Assert.Equal(dark[k].GetType(), light[k].GetType()); }
         Assert.Equal(dark.Count, light.Count);
     });
 
@@ -152,6 +154,7 @@ public class ThemeTests
     [Theory]
     [InlineData("Theme/Colors.xaml")]
     [InlineData("Theme/ColorsLight.xaml")]
+    [InlineData("Theme/ColorsNeon.xaml")]
     public void TextColours_Read_OnBothGrounds(string file) => Sta.Run(() =>
     {
         var d = Sta.Load(file);
@@ -177,6 +180,27 @@ public class ThemeTests
         Assert.Equal(Color.FromRgb(0xF3, 0xF4, 0xFB), ((SolidColorBrush)theme["Bg.Main"]).Color);
         var card = new System.Windows.Controls.Border(); card.Resources.MergedDictionaries.Add(theme); card.Style = (Style)theme["Card"];
         Assert.NotEqual(Color.FromRgb(0x10, 0x11, 0x1D), (card.Background as SolidColorBrush)?.Color ?? Colors.White); // no dark card left in the light theme
+    });
+
+    // A long list draws what is near the screen, and the end once someone scrolls there.
+    [Fact]
+    public void LongList_DrawsOnlyWhatIsNear() => Sta.Run(() =>
+    {
+        void Settle() => System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+        var text = new FrameworkElementFactory(typeof(System.Windows.Controls.TextBlock)); text.SetValue(FrameworkElement.HeightProperty, 165.0);
+        var card = new DataTemplate { VisualTree = text };
+        var panel = new System.Windows.Controls.StackPanel();
+        var cards = new System.Collections.Generic.List<OpTicX.App.Controls.DeferredCard>();
+        for (var i = 0; i < 100; i++) { var c = new OpTicX.App.Controls.DeferredCard { Card = card, DataContext = i }; cards.Add(c); panel.Children.Add(c); }
+        var list = new System.Windows.Controls.ScrollViewer { Content = panel };
+        var w = new Window { Content = list, Width = 400, Height = 500, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = 0 };
+        w.Show(); Settle();
+        var first = 0; foreach (var c in cards) if (c.Content != null) first++;
+        Assert.InRange(first, 8, 20);
+        list.ScrollToEnd(); w.UpdateLayout(); Settle();
+        Assert.Equal(99, cards[99].Content);
+        Assert.Null(cards[50].Content);
+        w.Close();
     });
 
     [Fact]

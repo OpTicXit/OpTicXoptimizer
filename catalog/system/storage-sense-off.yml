@@ -1,0 +1,16 @@
+id: storage-sense-off
+group: storage-sense-off
+since: "0.9.10"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar el sensor de almacenamiento", en: "Turn off Storage Sense" }
+does:     { es: "Impide que Windows borre archivos temporales y vacíe la papelera por su cuenta.", en: "Stops Windows from deleting temporary files and emptying the recycle bin on its own." }
+benefit:  { es: "Ninguna limpieza a mitad de una partida: decides tú cuándo, en Limpieza.", en: "No cleaning in the middle of a game: you decide when, in Cleanup." }
+tradeoff: { es: "Si te queda poco espacio, tendrás que limpiar tú.", en: "If you run low on space, you have to clean up yourself." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\StorageSense', name: AllowStorageSenseGlobal, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration", "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-storage"]

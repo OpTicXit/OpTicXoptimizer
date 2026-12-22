@@ -1,0 +1,18 @@
+id: offline-files-off
+group: offline-files-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: low
+conditions: [no-work]
+windows: { min: 19045 }
+name:     { es: "Desactivar los archivos sin conexión", en: "Turn off offline files" }
+does:     { es: "Desactiva los servicios que guardan copias de carpetas de empresa y las reparten entre equipos (BranchCache).", en: "Turns off the services that keep copies of company folders and share them between PCs (BranchCache)." }
+benefit:  { es: "Dos servicios menos que en casa no se usan. No da FPS.", en: "Two less services that aren't used at home. It gives no FPS." }
+tradeoff: { es: "Las carpetas de red marcadas como sin conexión dejan de estar disponibles sin red.", en: "Network folders marked as offline are no longer available without a network." }
+type: toggle
+changes:
+  - service: { name: CscService, applied: disabled, default: manual }
+  - service: { name: PeerDistSvc, applied: disabled, default: manual }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services", "https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration"]

@@ -142,7 +142,7 @@
                                         <ControlTemplate TargetType="GroupItem">
                                             <Expander Style="{StaticResource Collapsible}" AutomationProperties.Name="{Binding Name}">
                                                 <Expander.Header>
-                                                    <TextBlock Style="{StaticResource SectionLabel}" FontSize="12">
+                                                    <TextBlock Style="{StaticResource SectionLabel}" FontSize="13">
                                                         <Run Text="{Binding Name, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding ItemCount, Mode=OneWay}"/>
                                                     </TextBlock>
                                                 </Expander.Header>

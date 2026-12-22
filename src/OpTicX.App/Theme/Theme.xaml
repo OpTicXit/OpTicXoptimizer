@@ -113,34 +113,45 @@
     <!-- Catalog card: icon, name, what it does, switch and tags; open, it takes the full row with what you gain and lose. -->
     <DataTemplate x:Key="TweakCardTemplate" DataType="{x:Type vm:TweakRowViewModel}">
         <Grid Background="Transparent" ctl:Fx.Lift="True">
-        <Border Style="{StaticResource HoverCard}" Padding="16,14">
+        <Border Style="{StaticResource HoverCard}" Padding="20,18">
             <DockPanel>
+                <!-- No icon: the group header already has it, and the name gets the whole width. -->
                 <Grid DockPanel.Dock="Top">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource IconTile}"><TextBlock Text="{Binding CategoryGlyph}" Style="{StaticResource IconTileGlyph}"/></Border>
-                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                    <CheckBox Grid.Column="2" VerticalAlignment="Top" IsChecked="{Binding IsOn, Mode=OneWay}" Command="{Binding Toggle}"
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" LineHeight="20" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                    <CheckBox Grid.Column="1" VerticalAlignment="Top" IsChecked="{Binding IsOn, Mode=OneWay}" Command="{Binding Toggle}"
                               Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="{Binding Name}" Visibility="{Binding HasSwitch, Converter={StaticResource RowB2V}}"/>
-                    <Button Grid.Column="2" VerticalAlignment="Top" Style="{StaticResource AccentButton}" Content="{DynamicResource Cat.Run}" Command="{Binding Toggle}"
+                    <Button Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource AccentButton}" Content="{DynamicResource Cat.Run}" Command="{Binding Toggle}"
                             AutomationProperties.Name="{Binding Name}" Visibility="{Binding IsAction, Converter={StaticResource RowB2V}}"/>
                 </Grid>
-                <DockPanel DockPanel.Dock="Bottom" Margin="46,10,0,0">
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
                     <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ExpandToggle}" IsChecked="{Binding IsExpanded}" VerticalAlignment="Bottom"
                                   AutomationProperties.Name="{DynamicResource Cat.Details}" AutomationProperties.HelpText="{Binding Name}" ToolTip="{DynamicResource Cat.Details}">
-                        <TextBlock Text="{DynamicResource Cat.MoreInfo}" FontSize="12" Foreground="{StaticResource AccentBrush}"/>
+                        <TextBlock Text="{DynamicResource Cat.MoreInfo}" FontSize="13" Foreground="{StaticResource AccentBrush}"/>
                     </ToggleButton>
                     <WrapPanel>
                         <ctl:RiskBadge Risk="{Binding Risk}" Margin="0,0,6,4"/>
-                        <ctl:StatusTag Status="{Binding Status}" Margin="0,0,6,4" Visibility="{Binding HasSwitch, Converter={StaticResource RowB2V}}"/>
-                        <Border Style="{StaticResource Tag}" Visibility="{Binding Heat, Converter={StaticResource RowB2V}}"><TextBlock FontSize="11" Text="{DynamicResource Cat.TagHeat}" Foreground="{StaticResource WarnBrush}"/></Border>
-                        <Border Style="{StaticResource Tag}" Visibility="{Binding NeedsRestart, Converter={StaticResource RowB2V}}"><TextBlock FontSize="11" Text="{DynamicResource Cat.TagRestart}"/></Border>
-                        <Border Style="{StaticResource Tag}" Visibility="{Binding IsInfo, Converter={StaticResource RowB2V}}"><TextBlock FontSize="11" Text="{DynamicResource Cat.TagInfo}"/></Border>
-                        <Border Style="{StaticResource Tag}" Visibility="{Binding IsExperimental, Converter={StaticResource RowB2V}}"><TextBlock FontSize="11" Text="{DynamicResource Cat.TagExperimental}" Foreground="{StaticResource WarnBrush}"/></Border>
-                        <Border Style="{StaticResource Tag}" Visibility="{Binding IsNew, Converter={StaticResource RowB2V}}"><TextBlock FontSize="11" Text="{DynamicResource Nav.New}" Foreground="{StaticResource AccentBrush}"/></Border>
+                        <!-- On and off are already said by the switch: only the other states get a tag. -->
+                        <ctl:StatusTag Status="{Binding Status}" Margin="0,0,6,4">
+                            <ctl:StatusTag.Style>
+                                <Style TargetType="ctl:StatusTag" BasedOn="{StaticResource {x:Type ctl:StatusTag}}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasSwitch}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                        <DataTrigger Binding="{Binding Status}" Value="Applied"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                        <DataTrigger Binding="{Binding Status}" Value="NotApplied"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ctl:StatusTag.Style>
+                        </ctl:StatusTag>
+                        <Border Style="{StaticResource Tag}" Visibility="{Binding Heat, Converter={StaticResource RowB2V}}"><TextBlock FontSize="12" Text="{DynamicResource Cat.TagHeat}" Foreground="{StaticResource WarnBrush}"/></Border>
+                        <Border Style="{StaticResource Tag}" Visibility="{Binding NeedsRestart, Converter={StaticResource RowB2V}}"><TextBlock FontSize="12" Text="{DynamicResource Cat.TagRestart}"/></Border>
+                        <Border Style="{StaticResource Tag}" Visibility="{Binding IsInfo, Converter={StaticResource RowB2V}}"><TextBlock FontSize="12" Text="{DynamicResource Cat.TagInfo}"/></Border>
+                        <Border Style="{StaticResource Tag}" Visibility="{Binding IsExperimental, Converter={StaticResource RowB2V}}"><TextBlock FontSize="12" Text="{DynamicResource Cat.TagExperimental}" Foreground="{StaticResource WarnBrush}"/></Border>
+                        <Border Style="{StaticResource Tag}" Visibility="{Binding IsNew, Converter={StaticResource RowB2V}}"><TextBlock FontSize="12" Text="{DynamicResource Nav.New}" Foreground="{StaticResource AccentBrush}"/></Border>
                     </WrapPanel>
                 </DockPanel>
-                <StackPanel Margin="46,2,0,0">
-                    <TextBlock Text="{Binding Does}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" MaxHeight="50" TextWrapping="Wrap" TextTrimming="CharacterEllipsis">
+                <StackPanel Margin="0,8,0,0">
+                    <TextBlock Text="{Binding Does}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" LineHeight="19" MaxHeight="58" TextWrapping="Wrap" TextTrimming="CharacterEllipsis">
                         <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Style.Triggers><DataTrigger Binding="{Binding IsExpanded}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
                     </TextBlock>
                     <TextBlock Style="{StaticResource ReasonText}" Text="{Binding ReasonLine}"/>
@@ -169,6 +180,7 @@
         </Border>
         </Grid>
     </DataTemplate>
+    <DataTemplate x:Key="DeferredCardTemplate"><ctl:DeferredCard Card="{StaticResource TweakCardTemplate}"/></DataTemplate>
     <DataTemplate x:Key="TweakRowTemplate" DataType="{x:Type vm:TweakRowViewModel}">
         <Border Padding="16,12" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="0,1,0,0" Margin="0,-1,0,0">
             <StackPanel>
@@ -182,10 +194,10 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"/>
-                        <TextBlock Text="{Binding Does}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding Does}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                         <ToggleButton Style="{StaticResource ExpandToggle}" IsChecked="{Binding IsExpanded}" HorizontalAlignment="Left" Margin="0,4,0,0"
                                       AutomationProperties.Name="{DynamicResource Cat.Details}" AutomationProperties.HelpText="{Binding Name}" ToolTip="{DynamicResource Cat.Details}">
-                            <TextBlock Text="{DynamicResource Cat.MoreInfo}" FontSize="12" Foreground="{StaticResource AccentBrush}"/>
+                            <TextBlock Text="{DynamicResource Cat.MoreInfo}" FontSize="13" Foreground="{StaticResource AccentBrush}"/>
                         </ToggleButton>
                     </StackPanel>
                     <ctl:StatusTag Grid.Column="2" Status="{Binding Status}" VerticalAlignment="Center" Margin="0,0,8,0"/>

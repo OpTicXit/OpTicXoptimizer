@@ -1,0 +1,16 @@
+id: font-download-off
+group: font-download-off
+since: "0.9.10"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "No descargar fuentes de Internet", en: "Don't download fonts from the internet" }
+does:     { es: "Windows usa solo las fuentes instaladas y no consulta el catálogo de fuentes de Microsoft. Necesita reiniciar.", en: "Windows uses only installed fonts and doesn't check Microsoft's font catalog. Needs a restart." }
+benefit:  { es: "Una conexión de fondo menos.", en: "One less background connection." }
+tradeoff: { es: "Un documento con una fuente que no tienes se verá con otra parecida.", en: "A document with a font you don't have will show with a similar one." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', name: EnableFontProviders, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration", "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"]

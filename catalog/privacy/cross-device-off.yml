@@ -1,0 +1,16 @@
+id: cross-device-off
+group: cross-device-off
+since: "0.9.10"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar seguir en otro dispositivo", en: "Turn off continue on another device" }
+does:     { es: "Este PC deja de anunciarse a tus otros equipos para continuar una página o una app en ellos.", en: "This PC stops announcing itself to your other devices to continue a page or an app there." }
+benefit:  { es: "Menos conexiones de fondo con la nube.", en: "Fewer background connections to the cloud." }
+tradeoff: { es: "El uso compartido en proximidad y algunas funciones de Enlace Móvil pueden dejar de ir.", en: "Nearby sharing and some Phone Link features may stop working." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', name: EnableCdp, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration"]

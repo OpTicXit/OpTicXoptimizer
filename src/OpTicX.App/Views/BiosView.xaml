@@ -51,7 +51,7 @@
                         <TextBlock Grid.Row="4" Style="{StaticResource InfoLabel}" Text="{DynamicResource Bios.SecureBoot}"/>
                         <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource InfoValue}" Text="{Binding SecureBoot}"/>
                     </Grid>
-                    <TextBlock Text="{Binding ListText}" Style="{StaticResource Para}" FontSize="12" Margin="0,10,0,0"/>
+                    <TextBlock Text="{Binding ListText}" Style="{StaticResource Para}" FontSize="13" Margin="0,10,0,0"/>
                 </StackPanel>
                 </Grid>
             </Border>
@@ -60,8 +60,8 @@
                 <StackPanel>
                     <Border Padding="0,6,0,0">
                         <StackPanel>
-                            <TextBlock Text="{DynamicResource Bios.Items.Title}" Style="{StaticResource SectionLabel}" FontSize="12"/>
-                            <TextBlock Text="{DynamicResource Bios.Items.Hint}" Style="{StaticResource Para}" FontSize="12"/>
+                            <TextBlock Text="{DynamicResource Bios.Items.Title}" Style="{StaticResource SectionLabel}" FontSize="13"/>
+                            <TextBlock Text="{DynamicResource Bios.Items.Hint}" Style="{StaticResource Para}" FontSize="13"/>
                         </StackPanel>
                     </Border>
                     <WrapPanel Margin="0,12,0,4">
@@ -106,7 +106,7 @@
                                             <Grid DockPanel.Dock="Right" VerticalAlignment="Center">
                                                 <Border CornerRadius="10" Background="{Binding Foreground, ElementName=StateLabel}" Opacity="0.14"/>
                                                 <Border CornerRadius="10" BorderThickness="1" BorderBrush="{Binding Foreground, ElementName=StateLabel}" Opacity="0.3"/>
-                                                <TextBlock x:Name="StateLabel" Text="{Binding StateText}" FontSize="11" FontWeight="SemiBold" Margin="10,2,10,3">
+                                                <TextBlock x:Name="StateLabel" Text="{Binding StateText}" FontSize="12" FontWeight="SemiBold" Margin="10,2,10,3">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
                                                             <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
@@ -131,7 +131,7 @@
                                             </Button>
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"/>
-                                                <TextBlock Text="{DynamicResource Bios.HighRisk}" Foreground="{StaticResource State.Error}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"
+                                                <TextBlock Text="{DynamicResource Bios.HighRisk}" Foreground="{StaticResource State.Error}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"
                                                            Visibility="{Binding IsHighRisk, Converter={StaticResource RowB2V}}"/>
                                             </StackPanel>
                                         </DockPanel>
@@ -145,12 +145,12 @@
                                             <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource Para}"><Style.Triggers><DataTrigger Binding="{Binding Cons}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
                                             <Run Text="{DynamicResource Bios.Cons}" FontWeight="SemiBold"/> <Run Text="{Binding Cons, Mode=OneWay}"/>
                                         </TextBlock>
-                                        <TextBlock Text="{Binding Found}" Style="{StaticResource Para}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"
+                                        <TextBlock Text="{Binding Found}" Style="{StaticResource Para}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"
                                                    Visibility="{Binding HasFound, Converter={StaticResource RowB2V}}"/>
-                                        <TextBlock Style="{StaticResource Para}" FontSize="12">
+                                        <TextBlock Style="{StaticResource Para}" FontSize="13">
                                             <Run Text="{DynamicResource Bios.Where}" FontWeight="SemiBold"/> <Run Text="{Binding Where, Mode=OneWay}"/>
                                         </TextBlock>
-                                        <TextBlock TextWrapping="Wrap" FontSize="12">
+                                        <TextBlock TextWrapping="Wrap" FontSize="13">
                                             <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource Para}"><Style.Triggers><DataTrigger Binding="{Binding Back}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
                                             <Run Text="{DynamicResource Bios.Back}" FontWeight="SemiBold"/> <Run Text="{Binding Back, Mode=OneWay}"/>
                                         </TextBlock>

@@ -1,152 +1,118 @@
-<Window x:Class="OpTicX.App.Views.IntroWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="OpTicXoptimizer" Width="620" Height="280"
-        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
-        WindowStartupLocation="CenterScreen" ShowInTaskbar="False" Topmost="True">
-    <!-- Intro: the brand logo (geometry from Theme/Brand.xaml) assembles piece by piece. ~1.7 s; a click or a key skips it. -->
-    <Window.Resources>
-        <ResourceDictionary>
-        <!-- Merged here so the window also works without the app's resources (tests). -->
-        <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/OpTicXoptimizer;component/Theme/Brand.xaml"/></ResourceDictionary.MergedDictionaries>
-        <!-- Close to cubic-bezier(0.16, 1, 0.3, 1). -->
-        <ExponentialEase x:Key="Out" EasingMode="EaseOut" Exponent="6"/>
-        <Storyboard x:Key="Play">
-            <!-- Panel: fade in and a slight zoom. -->
-            <DoubleAnimation Storyboard.TargetName="Panel" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.35" EasingFunction="{StaticResource Out}"/>
-            <DoubleAnimation Storyboard.TargetName="PanelScale" Storyboard.TargetProperty="ScaleX" From="0.96" To="1" Duration="0:0:0.45" EasingFunction="{StaticResource Out}"/>
-            <DoubleAnimation Storyboard.TargetName="PanelScale" Storyboard.TargetProperty="ScaleY" From="0.96" To="1" Duration="0:0:0.45" EasingFunction="{StaticResource Out}"/>
-            <!-- The four facets fly in from their own side, one after another. -->
-            <DoubleAnimation Storyboard.TargetName="FacetTop" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.10" Duration="0:0:0.25"/>
-            <DoubleAnimation Storyboard.TargetName="TopMove" Storyboard.TargetProperty="Y" From="-60" To="0" BeginTime="0:0:0.10" Duration="0:0:0.45"><DoubleAnimation.EasingFunction><ExponentialEase EasingMode="EaseOut" Exponent="6"/></DoubleAnimation.EasingFunction></DoubleAnimation>
-            <DoubleAnimation Storyboard.TargetName="FacetRight" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.17" Duration="0:0:0.25"/>
-            <DoubleAnimation Storyboard.TargetName="RightMove" Storyboard.TargetProperty="X" From="60" To="0" BeginTime="0:0:0.17" Duration="0:0:0.45"><DoubleAnimation.EasingFunction><ExponentialEase EasingMode="EaseOut" Exponent="6"/></DoubleAnimation.EasingFunction></DoubleAnimation>
-            <DoubleAnimation Storyboard.TargetName="FacetBottom" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.24" Duration="0:0:0.25"/>
-            <DoubleAnimation Storyboard.TargetName="BottomMove" Storyboard.TargetProperty="Y" From="60" To="0" BeginTime="0:0:0.24" Duration="0:0:0.45"><DoubleAnimation.EasingFunction><ExponentialEase EasingMode="EaseOut" Exponent="6"/></DoubleAnimation.EasingFunction></DoubleAnimation>
-            <DoubleAnimation Storyboard.TargetName="FacetLeft" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.31" Duration="0:0:0.25"/>
-            <DoubleAnimation Storyboard.TargetName="LeftMove" Storyboard.TargetProperty="X" From="-60" To="0" BeginTime="0:0:0.31" Duration="0:0:0.45"><DoubleAnimation.EasingFunction><ExponentialEase EasingMode="EaseOut" Exponent="6"/></DoubleAnimation.EasingFunction></DoubleAnimation>
-            <!-- When the diamond closes: a blue glow flash that settles. -->
-            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity">
-                <LinearDoubleKeyFrame KeyTime="0:0:0.7" Value="0"/>
-                <EasingDoubleKeyFrame KeyTime="0:0:0.85" Value="1" EasingFunction="{StaticResource Out}"/>
-                <EasingDoubleKeyFrame KeyTime="0:0:1.4" Value="0.45" EasingFunction="{StaticResource Out}"/>
-            </DoubleAnimationUsingKeyFrames>
-            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Glow" Storyboard.TargetProperty="BlurRadius">
-                <LinearDoubleKeyFrame KeyTime="0:0:0.7" Value="0"/>
-                <EasingDoubleKeyFrame KeyTime="0:0:0.85" Value="40" EasingFunction="{StaticResource Out}"/>
-                <EasingDoubleKeyFrame KeyTime="0:0:1.4" Value="18" EasingFunction="{StaticResource Out}"/>
-            </DoubleAnimationUsingKeyFrames>
-            <!-- Ambient halo: opens behind the logo as the last piece fits. -->
-            <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.7" Duration="0:0:0.6" EasingFunction="{StaticResource Out}"/>
-            <DoubleAnimation Storyboard.TargetName="HaloScale" Storyboard.TargetProperty="ScaleX" From="0.5" To="1" BeginTime="0:0:0.7" Duration="0:0:0.9" EasingFunction="{StaticResource Out}"/>
-            <DoubleAnimation Storyboard.TargetName="HaloScale" Storyboard.TargetProperty="ScaleY" From="0.5" To="1" BeginTime="0:0:0.7" Duration="0:0:0.9" EasingFunction="{StaticResource Out}"/>
-            <!-- "OpTic" is revealed left to right by moving the edge of its opacity mask. -->
-            <DoubleAnimation Storyboard.TargetName="RevealA" Storyboard.TargetProperty="Offset" From="-0.08" To="1" BeginTime="0:0:0.9" Duration="0:0:0.35" EasingFunction="{StaticResource Out}"/>
-            <DoubleAnimation Storyboard.TargetName="RevealB" Storyboard.TargetProperty="Offset" From="0" To="1.08" BeginTime="0:0:0.9" Duration="0:0:0.35" EasingFunction="{StaticResource Out}"/>
-            <!-- The blue X lands last, with a small bounce. -->
-            <DoubleAnimation Storyboard.TargetName="LetterX" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:1.15" Duration="0:0:0.15"/>
-            <DoubleAnimation Storyboard.TargetName="XScale" Storyboard.TargetProperty="ScaleX" From="0.3" To="1" BeginTime="0:0:1.15" Duration="0:0:0.4"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.7"/></DoubleAnimation.EasingFunction></DoubleAnimation>
-            <DoubleAnimation Storyboard.TargetName="XScale" Storyboard.TargetProperty="ScaleY" From="0.3" To="1" BeginTime="0:0:1.15" Duration="0:0:0.4"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.7"/></DoubleAnimation.EasingFunction></DoubleAnimation>
-            <!-- One thin flash of light across the panel. -->
-            <DoubleAnimation Storyboard.TargetName="SweepMove" Storyboard.TargetProperty="X" From="-200" To="700" BeginTime="0:0:1.35" Duration="0:0:0.35"><DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
-        </Storyboard>
-        <!-- Loading spinner: turns until the intro closes, so a slow start never looks like a hang. -->
-        <Storyboard x:Key="Spin">
-            <DoubleAnimation Storyboard.TargetName="SpinTurn" Storyboard.TargetProperty="Angle" From="0" To="360" Duration="0:0:0.9" RepeatBehavior="Forever"/>
-        </Storyboard>
-        </ResourceDictionary>
-    </Window.Resources>
-
-    <Border x:Name="Panel" Margin="30" CornerRadius="16" BorderThickness="1" BorderBrush="#33FFFFFF" ClipToBounds="True" Opacity="0" RenderTransformOrigin="0.5,0.5">
-        <Border.RenderTransform><ScaleTransform x:Name="PanelScale" ScaleX="0.96" ScaleY="0.96"/></Border.RenderTransform>
-        <Border.Background>
-            <RadialGradientBrush Center="0.35,0.5" GradientOrigin="0.35,0.5" RadiusX="0.8" RadiusY="1.2">
-                <GradientStop Color="#1A1840" Offset="0"/>
-                <GradientStop Color="#08090E" Offset="1"/>
-            </RadialGradientBrush>
-        </Border.Background>
-        <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="0" Opacity="0.6" Color="#000000"/></Border.Effect>
-        <Grid>
-            <Ellipse x:Name="Halo" Width="420" Height="420" Margin="-98,-100,0,-100" HorizontalAlignment="Left" VerticalAlignment="Center" Opacity="0" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
-                <Ellipse.RenderTransform><ScaleTransform x:Name="HaloScale" ScaleX="0.5" ScaleY="0.5"/></Ellipse.RenderTransform>
-                <Ellipse.Fill>
-                    <RadialGradientBrush>
-                        <GradientStop Color="#738B5CF6" Offset="0"/><GradientStop Color="#2E06B6D4" Offset="0.45"/><GradientStop Color="#0006B6D4" Offset="1"/>
-                    </RadialGradientBrush>
-                </Ellipse.Fill>
-            </Ellipse>
-            <Viewbox Width="420" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <!-- Same layout as Brand.LogoDarkDrawing: box 600x130, isotype x1.2 at (0,5), letters at (140,5). -->
-                <Canvas Width="600" Height="130">
-                    <Canvas Canvas.Top="5">
-                        <Canvas.RenderTransform><ScaleTransform ScaleX="1.2" ScaleY="1.2"/></Canvas.RenderTransform>
-                        <Canvas.Effect><DropShadowEffect x:Name="Glow" Color="#168BFF" ShadowDepth="0" BlurRadius="0" Opacity="0"/></Canvas.Effect>
-                        <Canvas x:Name="FacetTop" Opacity="0">
-                            <Canvas.RenderTransform><TranslateTransform x:Name="TopMove" Y="-60"/></Canvas.RenderTransform>
-                            <Path Fill="#08C9F5" Data="{StaticResource Brand.FacetTop}"/>
-                            <Path Fill="#33FFFFFF" Data="M50,3.5 L71.5,25 L28.5,25 Z"/>
-                            <Path Fill="#26000000" Data="M28.5,25 L71.5,25 L50,46.5 Z"/>
-                        </Canvas>
-                        <Canvas x:Name="FacetRight" Opacity="0">
-                            <Canvas.RenderTransform><TranslateTransform x:Name="RightMove" X="60"/></Canvas.RenderTransform>
-                            <Path Fill="#168BFF" Data="{StaticResource Brand.FacetRight}"/>
-                            <Path Fill="#33FFFFFF" Data="M75,28.5 L96.5,50 L53.5,50 Z"/>
-                            <Path Fill="#26000000" Data="M53.5,50 L96.5,50 L75,71.5 Z"/>
-                        </Canvas>
-                        <Canvas x:Name="FacetBottom" Opacity="0">
-                            <Canvas.RenderTransform><TranslateTransform x:Name="BottomMove" Y="60"/></Canvas.RenderTransform>
-                            <Path Fill="#7655F7" Data="{StaticResource Brand.FacetBottom}"/>
-                            <Path Fill="#33FFFFFF" Data="M50,53.5 L71.5,75 L28.5,75 Z"/>
-                            <Path Fill="#26000000" Data="M28.5,75 L71.5,75 L50,96.5 Z"/>
-                        </Canvas>
-                        <Canvas x:Name="FacetLeft" Opacity="0">
-                            <Canvas.RenderTransform><TranslateTransform x:Name="LeftMove" X="-60"/></Canvas.RenderTransform>
-                            <Path Fill="#1F5FE0" Data="{StaticResource Brand.FacetLeft}"/>
-                            <Path Fill="#33FFFFFF" Data="M25,28.5 L46.5,50 L3.5,50 Z"/>
-                            <Path Fill="#26000000" Data="M3.5,50 L46.5,50 L25,71.5 Z"/>
-                        </Canvas>
-                    </Canvas>
-                    <Path Canvas.Left="140" Canvas.Top="5" Data="{StaticResource Brand.Letters}" Stroke="#EAF0FF" StrokeThickness="10" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round">
-                        <Path.OpacityMask>
-                            <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
-                                <GradientStop x:Name="RevealA" Color="Black" Offset="-0.08"/>
-                                <GradientStop x:Name="RevealB" Color="Transparent" Offset="0"/>
-                            </LinearGradientBrush>
-                        </Path.OpacityMask>
-                    </Path>
-                    <Path x:Name="LetterX" Canvas.Left="140" Canvas.Top="5" Data="{StaticResource Brand.LetterX}" Stroke="{StaticResource Brand.LogoGradient}" StrokeThickness="10" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0">
-                        <Path.RenderTransform><ScaleTransform x:Name="XScale" CenterX="407" CenterY="52.5" ScaleX="0.3" ScaleY="0.3"/></Path.RenderTransform>
-                    </Path>
-                </Canvas>
-            </Viewbox>
-            <Ellipse Width="24" Height="24" Margin="0,0,16,14" HorizontalAlignment="Right" VerticalAlignment="Bottom" StrokeThickness="3" Stroke="#1FFFFFFF"/>
-            <Ellipse Width="24" Height="24" Margin="0,0,16,14" HorizontalAlignment="Right" VerticalAlignment="Bottom" StrokeThickness="3"
-                     StrokeDashArray="7 13" StrokeDashCap="Round" RenderTransformOrigin="0.5,0.5" AutomationProperties.Name="Cargando / Loading">
-                <Ellipse.Stroke>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#08C9F5" Offset="0"/>
-                        <GradientStop Color="#7655F7" Offset="1"/>
-                    </LinearGradientBrush>
-                </Ellipse.Stroke>
-                <Ellipse.RenderTransform><RotateTransform x:Name="SpinTurn"/></Ellipse.RenderTransform>
-            </Ellipse>
-            <Rectangle Width="90" HorizontalAlignment="Left" IsHitTestVisible="False">
-                <Rectangle.RenderTransform>
-                    <TransformGroup>
-                        <SkewTransform AngleX="-20"/>
-                        <TranslateTransform x:Name="SweepMove" X="-200"/>
-                    </TransformGroup>
-                </Rectangle.RenderTransform>
-                <Rectangle.Fill>
-                    <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
-                        <GradientStop Color="#00FFFFFF" Offset="0"/>
-                        <GradientStop Color="#1AC4B5FD" Offset="0.4"/>
-                        <GradientStop Color="#8CFFFFFF" Offset="0.5"/>
-                        <GradientStop Color="#1A67E8F9" Offset="0.6"/>
-                        <GradientStop Color="#00FFFFFF" Offset="1"/>
-                    </LinearGradientBrush>
-                </Rectangle.Fill>
-            </Rectangle>
-        </Grid>
-    </Border>
-</Window>
+<Window x:Class="OpTicX.App.Views.IntroWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="OpTicXoptimizer" Width="620" Height="280"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" ShowInTaskbar="False" Topmost="True">
+    <!-- Intro: the brand mark (geometry from Theme/Brand.xaml) opens from a point and the name writes itself. ~1.4 s; a click or a key skips it.
+         No blur or shadow effects: a see-through window is drawn by the processor, and this must run smoothly on a slow one. -->
+    <Window.Resources>
+        <ResourceDictionary>
+        <!-- Merged here so the window also works without the app's resources (tests). -->
+        <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/OpTicXoptimizer;component/Theme/Brand.xaml"/></ResourceDictionary.MergedDictionaries>
+        <!-- Close to cubic-bezier(0.16, 1, 0.3, 1). -->
+        <ExponentialEase x:Key="Out" EasingMode="EaseOut" Exponent="6"/>
+        <BackEase x:Key="Bounce" EasingMode="EaseOut" Amplitude="0.6"/>
+        <SineEase x:Key="Ink" EasingMode="EaseInOut"/>
+        <Storyboard x:Key="Play">
+            <DoubleAnimation Storyboard.TargetName="Panel" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0" Duration="0:0:0.25" EasingFunction="{StaticResource Out}"/>
+            <!-- The diamond opens out of a point, turning into place. -->
+            <DoubleAnimation Storyboard.TargetName="Mark" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.05" Duration="0:0:0.2" EasingFunction="{StaticResource Out}"/>
+            <DoubleAnimation Storyboard.TargetName="MarkTurn" Storyboard.TargetProperty="Angle" From="-135" To="0" BeginTime="0:0:0.05" Duration="0:0:0.7" EasingFunction="{StaticResource Out}"/>
+            <DoubleAnimation Storyboard.TargetName="MarkScale" Storyboard.TargetProperty="ScaleX" From="0.15" To="1" BeginTime="0:0:0.05" Duration="0:0:0.7" EasingFunction="{StaticResource Out}"/>
+            <DoubleAnimation Storyboard.TargetName="MarkScale" Storyboard.TargetProperty="ScaleY" From="0.15" To="1" BeginTime="0:0:0.05" Duration="0:0:0.7" EasingFunction="{StaticResource Out}"/>
+            <DoubleAnimation Storyboard.TargetName="TopMove" Storyboard.TargetProperty="Y" From="21.5" To="0" BeginTime="0:0:0.25" Duration="0:0:0.55" EasingFunction="{StaticResource Bounce}"/>
+            <DoubleAnimation Storyboard.TargetName="RightMove" Storyboard.TargetProperty="X" From="-21.5" To="0" BeginTime="0:0:0.25" Duration="0:0:0.55" EasingFunction="{StaticResource Bounce}"/>
+            <DoubleAnimation Storyboard.TargetName="BottomMove" Storyboard.TargetProperty="Y" From="-21.5" To="0" BeginTime="0:0:0.25" Duration="0:0:0.55" EasingFunction="{StaticResource Bounce}"/>
+            <DoubleAnimation Storyboard.TargetName="LeftMove" Storyboard.TargetProperty="X" From="21.5" To="0" BeginTime="0:0:0.25" Duration="0:0:0.55" EasingFunction="{StaticResource Bounce}"/>
+            <!-- As it locks, a ring of light runs outwards and the glow behind stays. -->
+            <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.35" Duration="0:0:0.5" EasingFunction="{StaticResource Out}"/>
+            <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" From="0.9" To="0" BeginTime="0:0:0.5" Duration="0:0:0.6"/>
+            <DoubleAnimation Storyboard.TargetName="RingScale" Storyboard.TargetProperty="ScaleX" From="0.45" To="1.7" BeginTime="0:0:0.5" Duration="0:0:0.6" EasingFunction="{StaticResource Out}"/>
+            <DoubleAnimation Storyboard.TargetName="RingScale" Storyboard.TargetProperty="ScaleY" From="0.45" To="1.7" BeginTime="0:0:0.5" Duration="0:0:0.6" EasingFunction="{StaticResource Out}"/>
+            <!-- The name writes itself; the X strikes last. -->
+            <DoubleAnimation Storyboard.TargetName="Letters" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.45" Duration="0:0:0.05"/>
+            <DoubleAnimation Storyboard.TargetName="Letters" Storyboard.TargetProperty="StrokeDashOffset" From="40" To="0" BeginTime="0:0:0.45" Duration="0:0:0.8" EasingFunction="{StaticResource Ink}"/>
+            <DoubleAnimation Storyboard.TargetName="LetterX" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.95" Duration="0:0:0.05"/>
+            <DoubleAnimation Storyboard.TargetName="LetterX" Storyboard.TargetProperty="StrokeDashOffset" From="40" To="0" BeginTime="0:0:0.95" Duration="0:0:0.45" EasingFunction="{StaticResource Out}"/>
+            <DoubleAnimation Storyboard.TargetName="Track" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.5" Duration="0:0:0.4" EasingFunction="{StaticResource Out}"/>
+        </Storyboard>
+        <!-- Moves until the intro closes, so a slow start never looks like a hang. Half the frames: it may run while the processor is busy. -->
+        <Storyboard x:Key="Spin" Timeline.DesiredFrameRate="30">
+            <DoubleAnimation Storyboard.TargetName="Run" Storyboard.TargetProperty="X" From="-160" To="420" Duration="0:0:1.2" RepeatBehavior="Forever"><DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+        </Storyboard>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Border x:Name="Panel" Margin="30" CornerRadius="20" BorderThickness="1" BorderBrush="#3D8B5CF6" Opacity="0">
+        <Border.Background>
+            <RadialGradientBrush Center="0.25,0.4" GradientOrigin="0.25,0.4" RadiusX="0.9" RadiusY="1.3">
+                <GradientStop Color="#1D1A46" Offset="0"/>
+                <GradientStop Color="#07070D" Offset="1"/>
+            </RadialGradientBrush>
+        </Border.Background>
+        <Grid>
+            <Viewbox Width="430" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,16">
+                <!-- Same layout as Brand.LogoDarkDrawing: box 600x130, isotype x1.2 at (0,5), letters at (140,5). -->
+                <Canvas Width="600" Height="130">
+                    <Ellipse x:Name="Halo" Canvas.Left="-60" Canvas.Top="-55" Width="240" Height="240" Opacity="0">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#8C8B5CF6" Offset="0"/><GradientStop Color="#3306B6D4" Offset="0.5"/><GradientStop Color="#0006B6D4" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Ellipse x:Name="Ring" Width="120" Height="120" Canvas.Top="5" Stroke="#08C9F5" StrokeThickness="2" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                        <Ellipse.RenderTransform><ScaleTransform x:Name="RingScale"/></Ellipse.RenderTransform>
+                    </Ellipse>
+                    <Canvas x:Name="Mark" Canvas.Top="5" Opacity="0">
+                        <Canvas.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform x:Name="MarkScale" CenterX="50" CenterY="50"/>
+                                <RotateTransform x:Name="MarkTurn" CenterX="50" CenterY="50"/>
+                                <ScaleTransform ScaleX="1.2" ScaleY="1.2"/>
+                            </TransformGroup>
+                        </Canvas.RenderTransform>
+                        <Canvas>
+                            <Canvas.RenderTransform><TranslateTransform x:Name="TopMove" Y="0"/></Canvas.RenderTransform>
+                            <Path Fill="#08C9F5" Data="{StaticResource Brand.FacetTop}"/>
+                            <Path Fill="#33FFFFFF" Data="M50,3.5 L71.5,25 L28.5,25 Z"/>
+                            <Path Fill="#26000000" Data="M28.5,25 L71.5,25 L50,46.5 Z"/>
+                        </Canvas>
+                        <Canvas>
+                            <Canvas.RenderTransform><TranslateTransform x:Name="RightMove" X="0"/></Canvas.RenderTransform>
+                            <Path Fill="#168BFF" Data="{StaticResource Brand.FacetRight}"/>
+                            <Path Fill="#33FFFFFF" Data="M75,28.5 L96.5,50 L53.5,50 Z"/>
+                            <Path Fill="#26000000" Data="M53.5,50 L96.5,50 L75,71.5 Z"/>
+                        </Canvas>
+                        <Canvas>
+                            <Canvas.RenderTransform><TranslateTransform x:Name="BottomMove" Y="0"/></Canvas.RenderTransform>
+                            <Path Fill="#7655F7" Data="{StaticResource Brand.FacetBottom}"/>
+                            <Path Fill="#33FFFFFF" Data="M50,53.5 L71.5,75 L28.5,75 Z"/>
+                            <Path Fill="#26000000" Data="M28.5,75 L71.5,75 L50,96.5 Z"/>
+                        </Canvas>
+                        <Canvas>
+                            <Canvas.RenderTransform><TranslateTransform x:Name="LeftMove" X="0"/></Canvas.RenderTransform>
+                            <Path Fill="#1F5FE0" Data="{StaticResource Brand.FacetLeft}"/>
+                            <Path Fill="#33FFFFFF" Data="M25,28.5 L46.5,50 L3.5,50 Z"/>
+                            <Path Fill="#26000000" Data="M3.5,50 L46.5,50 L25,71.5 Z"/>
+                        </Canvas>
+                    </Canvas>
+                    <!-- The dash is longer than any letter: sliding it draws the stroke. -->
+                    <Path x:Name="Letters" Canvas.Left="140" Canvas.Top="5" Data="{StaticResource Brand.Letters}" Stroke="#EAF0FF" StrokeThickness="10" StrokeDashArray="40 40" StrokeDashCap="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Opacity="0"/>
+                    <Path x:Name="LetterX" Canvas.Left="140" Canvas.Top="5" Data="{StaticResource Brand.LetterX}" Stroke="{StaticResource Brand.LogoGradient}" StrokeThickness="10" StrokeDashArray="40 40" StrokeDashCap="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0"/>
+                </Canvas>
+            </Viewbox>
+            <Border x:Name="Track" Width="420" Height="3" Margin="0,0,0,26" VerticalAlignment="Bottom" Background="#1FFFFFFF" CornerRadius="1.5" ClipToBounds="True" Opacity="0" AutomationProperties.Name="Cargando / Loading">
+                <Rectangle Width="160" HorizontalAlignment="Left">
+                    <Rectangle.RenderTransform><TranslateTransform x:Name="Run" X="-160"/></Rectangle.RenderTransform>
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                            <GradientStop Color="#007655F7" Offset="0"/><GradientStop Color="#7655F7" Offset="0.45"/><GradientStop Color="#08C9F5" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

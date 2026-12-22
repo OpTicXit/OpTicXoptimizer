@@ -1,0 +1,16 @@
+id: wifi-hotspots-off
+group: wifi-hotspots-off
+since: "0.9.10"
+category: network
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "No conectar a redes Wi-Fi sugeridas", en: "Don't join suggested Wi-Fi networks" }
+does:     { es: "Impide que Windows se conecte por su cuenta a redes Wi-Fi abiertas que Microsoft sugiere.", en: "Stops Windows from joining open Wi-Fi networks suggested by Microsoft on its own." }
+benefit:  { es: "Más privacidad y ninguna conexión que no hayas elegido.", en: "More privacy and no connection you didn't choose." }
+tradeoff: { es: "Tendrás que elegir a mano las redes abiertas.", en: "You have to pick open networks by hand." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Microsoft\WcmSvc\wifinetworkmanager\config', name: AutoConnectAllowedOEM, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration", "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"]

@@ -1,0 +1,16 @@
+id: wireless-display-off
+group: wireless-display-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar las pantallas inalámbricas", en: "Turn off wireless displays" }
+does:     { es: "Desactiva el servicio que conecta el PC con pantallas y bases por Wi-Fi (Miracast).", en: "Turns off the service that connects the PC to displays and docks over Wi-Fi (Miracast)." }
+benefit:  { es: "Un servicio menos que Windows pueda arrancar. No da FPS.", en: "One less service Windows may start. It gives no FPS." }
+tradeoff: { es: "No podrás enviar la pantalla a una tele por Miracast.", en: "You can't send the screen to a TV with Miracast." }
+type: toggle
+changes:
+  - service: { name: WFDSConMgrSvc, applied: disabled, default: manual }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services"]

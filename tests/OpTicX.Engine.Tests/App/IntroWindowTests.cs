@@ -21,6 +21,18 @@ public class IntroWindowTests
     [Fact]
     public void Intro_FinishesOnce_AndCloses() => Played.Value?.Throw();
 
+    // On its own thread it ends by itself, and closing it before it was ever shown does not hang.
+    [Fact]
+    public void IntroThread_Ends_AndClosesEarly()
+    {
+        _ = Played.Value;
+        Exception failed = null;
+        var early = new OpTicX.App.Infrastructure.IntroThread(e => failed = e);
+        early.FadeOutAndClose();
+        Assert.True(early.Finished.Wait(8000));
+        Assert.Null(failed);
+    }
+
     // WPF animates nothing once an Application has been shut down, so the tests that create one play this first
     // (whoever comes first runs it; the rest wait for it). The outcome is only judged in the test above.
     internal static readonly Lazy<System.Runtime.ExceptionServices.ExceptionDispatchInfo> Played = new Lazy<System.Runtime.ExceptionServices.ExceptionDispatchInfo>(() =>

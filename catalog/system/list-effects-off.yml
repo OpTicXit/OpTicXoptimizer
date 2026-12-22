@@ -1,0 +1,18 @@
+id: list-effects-off
+group: list-effects-off
+since: "0.9.10"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar efectos del Explorador", en: "Remove File Explorer effects" }
+does:     { es: "Quita el recuadro translúcido al seleccionar, la sombra de los nombres del escritorio y la vista previa del escritorio. Se ve al volver a iniciar sesión.", en: "Removes the see-through selection box, the shadow under desktop names and the desktop peek. Shows after signing in again." }
+benefit:  { es: "Menos dibujo en equipos con gráfica integrada o muy justos.", en: "Less drawing on PCs with integrated or very modest graphics." }
+tradeoff: { es: "Los nombres del escritorio se leen peor sobre un fondo claro.", en: "Desktop names are harder to read on a light wallpaper." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name: ListviewAlphaSelect, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name: ListviewShadow, kind: dword, applied: '0', default: '1' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\DWM', name: EnableAeroPeek, kind: dword, applied: '0', default: '1' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration"]

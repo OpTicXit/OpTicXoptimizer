@@ -1,0 +1,16 @@
+id: app-launch-tracking-off
+group: app-launch-tracking-off
+since: "0.9.10"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "No registrar qué programas usas", en: "Don't record which programs you use" }
+does:     { es: "Windows deja de apuntar los programas y archivos que abres para ordenar menús y sugerencias.", en: "Windows stops noting the programs and files you open to sort menus and suggestions." }
+benefit:  { es: "Más privacidad y algo menos de escritura en disco. No da FPS.", en: "More privacy and slightly less disk writing. It gives no FPS." }
+tradeoff: { es: "Inicio no mostrará tus programas más usados.", en: "Start won't show your most used programs." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer', name: NoInstrumentation, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-startmenu"]

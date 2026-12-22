@@ -1,0 +1,21 @@
+id: file-sharing-off
+group: file-sharing-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: medium
+conditions: [no-work]
+windows: { min: 19045 }
+name:     { es: "Dejar de compartir archivos en la red", en: "Stop sharing files on the network" }
+does:     { es: "Desactiva los servicios que comparten carpetas e impresoras de este PC y lo anuncian a los demás equipos.", en: "Turns off the services that share this PC's folders and printers and announce it to other devices." }
+benefit:  { es: "Menos tráfico y menos puertas abiertas en tu red local. No da FPS.", en: "Less traffic and fewer open doors on your local network. It gives no FPS." }
+tradeoff: { es: "Otros equipos no verán las carpetas ni las impresoras de este PC, y Red no mostrará algunos equipos. Entrar desde aquí a un NAS por su nombre puede fallar.", en: "Other devices won't see this PC's folders or printers, and Network won't show some devices. Opening a NAS by its name from here may fail." }
+type: toggle
+changes:
+  - service: { name: LanmanServer, applied: disabled, default: auto }
+  - service: { name: FDResPub, applied: disabled, default: manual }
+  - service: { name: fdPHost, applied: disabled, default: manual }
+  - service: { name: lltdsvc, applied: disabled, default: manual }
+  - service: { name: lmhosts, applied: disabled, default: manual }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services"]

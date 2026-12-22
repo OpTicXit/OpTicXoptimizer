@@ -28,11 +28,18 @@ namespace OpTicX.App.Controls
             return brush;
         }
 
-        /// <summary>Runs only while one of the app's windows is in front.</summary>
+        static AnimationClock current;
+        static bool following;
+
+        /// <summary>Runs only while one of the app's windows is in front. The clock before this one stops; null = no rainbow any more.</summary>
         public static void FollowFocus(Application app, AnimationClock clock)
         {
-            app.Activated += (s, e) => clock.Controller?.Resume();
-            app.Deactivated += (s, e) => clock.Controller?.Pause();
+            current?.Controller?.Stop();
+            current = clock;
+            if (following) return;
+            following = true;
+            app.Activated += (s, e) => current?.Controller?.Resume();
+            app.Deactivated += (s, e) => current?.Controller?.Pause();
         }
     }
 }

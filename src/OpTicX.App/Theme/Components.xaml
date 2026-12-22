@@ -7,8 +7,8 @@
         <Setter Property="Background" Value="{StaticResource Card.Fill}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Card.Border}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="14"/>
-        <Setter Property="Padding" Value="16"/>
+        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="Padding" Value="20"/>
     </Style>
     <!-- Card inside a list: the border lights up under the mouse; Fx.Lift on its container raises it 2 px. -->
     <Style x:Key="HoverCard" TargetType="Border" BasedOn="{StaticResource Card}">
@@ -25,7 +25,7 @@
         <Setter Property="Focusable" Value="False"/>
         <Setter Property="IsHitTestVisible" Value="False"/>
         <Setter Property="VerticalAlignment" Value="Top"/>
-        <Setter Property="Margin" Value="-17,-17,-17,0"/>
+        <Setter Property="Margin" Value="-21,-21,-21,0"/>
         <Setter Property="Foreground" Value="{StaticResource Accent.Primary}"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -59,7 +59,7 @@
 
     <!-- Small caps label over a group (sidebar sections, card headers). -->
     <Style x:Key="SectionLabel" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="13"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
         <!-- Only Segoe UI has these small caps. -->
@@ -77,17 +77,19 @@
     </Style>
     <Style x:Key="PageTitle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource Font.Title}"/>
-        <Setter Property="FontSize" Value="26"/>
+        <Setter Property="FontSize" Value="30"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
     </Style>
     <Style x:Key="PageSubtitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="LineHeight" Value="21"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
         <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
     </Style>
     <Style x:Key="CardTitle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource Font.Title}"/>
-        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="FontSize" Value="16"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
     </Style>

@@ -1,0 +1,16 @@
+id: remote-app-install-off
+group: remote-app-install-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar la instalación de apps a distancia", en: "Turn off remote app installs" }
+does:     { es: "Desactiva el servicio que instala apps cuando lo pides desde la web de Microsoft Store en otro equipo.", en: "Turns off the service that installs apps when you ask from the Microsoft Store website on another device." }
+benefit:  { es: "Un servicio menos que Windows pueda arrancar. No da FPS.", en: "One less service Windows may start. It gives no FPS." }
+tradeoff: { es: "Las apps de la Store solo se podrán instalar desde este PC.", en: "Store apps can only be installed from this PC." }
+type: toggle
+changes:
+  - service: { name: PushToInstall, applied: disabled, default: manual }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services"]

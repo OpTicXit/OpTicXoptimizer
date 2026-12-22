@@ -198,7 +198,7 @@
                                                 <Ellipse x:Name="Dot" Width="6" Height="6" Canvas.Left="{Binding X2}" Canvas.Top="{Binding Y2}" Margin="-3,-3,0,0" Fill="{StaticResource Text.Secondary}"/>
                                                 <Border x:Name="Badge" Width="22" Height="22" CornerRadius="5" Canvas.Left="{Binding BadgeLeft}" Canvas.Top="{Binding BadgeTop}"
                                                         Background="{StaticResource Bg.Main}" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="1" ToolTip="{Binding Label}">
-                                                    <TextBlock Text="{Binding Number}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Number}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
                                             </Canvas>
                                             <DataTemplate.Triggers>

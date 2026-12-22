@@ -1,0 +1,16 @@
+id: speech-updates-off
+group: speech-updates-off
+since: "0.9.10"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "No actualizar los modelos de voz", en: "Don't update speech models" }
+does:     { es: "Windows deja de descargar versiones nuevas de su reconocimiento y síntesis de voz.", en: "Windows stops downloading new versions of its speech recognition and synthesis." }
+benefit:  { es: "Una descarga de fondo menos si no dictas al PC.", en: "One less background download if you don't dictate to the PC." }
+tradeoff: { es: "El dictado y el Narrador se quedan con la versión que ya tienen.", en: "Dictation and Narrator stay on the version they have." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Speech', name: AllowSpeechModelUpdate, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration", "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"]

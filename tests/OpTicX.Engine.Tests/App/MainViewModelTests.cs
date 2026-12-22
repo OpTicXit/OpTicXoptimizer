@@ -455,9 +455,20 @@ public class MainWindowSmokeTests : System.IDisposable
             var vm = new MainViewModel(() => FakeCtx(dir), loc,
                 liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(new OpTicX.Engine.Tests.Fakes.FakeCounters(), () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => new System.IO.MemoryStream()));
             var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
+            // The intro on its own thread, next to an app with the theme loaded and this thread busy with the window, as at start-up.
+            System.Exception introFailed = null;
+            var intro = new OpTicX.App.Infrastructure.IntroThread(e => introFailed = e);
             w.Show(); w.UpdateLayout();
             Pump();
+            Assert.True(intro.Finished.Wait(8000)); intro.FadeOutAndClose(); System.Threading.Thread.Sleep(400);
+            Assert.True(introFailed == null, introFailed?.ToString());
+            Assert.Same(w, app.MainWindow); // the intro never counts as the app's window
             var buttons = Descend<System.Windows.Controls.Button>(w).ToList();
+            foreach (var g in Descend<OpTicX.App.Controls.NavGroup>(w).ToList()) // the menu opens one group at a time
+            {
+                g.IsOpen = true; w.UpdateLayout(); Pump();
+                buttons = buttons.Union(Descend<System.Windows.Controls.Button>(w)).ToList();
+            }
             var nav = buttons.Where(b => b.CommandParameter is Page).ToList();
             Assert.Equal(27, nav.Count); // every Page has its sidebar row (Home's duplicate tool row is gone)
             foreach (var n in new[] { "Red", "Privacidad", "Servicios", "Debloat", "Programas", "Arreglos", "Monitor en vivo", "BIOS", "Limpieza", "Diagnóstico", "Registro", "Revertir todo", "Plegar o desplegar el menú" })
@@ -488,7 +499,7 @@ public class MainWindowSmokeTests : System.IDisposable
             Assert.Contains(texts, t => t.StartsWith("Explora, administra y aplica"));
             Assert.Contains("n", texts);            // tweak name from the fake catalog
             Assert.Contains(texts, t => t.StartsWith("Se omite"));  // tamper-off row: visible reason
-            Assert.Contains("No aplicada", texts);  // status tag
+            Assert.DoesNotContain(Descend<OpTicX.App.Controls.StatusTag>(w), t => t.IsVisible && Equals(t.Status, RowStatus.NotApplied)); // the switch already says so
             Assert.Contains("Riesgo bajo", texts);  // risk badge
             var names = Descend<System.Windows.Controls.Button>(w).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)).ToList();
             foreach (var n in new[] { "Todas", "Aplicadas", "No aplicadas", "Riesgo alto", "Revertidas", "Error", "Gaming", "Seguridad" })
@@ -553,7 +564,7 @@ public class MainWindowSmokeTests : System.IDisposable
             vm.Navigate.Execute(Page.Settings);
             w.UpdateLayout(); Pump();
             texts = new List<string>(); CollectText(w, texts);
-            foreach (var n in new[] { "Ajustes", "General", "Apariencia", "Aplicación", "Seguridad", "Sistema", "Acerca de OpTicX" }) Assert.Contains(n, texts);
+            foreach (var n in new[] { "Ajustes", "General", "Aplicación", "Seguridad", "Sistema", "Acerca de OpTicX" }) Assert.Contains(n, texts);
             var snames = Descend<System.Windows.Controls.Button>(w).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)).ToList();
             foreach (var n in new[] { "Revertir todo", "Abrir registro", "Español", "English", "Buscar actualizaciones", "Poner este fondo", "Restaurar mi fondo anterior" }) Assert.Contains(n, snames);
             Assert.Contains("Personalización de Windows", texts);
@@ -579,7 +590,22 @@ public class MainWindowSmokeTests : System.IDisposable
             vm.Guide.Skip.Execute(null);
             Assert.False(vm.Guide.IsOpen);
             Assert.True(System.IO.File.Exists(System.IO.Path.Combine(dir, "guide-seen.txt")));
-            w.Close();
+            // Another look without closing the app: a new window over the same data, same page and size, in the new colours.
+            w.Width = 1100; w.Height = 700; w.UpdateLayout(); Pump();
+            var neon = Sta.Load("Theme/Theme.xaml"); OpTicX.App.App.UsePalette(neon, () => Sta.Load("Theme/ColorsNeon.xaml"));
+            app.Resources.MergedDictionaries[0] = neon;
+            var next = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false };
+            next.Follow(w); next.Show(); w.Retire(); next.UpdateLayout(); Pump();
+            Assert.False(w.IsVisible); Assert.True(next.IsVisible);
+            Assert.Equal(new[] { 1100.0, 700.0, -20000.0 }, new[] { next.Width, next.Height, next.Left });
+            Assert.Equal(Page.Settings, vm.CurrentPage);
+            texts = new List<string>(); CollectText(next, texts);
+            Assert.Contains("Personalización de Windows", texts);
+            var ground = ((System.Windows.Media.SolidColorBrush)neon["Bg.Card"]).Color;
+            Assert.Contains(Descend<System.Windows.Controls.Border>(next), b => (b.Background as System.Windows.Media.SolidColorBrush)?.Color == ground);
+            vm.Navigate.Execute(Page.Monitor); next.UpdateLayout(); Pump(); // the retired one no longer listens; the new one turns the page
+            Assert.IsType<MonitorViewModel>(vm.CurrentContent);
+            next.Close();
             Assert.Empty(listener.Msgs);
         }
         finally

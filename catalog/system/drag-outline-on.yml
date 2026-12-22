@@ -1,0 +1,16 @@
+id: drag-outline-on
+group: drag-outline-on
+since: "0.9.10"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Mover ventanas solo con el borde", en: "Move windows as an outline" }
+does:     { es: "Al arrastrar una ventana se ve solo su borde en vez de todo su contenido. Se ve al volver a iniciar sesión.", en: "Dragging a window shows only its outline instead of all its content. Shows after signing in again." }
+benefit:  { es: "Mover ventanas va más suelto en un PC muy justo.", en: "Moving windows feels lighter on a very modest PC." }
+tradeoff: { es: "La ventana no se ve entera mientras la mueves.", en: "You don't see the whole window while you move it." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Control Panel\Desktop', name: DragFullWindows, kind: string, applied: '0', default: '1' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration"]

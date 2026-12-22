@@ -92,6 +92,7 @@ public class ScreenshotRender
             app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Theme.xaml"));
             var themeDict = app.Resources.MergedDictionaries[app.Resources.MergedDictionaries.Count - 1];
             if (System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_THEME") == "light") OpTicX.App.App.UsePalette(themeDict, () => Sta.Load("Theme/ColorsLight.xaml"));
+            if (System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_THEME") == "neon") OpTicX.App.App.UsePalette(themeDict, () => Sta.Load("Theme/ColorsNeon.xaml"));
             if (System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_RAINBOW") == "1") app.Resources["Accent.Cool"] = OpTicX.App.Controls.Rainbow.Create((System.Windows.Media.Color[])app.TryFindResource("Rainbow.Colors"), out _);
             app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Brand.xaml"));
             app.Resources.MergedDictionaries.Add(Sta.Load("Strings/Strings." + lang + ".xaml"));
@@ -118,6 +119,8 @@ public class ScreenshotRender
                 foreach (var ex in Descend<System.Windows.Controls.Expander>(w)) ex.IsExpanded = true;
                 Wait(900);
                 var sizes = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_QUICK") == "1" ? new[] { new[] { 1366, 768 } } : new[] { new[] { 1920, 1080 }, new[] { 1600, 900 }, new[] { 1366, 768 }, new[] { 1024, 640 } };
+                var only = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_WIDTH"); // one size per run: they can go side by side
+                if (only != null) sizes = new[] { new[] { 1920, 1080 }, new[] { 1600, 900 }, new[] { 1366, 768 }, new[] { 1024, 640 } }.Where(x => x[0].ToString() == only).ToArray();
                 foreach (var s in sizes)
                 {
                     w.Width = s[0]; w.Height = s[1]; w.UpdateLayout(); Wait(400);
@@ -177,7 +180,8 @@ public class ScreenshotRender
     {
         public void Start(System.Action<ulong, double> on) { for (var i = 0; i < 9000; i++) { on(10, 40 + i % 90); on(20, i % 700 == 0 ? 1340 : 30); on(30, 12); } }
         public int Stop() => 0;
-        public IReadOnlyList<KeyValuePair<ulong, string>> Drivers() => new[] { new KeyValuePair<ulong, string>(10, "ndis.sys"), new KeyValuePair<ulong, string>(20, "nvlddmkm.sys"), new KeyValuePair<ulong, string>(30, "USBXHCI.SYS") };
+        public int Discarded => 0;
+        public IReadOnlyList<OpTicX.Engine.SystemAccess.LoadedDriver> Drivers() => new[] { new OpTicX.Engine.SystemAccess.LoadedDriver { Start = 10, File = "ndis.sys" }, new OpTicX.Engine.SystemAccess.LoadedDriver { Start = 20, File = "nvlddmkm.sys" }, new OpTicX.Engine.SystemAccess.LoadedDriver { Start = 30, File = "USBXHCI.SYS" } };
     }
     class RichPower : OpTicX.Engine.Power.IPowerSettingsReader
     {
@@ -221,7 +225,7 @@ public class ScreenshotRender
 
     static OpTicX.Engine.Tests.UsbPc UsbSample;
     static bool sayYes;
-    static void FakeTools(OpTicX.Engine.Engine.CliContext c, string dir)
+    internal static void FakeTools(OpTicX.Engine.Engine.CliContext c, string dir)
     {
         // The real texts over an engine that never touches the PC.
         c.Catalog = OpTicX.Engine.Catalog.CatalogLoader.LoadFromDirectory(Path.Combine(RepoRoot(), "catalog"));
@@ -306,7 +310,7 @@ public class ScreenshotRender
             BiosMaker = "American Megatrends Inc.", BiosVersion = "2803", BiosDate = new System.DateTime(2023, 4, 12), Uefi = true, SecureBoot = false, Virtualization = true };
     }
 
-    static string RepoRoot()
+    internal static string RepoRoot()
     {
         var root = new DirectoryInfo(Directory.GetCurrentDirectory());
         while (root != null && !File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;

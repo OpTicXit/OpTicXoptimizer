@@ -837,14 +837,15 @@ namespace OpTicX.App.ViewModels
         protected override IEnumerable<ToolRow> Build()
         {
             if (report == null) { yield return new ToolRow { Id = "how", Title = T("Latency.How"), Note = T("Latency.How.Note") }; foreach (var r in FixRows()) yield return r; yield break; }
-            var worst = report.Drivers.FirstOrDefault();
+            var worst = report.Culprit;
             if (worst == null) { yield return new ToolRow { Id = "verdict", Title = T("Latency.None") }; foreach (var r in FixRows()) yield return r; yield break; }
             var kind = Kind(worst.WorstMs);
             yield return new ToolRow
             {
                 Id = "verdict", Title = kind == ToolState.Good ? T("Latency.Good") : T("Latency.Blame", Name(worst)), Note = kind == ToolState.Good ? T("Latency.Good.Note") : T("Latency.Fix." + worst.Kind),
                 // Once may be chance.
-                State = Ms(worst.WorstMs), StateKind = kind, Warning = report.Lost ? T("Latency.Lost") : kind != ToolState.Good && worst.Long < 3 ? T("Latency.Once") : "", Detail = report.At.ToString("g", CultureInfo.CurrentCulture),
+                State = Ms(worst.WorstMs), StateKind = kind, Warning = report.Interrupted ? T("Latency.Slept") : report.Lost ? T("Latency.Lost") : kind != ToolState.Good && worst.Long < DriverLatency.Few ? T("Latency.Once") : "",
+                Detail = report.At.ToString("g", CultureInfo.CurrentCulture) + (report.Discarded > 0 ? " · " + T("Latency.Discarded", report.Discarded.ToString("N0", CultureInfo.CurrentCulture)) : ""),
             };
             yield return new ToolRow { IsHeader = true, Title = T("Latency.Slowest") };
             foreach (var d in report.Drivers.Take(Shown))
@@ -852,7 +853,7 @@ namespace OpTicX.App.ViewModels
                 {
                     Id = d.File, Title = Name(d), State = Ms(d.WorstMs), StateKind = Kind(d.WorstMs),
                     Note = d.Long == 0 ? "" : T("Latency.Long", d.Long, Ms(DriverLatency.WarnMs)),
-                    Detail = string.Join(", ", new[] { d.File, d.Company }.Where(x => x != "").Concat(new[] { T("Latency.Use", d.Count.ToString("N0", CultureInfo.CurrentCulture), (d.TotalMs / (DriverLatency.RunSeconds * 10)).ToString("0.00", CultureInfo.CurrentCulture)) })),
+                    Detail = string.Join(", ", new[] { d.File, d.Company }.Where(x => x != "").Concat(new[] { T("Latency.Use", d.Count.ToString("N0", CultureInfo.CurrentCulture), (d.TotalMs / (report.Seconds * 10)).ToString("0.00", CultureInfo.CurrentCulture)) })),
                 };
             foreach (var r in FixRows()) yield return r;
         }

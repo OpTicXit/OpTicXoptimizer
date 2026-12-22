@@ -1,0 +1,19 @@
+id: parental-controls-off
+group: parental-controls-off
+since: "0.9.10"
+category: services
+profiles: []
+risk: low
+conditions: [no-work]
+windows: { min: 19045 }
+name:     { es: "Desactivar el control parental", en: "Turn off parental controls" }
+does:     { es: "Desactiva el servicio de control parental y las dos tareas que lo vigilan y sincronizan.", en: "Turns off the parental controls service and the two tasks that watch and sync it." }
+benefit:  { es: "Dos tareas programadas menos. No da FPS.", en: "Two less scheduled tasks. It gives no FPS." }
+tradeoff: { es: "Los límites de Microsoft Family dejan de cumplirse en este PC. No lo uses en el PC de un menor.", en: "Microsoft Family limits stop working on this PC. Don't use it on a child's PC." }
+type: toggle
+changes:
+  - service: { name: WpcMonSvc, applied: disabled, default: manual }
+  - task: { path: '\Microsoft\Windows\Shell\FamilySafetyMonitor', applied: disabled, default: enabled, optional: true }
+  - task: { path: '\Microsoft\Windows\Shell\FamilySafetyRefreshTask', applied: disabled, default: enabled, optional: true }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services", "https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration"]

@@ -51,6 +51,8 @@ namespace OpTicX.App.ViewModels
         // Explanation only: the card shows no switch.
         public bool IsInfo => Tweak.Type == "info";
         public bool HasSwitch => !IsInfo && !IsAction;
+        // One rule for every "applied of total": guides, DNS servers and withdrawn options that are off are not things to apply.
+        public bool Counts => !IsInfo && Category != CatalogViewModel.HiddenCategory && (!IsRetired || IsOn);
         public bool HasUndo => !IsInfo;
         public bool IsNew => Tweak.Since == CatalogViewModel.NewVersion;
         public bool Heat => Tweak.Heat;

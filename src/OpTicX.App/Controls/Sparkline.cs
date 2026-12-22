@@ -30,8 +30,9 @@ namespace OpTicX.App.Controls
             return string.Format(f, p.Count, N(p[p.Count - 1]), N(System.Linq.Enumerable.Min(p)), N(System.Linq.Enumerable.Max(p)));
         });
 
-        // Faint lines in the text colour: light on the dark theme, dark on the light one. The theme never changes while the app runs.
+        // Faint lines in the text colour: light on the dark theme, dark on the light one. Made again when the theme changes.
         static Pen gridDash, gridLine;
+        public static void ThemeChanged() => gridDash = gridLine = null;
         static Color Ink => (Application.Current?.TryFindResource("Text.Primary") as SolidColorBrush)?.Color ?? Colors.White;
         static Pen GridDash => gridDash ?? (gridDash = Frozen(new Pen(new SolidColorBrush(Color.FromArgb(0x1F, Ink.R, Ink.G, Ink.B)), 1) { DashStyle = new DashStyle(new double[] { 3, 5 }, 0) }));
         static Pen GridLine => gridLine ?? (gridLine = Frozen(new Pen(new SolidColorBrush(Color.FromArgb(0x0D, Ink.R, Ink.G, Ink.B)), 1)));

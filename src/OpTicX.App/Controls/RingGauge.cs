@@ -49,6 +49,13 @@ namespace OpTicX.App.Controls
             new FormattedText(s ?? "", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface(TryFindResource("Font.Title") as FontFamily ?? new FontFamily("Segoe UI"), FontStyles.Normal, w, FontStretches.Normal),
                 size, b, VisualTreeHelper.GetDpi(this).PixelsPerDip);
 
+        // Never wider than the hole of the ring: the size drops until it fits.
+        FormattedText Fit(string s, double size, Brush b, FontWeight w, double max)
+        {
+            var t = Text(s, size, b, w);
+            return t.Width <= max ? t : Text(s, Math.Max(8, size * max / t.Width), b, w);
+        }
+
         static Color Lerp(Color a, Color b, double t) => Color.FromRgb((byte)(a.R + (b.R - a.R) * t), (byte)(a.G + (b.G - a.G) * t), (byte)(a.B + (b.B - a.B) * t));
 
         static Geometry Arc(Point c, double r, double from, double to)
@@ -90,8 +97,8 @@ namespace OpTicX.App.Controls
                 dc.DrawEllipse(new SolidColorBrush(end), null, tip, thick / 2, thick / 2);
                 dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(0xE6, 255, 255, 255)), null, tip, thick * 0.22, thick * 0.22);
             }
-            var label = Text(Label, size / 4.8, Find("Text.Primary", Brushes.White), FontWeights.Bold);
-            var caption = Text(Caption, 12, Find("Text.Secondary", Brushes.Gray), FontWeights.Normal);
+            var label = Fit(Label, size / 4.8, Find("Text.Primary", Brushes.White), FontWeights.Bold, 1.55 * r);
+            var caption = Fit(Caption, 13, Find("Text.Secondary", Brushes.Gray), FontWeights.Normal, 1.4 * r);
             dc.DrawText(label, new Point(c.X - label.Width / 2, c.Y - label.Height / 2 - 2));
             if (!string.IsNullOrEmpty(Caption)) dc.DrawText(caption, new Point(c.X - caption.Width / 2, c.Y + label.Height / 2 + 2));
         }
@@ -128,8 +135,8 @@ namespace OpTicX.App.Controls
             }
             var primary = Find("Text.Primary", Brushes.White);
             var secondary = Find("Text.Secondary", Brushes.Gray);
-            var label = Text(Label, size / 5, primary, FontWeights.SemiBold);
-            var caption = Text(Caption, 12, secondary, FontWeights.Normal);
+            var label = Fit(Label, size / 5, primary, FontWeights.SemiBold, 1.6 * r);
+            var caption = Fit(Caption, 13, secondary, FontWeights.Normal, 1.4 * r);
             bool hasCap = !string.IsNullOrEmpty(Caption);
             double total = label.Height + (hasCap ? caption.Height : 0);
             dc.DrawText(label, new Point(c.X - label.Width / 2, c.Y - total / 2));

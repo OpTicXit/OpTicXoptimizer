@@ -59,6 +59,15 @@ namespace OpTicX.Engine.Tests
             Assert.False(copiedFirst);
         }
 
+        // Native code is prepared once everything is in place, and dropped before the folder goes.
+        [Fact] public void Install_PrecompilesTheApp_UninstallUndoesIt()
+        {
+            var calls = new System.Collections.Generic.List<string>();
+            var inst = new Installer(_reg, _links, _dst, _menu, _desk, _scheduled.Add, null, (exe, on) => calls.Add(exe + " " + on + " " + File.Exists(exe)));
+            inst.Install(_src); inst.Uninstall();
+            Assert.Equal(new[] { Exe + " True True", Exe + " False True" }, calls);
+        }
+
         [Fact] public void Install_CreatesDesktopShortcut_UninstallDeletesIt()
         {
             var lnk = Path.Combine(_desk, "OpTicX.lnk");

@@ -1,0 +1,18 @@
+id: edge-extras-off
+group: edge-extras-off
+since: "0.9.10"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Quitar los añadidos de Edge", en: "Remove Edge extras" }
+does:     { es: "Quita de Edge la barra lateral, el ayudante de compras y la búsqueda por imagen.", en: "Removes the sidebar, the shopping assistant and image search from Edge." }
+benefit:  { es: "Menos memoria y menos cosas en pantalla con Edge abierto.", en: "Less memory and less on screen with Edge open." }
+tradeoff: { es: "Pierdes cupones, comparación de precios y las apps de la barra. Edge dirá que lo gestiona tu organización.", en: "You lose coupons, price comparison and the sidebar apps. Edge will say your organization manages it." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: HubsSidebarEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: EdgeShoppingAssistantEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: VisualSearchEnabled, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/deployedge/microsoft-edge-policies/hubssidebarenabled", "https://learn.microsoft.com/deployedge/microsoft-edge-browser-policies/edgeshoppingassistantenabled", "https://learn.microsoft.com/deployedge/microsoft-edge-browser-policies/visualsearchenabled"]

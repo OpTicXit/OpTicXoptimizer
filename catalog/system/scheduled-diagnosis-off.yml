@@ -1,0 +1,16 @@
+id: scheduled-diagnosis-off
+group: scheduled-diagnosis-off
+since: "0.9.10"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Desactivar el diagnóstico programado", en: "Turn off scheduled diagnosis" }
+does:     { es: "Desactiva la tarea que cada cierto tiempo busca y arregla problemas de Windows por su cuenta.", en: "Turns off the task that looks for and fixes Windows problems on its own from time to time." }
+benefit:  { es: "Menos trabajo de fondo cuando el PC está en reposo.", en: "Less background work while the PC is idle." }
+tradeoff: { es: "Windows deja de quitar accesos rotos y de corregir la hora o los iconos en ese repaso.", en: "Windows stops removing broken shortcuts and correcting the time or icons in that check." }
+type: toggle
+changes:
+  - task: { path: '\Microsoft\Windows\Diagnosis\Scheduled', applied: disabled, default: enabled, optional: true }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration"]
