@@ -23,9 +23,8 @@ namespace OpTicX.App.ViewModels
         {
             get
             {
-                var laptop = loc != null && loc.Language == "es"
-                    ? "Es un portátil: este ajuste puede aumentar el consumo y reducir la batería."
-                    : "This is a laptop: this setting can raise power use and reduce battery life.";
+                const string en = "This is a laptop: this setting can raise power use and reduce battery life.";
+                var laptop = loc?.Text("Rev.Laptop", "Es un portátil: este ajuste puede aumentar el consumo y reducir la batería.", en) ?? en;
                 var t = Row.Tradeoff;
                 return !laptopWarn ? t : string.IsNullOrEmpty(t) ? laptop : t + " " + laptop;
             }

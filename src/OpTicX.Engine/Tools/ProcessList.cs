@@ -28,6 +28,7 @@ namespace OpTicX.Engine.Tools
 
         public static bool IsProtected(string name) => Protected.Contains(name ?? "");
 
+        // Its own memory only: the working set counts what several copies share once for each of them.
         public IReadOnlyList<ProcessGroup> Top(int count)
         {
             var all = Process.GetProcesses();
@@ -35,7 +36,7 @@ namespace OpTicX.Engine.Tools
             {
                 return all.GroupBy(p => p.ProcessName, StringComparer.OrdinalIgnoreCase)
                     .Where(g => !IsProtected(g.Key))
-                    .Select(g => new ProcessGroup { Name = g.Key, Count = g.Count(), MemoryBytes = g.Sum(p => { try { return p.WorkingSet64; } catch { return 0L; } }) })
+                    .Select(g => new ProcessGroup { Name = g.Key, Count = g.Count(), MemoryBytes = g.Sum(p => { try { return p.PrivateMemorySize64; } catch { return 0L; } }) })
                     .OrderByDescending(g => g.MemoryBytes).Take(count).ToList();
             }
             finally { foreach (var p in all) p.Dispose(); }

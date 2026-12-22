@@ -132,6 +132,22 @@ public class CatalogViewModelTests : IDisposable
         Assert.Equal("Status.NotCompatible", Row(o).NotCompatibleText);
     }
 
+    // It used to say "Windows build 19045-" on almost every row, whatever the cause.
+    [Fact]
+    public void NotCompatible_SaysTheRealCause()
+    {
+        loc.Resource = k => k;
+        var d = Def("a", "A", "A");
+        d.Conditions = new List<string> { "laptop-warn", "nvidia" };
+        d.Windows = new BuildRange { Min = 19045 };
+        compatible["a"] = false;
+        var ctx = Ctx(d);
+        ctx.System = new OpTicX.Engine.SystemAccess.SystemInfo(22631, false, new List<string> { "amd" });
+        Assert.Equal("Why.nvidia", new TweakRowViewModel(d, ctx, loc, runner).ReasonLine);
+        ctx.System = new OpTicX.Engine.SystemAccess.SystemInfo(22631, false, new List<string> { "nvidia" });
+        Assert.Equal("Why.missing", new TweakRowViewModel(d, ctx, loc, runner).ReasonLine);
+    }
+
     // "Se omite" already says why; the reason line must not show the Windows build range.
     [Fact]
     public void TamperSkipped_ReasonLineIsVisibleText_OtherRowsHaveNone()
@@ -156,7 +172,7 @@ public class CatalogViewModelTests : IDisposable
 
     // Startup: the states are read off the window's thread, and building the catalog must not read them a second time.
     [Fact]
-    public void ReadAll_GivesTheFirstView_WithoutReadingAgain()
+    public async Task ReadAll_GivesTheFirstView_WithoutReadingAgain()
     {
         var on = Def("a", "A", "A"); var off = Def("b", "B", "B"); var not = Def("c", "C", "C"); var late = Def("d", "D", "D");
         fakes["a"].Value = fakes["a"].AppliedValue;
@@ -168,7 +184,7 @@ public class CatalogViewModelTests : IDisposable
         ctx.Catalog.Tweaks.Add(late); // no reading for it: read on the spot
         var c = new CatalogViewModel(ctx, loc, runner, null, read);
         Assert.Equal(new[] { RowStatus.Applied, RowStatus.NotApplied, RowStatus.NotCompatible, RowStatus.NotApplied }, c.Rows.Select(r => r.Status));
-        c.RefreshAll.Execute(null);
+        c.RefreshAll.Execute(null); await c.Refreshing;
         Assert.Equal(RowStatus.NotApplied, c.Rows[0].Status);
     }
 
@@ -212,13 +228,13 @@ public class CatalogViewModelTests : IDisposable
     }
 
     [Fact]
-    public void RefreshAll_DropsCachedPowerShellListings()
+    public async Task RefreshAll_DropsCachedPowerShellListings()
     {
         var cmd = new FakeCommandRunner();
         var ctx = Ctx(Def("a", "A", "A"));
         ctx.Commands = cmd;
         PowerShellCache.Listing(cmd, "x");
-        new CatalogViewModel(ctx, loc, runner).RefreshAll.Execute(null);
+        var c = new CatalogViewModel(ctx, loc, runner); c.RefreshAll.Execute(null); await c.Refreshing;
         PowerShellCache.Listing(cmd, "x");
         Assert.Equal(2, cmd.Calls.Count);
     }
@@ -369,7 +385,7 @@ public class CatalogViewModelTests : IDisposable
         var row = c.Rows[0];
         await row.ToggleAsync();
         fakes["a"].Value = "7";
-        c.RefreshAll.Execute(null);
+        c.RefreshAll.Execute(null); await c.Refreshing;
         Assert.Equal(RowStatus.RevertedByWindows, row.Status);
         var gate = new TaskCompletionSource<bool>();
         var busy = new OperationRunner(a => gate.Task);
@@ -380,6 +396,17 @@ public class CatalogViewModelTests : IDisposable
         Assert.Equal(RowStatus.NotApplied, c2.Rows[0].Status);
         gate.SetResult(true);
         await running;
+    }
+
+    // Reading everything takes a second: what the user switches meanwhile must not go back to how it was.
+    [Fact]
+    public async Task Catalog_RefreshAll_DoesNotUndoWhatTheUserSwitchedMeanwhile()
+    {
+        var c = Cat(Def("a", "A", "A"), Def("b", "B", "B"));
+        c.RefreshAll.Execute(null);
+        c.Rows[0].Show(new TweakReading { Status = RowStatus.Applied }); // newer than the reading that is under way
+        await c.Refreshing;
+        Assert.Equal(new[] { RowStatus.Applied, RowStatus.NotApplied }, c.Rows.Select(r => r.Status));
     }
 
     [Fact]
@@ -419,7 +446,7 @@ public class CatalogViewModelTests : IDisposable
         var c = new CatalogViewModel(ctx, loc, runner) { Filter = CatalogFilter.Lab };
         Assert.Equal(new[] { "a", "b" }, Ids(c));
         await c.Rows[0].ToggleAsync(); Assert.True(c.Rows[0].IsOn);
-        await c.Rows[1].ToggleAsync();
+        await c.Rows[1].ToggleAsync(); await c.Refreshing;
         Assert.True(c.Rows[1].IsOn); Assert.Equal(RowStatus.NotApplied, c.Rows[0].Status);
     }
 

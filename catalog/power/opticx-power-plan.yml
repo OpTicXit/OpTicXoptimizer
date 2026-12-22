@@ -9,11 +9,11 @@ conditions: [laptop-warn]
 name:     { es: "OpTicXit Power plan", en: "OpTicXit Power plan" }
 does:     { es: "Activa el plan «OpTicXit Power plan»: el procesador no baja de velocidad y usa el turbo agresivo. Solo cambia los valores con el PC enchufado. En la página Energía puedes aplicar la configuración completa del plan.", en: "Switches to the «OpTicXit Power plan»: the processor doesn't slow down and uses aggressive turbo. Only changes plugged-in values. On the Power page you can apply the plan's full setup." }
 benefit:  { es: "El procesador mantiene mejor su velocidad durante la partida.", en: "The processor holds its speed better while you play." }
-tradeoff: { es: "Más consumo y temperatura; en portátiles, menos batería.", en: "Higher power use and heat; on laptops, shorter battery life." }
+tradeoff: { es: "Más consumo y temperatura; en portátiles, menos batería. En los Ryzen X3D de dos bloques (7900X3D, 7950X3D, 9900X3D y 9950X3D), AMD recomienda el plan Equilibrado: su driver deja dormida la mitad de los núcleos al jugar.", en: "Higher power use and heat; on laptops, shorter battery life. On Ryzen X3D chips with two core blocks (7900X3D, 7950X3D, 9900X3D and 9950X3D), AMD recommends the Balanced plan: its driver parks half of the cores while you play." }
 type: toggle
 changes:
   - power-scheme: { applied: opticx, default: balanced }
   - power-setting: { scheme: opticx, mode: ac, subgroup: 54533251-82be-4824-96c1-47b60b740d00, setting: 893dee8e-2bef-41e0-89c6-b55d0929964c, applied: '100', default: '5' }
   - power-setting: { scheme: opticx, mode: ac, subgroup: 54533251-82be-4824-96c1-47b60b740d00, setting: be337238-0d82-4146-a960-4f3749d470c7, optional: true, applied: '2', default: '1' }
 evidence: { status: pending, notes: "" }
-sources: ["https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options"]
+sources: ["https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options", "https://www.notebookcheck.net/AMD-Ryzen-9-9950X3D-Review-Ryzen-7-9800X3D-levels-of-gaming-performance-and-power-efficiency-for-50-markup-over-the-Ryzen-9-9950X.976049.0.html"]

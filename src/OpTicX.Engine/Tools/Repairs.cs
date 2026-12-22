@@ -28,7 +28,7 @@ namespace OpTicX.Engine.Tools
     public static class Repairs
     {
         // slow: a runner with a long timeout, for DISM, SFC and the disk.
-        public static IReadOnlyList<Repair> All(ICommandRunner run, ICommandRunner slow, IRegistry reg, Func<string> revertCoreIsolation = null)
+        public static IReadOnlyList<Repair> All(ICommandRunner run, ICommandRunner slow, IRegistry reg, Func<string> revertCoreIsolation = null, Func<string> revertDefender = null)
         {
             RepairStep Cmd(ICommandRunner r, string exe, string args, bool optional, params int[] ok) => new RepairStep
             {
@@ -42,6 +42,7 @@ namespace OpTicX.Engine.Tools
             RepairStep Delete(string path, string name) => new RepairStep { Text = "delete " + path + "\\" + name, Optional = true, Run = () => { reg.DeleteValue(path, name); return null; } };
 
             const string WuPolicy = @"HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate";
+            const string WuPause = @"HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings";
             const string DefPolicy = @"HKLM\SOFTWARE\Policies\Microsoft\Windows Defender";
             var win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
             var drive = (Path.GetPathRoot(win) ?? "C:\\").Substring(0, 1);
@@ -54,11 +55,12 @@ namespace OpTicX.Engine.Tools
                 new Repair { Id = "store", Steps = { Start("InstallService", "demand"), Start("ClipSVC", "demand"), Start("LicenseManager", "demand"), Start("wuauserv", "demand"), Start("BITS", "demand"), Do("wsreset.exe", "") } },
                 new Repair { Id = "windows-update", NeedsRestart = true, Steps = { Delete(WuPolicy, "DoNotConnectToWindowsUpdateInternetLocations"), Delete(WuPolicy, "WUServer"), Delete(WuPolicy, "WUStatusServer"),
                     Delete(WuPolicy + "\\AU", "NoAutoUpdate"), Delete(WuPolicy + "\\AU", "UseWUServer"),
+                    Delete(WuPause, "PauseUpdatesExpiryTime"), Delete(WuPause, "PauseFeatureUpdatesEndTime"), Delete(WuPause, "PauseQualityUpdatesEndTime"),
                     Start("wuauserv", "demand"), Start("UsoSvc", "delayed-auto"), Start("BITS", "demand"), Start("CryptSvc", "auto"),
                     Cmd(run, "net.exe", "stop wuauserv", true, 2), Cmd(run, "net.exe", "stop bits", true, 2),
                     new RepairStep { Text = "SoftwareDistribution\\Download", Optional = true, Run = () => { new TempCleaner(new[] { Path.Combine(win, @"SoftwareDistribution\Download") }, TimeSpan.Zero).Clean(); return null; } },
                     Do("UsoClient.exe", "StartScan") } },
-                new Repair { Id = "defender", NeedsRestart = true, Steps = { Delete(DefPolicy, "DisableAntiSpyware"), Delete(DefPolicy, "DisableAntiVirus"), Delete(DefPolicy + @"\Real-Time Protection", "DisableRealtimeMonitoring"),
+                new Repair { Id = "defender", NeedsRestart = true, Steps = { new RepairStep { Text = "services", Run = revertDefender ?? (() => null) }, Delete(DefPolicy, "DisableAntiSpyware"), Delete(DefPolicy, "DisableAntiVirus"), Delete(DefPolicy + @"\Real-Time Protection", "DisableRealtimeMonitoring"),
                     Delete(DefPolicy + @"\Real-Time Protection", "DisableBehaviorMonitoring"), Delete(DefPolicy + @"\Real-Time Protection", "DisableOnAccessProtection"), Delete(DefPolicy + @"\Real-Time Protection", "DisableScanOnRealtimeEnable"),
                     Ps("Set-MpPreference -DisableRealtimeMonitoring $false -ErrorAction Stop", false), Ps("Update-MpSignature -ErrorAction Stop", true) } },
                 // Errors 2502 and 2503: installers cannot write in Windows\Temp. Same permissions Windows ships, by SID so they work in any language.

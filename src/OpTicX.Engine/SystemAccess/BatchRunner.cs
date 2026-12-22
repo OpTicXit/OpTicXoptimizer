@@ -11,22 +11,35 @@ namespace OpTicX.Engine.SystemAccess
     {
         readonly ICommandRunner _inner;
         readonly object _gate = new object();
-        Dictionary<string, CommandResult> _answers; // null = no batch
+        Dictionary<string, Lazy<CommandResult>> _answers; // null = no batch
+        int _open; // batches at the same time (the first reading and a profile) share the answers; the last one to end forgets them
         TimeoutException _dismBusy; // DISM waits for Windows Update's own work: one timeout is enough, the next question would wait as long
 
         public BatchRunner(ICommandRunner inner) { _inner = inner; }
 
+        /// <summary>Readings that need no program may ask Windows directly. Only the real app and CLI set it: with a made-up runner every answer comes from it.</summary>
+        public bool Direct { get; set; }
+
         public IDisposable Batch()
         {
-            lock (_gate) { _answers = new Dictionary<string, CommandResult>(StringComparer.OrdinalIgnoreCase); _dismBusy = null; }
+            lock (_gate)
+            {
+                _open++;
+                // A new batch starts with fresh answers; whoever is waiting for an old one still gets it.
+                _answers = new Dictionary<string, Lazy<CommandResult>>(StringComparer.OrdinalIgnoreCase); _dismBusy = null;
+            }
             return new End(this);
         }
 
         class End : IDisposable
         {
-            readonly BatchRunner _r;
+            BatchRunner _r;
             public End(BatchRunner r) { _r = r; }
-            public void Dispose() { lock (_r._gate) { _r._answers = null; _r._dismBusy = null; } }
+            public void Dispose()
+            {
+                var r = System.Threading.Interlocked.Exchange(ref _r, null);
+                if (r != null) lock (r._gate) if (--r._open == 0) { r._answers = null; r._dismBusy = null; }
+            }
         }
 
         static bool OnlyReads(string exe, string args)
@@ -46,29 +59,38 @@ namespace OpTicX.Engine.SystemAccess
         {
             var reads = OnlyReads(exe, args ?? "");
             var key = exe + " " + args;
-            Dictionary<string, CommandResult> batch;
+            Lazy<CommandResult> answer = null;
             lock (_gate)
-            {
-                batch = _answers;
-                if (batch != null && reads)
+                if (_answers != null && reads)
                 {
-                    if (batch.TryGetValue(key, out var known)) return known;
-                    if (_dismBusy != null && exe == "dism.exe") throw new TimeoutException(_dismBusy.Message);
+                    if (!_answers.TryGetValue(key, out answer))
+                    {
+                        if (_dismBusy != null && exe == "dism.exe") throw new TimeoutException(_dismBusy.Message);
+                        // Asked by two threads at once, Windows answers once and both get it.
+                        _answers[key] = answer = new Lazy<CommandResult>(() => _inner.Run(exe, args));
+                    }
                 }
-            }
-            if (batch == null) return _inner.Run(exe, args);
-            try
+            if (answer == null)
             {
-                var r = _inner.Run(exe, args);
-                if (reads) lock (_gate) batch[key] = r;
-                return r;
-            }
-            catch (TimeoutException e) when (reads && exe == "dism.exe") { lock (_gate) _dismBusy = e; throw; }
-            finally
-            {
+                try { return _inner.Run(exe, args); }
                 // Also after a failure: it may have changed something before failing.
-                if (!reads) lock (_gate) foreach (var k in new List<string>(batch.Keys)) if (k.StartsWith(exe + " ", StringComparison.OrdinalIgnoreCase)) batch.Remove(k);
+                finally { if (!reads) Forget(exe); }
             }
+            try { return answer.Value; }
+            catch (Exception e)
+            {
+                lock (_gate)
+                {
+                    if (_answers != null && _answers.TryGetValue(key, out var a) && a == answer) _answers.Remove(key); // a failure is not an answer: the next one asks again
+                    if (e is TimeoutException t && exe == "dism.exe" && _open > 0) _dismBusy = t;
+                }
+                throw;
+            }
+        }
+
+        void Forget(string exe)
+        {
+            lock (_gate) if (_answers != null) foreach (var k in new List<string>(_answers.Keys)) if (k.StartsWith(exe + " ", StringComparison.OrdinalIgnoreCase)) _answers.Remove(k);
         }
     }
 }

@@ -71,16 +71,19 @@ namespace OpTicX.App.ViewModels
         ServicePresetCard Card(string id, string glyph, bool adv, ServicePlan plan, bool canUndo, int dots)
         {
             var title = T("Services.Preset." + id);
+            // Advanced turns off everything Basic does: with both sets off, only one card is the one in use.
+            var other = adv ? basic : advanced;
+            var within = plan.Active && other.Active && (adv ? plan.Off.Count <= other.Off.Count : plan.Off.Count < other.Off.Count);
             return new ServicePresetCard
             {
                 Glyph = glyph, Title = title, Text = T("Services.Preset." + id + ".Text"), Usage = T("Services.Preset." + id + ".Usage"),
-                Active = plan.Active, StateText = T(plan.Active ? "Services.Preset.Active" : "Services.Preset.Inactive"),
+                Active = plan.Active && !within, StateText = T(within ? "Services.Preset.Included" : plan.Active ? "Services.Preset.Active" : "Services.Preset.Inactive"),
                 CountText = T(plan.Kept.Count > 0 ? "Services.Preset.CountKept" : "Services.Preset.Count", plan.Off.Count, plan.Kept.Count),
                 OffNames = T("Services.Preset.Off") + "\n" + string.Join("\n", plan.Off.Select(s => s.DisplayName))
                     + (plan.Kept.Count == 0 ? "" : "\n\n" + T("Services.Preset.Kept") + "\n" + string.Join("\n", plan.Kept.Select(s => s.DisplayName))),
                 Dots = Enumerable.Range(0, 5).Select(i => i < dots).ToList(), DotsName = T("Services.Functionality") + ": " + dots + "/5",
                 CanApply = plan.Off.Count > 0 && !plan.Active, ApplyText = T("Services.Preset.Apply"), ApplyName = T("Services.Preset.Apply") + ": " + title,
-                CanUndo = canUndo, UndoText = T("Services.Undo"), UndoName = T("Services.Undo") + ": " + title,
+                CanUndo = canUndo && !within, UndoText = T("Services.Undo"), UndoName = T("Services.Undo") + ": " + title,
                 Apply = new RelayCommand(_ => ApplyPreset(title, plan)), Undo = new RelayCommand(_ => UndoPreset(title, adv)),
             };
         }
@@ -199,7 +202,7 @@ namespace OpTicX.App.ViewModels
             {
                 if (e.PropertyName != nameof(Filter)) return;
                 Raise(nameof(Actions));
-                if (Filter == "installed" && apps == null) ReadApps();
+                if (Filter == "installed" && apps == null) WhenIdle(ReadApps);
             };
         }
 
@@ -398,12 +401,54 @@ namespace OpTicX.App.ViewModels
                 try { found[a.Id] = blocked[a.Id] == null ? a.Scan() : new CleanResult(); }
                 catch (Exception e) { found[a.Id] = new CleanResult(); ctx.Log?.Invoke("error | clean | scan " + a.Id + " | " + e.Message); }
             }
+            ReadSize();
+        }
+
+        // ---- Windows itself, smaller: its two own tools, each with its button
+        bool? compacted; bool roomToUndo, restartPending;
+        void ReadSize()
+        {
+            if (ctx.WindowsSize == null) return;
+            compacted = ctx.WindowsSize.Compacted(); roomToUndo = ctx.WindowsSize.RoomForUndo();
+            restartPending = ctx.Registry != null && PendingRestart.Any(ctx.Registry);
+        }
+
+        IEnumerable<ToolRow> SizeRows()
+        {
+            if (ctx.WindowsSize == null || found.Count == 0) yield break;
+            yield return new ToolRow { IsHeader = true, Title = T("Size.Title") };
+            var undo = compacted == true;
+            yield return new ToolRow
+            {
+                Id = "compact", Title = T("Size.compact"), Note = T("Size.compact.Note"), State = compacted == null ? "" : T(undo ? "Size.On" : "Size.Off"), StateKind = undo ? ToolState.Good : ToolState.None,
+                Warning = undo && !roomToUndo ? T("Size.NoRoom") : "",
+                Actions = undo && !roomToUndo ? new ToolAction[0] : new[] { Act(undo ? "Size.Undo" : "Size.Compact", () => Resize(undo ? "Size.UndoAsk" : "Size.CompactAsk", undo ? "Size.Undo" : "Size.compact", s => s.Compact(!undo))) },
+            };
+            yield return new ToolRow
+            {
+                Id = "store", Title = T("Size.store"), Note = T("Size.store.Note"), Warning = restartPending ? T("Clean.Blocked.Restart") : "",
+                Actions = restartPending ? new ToolAction[0] : new[] { Act("Size.Clean", () => Resize("Size.StoreAsk", "Size.store", s => s.CleanStore())) },
+            };
+            yield return new ToolRow { IsHeader = true, Title = T("Size.Files") };
+        }
+
+        void Resize(string ask, string name, Func<WindowsSize, SizeResult> work)
+        {
+            if (!Ask(T(ask))) return;
+            SizeResult r = null;
+            Run(T("Size.Working"), () =>
+            {
+                r = work(ctx.WindowsSize);
+                ctx.Log?.Invoke((r.Error == null ? "size | " : "error | size | ") + name + " | " + (r.Error ?? r.Freed + " bytes"));
+                ctx.Activity?.Append(ActivityKind.Apply, T(name), r.Error == null, r.Error);
+                Scan();
+            }, () => Message = r.Error != null ? T("Size.Failed", r.Error) : r.Freed > 0 ? T("Size.Freed", HomeToolsViewModel.Size(r.Freed)) : T("Size.Done"));
         }
 
         // Only what was scanned and shown can be deleted.
         List<CleanArea> Chosen() => areas.Where(a => picked.Contains(a.Id) && found.TryGetValue(a.Id, out var f) && f.Files > 0 && blocked[a.Id] == null).ToList();
 
-        protected override IEnumerable<ToolRow> Build() => areas.Select(a =>
+        protected override IEnumerable<ToolRow> Build() => SizeRows().Concat(areas.Select(a =>
         {
             found.TryGetValue(a.Id, out var f); blocked.TryGetValue(a.Id, out var why);
             return new ToolRow
@@ -412,7 +457,7 @@ namespace OpTicX.App.ViewModels
                 CheckedChanged = r => { if (r.IsChecked) picked.Add(a.Id); else picked.Remove(a.Id); if (found.Count > 0) ShowTotal(); },
                 Warning = why == null ? "" : T(why), State = f == null || why != null ? "" : HomeToolsViewModel.Size(f.Bytes), Detail = f == null || why != null ? "" : T("Clean.Files", f.Files),
             };
-        });
+        }));
 
         void Clean()
         {

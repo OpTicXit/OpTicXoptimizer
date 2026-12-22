@@ -64,8 +64,8 @@ namespace OpTicX.App.ViewModels
         /// <summary>The one chosen in the installer's list.</summary>
         public string Picked { get; }
         public string Profile { get => chosen; set => chosen = value; }
-        public string ProfileName => ProfileNames.Label(Profile, loc.Language);
-        public string NameOf(string profile) => ProfileNames.Label(profile, loc.Language);
+        public string ProfileName => ProfileNames.Label(Profile, loc);
+        public string NameOf(string profile) => ProfileNames.Label(profile, loc);
         public IReadOnlyList<FirstBootItem> Menus { get; }
         public bool HasLook => ctx.Registry != null;
         public WallpaperGallery Walls { get; }

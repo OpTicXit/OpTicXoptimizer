@@ -54,7 +54,10 @@ namespace OpTicX.Engine.Changes
             foreach (var c in t.Changes ?? new List<ChangeSpec>())
             {
                 if (c.Registry != null) list.Add(new RegistryChange(c.Registry, _reg));
-                else if (c.Service != null) list.Add(new ServiceChange(c.Service, _reg, (c.Service.TrustedInstaller && _trustedRunner != null) ? _trustedRunner : _runner));
+                else if (c.Service != null) { var s = new ServiceChange(c.Service, _reg, (c.Service.TrustedInstaller && _trustedRunner != null) ? _trustedRunner : _runner); if (!c.Service.Optional || s.TargetExists()) list.Add(s); }
+                else if (c.Task != null && c.Task.Path.EndsWith("*"))
+                    foreach (var p in (_sched as ITaskNames)?.StartingWith(c.Task.Path.TrimEnd('*')) ?? new string[0])
+                        list.Add(new TaskChange(new TaskSpec { Path = p, Applied = c.Task.Applied, Default = c.Task.Default }, _sched));
                 else if (c.Task != null) { if (!c.Task.Optional || _sched.IsEnabled(c.Task.Path) != null) list.Add(new TaskChange(c.Task, _sched)); }
                 else if (c.Bcd != null) list.Add(new BcdChange(c.Bcd, _runner));
                 else if (c.PowerScheme != null) list.Add(new PowerSchemeChange(c.PowerScheme, _runner));

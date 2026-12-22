@@ -9,7 +9,7 @@ using OpTicX.Engine.Tools;
 
 namespace OpTicX.App.ViewModels
 {
-    public class ProcessRow { public string Text { get; set; } public ICommand End { get; set; } }
+    public class ProcessRow { public string Text { get; set; } public string Advice { get; set; } public bool HasAdvice => !string.IsNullOrEmpty(Advice); public ICommand End { get; set; } }
 
     public class StartupRow : ObservableObject
     {
@@ -72,6 +72,7 @@ namespace OpTicX.App.ViewModels
                 ProcessRows = top.Select(g => new ProcessRow
                 {
                     Text = g.Name + (g.Count > 1 ? " (" + g.Count + ")" : "") + " · " + Size(g.MemoryBytes),
+                    Advice = ProcessAdvice.For(g.Name) is OpTicX.Engine.Catalog.LocalizedText a ? loc.Pick(a) : "",
                     End = new RelayCommand(_ => { var __ = EndAsync(g.Name); }),
                 }).ToList();
                 ProcessText = loc.Text("Home.Proc.Info");

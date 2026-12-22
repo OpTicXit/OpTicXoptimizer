@@ -44,6 +44,7 @@ namespace OpTicX.Engine.Engine
         public OpTicX.Engine.Tools.IStartupItems Startup;
         public System.Collections.Generic.IReadOnlyList<OpTicX.Engine.Tools.CleanArea> CleanAreas;
         public System.Collections.Generic.IReadOnlyList<OpTicX.Engine.Tools.Repair> Repairs;
+        public OpTicX.Engine.Tools.WindowsSize WindowsSize; // null = not offered (tests)
         public OpTicX.Engine.Tools.ProgramList Programs;
         public OpTicX.Engine.Tools.Winget Winget;
         public Func<IReadOnlyList<OpTicX.Engine.Tools.DiskInfo>> Disks; // null = not read (tests)
@@ -75,6 +76,7 @@ namespace OpTicX.Engine.Engine
         public OpTicX.Engine.Analysis.AnalysisStore Analyses; // optional: the last load test of this PC
         public OpTicX.Engine.Analysis.PcAnalysis Analysis { get; private set; } // null = never measured, or expired
         public string ProfileSeenFile; // what each profile did the last time the app ran (see ProfileSeen)
+        public Action OpenAtNextSignIn; // the app opens once by itself after the restart; null = not installed (tests)
         public string ReapplyFile; // last version that applied the profile (see ProfileReapply)
 
         public static readonly string DataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpTicXoptimizer");
@@ -101,7 +103,7 @@ namespace OpTicX.Engine.Engine
             var dir = DataDir;
             var log = new FileLog(DefaultLogFile, SecureDataDirectory.Ensure).Write;
             var registry = new WindowsRegistry();
-            var commands = new BatchRunner(new ProcessRunner());
+            var commands = new BatchRunner(new ProcessRunner()) { Direct = true };
             var factory = new ChangeFactory(registry, commands, new ComTaskScheduler(), new TrustedInstallerRunner())
             {
                 Nvidia = new NvidiaDriver(), DiscordFile = DiscordSettingChange.DefaultFile, DiscordRunning = () => Running("Discord"),
@@ -161,7 +163,8 @@ namespace OpTicX.Engine.Engine
             Services = new OpTicX.Engine.Tools.WindowsServices(Registry);
             Startup = new OpTicX.Engine.Tools.WindowsStartupItems();
             CleanAreas = OpTicX.Engine.Tools.Cleaner.DefaultAreas(slow, Registry);
-            Repairs = OpTicX.Engine.Tools.Repairs.All(Commands, slow, Registry, RevertCoreIsolation);
+            Repairs = OpTicX.Engine.Tools.Repairs.All(Commands, slow, Registry, RevertCoreIsolation, RevertDefender);
+            WindowsSize = new OpTicX.Engine.Tools.WindowsSize(slow);
             Programs = OpTicX.Engine.Tools.ProgramList.Load(Path.Combine(notesDir, "programs.yml"));
             Winget = new OpTicX.Engine.Tools.Winget(slow, OpTicX.Engine.Tools.Winget.FindExe(Registry, File.Exists)) { Offline = new OpTicX.Engine.Install.OfflinePrograms(slow, OpTicX.Engine.Install.OfflinePrograms.DefaultDir, global::System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es") };
             Disks = OpTicX.Engine.Tools.Disks.Read;
@@ -196,6 +199,14 @@ namespace OpTicX.Engine.Engine
         }
 
         // Memory integrity goes back only if OpTicX was the one that turned it off.
+        // Its services come back too, not only its settings.
+        string RevertDefender()
+        {
+            foreach (var t in Catalog?.Tweaks.Where(x => x.Id == "defender-remove" || x.Id == "defender-realtime-off") ?? new TweakDefinition[0])
+                if (Engine.HasOriginals(t)) Engine.Revert(t);
+            return null;
+        }
+
         string RevertCoreIsolation()
         {
             var t = Catalog?.Tweaks.FirstOrDefault(x => x.Id == "vbs-hvci-off");

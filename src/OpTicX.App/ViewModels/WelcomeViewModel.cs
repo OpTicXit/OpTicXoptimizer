@@ -50,7 +50,7 @@ namespace OpTicX.App.ViewModels
         public int Errors => Num("errors");
         public bool BootFailed => Get("boot") == "failed";
         public bool HadProblems => Errors > 0 || BootFailed;
-        public string ProfileText => string.IsNullOrEmpty(Get("profile")) ? "—" : ProfileNames.Label(Get("profile"), loc?.Language ?? "es");
+        public string ProfileText => string.IsNullOrEmpty(Get("profile")) ? "—" : loc == null ? ProfileNames.Label(Get("profile"), "es") : ProfileNames.Label(Get("profile"), loc);
 
         // Never "optimized" when something failed: it says what happened and where to look.
         public string Headline => T(HadProblems ? "Welcome.Problems" : NotApplied > 0 ? "Welcome.Partial" : "Welcome.AllGood");

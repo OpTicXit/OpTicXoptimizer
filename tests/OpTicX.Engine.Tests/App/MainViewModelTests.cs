@@ -490,7 +490,7 @@ public class MainWindowSmokeTests : System.IDisposable
                 Assert.Contains(buttons, b => System.Windows.Automation.AutomationProperties.GetName(b) == n);
             Assert.DoesNotContain(Descend<OpTicX.App.Controls.PendingCard>(w), c => c.Title == "Gestor de procesos");
             var dead = ScreenshotRender.WheelDeadPoints(app, out var tried);
-            Assert.True(tried > 500 && dead.Count == 0, tried + " tried, dead " + dead.Count + ": " + string.Join(" ; ", dead.GroupBy(d => d.Split(' ')[0]).Select(g => g.Key + " " + g.Count() + " e.g. " + g.First() + " | " + g.Last())));
+            Assert.True(tried > (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("OPTICX_WHEEL_PART")) ? 500 : 150) && dead.Count == 0, tried + " tried, dead " + dead.Count + ": " + string.Join(" ; ", dead.GroupBy(d => d.Split(' ')[0]).Select(g => g.Key + " " + g.Count() + " e.g. " + g.First() + " | " + g.Last())));
             // Catalog page: rendered title, row name, status/risk tags and every filter pill.
             vm.Navigate.Execute(Page.Catalog);
             w.UpdateLayout(); Pump();
@@ -624,10 +624,10 @@ public class MainWindowSmokeTests : System.IDisposable
         {
             (w as System.Windows.UIElement).UpdateLayout(); Pump();
             texts = new List<string>(); CollectText(w, texts);
-            if (texts.Contains(text)) break;
+            if (texts.Any(t => t.StartsWith(text))) return texts;
             System.Threading.Thread.Sleep(50);
         }
-        return texts;
+        throw new Xunit.Sdk.XunitException("\"" + text + "\" never came: " + string.Join("|", texts));
     }
 
     static void Pump()

@@ -66,6 +66,25 @@ public class UpdateViewModelTests
         Assert.Equal("staging", started[0]);
     }
 
+    // The hand-off closes the app: a profile started during the download must not be cut in half.
+    [Fact]
+    public async Task Install_WaitsForWhatStartedDuringTheDownload()
+    {
+        var gate = new TaskCompletionSource<bool>();
+        var runner = new OperationRunner(_ => gate.Task);
+        Task profile = null; var download = new System.Threading.ManualResetEventSlim();
+        var vm = Make(() => Checker(FakeUpdateSource.Full("v0.3.0", "0.3.0")), u => { download.Wait(5000); return "staging"; }, runner);
+        await vm.CheckAsync(false);
+        vm.Install.Execute(null);
+        profile = runner.RunAsync(() => { });
+        download.Set();
+        await Task.Delay(150);
+        Assert.Empty(started); Assert.True(vm.IsWorking);
+        gate.SetResult(true); await profile;
+        for (var i = 0; i < 300 && started.Count == 0; i++) await Task.Delay(10);
+        Assert.Equal(new[] { "staging" }, started);
+    }
+
     [Fact]
     public async Task Install_Rejected_ToastsAndDoesNotHandOff()
     {

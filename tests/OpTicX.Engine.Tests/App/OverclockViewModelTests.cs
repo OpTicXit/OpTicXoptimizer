@@ -766,6 +766,20 @@ public class OverclockViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Displays_ClosingDuringTheTest_GoesBack_Once()
+    {
+        var d = TwoDisplays();
+        var vm = Vm(Athlon(), displays: d);
+        var wait = new System.Threading.Tasks.TaskCompletionSource<bool>();
+        vm.KeepWindow = () => wait.Task;
+        vm.EndDisplayTest(); Assert.Empty(d.Sets); // nothing waiting
+        vm.DisplayRows[0].UseMax.Execute(null);
+        vm.EndDisplayTest(); vm.EndDisplayTest();
+        wait.SetResult(true);
+        Assert.Equal(new[] { "D1@144", "D1@60" }, d.Sets);
+    }
+
+    [Fact]
     public void Displays_UseMax_GoesBackByItself_UnlessKept()
     {
         var d = TwoDisplays();

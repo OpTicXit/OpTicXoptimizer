@@ -66,6 +66,20 @@
     <sys:String x:Key="Status.Partial">Partielle</sys:String>
     <sys:String x:Key="Status.RevertedByWindows">Annulée par Windows</sys:String>
     <sys:String x:Key="Status.NotCompatible">Non compatible</sys:String>
+    <sys:String x:Key="Why.windows">Nécessite {0} ou version ultérieure</sys:String>
+    <sys:String x:Key="Why.windowsMax">Uniquement pour les versions de Windows jusqu'à {0}</sys:String>
+    <sys:String x:Key="Why.ram">Nécessite {0} Go de RAM ou plus</sys:String>
+    <sys:String x:Key="Why.nvidia">Uniquement pour les cartes NVIDIA</sys:String>
+    <sys:String x:Key="Why.amd">Uniquement pour les cartes AMD</sys:String>
+    <sys:String x:Key="Why.intel">Uniquement pour les puces graphiques Intel</sys:String>
+    <sys:String x:Key="Why.desktop-only">Uniquement pour les PC de bureau</sys:String>
+    <sys:String x:Key="Why.no-hdd-system">Non proposé : Windows est sur un disque dur</sys:String>
+    <sys:String x:Key="Why.no-printer">Non proposé : une imprimante est installée</sys:String>
+    <sys:String x:Key="Why.no-bluetooth">Non proposé : vous utilisez le Bluetooth</sys:String>
+    <sys:String x:Key="Why.no-work">Non proposé : ce PC est professionnel ou scolaire</sys:String>
+    <sys:String x:Key="Why.no-remote">Non proposé : vous utilisez le Bureau à distance</sys:String>
+    <sys:String x:Key="Why.hot">Non proposé : le processeur chauffe déjà ou sa température est illisible</sys:String>
+    <sys:String x:Key="Why.missing">Ce PC n'a pas ce que cette option modifie</sys:String>
     <sys:String x:Key="Status.Error">Erreur</sys:String>
     <sys:String x:Key="Catalog.HighRiskConfirm" xml:space="preserve">{0}&#10;&#10;Ce que vous perdez : {1}&#10;&#10;L'appliquer ?</sys:String>
     <sys:String x:Key="Catalog.SkippedTamper">Ignorée : désactivez vous-même la protection contre les falsifications pour l'appliquer</sys:String>
@@ -112,8 +126,8 @@
     <sys:String x:Key="Prof.NoChanges">Aucun changement : le PC est déjà sur ce profil.</sys:String>
     <sys:String x:Key="Prof.Selected">Sélectionné</sys:String>
     <sys:String x:Key="Prof.Customize">Personnaliser</sys:String>
-    <sys:String x:Key="Prof.TorneoVsHardcore1">Besoin du Store, du Game Pass ou des mises à jour de Windows ? Choisissez Tournoi.</sys:String>
-    <sys:String x:Key="Prof.TorneoVsHardcore2">Sans Store ni mises à jour : benchmarks, LAN ou hors ligne uniquement.</sys:String>
+    <sys:String x:Key="Prof.TorneoVsHardcore1">Vous hésitez entre Tournoi et Hardcore ? Choisissez Tournoi : les deux offrent les mêmes performances.</sys:String>
+    <sys:String x:Key="Prof.TorneoVsHardcore2">Hardcore ajoute seulement l'option de masquer Sécurité Windows, décochée par défaut.</sys:String>
     <sys:String x:Key="Warn.extremo">Désactive les atténuations du processeur : le PC est plus exposé aux attaques connues. L'isolation du noyau est décochée car certains anticheats l'exigent.</sys:String>
     <sys:String x:Key="Warn.torneo">Désactive SmartScreen, les invites UAC et les mises à jour automatiques : tout programme obtient les droits d'administrateur sans demander et les correctifs n'arrivent plus seuls. Defender continue de protéger le PC.</sys:String>
     <sys:String x:Key="Warn.hardcore">En plus de Tournoi, il peut masquer la page Sécurité Windows dans les Paramètres. Defender, le Store et le Game Pass continuent de fonctionner. Tapez Hardcore pour confirmer.</sys:String>
@@ -486,7 +500,7 @@
     <sys:String x:Key="Update.Later">Pas maintenant</sys:String>
     <sys:String x:Key="Reapply.Running">Application de la mise à jour importante à votre profil {0}…</sys:String>
     <sys:String x:Key="Reapply.Added">Votre profil {0} a {1} nouveaux réglages : application, puis le PC redémarre dans quelques secondes…</sys:String>
-    <sys:String x:Key="Reapply.Restart">OpTicX a appliqué une mise à jour importante. Le PC redémarre dans 5 secondes.</sys:String>
+    <sys:String x:Key="Reapply.Restart">OpTicX a appliqué une mise à jour importante. Le PC redémarre dans quelques secondes.</sys:String>
     <sys:String x:Key="Update.InstallNow">Installer maintenant</sys:String>
     <sys:String x:Key="Update.Installing">Téléchargement et vérification de la signature…</sys:String>
     <sys:String x:Key="Update.Rejected.signature">La mise à jour n'est pas signée par OpTicX ; rien n'a été installé.</sys:String>
@@ -727,7 +741,7 @@
     <sys:String x:Key="Tool.Debloat">Supprimez les applis livrées avec Windows et choisissez ce qui s'ouvre au démarrage du PC.</sys:String>
     <sys:String x:Key="Tool.Services">Programmes que Windows garde en arrière-plan. Ceux dont il a besoin sont verrouillés. Désactiver un service déjà arrêté n'améliore rien.</sys:String>
     <sys:String x:Key="Tool.Programs">Installez des programmes connus avec winget, ou passez en revue tout ce que vous avez installé et supprimez-le sans traces.</sys:String>
-    <sys:String x:Key="Tool.Cleanup">Il mesure d'abord ; ensuite vous choisissez quoi effacer. Les téléchargements, documents et données du navigateur ne sont jamais touchés. C'est la seule partie d'OpTicX qui ne peut pas être annulée.</sys:String>
+    <sys:String x:Key="Tool.Cleanup">D’abord le calcul ; ensuite, vous choisissez quoi supprimer. Ne touche ni aux Téléchargements, ni aux documents, ni aux données du navigateur. Ce que vous supprimez est définitif.</sys:String>
     <sys:String x:Key="Tool.Repairs">Remettez des parties de Windows en état quand quelque chose ne va pas.</sys:String>
     <sys:String x:Key="Tool.Diagnostics">Lecture seule : erreurs récentes, disques, pilotes et précision du minuteur.</sys:String>
     <sys:String x:Key="Tool.Log">Tout ce qu'OpTicX a changé, avec la valeur avant et après.</sys:String>
@@ -736,6 +750,7 @@
     <sys:String x:Key="Tool.Exported">Enregistré. Les noms, chemins personnels, adresses IP et numéros de série ont été retirés.</sys:String>
     <sys:String x:Key="Tool.Loading">Lecture…</sys:String>
     <sys:String x:Key="Tool.Working">Application…</sys:String>
+    <sys:String x:Key="Tool.Waiting">Une autre opération est en cours. Cette page se chargera toute seule à la fin.</sys:String>
     <sys:String x:Key="Tool.Busy">Une autre opération est en cours. Réessayez quand elle sera terminée.</sys:String>
     <sys:String x:Key="Tool.Failed">Impossible de terminer : {0}</sys:String>
     <sys:String x:Key="Tool.Filter.all">Tous</sys:String>
@@ -1011,8 +1026,8 @@
     <sys:String x:Key="News.Open">Voir sur GitHub</sys:String>
     <sys:String x:Key="News.Never">Ne plus afficher</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.10</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Nouveau design|Accueil, menu latéral et toutes les pages, refaits pour mieux se lire.&#10;new|Thèmes immédiats|Clair, sombre et néon changent sans redémarrer l'app, et la fenêtre retient sa taille.&#10;improved|Plus légère|Le catalogue ne dessine que ce qui est proche de l'écran, pour les PC avec peu de mémoire.&#10;new|56 nouvelles options|Services, confidentialité, navigateurs, réseau et Explorateur, à la main. Chacune dit ce que vous perdez.&#10;new|NVIDIA|Qualité d'image minimale et Ansel désactivé. Décochées dans les profils : à vous de choisir.&#10;improved|Latence des pilotes|Le diagnostic mesure mieux.&#10;improved|Mises à jour|Désormais, seules celles signées avec les nouvelles clés d'OpTicX sont acceptées.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.11</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">new|Des profils qui se confirment|L’app vérifie chaque réglage, dit lesquels manquent et revérifie tout après le redémarrage.&#10;new|Compacter Windows|Dans Nettoyage : libère souvent de 2 à 6 Go et c’est réversible.&#10;new|Windows Update, Defender et Edge|Nouvelles options, à activer à la main. Chacune dit ce que vous perdez.&#10;improved|Mémoire|L’accueil explique comment freiner les programmes les plus gourmands.&#10;improved|Plus rapide|Elle s’ouvre plus vite et consomme moins une fois ouverte.</sys:String>
     <sys:String x:Key="News.Tag.new">NOUVEAU</sys:String>
     <sys:String x:Key="News.Tag.improved">AMÉLIORÉ</sys:String>
     <sys:String x:Key="News.Tag.hardware">MATÉRIEL</sys:String>
@@ -1639,4 +1654,49 @@
     <sys:String x:Key="Tray.Open">Ouvrir OpTicX</sys:String>
     <sys:String x:Key="Tray.Quit">Quitter</sys:String>
     <sys:String x:Key="Tray.StillHere">OpTicX est toujours ouvert ici. Pour le fermer, faites un clic droit et choisissez 'Quitter'.</sys:String>
+    <sys:String x:Key="Rev.Counts">{0} à appliquer · {1} à annuler</sys:String>
+    <sys:String x:Key="Rev.ApplyCount">Appliquer {0} sur {1}</sys:String>
+    <sys:String x:Key="Rev.Laptop">C'est un portable : ce réglage peut augmenter la consommation et réduire l'autonomie.</sys:String>
+    <sys:String x:Key="Home.Profile.None">Aucun</sys:String>
+    <sys:String x:Key="Home.Profile.Customized">{0} (personnalisé)</sys:String>
+    <sys:String x:Key="Mouse.Verdict.8000">Votre souris atteint ~8000 Hz</sys:String>
+    <sys:String x:Key="Mouse.Verdict.Between">Atteint ~{0} Hz : vérifiez le logiciel du fabricant et le port</sys:String>
+    <sys:String x:Key="Mouse.Verdict.1000">~1000 Hz ou moins</sys:String>
+    <sys:String x:Key="Power.Recommended">Recommandé : {0}</sys:String>
+    <sys:String x:Key="Power.Default.Unknown">Par défaut : inconnu</sys:String>
+    <sys:String x:Key="Power.Default.Value">Par défaut : {0}</sys:String>
+    <sys:String x:Key="Power.OutOfRange">Hors limites : {0}</sys:String>
+    <sys:String x:Key="Rev.FooterRestart">À la fin, le PC redémarre pour confirmer les changements. Enregistrez d’abord votre travail.</sys:String>
+    <sys:String x:Key="Rev.Active">Réglages du profil actifs maintenant : {0} sur {1}</sys:String>
+    <sys:String x:Key="Rev.Again">Appliquer à nouveau</sys:String>
+    <sys:String x:Key="Rev.NotKept">Windows n’a pas gardé ce réglage. Un nouvel essai aura lieu au redémarrage.</sys:String>
+    <sys:String x:Key="Rev.Restarting">Le PC redémarre dans {0} secondes pour confirmer les changements. Enregistrez votre travail.</sys:String>
+    <sys:String x:Key="Rev.RestartMessage">OpTicX a appliqué le profil {0}. Le PC redémarre pour confirmer les changements.</sys:String>
+    <sys:String x:Key="Rev.RestartNow">Redémarrer maintenant</sys:String>
+    <sys:String x:Key="Rev.RestartCancel">Annuler le redémarrage</sys:String>
+    <sys:String x:Key="Confirm.Ok">Profil {0} confirmé</sys:String>
+    <sys:String x:Key="Confirm.Some">Profil {0} : il manque des réglages</sys:String>
+    <sys:String x:Key="Confirm.Count">Après le redémarrage, {0} réglages sur {1} sont toujours appliqués.</sys:String>
+    <sys:String x:Key="Confirm.Fixed">Windows en avait annulé {0} ; ils ont été réappliqués.</sys:String>
+    <sys:String x:Key="Confirm.Failed">Impossible de les garder :</sys:String>
+    <sys:String x:Key="Services.Preset.Included">Inclus dans Avancé</sys:String>
+    <sys:String x:Key="Size.Title">Réduire la taille de Windows</sys:String>
+    <sys:String x:Key="Size.compact">Compacter Windows</sys:String>
+    <sys:String x:Key="Size.compact.Note">Windows compresse ses propres fichiers avec son outil officiel. Rien n’est supprimé et c’est réversible. Le gain est souvent de 2 à 6 Go. Sur un SSD, cela se remarque à peine ; avec un disque dur ou un processeur lent, l’ouverture peut être plus lente.</sys:String>
+    <sys:String x:Key="Size.On">Compacté</sys:String>
+    <sys:String x:Key="Size.Off">Non compacté</sys:String>
+    <sys:String x:Key="Size.Compact">Compacter</sys:String>
+    <sys:String x:Key="Size.Undo">Décompacter</sys:String>
+    <sys:String x:Key="Size.CompactAsk">Windows va compresser ses fichiers. Cela prend de 5 à 20 minutes et vous pouvez continuer à utiliser le PC. Rien n’est supprimé. Continuer ?</sys:String>
+    <sys:String x:Key="Size.UndoAsk">Les fichiers de Windows reprennent leur taille normale et l’espace gagné est perdu. Cela prend de 5 à 20 minutes. Continuer ?</sys:String>
+    <sys:String x:Key="Size.NoRoom">Il faut 10 Go libres pour décompacter.</sys:String>
+    <sys:String x:Key="Size.store">Anciennes copies de mises à jour</sys:String>
+    <sys:String x:Key="Size.store.Note">Supprime les versions de fichiers Windows déjà remplacées par une mise à jour, avec l’outil officiel de Windows (DISM).</sys:String>
+    <sys:String x:Key="Size.Clean">Nettoyer</sys:String>
+    <sys:String x:Key="Size.StoreAsk">Les anciennes copies que Windows garde de ses mises à jour seront supprimées. Vos fichiers ne sont pas touchés. C’est définitif et cela prend de 5 à 20 minutes. Continuer ?</sys:String>
+    <sys:String x:Key="Size.Working">En cours. Cela peut prendre 20 minutes : n’éteignez pas le PC…</sys:String>
+    <sys:String x:Key="Size.Freed">Terminé. Libéré : {0}.</sys:String>
+    <sys:String x:Key="Size.Done">Terminé. Il n’y avait presque rien à libérer.</sys:String>
+    <sys:String x:Key="Size.Failed">Impossible de terminer : {0}</sys:String>
+    <sys:String x:Key="Size.Files">Fichiers inutiles</sys:String>
 </ResourceDictionary>

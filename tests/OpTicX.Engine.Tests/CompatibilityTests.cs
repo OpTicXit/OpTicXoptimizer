@@ -28,6 +28,16 @@ public class CompatibilityTests
         Assert.False(Compatibility.IsCompatible(t, new SystemInfo(22631, false, new List<string>()) { SystemOnHdd = true }));
     }
 
+    [Fact]
+    public void Failing_NamesTheConditionThatIsNotMet()
+    {
+        Assert.Null(Compatibility.Failing(Tweak(19045, null, "laptop-warn"), Sys()));
+        Assert.Equal("nvidia", Compatibility.Failing(Tweak(19045, null, "laptop-warn", "nvidia"), Sys(gpus: "amd")));
+        Assert.Equal("windows", Compatibility.Failing(Tweak(26100, null, "nvidia"), Sys(gpus: "amd")));
+        Assert.Equal("ram-min-16", Compatibility.Failing(Tweak(19045, null, "ram-min-16"), Sys()));
+        Assert.Throws<ArgumentException>(() => Compatibility.Failing(Tweak(19045, null, "nvidia", "nope"), Sys(gpus: "amd"))); // unknown ones are never hidden by one that fails first
+    }
+
     [Fact] public void Compatibility_TamperOff()
     {
         var t = Tweak(null, null, "tamper-off");

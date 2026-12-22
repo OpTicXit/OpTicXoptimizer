@@ -1,0 +1,16 @@
+id: inventory-service-off
+group: inventory-service-off
+since: "0.9.11"
+category: services
+profiles: []
+risk: low
+windows: { min: 26100 }
+name:     { es: "Desactivar el inventario de compatibilidad", en: "Turn off the compatibility inventory" }
+does:     { es: "Desactiva el servicio que hace la lista de tus programas y piezas para que Microsoft evalúe si son compatibles con versiones nuevas de Windows.", en: "Turns off the service that lists your programs and parts so Microsoft can judge whether they are compatible with new versions of Windows." }
+benefit:  { es: "Un proceso menos: unos 12 MB en el PC de desarrollo.", en: "One process less: about 12 MB on the development PC." }
+tradeoff: { es: "Windows puede avisarte peor de un programa incompatible antes de una versión nueva.", en: "Windows may warn you less well about an incompatible program before a new version." }
+type: toggle
+changes:
+  - service: { name: InventorySvc, applied: disabled, default: auto }
+evidence: { status: pending, notes: "Inicio automático visto en Windows 11 26300." }
+sources: ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"]

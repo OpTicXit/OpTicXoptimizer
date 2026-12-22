@@ -34,6 +34,14 @@ namespace OpTicX.Engine.Hardware
             return list.OrderBy(g => g.Integrated).ToList();
         }
 
+        /// <summary>Only the makers, each once: asks for no device, so it takes milliseconds.</summary>
+        public static IReadOnlyList<string> Vendors()
+        {
+            var all = new List<string>();
+            foreach (var a in ComputeLoad.Adapters()) { all.Add(VendorOf(a.Desc.VendorId)); Marshal.Release(a.Pointer); }
+            return all.Where(v => v != null).Distinct().ToList();
+        }
+
         static string VendorOf(int id) { return id == 0x10DE ? "nvidia" : id == 0x1002 || id == 0x1022 ? "amd" : id == 0x8086 ? "intel" : null; }
 
         static string DriverOf(IRegistry reg, string name)

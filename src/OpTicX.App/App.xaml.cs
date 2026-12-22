@@ -75,6 +75,8 @@ namespace OpTicX.App
             var calm = System.Threading.Tasks.Task.Run(async () =>
             {
                 var c = await context;
+                var confirm = StartupTask.Confirm(System.Reflection.Assembly.GetExecutingAssembly().Location);
+                if (confirm.Available) c.OpenAtNextSignIn = () => confirm.Set(true);
                 try { c.Live?.End(); } catch (Exception ex) { LogError("live", ex); } // left over from a crash: put back before reading
                 return c;
             });
@@ -106,7 +108,7 @@ namespace OpTicX.App
                 try
                 {
                     await Made();
-                    var shown = false;
+                    bool shown = false, ending = false;
                     MainWindow w = null; // the lambdas below always mean the one in use
                     w = Create();
                     Place(w);
@@ -131,12 +133,29 @@ namespace OpTicX.App
                     {
                         if (s != w) return; // the one a new look replaced
                         options.SaveWindow(w.RestoreBounds, w.WindowState == WindowState.Maximized);
-                        if (quitting || !options.CloseToTray) return;
+                        if (quitting) return;
+                        if (!options.CloseToTray)
+                        {
+                            if (!vm.IsBusy) return;
+                            c.Cancel = true;
+                            Dispatcher.BeginInvoke(new Action(Quit));
+                            return;
+                        }
                         c.Cancel = true;
                         Dispatcher.BeginInvoke(new Action(() => { Hide(); tray.Tell(); })); // a window cannot change while it is closing
                     }
+                    // Out of sight at once, but gone only when what is running has finished: a profile cut in half leaves Windows in between.
+                    async void Quit()
+                    {
+                        ending = true;
+                        if (vm.IsBusy) Hide();
+                        do { await vm.FinishAsync(); await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle); } while (vm.IsBusy);
+                        if (!ending) return; // opened again meanwhile
+                        quitting = true; Shutdown();
+                    }
                     async void Show()
                     {
+                        ending = false;
                         if (tray != null) tray.Visible = false;
                         w.Show();
                         if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
@@ -145,6 +164,8 @@ namespace OpTicX.App
                         shown = true; // the first time only, also when it started hidden: these talk to the user
                         if (await vm.RunImportantUpdateAsync()) return; // Windows restarts in a few seconds
                         vm.OnStartupArgs(e.Args);
+                        if (await vm.ConfirmProfileAsync() || e.Args.Contains(StartupTask.ConfirmArg))
+                            _ = System.Threading.Tasks.Task.Run(() => { try { StartupTask.Remove(StartupTask.ConfirmName); } catch (Exception ex) { LogError("confirm", ex); } }); // once
                         if (review != null) vm.OpenReview(review);
                         // The previous version goes once the runner that started us has exited.
                         if (e.Args.Contains(OpTicX.Engine.Update.SelfUpdate.AfterUpdateArg))
@@ -155,7 +176,7 @@ namespace OpTicX.App
                     }
                     void Hide()
                     {
-                        if (tray == null) tray = new TrayIcon(T, Show, () => { quitting = true; Shutdown(); });
+                        if (tray == null) tray = new TrayIcon(T, Show, Quit);
                         tray.Visible = true;
                         w.Hide();
                         Memory.GiveBack();
@@ -345,7 +366,7 @@ namespace OpTicX.App
                 () =>
                 {
                     CloseOtherWindow();
-                    try { StartupTask.Remove(); StartupTask.Remove(StartupTask.ReadyName); new OpTicX.Engine.Tools.DesktopMenu(new OpTicX.Engine.SystemAccess.WindowsRegistry(), "").Set(false); } catch (Exception ex) { log("error | uninstall | " + ex.Message); }
+                    try { StartupTask.Remove(); StartupTask.Remove(StartupTask.ReadyName); StartupTask.Remove(StartupTask.ConfirmName); new OpTicX.Engine.Tools.DesktopMenu(new OpTicX.Engine.SystemAccess.WindowsRegistry(), "").Set(false); } catch (Exception ex) { log("error | uninstall | " + ex.Message); }
                     try { Installer.CreateDefault().Uninstall(); }
                     catch (Exception ex) { log("error | uninstall | " + ex); throw; }
                 },

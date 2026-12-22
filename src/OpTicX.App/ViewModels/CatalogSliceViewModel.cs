@@ -231,7 +231,7 @@ namespace OpTicX.App.ViewModels
             var todo = Rows.Where(r => r.Risk == "low" && r.HasSwitch && r.Status == RowStatus.NotApplied).ToList();
             if (todo.Count == 0) { Message = loc.Text("Privacy.AllOn"); return; }
             if (confirm == null || !confirm(string.Format(loc.Text("Privacy.Confirm"), string.Join("\n", todo.Select(r => "• " + r.Name))))) return;
-            var failed = 0;
+            var failed = 0; var read = new Dictionary<TweakRowViewModel, TweakReading>();
             await runner.RunAsync(() =>
             {
                 foreach (var r in todo)
@@ -240,9 +240,10 @@ namespace OpTicX.App.ViewModels
                     try { ok = ctx.Engine.Apply(r.Tweak); } catch (Exception e) { ctx.Log?.Invoke("error | " + r.Tweak.Id + " | " + e.Message); }
                     if (!ok) failed++;
                     ctx.Activity?.Append(ActivityKind.Apply, r.Tweak.Id, ok);
+                    read[r] = TweakRowViewModel.Read(ctx, r.Tweak);
                 }
             });
-            foreach (var r in todo) r.Refresh();
+            foreach (var r in read) r.Key.Show(r.Value);
             Message = string.Format(loc.Text(failed == 0 ? "Privacy.Done" : "Privacy.SomeFailed"), todo.Count - failed, failed);
         }
     }

@@ -34,6 +34,42 @@ namespace OpTicX.Engine.Tests
             Assert.Equal(8, inner.Calls.Count);
         }
 
+        class Slow : ICommandRunner
+        {
+            public int N; public Func<string> Say = () => "";
+            public CommandResult Run(string e, string a) { Interlocked.Increment(ref N); Thread.Sleep(80); return new CommandResult { Output = Say() }; }
+        }
+
+        [Fact]
+        public void TwoThreadsAskingTheSame_ShareOneAnswer_AndEndingOneBatchKeepsTheOther()
+        {
+            var s = new Slow(); var r = new BatchRunner(s);
+            var first = r.Batch(); var second = r.Batch();
+            System.Threading.Tasks.Parallel.For(0, 4, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = 4 }, _ => r.Run("powercfg.exe", "/list"));
+            Assert.Equal(1, s.N);
+            first.Dispose(); first.Dispose(); // twice does no harm
+            r.Run("powercfg.exe", "/list");
+            Assert.Equal(1, s.N);
+            second.Dispose();
+            r.Run("powercfg.exe", "/list");
+            Assert.Equal(2, s.N);
+        }
+
+        // Read started before a write: what it brings back is old and must not be kept.
+        [Fact]
+        public void AReadOvertakenByAWrite_IsNotKept()
+        {
+            var state = "old"; var s = new Slow(); s.Say = () => state; var r = new BatchRunner(s);
+            using (r.Batch())
+            {
+                var t = System.Threading.Tasks.Task.Run(() => r.Run("powercfg.exe", "/list"));
+                SpinWait.SpinUntil(() => s.N == 1, 5000);
+                r.Run("powercfg.exe", "/setactive x"); state = "new";
+                t.Wait();
+                Assert.Equal("new", r.Run("powercfg.exe", "/list").Output);
+            }
+        }
+
         class NoTasks : ITaskScheduler { public bool? IsEnabled(string path) => null; public void SetEnabled(string path, bool enabled) { } }
         class Stuck : ICommandRunner { public int N; public CommandResult Run(string e, string a) { N++; throw new TimeoutException("busy"); } }
 

@@ -15,8 +15,9 @@ namespace OpTicX.App.ViewModels
     public class DnsOption : ObservableObject
     {
         public string Id { get; set; }
-        public string Label { get; set; }
-        public string Servers { get; set; }
+        string label, servers;
+        public string Label { get => label; set => Set(ref label, value); }
+        public string Servers { get => servers; set => Set(ref servers, value); }
         public TweakRowViewModel Row { get; set; }
         bool selected;
         public bool IsSelected { get => selected; set => Set(ref selected, value); }
@@ -63,7 +64,7 @@ namespace OpTicX.App.ViewModels
                 })).ToList();
             foreach (var o in DnsOptions.Where(o => o.Row != null))
                 o.Row.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status) || e.PropertyName == nameof(TweakRowViewModel.ErrorMessage)) SyncSelection(); };
-            loc.LanguageChanged += (s, e) => { DnsOptions[0].Label = loc.Text("Net.Dns.Auto"); DnsOptions[0].Servers = loc.Text("Net.Dns.AutoHint"); Raise(nameof(DnsOptions)); Raise(nameof(KindText)); Raise(nameof(SpeedText)); };
+            loc.LanguageChanged += (s, e) => { DnsOptions[0].Label = loc.Text("Net.Dns.Auto"); DnsOptions[0].Servers = loc.Text("Net.Dns.AutoHint"); Raise(nameof(KindText)); Raise(nameof(SpeedText)); };
             SyncSelection();
 
             Refresh = new RelayCommand(_ => Load(), _ => !loading);

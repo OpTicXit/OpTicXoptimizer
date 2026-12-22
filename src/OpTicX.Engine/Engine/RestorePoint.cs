@@ -41,7 +41,7 @@ namespace OpTicX.Engine.Engine
             }
             catch (Exception e)
             {
-                try { log("restore point failed: " + e.Message); } catch { }
+                try { log("restore point failed: " + (string.IsNullOrWhiteSpace(e.Message) ? e.GetType().Name + " 0x" + e.HResult.ToString("X8") : e.Message)); } catch { }
                 return false;
             }
         }

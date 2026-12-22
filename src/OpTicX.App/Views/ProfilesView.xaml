@@ -14,13 +14,36 @@
         <LinearGradientBrush x:Key="Prof.hardcore" EndPoint="1,0"><GradientStop Color="#EF4444" Offset="0"/><GradientStop Color="#B91C1C" Offset="1"/></LinearGradientBrush>
         <DataTemplate DataType="{x:Type vm:ReviewViewModel}"><views:ReviewView/></DataTemplate>
     </UserControl.Resources>
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-        <StackPanel>
+    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="0,0,12,8">
             <!-- Profile cards -->
             <StackPanel Visibility="{Binding ShowCards, Converter={StaticResource B2V}}">
                 <TextBlock Text="{DynamicResource Nav.Section.General}" Style="{StaticResource PageEyebrow}"/>
                 <TextBlock Text="{DynamicResource Profiles.Title}" Style="{StaticResource PageTitle}"/>
                 <TextBlock Text="{DynamicResource Profiles.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,16"/>
+                <!-- What the check after the restart found -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12" Visibility="{Binding HasConfirmation, Converter={StaticResource B2V}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center" Margin="16,0,0,0" Content="{DynamicResource Rev.Close}"
+                                Command="{Binding CloseConfirmation}" AutomationProperties.Name="{DynamicResource Rev.Close}"/>
+                        <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource IconFont}" FontSize="24" Margin="0,2,14,0">
+                            <TextBlock.Style><Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="&#xE7BA;"/><Setter Property="Foreground" Value="{StaticResource WarnBrush}"/>
+                                <Style.Triggers><DataTrigger Binding="{Binding ConfirmationOk}" Value="True"><Setter Property="Text" Value="&#xE73E;"/><Setter Property="Foreground" Value="{StaticResource State.Success}"/></DataTrigger></Style.Triggers>
+                            </Style></TextBlock.Style>
+                        </TextBlock>
+                        <StackPanel>
+                            <TextBlock Text="{Binding ConfirmationTitle}" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="{Binding ConfirmationText}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{DynamicResource Confirm.Failed}" Margin="0,8,0,0" Foreground="{StaticResource WarnBrush}">
+                                <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding ConfirmationOk}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                            </TextBlock>
+                            <ItemsControl ItemsSource="{Binding ConfirmationFailed}" IsTabStop="False">
+                                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
                 <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="280"/></Grid.ColumnDefinitions>
                 <!-- Side panel: the PC at a glance (JINSHI Tweaks). -->
@@ -33,8 +56,8 @@
                         <ItemsControl ItemsSource="{Binding Hardware}" Focusable="False">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <StackPanel Margin="0,4">
-                                        <TextBlock Style="{StaticResource SectionLabel}">
+                                    <StackPanel Margin="0,5">
+                                        <TextBlock Foreground="{StaticResource TextSecondaryBrush}">
                                             <TextBlock.Text><MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}"><Binding Path="LabelKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text>
                                         </TextBlock>
                                         <TextBlock Text="{Binding Value}" Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0"/>
@@ -49,25 +72,41 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:ProfileCard}">
                             <Grid Background="Transparent" ctl:Fx.Lift="True">
-                            <Border Style="{StaticResource HoverCard}" Margin="6,0,6,12" Padding="12">
+                            <Border x:Name="Frame" Style="{StaticResource HoverCard}" Margin="6,0,6,12">
                                 <Grid>
-                                <Control x:Name="Glow" Style="{StaticResource TopGlow}" Margin="-13,-13,-13,0" Foreground="{StaticResource State.Success}"/>
-                                <StackPanel>
-                                    <Button HorizontalContentAlignment="Stretch" Command="{Binding DataContext.SelectPreview, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Id}">
+                                <Control x:Name="Glow" Style="{StaticResource TopGlow}" Foreground="{StaticResource State.Success}"/>
+                                <!-- Buttons and balance sit at the bottom, so they line up across the row. -->
+                                <DockPanel>
+                                    <Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <!-- The profile in use can be applied again: Windows may have undone part of it. -->
+                                        <Button x:Name="ActivateButton" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Padding="16,10" Content="{DynamicResource Prof.Activate}"
+                                                Command="{Binding DataContext.Activate, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Id}">
+                                            <AutomationProperties.Name><MultiBinding Converter="{x:Static views:ActionNameConverter.Instance}"><Binding Source="Prof.Activate"/><Binding Path="NameKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></AutomationProperties.Name>
+                                        </Button>
+                                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Padding="14,10" Content="{DynamicResource Prof.Customize}"
+                                                Command="{Binding DataContext.Customize, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Id}">
+                                            <AutomationProperties.Name><MultiBinding Converter="{x:Static views:ActionNameConverter.Instance}"><Binding Source="Prof.Customize"/><Binding Path="NameKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></AutomationProperties.Name>
+                                        </Button>
+                                    </Grid>
+                                    <Button HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Padding="8" Margin="-9,-9,-9,0" Command="{Binding DataContext.SelectPreview, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Id}">
                                         <Button.Style>
                                             <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
-                                                <!-- Flat inside the card (no card-in-card); the chosen profile gets a violet frame. -->
+                                                <!-- Flat inside the card (no card-in-card); the chosen profile lights the whole card's frame. -->
                                                 <Setter Property="Background" Value="Transparent"/>
                                                 <Setter Property="BorderBrush" Value="Transparent"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                                        <Setter Property="BorderThickness" Value="2"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
                                             </Style>
                                         </Button.Style>
-                                        <StackPanel Margin="4">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Bottom">
+                                            <!-- Where the profile sits between security and performance. -->
+                                            <DockPanel Margin="0,12,0,0">
+                                                <TextBlock DockPanel.Dock="Right" Text="{DynamicResource Prof.Performance}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                <TextBlock Text="{DynamicResource Prof.Security}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            </DockPanel>
+                                            <ProgressBar Margin="0,5,0,0" Maximum="5" Value="{Binding Balance, Mode=OneWay}" Foreground="{Binding Tag, ElementName=Glow}" AutomationProperties.Name="{DynamicResource Prof.Balance}"/>
+                                            </StackPanel>
+                                            <StackPanel>
                                             <DockPanel>
                                                 <Border DockPanel.Dock="Right" Style="{StaticResource Pill}" VerticalAlignment="Top"
                                                         Visibility="{Binding IsActive, Converter={StaticResource B2V}}">
@@ -83,40 +122,21 @@
                                             <TextBlock Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" FontSize="13" Margin="0,4,0,0"><TextBlock.Text><MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}"><Binding Path="DescKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>
                                             <TextBlock Foreground="{StaticResource TextBrush}" TextWrapping="Wrap" FontSize="13" Margin="0,6,0,0"><TextBlock.Text><MultiBinding Converter="{x:Static views:ResourceKeyConverter.Instance}"><Binding Path="BenefitsKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>
                                             <TextBlock Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Margin="0,8,0,0"><TextBlock.Text><MultiBinding Converter="{x:Static views:CountLabelConverter.Instance}"><Binding Path="Count"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></TextBlock.Text></TextBlock>
-                                            <!-- Where the profile sits between security and performance. -->
-                                            <DockPanel Margin="0,12,0,0">
-                                                <TextBlock DockPanel.Dock="Right" Text="{DynamicResource Prof.Performance}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                                <TextBlock Text="{DynamicResource Prof.Security}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                            </DockPanel>
-                                            <ProgressBar Margin="0,5,0,0" Maximum="5" Value="{Binding Balance, Mode=OneWay}" Foreground="{Binding Tag, ElementName=Glow}" AutomationProperties.Name="{DynamicResource Prof.Balance}"/>
-                                        </StackPanel>
+                                            </StackPanel>
+                                        </DockPanel>
                                         <AutomationProperties.Name>
                                             <MultiBinding Converter="{x:Static views:ProfileStateNameConverter.Instance}">
                                                 <Binding Path="NameKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/><Binding Path="IsActive"/><Binding Path="IsSelected"/>
                                             </MultiBinding>
                                         </AutomationProperties.Name>
                                     </Button>
-                                    <Grid Margin="0,8,0,0">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                        <!-- The profile in use has nothing to activate; Customize still opens its review. -->
-                                        <Border Style="{StaticResource Pill}" Margin="0,0,8,0" Padding="16,10" Visibility="{Binding IsActive, Converter={StaticResource B2V}}">
-                                            <TextBlock Text="{DynamicResource Prof.Applied}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource AccentBrush}"/>
-                                        </Border>
-                                        <Button x:Name="ActivateButton" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Padding="16,10" Content="{DynamicResource Prof.Activate}"
-                                                Command="{Binding DataContext.Activate, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Id}">
-                                            <AutomationProperties.Name><MultiBinding Converter="{x:Static views:ActionNameConverter.Instance}"><Binding Source="Prof.Activate"/><Binding Path="NameKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></AutomationProperties.Name>
-                                        </Button>
-                                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Padding="14,10" Content="{DynamicResource Prof.Customize}"
-                                                Command="{Binding DataContext.Customize, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Id}">
-                                            <AutomationProperties.Name><MultiBinding Converter="{x:Static views:ActionNameConverter.Instance}"><Binding Source="Prof.Customize"/><Binding Path="NameKey"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></AutomationProperties.Name>
-                                        </Button>
-                                    </Grid>
-                                </StackPanel>
+                                </DockPanel>
                                 </Grid>
                             </Border>
                             </Grid>
                             <DataTemplate.Triggers>
-                                <DataTrigger Binding="{Binding IsActive}" Value="True"><Setter TargetName="ActivateButton" Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                <DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource AccentBrush}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding IsActive}" Value="True"><Setter TargetName="ActivateButton" Property="Content" Value="{DynamicResource Rev.Again}"/><Setter TargetName="ActivateButton" Property="Style" Value="{StaticResource SecondaryButton}"/></DataTrigger>
                                 <DataTrigger Binding="{Binding Id}" Value="seguro"><Setter TargetName="Glow" Property="Foreground" Value="#10B981"/><Setter TargetName="Glow" Property="Tag" Value="{StaticResource Prof.seguro}"/></DataTrigger>
                                 <DataTrigger Binding="{Binding Id}" Value="competitivo"><Setter TargetName="Glow" Property="Foreground" Value="#8B5CF6"/><Setter TargetName="Glow" Property="Tag" Value="{StaticResource Prof.competitivo}"/></DataTrigger>
                                 <DataTrigger Binding="{Binding Id}" Value="extremo"><Setter TargetName="Glow" Property="Foreground" Value="#F59E0B"/><Setter TargetName="Glow" Property="Tag" Value="{StaticResource Prof.extremo}"/></DataTrigger>

@@ -6,6 +6,7 @@ using System.Windows.Input;
 using OpTicX.App.Infrastructure;
 using OpTicX.App.Profiles;
 using OpTicX.Engine.Engine;
+using OpTicX.Engine.Install;
 
 namespace OpTicX.App.ViewModels
 {
@@ -64,6 +65,8 @@ namespace OpTicX.App.ViewModels
             SelectPreview = new RelayCommand(p => SelectedPreview = (string)p);
             confirm = new RelayCommand(_ => OpenReview(warningProfile), _ => ShowWarning && (!NeedsTypedConfirmation || TypedOk()));
             CancelWarning = new RelayCommand(_ => { WarningProfile = null; ConfirmText = ""; });
+            CloseConfirmation = new RelayCommand(_ => { confirmed = null; RaiseConfirmation(); });
+            if (loc != null) loc.LanguageChanged += (s, e) => RaiseConfirmation();
             var active = ReadActive();
             foreach (var c in Cards) c.IsActive = c.Id == active;
             SelectedPreview = Cards.Any(c => c.Id == active) ? active : Cards[0].Id;
@@ -75,6 +78,14 @@ namespace OpTicX.App.ViewModels
             catch { return null; }
         }
 
+        /// <summary>When the page is shown again: options may have changed elsewhere.</summary>
+        public void Refresh()
+        {
+            var active = ReadActive();
+            foreach (var c in Cards) c.IsActive = c.Id == active;
+            RefreshPreview();
+        }
+
         void RefreshPreview()
         {
             foreach (var c in Cards) c.IsSelected = c.Id == selectedPreview;
@@ -82,6 +93,19 @@ namespace OpTicX.App.ViewModels
         }
 
         public Localizer Localizer => loc;
+
+        // ---- what the check after the restart found
+        ProfileConfirmation confirmed;
+        public void ShowConfirmation(ProfileConfirmation c) { confirmed = c; RaiseConfirmation(); Refresh(); }
+        void RaiseConfirmation() { foreach (var n in new[] { nameof(HasConfirmation), nameof(ConfirmationOk), nameof(ConfirmationTitle), nameof(ConfirmationText), nameof(ConfirmationFailed) }) Raise(n); }
+        public bool HasConfirmation => confirmed != null;
+        public bool ConfirmationOk => confirmed != null && confirmed.Failed.Count == 0;
+        public string ConfirmationTitle => confirmed == null ? "" : string.Format(loc.Text(ConfirmationOk ? "Confirm.Ok" : "Confirm.Some"), ProfileNames.Label(confirmed.Profile, loc));
+        public string ConfirmationText => confirmed == null ? "" : string.Format(loc.Text("Confirm.Count"), confirmed.Total - confirmed.Failed.Count, confirmed.Total)
+            + (confirmed.Fixed.Count == 0 ? "" : " " + string.Format(loc.Text("Confirm.Fixed"), confirmed.Fixed.Count));
+        public IReadOnlyList<string> ConfirmationFailed => confirmed == null ? new string[0]
+            : confirmed.Failed.Select(id => rows.FirstOrDefault(r => r.Tweak.Id == id)).Where(r => r != null).Select(r => string.IsNullOrEmpty(r.ReasonLine ) ? r.Name : r.Name + ": " + r.ReasonLine).ToArray();
+        public ICommand CloseConfirmation { get; }
         public IReadOnlyList<ProfileCard> Cards { get; }
         public IReadOnlyList<InfoLine> Hardware { get; private set; }
         public ICommand SelectPreview { get; }
@@ -133,9 +157,7 @@ namespace OpTicX.App.ViewModels
             r.Closed += (s, e) =>
             {
                 if (Review == r) Review = null;
-                var active = ReadActive();
-                foreach (var c in Cards) c.IsActive = c.Id == active;
-                RefreshPreview(); // statuses changed if it was applied
+                Refresh(); // statuses changed if it was applied
             };
             Review = r;
         }

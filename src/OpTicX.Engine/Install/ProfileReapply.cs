@@ -42,13 +42,13 @@ namespace OpTicX.Engine.Install
         {
             var res = new ReapplyResult();
             Action<string> log = m => { try { ctx.Log?.Invoke(m); } catch { } };
-            string profile = null;
+            string profile = null; var on = new List<string>();
             try
             {
                 try { profile = File.ReadAllText(ctx.ProfileFile).Trim(); } catch (Exception e) { res.Errors.Add("profile: " + e.Message); }
                 foreach (var t in ctx.Catalog.Tweaks.Where(t => t.Type == "toggle"))
                 {
-                    try { if (ctx.Engine.HasOriginals(t) && ctx.Engine.Apply(t)) res.Applied++; }
+                    try { if (ctx.Engine.HasOriginals(t) && ctx.Engine.Apply(t)) { res.Applied++; on.Add(t.Id); } }
                     catch (Exception e) { res.Errors.Add(t.Id + ": " + e.Message); log("error | reapply | " + t.Id + " | " + e.Message); }
                 }
                 try { BootGuard.Run(ctx.Commands, ctx.Registry, log); }
@@ -61,18 +61,26 @@ namespace OpTicX.Engine.Install
             }
             try { ctx.Activity?.Append(ActivityKind.ProfileChange, string.IsNullOrEmpty(profile) ? "?" : profile, res.Errors.Count == 0, res.Applied + " reaplicadas"); } catch { }
             log("reapply | " + current.ToString(3) + " | applied " + res.Applied + " | errors " + res.Errors.Count);
+            CheckLater(ctx, profile, on);
             Restart(ctx, restartText, res);
             return res;
         }
 
+        /// <summary>After the restart the app opens and checks these again. Never throws.</summary>
+        public static void CheckLater(CliContext ctx, string profile, IEnumerable<string> ids)
+        {
+            try { ProfileCheck.Save(ctx, profile, ids); ctx.OpenAtNextSignIn?.Invoke(); }
+            catch (Exception e) { try { ctx.Log?.Invoke("error | profile-check | " + e.Message); } catch { } }
+        }
+
         /// <summary>Asks Windows to restart in a few seconds with the given message. Never throws.</summary>
-        public static void Restart(CliContext ctx, string restartText, ReapplyResult res)
+        public static void Restart(CliContext ctx, string restartText, ReapplyResult res, int seconds = 10)
         {
             try
             {
-                var r = ctx.Commands.Run("shutdown.exe", "/r /t 10 /c \"" + (restartText ?? "").Replace("\"", "'") + "\"");
-                res.RestartRequested = r.ExitCode == 0;
-                if (r.ExitCode != 0) res.Errors.Add("shutdown exit " + r.ExitCode);
+                var r = ctx.Commands.Run("shutdown.exe", "/r /t " + seconds + " /c \"" + (restartText ?? "").Replace("\"", "'") + "\"");
+                res.RestartRequested = r.ExitCode == 0 || r.ExitCode == 1190; // 1190: one is already on its way
+                if (!res.RestartRequested) res.Errors.Add("shutdown exit " + r.ExitCode);
             }
             catch (Exception e) { res.Errors.Add("shutdown: " + e.Message); }
         }
@@ -82,10 +90,10 @@ namespace OpTicX.Engine.Install
         {
             var res = new ReapplyResult();
             Action<string> log = m => { try { ctx.Log?.Invoke(m); } catch { } };
-            var ids = new HashSet<string>(added, StringComparer.Ordinal);
+            var ids = new HashSet<string>(added, StringComparer.Ordinal); var on = new List<string>();
             foreach (var t in ctx.Catalog.Tweaks.Where(t => ids.Contains(t.Id)))
             {
-                try { if (ctx.Engine.Detect(t) == TweakState.NotApplied && ctx.Engine.Apply(t)) res.Applied++; }
+                try { if (ctx.Engine.Detect(t) == TweakState.NotApplied && ctx.Engine.Apply(t)) { res.Applied++; on.Add(t.Id); } }
                 catch (Exception e) { res.Errors.Add(t.Id + ": " + e.Message); log("error | added | " + t.Id + " | " + e.Message); }
             }
             try { BootGuard.Run(ctx.Commands, ctx.Registry, log); } catch (Exception e) { res.Errors.Add("boot-guard: " + e.Message); }
@@ -93,7 +101,7 @@ namespace OpTicX.Engine.Install
             try { ctx.Activity?.Append(ActivityKind.ProfileChange, profile, res.Errors.Count == 0, res.Applied + " nuevas"); } catch { }
             log("added | " + current.ToString(3) + " | " + profile + " | applied " + res.Applied + " | errors " + res.Errors.Count);
             // Nothing new got applied (all incompatible or already on): no reason to restart the PC.
-            if (res.Applied > 0) Restart(ctx, restartText, res);
+            if (res.Applied > 0) { CheckLater(ctx, profile, on); Restart(ctx, restartText, res); }
             return res;
         }
     }

@@ -69,7 +69,7 @@ namespace OpTicX.App.ViewModels
         // The setting has a value «Aplicar valores recomendados» may write.
         public bool HasRecommendation => note?.Apply != null;
         public string NoteText => loc.Pick(note != null ? note.Text : NoNote);
-        public string RecommendedText => note?.Recommended == null ? "" : (loc.Language == "es" ? "Recomendado: " : "Recommended: ") + loc.Pick(note.Recommended);
+        public string RecommendedText => note?.Recommended == null ? "" : string.Format(loc.Text("Power.Recommended", "Recomendado: {0}", "Recommended: {0}"), loc.Pick(note.Recommended));
         // Raw id (low|medium|high) or null; the view maps it to a localized label.
         public string Risk => note?.Risk;
         public IReadOnlyList<PowerOption> Options => Info.Options;
@@ -93,9 +93,8 @@ namespace OpTicX.App.ViewModels
 
         string DefaultText(uint? v)
         {
-            var es = loc.Language == "es";
-            if (!v.HasValue) return es ? "Por defecto: desconocido" : "Default: unknown";
-            return (es ? "Por defecto: " : "Default: ") + ValueText(Info, v.Value);
+            if (!v.HasValue) return loc.Text("Power.Default.Unknown", "Por defecto: desconocido", "Default: unknown");
+            return string.Format(loc.Text("Power.Default.Value", "Por defecto: {0}", "Default: {0}"), ValueText(Info, v.Value));
         }
 
         // An option's name, or the number with its units.
@@ -112,7 +111,7 @@ namespace OpTicX.App.ViewModels
         {
             if (IsRange && ((Info.Min.HasValue && value < Info.Min.Value) || (Info.Max.HasValue && value > Info.Max.Value)))
             {
-                ErrorMessage = (loc.Language == "es" ? "Fuera de rango: " : "Out of range: ") + RangeText;
+                ErrorMessage = string.Format(loc.Text("Power.OutOfRange", "Fuera de rango: {0}", "Out of range: {0}"), RangeText);
                 Raise(mode == "ac" ? nameof(Ac) : nameof(Dc));
                 return Task.CompletedTask;
             }

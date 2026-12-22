@@ -87,7 +87,7 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type vm:ToolRow}">
                     <Grid Margin="0,0,12,12" Background="Transparent" ctl:Fx.Lift="True">
-                        <TextBlock Text="{Binding Title}" Style="{StaticResource SectionLabel}" FontSize="13" Margin="0,16,0,4" Visibility="{Binding IsHeader, Converter={StaticResource RowB2V}}"/>
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource SectionLabel}" Margin="0,14,0,2" Visibility="{Binding IsHeader, Converter={StaticResource RowB2V}}"/>
                         <Border Padding="20,17">
                             <Border.Style>
                                 <Style TargetType="Border" BasedOn="{StaticResource HoverCard}">
@@ -98,7 +98,7 @@
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" Margin="0,0,14,0" Visibility="{Binding HasCheck, Converter={StaticResource RowB2V}}"
                                           IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=UserControl}}" AutomationProperties.Name="{Binding Title}"/>
-                                <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,14,0"
+                                <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Width="18" TextAlignment="Center" Margin="0,0,22,0"
                                            Visibility="{Binding Locked, Converter={StaticResource RowB2V}}"/>
                                 <DockPanel Grid.Column="1">
                                 <Border Style="{StaticResource IconTile}" VerticalAlignment="Center">

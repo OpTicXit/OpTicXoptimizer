@@ -24,7 +24,7 @@ Streaming y edición en el mismo PC → Competitivo (desmarca Clipchamp si lo us
 
 ## Qué separa Torneo de Hardcore
 
-Desde el 20/12/2026 ningún perfil apaga Defender ni rompe la Tienda, Xbox, Game Pass o los anticheats. «Desactivar UAC por completo» y «Desactivar Windows Update» siguen en el catálogo, solo a mano y con su aviso; las dos opciones que apagaban Defender están retiradas: solo se pueden deshacer.
+Desde el 20/12/2026 ningún perfil apaga Defender ni rompe la Tienda, Xbox, Game Pass o los anticheats. «Desactivar UAC por completo» y «Desactivar Windows Update» siguen en el catálogo, solo a mano y con su aviso. Desde el 22/12/2026 también se puede apagar Defender por completo, solo a mano y con la Protección contra alteraciones apagada por el usuario.
 
 También desde el 20/12/2026, tras revisar el registro con la documentación de Microsoft, salen de los perfiles cuatro opciones que no hacen nada (prioridad MMCSS de «Games», prioridad del programa activo, temporizador global y Nagle) y una que puede perder datos (cierre rápido al apagar). Las nuevas opciones de registro (prioridad MMCSS solo con la categoría, confirmación TCP inmediata, contador de uso de datos y repetición de teclas) están solo en el Catálogo, a mano, hasta medirlas. Opciones en perfiles: Seguro 27, Competitivo 68, Extremo 83, Torneo 92, Hardcore 93.
 

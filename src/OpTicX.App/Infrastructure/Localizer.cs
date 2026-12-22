@@ -38,6 +38,8 @@ namespace OpTicX.App.Infrastructure
         // String-resource lookup (key -> text); App wires it to the WPF dictionary, tests to a fake.
         public Func<string, string> Resource { get; set; }
         public string Text(string key) => Resource?.Invoke(key) ?? key;
+        /// <summary>The text for a key, or the Spanish/English one given when no dictionary has it (a window with no WPF resources).</summary>
+        public string Text(string key, string es, string en) => Resource?.Invoke(key) ?? (language == "es" ? es : en);
 
         public string Pick(LocalizedText t)
         {

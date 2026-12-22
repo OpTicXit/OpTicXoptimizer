@@ -9,8 +9,8 @@ namespace OpTicX.Engine.Catalog
     // dword|qword|string. Part: the value is a "name=value;" list shared with other settings, and only this name is changed.
     public class RegistrySpec { public string Path { get; set; } public string Name { get; set; } public string Part { get; set; } public string Kind { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     // disabled|manual|auto|delayed-auto|boot|system
-    public class ServiceSpec { public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } public bool TrustedInstaller { get; set; } }
-    // enabled|disabled
+    public class ServiceSpec { public bool Optional { get; set; } public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } public bool TrustedInstaller { get; set; } }
+    // enabled|disabled. A path that ends in * is every task of that folder whose name starts like that.
     public class TaskSpec { public bool Optional { get; set; } public string Path { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     public class BcdSpec { public string Element { get; set; } public string Applied { get; set; } public string Default { get; set; } }
     // balanced|high-performance|power-saver|opticx|ultimate or GUID

@@ -226,7 +226,7 @@
                    Visibility="{Binding NothingToRestore, Converter={StaticResource B2V}}"/>
         <Grid>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding IsSummary, Converter={StaticResource B2V}}">
-            <StackPanel>
+            <StackPanel Margin="0,0,12,8">
             <v:AnalysisPanel DataContext="{Binding Analysis}" Margin="0,0,0,12"/>
             <!-- Tries the processor's values on this PC and keeps what measures faster. -->
             <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,12" DataContext="{Binding Tuner}">

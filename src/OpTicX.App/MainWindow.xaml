@@ -549,7 +549,7 @@
             <Border Width="460" HorizontalAlignment="Right" Margin="0,60,16,16" Style="{StaticResource OverlayCard}" Padding="24,20" AutomationProperties.Name="{Binding HelpTitle}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,22">
-                        <Button x:Name="HelpClose" DockPanel.Dock="Right" Content="{DynamicResource News.Close}" Command="{Binding ToggleHelp}" Style="{StaticResource SecondaryButton}" IsCancel="True" AutomationProperties.Name="{DynamicResource News.Close}"/>
+                        <Button x:Name="HelpClose" DockPanel.Dock="Right" VerticalAlignment="Top" Content="{DynamicResource News.Close}" Command="{Binding ToggleHelp}" Style="{StaticResource SecondaryButton}" IsCancel="True" AutomationProperties.Name="{DynamicResource News.Close}"/>
                         <StackPanel>
                             <TextBlock Text="{DynamicResource Help.Open}" Style="{StaticResource SectionLabel}" Foreground="{StaticResource Accent.Light}"/>
                             <TextBlock Text="{Binding HelpTitle}" Style="{StaticResource CardTitle}" FontSize="19" Margin="0,4,0,0"/>

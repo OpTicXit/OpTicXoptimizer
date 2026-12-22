@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
                     xmlns:ctl="clr-namespace:OpTicX.App.Controls">
     <!-- Sibling dictionaries are invisible to StaticResource, so each file brings its own colours. -->
     <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Colors.xaml"/></ResourceDictionary.MergedDictionaries>
@@ -10,7 +11,7 @@
         <Grid x:Name="Box">
             <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center">
+                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
                     <!-- The app-wide TextBlock style would paint plain-text content in the body colour: keep the button's own. -->
                     <ContentPresenter.Resources><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}"/></Style></ContentPresenter.Resources>
                 </ContentPresenter>
@@ -35,6 +36,7 @@
         <Setter Property="Padding" Value="16,8"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="ctl:Fx.Smooth" Value="True"/>
         <Setter Property="Template" Value="{StaticResource ButtonTemplate}"/>
     </Style>
@@ -45,7 +47,7 @@
                 <Border.Effect><BlurEffect Radius="14"/></Border.Effect>
             </Border>
             <Border Background="{TemplateBinding Background}" BorderBrush="{StaticResource Ov.33}" BorderThickness="1" CornerRadius="9" Padding="{TemplateBinding Padding}">
-                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center">
+                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
                     <!-- The app-wide TextBlock style would paint plain-text content in the body colour: keep the button's own. -->
                     <ContentPresenter.Resources><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{Binding (TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}"/></Style></ContentPresenter.Resources>
                 </ContentPresenter>
@@ -69,6 +71,11 @@
         <Setter Property="Template" Value="{StaticResource PrimaryTemplate}"/>
     </Style>
     <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"/>
+    <!-- One of several views of a page. The chosen one gets a violet frame, so it never looks like the main button. -->
+    <Style x:Key="TabButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Padding" Value="14,8"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
     <!-- Danger: a thin red line at rest; lights up under the mouse or the keyboard. -->
     <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="#0FEF4444"/>
@@ -440,6 +447,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ScrollBar">
                     <Track x:Name="PART_Track" IsDirectionReversed="True">
+                        <!-- The thumb is never shorter than half of this: long pages left a dot nobody could grab. -->
+                        <Track.Resources><sys:Double x:Key="{x:Static SystemParameters.VerticalScrollBarButtonHeightKey}">80</sys:Double></Track.Resources>
                         <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource ScrollPage}"/></Track.DecreaseRepeatButton>
                         <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource ScrollPage}"/></Track.IncreaseRepeatButton>
                         <Track.Thumb><Thumb Style="{StaticResource ScrollThumb}"/></Track.Thumb>
@@ -456,6 +465,7 @@
                     <Setter.Value>
                         <ControlTemplate TargetType="ScrollBar">
                             <Track x:Name="PART_Track">
+                                <Track.Resources><sys:Double x:Key="{x:Static SystemParameters.HorizontalScrollBarButtonWidthKey}">80</sys:Double></Track.Resources>
                                 <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageLeftCommand" Style="{StaticResource ScrollPage}"/></Track.DecreaseRepeatButton>
                                 <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageRightCommand" Style="{StaticResource ScrollPage}"/></Track.IncreaseRepeatButton>
                                 <Track.Thumb><Thumb Style="{StaticResource ScrollThumb}"/></Track.Thumb>

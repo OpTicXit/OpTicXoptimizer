@@ -17,7 +17,19 @@ namespace OpTicX.App.ViewModels
     public class InfoLine { public string LabelKey { get; set; } public string Value { get; set; } }
 
     /// <summary>One Home arc card: temperature when a sensor gives it, otherwise usage.</summary>
-    public class Meter { public string Title { get; set; } public string Model { get; set; } public double Value { get; set; } public string Big { get; set; } public string Unit { get; set; } public string Caption { get; set; } public string Label => string.IsNullOrEmpty(Unit) ? Big : Big + " " + Unit; }
+    public class Meter : ObservableObject
+    {
+        string title, model, big, unit, caption; double value;
+        public string Title { get => title; set => Set(ref title, value); }
+        public string Model { get => model; set => Set(ref model, value); }
+        public double Value { get => value; set => Set(ref this.value, value); }
+        public string Big { get => big; set { if (Set(ref big, value)) Raise(nameof(Label)); } }
+        public string Unit { get => unit; set { if (Set(ref unit, value)) Raise(nameof(Label)); } }
+        public string Caption { get => caption; set => Set(ref caption, value); }
+        public string Label => string.IsNullOrEmpty(Unit) ? Big : Big + " " + Unit;
+        /// <summary>Takes the figures of a new reading: only the texts that changed are drawn again, the card stays.</summary>
+        public void Take(Meter m) { Title = m.Title; Model = m.Model; Value = m.Value; Big = m.Big; Unit = m.Unit; Caption = m.Caption; }
+    }
 
     public class ReviewFact
     {
@@ -65,7 +77,7 @@ namespace OpTicX.App.ViewModels
             this.rows = rows.ToList(); this.profileFile = profileFile; this.loc = loc;
             this.goToProfiles = goToProfiles; this.openReview = openReview; Live = live; this.activity = activity;
             this.hardware = hardware; this.windowsName = windowsName; UserName = userName;
-            meters = BuildMeters(null, null, 0, null, loc.Text);
+            Meters = BuildMeters(null, null, 0, null, loc.Text);
             ChangeProfile = new RelayCommand(_ => goToProfiles());
             Optimize = new RelayCommand(_ => { if (profileId != null) openReview(profileId); else goToProfiles(); });
             loc.LanguageChanged += (s, e) => { Raise(nameof(ProfileLabel)); Raise(nameof(GaugeCaption)); Raise(nameof(Greeting)); Raise(nameof(StateText)); BuildReview(); };
@@ -104,8 +116,8 @@ namespace OpTicX.App.ViewModels
         public IReadOnlyList<double> GpuPoints { get => gpuPoints; private set => Set(ref gpuPoints, value); }
         public IReadOnlyList<double> RamPoints { get => ramPoints; private set => Set(ref ramPoints, value); }
         IReadOnlyList<string> tempLines = new string[0];
-        public IReadOnlyList<Meter> Meters { get => meters; private set => Set(ref meters, value); }
-        IReadOnlyList<Meter> meters;
+        /// <summary>Always the same four cards: a reading changes their figures, never the cards.</summary>
+        public IReadOnlyList<Meter> Meters { get; }
 
         public static IReadOnlyList<Meter> BuildMeters(LiveSample l, HardwareInfo hw, long totalRam, DriveUsage c, Func<string, string> t)
         {
@@ -132,7 +144,7 @@ namespace OpTicX.App.ViewModels
             };
         }
 
-        public IReadOnlyList<string> TempLines { get => tempLines; private set => Set(ref tempLines, value); }
+        public IReadOnlyList<string> TempLines { get => tempLines; private set { if (!tempLines.SequenceEqual(value)) Set(ref tempLines, value); } }
         public HomeToolsViewModel Tools { get; set; }
 
         // ---- «Por revisar»: facts only, never a score and never a suggestion to turn something risky on.
@@ -182,7 +194,8 @@ namespace OpTicX.App.ViewModels
             CpuText = l?.Cpu == null ? Dash : l.Cpu.Value.ToString("0", Inv) + " %";
             GpuText = l?.Gpu == null ? Dash : l.Gpu.Value.ToString("0", Inv) + " %";
             TempLines = SensorLines.Temps(l?.Sensors, loc.Text);
-            Meters = BuildMeters(l, lastHw, totalRam, Drives.FirstOrDefault(d => d.Name != null && d.Name.StartsWith("C", StringComparison.OrdinalIgnoreCase)), loc.Text);
+            var now = BuildMeters(l, lastHw, totalRam, Drives.FirstOrDefault(d => d.Name != null && d.Name.StartsWith("C", StringComparison.OrdinalIgnoreCase)), loc.Text);
+            for (int i = 0; i < Meters.Count; i++) Meters[i].Take(now[i]);
             BuildReview();
             RamText = l?.AvailableRam == null || totalRam <= 0 ? Dash : (Clamp(1 - (double)l.AvailableRam.Value / totalRam) * 100).ToString("0", Inv) + " %";
         }
@@ -224,10 +237,9 @@ namespace OpTicX.App.ViewModels
         {
             get
             {
-                var es = loc.Language == "es";
-                if (profileId == null) return es ? "Ninguno" : "None";
-                var name = ProfileNames.Label(profileId, loc.Language);
-                return customized ? name + (es ? " (personalizado)" : " (customized)") : name;
+                if (profileId == null) return loc.Text("Home.Profile.None", "Ninguno", "None");
+                var name = ProfileNames.Label(profileId, loc);
+                return customized ? string.Format(loc.Text("Home.Profile.Customized", "{0} (personalizado)", "{0} (customized)"), name) : name;
             }
         }
 

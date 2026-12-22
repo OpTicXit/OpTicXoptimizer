@@ -46,37 +46,37 @@
         </Style>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-    <DockPanel MinHeight="560">
+    <DockPanel MinHeight="560" Margin="0,0,12,8">
         <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Nav.Section.Hardware}" Style="{StaticResource PageEyebrow}"/>
         <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Drivers.Title}" Style="{StaticResource PageTitle}"/>
         <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Drivers.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,8"/>
-        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
-            <Border Style="{StaticResource Card}" Width="160" Margin="0,0,12,12" Padding="16">
+        <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="0,0,-12,4">
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12" Padding="16">
                 <StackPanel>
                     <TextBlock FontSize="24" FontWeight="SemiBold" Text="{Binding InUseCount, Mode=OneWay}"/>
-                    <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Drivers.Status.InUse}"/>
+                    <DockPanel><Ellipse Style="{StaticResource LegendDot}" Fill="{StaticResource State.Success}"/><TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Drivers.Status.InUse}"/></DockPanel>
                 </StackPanel>
             </Border>
-            <Border Style="{StaticResource Card}" Width="160" Margin="0,0,12,12" Padding="16">
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12" Padding="16">
                 <StackPanel>
                     <TextBlock FontSize="24" FontWeight="SemiBold" Text="{Binding WindowsCount, Mode=OneWay}"/>
-                    <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Drivers.Status.Windows}"/>
+                    <DockPanel><Ellipse Style="{StaticResource LegendDot}" Fill="{StaticResource Text.Secondary}"/><TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Drivers.Status.Windows}"/></DockPanel>
                 </StackPanel>
             </Border>
-            <Border Style="{StaticResource Card}" Width="160" Margin="0,0,12,12" Padding="16">
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12" Padding="16">
                 <StackPanel>
                     <TextBlock FontSize="24" FontWeight="SemiBold" Text="{Binding OldVersionCount, Mode=OneWay}"/>
-                    <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Drivers.Status.OldVersion}"/>
+                    <DockPanel><Ellipse Style="{StaticResource LegendDot}" Fill="{StaticResource State.Warning}"/><TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Drivers.Status.OldVersion}"/></DockPanel>
                 </StackPanel>
             </Border>
-            <Border Style="{StaticResource Card}" Width="160" Margin="0,0,12,12" Padding="16">
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12" Padding="16">
                 <StackPanel>
                     <TextBlock FontSize="24" FontWeight="SemiBold" Text="{Binding UnusedCount, Mode=OneWay}"/>
-                    <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Drivers.Status.Unused}"/>
+                    <DockPanel><Ellipse Style="{StaticResource LegendDot}" Fill="{StaticResource State.Error}"/><TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Drivers.Status.Unused}"/></DockPanel>
                 </StackPanel>
             </Border>
-            <ctl:PendingCard Title="{DynamicResource Drivers.CheckUpdates}" Icon="&#xE895;" Width="220" Margin="0,0,12,12"/>
-        </WrapPanel>
+            <ctl:PendingCard Title="{DynamicResource Drivers.CheckUpdates}" Icon="&#xE895;" Margin="0,0,12,12"/>
+        </UniformGrid>
         <TextBlock DockPanel.Dock="Top" Style="{StaticResource Muted}" Margin="0,0,0,12" Text="{DynamicResource Drivers.Intro}"/>
         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
             <TextBox Width="200" Margin="0,0,12,6" VerticalContentAlignment="Center"
@@ -95,12 +95,6 @@
         <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
             <TextBlock Style="{StaticResource Muted}" Text="{Binding ProgressText}"/>
             <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Text="{Binding Summary}"/>
-            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                <Ellipse Style="{StaticResource LegendDot}" Fill="{StaticResource State.Success}"/><TextBlock Text="{DynamicResource Drivers.Status.InUse}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,16,0"/>
-                <Ellipse Style="{StaticResource LegendDot}" Fill="{StaticResource Text.Secondary}"/><TextBlock Text="{DynamicResource Drivers.Status.Windows}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,16,0"/>
-                <Ellipse Style="{StaticResource LegendDot}" Fill="{StaticResource State.Warning}"/><TextBlock Text="{DynamicResource Drivers.Status.OldVersion}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,16,0"/>
-                <Ellipse Style="{StaticResource LegendDot}" Fill="{StaticResource State.Error}"/><TextBlock Text="{DynamicResource Drivers.Status.Unused}" Foreground="{StaticResource TextSecondaryBrush}"/>
-            </StackPanel>
             <TextBlock Margin="0,12,0,0" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Drivers.Backups}"/>
             <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Drivers.BackupsNote}"/>
             <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" Focusable="False">
@@ -142,7 +136,7 @@
                                         <ControlTemplate TargetType="GroupItem">
                                             <Expander Style="{StaticResource Collapsible}" AutomationProperties.Name="{Binding Name}">
                                                 <Expander.Header>
-                                                    <TextBlock Style="{StaticResource SectionLabel}" FontSize="13">
+                                                    <TextBlock Style="{StaticResource SectionLabel}">
                                                         <Run Text="{Binding Name, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding ItemCount, Mode=OneWay}"/>
                                                     </TextBlock>
                                                 </Expander.Header>
@@ -157,7 +151,7 @@
                 </ItemsControl.GroupStyle>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:DriverRowViewModel}">
-                        <Border Style="{StaticResource Card}" Margin="0,4,0,0" Padding="12,8">
+                        <Border Style="{StaticResource Card}" Margin="0,8,0,0" Padding="16,12">
                             <!-- Pressing the row header opens the notes. -->
                             <Expander IsExpanded="{Binding IsExpanded, Mode=TwoWay}" Foreground="{StaticResource TextBrush}" AutomationProperties.Name="{Binding Name}">
                                 <Expander.Header>

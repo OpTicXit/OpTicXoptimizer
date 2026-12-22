@@ -11,20 +11,23 @@ namespace OpTicX.Engine.Engine
     {
         public static readonly Regex RamMin = new Regex(@"\Aram-min-([0-9]{1,4})\z", RegexOptions.CultureInvariant);
 
-        public static bool IsCompatible(TweakDefinition t, SystemInfo s)
+        public static bool IsCompatible(TweakDefinition t, SystemInfo s) => Failing(t, s) == null;
+
+        /// <summary>What this PC does not meet: "windows" or the first condition that fails, as the catalog writes it. Null = compatible.</summary>
+        public static string Failing(TweakDefinition t, SystemInfo s)
         {
-            var ok = true;
+            string failing = null;
             // Validate every condition before the build check so an unknown one always throws.
             foreach (var c in t.Conditions ?? Enumerable.Empty<string>())
             {
+                var ok = true;
                 var ram = RamMin.Match(c);
                 if (ram.Success)
                 {
                     var need = int.Parse(ram.Groups[1].Value, CultureInfo.InvariantCulture);
                     if (s.TotalRamBytes <= 0 || Math.Round(s.TotalRamBytes / 1073741824.0) < need) ok = false;
-                    continue;
                 }
-                switch (c)
+                else switch (c)
                 {
                     case "desktop-only": if (s.IsLaptop) ok = false; break;
                     case "laptop-warn": break;
@@ -39,13 +42,14 @@ namespace OpTicX.Engine.Engine
                         if (!s.GpuVendors.Contains(c, StringComparer.OrdinalIgnoreCase)) ok = false; break;
                     default: throw new ArgumentException("Unknown condition '" + c + "' in tweak " + t.Id);
                 }
+                if (!ok) failing = failing ?? c;
             }
             if (t.Windows != null)
             {
-                if (t.Windows.Min.HasValue && s.Build < t.Windows.Min.Value) return false;
-                if (t.Windows.Max.HasValue && s.Build > t.Windows.Max.Value) return false;
+                if (t.Windows.Min.HasValue && s.Build < t.Windows.Min.Value) return "windows";
+                if (t.Windows.Max.HasValue && s.Build > t.Windows.Max.Value) return "windows";
             }
-            return ok;
+            return failing;
         }
 
         public static bool NeedsLaptopWarning(TweakDefinition t, SystemInfo s) =>

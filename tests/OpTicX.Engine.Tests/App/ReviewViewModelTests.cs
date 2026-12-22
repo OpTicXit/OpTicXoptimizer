@@ -89,6 +89,136 @@ public class ReviewViewModelTests : ReviewFixture
         Assert.Equal("NotApplied", OpTicX.Engine.Tools.Snapshots.Load(photo)["option|a"]);
     }
 
+    // ---- a profile always goes in, and what did not is said
+
+    class ForgetfulChange : FakeChange
+    {
+        int writes; readonly int until;
+        public ForgetfulChange(string k, int until) : base(k, "7", "0", "1") { this.until = until; }
+        public override void Write(string value) { if (++writes >= until) base.Write(value); }
+    }
+
+    // WPF binds to properties only: as fields, the page showed "Applied:" with nothing after it.
+    [Fact]
+    public void Result_EverythingThePageShows_IsAProperty() => Assert.Empty(typeof(ReviewResult).GetFields());
+
+    [Fact]
+    public async Task Apply_WhileSomethingElseRuns_WaitsAndThenApplies()
+    {
+        var gate = new TaskCompletionSource<bool>(); var first = true;
+        var busy = new OperationRunner(a => { if (first) { first = false; return gate.Task; } a(); return Task.CompletedTask; });
+        var rows = RowsWithCtx(out var ctx, Def("a", "seguro"));
+        var r = new ReviewViewModel("seguro", rows, ctx, busy, loc, opened.Add);
+        var other = busy.RunAsync(() => { });
+        var applying = r.ApplyAsync();
+        Assert.False(r.IsDone); Assert.Equal("7", fakes["a"].Value);
+        gate.SetResult(true);
+        await other; await applying;
+        Assert.Equal(1, r.Result.Applied); Assert.Equal("0", fakes["a"].Value);
+    }
+
+    [Fact]
+    public void Apply_ValueThatDidNotStay_IsWrittenAgain()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("a", "seguro"));
+        fakes["a"] = new ForgetfulChange("k-a", 2);
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc, opened.Add);
+        r.Apply.Execute(null);
+        Assert.Equal(1, r.Result.Applied); Assert.Empty(r.Result.Errors); Assert.Equal((1, 1), (r.Result.Active, r.Result.Total));
+    }
+
+    [Fact]
+    public void Apply_NeverStays_IsSaidAndNotCounted()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("a", "seguro"), Def("b", "seguro"));
+        fakes["a"] = new ForgetfulChange("k-a", 99);
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc, opened.Add);
+        r.Apply.Execute(null);
+        Assert.Equal(1, r.Result.Applied); Assert.Equal((1, 2), (r.Result.Active, r.Result.Total));
+        Assert.StartsWith("a: ", Assert.Single(r.Result.Errors));
+    }
+
+    [Fact]
+    public void Apply_StoppedBeingCompatible_SaysWhy()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("a", "seguro"));
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc, opened.Add);
+        incompatible.Add("a");
+        r.Apply.Execute(null);
+        Assert.Equal(0, r.Result.Applied);
+        Assert.True(Assert.Single(r.Result.Errors).Length > "a: ".Length);
+    }
+
+    [Fact]
+    public async Task Apply_WhatWasOnWhenTheReviewOpened_IsCheckedToo()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("a", "seguro"), Def("b", "seguro"));
+        await rows[0].ToggleAsync();
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc, opened.Add);
+        fakes["a"].Value = "7"; // Windows undid it meanwhile
+        r.Apply.Execute(null);
+        Assert.Equal("0", fakes["a"].Value); Assert.Equal((2, 2), (r.Result.Active, r.Result.Total));
+    }
+
+    [Fact]
+    public async Task EverythingOnAlready_CanBeAppliedAgain_AndShowsTheCount()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("a", "seguro"));
+        await rows[0].ToggleAsync();
+        var cmd = new FakeCommandRunner(); ctx.Commands = cmd; ctx.Registry = new FakeRegistry();
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc, opened.Add);
+        Assert.True(r.Apply.CanExecute(null)); Assert.Equal("Apply again", r.ApplyText);
+        r.Apply.Execute(null);
+        Assert.Equal("Profile settings on now: 1 of 1", r.ActiveText);
+        Assert.Contains(cmd.Calls, c => c.Key == "shutdown.exe" && c.Value.StartsWith("/r /t 30 "));
+    }
+
+    [Fact]
+    public async Task ApplyButton_RestartsOnce_FirstRunDoesNot()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("a", "seguro"));
+        var cmd = new FakeCommandRunner(); ctx.Commands = cmd; ctx.Registry = new FakeRegistry();
+        var asked = 0; ctx.OpenAtNextSignIn = () => asked++;
+        await new ReviewViewModel("seguro", rows, ctx, runner, loc, opened.Add).ApplyAsync(); // the first sign-in has its own restart
+        Assert.DoesNotContain(cmd.Calls, c => c.Key == "shutdown.exe"); Assert.Equal(1, asked);
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc, opened.Add);
+        r.Apply.Execute(null);
+        Assert.Single(cmd.Calls, c => c.Key == "shutdown.exe"); Assert.True(r.Restarting);
+        r.CancelRestart.Execute(null);
+        Assert.False(r.Restarting); Assert.Contains(cmd.Calls, c => c.Key == "shutdown.exe" && c.Value == "/a");
+    }
+
+    [Fact]
+    public void NothingWentIn_DoesNotRestart()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("bad", "seguro"));
+        var cmd = new FakeCommandRunner(); ctx.Commands = cmd; ctx.Registry = new FakeRegistry();
+        Break("bad");
+        var r = new ReviewViewModel("seguro", rows, ctx, runner, loc, opened.Add);
+        r.Apply.Execute(null);
+        Assert.DoesNotContain(cmd.Calls, c => c.Key == "shutdown.exe"); Assert.False(r.Restarting);
+    }
+
+    [Fact]
+    public void AfterTheRestart_ChecksOnce_AndAppliesWhatWindowsUndid()
+    {
+        var rows = RowsWithCtx(out var ctx, Def("a", "seguro"), Def("b", "seguro"), Def("c", "seguro"), Def("off", "seguro", optIn: true));
+        new ReviewViewModel("seguro", rows, ctx, runner, loc, opened.Add).Apply.Execute(null);
+        Assert.False(ProfileCheck.IsDue(ctx, DateTime.UtcNow.AddHours(-1))); // not restarted yet
+        Assert.True(ProfileCheck.IsDue(ctx, DateTime.UtcNow.AddHours(1)));
+        fakes["a"].Value = "7"; Break("b"); // one undone, one that cannot be written any more
+        var c = ProfileCheck.Run(ctx);
+        Assert.Equal(("seguro", 3, 1), (c.Profile, c.Total, c.Kept));
+        Assert.Equal(new[] { "a" }, c.Fixed); Assert.Equal(new[] { "b" }, c.Failed); Assert.Equal("0", fakes["a"].Value);
+        Assert.Equal("7", fakes["off"].Value); // what the user left out stays out
+        Assert.False(ProfileCheck.IsDue(ctx, DateTime.UtcNow.AddHours(1))); Assert.Null(ProfileCheck.Run(ctx));
+        var p = new ProfilesViewModel(rows, ctx, runner, loc);
+        p.ShowConfirmation(c);
+        Assert.True(p.HasConfirmation); Assert.False(p.ConfirmationOk); Assert.Equal("b", Assert.Single(p.ConfirmationFailed));
+        p.CloseConfirmation.Execute(null);
+        Assert.False(p.HasConfirmation);
+    }
+
     [Fact]
     public void LeaveOutPowerHungry_UnchecksOnlyWhatUsesMoreBattery()
     {

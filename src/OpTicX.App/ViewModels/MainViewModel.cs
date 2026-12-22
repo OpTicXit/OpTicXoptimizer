@@ -115,6 +115,8 @@ namespace OpTicX.App.ViewModels
             home?.Refresh(); RaiseStatus();
         }
         public bool IsBusy => runner.IsBusy;
+        /// <summary>Before the app closes: waits for what is running, so no change is left half made.</summary>
+        public System.Threading.Tasks.Task FinishAsync() { runner.Close(); return runner.IdleAsync(); }
         bool guideAfterWelcome;
         readonly string userDir;
         public NewsViewModel News { get; }
@@ -230,6 +232,21 @@ namespace OpTicX.App.ViewModels
             return res != null && res.RestartRequested;
         }
 
+        /// <summary>First start after the restart of a profile: checks that Windows kept every setting and shows it. True when there was something to check.</summary>
+        public async Task<bool> ConfirmProfileAsync(Func<CliContext, bool> due = null)
+        {
+            if (!IsLoaded || !(due ?? (c => ProfileCheck.IsDue(c)))(Context)) return false;
+            ProfileConfirmation r = null;
+            await runner.RunWhenIdleAsync(() => r = ProfileCheck.Run(Context));
+            if (r == null || r.Total == 0) return true;
+            var touched = new HashSet<string>(r.Fixed.Concat(r.Failed));
+            foreach (var row in Catalog.Rows.Where(x => touched.Contains(x.Tweak.Id))) row.Refresh();
+            CurrentPage = Page.Profiles;
+            (CurrentContent as ProfilesViewModel)?.ShowConfirmation(r);
+            RaiseStatus();
+            return true;
+        }
+
         // Replaced by tests.
         public Func<CliContext, IReadOnlyList<string>, string, Version, string, ReapplyResult> ApplyAdded { get; set; } = (c, a, p, v, t) => ProfileReapply.ApplyAdded(c, a, p, v, t);
 
@@ -292,6 +309,7 @@ namespace OpTicX.App.ViewModels
         /// <summary>Live mode lasts as long as the app is open: nobody would watch for OBS closing afterwards.</summary>
         public void EndLive()
         {
+            overclock?.EndDisplayTest();
             if (runner.IsBusy) return; // the next start puts it back
             try { Context?.Live?.End(); } catch (Exception e) { Context.Log?.Invoke("error | live | " + e.Message); }
         }
@@ -320,7 +338,7 @@ namespace OpTicX.App.ViewModels
                 {
                     var f = Context?.ProfileFile;
                     var id = f != null && System.IO.File.Exists(f) ? System.IO.File.ReadAllText(f).Trim() : null;
-                    return string.IsNullOrEmpty(id) ? "—" : ProfileNames.Label(id, Localizer.Language);
+                    return string.IsNullOrEmpty(id) ? "—" : ProfileNames.Label(id, Localizer);
                 }
                 catch { return "—"; }
             }
@@ -351,7 +369,7 @@ namespace OpTicX.App.ViewModels
         public Page CurrentPage
         {
             get => currentPage;
-            private set { if (Set(ref currentPage, value)) { ShowHelp = false; Raise(nameof(HelpTitle)); Raise(nameof(HelpSections)); MarkSeen(value); if (value == Page.Home) home?.Refresh(); RaiseStatus(); Raise(nameof(CurrentContent)); (CurrentContent as ToolPageViewModel)?.OnShown(); UpdateLive(); } }
+            private set { if (Set(ref currentPage, value)) { ShowHelp = false; Raise(nameof(HelpTitle)); Raise(nameof(HelpSections)); MarkSeen(value); if (value == Page.Home) home?.Refresh(); if (value == Page.Profiles) profiles?.Refresh(); RaiseStatus(); Raise(nameof(CurrentContent)); (CurrentContent as ToolPageViewModel)?.OnShown(); UpdateLive(); } }
         }
 
         // Catalog, Home and Profiles are built on first visit (they read system state) and share the catalog rows.
@@ -487,6 +505,7 @@ namespace OpTicX.App.ViewModels
             var c = new CatalogViewModel(Context, Localizer, runner, confirm, readingLater ? Context.Catalog.Tweaks.Where(t => t.Id != null).ToDictionary(t => t.Id, t => new TweakReading { Status = RowStatus.NotApplied }) : readings);
             foreach (var r in c.Rows)
                 r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status)) { Raise(nameof(State)); Raise(nameof(NotificationCount)); RaiseStatus(); } };
+            c.Refreshed += () => { if (currentPage == Page.Home) home?.Refresh(); if (currentPage == Page.Profiles) profiles?.Refresh(); };
             return c;
         }
 

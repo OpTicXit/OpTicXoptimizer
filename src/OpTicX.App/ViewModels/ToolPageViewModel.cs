@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using OpTicX.App.Infrastructure;
@@ -55,7 +56,7 @@ namespace OpTicX.App.ViewModels
             this.page = page; this.section = section; Loc = loc; this.runner = runner; Confirm = confirm;
             Filters = filters; filter = filters.FirstOrDefault();
             SetFilter = new RelayCommand(f => { filter = (string)f; Raise(nameof(Filter)); Render(); });
-            runner.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(OperationRunner.IsBusy)) Raise(nameof(IsIdle)); };
+            runner.PropertyChanged += (s, e) => { if (e.PropertyName != nameof(OperationRunner.IsBusy)) return; Raise(nameof(IsIdle)); if (IsIdle && waiting != null) AfterThis(RunWaiting); };
             loc.LanguageChanged += (s, e) => { foreach (var n in new[] { nameof(Section), nameof(Title), nameof(Subtitle), nameof(Actions), nameof(FilterItems) }) Raise(n); Message = ""; Render(); };
         }
 
@@ -83,9 +84,19 @@ namespace OpTicX.App.ViewModels
         public void OnShown()
         {
             if (loaded) return;
-            if (!IsIdle) { Message = T("Tool.Busy"); Render(); return; }
-            loaded = true; Load();
+            loaded = true; WhenIdle(Load);
         }
+
+        /// <summary>A reading asked for while something else runs starts by itself when that ends. Only for readings: a change is never queued.</summary>
+        protected void WhenIdle(Action read)
+        {
+            if (IsIdle) { waiting = null; read(); return; }
+            waiting = read; Message = T("Tool.Waiting"); Render();
+        }
+        Action waiting;
+        void RunWaiting() { var next = waiting; if (next == null || !IsIdle) return; waiting = null; next(); }
+        // Once the operation that is ending has shown its own result.
+        static void AfterThis(Action next) { var ui = SynchronizationContext.Current; if (ui != null) ui.Post(_ => next(), null); else next(); }
         protected virtual void Load() => Render();
         protected abstract IEnumerable<ToolRow> Build();
         protected void Render() => Rows = Build().ToList();

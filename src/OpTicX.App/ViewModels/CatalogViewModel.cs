@@ -29,6 +29,7 @@ namespace OpTicX.App.ViewModels
     public class CatalogViewModel : ObservableObject
     {
         readonly ListCollectionView view;
+        readonly CliContext ctx;
         string search = "";
         CatalogFilter filter;
         string profileFilter;
@@ -36,7 +37,7 @@ namespace OpTicX.App.ViewModels
 
         public CatalogViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm = null, IReadOnlyDictionary<string, TweakReading> readings = null)
         {
-            Localizer = loc;
+            Localizer = loc; this.ctx = ctx;
             ProfileOptions = new[] { new ProfileOption { LabelKey = "Cat.ProfileAll" } }
                 .Concat(CatalogValidator.KnownProfiles.Select(p => new ProfileOption { Id = p, LabelKey = "Profile." + p })).ToList();
             Categories = ctx.Catalog.Tweaks.Select(t => t.Category).Where(c => c != null && c != HiddenCategory).Distinct().ToList();
@@ -51,26 +52,48 @@ namespace OpTicX.App.ViewModels
                 r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status) && (r.IsRetired || filter != CatalogFilter.All && filter != CatalogFilter.HighRisk && filter != CatalogFilter.New && filter != CatalogFilter.Lab && filter != CatalogFilter.Guides)) view.Refresh(); };
             // Turning one on undoes the others of its group: read those again, once the row itself has finished.
             foreach (var r in Rows.Where(r => r.Tweak.Exclusive != null))
-                r.Changed += () => { foreach (var o in Rows) if (o != r && o.Tweak.Exclusive == r.Tweak.Exclusive) o.Refresh(); };
+                r.Changed += () => Refreshing = ReadAsync(Rows.Where(o => o != r && o.Tweak.Exclusive == r.Tweak.Exclusive).ToList());
             loc.LanguageChanged += (s, e) => view.Refresh();
             // Re-detects every row; skipped while an operation runs so it never reads mid-write.
             // Drops the cached appx/Defender listings first so changes made outside the app show up.
-            RefreshAll = new RelayCommand(_ => { if (runner.IsBusy) return; PowerShellCache.Clear(ctx.Commands); foreach (var r in Rows) r.Refresh(); view.Refresh(); });
+            RefreshAll = new RelayCommand(_ => { if (runner.IsBusy) return; PowerShellCache.Clear(ctx.Commands); Refreshing = ReadAsync(Rows); });
             SetFilter = new RelayCommand(f => Filter = (CatalogFilter)f);
             // Clicking the active category again clears it.
             SetCategory = new RelayCommand(c => CategoryFilter = (string)c == categoryFilter ? null : (string)c);
             SetLanguage = new RelayCommand(l => loc.Language = (string)l);
         }
 
+        /// <summary>The last re-reading of rows, so tests can wait for it.</summary>
+        public Task Refreshing { get; private set; } = Task.CompletedTask;
+        /// <summary>Rows have been read again: totals made from them are out of date.</summary>
+        public event Action Refreshed;
+
+        // Off the window's thread: 200 options take about a second, some start programs. A row that changed meanwhile keeps its newer state.
+        async Task ReadAsync(IReadOnlyCollection<TweakRowViewModel> rows)
+        {
+            var asked = TweakRowViewModel.Now();
+            var only = new HashSet<OpTicX.Engine.Catalog.TweakDefinition>(rows.Select(r => r.Tweak));
+            var read = await Task.Run(() => ReadAll(ctx, only: only));
+            foreach (var r in rows) if (read.TryGetValue(r.Tweak.Id ?? "", out var x)) r.Show(x, asked); else r.Refresh();
+            view.Refresh();
+            Refreshed?.Invoke();
+        }
+
         /// <summary>The state of every option, for the first view: the app reads it while the intro plays. It takes seconds, some of them start PowerShell.
         /// A few at a time: one by one it adds up, all at once would stall a game that is running.</summary>
-        public static IReadOnlyDictionary<string, TweakReading> ReadAll(CliContext ctx)
+        public static IReadOnlyDictionary<string, TweakReading> ReadAll(CliContext ctx, Func<OpTicX.Engine.Catalog.TweakDefinition, TweakReading> read = null, ICollection<OpTicX.Engine.Catalog.TweakDefinition> only = null)
         {
             var all = new ConcurrentDictionary<string, TweakReading>();
-            // One of each category in turn: neighbours often wait for the same PowerShell listing.
-            var mixed = ctx.Catalog.Tweaks.Where(t => t.Id != null).GroupBy(t => t.Category).SelectMany(g => g.Select((t, i) => (t, i))).OrderBy(x => x.i).Select(x => x.t);
-            Parallel.ForEach(Partitioner.Create(mixed, EnumerablePartitionerOptions.NoBuffering),
-                new ParallelOptions { MaxDegreeOfParallelism = Memory.Little ? 2 : 4 }, t => all[t.Id] = TweakRowViewModel.Read(ctx, t));
+            // Options that wait for the same PowerShell listing: one of each starts it, the rest come last, when the answer is there.
+            // Waiting together they held every place while the quick ones queued behind them.
+            string Listing(OpTicX.Engine.Catalog.TweakDefinition t) => t.Changes == null ? null : t.Changes.Select(c => c.Appx != null ? "appx" : c.DefenderExclusion != null ? "defender" : c.TcpGlobal != null ? "tcp" : c.Mmagent != null ? "memory" : null).FirstOrDefault(x => x != null);
+            var asked = new HashSet<string>();
+            var mixed = ctx.Catalog.Tweaks.Where(t => t.Id != null && (only == null || only.Contains(t))).GroupBy(t => t.Category).SelectMany(g => g.Select((t, i) => (t, i))).OrderBy(x => x.i).Select(x => x.t)
+                .Select(t => (t, wait: Listing(t))).Select(x => (x.t, turn: x.wait == null ? 1 : asked.Add(x.wait) ? 0 : 2)).ToList().OrderBy(x => x.turn).Select(x => x.t);
+            // Many options ask Windows the same (the power plan, the boot settings): one answer serves them all.
+            using ((ctx.Commands as OpTicX.Engine.SystemAccess.BatchRunner)?.Batch())
+                Parallel.ForEach(Partitioner.Create(mixed, EnumerablePartitionerOptions.NoBuffering),
+                    new ParallelOptions { MaxDegreeOfParallelism = Memory.Little ? 2 : 4 }, t => all[t.Id] = (read ?? (x => TweakRowViewModel.Read(ctx, x)))(t));
             return all;
         }
 
@@ -85,7 +108,7 @@ namespace OpTicX.App.ViewModels
         }
         // DNS providers are picked one at a time on the Network page; two on at once would fight over the same servers.
         public const string HiddenCategory = "dns";
-        public const string NewVersion = "0.9.10";
+        public const string NewVersion = "0.9.11";
         public ICommand RefreshAll { get; }
         public ICommand SetFilter { get; }
         public ICommand SetLanguage { get; }

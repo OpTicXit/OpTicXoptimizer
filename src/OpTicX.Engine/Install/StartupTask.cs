@@ -20,12 +20,15 @@ namespace OpTicX.Engine.Install
         public const string Name = "OpTicXoptimizer startup", HiddenArg = "--hidden";
         // Once, after the restart that ends the welcome of an OpTicX ISO install.
         public const string ReadyName = "OpTicXoptimizer ready", ReadyArg = "--ready";
+        // Once, after the restart that follows a profile, to check that Windows kept it.
+        public const string ConfirmName = "OpTicXoptimizer confirm", ConfirmArg = "--confirm";
         const int NotFound = unchecked((int)0x80070002);
         readonly string _exe, _installDir, _name, _arg;
 
         public StartupTask(string exe, string installDir, string name = Name, string arg = HiddenArg) { _exe = exe; _installDir = installDir; _name = name; _arg = arg; }
         static readonly string DefaultDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "OpTicXoptimizer");
         public static StartupTask CreateDefault(string exe) => new StartupTask(exe, DefaultDir);
+        public static StartupTask Confirm(string exe) => new StartupTask(exe, DefaultDir, ConfirmName, ConfirmArg);
         public static StartupTask Ready(string exe) => new StartupTask(exe, DefaultDir, ReadyName, ReadyArg);
 
         // A task with administrator rights for an exe anyone can replace would hand those rights to anyone.

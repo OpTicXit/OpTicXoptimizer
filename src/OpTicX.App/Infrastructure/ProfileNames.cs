@@ -17,7 +17,11 @@ namespace OpTicX.App.Infrastructure
 
         public static IEnumerable<string> Ids => Names.Select(n => n.Key);
 
-        // language: "es" | "en". Unknown ids are shown as-is.
+        /// <summary>In the app's language. Unknown ids are shown as-is.</summary>
+        public static string Label(string profileId, Localizer loc) => loc == null ? Label(profileId, "en")
+            : Names.Any(n => n.Key == profileId) ? loc.Resource?.Invoke("Profile." + profileId) ?? Label(profileId, loc.Language) : profileId;
+
+        // Spanish or English only: for texts written outside the app's window.
         public static string Label(string profileId, string language)
         {
             var n = Names.FirstOrDefault(x => x.Key == profileId).Value;

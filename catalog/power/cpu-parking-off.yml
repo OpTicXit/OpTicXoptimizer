@@ -8,9 +8,9 @@ conditions: [laptop-warn]
 name:     { es: "Mantener despiertos todos los núcleos del procesador", en: "Keep every processor core awake" }
 does:     { es: "Desactiva el estacionamiento de núcleos: todos los núcleos del procesador quedan siempre despiertos. Solo cambia el valor con el PC enchufado. Se aplica dentro del plan «OpTicXit Power plan» del perfil Seguro; si desmarcas ese plan, no tiene efecto.", en: "Turns off core parking: every processor core always stays awake. It only changes the plugged-in value. It applies inside the 'OpTicXit Power plan' plan from the Safe profile; if you untick that plan, it has no effect." }
 benefit:  { es: "Evita el pequeño retraso de despertar núcleos dormidos.", en: "Avoids the small delay of waking up parked cores." }
-tradeoff: { es: "Más consumo y temperatura en reposo.", en: "Higher power use and temperature at idle." }
+tradeoff: { es: "Más consumo y temperatura en reposo. En los Ryzen X3D de dos bloques (7900X3D, 7950X3D, 9900X3D y 9950X3D), AMD recomienda el plan Equilibrado: su driver deja dormida la mitad de los núcleos al jugar.", en: "Higher power use and temperature at idle. On Ryzen X3D chips with two core blocks (7900X3D, 7950X3D, 9900X3D and 9950X3D), AMD recommends the Balanced plan: its driver parks half of the cores while you play." }
 type: toggle
 changes:
   - power-setting: { scheme: opticx, mode: ac, subgroup: 54533251-82be-4824-96c1-47b60b740d00, setting: 0cc5b647-c1df-4637-891a-dec35c318583, applied: '100', default: '4' }
 evidence: { status: pending, notes: "valor por defecto por verificar en el PC de prueba; los valores por defecto son los de Equilibrado; el plan OpTicX parte de Alto rendimiento" }
-sources: ["https://learn.microsoft.com/windows-hardware/customize/power-settings/options-for-core-parking-cpmincores", "https://learn.microsoft.com/windows-hardware/customize/power-settings/configure-processor-power-management-options"]
+sources: ["https://learn.microsoft.com/windows-hardware/customize/power-settings/options-for-core-parking-cpmincores", "https://learn.microsoft.com/windows-hardware/customize/power-settings/configure-processor-power-management-options", "https://www.notebookcheck.net/AMD-Ryzen-9-9950X3D-Review-Ryzen-7-9800X3D-levels-of-gaming-performance-and-power-efficiency-for-50-markup-over-the-Ryzen-9-9950X.976049.0.html"]

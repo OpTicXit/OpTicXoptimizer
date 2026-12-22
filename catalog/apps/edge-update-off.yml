@@ -1,0 +1,17 @@
+id: edge-update-off
+group: edge-update-off
+since: "0.9.11"
+category: apps
+profiles: []
+risk: high
+windows: { min: 19045 }
+name:     { es: "Edge: apagar los servicios de EdgeUpdate", en: "Edge: turn off the EdgeUpdate services" }
+does:     { es: "Desactiva los dos servicios de EdgeUpdate. Junto con «que EdgeUpdate no trabaje en segundo plano», queda apagado por completo. Edge no se actualiza ni a mano hasta que lo reviertas. El servicio de elevación de Edge no se toca, porque protege tus contraseñas y cookies.", en: "Turns off the two EdgeUpdate services. Together with 'stop EdgeUpdate working in the background', it is completely off. Edge doesn't update, not even by hand, until you revert it. Edge's elevation service is left alone because it protects your passwords and cookies." }
+benefit:  { es: "EdgeUpdate no arranca con Windows.", en: "EdgeUpdate doesn't start with Windows." }
+tradeoff: { es: "Edge y WebView2 se quedan sin arreglos de seguridad, y las apps que instalan WebView2 pueden fallar. Úsalo solo si navegas con otro navegador.", en: "Edge and WebView2 get no security fixes, and apps that install WebView2 may fail. Use it only if you browse with another browser." }
+type: toggle
+changes:
+  - service: { name: edgeupdate, applied: disabled, default: delayed-auto, optional: true }
+  - service: { name: edgeupdatem, applied: disabled, default: manual, optional: true }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/deployedge/microsoft-edge-update-policies"]

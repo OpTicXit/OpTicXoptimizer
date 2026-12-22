@@ -33,9 +33,21 @@ namespace OpTicX.Engine.Changes
         // False when Windows does not give a known value (an old build, or the cmdlets are missing).
         public bool TargetExists() { return Read() != null; }
 
+        static readonly string[] Levels = { "Disabled", "HighlyRestricted", "Restricted", "Normal", "Experimental" }, Switch = { "Disabled", "Enabled" }, Stamps = { "Disabled", "Enabled", "Allowed" };
+
+        /// <summary>What ReadScript prints, from the same two WMI classes the cmdlets read. A number Windows never documented throws, and PowerShell is asked.</summary>
+        public static string Direct()
+        {
+            string N(string[] names, object v) => names[Convert.ToInt32(v)];
+            var tcp = PowerShellCache.Row(@"root\StandardCimv2", "SELECT AutoTuningLevelLocal, EcnCapability, Timestamps FROM MSFT_NetTCPSetting WHERE SettingName='Internet'",
+                o => "AutoTuningLevelLocal=" + N(Levels, o["AutoTuningLevelLocal"]) + "\r\nEcnCapability=" + N(Switch, o["EcnCapability"]) + "\r\nTimestamps=" + N(Stamps, o["Timestamps"]));
+            var rsc = PowerShellCache.Row(@"root\StandardCimv2", "SELECT ReceiveSegmentCoalescing FROM MSFT_NetOffloadGlobalSetting", o => "ReceiveSegmentCoalescing=" + N(Switch, o["ReceiveSegmentCoalescing"]));
+            return tcp == null || rsc == null ? null : tcp + "\r\n" + rsc;
+        }
+
         string Read()
         {
-            var r = PowerShellCache.Listing(_runner, ReadScript);
+            var r = PowerShellCache.Listing(_runner, ReadScript, Direct);
             if (r.ExitCode != 0) return null;
             var line = PowerShellCache.Lines(r.Output).FirstOrDefault(l => l.StartsWith(_spec.Name + "=", StringComparison.Ordinal));
             var v = line?.Substring(_spec.Name.Length + 1);

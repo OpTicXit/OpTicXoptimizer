@@ -163,6 +163,8 @@ public class ToolPagesTests : IDisposable
         Assert.Equal(4, Start("Fax")); Assert.Equal(4, Start("MapsBroker")); Assert.Equal(3, Start("WerSvc"));
         Assert.Same(header, vm.Items[0]); Assert.Equal(1 + names.Length, vm.Items.Count); Assert.Equal(1, refreshed);
         vm.Presets[1].Apply.Execute(null); await vm.Current; Assert.True(vm.Presets[1].Active);
+        // Basic is part of Advanced: only the one in use says so, and undoing goes from its own card.
+        Assert.False(vm.Presets[0].Active); Assert.NotEqual(vm.Presets[1].StateText, vm.Presets[0].StateText); Assert.False(vm.Presets[0].CanUndo); Assert.False(vm.Presets[0].CanApply);
         sc.Fail = "Fax"; vm.Presets[1].Undo.Execute(null); await vm.Current;
         Assert.Equal(3, Start("WerSvc")); Assert.Equal(4, Start("Fax")); Assert.True(vm.Presets[0].CanUndo); // the one that failed can be tried again
         sc.Fail = null; vm.Presets[0].Undo.Execute(null); await vm.Current;
@@ -203,6 +205,26 @@ public class ToolPagesTests : IDisposable
     }
 
     [Fact]
+    public async Task Cleanup_CompactsWindows_AfterAsking_AndCanUndoIt()
+    {
+        var run = new Runner(); var on = false; long free = 50L << 30;
+        ctx.WindowsSize = new WindowsSize(run, () => on, () => free);
+        ctx.CleanAreas = new[] { new CleanArea { Id = "temp", Scan = () => new CleanResult(), Clean = () => new CleanResult() } };
+        var vm = new CleanupViewModel(ctx, Loc(), new OperationRunner(), Ask);
+        await Show(vm);
+        ToolRow Row(string id) => vm.Rows.Single(r => r.Id == id);
+        answer = false; Row("compact").Actions[0].Command.Execute(null); await vm.Current; Assert.Empty(run.Ran);
+        answer = true; Row("compact").Actions[0].Command.Execute(null); await vm.Current;
+        Assert.Contains("compact.exe /CompactOS:always", run.Ran[0]);
+        Assert.Contains("no change", ctx.WindowsSize.Compact(true).Error); // the tool said yes and Windows did not do it
+        on = true; vm.Actions[1].Command.Execute(null); await vm.Current; run.Ran.Clear();
+        Row("compact").Actions[0].Command.Execute(null); await vm.Current; Assert.Contains("/CompactOS:never", run.Ran[0]);
+        free = 3L << 30; vm.Actions[1].Command.Execute(null); await vm.Current; Assert.Empty(Row("compact").Actions); Assert.NotEqual("", Row("compact").Warning);
+        run.Ran.Clear(); Row("store").Actions[0].Command.Execute(null); await vm.Current;
+        Assert.Contains("/StartComponentCleanup", run.Ran[0]); Assert.DoesNotContain("ResetBase", run.Ran[0]); // installed updates can still be removed
+    }
+
+    [Fact]
     public async Task Cleanup_DeletesOnlyWhatIsChecked_AfterAsking()
     {
         var cleaned = new List<string>();
@@ -233,6 +255,24 @@ public class ToolPagesTests : IDisposable
         ctx.Winget = new Winget(run, null);
         var none = new ProgramsViewModel(ctx, Loc(), new OperationRunner(), Ask, _ => { }); await Show(none);
         Assert.Empty(none.Actions); Assert.All(none.Rows.Where(r => !r.IsHeader), r => { Assert.False(r.HasCheck); Assert.Single(r.Actions); });
+    }
+
+    [Fact]
+    public async Task APageOpenedWhileSomethingRuns_LoadsWhenItEnds()
+    {
+        const string entry = @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Zap";
+        reg.SetValue(entry, "DisplayName", "Zap", Microsoft.Win32.RegistryValueKind.String);
+        ctx.Uninstaller = new Uninstaller(reg, run, run, new OpTicX.Engine.Tests.UninstallerTests.FakeFiles(), OpTicX.Engine.Tests.UninstallerTests.Roots, Path.Combine(dir, "copy"));
+        var gate = new TaskCompletionSource<bool>(); var held = true;
+        var runner = new OperationRunner(async work => { if (held) { held = false; await gate.Task; } work(); });
+        var other = runner.RunAsync(() => { });
+        var vm = new ProgramsViewModel(ctx, Loc(), runner, Ask, _ => { });
+        vm.OnShown(); vm.SetFilter.Execute("installed"); // both ask for a reading; the last one is what the user sees
+        Assert.Equal("Tool.Waiting", vm.Message); Assert.DoesNotContain(vm.Rows, r => r.Id == entry);
+        gate.SetResult(true); await other;
+        for (var i = 0; i < 300 && !vm.Rows.Any(r => r.Id == entry); i++) await Task.Delay(10); // it starts by itself, a moment later
+        await vm.Current;
+        Assert.Contains(vm.Rows, r => r.Id == entry); Assert.Equal("", vm.Message);
     }
 
     [Fact]

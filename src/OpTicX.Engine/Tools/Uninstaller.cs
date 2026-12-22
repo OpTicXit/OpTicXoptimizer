@@ -32,6 +32,8 @@ namespace OpTicX.Engine.Tools
     public class AppRoots
     {
         public string ProgramFiles, ProgramFilesX86, ProgramData, Roaming, Local, LocalLow, StartMenu, UserStartMenu, Desktop, UserDesktop, Tasks, Windows, Packages;
+        /// <summary>The user's own folders. A portable program can be registered in Downloads: that folder is never a leftover.</summary>
+        public string[] Personal = new string[0];
 
         public static AppRoots FromWindows()
         {
@@ -48,6 +50,12 @@ namespace OpTicX.Engine.Tools
                 Desktop = F(Environment.SpecialFolder.CommonDesktopDirectory), UserDesktop = F(Environment.SpecialFolder.DesktopDirectory),
                 Windows = F(Environment.SpecialFolder.Windows), Tasks = Path.Combine(F(Environment.SpecialFolder.System), "Tasks"),
                 Packages = Path.Combine(local, "Packages"),
+                Personal = new[]
+                {
+                    F(Environment.SpecialFolder.MyDocuments), F(Environment.SpecialFolder.MyPictures), F(Environment.SpecialFolder.MyMusic), F(Environment.SpecialFolder.MyVideos),
+                    F(Environment.SpecialFolder.CommonDocuments), Path.Combine(F(Environment.SpecialFolder.UserProfile), "Downloads"), Path.Combine(F(Environment.SpecialFolder.UserProfile), "Saved Games"),
+                    Environment.GetEnvironmentVariable("OneDrive"),
+                }.Where(p => !string.IsNullOrEmpty(p)).ToArray(),
             };
         }
 
@@ -179,7 +187,7 @@ namespace OpTicX.Engine.Tools
             return a;
         }
 
-        static string Clean(string folder)
+        internal static string Clean(string folder)
         {
             if (string.IsNullOrWhiteSpace(folder)) return null;
             folder = folder.Trim().Trim('"').TrimEnd('\\');
@@ -221,6 +229,8 @@ namespace OpTicX.Engine.Tools
             "desktop", "startmenu", "microsoftnet", "internetexplorer", "windowsdefender", "windowspowershell", "opticx", "opticxoptimizer",
             "nvidia", "nvidiacorporation", "intel", "amd", "realtek", "classes", "policies", "wow6432node", "clients", "registeredapplications",
             "odbc", "system", "users", "public", "default", "programdata", "programfiles", "programfilesx86", "appdata", "local", "locallow", "roaming",
+            // The user's own, and where stores keep every game (Epic's do not show up as installed programs).
+            "documents", "downloads", "pictures", "music", "videos", "savedgames", "onedrive", "games", "steamapps", "steamlibrary", "epicgames", "goggames", "eagames", "riotgames", "xboxgames",
         });
 
         static readonly string[] Hives = { @"HKCU\Software", @"HKLM\SOFTWARE", @"HKLM\SOFTWARE\WOW6432Node" };
@@ -257,7 +267,7 @@ namespace OpTicX.Engine.Tools
             if (Never.Contains(Norm(Path.GetFileName(path)))) return false;
             if (Under(path, roots.Windows) || string.Equals(path, roots.Windows, StringComparison.OrdinalIgnoreCase)) return false;
             // Never a known place itself or anything that holds one (the user's folder, a drive).
-            if (roots.All.Any(r => string.Equals(r.TrimEnd('\\'), path, StringComparison.OrdinalIgnoreCase) || Under(r, path))) return false;
+            if (roots.All.Concat(roots.Personal).Any(r => string.Equals(r.TrimEnd('\\'), path, StringComparison.OrdinalIgnoreCase) || Under(r, path))) return false;
             if (roots.All.Any(r => Under(path, r))) return true;
             return path.Substring(Path.GetPathRoot(path).Length).Split('\\').Length >= 2;
         }
@@ -272,7 +282,11 @@ namespace OpTicX.Engine.Tools
         public static IReadOnlyList<Leftover> Find(InstalledApp app, IRegistry reg, IAppFiles files, AppRoots roots)
         {
             var found = new List<Leftover>();
-            void Folder(string f) { if (SafeFolder(f, roots) && files.FolderExists(f) && !found.Any(x => x.Kind == "folder" && (string.Equals(x.Path, f, StringComparison.OrdinalIgnoreCase) || Under(f, x.Path)))) { found.RemoveAll(x => x.Kind == "folder" && Under(x.Path, f)); found.Add(new Leftover { Kind = "folder", Path = f }); } }
+            // Where the other installed programs are: a folder that holds one (Steam with its games) stays.
+            var others = InstalledApps.Keys.SelectMany(root => reg.GetSubKeyNames(root).Select(s => root + "\\" + s)).Where(k => !string.Equals(k, app.Id, StringComparison.OrdinalIgnoreCase))
+                .Select(k => InstalledApps.Clean(reg.GetValue(k, "InstallLocation") as string)).Where(f => f != null).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            bool Mine(string f) => SafeFolder(f, roots) && !others.Any(o => Under(o, f) && files.FolderExists(o));
+            void Folder(string f) { if (Mine(f) && files.FolderExists(f) && !found.Any(x => x.Kind == "folder" && (string.Equals(x.Path, f, StringComparison.OrdinalIgnoreCase) || Under(f, x.Path)))) { found.RemoveAll(x => x.Kind == "folder" && Under(x.Path, f)); found.Add(new Leftover { Kind = "folder", Path = f }); } }
             void Key(string k) { if (SafeKey(k) && !found.Any(x => x.Kind == "key" && (string.Equals(x.Path, k, StringComparison.OrdinalIgnoreCase) || Under(k, x.Path)))) found.Add(new Leftover { Kind = "key", Path = k }); }
 
             if (app.Store)
@@ -326,7 +340,7 @@ namespace OpTicX.Engine.Tools
                 }
             if (reg.GetValueNames(app.Id).Count > 0 || reg.GetSubKeyNames(app.Id).Count > 0) Key(app.Id);
 
-            var places = new[] { app.Folder }.Concat(homes).Where(h => !string.IsNullOrEmpty(h) && SafeFolder(h, roots)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            var places = new[] { app.Folder }.Concat(homes).Where(h => !string.IsNullOrEmpty(h) && Mine(h)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             if (places.Count == 0) return found;
 
             // Services whose program lives in its folder. Never one Windows starts while booting.

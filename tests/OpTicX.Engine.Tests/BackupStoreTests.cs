@@ -116,7 +116,21 @@ namespace OpTicX.Engine.Tests
             s.SaveIfAbsent(Scope.Machine, "k", "1");
             s.TryGet(Scope.Machine, "k", out _);
             s.Remove(Scope.Machine, "k");
-            Assert.Equal(new[] { Path.GetDirectoryName(M), Path.GetDirectoryName(M), Path.GetDirectoryName(M) }, calls);
+            Assert.Equal(new[] { Path.GetDirectoryName(M), Path.GetDirectoryName(M) }, calls); // both writes; the look-up between them shares the first
+        }
+
+        // A run of look-ups shares one check of the folder; a write never trusts an earlier one.
+        [Fact]
+        public void EnsureMachineDir_SharedByLookUps_NeverByWrites()
+        {
+            var checks = 0; var bad = false;
+            var s = new BackupStore(M, U, d => { checks++; if (bad) throw new UnauthorizedAccessException("unsafe"); Directory.CreateDirectory(d); });
+            for (var i = 0; i < 50; i++) s.TryGet(Scope.Machine, "k" + i, out _);
+            Assert.InRange(checks, 1, 5);
+            bad = true;
+            Assert.Throws<UnauthorizedAccessException>(() => s.SaveIfAbsent(Scope.Machine, "k", "1"));
+            Assert.Throws<UnauthorizedAccessException>(() => s.TryGet(Scope.Machine, "k", out _)); // a failed check is not remembered as good
+            Assert.False(File.Exists(M));
         }
 
         [Fact]

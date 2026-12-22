@@ -36,6 +36,7 @@ namespace OpTicX.App.ViewModels
             start = new RelayCommand(_ => Current = StartAsync(), _ => !runner.IsBusy);
             stop = new RelayCommand(_ => cancelled = true, _ => running);
             undo = new RelayCommand(_ => Current = UndoAsync(), _ => !runner.IsBusy && CanUndo);
+            runner.Closing += () => cancelled = true; // it puts back what it was trying
             runner.PropertyChanged += (s, e) => { start.RaiseCanExecuteChanged(); undo.RaiseCanExecuteChanged(); };
             loc.LanguageChanged += (s, e) => { message = null; RaiseAll(); };
         }

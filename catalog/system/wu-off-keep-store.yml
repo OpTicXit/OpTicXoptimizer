@@ -1,0 +1,18 @@
+id: wu-off-keep-store
+group: wu-off-keep-store
+since: "0.9.11"
+category: system
+profiles: []
+risk: high
+windows: { min: 19045 }
+name:     { es: "Desactivar Windows Update sin tocar la Tienda ni Xbox", en: "Turn off Windows Update but keep the Store and Xbox" }
+does:     { es: "Windows busca sus actualizaciones en un servidor que no existe, así que no encuentra ni instala ninguna. No apaga ningún servicio: la Tienda, Xbox y Game Pass usan otra dirección y siguen instalando y actualizando. Necesita reiniciar.", en: "Windows looks for its updates on a server that doesn't exist, so it finds and installs none. No service is turned off: the Store, Xbox and Game Pass use another address and keep installing and updating. It needs a restart." }
+benefit:  { es: "Windows no se actualiza ni reinicia solo, y tus juegos de la Tienda y de Game Pass sí se actualizan.", en: "Windows doesn't update or restart by itself, and your Store and Game Pass games still update." }
+tradeoff: { es: "No llega ningún parche de seguridad de Windows hasta que lo reviertas. Las firmas de Defender pueden tardar más en llegar. Configuración dirá que tu organización gestiona las actualizaciones. En Windows Home puede no respetarse.", en: "No Windows security patch arrives until you revert it. Defender signatures may take longer to arrive. Settings will say your organization manages updates. On Windows Home it may not be honored." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', name: WUServer, kind: string, applied: 'http://127.0.0.1:8530', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', name: WUStatusServer, kind: string, applied: 'http://127.0.0.1:8530', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU', name: UseWUServer, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "Microsoft documenta que, con WUServer y UseWUServer, Windows toma todas sus actualizaciones de ese servidor, y que lo que puede dejar sin conexión a la Tienda es otra directiva (DoNotConnectToWindowsUpdateInternetLocations), que aquí no se pone. Falta probarlo en un PC de prueba instalando un juego de la Tienda y otro de Game Pass." }
+sources: ["https://learn.microsoft.com/windows/deployment/update/waas-wu-settings", "https://learn.microsoft.com/windows/deployment/update/wufb-wsus"]

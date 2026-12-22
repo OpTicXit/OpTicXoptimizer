@@ -172,8 +172,8 @@ namespace OpTicX.App.ViewModels
         public string LiveCpuText { get => liveCpu; private set => Set(ref liveCpu, value); }
         public string LiveGpuText { get => liveGpu; private set => Set(ref liveGpu, value); }
         public string LiveRamText { get => liveRam; private set => Set(ref liveRam, value); }
-        public IReadOnlyList<string> LiveTempLines { get => tempLines; private set => Set(ref tempLines, value); }
-        public IReadOnlyList<string> LiveClockLines { get => clockLines; private set => Set(ref clockLines, value); }
+        public IReadOnlyList<string> LiveTempLines { get => tempLines; private set { if (!tempLines.SequenceEqual(value)) Set(ref tempLines, value); } }
+        public IReadOnlyList<string> LiveClockLines { get => clockLines; private set { if (!clockLines.SequenceEqual(value)) Set(ref clockLines, value); } }
         IReadOnlyList<string> tempLines = new string[0], clockLines = new string[0];
         public IReadOnlyList<double> LiveCpuPoints { get => cpuPoints; private set => Set(ref cpuPoints, value); }
         public IReadOnlyList<double> LiveGpuPoints { get => gpuPoints; private set => Set(ref gpuPoints, value); }
@@ -512,7 +512,7 @@ namespace OpTicX.App.ViewModels
         public Func<Task> KeepWindow { get; set; } = () => Task.Delay(15000);
         string displayKeep;
         object pendingRevert;
-        string pendingDevice; int pendingHz;
+        string pendingDevice; int pendingHz, pendingFrom;
 
         // «Mantener»: only now is the new rate saved, so a black screen plus a power-off still boots at the old one.
         void KeepHz()
@@ -523,6 +523,16 @@ namespace OpTicX.App.ViewModels
             try { err = ctx.Displays.SetHz(pendingDevice, pendingHz, true); } catch (Exception e) { err = e.Message; }
             ctx.Log?.Invoke("display | " + pendingDevice + " | keep " + pendingHz + " Hz | " + (err ?? "ok"));
             Summary = err == null ? loc.Text("Overclock.Display.Kept") : string.Format(loc.Text("Overclock.Display.Failed"), err);
+        }
+
+        /// <summary>The app is closing while a new rate waits for «Mantener»: nobody would put the old one back afterwards.</summary>
+        public void EndDisplayTest()
+        {
+            if (pendingRevert == null) return;
+            pendingRevert = null;
+            string err;
+            try { err = ctx.Displays.SetHz(pendingDevice, pendingFrom, false); } catch (Exception e) { err = e.Message; }
+            ctx.Log?.Invoke("display | " + pendingDevice + " | revert " + pendingFrom + " Hz | " + (err ?? "ok"));
         }
 
         void RenderDisplays(IEnumerable<DisplayInfo> displays)
@@ -552,7 +562,7 @@ namespace OpTicX.App.ViewModels
             ctx.Log?.Invoke("display | " + device + " | " + from + " -> " + to + " Hz | " + (err ?? "ok"));
             if (err != null) { Summary = string.Format(loc.Text("Overclock.Display.Failed"), err); return; }
             var token = new object();
-            pendingRevert = token; pendingDevice = device; pendingHz = to;
+            pendingRevert = token; pendingDevice = device; pendingHz = to; pendingFrom = from;
             DisplayKeepText = string.Format(loc.Text("Overclock.Display.KeepAsk"), to, from);
             foreach (var r in DisplayRows) (r.UseMax as RelayCommand)?.RaiseCanExecuteChanged();
             await KeepWindow();

@@ -23,10 +23,18 @@ namespace OpTicX.Engine.Changes
         public string AppliedValue { get { return _spec.Applied; } }
         public string DefaultValue { get { return _spec.Default; } }
         // Exits non-zero when Defender is not running (a third-party antivirus) or Get-MpPreference fails.
-        const string ListingScript = "if ((Get-Service WinDefend -ErrorAction SilentlyContinue).Status -ne 'Running') { exit 4 }; (Get-MpPreference -ErrorAction Stop).ExclusionPath";
+        public const string ListingScript = "if ((Get-Service WinDefend -ErrorAction SilentlyContinue).Status -ne 'Running') { exit 4 }; (Get-MpPreference -ErrorAction Stop).ExclusionPath";
+
+        /// <summary>What ListingScript prints; null when Defender is not running, so PowerShell gives the reason.</summary>
+        public static string Direct()
+        {
+            var state = PowerShellCache.Row(@"root\cimv2", "SELECT State FROM Win32_Service WHERE Name='WinDefend'", o => o["State"] as string);
+            if (state != "Running") return null;
+            return PowerShellCache.Row(@"root\Microsoft\Windows\Defender", "SELECT ExclusionPath FROM MSFT_MpPreference", o => string.Join("\r\n", o["ExclusionPath"] as string[] ?? new string[0]));
+        }
 
         // False without Defender: the row is not compatible and Revert skips it without an error.
-        public bool TargetExists() { return PowerShellCache.Listing(_runner, ListingScript).ExitCode == 0; }
+        public bool TargetExists() { return PowerShellCache.Listing(_runner, ListingScript, Direct).ExitCode == 0; }
 
         CommandResult Ps(string script)
         {
@@ -37,7 +45,7 @@ namespace OpTicX.Engine.Changes
 
         public string ReadCurrent()
         {
-            var r = PowerShellCache.Listing(_runner, ListingScript);
+            var r = PowerShellCache.Listing(_runner, ListingScript, Direct);
             if (r.ExitCode != 0) throw new InvalidOperationException("PowerShell failed (" + r.ExitCode + "): " + r.Output);
             return PowerShellCache.Lines(r.Output).Contains(_spec.Path) ? "present" : "absent";
         }

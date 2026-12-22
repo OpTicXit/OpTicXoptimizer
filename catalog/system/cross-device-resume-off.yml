@@ -1,0 +1,16 @@
+id: cross-device-resume-off
+group: cross-device-resume-off
+since: "0.9.11"
+category: system
+profiles: []
+risk: low
+windows: { min: 26100 }
+name:     { es: "Desactivar Reanudar (seguir lo que hacías en el móvil)", en: "Turn off Resume (continue what you did on your phone)" }
+does:     { es: "Apaga el interruptor Reanudar de Configuración, Aplicaciones, que ofrece seguir en el PC lo que tenías abierto en el móvil.", en: "Turns off the Resume switch in Settings, Apps, which offers to continue on the PC what you had open on your phone." }
+benefit:  { es: "Su proceso (CrossDeviceResume) no tiene que quedarse abierto. En el PC de desarrollo ocupaba 44 MB.", en: "Its process (CrossDeviceResume) doesn't have to stay open. On the development PC it used 44 MB." }
+tradeoff: { es: "No verás avisos para continuar en el PC archivos o canciones del móvil.", en: "You won't see prompts to continue files or songs from your phone on the PC." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\CrossDeviceResume\Configuration', name: IsResumeAllowed, kind: dword, applied: '0', default: '1' }
+evidence: { status: pending, notes: "Valor visto en Windows 11 26300; Microsoft no documenta la clave, solo el interruptor. Falta comprobar en el PC de prueba que el proceso deja de abrirse." }
+sources: ["https://support.microsoft.com/windows"]

@@ -46,6 +46,22 @@ public class ActivityLogTests : IDisposable
         Assert.Equal("l1  l2 l3", e.Detail);
     }
 
+    [Fact] public void FileLog_ManyWritersAtOnce_KeepsEveryLine()
+    {
+        Directory.CreateDirectory(dir); var file = Path.Combine(dir, "log.txt");
+        System.Threading.Tasks.Parallel.For(0, 200, i => new FileLog(file).Write("line " + i));
+        Assert.Equal(200, File.ReadAllLines(file).Length);
+    }
+
+    // The change is made before it is logged: a busy file must not turn it into an error.
+    [Fact] public void FileLog_FileHeldByAnotherProgram_DoesNotThrow()
+    {
+        Directory.CreateDirectory(dir); var file = Path.Combine(dir, "log.txt");
+        using (new FileStream(file, FileMode.Create, FileAccess.ReadWrite, FileShare.None)) new FileLog(file).Write("x");
+        new FileLog(file).Write("y");
+        Assert.Contains("| y", Assert.Single(File.ReadAllLines(file)));
+    }
+
     [Fact] public void Append_UnwritablePath_DoesNotThrow()
     {
         Directory.CreateDirectory(dir);

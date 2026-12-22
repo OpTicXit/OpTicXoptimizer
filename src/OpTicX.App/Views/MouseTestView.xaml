@@ -20,7 +20,7 @@
         </Style>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-        <StackPanel>
+        <StackPanel Margin="0,0,12,8">
             <TextBlock Text="{DynamicResource Nav.Section.Hardware}" Style="{StaticResource PageEyebrow}"/>
             <TextBlock Text="{DynamicResource Mouse.Title}" Style="{StaticResource PageTitle}"/>
             <TextBlock Text="{DynamicResource Mouse.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,8"/>
@@ -28,15 +28,15 @@
             <WrapPanel Margin="0,0,0,12">
                 <Button Margin="0,0,8,0" Content="{DynamicResource Mouse.TabGaming}" Command="{Binding ShowGamingTab}" AutomationProperties.Name="{DynamicResource Mouse.TabGaming}">
                     <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
-                            <Style.Triggers><DataTrigger Binding="{Binding ShowGaming}" Value="True"><Setter Property="Background" Value="{StaticResource Accent.Gradient}"/><Setter Property="Foreground" Value="{StaticResource OnAccentBrush}"/></DataTrigger></Style.Triggers>
+                        <Style TargetType="Button" BasedOn="{StaticResource TabButton}">
+                            <Style.Triggers><DataTrigger Binding="{Binding ShowGaming}" Value="True"><Setter Property="Background" Value="{StaticResource AccentBackgroundBrush}"/><Setter Property="Foreground" Value="{StaticResource AccentBrush}"/><Setter Property="BorderBrush" Value="{StaticResource Accent.Primary}"/></DataTrigger></Style.Triggers>
                         </Style>
                     </Button.Style>
                 </Button>
                 <Button Content="{DynamicResource Mouse.TabCheck}" Command="{Binding ShowCheckTab}" AutomationProperties.Name="{DynamicResource Mouse.TabCheck}">
                     <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
-                            <Style.Triggers><DataTrigger Binding="{Binding ShowCheck}" Value="True"><Setter Property="Background" Value="{StaticResource Accent.Gradient}"/><Setter Property="Foreground" Value="{StaticResource OnAccentBrush}"/></DataTrigger></Style.Triggers>
+                        <Style TargetType="Button" BasedOn="{StaticResource TabButton}">
+                            <Style.Triggers><DataTrigger Binding="{Binding ShowCheck}" Value="True"><Setter Property="Background" Value="{StaticResource AccentBackgroundBrush}"/><Setter Property="Foreground" Value="{StaticResource AccentBrush}"/><Setter Property="BorderBrush" Value="{StaticResource Accent.Primary}"/></DataTrigger></Style.Triggers>
                         </Style>
                     </Button.Style>
                 </Button>
@@ -56,10 +56,10 @@
             </WrapPanel>
             <TextBlock Text="{Binding Error}" Foreground="{StaticResource WarnBrush}" TextWrapping="Wrap" Margin="0,0,0,12"
                        Visibility="{Binding HasError, Converter={StaticResource B2V}}"/>
-            <Border Style="{StaticResource Card}" Height="190" Padding="12,8" Margin="0,0,0,12" AutomationProperties.Name="{DynamicResource Mouse.Area}">
+            <Border Style="{StaticResource Card}" Height="206" Padding="20,16" Margin="0,0,0,12" AutomationProperties.Name="{DynamicResource Mouse.Area}">
                 <Grid>
                     <!-- Polling-rate ring: 125 Hz a quarter, 1000 Hz or more full. -->
-                    <StackPanel HorizontalAlignment="Left" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
                         <ctl:RingGauge Open="True" Width="150" Height="150" Value="{Binding HzValue}" Label="{Binding HzText}" Caption="{DynamicResource Mouse.Rate}"
                                        AutomationProperties.Name="{Binding HzText}"/>
                         <TextBlock Text="125 · 250 · 500 · 1000+" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,-12,0,0"/>
@@ -67,23 +67,19 @@
                     <TextBlock Text="{DynamicResource Mouse.Area}" Style="{StaticResource Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
-            <UniformGrid Columns="3" Margin="0,0,0,12">
-                <StackPanel>
-                    <TextBlock Text="{DynamicResource Mouse.Rate}" Style="{StaticResource Caption}"/>
-                    <TextBlock Text="{Binding HzText}" Style="{StaticResource BigNumber}" AutomationProperties.Name="{DynamicResource Mouse.Rate}"/>
-                </StackPanel>
-                <StackPanel>
+            <UniformGrid Columns="2" Margin="0,0,0,12">
+                <Border Style="{StaticResource Card}" Padding="20,16" Margin="0,0,6,0"><StackPanel>
                     <TextBlock Text="{DynamicResource Mouse.Peak}" Style="{StaticResource Caption}"/>
                     <TextBlock Text="{Binding PeakText}" Style="{StaticResource BigNumber}" AutomationProperties.Name="{DynamicResource Mouse.Peak}"/>
-                </StackPanel>
-                <StackPanel>
+                </StackPanel></Border>
+                <Border Style="{StaticResource Card}" Padding="20,16" Margin="6,0,0,0"><StackPanel>
                     <TextBlock Text="{DynamicResource Mouse.Jitter}" Style="{StaticResource Caption}"/>
                     <TextBlock Text="{Binding JitterText}" Style="{StaticResource BigNumber}" AutomationProperties.Name="{DynamicResource Mouse.Jitter}"/>
-                </StackPanel>
+                </StackPanel></Border>
             </UniformGrid>
             <TextBlock Text="{Binding Verdict}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,16"/>
             <!-- Windows pointer settings: 1:1 speed and no acceleration for aiming. -->
-            <Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,0,12">
+            <Border Style="{StaticResource Card}" Padding="20,16" Margin="0,0,0,12">
                 <StackPanel>
                     <TextBlock Text="{DynamicResource Mouse.Pointer}" FontWeight="SemiBold"/>
                     <TextBlock Text="{Binding PointerText}" TextWrapping="Wrap" Margin="0,4,0,0"/>
@@ -106,7 +102,7 @@
                     </WrapPanel>
                 </StackPanel>
             </Border>
-            <Border Style="{StaticResource Card}" Padding="12,8">
+            <Border Style="{StaticResource Card}" Padding="20,16">
                 <StackPanel>
                     <TextBlock Text="{DynamicResource Mouse.TipsTitle}" FontWeight="SemiBold" Margin="0,0,0,4"/>
                     <TextBlock Text="{DynamicResource Mouse.Tip1}" TextWrapping="Wrap" Margin="0,2,0,0"/>
@@ -119,7 +115,7 @@
             <StackPanel Visibility="{Binding ShowCheck, Converter={StaticResource B2V}}">
                 <TextBlock Text="{DynamicResource Mouse.CheckIntro}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,12"/>
                 <!-- Click every button and turn the wheel inside this area. -->
-                <Border x:Name="CheckArea" Style="{StaticResource Card}" Height="300" Padding="12,8" Margin="0,0,0,12" Background="Transparent" Focusable="True"
+                <Border x:Name="CheckArea" Style="{StaticResource Card}" Height="312" Padding="20,16" Margin="0,0,0,12" Background="Transparent" Focusable="True"
                         MouseDown="CheckArea_MouseDown" MouseUp="CheckArea_MouseUp" MouseWheel="CheckArea_MouseWheel" MouseLeave="CheckArea_MouseLeave" ContextMenuOpening="CheckArea_ContextMenuOpening"
                         AutomationProperties.Name="{DynamicResource Mouse.CheckArea}">
                     <DockPanel>
@@ -217,7 +213,7 @@
                     </DockPanel>
                 </Border>
                 <UniformGrid Columns="2" Margin="0,0,0,12">
-                    <Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,6,0">
+                    <Border Style="{StaticResource Card}" Padding="20,16" Margin="0,0,6,0">
                         <StackPanel>
                             <TextBlock Text="{DynamicResource Mouse.Buttons}" FontWeight="SemiBold"/>
                             <ItemsControl ItemsSource="{Binding ButtonLines}" IsTabStop="False" Margin="0,4,0,0">
@@ -228,13 +224,13 @@
                         </StackPanel>
                     </Border>
                     <StackPanel Margin="6,0,0,0">
-                        <Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,0,12">
+                        <Border Style="{StaticResource Card}" Padding="20,16" Margin="0,0,0,12">
                             <StackPanel>
                                 <TextBlock Text="{DynamicResource Mouse.ChatterTitle}" FontWeight="SemiBold"/>
                                 <TextBlock Text="{Binding ChatterText}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
-                        <Border Style="{StaticResource Card}" Padding="12,8">
+                        <Border Style="{StaticResource Card}" Padding="20,16">
                             <StackPanel>
                                 <TextBlock Text="{DynamicResource Mouse.DevicesTitle}" FontWeight="SemiBold"/>
                                 <ItemsControl ItemsSource="{Binding DeviceLines}" IsTabStop="False" Margin="0,4,0,0">

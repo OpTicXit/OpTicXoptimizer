@@ -110,6 +110,55 @@
         <Setter Property="TextWrapping" Value="Wrap"/>
         <Setter Property="Margin" Value="0,0,0,8"/>
     </Style>
+    <!-- What a card shows only when it is open. Made when it opens: closed, a list of 200 does not carry 200 of them. Tag = the template. -->
+    <Style x:Key="WhenOpen" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                <Setter Property="Content" Value="{Binding}"/>
+                <Setter Property="ContentTemplate" Value="{Binding Tag, RelativeSource={RelativeSource Self}}"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <DataTemplate x:Key="TweakCardDetails" DataType="{x:Type vm:TweakRowViewModel}">
+        <StackPanel Margin="0,8,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="110"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <TextBlock Style="{StaticResource FactLabel}" Text="{DynamicResource Cat.Does}"/>
+                <TextBlock Style="{StaticResource FactText}" Text="{Binding Does}"/>
+                <TextBlock Grid.Row="1" Style="{StaticResource FactLabel}" Text="{DynamicResource Cat.Benefit}" Visibility="{Binding HasBenefit, Converter={StaticResource RowB2V}}"/>
+                <TextBlock Grid.Row="1" Style="{StaticResource FactText}" Text="{Binding Benefit}" Visibility="{Binding HasBenefit, Converter={StaticResource RowB2V}}"/>
+                <TextBlock Grid.Row="2" Style="{StaticResource FactLabel}" Text="{DynamicResource Cat.Tradeoff}" Visibility="{Binding HasTradeoff, Converter={StaticResource RowB2V}}"/>
+                <TextBlock Grid.Row="2" Style="{StaticResource FactText}" Foreground="{StaticResource WarnBrush}" Text="{Binding Tradeoff}" Visibility="{Binding HasTradeoff, Converter={StaticResource RowB2V}}"/>
+                <TextBlock Grid.Row="3" Style="{StaticResource FactLabel}" Text="{DynamicResource Cat.InProfiles}"/>
+                <TextBlock Grid.Row="3" Style="{StaticResource FactText}" Text="{Binding ProfilesText}"/>
+            </Grid>
+            <WrapPanel Margin="0,4,0,0">
+                <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.RevertOriginal}" Command="{Binding Revert}" Margin="0,0,8,0" Visibility="{Binding HasUndo, Converter={StaticResource RowB2V}}"/>
+                <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.WindowsDefault}" Command="{Binding RestoreDefaults}" Margin="0,0,8,0" Visibility="{Binding HasUndo, Converter={StaticResource RowB2V}}"/>
+                <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.Source}" Command="{Binding OpenSource}"/>
+            </WrapPanel>
+        </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="TweakRowDetails" DataType="{x:Type vm:TweakRowViewModel}">
+        <StackPanel Margin="0,8,0,0">
+            <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Cat.Does}"/>
+            <TextBlock Text="{Binding Does}" Margin="0,0,0,8"/>
+            <StackPanel Visibility="{Binding HasTradeoff, Converter={StaticResource RowB2V}}">
+                <TextBlock Foreground="{StaticResource WarnBrush}" Text="{DynamicResource Cat.Tradeoff}"/>
+                <TextBlock Foreground="{StaticResource WarnBrush}" Text="{Binding Tradeoff}" Margin="0,0,0,8"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.RevertOriginal}" Command="{Binding Revert}" Margin="0,0,8,0"
+                        AutomationProperties.Name="{DynamicResource Cat.RevertOriginal}"/>
+                <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.WindowsDefault}" Command="{Binding RestoreDefaults}" Margin="0,0,8,0"
+                        AutomationProperties.Name="{DynamicResource Cat.WindowsDefault}"/>
+                <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.Source}" Command="{Binding OpenSource}"
+                        AutomationProperties.Name="{DynamicResource Cat.Source}"/>
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
     <!-- Catalog card: icon, name, what it does, switch and tags; open, it takes the full row with what you gain and lose. -->
     <DataTemplate x:Key="TweakCardTemplate" DataType="{x:Type vm:TweakRowViewModel}">
         <Grid Background="Transparent" ctl:Fx.Lift="True">
@@ -125,7 +174,7 @@
                             AutomationProperties.Name="{Binding Name}" Visibility="{Binding IsAction, Converter={StaticResource RowB2V}}"/>
                 </Grid>
                 <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
-                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ExpandToggle}" IsChecked="{Binding IsExpanded}" VerticalAlignment="Bottom"
+                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ExpandToggle}" IsChecked="{Binding IsExpanded}" VerticalAlignment="Bottom" Margin="0,0,-3,0"
                                   AutomationProperties.Name="{DynamicResource Cat.Details}" AutomationProperties.HelpText="{Binding Name}" ToolTip="{DynamicResource Cat.Details}">
                         <TextBlock Text="{DynamicResource Cat.MoreInfo}" FontSize="13" Foreground="{StaticResource AccentBrush}"/>
                     </ToggleButton>
@@ -156,25 +205,7 @@
                     </TextBlock>
                     <TextBlock Style="{StaticResource ReasonText}" Text="{Binding ReasonLine}"/>
                     <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ErrorMessage}"/>
-                    <StackPanel Visibility="{Binding IsExpanded, Converter={StaticResource RowB2V}}" Margin="0,8,0,0">
-                        <Grid>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="110"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                            <TextBlock Style="{StaticResource FactLabel}" Text="{DynamicResource Cat.Does}"/>
-                            <TextBlock Style="{StaticResource FactText}" Text="{Binding Does}"/>
-                            <TextBlock Grid.Row="1" Style="{StaticResource FactLabel}" Text="{DynamicResource Cat.Benefit}" Visibility="{Binding HasBenefit, Converter={StaticResource RowB2V}}"/>
-                            <TextBlock Grid.Row="1" Style="{StaticResource FactText}" Text="{Binding Benefit}" Visibility="{Binding HasBenefit, Converter={StaticResource RowB2V}}"/>
-                            <TextBlock Grid.Row="2" Style="{StaticResource FactLabel}" Text="{DynamicResource Cat.Tradeoff}" Visibility="{Binding HasTradeoff, Converter={StaticResource RowB2V}}"/>
-                            <TextBlock Grid.Row="2" Style="{StaticResource FactText}" Foreground="{StaticResource WarnBrush}" Text="{Binding Tradeoff}" Visibility="{Binding HasTradeoff, Converter={StaticResource RowB2V}}"/>
-                            <TextBlock Grid.Row="3" Style="{StaticResource FactLabel}" Text="{DynamicResource Cat.InProfiles}"/>
-                            <TextBlock Grid.Row="3" Style="{StaticResource FactText}" Text="{Binding ProfilesText}"/>
-                        </Grid>
-                        <WrapPanel Margin="0,4,0,0">
-                            <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.RevertOriginal}" Command="{Binding Revert}" Margin="0,0,8,0" Visibility="{Binding HasUndo, Converter={StaticResource RowB2V}}"/>
-                            <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.WindowsDefault}" Command="{Binding RestoreDefaults}" Margin="0,0,8,0" Visibility="{Binding HasUndo, Converter={StaticResource RowB2V}}"/>
-                            <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.Source}" Command="{Binding OpenSource}"/>
-                        </WrapPanel>
-                    </StackPanel>
+                    <ContentControl Style="{StaticResource WhenOpen}" Tag="{StaticResource TweakCardDetails}"/>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -195,7 +226,7 @@
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"/>
                         <TextBlock Text="{Binding Does}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                        <ToggleButton Style="{StaticResource ExpandToggle}" IsChecked="{Binding IsExpanded}" HorizontalAlignment="Left" Margin="0,4,0,0"
+                        <ToggleButton Style="{StaticResource ExpandToggle}" IsChecked="{Binding IsExpanded}" HorizontalAlignment="Left" Margin="-3,4,0,0"
                                       AutomationProperties.Name="{DynamicResource Cat.Details}" AutomationProperties.HelpText="{Binding Name}" ToolTip="{DynamicResource Cat.Details}">
                             <TextBlock Text="{DynamicResource Cat.MoreInfo}" FontSize="13" Foreground="{StaticResource AccentBrush}"/>
                         </ToggleButton>
@@ -216,22 +247,7 @@
                 </Grid>
                 <TextBlock Style="{StaticResource ReasonText}" Text="{Binding ReasonLine}"/>
                 <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ErrorMessage}"/>
-                <StackPanel Visibility="{Binding IsExpanded, Converter={StaticResource RowB2V}}" Margin="0,8,0,0">
-                    <TextBlock Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Cat.Does}"/>
-                    <TextBlock Text="{Binding Does}" Margin="0,0,0,8"/>
-                    <StackPanel Visibility="{Binding HasTradeoff, Converter={StaticResource RowB2V}}">
-                        <TextBlock Foreground="{StaticResource WarnBrush}" Text="{DynamicResource Cat.Tradeoff}"/>
-                        <TextBlock Foreground="{StaticResource WarnBrush}" Text="{Binding Tradeoff}" Margin="0,0,0,8"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.RevertOriginal}" Command="{Binding Revert}" Margin="0,0,8,0"
-                                AutomationProperties.Name="{DynamicResource Cat.RevertOriginal}"/>
-                        <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.WindowsDefault}" Command="{Binding RestoreDefaults}" Margin="0,0,8,0"
-                                AutomationProperties.Name="{DynamicResource Cat.WindowsDefault}"/>
-                        <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.Source}" Command="{Binding OpenSource}"
-                                AutomationProperties.Name="{DynamicResource Cat.Source}"/>
-                    </StackPanel>
-                </StackPanel>
+                <ContentControl Style="{StaticResource WhenOpen}" Tag="{StaticResource TweakRowDetails}"/>
             </StackPanel>
         </Border>
     </DataTemplate>

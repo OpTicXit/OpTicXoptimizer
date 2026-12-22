@@ -36,6 +36,7 @@ namespace OpTicX.Engine.Backup
         public string UserFile { get; }
         public TimeSpan LockTimeout { get; set; } = TimeSpan.FromSeconds(30);
         private readonly Action<string> _ensureMachineDir;
+        private volatile System.Diagnostics.Stopwatch _checked; // since the folder last passed
 
         // ensureMachineDir: called with the machine file's folder before every machine-file access (null = nothing).
         public BackupStore(string machineFile, string userFile, Action<string> ensureMachineDir = null)
@@ -49,7 +50,7 @@ namespace OpTicX.Engine.Backup
         public bool TryGet(Scope scope, string key, out string value)
         {
             string v = null;
-            var found = Locked(scope, path => Load(path).TryGetValue(key, out v));
+            var found = Locked(scope, path => Known(path).TryGetValue(key, out v), true);
             value = v;
             return found;
         }
@@ -79,7 +80,7 @@ namespace OpTicX.Engine.Backup
         });
 
         // Each load-modify-save runs under a named mutex so two engine processes never lose each other's entries.
-        private bool Locked(Scope scope, Func<string, bool> body)
+        private bool Locked(Scope scope, Func<string, bool> body, bool onlyLooking = false)
         {
             var name = scope == Scope.Machine ? MachineMutexName : UserMutexName;
             using (var m = new Mutex(false, name))
@@ -91,12 +92,34 @@ namespace OpTicX.Engine.Backup
                 try
                 {
                     var path = scope == Scope.Machine ? MachineFile : UserFile;
-                    if (scope == Scope.Machine) _ensureMachineDir?.Invoke(Path.GetDirectoryName(path));
+                    // Checking the folder reads the permissions of every file in it. Once it passes only an administrator can change that, so a run
+                    // of look-ups (one per option of the catalog) shares one check for a moment; whatever writes always checks.
+                    if (scope == Scope.Machine && _ensureMachineDir != null && !(onlyLooking && _checked != null && _checked.ElapsedMilliseconds < 2000))
+                    {
+                        _checked = null;
+                        _ensureMachineDir(Path.GetDirectoryName(path));
+                        _checked = System.Diagnostics.Stopwatch.StartNew();
+                    }
                     return body(path);
                 }
                 finally { m.ReleaseMutex(); }
             }
         }
+
+        // Only to look something up (never changed, never saved): the file is read again when it is another one. The catalog asks for every option.
+        private Dictionary<string, string> Known(string path)
+        {
+            var f = new FileInfo(path);
+            var stamp = f.Exists ? f.LastWriteTimeUtc.Ticks + "|" + f.CreationTimeUtc.Ticks + "|" + f.Length : "none";
+            lock (_known)
+            {
+                if (_known.TryGetValue(path, out var k) && k.Key == stamp) return k.Value;
+                var entries = Load(path);
+                _known[path] = new KeyValuePair<string, Dictionary<string, string>>(stamp, entries);
+                return entries;
+            }
+        }
+        private readonly Dictionary<string, KeyValuePair<string, Dictionary<string, string>>> _known = new Dictionary<string, KeyValuePair<string, Dictionary<string, string>>>(StringComparer.OrdinalIgnoreCase);
 
         private static Dictionary<string, string> Load(string path)
         {
@@ -118,7 +141,7 @@ namespace OpTicX.Engine.Backup
             }
         }
 
-        private static void Save(string path, Dictionary<string, string> entries)
+        private void Save(string path, Dictionary<string, string> entries)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             var tmp = path + ".tmp";
@@ -131,6 +154,7 @@ namespace OpTicX.Engine.Backup
                 }
                 if (File.Exists(path)) File.Replace(tmp, path, null);
                 else File.Move(tmp, path);
+                lock (_known) _known.Remove(path); // our own change is seen even within the clock's last tick
             }
             catch
             {

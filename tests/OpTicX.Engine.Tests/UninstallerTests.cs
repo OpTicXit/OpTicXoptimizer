@@ -40,6 +40,7 @@ public class UninstallerTests
         ProgramFiles = @"C:\PF", ProgramFilesX86 = @"C:\PF86", ProgramData = @"C:\PD", Roaming = @"C:\U\me\AppData\Roaming", Local = @"C:\U\me\AppData\Local",
         LocalLow = @"C:\U\me\AppData\LocalLow", StartMenu = @"C:\PD\SM", UserStartMenu = @"C:\U\me\AppData\Roaming\SM", Desktop = @"C:\U\Public\Desktop",
         UserDesktop = @"C:\U\me\Desktop", Tasks = @"C:\W\System32\Tasks", Windows = @"C:\W", Packages = @"C:\U\me\AppData\Local\Packages",
+        Personal = new[] { @"C:\U\me\Mis cosas", @"C:\U\me\Descargas" },
     };
 
     const string Entry = @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Zap";
@@ -105,6 +106,24 @@ public class UninstallerTests
         }, found);
     }
 
+    // Uninstalling Steam must not offer the folder with every game in it, nor what belongs to those games.
+    [Fact]
+    public void Leftovers_AFolderWithAnotherProgramInside_Stays()
+    {
+        ZapInstalled();
+        Put(Entry + "Game", "DisplayName", "Some Game"); Put(Entry + "Game", "InstallLocation", @"C:\PF\Zap Player\games\some");
+        files.Dirs.Add(@"C:\PF\Zap Player\games\some");
+        var u = Make(); var app = u.List().Single(a => a.Name.StartsWith("Zap"));
+
+        var found = u.Leftovers(app).Select(l => l.Kind + " " + l.Path).ToList();
+        Assert.DoesNotContain(@"folder C:\PF\Zap Player", found);
+        Assert.DoesNotContain("service ZapSvc", found);
+        Assert.Contains(@"folder C:\U\me\AppData\Roaming\ZapPlayer", found);
+
+        files.Dirs.Remove(@"C:\PF\Zap Player\games\some"); // its entry stayed but the game is gone
+        Assert.Contains(@"folder C:\PF\Zap Player", u.Leftovers(app).Select(l => l.Kind + " " + l.Path));
+    }
+
     [Fact]
     public void Folder_ABinFolderMeansTheOneAbove()
     {
@@ -114,7 +133,7 @@ public class UninstallerTests
 
     [Theory]
     [InlineData(@"C:\PF", false)] [InlineData(@"C:\U\me", false)] [InlineData(@"C:\W\Zap", false)] [InlineData(@"D:\Zap", false)] [InlineData(@"C:\PF\Microsoft", false)]
-    [InlineData(@"C:\PF\..\W", false)] [InlineData(@"C:\", false)] [InlineData(@"D:\Games\Zap", true)] [InlineData(@"C:\PF\Common Files\Zap", true)]
+    [InlineData(@"C:\PF\..\W", false)] [InlineData(@"C:\", false)] [InlineData(@"C:\U\me\Mis cosas", false)] [InlineData(@"C:\U\me\Descargas\", false)] [InlineData(@"D:\Mis\Downloads", false)] [InlineData(@"C:\PF\Epic Games", false)] [InlineData(@"C:\U\me\Descargas\Zap", true)] [InlineData(@"D:\Games\Zap", true)] [InlineData(@"C:\PF\Common Files\Zap", true)]
     public void SafeFolder_NeverAKnownPlaceOrWhatHoldsOne(string path, bool safe) => Assert.Equal(safe, Leftovers.SafeFolder(path, Roots));
 
     [Fact]

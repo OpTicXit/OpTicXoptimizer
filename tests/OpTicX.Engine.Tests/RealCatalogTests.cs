@@ -219,6 +219,29 @@ namespace OpTicX.Engine.Tests
             Assert.Contains("tamper-off", t.Conditions ?? new List<string>());
         }
 
+        // Two ways to stop Windows Update; only one of them may cut the Store off.
+        [Fact]
+        public void RealCatalog_WindowsUpdate_KeepStore_TouchesNothingTheStoreNeeds()
+        {
+            var byId = Load().Tweaks.ToDictionary(t => t.Id);
+            var off = byId["wu-off"]; var keep = byId["wu-off-keep-store"];
+            Assert.Empty(off.Profiles); Assert.Empty(keep.Profiles);
+            Assert.All(keep.Changes, c => Assert.NotNull(c.Registry));
+            Assert.DoesNotContain(keep.Changes, c => c.Registry.Name == "DoNotConnectToWindowsUpdateInternetLocations");
+            Assert.Contains(keep.Changes, c => c.Registry?.Name == "UseWUServer" && c.Registry.Applied == "1");
+            // Neither shares a value with the option Tournament applies: undoing one would undo the other.
+            var manual = byId["wu-manual"].Changes.Select(c => c.Registry.Path + c.Registry.Name).ToList();
+            Assert.DoesNotContain(off.Changes.Concat(keep.Changes).Where(c => c.Registry != null), c => manual.Contains(c.Registry.Path + c.Registry.Name));
+        }
+
+        [Fact]
+        public void RealCatalog_EdgeUpdate_LeavesTheServiceThatGuardsPasswords()
+        {
+            var edge = Load().Tweaks.Where(t => t.Id.StartsWith("edge-")).ToList();
+            Assert.DoesNotContain(edge.SelectMany(t => t.Changes), c => c.Service?.Name == "MicrosoftEdgeElevationService");
+            Assert.All(edge.Where(t => t.Id.StartsWith("edge-update")), t => { Assert.Empty(t.Profiles); Assert.Contains("WebView2", t.Tradeoff.Es); }); // no security fixes: said, and never on its own
+        }
+
         [Fact]
         public void RealCatalog_OptInDesktopOnly()
         {

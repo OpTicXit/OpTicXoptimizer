@@ -215,10 +215,10 @@ Pasos:
 Las nuevas funciones de perfil (FTH, nombres 8.3, mantenimiento sin despertar, Delivery Optimization, Recall/Click to Do, Sleep Study, tareas de telemetría, almacenamiento reservado y los 5 valores extra de la tarjeta de red) se prueban como el resto del catálogo: aplicar, ver "Aplicado", revertir desde la app. Las tres funciones solo-app aparecen con el filtro de perfil en "todos".
 
 1. **Desactivar dispositivos sin uso / temporizadores** (riesgo alto, solo-app): aplica cada una, comprueba en el Administrador de dispositivos que solo se desactivaron los dispositivos esperados (y ninguno que uses), y que al revertir se vuelven a activar exactamente esos. En portátil, confirma que avisa antes (laptop-warn).
-2. **Quitar Defender del todo** (`defender-remove`, riesgo alto, solo-app):
+2. **Desactivar Defender por completo** (`defender-remove`, riesgo alto, solo-app):
    - Con la Protección contra alteraciones ENCENDIDA: la función se omite (NotCompatible), nada cambia.
-   - Apágala a mano, aplica: verifica que `sc query WinDefend` (y WdNisSvc, WdNisDrv, WdFilter, WdBoot, Sense) quedan en `DISABLED`. **Aquí se prueba el TrustedInstallerRunner**: que arranca, duplica el token como primario y `sc.exe config` no da "Acceso denegado" (error 1349/1314 = el token está mal). Reinicia.
-   - Revierte desde la app: los seis servicios vuelven a su arranque de fábrica (WinDefend auto, WdFilter/WdBoot boot, los demás manual). Confirma los valores de fábrica reales en un PC limpio.
+   - Apágala a mano, aplica: verifica que `sc query WinDefend` (y MDCoreSvc, WdNisSvc, WdNisDrv, WdFilter, WdBoot, Sense) quedan en `DISABLED`. **Aquí se prueba el TrustedInstallerRunner**: que arranca, duplica el token como primario y `sc.exe config` no da "Acceso denegado" (error 1349/1314 = el token está mal). Reinicia.
+   - Revierte desde la app: los siete servicios vuelven a su arranque de fábrica (WinDefend y MDCoreSvc auto, WdFilter/WdBoot boot, los demás manual). Confirma los valores de fábrica reales en un PC limpio.
 3. **Almacenamiento reservado**: `dism /Online /Get-ReservedStorageState` antes y después; que acepta el código 3010 (pedir reinicio) sin marcarlo como fallo.
 4. Comprobaciones pendientes en el PC real: que el canal de eventos SleepStudy existe en esa build (si falta, `sleep-study-off` queda NotCompatible); que las tareas de telemetría opcionales ausentes no anulan la función; que los 5 valores de la tarjeta de red existen en ese adaptador; que `AllowRecallEnablement`/`WakeUp` se escriben en 24H2+.
 
@@ -393,3 +393,12 @@ Antes: punto de restauración, y otro ratón o teclado a mano por si el que prue
 3. **Temas:** cambiar entre claro, oscuro y neón no reinicia la app ni deja textos ilegibles.
 4. **Ventana:** al cerrar y abrir, conserva el tamaño.
 5. **Novedades:** la ventana sale una vez con lo de la 0.9.10.
+
+## 35. Perfiles confirmados, compactar y opciones nuevas (0.9.11)
+1. **Actualizar desde 0.9.10 con un perfil puesto:** no reinicia el PC ni aplica nada nuevo. La ventana de novedades sale una vez.
+2. **Aplicar un perfil:** el resultado muestra cuántos ajustes quedan activos y cuáles faltan. El PC se reinicia a los 30 segundos, y Cancelar lo detiene.
+3. **Tras ese reinicio:** la app se abre una vez en Perfiles con la confirmación. Al reiniciar otra vez ya no sale.
+4. **Servicios:** con el Avanzado aplicado, el Básico dice «Incluido en Avanzado».
+5. **Limpieza, Compactar Windows:** el espacio libre sube y pasa a «Compactado». Descompactar lo devuelve.
+6. **Windows Update sin tocar la Tienda:** tras reiniciar, buscar actualizaciones no encuentra nada, y se instalan un juego de la Tienda y otro de Game Pass.
+7. **Edge:** los ajustes salen en `edge://policy`. Con EdgeUpdate frenado, Acerca de Microsoft Edge todavía actualiza.

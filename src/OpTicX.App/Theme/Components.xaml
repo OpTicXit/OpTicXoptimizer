@@ -57,14 +57,11 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
-    <!-- Small caps label over a group (sidebar sections, card headers). -->
+    <!-- Label over a group (page sections, card headers). -->
     <Style x:Key="SectionLabel" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="14"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
-        <!-- Only Segoe UI has these small caps. -->
-        <Setter Property="FontFamily" Value="Segoe UI"/>
-        <Setter Property="Typography.Capitals" Value="AllSmallCaps"/>
         <Setter Property="TextWrapping" Value="NoWrap"/>
     </Style>
 
@@ -117,16 +114,18 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ctl:PendingCard">
-                    <Border Style="{StaticResource Card}" Opacity="0.8">
-                        <StackPanel>
-                            <TextBlock Text="{TemplateBinding Icon}" FontFamily="{StaticResource IconFont}" FontSize="24"
-                                       Foreground="{StaticResource Text.Secondary}" Margin="0,0,0,8"/>
-                            <TextBlock Text="{TemplateBinding Title}" Style="{StaticResource CardTitle}"/>
+                    <Border Style="{StaticResource Card}" Padding="16" Opacity="0.8">
+                        <DockPanel>
+                            <TextBlock Text="{TemplateBinding Icon}" FontFamily="{StaticResource IconFont}" FontSize="18"
+                                       Foreground="{StaticResource Text.Secondary}" Margin="0,1,10,0"/>
+                            <StackPanel>
+                            <TextBlock Text="{TemplateBinding Title}" Style="{StaticResource CardTitle}" FontSize="14" TextWrapping="Wrap"/>
                             <Border Background="{StaticResource Ov.14}" BorderBrush="{StaticResource Ov.26}" BorderThickness="1" CornerRadius="10" Padding="8,2"
-                                    HorizontalAlignment="Left" Margin="0,8,0,0">
+                                    HorizontalAlignment="Left" Margin="0,5,0,0">
                                 <TextBlock Text="{DynamicResource Common.Pending}" FontSize="12" Foreground="{StaticResource Text.Secondary}" TextWrapping="NoWrap"/>
                             </Border>
-                        </StackPanel>
+                            </StackPanel>
+                        </DockPanel>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>

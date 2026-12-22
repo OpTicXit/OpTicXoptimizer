@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Management;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
@@ -52,17 +53,23 @@ namespace OpTicX.Engine.SystemAccess
             using (var s = new ManagementObjectSearcher("SELECT * FROM Win32_Battery"))
             using (var r = s.Get()) laptop = r.Count > 0;
 
-            var vendors = new List<string>();
-            using (var s = new ManagementObjectSearcher("SELECT Name FROM Win32_VideoController"))
-            using (var r = s.Get())
-                foreach (ManagementBaseObject o in r)
-                {
-                    var v = VendorOf(o["Name"] as string);
-                    if (v != null && !vendors.Contains(v)) vendors.Add(v);
-                }
             var reg = new WindowsRegistry();
+            var vendors = GpuVendorsNow();
             var disk = OpTicX.Engine.Tools.Disks.SystemKind();
             return new SystemInfo(build, laptop, vendors, () => ReadTamperOn(reg), ReadTotalRam()) { SystemDisk = disk, SystemOnHdd = disk == "hdd", Needs = OpTicX.Engine.Tools.ServiceNeeds.Detect(reg, laptop) };
+        }
+
+        // Direct3D answers at once; WMI takes over a second the first time, and the app waits for this. WMI only when Direct3D names no card.
+        static List<string> GpuVendorsNow()
+        {
+            var vendors = new List<string>();
+            try { vendors.AddRange(OpTicX.Engine.Hardware.GpuCards.Vendors()); }
+            catch (Exception) { } // no Direct3D here
+            if (vendors.Count == 0)
+                using (var s = new ManagementObjectSearcher("SELECT Name FROM Win32_VideoController"))
+                using (var r = s.Get())
+                    vendors.AddRange(r.Cast<ManagementBaseObject>().Select(o => VendorOf(o["Name"] as string)).Where(v => v != null).Distinct());
+            return vendors;
         }
 
         [StructLayout(LayoutKind.Sequential)]

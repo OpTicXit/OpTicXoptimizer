@@ -1,0 +1,23 @@
+id: edge-quiet
+group: edge-quiet
+since: "0.9.11"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Edge: sin noticias, recompensas ni sugerencias", en: "Edge: no news, rewards or suggestions" }
+does:     { es: "Con directivas oficiales, quita de Edge las noticias de la pestaña nueva, Microsoft Rewards, las recomendaciones, los avisos para enviar comentarios, el botón de Copilot, la pantalla de bienvenida y la importación automática de otros navegadores.", en: "Through official policies, removes from Edge the new tab news, Microsoft Rewards, recommendations, feedback prompts, the Copilot button, the welcome screen and automatic import from other browsers." }
+benefit:  { es: "La pestaña nueva abre casi vacía: menos memoria, menos red y menos avisos.", en: "The new tab opens almost empty: less memory, less network and fewer prompts." }
+tradeoff: { es: "No ganas puntos de Rewards ni ves noticias en Edge. Edge dirá que lo gestiona tu organización.", en: "You earn no Rewards points and see no news in Edge. Edge will say your organization manages it." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: NewTabPageContentEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: ShowMicrosoftRewards, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: SpotlightExperiencesAndRecommendationsEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: ShowRecommendationsEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: UserFeedbackAllowed, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: Microsoft365CopilotChatIconEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: HideFirstRunExperience, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: ImportOnEachLaunch, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/deployedge/microsoft-edge-policies/newtabpagecontentenabled", "https://learn.microsoft.com/deployedge/microsoft-edge-policies/showmicrosoftrewards", "https://learn.microsoft.com/deployedge/microsoft-edge-policies/spotlightexperiencesandrecommendationsenabled", "https://learn.microsoft.com/deployedge/microsoft-edge-policies/showrecommendationsenabled", "https://learn.microsoft.com/deployedge/microsoft-edge-policies/microsoft365copilotchaticonenabled"]

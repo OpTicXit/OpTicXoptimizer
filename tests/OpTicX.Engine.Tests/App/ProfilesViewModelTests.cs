@@ -129,7 +129,7 @@ public class ProfilesViewModelTests : ReviewFixture
         Assert.False(p.Preview.IsEmpty);
         Assert.Equal("c", p.Preview.ApplyGroups.Single().Category);
         ctx.Engine.Apply(rows[0].Tweak); rows[0].Refresh();
-        p.SelectedPreview = "extremo"; p.SelectedPreview = "seguro";
+        p.Refresh(); // what coming back to the page does
         Assert.True(p.Preview.IsEmpty);
     }
 }

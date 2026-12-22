@@ -37,7 +37,6 @@ namespace OpTicX.Engine.Tests
             while (dir != null && !File.Exists(Path.Combine(dir.FullName, "OpTicX.sln"))) dir = dir.Parent;
             Assert.NotNull(dir);
             var t = CatalogLoader.LoadFromDirectory(Path.Combine(dir.FullName, "catalog")).Tweaks.Single(x => x.Id == "defender-remove");
-            t.Conditions.Remove("undo-only"); // these tests cover the service writes; the withdrawal has its own test
             return t;
         }
 
@@ -50,10 +49,34 @@ namespace OpTicX.Engine.Tests
         {
             var t = Real();
             Assert.Empty(t.Profiles);
-            Assert.Equal(6, t.Changes.Count(c => c.Service != null && c.Service.TrustedInstaller));
+            Assert.DoesNotContain("undo-only", t.Conditions); // back 2026-12-22 at the author's request, by hand only
+            Assert.Equal("high", t.Risk);
+            Assert.Equal(7, t.Changes.Count(c => c.Service != null && c.Service.TrustedInstaller)); // MDCoreSvc is not on this fake PC: skipped, not a reason to refuse
             Assert.True(Engine().Apply(t));
             Assert.Equal(6, _trusted.Calls.Count(c => c.Value.Contains("start= disabled")));
             Assert.Empty(_normal.Calls);
+        }
+
+        class Tasks : ITaskScheduler, ITaskNames
+        {
+            public readonly Dictionary<string, bool> All = new Dictionary<string, bool> { [@"\MicrosoftEdgeUpdateTaskMachineCore{1}"] = true, [@"\MicrosoftEdgeUpdateTaskMachineUA{2}"] = true, [@"\Other"] = true };
+            public bool? IsEnabled(string path) => All.TryGetValue(path, out var on) ? on : (bool?)null;
+            public void SetEnabled(string path, bool enabled) => All[path] = enabled;
+            public IReadOnlyList<string> StartingWith(string path) => All.Keys.Where(k => k.StartsWith(path)).ToList();
+        }
+
+        // The end of these names is different on every PC.
+        [Fact] public void EdgeUpdate_FindsItsTasksByTheStartOfTheName_AndSkipsAMissingService()
+        {
+            var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
+            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "OpTicX.sln"))) dir = dir.Parent;
+            var t = CatalogLoader.LoadFromDirectory(Path.Combine(dir.FullName, "catalog")).Tweaks.Single(x => x.Id == "edge-update-manual");
+            var tasks = new Tasks();
+            var e = new TweakEngine(new BackupStore(Path.Combine(_dir, "em.json"), Path.Combine(_dir, "eu.json")), new ChangeFactory(_reg, _normal, tasks, _trusted).Create, x => true, s => { }, () => false);
+            Assert.Equal(TweakState.NotApplied, e.Detect(t));
+            Assert.True(e.Apply(t)); Assert.Equal(TweakState.Applied, e.Detect(t));
+            Assert.Equal(new[] { @"\Other" }, tasks.All.Where(x => x.Value).Select(x => x.Key));
+            e.Revert(t); Assert.All(tasks.All, x => Assert.True(x.Value));
         }
 
         [Fact] public void NormalService_StillUsesNormalRunner()

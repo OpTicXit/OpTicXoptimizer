@@ -59,7 +59,7 @@ namespace OpTicX.App.ViewModels
         public bool IsExperimental => Tweak.Experimental;
         // Catalog texts say "needs a restart" when the change waits for one.
         public bool NeedsRestart => Tweak.Does?.En != null && Tweak.Does.En.IndexOf("needs a restart", StringComparison.OrdinalIgnoreCase) >= 0;
-        public string ProfilesText => Tweak.Profiles == null || Tweak.Profiles.Count == 0 ? loc.Text("Cat.NoProfiles") : string.Join(", ", Tweak.Profiles.Select(p => ProfileNames.Label(p, loc.Language)));
+        public string ProfilesText => Tweak.Profiles == null || Tweak.Profiles.Count == 0 ? loc.Text("Cat.NoProfiles") : string.Join(", ", Tweak.Profiles.Select(p => ProfileNames.Label(p, loc)));
         public string Category => Tweak.Category;
         public string CategoryGlyph => CatalogViewModel.CategoryIcon(Tweak.Category);
         // Raw id (low|medium|high); the view maps it to a localized label.
@@ -74,7 +74,9 @@ namespace OpTicX.App.ViewModels
         public RowStatus Status { get => status; private set { if (Set(ref status, value)) { Raise(nameof(IsOn)); Raise(nameof(ReasonLine)); } } }
         public string ErrorMessage { get => errorMessage; private set { if (Set(ref errorMessage, value)) Raise(nameof(HasError)); } }
         public bool HasError => errorMessage != null;
-        public string IncompatibleReason { get; private set; }
+        // Why, in the language shown now.
+        bool notHere;
+        public string IncompatibleReason => notHere ? Reason() : null;
         public bool IsOn => status == RowStatus.Applied || status == RowStatus.Partial;
         public bool IsExpanded { get => isExpanded; set => Set(ref isExpanded, value); }
 
@@ -105,12 +107,25 @@ namespace OpTicX.App.ViewModels
 
         public void Refresh() => Show(Read(ctx, Tweak));
 
+        // The order things were asked in: a slow reading never covers the result of something newer.
+        static int clock;
+        int shown;
+        public static int Now() => System.Threading.Interlocked.Increment(ref clock);
+
+        /// <summary>A reading asked for at that moment (see Now): ignored when the row already shows something newer.</summary>
+        public void Show(TweakReading r, int asked)
+        {
+            if (asked < shown) return;
+            Show(r); shown = asked;
+        }
+
         public void Show(TweakReading r)
         {
+            shown = Now();
             if (r.Error != null) ctx.Log?.Invoke("error | " + Tweak.Id + " | " + r.Error);
             else
             {
-                IncompatibleReason = r.Status == RowStatus.NotCompatible ? Reason() : null;
+                notHere = r.Status == RowStatus.NotCompatible;
                 Raise(nameof(IncompatibleReason)); Raise(nameof(ReasonLine));
             }
             ErrorMessage = r.Error;
@@ -137,15 +152,16 @@ namespace OpTicX.App.ViewModels
         async Task RunAsync(Action work, ActivityKind kind)
         {
             if (!CanAct || runner.IsBusy) { Raise(nameof(IsOn)); return; } // resets a switch the user already flipped
-            string error = null;
-            try { await runner.RunAsync(work); }
+            string error = null; TweakReading after = null; shown = Now();
+            // The new state is read in the same operation: some options ask Windows with a program, and the window would wait for it.
+            try { await runner.RunAsync(() => { try { work(); } finally { after = Read(ctx, Tweak); } }); }
             catch (Exception e)
             {
                 ctx.Log?.Invoke("error | " + Tweak.Id + " | " + e.Message);
                 error = e.Message == OpTicX.Engine.Changes.DiscordSettingChange.Open ? loc.Text("Discord.Close") : e.Message == OpTicX.Engine.Tools.UsbRates.IntegrityNeeded ? loc.Text("UsbRate.BlocksIntegrity") : e.Message;
             }
             ctx.Activity?.Append(kind, Tweak.Id, error == null);
-            Refresh();
+            if (after != null) Show(after); else Refresh();
             if (error != null) ErrorMessage = error;
             Raise(nameof(IsOn));
             Changed?.Invoke();
@@ -154,9 +170,16 @@ namespace OpTicX.App.ViewModels
         string Reason()
         {
             if (Tweak.Conditions != null && Tweak.Conditions.Contains("tamper-off")) return ""; // "Se omite" already says why
-            var w = Tweak.Windows;
-            if (w != null && (w.Min != null || w.Max != null)) return "Windows build " + w.Min + "-" + w.Max;
-            return Tweak.Conditions != null ? string.Join(", ", Tweak.Conditions) : "";
+            var why = ctx.System == null ? null : Compatibility.Failing(Tweak, ctx.System);
+            if (why == null) return loc.Text(Tweak.Id == "cpu-idle-off" ? "Why.hot" : "Why.missing"); // the PC meets the conditions: what it changes is not here
+            if (why == "windows")
+            {
+                var min = Tweak.Windows.Min ?? 0;
+                if (ctx.System.Build >= min) return string.Format(loc.Text("Why.windowsMax"), Tweak.Windows.Max);
+                return string.Format(loc.Text("Why.windows"), min == 26100 ? "Windows 11 24H2" : min == 22621 ? "Windows 11 22H2" : min == 22000 ? "Windows 11" : "Windows (" + min + ")");
+            }
+            var ram = Compatibility.RamMin.Match(why);
+            return ram.Success ? string.Format(loc.Text("Why.ram"), ram.Groups[1].Value) : loc.Text("Why." + why);
         }
 
         void OpenFirstSource()

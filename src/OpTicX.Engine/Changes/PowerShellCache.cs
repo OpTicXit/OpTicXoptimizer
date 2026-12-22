@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Management;
 using System.Runtime.CompilerServices;
 using OpTicX.Engine.SystemAccess;
 
@@ -17,12 +18,29 @@ namespace OpTicX.Engine.Changes
             runner.Run("powershell.exe", "-NoProfile -NonInteractive -Command \"" + script + "\"");
 
         // Cached result of a read-only script, failures included (not a timeout). Different scripts can run at the same time; the same one runs once.
-        public static CommandResult Listing(ICommandRunner runner, string script)
+        // direct: the same answer without starting PowerShell (half a second here, several on a slow PC); null or a failure = ask PowerShell.
+        public static CommandResult Listing(ICommandRunner runner, string script, Func<string> direct = null)
         {
             var d = Cache.GetOrCreateValue(runner);
-            var r = d.GetOrAdd(script, s => new Lazy<CommandResult>(() => Run(runner, s)));
+            var r = d.GetOrAdd(script, s => new Lazy<CommandResult>(() => Direct(runner, direct) ?? Run(runner, s)));
             try { return r.Value; }
             catch { d.TryRemove(script, out _); throw; }
+        }
+
+        static CommandResult Direct(ICommandRunner runner, Func<string> direct)
+        {
+            if (direct == null || !((runner as BatchRunner)?.Direct ?? false)) return null;
+            try { var o = direct(); return o == null ? null : new CommandResult { ExitCode = 0, Output = o }; }
+            catch (Exception) { return null; }
+        }
+
+        /// <summary>One row of a WMI class; null when there is none.</summary>
+        internal static T Row<T>(string scope, string query, Func<ManagementBaseObject, T> read) where T : class
+        {
+            using (var s = new ManagementObjectSearcher(new ManagementScope(scope), new ObjectQuery(query), new EnumerationOptions { Timeout = TimeSpan.FromSeconds(10), ReturnImmediately = true }))
+            using (var all = s.Get())
+                foreach (ManagementBaseObject o in all) using (o) return read(o);
+            return null;
         }
 
         public static void Clear(ICommandRunner runner)

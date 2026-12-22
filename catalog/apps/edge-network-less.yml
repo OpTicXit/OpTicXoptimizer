@@ -1,0 +1,20 @@
+id: edge-network-less
+group: edge-network-less
+since: "0.9.11"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Edge: menos conexiones por su cuenta", en: "Edge: fewer connections on its own" }
+does:     { es: "Edge deja de cargar por adelantado páginas que quizá no abras, de descargar extras, de agrupar pestañas con un servicio en la nube y de consultar a Microsoft cuando una página falla.", en: "Edge stops loading ahead pages you may not open, downloading extras, grouping tabs with a cloud service and asking Microsoft when a page fails." }
+benefit:  { es: "Menos red, memoria y procesador con Edge abierto.", en: "Less network, memory and processor with Edge open." }
+tradeoff: { es: "Algunas páginas tardan un poco más en abrir. Edge dirá que lo gestiona tu organización.", en: "Some pages take a little longer to open. Edge will say your organization manages it." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: NetworkPredictionOptions, kind: dword, applied: '2', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: EdgeAssetDeliveryServiceEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: TabServicesEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: AlternateErrorPagesEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: ResolveNavigationErrorsUseWebService, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/deployedge/microsoft-edge-policies/networkpredictionoptions", "https://learn.microsoft.com/deployedge/microsoft-edge-policies/edgeassetdeliveryserviceenabled", "https://learn.microsoft.com/deployedge/microsoft-edge-policies/tabservicesenabled", "https://learn.microsoft.com/deployedge/microsoft-edge-policies/alternateerrorpagesenabled"]

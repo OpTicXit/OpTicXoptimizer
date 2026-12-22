@@ -77,12 +77,11 @@ namespace OpTicX.App.ViewModels
             {
                 if (Stats.Samples < 2) return "";
                 var hz = Stats.Hz;
-                var es = loc.Language == "es";
-                if (hz > 6000) return es ? "Tu ratón llega a ~8000 Hz" : "Your mouse reaches ~8000 Hz";
+                if (hz > 6000) return loc.Text("Mouse.Verdict.8000", "Tu ratón llega a ~8000 Hz", "Your mouse reaches ~8000 Hz");
                 var x = (Math.Round(hz / 10) * 10).ToString("0", CultureInfo.InvariantCulture);
                 if (hz >= 1500)
-                    return es ? $"Llega a ~{x} Hz: comprueba el software del fabricante y el puerto" : $"Reaches ~{x} Hz: check the maker's software and the port";
-                return es ? "~1000 Hz o menos" : "~1000 Hz or less";
+                    return string.Format(loc.Text("Mouse.Verdict.Between", "Llega a ~{0} Hz: comprueba el software del fabricante y el puerto", "Reaches ~{0} Hz: check the maker's software and the port"), x);
+                return loc.Text("Mouse.Verdict.1000", "~1000 Hz o menos", "~1000 Hz or less");
             }
         }
 

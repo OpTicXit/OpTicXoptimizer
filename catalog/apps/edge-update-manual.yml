@@ -1,0 +1,17 @@
+id: edge-update-manual
+group: edge-update-manual
+since: "0.9.11"
+category: apps
+profiles: []
+risk: medium
+windows: { min: 19045 }
+name:     { es: "Edge: que EdgeUpdate no trabaje en segundo plano", en: "Edge: stop EdgeUpdate working in the background" }
+does:     { es: "El actualizador de Edge deja de conectarse cada pocas horas: se apagan sus tareas programadas y sus búsquedas automáticas. Para actualizar, abre Edge y entra en Ayuda, Acerca de Microsoft Edge.", en: "Edge's updater stops connecting every few hours: its scheduled tasks and automatic checks are turned off. To update, open Edge and go to Help, About Microsoft Edge." }
+benefit:  { es: "Menos procesos, conexiones y disco de fondo.", en: "Fewer background processes, connections and disk use." }
+tradeoff: { es: "Edge y WebView2, el motor web que usan muchas apps, solo reciben arreglos de seguridad cuando los actualizas tú.", en: "Edge and WebView2, the web engine many apps use, only get security fixes when you update them." }
+type: toggle
+changes:
+  - task: { path: '\MicrosoftEdgeUpdateTaskMachine*', applied: disabled, default: enabled, optional: true }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\EdgeUpdate', name: AutoUpdateCheckPeriodMinutes, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/deployedge/microsoft-edge-update-policies"]

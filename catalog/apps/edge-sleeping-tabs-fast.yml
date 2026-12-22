@@ -1,0 +1,16 @@
+id: edge-sleeping-tabs-fast
+group: edge-sleeping-tabs-fast
+since: "0.9.11"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Edge: dormir las pestañas a los 5 minutos", en: "Edge: put tabs to sleep after 5 minutes" }
+does:     { es: "Las pestañas de fondo se duermen a los 5 minutos sin uso, en lugar de los 15 habituales.", en: "Background tabs go to sleep after 5 minutes without use, instead of the usual 15." }
+benefit:  { es: "Edge suelta antes la memoria de lo que no miras. Se nota con muchas pestañas abiertas.", en: "Edge gives back memory sooner for what you're not looking at. You notice it with many tabs open." }
+tradeoff: { es: "Al volver a una pestaña dormida tarda un momento. Edge dirá que lo gestiona tu organización.", en: "Going back to a sleeping tab takes a moment. Edge will say your organization manages it." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: SleepingTabsTimeout, kind: dword, applied: '300', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/deployedge/microsoft-edge-policies/sleepingtabstimeout"]

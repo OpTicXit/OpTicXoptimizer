@@ -50,8 +50,11 @@ public class ScreenshotRender
         var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0, Width = 1300, Height = 640 };
         w.Show(); Wait(200);
         if (vm.Guide.IsOpen) vm.Guide.Skip.Execute(null);
+        // OPTICX_WHEEL_PART=1, 2 or 3: a third of the pages, so three runs side by side cover them all. Without it, every page.
+        int.TryParse(System.Environment.GetEnvironmentVariable("OPTICX_WHEEL_PART"), out var third);
         foreach (Page page in System.Enum.GetValues(typeof(Page)))
         {
+            if (third > 0 && (int)page % 3 != third - 1) continue;
             vm.Navigate.Execute(page); Wait(500); w.UpdateLayout();
             var host = (System.Windows.FrameworkElement)w.FindName("Page");
             List<System.Windows.Controls.ScrollViewer> Bars() => Descend<System.Windows.Controls.ScrollViewer>(host).Where(b => b.IsVisible && b.ScrollableHeight > 1).ToList();
@@ -86,9 +89,13 @@ public class ScreenshotRender
         if (System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS") != "1") return;
         var lang = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_LANG") ?? "es"; var en = lang != "es"; // English shots for the landing page; pt/fr/de to check translations
         var outDir = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_DIR") ?? OutDir(); Directory.CreateDirectory(outDir);
+        var broken = new HashSet<string>();
         var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
         try
         {
+            System.Diagnostics.PresentationTraceSources.Refresh();
+            System.Diagnostics.PresentationTraceSources.DataBindingSource.Switch.Level = System.Diagnostics.SourceLevels.Error;
+            System.Diagnostics.PresentationTraceSources.DataBindingSource.Listeners.Add(new BrokenBindings { Found = broken });
             app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Theme.xaml"));
             var themeDict = app.Resources.MergedDictionaries[app.Resources.MergedDictionaries.Count - 1];
             if (System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_THEME") == "light") OpTicX.App.App.UsePalette(themeDict, () => Sta.Load("Theme/ColorsLight.xaml"));
@@ -101,7 +108,7 @@ public class ScreenshotRender
             var loc = new Localizer(Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo(en ? "en-US" : "es-ES"));
             loc.Resource = k => app.TryFindResource(k) as string;
             var counters = new OpTicX.Engine.Tests.Fakes.FakeCounters(); var sensors = new FakeSensors(); System.Action liveTick = null;
-            var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); FakeTools(c, dir); if (en) c.Services = new FakeServices { En = true }; c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30); c.Firmware = new FakeFirmware(); c.BiosContent = OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(RepoRoot(), "catalog-notes", "bios.yml")); return c; }, loc,
+            var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); FakeTools(c, dir); c.WindowsSize = new OpTicX.Engine.Tools.WindowsSize(new Quiet(), () => false, () => 50L << 30); if (en) c.Services = new FakeServices { En = true }; c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30); c.Firmware = new FakeFirmware(); c.BiosContent = OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(RepoRoot(), "catalog-notes", "bios.yml")); return c; }, loc,
                 confirm: _ => sayYes, liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(counters, () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => { liveTick = a; return new MemoryStream(); }, sensors), userName: en ? "User" : "Usuario");
             vm.Settings.UserFolder = @"C:\Users\Usuario\AppData\Local\OpTicXoptimizer"; // neutral, never the real user path
             var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
@@ -112,7 +119,9 @@ public class ScreenshotRender
                 using (var fs = File.Create(Path.Combine(outDir, "guia-1366x768.png"))) ge.Save(fs);
                 vm.Guide.Skip.Execute(null); }
             var names = new Dictionary<Page, string> { { Page.Home, "inicio" }, { Page.Catalog, "optimizacion" }, { Page.Profiles, "perfiles" }, { Page.Power, "energia" }, { Page.Drivers, "controladores" }, { Page.Overclock, "overclock" }, { Page.Mouse, "raton" }, { Page.Settings, "ajustes" } };
-            foreach (var kv in names)
+            // A third of the pages per run (1, 2 or 3): each page waits for its animations, so three runs side by side take a third of the time.
+            var part = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_PART"); bool Runs(string p) => string.IsNullOrEmpty(part) || part == p;
+            if (Runs("1")) foreach (var kv in names)
             {
                 vm.Navigate.Execute(kv.Key);
                 Wait(900);
@@ -141,16 +150,23 @@ public class ScreenshotRender
                 enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
                 using (var fs = File.Create(Path.Combine(outDir, name + "-1366x768.png"))) enc.Save(fs);
             }
-            vm.Navigate.Execute(Page.Mouse); Wait(600);
+            if (Runs("2")) { vm.Navigate.Execute(Page.Profiles); var pp = (ProfilesViewModel)vm.CurrentContent; pp.OpenReviewFor("seguro"); Wait(700); Shot("perfil-revision");
+            foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 400) sv.ScrollToEnd(); Wait(400); Shot("perfil-revision-abajo");
+            pp.Review.Apply.Execute(null); Wait(1500); Shot("perfil-hecho"); pp.Review.Cancel.Execute(null);
+            var three = vm.Catalog.Rows.Take(3).Select(r => r.Tweak.Id).ToList();
+            var check = new OpTicX.Engine.Install.ProfileConfirmation { Profile = "torneo", Total = 84 }; check.Fixed.Add(three[0]); check.Failed.Add(three[1]); pp.ShowConfirmation(check); Wait(600); Shot("perfil-confirmado"); pp.CloseConfirmation.Execute(null); }
+            if (Runs("2")) { vm.Navigate.Execute(Page.Mouse); Wait(600);
             if (vm.CurrentContent is MouseTestViewModel m) { m.ShowCheck = true; m.ButtonDown("Left", 0); m.WheelMoved(120); Wait(600); Shot("raton-chequeo"); m.ShowCheck = false; }
             File.WriteAllLines(Path.Combine(Path.GetTempPath(), "opticx-obs-shot", "live.txt"), new[] { "stream", "+delivery-optimization-off", "+gamedvr-off", "-discord-low-priority" });
             foreach (var kv in new Dictionary<Page, string> { { Page.Privacy, "privacidad" }, { Page.Services, "servicios" }, { Page.Debloat, "debloat" }, { Page.Programs, "programas" }, { Page.Cleanup, "limpieza" },
                 { Page.Repairs, "arreglos" }, { Page.Graphics, "grafica" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Fps, "medidor-fps" }, { Page.Streaming, "grabar-y-emitir" }, { Page.Latency, "latencia" }, { Page.Interrupts, "interrupciones" }, { Page.UsbRate, "hz-usb" }, { Page.Disks, "discos" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
-            { vm.Navigate.Execute(kv.Key); Wait(900); Shot(kv.Value); }
+            { vm.Navigate.Execute(kv.Key); Wait(900); Shot(kv.Value); } }
+            if (Runs("3"))
+            {
             { vm.Navigate.Execute(Page.Programs); var pg = (ToolPageViewModel)vm.CurrentContent; pg.SetFilter.Execute("installed"); Wait(900); Shot("programas-instalados");
               sayYes = true; pg.Rows.Single(r => r.Title == "Zap Player").Actions.Last().Command.Execute(null); Wait(900); sayYes = false; Shot("programas-restos"); pg.Actions[1].Command.Execute(null); pg.SetFilter.Execute("catalog"); }
             vm.Navigate.Execute(Page.Power); Wait(900); Shot("energia-resumen"); ((PowerViewModel)vm.CurrentContent).SetTab.Execute("processor"); Wait(700); Shot("energia-procesador"); vm.ShowHelp = true; Wait(500); Shot("guia-de-pagina"); vm.ShowHelp = false;
-            vm.PickZip = () => UsbSample.Zip("NoPatch", "K1", "K4", "K8"); vm.Navigate.Execute(Page.UsbRate); ((ToolPageViewModel)vm.CurrentContent).Rows.Single(r => r.Id == "driver").Actions[1].Command.Execute(null); Wait(900); Shot("hz-usb-listo");
+            vm.PickZip = () => UsbSample.Zip("NoPatch", "K1", "K4", "K8"); vm.Navigate.Execute(Page.UsbRate); Wait(900); ((ToolPageViewModel)vm.CurrentContent).Rows.Single(r => r.Id == "driver").Actions[1].Command.Execute(null); Wait(900); Shot("hz-usb-listo");
             { var r = ((ToolPageViewModel)vm.CurrentContent).Rows.Single(x => x.Title == "Wireless Controller"); sayYes = true; r.Option = r.Options.Single(o => o.Id == "1000"); Wait(900); sayYes = false; Shot("hz-usb-a-prueba"); UsbSample.Dispose(); }
             vm.Navigate.Execute(Page.Latency); ((ToolPageViewModel)vm.CurrentContent).Actions[0].Command.Execute(null); Wait(900); Shot("latencia-medida");
             vm.Navigate.Execute(Page.Streaming); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 400) sv.ScrollToEnd();
@@ -164,9 +180,13 @@ public class ScreenshotRender
             Wait(900); Shot("monitor");
             vm.Navigate.Execute(Page.Bios); Wait(1200); Shot("bios");
             var isOpen = typeof(NewsViewModel).GetProperty("IsOpen"); vm.Navigate.Execute(Page.Home); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 400) sv.ScrollToVerticalOffset(480);
-            Wait(600); Shot("inicio-abajo"); isOpen.SetValue(vm.News, true); Wait(600); Shot("novedades"); isOpen.SetValue(vm.News, false);
+            foreach (var b in Descend<System.Windows.Controls.Button>(w).Where(b => b.Command != null && System.Windows.Automation.AutomationProperties.GetName(b) == (string)app.TryFindResource("Home.Proc.Show")).ToList()) b.Command.Execute(null);
+            Wait(900); Shot("inicio-abajo"); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 400) sv.ScrollToEnd(); Wait(500); Shot("inicio-final"); isOpen.SetValue(vm.News, true); Wait(600); Shot("novedades"); isOpen.SetValue(vm.News, false);
             w.Width = 1366; w.Height = 768; w.UpdateLayout(); w.IsCompact = true; vm.Navigate.Execute(Page.Home); Wait(600); Shot("menu-plegado"); w.IsCompact = false;
+            }
             w.Close();
+            // WPF only writes these to a debugger: the text is simply missing on screen.
+            Assert.True(broken.Count == 0, string.Join("\n", broken));
         }
         finally
         {
@@ -176,6 +196,12 @@ public class ScreenshotRender
     });
 
     // Fake sensors for the monitor shot: a dedicated GPU with full sensors, an integrated one with temperature only, one disk.
+    class BrokenBindings : System.Diagnostics.TraceListener
+    {
+        public HashSet<string> Found; string line = "";
+        public override void Write(string message) => line += message;
+        public override void WriteLine(string message) { var t = line + message; line = ""; if (t.Contains("path error")) Found.Add(t.Length > 400 ? t.Substring(0, 400) : t); }
+    }
     class FakeRoutines : OpTicX.Engine.SystemAccess.IRoutineTrace
     {
         public void Start(System.Action<ulong, double> on) { for (var i = 0; i < 9000; i++) { on(10, 40 + i % 90); on(20, i % 700 == 0 ? 1340 : 30); on(30, 12); } }

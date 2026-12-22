@@ -20,11 +20,11 @@
             <Setter Property="Foreground" Value="{StaticResource Text.Secondary}"/>
         </Style>
         <Style x:Key="GuideText" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource Text.Soft}"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="LineHeight" Value="20"/><Setter Property="Margin" Value="0,8,24,0"/>
+            <Setter Property="Foreground" Value="{StaticResource Text.Soft}"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="LineHeight" Value="20"/><Setter Property="Margin" Value="0,10,24,0"/>
         </Style>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-    <StackPanel Margin="0,0,14,8">
+    <StackPanel Margin="0,0,12,8">
         <TextBlock Text="{Binding Greeting}" Style="{StaticResource PageTitle}"/>
         <TextBlock Text="{Binding StateText}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,20"/>
 
@@ -37,11 +37,13 @@
                 <StackPanel>
                     <TextBlock Text="{DynamicResource Guide.Title}" Style="{StaticResource CardTitle}" FontSize="17"/>
                     <!-- Two columns of short paragraphs instead of six long lines. -->
-                    <UniformGrid Columns="2" Margin="0,6,-24,0">
-                        <TextBlock Text="{DynamicResource Guide.1}" Style="{StaticResource GuideText}"/><TextBlock Text="{DynamicResource Guide.2}" Style="{StaticResource GuideText}"/>
-                        <TextBlock Text="{DynamicResource Guide.3}" Style="{StaticResource GuideText}"/><TextBlock Text="{DynamicResource Guide.4}" Style="{StaticResource GuideText}"/>
-                        <TextBlock Text="{DynamicResource Guide.5}" Style="{StaticResource GuideText}"/><TextBlock Text="{DynamicResource Guide.6}" Style="{StaticResource GuideText}"/>
-                    </UniformGrid>
+                    <Grid Margin="0,6,-24,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <TextBlock ctl:Lead.Text="{DynamicResource Guide.1}" Style="{StaticResource GuideText}"/><TextBlock Grid.Column="1" ctl:Lead.Text="{DynamicResource Guide.2}" Style="{StaticResource GuideText}"/>
+                        <TextBlock Grid.Row="1" ctl:Lead.Text="{DynamicResource Guide.3}" Style="{StaticResource GuideText}"/><TextBlock Grid.Row="1" Grid.Column="1" ctl:Lead.Text="{DynamicResource Guide.4}" Style="{StaticResource GuideText}"/>
+                        <TextBlock Grid.Row="2" ctl:Lead.Text="{DynamicResource Guide.5}" Style="{StaticResource GuideText}"/><TextBlock Grid.Row="2" Grid.Column="1" ctl:Lead.Text="{DynamicResource Guide.6}" Style="{StaticResource GuideText}"/>
+                    </Grid>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -247,8 +249,11 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <DockPanel Margin="0,5">
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Padding="8,2" Command="{Binding End}" Content="{DynamicResource Home.Proc.End}" AutomationProperties.Name="{Binding Text}"/>
-                                    <TextBlock Text="{Binding Text}" Foreground="{StaticResource Text.Primary}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Padding="8,2" VerticalAlignment="Center" Command="{Binding End}" Content="{DynamicResource Home.Proc.End}" AutomationProperties.Name="{Binding Text}"/>
+                                    <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <TextBlock Text="{Binding Text}" Foreground="{StaticResource Text.Primary}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Advice}" Style="{StaticResource Secondary}" FontSize="12" TextWrapping="Wrap" Visibility="{Binding HasAdvice, Converter={StaticResource BoolVis}}"/>
+                                    </StackPanel>
                                 </DockPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

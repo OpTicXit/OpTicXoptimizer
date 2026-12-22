@@ -29,7 +29,7 @@
         </Style>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-        <StackPanel>
+        <StackPanel Margin="0,0,12,8">
             <TextBlock Text="{DynamicResource Nav.Section.Optimize}" Style="{StaticResource PageEyebrow}"/>
             <TextBlock Text="{DynamicResource Nav.Network}" Style="{StaticResource PageTitle}"/>
             <TextBlock Text="{DynamicResource Net.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,16"/>
@@ -145,11 +145,9 @@
             </Border>
 
             <!-- Network tweaks: the same rows as the Catalog. -->
-            <Border Style="{StaticResource Card}" Padding="0" ClipToBounds="True">
+            <Border Style="{StaticResource Card}" Padding="0,0,0,8">
                 <StackPanel>
-                    <Border Background="{StaticResource Bg.Secondary}" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="0,0,0,1" Padding="16,10" CornerRadius="12,12,0,0">
-                        <TextBlock Text="{DynamicResource Net.Tweaks}" Style="{StaticResource SectionLabel}" FontSize="13"/>
-                    </Border>
+                    <TextBlock Text="{DynamicResource Net.Tweaks}" Style="{StaticResource SectionLabel}" Margin="16,16,16,10"/>
                     <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource TweakRowTemplate}" IsTabStop="False"/>
                 </StackPanel>
             </Border>

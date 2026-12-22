@@ -38,10 +38,10 @@
         </StackPanel>
         <Grid>
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding AppsTab, Converter={StaticResource RowB2V}}">
-                <StackPanel>
+                <StackPanel Margin="0,0,12,8">
                 <StackPanel Visibility="{Binding IsGraphics, Converter={StaticResource RowB2V}}" Margin="0,0,0,14">
-                    <TextBlock Text="{Binding CardsTitle}" Style="{StaticResource CardTitle}" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.LiveSetting="Polite"/>
-                    <ItemsControl ItemsSource="{Binding Cards}" IsTabStop="False">
+                    <TextBlock Text="{Binding CardsTitle}" Style="{StaticResource Line}" Foreground="{StaticResource TextBrush}" Margin="0,0,0,12" AutomationProperties.LiveSetting="Polite"/>
+                    <ItemsControl ItemsSource="{Binding Cards}" IsTabStop="False" Margin="0,0,-12,0">
                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -68,8 +68,8 @@
                     </WrapPanel>
                 </StackPanel>
                 <StackPanel Visibility="{Binding IsDisks, Converter={StaticResource RowB2V}}" Margin="0,0,0,14">
-                    <TextBlock Text="{Binding CardsTitle}" Style="{StaticResource CardTitle}" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.LiveSetting="Polite"/>
-                    <ItemsControl ItemsSource="{Binding DiskCards}" IsTabStop="False">
+                    <TextBlock Text="{Binding CardsTitle}" Style="{StaticResource Line}" Foreground="{StaticResource TextBrush}" Margin="0,0,0,12" AutomationProperties.LiveSetting="Polite"/>
+                    <ItemsControl ItemsSource="{Binding DiskCards}" IsTabStop="False" Margin="0,0,-12,0">
                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -100,7 +100,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Margin="0,0,0,10">
-                                <TextBlock Text="{Binding Title}" Style="{StaticResource SectionLabel}" FontSize="13" Margin="0,0,0,8"/>
+                                <TextBlock Text="{Binding Title}" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
                                 <ItemsControl ItemsSource="{Binding Rows}" IsTabStop="False" ItemTemplate="{StaticResource DeferredCardTemplate}" ItemContainerStyle="{StaticResource CardContainer}">
                                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><ctl:ColumnsPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                                 </ItemsControl>

@@ -16,11 +16,15 @@ namespace OpTicX.App.ViewModels
 {
     public class ReviewResult
     {
-        public int Applied;
-        public int Reverted;
-        public List<string> Errors = new List<string>();
-        public bool RestorePointCreated;
-        public bool NotesWritten;
+        // Properties, not fields: the page binds to them, and WPF shows nothing for a field.
+        public int Applied { get; set; }
+        public int Reverted { get; set; }
+        /// <summary>Settings of the profile that are on now, of those that should be.</summary>
+        public int Active { get; set; }
+        public int Total { get; set; }
+        public List<string> Errors { get; } = new List<string>();
+        public bool RestorePointCreated { get; set; }
+        public bool NotesWritten { get; set; }
     }
 
     public class ReviewViewModel : ObservableObject
@@ -30,14 +34,18 @@ namespace OpTicX.App.ViewModels
         readonly Localizer loc;
         readonly Action<string> openFile;
         readonly List<ReviewItemViewModel> items;
+        readonly List<TweakRowViewModel> settled; // of the profile and already on: checked again when applying
         readonly RelayCommand apply;
         ReviewResult result;
+        public const int RestartSeconds = 30;
 
         public ReviewViewModel(string profile, IEnumerable<TweakRowViewModel> rows, CliContext ctx, OperationRunner runner, Localizer loc = null, Action<string> openFile = null)
         {
             Profile = profile; this.ctx = ctx; this.runner = runner; this.loc = loc;
             this.openFile = openFile ?? OpenWithShell;
-            var plan = ProfileMath.Plan(rows, ctx, profile);
+            var all = rows.ToList();
+            var plan = ProfileMath.Plan(all, ctx, profile);
+            settled = ProfileMath.Members(all, profile).Except(plan.ToApply).ToList();
             bool Warn(TweakRowViewModel r) => ctx.System != null && Compatibility.NeedsLaptopWarning(r.Tweak, ctx.System);
             NotRevertable = plan.NotRevertable.Select(r => r.Name).ToList();
             items = plan.ToApply.Select(r => new ReviewItemViewModel(r, false, Warn(r), loc))
@@ -46,11 +54,13 @@ namespace OpTicX.App.ViewModels
             ToRevertCount = items.Count(i => i.IsRevert);
             foreach (var i in items)
                 i.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(ReviewItemViewModel.IsChecked)) { Raise(nameof(CheckedCount)); Raise(nameof(ApplyText)); apply.RaiseCanExecuteChanged(); } };
-            if (loc != null) loc.LanguageChanged += (s, e) => { Raise(nameof(ApplyText)); Raise(nameof(ProfileLabel)); Raise(nameof(CountsText)); };
+            if (loc != null) loc.LanguageChanged += (s, e) => { Raise(nameof(ApplyText)); Raise(nameof(Language)); Raise(nameof(ProfileLabel)); Raise(nameof(CountsText)); Raise(nameof(ActiveText)); Raise(nameof(RestartText)); };
             var view = new ListCollectionView(items);
             view.GroupDescriptions.Add(new PropertyGroupDescription("Row.Category"));
             Items = view;
-            apply = new RelayCommand(async _ => await ApplyAsync(), _ => result == null && !runner.IsBusy && CheckedCount > 0);
+            apply = new RelayCommand(async _ => { await ApplyAsync(); await RestartAsync(RestartSeconds); }, _ => result == null && !runner.IsBusy && (CheckedCount > 0 || Again));
+            RestartNow = new RelayCommand(async _ => await RestartAsync(0));
+            CancelRestart = new RelayCommand(async _ => await StopRestartAsync());
             var cancel = new RelayCommand(_ => Closed?.Invoke(this, EventArgs.Empty), _ => !runner.IsBusy);
             Cancel = cancel;
             runner.PropertyChanged += (s, e) => { apply.RaiseCanExecuteChanged(); cancel.RaiseCanExecuteChanged(); };
@@ -60,7 +70,8 @@ namespace OpTicX.App.ViewModels
         public event EventHandler Closed;
 
         public string Profile { get; }
-        public string ProfileLabel => ProfileNames.Label(Profile, loc?.Language ?? "en");
+        public string Language => loc?.Language;
+        public string ProfileLabel => ProfileNames.Label(Profile, loc);
         public ICollectionView Items { get; }
         // Applied outside the profile but with no saved original: shown, never reverted.
         public IReadOnlyList<string> NotRevertable { get; }
@@ -71,15 +82,51 @@ namespace OpTicX.App.ViewModels
         public int CheckedCount => items.Count(i => i.IsChecked);
         public ICommand Apply => apply;
         public ICommand Cancel { get; }
-        public ReviewResult Result { get => result; private set { if (Set(ref result, value)) { Raise(nameof(IsDone)); Raise(nameof(NotDone)); Raise(nameof(NoRestorePoint)); Raise(nameof(HasErrors)); apply.RaiseCanExecuteChanged(); } } }
+        public ReviewResult Result { get => result; private set { if (Set(ref result, value)) { Raise(nameof(IsDone)); Raise(nameof(NotDone)); Raise(nameof(NoRestorePoint)); Raise(nameof(HasErrors)); Raise(nameof(ActiveText)); apply.RaiseCanExecuteChanged(); } } }
         public bool IsDone => result != null;
         public bool NotDone => result == null;
         public bool NoRestorePoint => result != null && !result.RestorePointCreated;
         public bool HasErrors => result != null && result.Errors.Count > 0;
 
-        public string CountsText => string.Format(Es ? "Se aplican {0} · se revierten {1}" : "{0} to apply · {1} to revert", ToApplyCount, ToRevertCount);
-        bool Es => loc != null && loc.Language == "es";
-        public string ApplyText => string.Format(Es ? "Aplicar {0} de {1}" : "Apply {0} of {1}", CheckedCount, TotalCount);
+        public string CountsText => string.Format(T("Rev.Counts", "Se aplican {0} · se revierten {1}", "{0} to apply · {1} to revert"), ToApplyCount, ToRevertCount);
+        /// <summary>Everything is on already: applying checks each one again.</summary>
+        public bool Again => items.Count == 0 && settled.Count > 0;
+        public string ActiveText => result == null ? "" : string.Format(T("Rev.Active", "Ajustes del perfil activos ahora: {0} de {1}", "Profile settings on now: {0} of {1}"), result.Active, result.Total);
+
+        // ---- the restart that confirms the profile
+        bool restarting;
+        public bool Restarting { get => restarting; private set { if (Set(ref restarting, value)) { Raise(nameof(NotRestarting)); Raise(nameof(RestartText)); } } }
+        public bool NotRestarting => !restarting;
+        public ICommand RestartNow { get; }
+        public ICommand CancelRestart { get; }
+        public string RestartText => restarting
+            ? string.Format(T("Rev.Restarting", "El PC se reinicia en {0} segundos para confirmar los cambios. Guarda tu trabajo.", "The PC restarts in {0} seconds to confirm the changes. Save your work."), RestartSeconds)
+            : T("Rev.Reboot", "Reinicia el PC para que todos los cambios surtan efecto.", "Restart the PC so every change takes effect.");
+
+        async Task RestartAsync(int seconds)
+        {
+            // Nothing went in: a restart would confirm nothing.
+            if (ctx.Commands == null || result == null || (result.Active == 0 && result.Reverted == 0)) return;
+            var res = new ReapplyResult(); var text = RestartMessage;
+            await runner.RunWhenIdleAsync(() =>
+            {
+                if (seconds == 0) try { ctx.Commands.Run("shutdown.exe", "/a"); } catch (Exception) { } // the one already counting down
+                ProfileReapply.Restart(ctx, text, res, seconds);
+            });
+            foreach (var e in res.Errors) ctx.Log?.Invoke("error | restart | " + e);
+            Restarting = res.RestartRequested;
+        }
+
+        string RestartMessage => string.Format(T("Rev.RestartMessage", "OpTicX ha aplicado el perfil {0}. El PC se reinicia para confirmar los cambios.", "OpTicX applied the {0} profile. The PC restarts to confirm the changes."), ProfileLabel);
+
+        async Task StopRestartAsync()
+        {
+            await runner.RunWhenIdleAsync(() => { try { ctx.Commands.Run("shutdown.exe", "/a"); } catch (Exception e) { ctx.Log?.Invoke("error | restart | " + e.Message); } });
+            Restarting = false;
+        }
+
+        string T(string key, string es, string en) => loc?.Text(key, es, en) ?? en;
+        public string ApplyText => Again ? T("Rev.Again", "Volver a aplicar", "Apply again") : string.Format(T("Rev.ApplyCount", "Aplicar {0} de {1}", "Apply {0} of {1}"), CheckedCount, TotalCount);
 
         void OpenWithShell(string path)
         {
@@ -105,13 +152,17 @@ namespace OpTicX.App.ViewModels
             var chosen = items.Where(i => i.IsChecked).ToList();
             var res = new ReviewResult();
             System.Collections.Generic.List<TweakReading> read = null;
-            await runner.RunAsync(() =>
+            var wanted = chosen.Where(i => !i.IsRevert).Select(i => i.Row).Concat(settled).ToList();
+            var rowsRead = items.Select(i => i.Row).Concat(settled).ToList();
+            var failed = new HashSet<TweakRowViewModel>();
+            // Never dropped because something else was running: it waits its turn.
+            try { await runner.RunWhenIdleAsync(() =>
             {
                 Action<string> log = ctx.Log ?? (s => { });
                 using ((ctx.Commands as OpTicX.Engine.SystemAccess.BatchRunner)?.Batch())
                 {
                 progress?.Invoke(0, chosen.Count, null);
-                if (chosen.Count > 0)
+                if (chosen.Count > 0 || Again)
                 {
                     try { res.RestorePointCreated = ctx.CreateRestorePoint != null && ctx.CreateRestorePoint("OpTicXoptimizer", log); }
                     catch (Exception e) { log("error | restore point | " + e.Message); }
@@ -122,20 +173,26 @@ namespace OpTicX.App.ViewModels
                         catch (Exception e) { log("error | snapshot | " + e.Message); }
                 }
                 var at = 0;
-                foreach (var i in chosen)
+                void Fail(TweakRowViewModel r, Exception e)
+                {
+                    log("error | " + r.Tweak.Id + " | " + e.Message);
+                    failed.Add(r); res.Errors.Add(r.Name + ": " + e.Message);
+                }
+                // Undone first: what goes out may share a value with what comes in.
+                foreach (var i in chosen.OrderBy(i => i.IsRevert ? 0 : 1))
                 {
                     progress?.Invoke(++at, chosen.Count, i.Row.Name);
                     try
                     {
                         if (i.IsRevert) { ctx.Engine.RevertSaved(i.Row.Tweak); res.Reverted++; }
-                        else if (ctx.Engine.Apply(i.Row.Tweak)) res.Applied++;
+                        else ctx.Engine.Apply(i.Row.Tweak);
                     }
-                    catch (Exception e)
-                    {
-                        log("error | " + i.Row.Tweak.Id + " | " + e.Message);
-                        res.Errors.Add(i.Row.Tweak.Id + ": " + e.Message);
-                    }
+                    catch (Exception e) { Fail(i.Row, e); }
                 }
+                // Read back, the ones that were on when the review opened too: a value that did not stay is written once more.
+                foreach (var r in wanted.Where(r => !failed.Contains(r)))
+                    try { if (ctx.Engine.Detect(r.Tweak) != TweakState.Applied) { log("again | " + r.Tweak.Id); ctx.Engine.Apply(r.Tweak); } }
+                    catch (Exception e) { Fail(r, e); }
                 progress?.Invoke(chosen.Count + 1, chosen.Count, null);
                 try
                 {
@@ -156,11 +213,20 @@ namespace OpTicX.App.ViewModels
                     openFile(notesPath);
                 }
                 catch (Exception e) { log("error | notes | " + e.Message); res.Errors.Add("notes: " + e.Message); }
-                read = items.Select(i => TweakRowViewModel.Read(ctx, i.Row.Tweak)).ToList(); // takes seconds: not on the window's thread
+                read = rowsRead.Select(r => TweakRowViewModel.Read(ctx, r.Tweak)).ToList(); // takes seconds: not on the window's thread
+                ProfileReapply.CheckLater(ctx, Profile, rowsRead.Where((r, n) => read[n].Status == RowStatus.Applied && wanted.Contains(r)).Select(r => r.Tweak.Id));
                 }
-            });
+            }); }
+            catch (Exception e) { (ctx.Log ?? (s => { }))("error | profile | " + e); res.Errors.Add(e.Message); }
             // Back on the caller's (UI) thread: row status changes refresh bound views.
-            for (var i = 0; i < items.Count; i++) if (read != null) items[i].Row.Show(read[i]); else items[i].Row.Refresh();
+            for (var i = 0; i < rowsRead.Count; i++) if (read != null) rowsRead[i].Show(read[i]); else rowsRead[i].Refresh();
+            // Counted from what Windows says now, and nothing that is missing goes unsaid.
+            res.Total = wanted.Count;
+            res.Active = wanted.Count(r => r.Status == RowStatus.Applied);
+            res.Applied = chosen.Count(i => !i.IsRevert && i.Row.Status == RowStatus.Applied);
+            foreach (var r in wanted.Where(r => r.Status != RowStatus.Applied && !failed.Contains(r)))
+                res.Errors.Add(r.Name + ": " + (r.Status == RowStatus.NotCompatible && !string.IsNullOrEmpty(r.ReasonLine) ? r.ReasonLine
+                    : r.ErrorMessage ?? T("Rev.NotKept", "Windows no ha guardado este ajuste. Se intentará otra vez al reiniciar.", "Windows did not keep this setting. It is tried again after the restart.")));
             ctx.Activity?.Append(ActivityKind.ProfileChange, Profile, res.Errors.Count == 0, res.Applied + " aplicadas, " + res.Reverted + " revertidas");
             Result = res;
         }

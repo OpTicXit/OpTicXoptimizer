@@ -14,6 +14,8 @@ namespace OpTicX.Build
     {
         static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
 
+        static readonly string[] Known = { "--config", "--out", "--render-brand", "--make-update-key", "--review", "--docs", "--sign", "--release", "--key", "--old-key", "--notes-es", "--notes-en" };
+
         static int Main(string[] args)
         {
             string config = "Release", outName = "out";
@@ -22,6 +24,10 @@ namespace OpTicX.Build
                 if (args[i] == "--config") config = args[i + 1];
                 else if (args[i] == "--out") outName = args[i + 1];
             }
+
+            // A word it does not know must not end in what it does without any: building the playbooks again.
+            var unknown = args.FirstOrDefault(a => a.StartsWith("--") && !Known.Contains(a));
+            if (unknown != null) { Console.Error.WriteLine("Orden desconocida: " + unknown); return 2; }
 
             var root = FindRoot();
             if (root == null) { Console.Error.WriteLine("No se encontró OpTicX.sln subiendo desde " + AppContext.BaseDirectory); return 2; }
@@ -46,6 +52,14 @@ namespace OpTicX.Build
                 var installNotes = InstallNotesText.Load(Path.Combine(root, "catalog-notes", "install-notes.yml"));
                 File.WriteAllText(review, CatalogReview.Render(catalog, text) + CatalogReview.RenderDriverNotes(driverNotes) + CatalogReview.RenderOverclock(overclock) + CatalogReview.RenderInstallNotes(installNotes), Utf8);
                 Console.WriteLine("Creado: " + review);
+                return 0;
+            }
+
+            if (args.Contains("--docs"))
+            {
+                var file = Path.Combine(root, "docs", "FUNCIONES.md");
+                File.WriteAllText(file, FunctionsDoc.Update(File.ReadAllText(file), catalog, typeof(CatalogLoader).Assembly.GetName().Version.ToString(3), DateTime.Today), Utf8);
+                Console.WriteLine("Actualizado: " + file);
                 return 0;
             }
 

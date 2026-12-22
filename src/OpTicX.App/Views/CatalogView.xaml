@@ -52,7 +52,7 @@
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
         <StackPanel Grid.ColumnSpan="2" Margin="0,0,0,22">
             <TextBlock Text="{DynamicResource Catalog.Title}" Style="{StaticResource PageTitle}"/>
-            <TextBlock Text="{DynamicResource Catalog.Subtitle}" Style="{StaticResource PageSubtitle}"/>
+            <TextBlock Text="{DynamicResource Catalog.Subtitle}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,0"/>
         </StackPanel>
         <!-- Categories: one list at the left, with how many options each has. -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,0,24,0">

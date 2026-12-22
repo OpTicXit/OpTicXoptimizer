@@ -49,7 +49,7 @@
             </Style.Triggers>
         </Style>
         <Style x:Key="SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource CardTitle}">
-            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
         </Style>
     </UserControl.Resources>
     <DockPanel>
@@ -62,19 +62,21 @@
             <TextBlock Style="{StaticResource Muted}" VerticalAlignment="Center" Text="{Binding SummaryLine}"/>
         </DockPanel>
         <!-- Results and crash messages stay visible next to the GPU actions, outside the scroll. -->
-        <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding Summary}"/>
+        <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" Text="{Binding Summary}">
+            <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource OptionalMuted}"><Setter Property="Foreground" Value="{StaticResource TextBrush}"/></Style></TextBlock.Style>
+        </TextBlock>
         <Border DockPanel.Dock="Top" Style="{StaticResource ErrorCard}" Margin="0,0,0,8" Padding="12,8" Background="{StaticResource WarnBackgroundBrush}">
             <TextBlock Style="{StaticResource WarnText}" Text="{Binding LoadError}"/>
         </Border>
         <TextBlock DockPanel.Dock="Top" Style="{StaticResource Muted}" Margin="0,0,0,8" Text="{Binding AnalyzingText}"
                    Visibility="{Binding IsAnalyzing, Converter={StaticResource B2V}}"/>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-            <StackPanel>
-                <v:AnalysisPanel DataContext="{Binding Analysis}" Margin="0,0,0,8"/>
+            <StackPanel Margin="0,0,12,0">
+                <v:AnalysisPanel DataContext="{Binding Analysis}" Margin="0,0,0,12"/>
                 <!-- Live panels: static specs plus measured CPU, GPU and available RAM. -->
-                <Grid Margin="0,0,0,8">
+                <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,6,0" Padding="12,8">
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,6,0" Padding="20,16">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Cpu}"/>
                             <TextBlock Style="{StaticResource Muted}" Text="{Binding CpuSpec}" AutomationProperties.Name="{Binding CpuSpec}"/>
@@ -82,7 +84,7 @@
                             <ctl:Sparkline Height="32" Points="{Binding LiveCpuPoints}" Stroke="{StaticResource Accent.Light}"/>
                         </StackPanel>
                     </Border>
-                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,6,0" Padding="12,8">
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,6,0" Padding="20,16">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Gpu}"/>
                             <TextBlock Style="{StaticResource Muted}" Text="{Binding GpuSpec}" AutomationProperties.Name="{Binding GpuSpec}"/>
@@ -90,7 +92,7 @@
                             <ctl:Sparkline Height="32" Points="{Binding LiveGpuPoints}" Stroke="{StaticResource Accent.Pink}"/>
                         </StackPanel>
                     </Border>
-                    <Border Grid.Column="2" Style="{StaticResource Card}" Margin="6,0,0,0" Padding="12,8">
+                    <Border Grid.Column="2" Style="{StaticResource Card}" Margin="6,0,0,0" Padding="20,16">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Ram}"/>
                             <TextBlock Style="{StaticResource Muted}" Text="{Binding RamSpec}" AutomationProperties.Name="{Binding RamSpec}"/>
@@ -100,9 +102,9 @@
                     </Border>
                 </Grid>
                 <!-- Live sensors (read-only, from Windows and the graphics drivers); a missing one says why. -->
-                <Grid Margin="0,0,0,8">
+                <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,6,0" Padding="12,8">
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,6,0" Padding="20,16">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Temperature}"/>
                             <ItemsControl ItemsSource="{Binding LiveTempLines}" IsTabStop="False" Margin="0,4,0,0">
@@ -110,7 +112,7 @@
                             </ItemsControl>
                         </StackPanel>
                     </Border>
-                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,0" Padding="12,8">
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,0" Padding="20,16">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Clocks}"/>
                             <ItemsControl ItemsSource="{Binding LiveClockLines}" IsTabStop="False" Margin="0,4,0,0">
@@ -120,7 +122,7 @@
                     </Border>
                 </Grid>
                 <!-- Displays: refresh rate. A new rate goes back on its own unless kept (a black screen can't be clicked). -->
-                <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12,8">
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16">
                     <StackPanel>
                         <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Display}"/>
                         <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Text="{DynamicResource Overclock.Display.Intro}"/>
@@ -148,7 +150,7 @@
                     </StackPanel>
                 </Border>
                 <!-- Graphics card -->
-                <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12,8">
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16">
                     <StackPanel>
                         <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding GpuTitle}"/>
                         <TextBlock Text="{Binding GpuStateText}"/>
@@ -176,7 +178,7 @@
                             <ItemsControl ItemsSource="{Binding GpuRows}" IsTabStop="False">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type vm:GpuControlRowViewModel}">
-                                        <Grid Margin="0,2,0,0">
+                                        <Grid Margin="0,5,0,0">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
@@ -253,7 +255,7 @@
                     </StackPanel>
                 </Border>
                 <!-- Processor -->
-                <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12,8">
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16">
                     <StackPanel>
                         <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Cpu}"/>
                         <TextBlock TextWrapping="Wrap" Text="{Binding CpuText}"/>
@@ -264,7 +266,7 @@
                     </StackPanel>
                 </Border>
                 <!-- RAM -->
-                <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="12,8">
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16">
                     <StackPanel>
                         <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Ram}"/>
                         <TextBlock TextWrapping="Wrap" Text="{Binding RamText}"/>

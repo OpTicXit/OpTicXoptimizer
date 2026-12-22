@@ -80,6 +80,7 @@ namespace OpTicX.App.ViewModels
             {
                 var staging = await Task.Run(() => stage(u));
                 log("update | staged " + u.Version.ToString(3));
+                await runner.IdleAsync(); // the hand-off closes the app: never in the middle of something started during the download
                 try { startSelfUpdate(staging); }
                 catch (Exception e)
                 {
