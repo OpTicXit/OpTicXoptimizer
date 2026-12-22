@@ -130,7 +130,7 @@ Interruptores de la app: ningún perfil los aplica y no aparecen en el playbook.
 
 | Grupo | Función | Riesgo | Opciones | Nombre | Qué hace | Qué pierdes |
 |---|---|---|---|---|---|---|
-| `amd-software-info` | `amd-software-info` | low | `amd` | AMD: qué tocar en AMD Software | Abre AMD Software: Adrenalin Edition, Juegos, Gráficos. Activa Radeon Anti-Lag para bajar el retraso. Deja Radeon Chill y Radeon Boost apagados si buscas FPS constantes. En «Esperar actualización vertical» elige «Siempre desactivado». OpTicX no los cambia: AMD solo los ofrece desde su programa y no hemos podido probarlos. | Sin sincronización vertical la imagen puede verse cortada. |
+| `amd-software-info` | `amd-software-info` | low | `amd` | AMD: ajustes de la gráfica Radeon | En la página «Perfiles Radeon» eliges baja latencia, alto rendimiento o calidad máxima, o cambias cada ajuste por separado: Anti-Lag, Boost, sincronización vertical, límite de FPS y más. Son los mismos ajustes de AMD Software. | Sin sincronización vertical la imagen puede verse cortada. |
 | `amd-ulps-off` | `amd-ulps-off` | medium | `amd`, `laptop-warn` | AMD: apagar el reposo profundo (ULPS) | Evita que el driver apague una gráfica AMD que no se usa. Solo si tu driver tiene ese valor. Necesita reiniciar. | Más consumo en reposo. En un portátil, bastante menos batería. |
 | `app-inventory-off` | `app-inventory-off` | low | — | Desactivar el inventario de programas | Windows deja de hacer la lista de tus programas, archivos y drivers para enviarla a Microsoft. | Windows puede no avisarte de un programa incompatible antes de una versión nueva. |
 | `app-launch-tracking-off` | `app-launch-tracking-off` | low | — | No registrar qué programas usas | Windows deja de apuntar los programas y archivos que abres para ordenar menús y sugerencias. | Inicio no mostrará tus programas más usados. |
@@ -402,7 +402,7 @@ Interruptores de la app: ningún perfil los aplica y no aparecen en el playbook.
 - `xhci-msi-affinity`: https://learn.microsoft.com/windows-hardware/drivers/kernel/enabling-message-signaled-interrupts-in-the-registry, https://learn.microsoft.com/windows-hardware/drivers/kernel/interrupt-affinity-and-priority
 - `wu-manual`: https://learn.microsoft.com/windows/deployment/update/waas-wu-settings
 - `settings-hide-security`: https://learn.microsoft.com/windows/client-management/mdm/policy-csp-settings, https://learn.microsoft.com/windows/apps/develop/launch/launch-settings-app
-- `amd-software-info`: https://www.amd.com/en/products/software/adrenalin.html
+- `amd-software-info`: https://www.amd.com/en/products/software/adrenalin.html, https://gpuopen.com/manuals/adlx/
 - `amd-ulps-off`: https://www.amd.com/en/support
 - `app-inventory-off`: https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-appcompat, https://learn.microsoft.com/windows-server/remote/remote-desktop-services/remote-desktop-services-vdi-optimize-configuration
 - `app-launch-tracking-off`: https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-startmenu

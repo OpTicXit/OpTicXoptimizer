@@ -38,6 +38,7 @@ namespace OpTicX.Engine.Engine
         public OverclockContent OverclockContent;
         public global::OpTicX.Engine.Hardware.IFirmwareSource Firmware;
         public global::OpTicX.Engine.Hardware.NvidiaProfileStore NvidiaProfile;
+        public global::OpTicX.Engine.Hardware.RadeonStore Radeon;
         public global::OpTicX.Engine.Hardware.IApoSource Apo; // null = read this PC
         public global::OpTicX.Engine.Hardware.BiosContent BiosContent;
         public MacmClient Macm;
@@ -127,6 +128,7 @@ namespace OpTicX.Engine.Engine
                 ProfileFile = Path.Combine(dir, "profile.txt"),
                 TunedFile = Path.Combine(dir, "tuned-power.txt"),
                 NvidiaProfile = new global::OpTicX.Engine.Hardware.NvidiaProfileStore(nvidia, Path.Combine(dir, "nvidia-profile.txt"), SecureDataDirectory.Ensure),
+                Radeon = new global::OpTicX.Engine.Hardware.RadeonStore(new RadeonDriver(), Path.Combine(dir, "radeon.txt"), SecureDataDirectory.Ensure),
                 SessionFile = DefaultSessionFile,
                 BootGuardFile = DefaultBootGuardFile,
                 DesktopDir = Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
@@ -375,6 +377,8 @@ namespace OpTicX.Engine.Engine
                     // Only functions with a saved original: never touches what OpTicX did not change.
                     revertRc = Math.Max(revertRc, ForEach(ctx, output, t => true, t => { if (ctx.Engine.HasOriginals(t)) ctx.Engine.RevertSaved(t); }));
                     NvidiaProfile(true);
+                    try { ctx.Radeon?.Undo(); ctx.Radeon?.Forget(); } catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR radeon: " + e.Message); }
+                    if (ctx.Registry != null) global::OpTicX.Engine.Hardware.VCache.RevertAll(ctx.Engine, ctx.Registry, (what, e) => { revertRc = 1; Report(ctx, output, "ERROR " + what + ": " + e.Message); });
                     foreach (var key in ctx.Engine.SavedKeys(Scope.User, OpTicX.Engine.Tools.GameGpu.KeyPrefix))
                         try { var g = OpTicX.Engine.Tools.GameGpu.FromKey(key, ctx.Registry); if (g != null) ctx.Engine.RevertValue(g, "revert-all"); }
                         catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); }

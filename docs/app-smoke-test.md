@@ -409,3 +409,22 @@ Antes: punto de restauración, y otro ratón o teclado a mano por si el que prue
 1. **Debloat, «Eliminar Copilot»:** pregunta con la lista, y al terminar no están Copilot ni Microsoft 365 Copilot en Inicio. Tras reiniciar, el Bloc de notas y Paint no muestran funciones de IA y `edge://policy` enseña las directivas.
 2. **«Recuperarlo»:** vuelven las dos apps si queda una copia en el PC; si no, dice cuál no pudo.
 3. **Tienda sin actualizaciones automáticas:** en los ajustes de la Tienda, «Actualizaciones de la aplicación» sale apagado y bloqueado. Instalar y actualizar a mano funciona.
+
+## 37. AMD, tarjetas y apertura (0.9.14)
+1. **Perfiles Radeon** (PC con gráfica AMD y AMD Software): sale el nombre de la gráfica dedicada. Aplica cada modo y compara con AMD Software, Gráficos: los ajustes coinciden.
+2. **Uno a uno:** cambia cada ajuste y míralo en AMD Software. Al encender Chill, Anti-Lag se apaga y la lista lo muestra.
+3. **«Quitar los cambios» y «Revertir todo»:** vuelve lo que había antes. Con el driver de Windows, sin AMD Software, la página lo explica y no falla.
+4. **AMD Ryzen:** el driver del chipset, Game Bar y el plan de energía coinciden con lo que hay en el PC.
+5. **Ryzen X3D de dos bloques** (7900X3D, 7950X3D, 9900X3D, 9950X3D): añade un juego con «Más caché», ábrelo y mira en el Administrador de tareas qué núcleos trabajan. Pruébalo también con «Más velocidad». «Quitar» lo deja como estaba.
+6. **«Más información»:** se abre con suavidad en los tres temas, y con las animaciones de Windows apagadas aparece de golpe.
+7. **Apertura:** la barra se mueve sin tirones, se desvanece y después aparece la ventana.
+
+## 38. Programas y planes de energía (0.9.14)
+1. **Programas, Instalar:** arriba salen las herramientas de tu gráfica y procesador. Instala NVIDIA Profile Inspector: al terminar, el driver queda con las mejoras puestas. Los enlaces de AMD e Intel abren la web oficial.
+2. **Microsoft Edge y Battle.net:** se instalan desde Navegadores y Juegos.
+3. **Programas, Desinstalar** (en un PC de pruebas): «Eliminar a la fuerza» enseña la lista antes de borrar. Al terminar no quedan carpetas, entradas de inicio, tareas, servicios ni reglas del cortafuegos del programa. Si un archivo está en uso, dice que se borra al reiniciar.
+4. **OpTicX Equilibrio** (portátil y sobremesa): `powercfg /getactivescheme` lo muestra. Con batería el procesador baja al descansar y sube al abrir un juego.
+5. **OpTicX Ultra Max Performance:** vigila la temperatura en Monitor durante 10 minutos con un juego. Compara los FPS con OpTicXit Power plan antes de recomendarlo.
+6. **«Restaurar todo»:** vuelve el plan que había antes.
+7. **Modo de prueba:** en una máquina virtual con `testsigning` activado, Inicio lo avisa en «Por revisar».
+8. **Memoria en segundo plano:** con OpTicX abierto, pasa a otro programa y espera 15 segundos. En el Administrador de tareas su memoria baja mucho. Al volver, la ventana responde al momento y se ve igual.

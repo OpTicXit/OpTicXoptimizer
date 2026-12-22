@@ -1,5 +1,55 @@
 # Programs page. id is the exact winget id; url is the official page, used when winget is missing.
+# link: true = not in winget, only its page. for: only on a PC with nvidia | amd | ryzen | apo.
 items:
+  - id: Orbmu2k.nvidiaProfileInspector
+    name: NVIDIA Profile Inspector
+    publisher: Orbmu2k
+    url: https://github.com/Orbmu2k/nvidiaProfileInspector/releases/latest
+    group: boost
+    for: nvidia
+    what:
+      es: Muestra y cambia todos los ajustes del driver de NVIDIA. OpTicX aplica sus perfiles sin él; sirve para verlos o retocarlos.
+      en: Shows and changes every NVIDIA driver setting. OpTicX applies its profiles without it; use it to see or fine-tune them.
+  - id: AMD.Software
+    name: 'AMD Software: Adrenalin Edition'
+    publisher: AMD
+    url: https://www.amd.com/en/support/download/drivers.html
+    group: boost
+    for: amd
+    link: true
+    what:
+      es: El driver oficial de la gráfica. Hace falta para la página Perfiles Radeon.
+      en: The official graphics driver. The Radeon profiles page needs it.
+  - id: AMD.RyzenMaster
+    name: AMD Ryzen Master
+    publisher: AMD
+    url: https://www.amd.com/en/products/software/ryzen-master.html
+    group: boost
+    for: ryzen
+    link: true
+    what:
+      es: Afina el procesador con PBO y Curve Optimizer. Se ajusta a mano, y AMD avisa de que puede anular la garantía.
+      en: Fine-tunes the processor with PBO and Curve Optimizer. You set it by hand, and AMD warns it may void the warranty.
+  - id: Intel.PerformancePackage
+    name: Intel Platform Performance Package
+    publisher: Intel
+    url: https://www.intel.com/content/www/us/en/download/869519/intel-platform-performance-package.html
+    group: boost
+    for: apo
+    link: true
+    what:
+      es: El driver que necesita Intel APO para repartir mejor los juegos entre los núcleos.
+      en: The driver Intel APO needs to place games better across the cores.
+  - id: Intel.ApplicationOptimization
+    name: Intel Application Optimization (APO)
+    publisher: Intel
+    url: https://www.intel.com/content/www/us/en/download/870620/intel-application-optimization-user-interface.html
+    group: boost
+    for: apo
+    link: true
+    what:
+      es: La app donde enciendes Intel APO en cada juego. Intel no deja hacerlo desde otros programas.
+      en: The app where you turn Intel APO on for each game. Intel does not let other programs do it.
   - id: Mozilla.Firefox
     name: Firefox
     publisher: Mozilla
@@ -24,6 +74,14 @@ items:
     what:
       es: El navegador más usado; consume más memoria con muchas pestañas.
       en: The most used browser; it needs more memory with many tabs.
+  - id: Microsoft.Edge
+    name: Microsoft Edge
+    publisher: Microsoft
+    url: https://www.microsoft.com/edge/download
+    group: browsers
+    what:
+      es: El navegador de Windows. Sirve para recuperarlo si lo quitaste.
+      en: The Windows browser. Use it to bring it back if you removed it.
   - id: Opera.OperaGX
     name: Opera GX
     publisher: Opera
@@ -48,6 +106,14 @@ items:
     what:
       es: Tienda y lanzador; regala juegos cada semana.
       en: Store and launcher with free games every week.
+  - id: Blizzard.BattleNet
+    name: Battle.net
+    publisher: Blizzard Entertainment
+    url: https://download.battle.net/
+    group: games
+    what:
+      es: Lanzador de los juegos de Blizzard y de Call of Duty.
+      en: Launcher for Blizzard games and Call of Duty.
   - id: GOG.Galaxy
     name: GOG Galaxy
     publisher: GOG
@@ -212,7 +278,7 @@ items:
     name: MSI Afterburner
     publisher: MSI
     url: https://www.msi.com/Landing/afterburner/graphics-cards
-    group: hardware
+    group: boost
     what:
       es: Ajusta la gráfica; la página Overclock de OpTicX lo usa.
       en: Tunes the graphics card; the OpTicX Overclock page uses it.

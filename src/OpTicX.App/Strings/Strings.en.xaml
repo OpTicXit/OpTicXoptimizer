@@ -166,7 +166,7 @@
     <sys:String x:Key="Power.RecommendHint">Analyzes your PC and sets each setting to its recommended value for top performance. It shows you the list before changing anything.</sys:String>
     <sys:String x:Key="Power.RecommendTitle">Recommended values for your PC</sys:String>
     <sys:String x:Key="Power.RecommendAnalyzed">PC analyzed:</sys:String>
-    <sys:String x:Key="Power.RecommendSafety">Only plugged-in values change: battery values are left alone. The processor stops going idle: temperature, noise and power use go up, and Task Manager may always show it at 100 %. If your PC already runs hot, it may perform worse. 'Restore all' undoes it.</sys:String>
+    <sys:String x:Key="Power.Safety.opticx">Only plugged-in values change: battery values are left alone. The processor stops going idle: temperature, noise and power use go up, and Task Manager may always show it at 100 %. If your PC already runs hot, it may perform worse. 'Restore all' undoes it.</sys:String>
     <sys:String x:Key="Power.RecommendConfirm1">This changes</sys:String>
     <sys:String x:Key="Power.RecommendConfirm2">settings:</sys:String>
     <sys:String x:Key="Power.RecommendNothing">Your PC already has every recommended value.</sys:String>
@@ -570,7 +570,7 @@
     <sys:String x:Key="Guide.Catalog.Title">Catalog</sys:String>
     <sys:String x:Key="Guide.Catalog.Body">Every setting one by one, with what it does and its risk. Turn each on or off with its switch. The filters at the top show applied ones, high-risk ones or the ones Windows reverted.</sys:String>
     <sys:String x:Key="Guide.Power.Title">Power</sys:String>
-    <sys:String x:Key="Guide.Power.Body">The power plan and its settings, hidden ones too. "OpTicXit Power plan" checks your PC first and only changes plugged-in values.</sys:String>
+    <sys:String x:Key="Guide.Power.Body">Choose between four plans: Windows’ own, OpTicX Equilibrio, OpTicXit Power plan and OpTicX Ultra Max Performance. You see the list before anything changes.</sys:String>
     <sys:String x:Key="Guide.Drivers.Title">Drivers</sys:String>
     <sys:String x:Key="Guide.Drivers.Body">Every driver on the PC with its version in colour: green in use, amber old version, red unused. Only drivers no device uses can be deleted, and a copy is saved first.</sys:String>
     <sys:String x:Key="Guide.Overclock.Title">Overclock</sys:String>
@@ -683,11 +683,21 @@
     <sys:String x:Key="Update.RestartWarning">Installing it applies your {0} profile again and restarts the PC. Save your work before installing.</sys:String>
     <sys:String x:Key="Update.RestartMaybe">The PC may need to restart when it finishes. Save your work before installing.</sys:String>
     <sys:String x:Key="Update.InstallAndRestart">Install and restart</sys:String>
-    <sys:String x:Key="Power.Option.Windows">Windows recommended</sys:String>
-    <sys:String x:Key="Power.Option.Windows.Body">The Balanced plan with Windows own values. Less heat, noise and power use.</sys:String>
-    <sys:String x:Key="Power.Option.Opticx">OpTicXit Power plan</sys:String>
-    <sys:String x:Key="Power.Option.Opticx.Body">OpTicX's top performance setup, with every core awake and no idle. More power use, heat and noise.</sys:String>
+    <sys:String x:Key="Power.Option.windows">Windows recommended</sys:String>
+    <sys:String x:Key="Power.Option.windows.Body">The Balanced plan with Windows own values. Less heat, noise and power use.</sys:String>
+    <sys:String x:Key="Power.Option.opticx">OpTicXit Power plan</sys:String>
+    <sys:String x:Key="Power.Option.opticx.Body">OpTicX's top performance setup, with every core awake and no idle. More power use, heat and noise.</sys:String>
     <sys:String x:Key="Power.Preview">See changes</sys:String>
+    <sys:String x:Key="Power.Option.equilibrio">OpTicX Equilibrio</sys:String>
+    <sys:String x:Key="Power.Option.equilibrio.Body">High performance when it is needed and rest when it is not. Turbo stays available while you play; on battery it uses less power and makes less heat, which is what wears a battery most. For laptops and desktops.</sys:String>
+    <sys:String x:Key="Power.Option.ultra">OpTicX Ultra Max Performance</sys:String>
+    <sys:String x:Key="Power.Option.ultra.Body">Every processor policy at its limit: it never slows down, never parks cores and responds at full speed from the first instant. The plan with the most power use, heat and noise.</sys:String>
+    <sys:String x:Key="Power.Safety.windows">Goes back to Windows' own values while plugged in. 'Restore all' undoes it.</sys:String>
+    <sys:String x:Key="Power.Safety.equilibrio">Changes the plugged-in values and the battery ones too. A power plan can't stop charging at 80 %: that is turned on in your laptop maker's program. 'Restore all' undoes it.</sys:String>
+    <sys:String x:Key="Power.Safety.ultra">Only while plugged in. Temperature, noise and power use go up all the time, even when you aren't playing, and Task Manager may always show the processor at 100 %. It doesn't raise its factory top speed and isn't an overclock. 'Restore all' undoes it.</sys:String>
+    <sys:String x:Key="Power.Safety.ultraLaptop">Your PC is a laptop: use it plugged in, on a table and with its vents clear.</sys:String>
+    <sys:String x:Key="Power.SkipHot">left as it is because the processor runs hot or could not be measured; it holds turbo better this way</sys:String>
+    <sys:String x:Key="Power.OnBattery">on battery</sys:String>
     <sys:String x:Key="Power.Active">In use</sys:String>
     <sys:String x:Key="Power.CompareTitle">Comparison while plugged in</sys:String>
     <sys:String x:Key="Power.Col.Setting">Setting</sys:String>
@@ -818,13 +828,13 @@
     <sys:String x:Key="Programs.Group.hardware">Hardware</sys:String>
     <sys:String x:Key="Programs.Group.runtimes">Components for games and programs</sys:String>
     <sys:String x:Key="Tool.Filter.catalog">Install</sys:String>
-    <sys:String x:Key="Tool.Filter.installed">Installed</sys:String>
+    <sys:String x:Key="Tool.Filter.installed">Uninstall</sys:String>
     <sys:String x:Key="Programs.Reading">Reading the installed programs…</sys:String>
     <sys:String x:Key="Programs.InstalledCount">{0} installed programs</sys:String>
     <sys:String x:Key="Programs.StoreApp">Microsoft Store app</sys:String>
     <sys:String x:Key="Programs.Uninstall">Uninstall</sys:String>
     <sys:String x:Key="Programs.FindLeftovers">Find leftovers</sys:String>
-    <sys:String x:Key="Programs.Force">Forced removal</sys:String>
+    <sys:String x:Key="Programs.Force">Force removal</sys:String>
     <sys:String x:Key="Programs.StillThere">Windows still lists it. If its uninstaller is still open, finish it and press “Find leftovers”. If it failed, you can use forced removal.</sys:String>
     <sys:String x:Key="Programs.NoUninstaller">Its uninstaller is not on this PC. It can only be removed with forced removal.</sys:String>
     <sys:String x:Key="Programs.Guard.Shared">Other programs or Windows need it. OpTicX does not remove it.</sys:String>
@@ -847,7 +857,7 @@
     <sys:String x:Key="Programs.RemoveLeftovers">Delete leftovers</sys:String>
     <sys:String x:Key="Programs.Back">Back</sys:String>
     <sys:String x:Key="Programs.More">…and {0} more</sys:String>
-    <sys:String x:Key="Programs.RemoveConfirm" xml:space="preserve">These leftovers of {0} will be deleted:&#10;&#10;{1}&#10;&#10;Folders go to the Recycle Bin. Keys, services and tasks are saved to a copy first.</sys:String>
+    <sys:String x:Key="Programs.RemoveConfirm" xml:space="preserve">These leftovers of {0} will be deleted:&#10;&#10;{1}&#10;&#10;Folders go to the Recycle Bin. Keys, services and tasks are saved to a copy first.&#10;&#10;If the program is open, it closes without saving. Whatever is still in use is deleted on restart, without going to the Recycle Bin.</sys:String>
     <sys:String x:Key="Programs.Removing">Deleting leftovers…</sys:String>
     <sys:String x:Key="Programs.Removed">Done: {0} leftovers deleted.</sys:String>
     <sys:String x:Key="Programs.RemovedSome">Deleted {0}. {1} could not be deleted (maybe in use; restart and try again): {2}.</sys:String>
@@ -1035,6 +1045,7 @@
     <sys:String x:Key="Home.Review.gpu-reset">The graphics card stopped responding {0} times in 7 days.</sys:String>
     <sys:String x:Key="Home.Review.power-loss">The PC shut down suddenly {0} times in 7 days.</sys:String>
     <sys:String x:Key="Home.Review.hardware">There are {0} hardware errors in 7 days.</sys:String>
+    <sys:String x:Key="Home.Review.TestMode">Windows is in test mode: it accepts drivers without an official signature, and some games with anti-cheat won't open. If you didn't turn it on, find out which program or driver did.</sys:String>
     <sys:String x:Key="Home.Review.Restart">Windows is waiting for a restart.</sys:String>
     <sys:String x:Key="News.Title">What is new in OpTicX {0}</sys:String>
     <sys:String x:Key="News.Close">Got it</sys:String>
@@ -1042,8 +1053,8 @@
     <sys:String x:Key="News.Never">Do not show again</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.13</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Remove Copilot completely|In Debloat: one button removes its apps and turns it off in Windows, Edge, Notepad and Paint. It can be undone.&#10;new|Store without automatic updates|In Debloat: the Store still works and you update when you want.&#10;new|Edge, Notepad and Paint without AI|Also one by one, if you only want to remove a part.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.14</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">new|Two new power plans|OpTicX Equilibrio, for performance and battery, and OpTicX Ultra Max Performance, all out. In Power.&#10;new|Profiles for AMD|Three modes for Radeon cards and a page for Ryzen processors, X3D included.&#10;new|Programs in two halves|Install from official sources, or remove without leaving anything behind. With Edge and Battle.net.&#10;improved|Smooth opening|The start animation and the «More information» cards move without stutter.&#10;improved|Less memory|While you play or use another program, OpTicX lets go of the graphics card and takes up much less memory.</sys:String>
     <sys:String x:Key="News.Tag.new">NEW</sys:String>
     <sys:String x:Key="News.Tag.improved">IMPROVED</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
@@ -1685,7 +1696,7 @@
     <sys:String x:Key="Help.Home">See at a glance how your PC is doing.|Look at the meters and the "To review" list. Press a card to go to the page that fixes it.|Good: processor under 80 °C and graphics card under 75 °C while playing. Bad: 90 °C or more, or warnings under "To review".|The meters only read. Nothing changes until you ask for it on another page.</sys:String>
     <sys:String x:Key="Help.Profiles">Apply a ready-made group of settings instead of going one by one.|Choose a profile, open the list of changes and confirm. Start with Seguro.|Good: going up a profile only if you need it and know what you lose. Bad: starting with Hardcore, which removes protections and Windows features.|Each profile includes the previous one. "Revert all" undoes OpTicX's changes.</sys:String>
     <sys:String x:Key="Help.Catalog">Every setting, one by one.|Search or filter, open the card to read what you gain and lose, and use the switch.|Good: low risk and something you understand. Careful: high risk or the Experimental tag, one at a time and measuring.|"Reverted by Windows" means an update undid the change: turn it on again if you want it.</sys:String>
-    <sys:String x:Key="Help.Power">Decide how much speed the processor gives and when it saves power.|Under Summary, look at what OpTicXit Power plan changes and apply it, or press "Find" to let OpTicX try values on your PC. On the other tabs you change each setting by hand.|Green, "Good": it already has the best known value. Yellow, "Can improve": there is a better one and a button to set it. Grey: it does not affect speed, or we have no proven value.|More performance is more heat, noise and power use. If your processor goes over 90 °C, better airflow gives more than these settings.</sys:String>
+    <sys:String x:Key="Help.Power">Decide how much speed the processor gives and when it saves power.|Under Summary, pick a plan, look at what it changes and apply it, or press "Find" to let OpTicX try values on your PC. On the other tabs you change each setting by hand.|Green, "Good": it already has the best known value. Yellow, "Can improve": there is a better one and a button to set it. Grey: it does not affect speed, or we have no proven value.|More performance is more heat, noise and power use. If your processor goes over 90 °C, better airflow gives more than these settings.</sys:String>
     <sys:String x:Key="Help.Drivers">See the installed drivers and delete old versions.|Look at the colours and remove only what is no longer used. OpTicX keeps a copy first.|Green: in use, leave it. Amber: old version, it can go. Red: from a device that is no longer there.|A newer driver is not always better. If everything works, there is no need to change it.</sys:String>
     <sys:String x:Key="Help.Overclock">Raise the graphics card little by little, and see what you can improve in the RAM and the BIOS.|Analyze the PC first. With MSI Afterburner open, press 'Find' to let OpTicX find the limit, or go up one step by hand, play for a while and say whether it is stable.|Good: the card under 83 °C and no crash in several matches. Bad: coloured dots, black screen or crashes: mark it as failed and OpTicX goes back.|OpTicX does not touch voltages. A hot card has no headroom: OpTicX will not raise it on its own. The speed you gain is usually small.</sys:String>
     <sys:String x:Key="Help.Mouse">Measure the mouse's real Hz and test its buttons.|Move the mouse fast and in circles, anywhere on the screen. In Check, press every button.|Good: a value close to what your mouse advertises (1000 Hz, for example). Bad: half or less, or a button that registers twice.|The Hz are chosen in the mouse's own program. Above 1000 uses more processor and is hard to notice.</sys:String>
@@ -1785,7 +1796,7 @@
     <sys:String x:Key="Settings.RememberWindow.Info">Next time it opens at the size and place you left it.</sys:String>
     <sys:String x:Key="Settings.Acceleration">Hardware acceleration</sys:String>
     <sys:String x:Key="Settings.SoftwareDrawing">Turn it off in OpTicX</sys:String>
-    <sys:String x:Key="Settings.SoftwareDrawing.Info">OpTicX draws with the processor and leaves the graphics card free for the game. In return, animations may be less smooth and it uses a little more processor while its window is open.</sys:String>
+    <sys:String x:Key="Settings.SoftwareDrawing.Info">OpTicX draws with the processor and leaves the graphics card free for the game. In return, animations may be less smooth and it uses a little more processor while its window is open. It also uses much less memory.</sys:String>
     <sys:String x:Key="Settings.Acceleration.Windows">Windows' own (hardware-accelerated GPU scheduling) and Discord's are changed on the Graphics page.</sys:String>
     <sys:String x:Key="Settings.Acceleration.Go">Go to Graphics</sys:String>
     <sys:String x:Key="Tray.Open">Open OpTicX</sys:String>
@@ -1836,4 +1847,117 @@
     <sys:String x:Key="Size.Done">Done. There was almost nothing to free.</sys:String>
     <sys:String x:Key="Size.Failed">Could not finish: {0}</sys:String>
     <sys:String x:Key="Size.Files">Files you don’t need</sys:String>
+    <sys:String x:Key="Nav.RadeonProfiles" xml:space="preserve">Radeon profiles</sys:String>
+    <sys:String x:Key="Tool.RadeonProfiles" xml:space="preserve">Set up your AMD graphics driver in one click, or change each option on its own. They are the same settings as in AMD Software, and nothing has to be installed.</sys:String>
+    <sys:String x:Key="Help.RadeonProfiles" xml:space="preserve">Changes the global settings of your Radeon card.|Choose a mode and press “Apply the profile”, or change a single setting in the list. Restart the game afterwards.|Good: only the settings your card supports are shown. Bad: AMD Software’s per-game profiles override these.|“Remove the changes” brings back what you had.</sys:String>
+    <sys:String x:Key="Rad.Apply" xml:space="preserve">Apply the profile</sys:String>
+    <sys:String x:Key="Rad.Undo" xml:space="preserve">Remove the changes</sys:String>
+    <sys:String x:Key="Rad.Shaders" xml:space="preserve">Clear the shader cache</sys:String>
+    <sys:String x:Key="Rad.Shaders.Done" xml:space="preserve">Cache cleared. The first game may load more slowly.</sys:String>
+    <sys:String x:Key="Rad.Download" xml:space="preserve">Get the AMD driver</sys:String>
+    <sys:String x:Key="Rad.NoDriver" xml:space="preserve">The AMD driver can’t be reached</sys:String>
+    <sys:String x:Key="Rad.NoDriver.Note" xml:space="preserve">The official AMD Software: Adrenalin Edition driver is needed. The one Windows installs by itself may not bring these settings.</sys:String>
+    <sys:String x:Key="Rad.Card" xml:space="preserve">Your driver lets you change {0} settings.</sys:String>
+    <sys:String x:Key="Rad.Own" xml:space="preserve">Your own settings</sys:String>
+    <sys:String x:Key="Rad.Using" xml:space="preserve">In use: {0}</sys:String>
+    <sys:String x:Key="Rad.Changed" xml:space="preserve">{0}: changed since</sys:String>
+    <sys:String x:Key="Rad.Refused" xml:space="preserve">The driver did not accept: {0}. Some settings can’t be on at the same time.</sys:String>
+    <sys:String x:Key="Rad.Each" xml:space="preserve">One by one</sys:String>
+    <sys:String x:Key="Rad.Confirm" xml:space="preserve">Apply the “{0}” profile to your Radeon card?</sys:String>
+    <sys:String x:Key="Rad.Done" xml:space="preserve">Profile applied. Restart the game to notice it.</sys:String>
+    <sys:String x:Key="Rad.Set" xml:space="preserve">Setting changed. Restart the game to notice it.</sys:String>
+    <sys:String x:Key="Rad.Undone" xml:space="preserve">What you had before is back.</sys:String>
+    <sys:String x:Key="Rad.Mode.latency" xml:space="preserve">Anti-Lag on, with no sync and no limits. The picture doesn’t change, but it may tear.</sys:String>
+    <sys:String x:Key="Rad.Mode.performance" xml:space="preserve">Everything that gives FPS: Radeon Boost lowers the resolution while you move, Super Resolution enlarges the picture when the game runs at a lower resolution, and there is less relief. It looks worse.</sys:String>
+    <sys:String x:Key="Rad.Mode.quality" xml:space="preserve">Sharper textures in the distance and the relief each game asks for, without lowering the resolution. Slightly fewer FPS.</sys:String>
+    <sys:String x:Key="Rad.S.antilag" xml:space="preserve">Radeon Anti-Lag</sys:String>
+    <sys:String x:Key="Rad.S.esync" xml:space="preserve">Radeon Enhanced Sync</sys:String>
+    <sys:String x:Key="Rad.S.boost" xml:space="preserve">Radeon Boost</sys:String>
+    <sys:String x:Key="Rad.S.rsr" xml:space="preserve">Radeon Super Resolution (RSR)</sys:String>
+    <sys:String x:Key="Rad.S.frames" xml:space="preserve">Fluid Motion Frames (AFMF)</sys:String>
+    <sys:String x:Key="Rad.S.sharpen" xml:space="preserve">Radeon Image Sharpening</sys:String>
+    <sys:String x:Key="Rad.S.chill" xml:space="preserve">Radeon Chill</sys:String>
+    <sys:String x:Key="Rad.S.vsync" xml:space="preserve">Vertical sync</sys:String>
+    <sys:String x:Key="Rad.S.limit" xml:space="preserve">FPS limit (FRTC)</sys:String>
+    <sys:String x:Key="Rad.S.tess" xml:space="preserve">Tessellation (relief)</sys:String>
+    <sys:String x:Key="Rad.S.aniso" xml:space="preserve">Anisotropic filtering</sys:String>
+    <sys:String x:Key="Rad.S.mlaa" xml:space="preserve">Morphological anti-aliasing</sys:String>
+    <sys:String x:Key="Rad.N.antilag" xml:space="preserve">Less delay between mouse and screen when the graphics card is maxed out. It can’t be combined with Chill.</sys:String>
+    <sys:String x:Key="Rad.N.vsync" xml:space="preserve">Off gives less delay, but the picture may tear.</sys:String>
+    <sys:String x:Key="Rad.N.esync" xml:space="preserve">Reduces tearing without limiting FPS. It stutters in some games.</sys:String>
+    <sys:String x:Key="Rad.N.limit" xml:space="preserve">An FPS cap: less heat and noise. With a FreeSync screen, set it 3 below its Hz.</sys:String>
+    <sys:String x:Key="Rad.N.boost" xml:space="preserve">Lowers the resolution while you move fast to gain FPS. Only in supported games.</sys:String>
+    <sys:String x:Key="Rad.N.rsr" xml:space="preserve">Enlarges the picture sharply when the game runs below the screen’s resolution. It turns Chill and Image Sharpening off.</sys:String>
+    <sys:String x:Key="Rad.N.frames" xml:space="preserve">Makes up in-between frames: it looks smoother but adds delay. Don’t use it in competitive games. No profile turns it on.</sys:String>
+    <sys:String x:Key="Rad.N.tess" xml:space="preserve">How much relief is drawn. A lower level gives more FPS in very detailed games.</sys:String>
+    <sys:String x:Key="Rad.N.aniso" xml:space="preserve">Sharper floors and walls in the distance. In modern games the game itself usually decides.</sys:String>
+    <sys:String x:Key="Rad.N.sharpen" xml:space="preserve">Sharpens the picture at very little cost. It’s a matter of taste: no profile touches it.</sys:String>
+    <sys:String x:Key="Rad.N.mlaa" xml:space="preserve">Smooths edges across the whole picture, text included. It costs FPS.</sys:String>
+    <sys:String x:Key="Rad.N.chill" xml:space="preserve">Lowers FPS when you aren’t moving to save power. For serious play, better off.</sys:String>
+    <sys:String x:Key="Rad.V.off" xml:space="preserve">Off</sys:String>
+    <sys:String x:Key="Rad.V.on" xml:space="preserve">On</sys:String>
+    <sys:String x:Key="Rad.V.fps" xml:space="preserve">{0} FPS</sys:String>
+    <sys:String x:Key="Rad.V.vsync.0" xml:space="preserve">Always off</sys:String>
+    <sys:String x:Key="Rad.V.vsync.1" xml:space="preserve">Off unless game asks</sys:String>
+    <sys:String x:Key="Rad.V.vsync.2" xml:space="preserve">On unless game asks</sys:String>
+    <sys:String x:Key="Rad.V.vsync.3" xml:space="preserve">Always on</sys:String>
+    <sys:String x:Key="Rad.V.tess.amd" xml:space="preserve">AMD optimized</sys:String>
+    <sys:String x:Key="Rad.V.tess.game" xml:space="preserve">As the game asks</sys:String>
+    <sys:String x:Key="Rad.V.tess.max" xml:space="preserve">{0}x at most</sys:String>
+    <sys:String x:Key="Nav.Ryzen" xml:space="preserve">AMD Ryzen</sys:String>
+    <sys:String x:Key="Tool.Ryzen" xml:space="preserve">What your Ryzen processor needs to give its best. OpTicX checks what you already have and takes you to what is missing.</sys:String>
+    <sys:String x:Key="Help.Ryzen" xml:space="preserve">Checks the driver, power and BIOS of a Ryzen PC.|Fix what shows in orange and press “Refresh”.|Good: on two-block X3D models you can choose the block for each game. Bad: a wrong choice costs FPS, so measure before and after.|“AMD automatic” and “Remove” leave everything as it was.</sys:String>
+    <sys:String x:Key="Ryz.Cpu" xml:space="preserve">AMD Ryzen processor detected.</sys:String>
+    <sys:String x:Key="Ryz.Cpu.X3D" xml:space="preserve">All its cores use the big cache (3D V-Cache): there is nothing to choose per game.</sys:String>
+    <sys:String x:Key="Ryz.Cpu.Two" xml:space="preserve">It has two core blocks: one with the big cache (3D V-Cache) and a faster one. Almost every game runs better on the cache one.</sys:String>
+    <sys:String x:Key="Ryz.Check" xml:space="preserve">What is needed</sys:String>
+    <sys:String x:Key="Ryz.Ready" xml:space="preserve">Ready</sys:String>
+    <sys:String x:Key="Ryz.Look" xml:space="preserve">Check</sys:String>
+    <sys:String x:Key="Ryz.chipset" xml:space="preserve">AMD chipset driver</sys:String>
+    <sys:String x:Key="Ryz.chipset.Yes" xml:space="preserve">It is installed. Update it now and then from AMD’s page.</sys:String>
+    <sys:String x:Key="Ryz.chipset.No" xml:space="preserve">AMD’s package isn’t there. It brings Ryzen’s power management and, on X3D models, the placement of games. On a laptop, use the maker’s.</sys:String>
+    <sys:String x:Key="Ryz.cache" xml:space="preserve">3D V-Cache driver</sys:String>
+    <sys:String x:Key="Ryz.cache.Yes" xml:space="preserve">AMD can already send games to the block with more cache.</sys:String>
+    <sys:String x:Key="Ryz.cache.No" xml:space="preserve">Without it, Windows doesn’t know which cores suit games. Install the chipset driver and leave “CPPC Dynamic Preferred Cores” on Auto or Driver in the BIOS.</sys:String>
+    <sys:String x:Key="Ryz.gamebar" xml:space="preserve">Game Bar and Game Mode</sys:String>
+    <sys:String x:Key="Ryz.gamebar.Yes" xml:space="preserve">They are ready: AMD’s driver uses them to know you opened a game.</sys:String>
+    <sys:String x:Key="Ryz.gamebar.No" xml:space="preserve">AMD’s driver needs them to know you opened a game. Turn Game Mode on and, if you removed Xbox Game Bar, install it from Microsoft Store.</sys:String>
+    <sys:String x:Key="Ryz.balanced" xml:space="preserve">Balanced power plan</sys:String>
+    <sys:String x:Key="Ryz.balanced.Yes" xml:space="preserve">It is the one AMD recommends for your processor.</sys:String>
+    <sys:String x:Key="Ryz.balanced.No" xml:space="preserve">AMD recommends Balanced: its driver parks the block that doesn’t suit the game, and other plans prevent that. Change it on the Power page.</sys:String>
+    <sys:String x:Key="Ryz.power" xml:space="preserve">Processor power</sys:String>
+    <sys:String x:Key="Ryz.power.Note" xml:space="preserve">On the Power page you can test which values make your Ryzen faster and keep only the winners.</sys:String>
+    <sys:String x:Key="Ryz.Block" xml:space="preserve">Core block for your games</sys:String>
+    <sys:String x:Key="Ryz.General" xml:space="preserve">General preference</sys:String>
+    <sys:String x:Key="Ryz.General.Note" xml:space="preserve">For everything not on the list. It is almost always best to let AMD handle it.</sys:String>
+    <sys:String x:Key="Ryz.Choice.auto" xml:space="preserve">AMD automatic</sys:String>
+    <sys:String x:Key="Ryz.Choice.1" xml:space="preserve">More cache</sys:String>
+    <sys:String x:Key="Ryz.Choice.0" xml:space="preserve">More speed</sys:String>
+    <sys:String x:Key="Ryz.Confirm" xml:space="preserve">Prefer the big cache for everything? Programs that aren’t games, such as video editing or compression, may run slower.</sys:String>
+    <sys:String x:Key="Ryz.NoGames" xml:space="preserve">No games added</sys:String>
+    <sys:String x:Key="Ryz.NoGames.Note" xml:space="preserve">Add a game if you think AMD doesn’t recognize it or you want to try it on the other block.</sys:String>
+    <sys:String x:Key="Ryz.Done" xml:space="preserve">Saved. Close and reopen the game; if you notice no change, restart the PC.</sys:String>
+    <sys:String x:Key="Ryz.More" xml:space="preserve">More performance</sys:String>
+    <sys:String x:Key="Ryz.bios" xml:space="preserve">Memory and BIOS</sys:String>
+    <sys:String x:Key="Ryz.bios.Note" xml:space="preserve">A Ryzen gains a lot from memory at its rated speed: turn on EXPO or XMP. Turn on Resizable BAR (Smart Access Memory) too. The BIOS page tells you where they are.</sys:String>
+    <sys:String x:Key="Ryz.master.Note" xml:space="preserve">They raise or fine-tune the processor, from the BIOS or with AMD’s program. OpTicX doesn’t change them: it would need a driver some anti-cheats block, and a bad value crashes the PC. AMD warns they may void the warranty.</sys:String>
+    <sys:String x:Key="Ryz.OpenPower" xml:space="preserve">Open Power</sys:String>
+    <sys:String x:Key="Ryz.OpenBios" xml:space="preserve">Open BIOS</sys:String>
+    <sys:String x:Key="Ryz.OpenGameMode" xml:space="preserve">Open Game Mode</sys:String>
+    <sys:String x:Key="Ryz.OpenMaster" xml:space="preserve">See at AMD</sys:String>
+    <sys:String x:Key="Cat.LessInfo" xml:space="preserve">Less information</sys:String>
+    <sys:String x:Key="Programs.Group.boost" xml:space="preserve">More performance on this PC</sys:String>
+    <sys:String x:Key="Programs.Setup" xml:space="preserve">Set up</sys:String>
+    <sys:String x:Key="Programs.Tune" xml:space="preserve">Improvements ready for your graphics card</sys:String>
+    <sys:String x:Key="Programs.Tune.Do" xml:space="preserve">Apply improvements</sys:String>
+    <sys:String x:Key="Programs.Tune.latency" xml:space="preserve">Less delay while playing, and the picture barely changes.</sys:String>
+    <sys:String x:Key="Programs.Tune.performance" xml:space="preserve">The most FPS, in exchange for a worse picture.</sys:String>
+    <sys:String x:Key="Programs.Tune.Confirm" xml:space="preserve">OpTicX will set up the driver:&#10;&#10;{0}&#10;&#10;It saves what you have first, and you can undo it on your card’s page or with “Revert all”.</sys:String>
+    <sys:String x:Key="Programs.Tune.Done" xml:space="preserve">Improvements applied. Restart the game to notice them.</sys:String>
+    <sys:String x:Key="Programs.Tune.Some" xml:space="preserve">Improvements applied, but the driver did not accept {0} settings.</sys:String>
+    <sys:String x:Key="Tool.Tab.catalog" xml:space="preserve">Pick programs from their official sources and they install by themselves.</sys:String>
+    <sys:String x:Key="Tool.Tab.installed" xml:space="preserve">Finds everything you have and removes it without leftovers.</sys:String>
+    <sys:String x:Key="Programs.Kind.startup" xml:space="preserve">Starts with Windows: a copy is saved first</sys:String>
+    <sys:String x:Key="Programs.Kind.firewall" xml:space="preserve">Firewall permission: a copy is saved first</sys:String>
+    <sys:String x:Key="Programs.AtRestart" xml:space="preserve">{0} are still in use and Windows will delete them on restart. Restart before installing the program again.</sys:String>
 </ResourceDictionary>

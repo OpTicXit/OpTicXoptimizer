@@ -16,7 +16,9 @@ namespace OpTicX.Engine.Tools
         public string Name { get; set; }
         public string Publisher { get; set; }
         public string Url { get; set; }       // official page, used when winget is missing
-        public string Group { get; set; }     // browsers | games | chat | tools | runtimes
+        public string Group { get; set; }     // boost | browsers | games | chat | tools | hardware | runtimes
+        public string For { get; set; }       // only on a PC with this: nvidia | amd | ryzen | apo; null = every PC
+        public bool Link { get; set; }        // not in winget: only its official page
         public LocalizedText What { get; set; }
     }
 
@@ -93,7 +95,9 @@ namespace OpTicX.Engine.Tools
             if (!NeedsInternet(id)) return Offline.Install(id);
             if (_exe == null) return "missing";
             if (!IsId(id)) throw new ArgumentException("Bad program id");
-            var code = _run.Run(_exe, "install --id " + id + " --exact --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity").ExitCode;
+            // Battle.net installs nowhere unless it is told where.
+            var where = id == "Blizzard.BattleNet" ? " --location \"" + Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Battle.net") + "\"" : "";
+            var code = _run.Run(_exe, "install --id " + id + where + " --exact --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity").ExitCode;
             switch (unchecked((uint)code))
             {
                 case 0: case 0x8A15002B: case 0x8A150061: return null; // done, no newer version, already installed

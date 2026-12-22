@@ -8,6 +8,7 @@ using OpTicX.App.Infrastructure;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Changes;
 using OpTicX.Engine.Engine;
+using OpTicX.Engine.Hardware;
 using OpTicX.Engine.SystemAccess;
 using OpTicX.Engine.Tools;
 
@@ -180,12 +181,16 @@ namespace OpTicX.App.ViewModels
 
     public class ProgramsViewModel : ToolPageViewModel
     {
-        static readonly string[] Groups = { "browsers", "games", "chat", "tools", "hardware", "runtimes" };
+        static readonly string[] Groups = { "boost", "browsers", "games", "chat", "tools", "hardware", "runtimes" };
         readonly CliContext ctx;
         readonly Action<string> openUrl;
         readonly HashSet<string> picked = new HashSet<string>();
         readonly Dictionary<string, string> results = new Dictionary<string, string>(); // "" = installed now
         HashSet<string> installed = new HashSet<string>();
+        readonly Action<Page> go;
+        readonly Action changed; // the catalog shows some of the same driver settings
+        IReadOnlyList<DriverBoost> boosts = new DriverBoost[0];
+        string mode = DriverBoost.Modes[0];
 
         // Installed tab: what Windows lists, the program being cleaned and the leftovers the user unticked.
         IReadOnlyList<InstalledApp> apps;
@@ -194,10 +199,10 @@ namespace OpTicX.App.ViewModels
         InstalledApp cleaning;
         IReadOnlyList<Leftover> leftovers = new Leftover[0];
 
-        public ProgramsViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm, Action<string> openUrl)
+        public ProgramsViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm, Action<string> openUrl, Action<Page> go = null, Action changed = null)
             : base(Page.Programs, "Optimize", loc, runner, confirm, ctx.Uninstaller != null ? new[] { "catalog", "installed" } : new string[0])
         {
-            this.ctx = ctx; this.openUrl = openUrl;
+            this.ctx = ctx; this.openUrl = openUrl; this.go = go; this.changed = changed;
             PropertyChanged += (s, e) =>
             {
                 if (e.PropertyName != nameof(Filter)) return;
@@ -209,14 +214,90 @@ namespace OpTicX.App.ViewModels
         bool Available => ctx.Winget?.Available == true;
         bool OnInstalled => Filter == "installed";
         public override bool HasSearch => true;
+        public override bool TabsOnTop => Filters.Count > 0;
         public override IReadOnlyList<ToolAction> Actions =>
             OnInstalled ? (cleaning != null ? new[] { Act("Programs.RemoveLeftovers", RemoveLeftovers, true), Act("Programs.Back", Back) } : new[] { Act("Tool.Refresh", ReadApps) })
             : Available ? new[] { Act("Programs.Install", Install, true), Act("Tool.Refresh", Load) } : new ToolAction[0];
 
         protected override void Load()
         {
-            if (!Available) { Render(); Message = T("Programs.NoWinget"); return; }
-            Run(T("Programs.Checking"), () => installed = ctx.Winget.Installed());
+            Run(T("Programs.Checking"), () =>
+            {
+                installed = Available ? ctx.Winget.Installed() : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var p in Items.Where(p => p.Link && IsThere(p.Id))) installed.Add(p.Id);
+                boosts = DriverBoost.Ready(ctx);
+            }, () => { if (!Available) Message = T("Programs.NoWinget"); });
+        }
+
+        IEnumerable<ProgramItem> Items => (ctx.Programs?.Items ?? new List<ProgramItem>()).Where(p => Fits(p.For));
+
+        bool Fits(string what) => what == null || (what == "ryzen" ? RyzenState.Is(ctx.System?.CpuName) : what == "apo" ? IntelApoViewModel.Offers(ctx) : ctx.System?.GpuVendors?.Contains(what) == true);
+
+        // What winget does not know is looked for where each one leaves its mark.
+        bool IsThere(string id)
+        {
+            switch (id)
+            {
+                case "AMD.Software": return ctx.Radeon?.Available == true;
+                case "AMD.RyzenMaster": return ctx.Registry != null && RyzenState.HasMaster(ctx.Registry);
+                case "Intel.PerformancePackage": return Apo.DttReady;
+                case "Intel.ApplicationOptimization": return Apo.AppId != null;
+                default: return false;
+            }
+        }
+        ApoState apo;
+        ApoState Apo => apo ?? (apo = (ctx.Apo ?? new WindowsApoSource(ctx.Commands)).Read());
+
+        static Page? SetupOf(string id)
+        {
+            switch (id)
+            {
+                case "Orbmu2k.nvidiaProfileInspector": return Page.NvidiaProfiles;
+                case "AMD.Software": return Page.RadeonProfiles;
+                case "AMD.RyzenMaster": return Page.Ryzen;
+                case "Intel.PerformancePackage": case "Intel.ApplicationOptimization": return Page.IntelApo;
+                case "Guru3D.Afterburner": return Page.Overclock;
+                default: return null;
+            }
+        }
+
+        // One row for every driver still as it came. The mode is the user's: the fastest one makes the picture worse.
+        ToolRow BoostRow()
+        {
+            var row = new ToolRow
+            {
+                Id = "tune", Title = T("Programs.Tune"), Detail = string.Join(" · ", boosts.Select(b => b.Name)), Note = T("Programs.Tune." + mode),
+                Options = DriverBoost.Modes.Select(m => new ToolOption { Id = m, Label = T("Nip.Mode." + m) }).ToList(), Actions = new[] { Act("Programs.Tune.Do", Tune, true) },
+            };
+            row.Option = row.Options.First(o => o.Id == mode);
+            row.Picked = v => { mode = v; Render(); };
+            return row;
+        }
+
+        void Tune()
+        {
+            var list = boosts;
+            if (!Ask(TuneText(list))) return;
+            var refused = 0;
+            Run(T("Tool.Working"), () => refused = Boost(list), () => { Message = refused == 0 ? T("Programs.Tune.Done") : T("Programs.Tune.Some", refused); changed?.Invoke(); });
+        }
+
+        string TuneText(IEnumerable<DriverBoost> list) => T("Programs.Tune.Confirm", string.Join("\n", list.Select(b => "• " + b.Name + ": " + T("Nip.Mode." + mode)))) + "\n\n" + T("Programs.Tune." + mode);
+
+        int Boost(IReadOnlyList<DriverBoost> list)
+        {
+            var refused = 0;
+            try
+            {
+                foreach (var b in list)
+                {
+                    var ok = false;
+                    try { refused += b.Apply(mode).Count; ok = true; }
+                    finally { ctx.Activity?.Append(ActivityKind.Apply, b.Name, ok, mode); }
+                }
+            }
+            finally { boosts = DriverBoost.Ready(ctx); }
+            return refused;
         }
 
         protected override IEnumerable<ToolRow> Build()
@@ -224,20 +305,22 @@ namespace OpTicX.App.ViewModels
             if (OnInstalled) { foreach (var r in BuildInstalled()) yield return r; yield break; }
             foreach (var g in Groups)
             {
-                var rows = (ctx.Programs?.Items ?? new List<ProgramItem>()).Where(p => p.Group == g && Matches(p.Name, p.Publisher, Loc.Pick(p.What))).ToList();
+                var rows = Items.Where(p => p.Group == g && Matches(p.Name, p.Publisher, Loc.Pick(p.What))).ToList();
                 if (rows.Count == 0) continue;
                 yield return new ToolRow { IsHeader = true, Title = T("Programs.Group." + g) };
+                if (g == "boost" && boosts.Count > 0) yield return BoostRow();
                 foreach (var p in rows)
                 {
                     var has = installed.Contains(p.Id);
                     results.TryGetValue(p.Id, out var r);
                     yield return new ToolRow
                     {
-                        Id = p.Id, Title = p.Name, Detail = p.Publisher + " · " + p.Id, Note = Loc.Pick(p.What), HasCheck = Available && !has, IsChecked = picked.Contains(p.Id) && !has,
+                        Id = p.Id, Title = p.Name, Detail = p.Link ? p.Publisher : p.Publisher + " · " + p.Id, Note = Loc.Pick(p.What), HasCheck = Available && !has && !p.Link, IsChecked = picked.Contains(p.Id) && !has,
                         State = has ? T("Programs.Installed") : string.IsNullOrEmpty(r) ? "" : T("Programs.Error"), StateKind = has ? ToolState.Good : ToolState.Bad,
                         Warning = string.IsNullOrEmpty(r) ? "" : r == "hash" ? T("Programs.Hash") : T("Programs.Code", r),
                         CheckedChanged = x => { if (x.IsChecked) picked.Add(p.Id); else picked.Remove(p.Id); },
-                        Actions = new[] { Act("Programs.Page", () => openUrl(p.Url)) },
+                        Actions = has && go != null && SetupOf(p.Id) is Page setup ? new[] { Act("Programs.Setup", () => go(setup)), Act("Programs.Page", () => openUrl(p.Url)) }
+                            : new[] { Act(p.Link && !has ? "Apo.OpenDownload" : "Programs.Page", () => openUrl(p.Url)) },
                     };
                 }
             }
@@ -245,10 +328,12 @@ namespace OpTicX.App.ViewModels
 
         void Install()
         {
-            var list = (ctx.Programs?.Items ?? new List<ProgramItem>()).Where(p => picked.Contains(p.Id) && !installed.Contains(p.Id)).ToList();
+            var list = Items.Where(p => !p.Link && picked.Contains(p.Id) && !installed.Contains(p.Id)).ToList();
             if (list.Count == 0) { Message = T("Programs.None"); return; }
-            if (!Ask(T("Programs.Confirm", string.Join("\n", list.Select(p => "• " + p.Name + " — " + p.Publisher))))) return;
-            var failed = 0;
+            // A driver tool comes with its improvements, in the same question.
+            var after = boosts.Where(b => list.Any(p => p.For == b.Vendor)).ToList();
+            if (!Ask(T("Programs.Confirm", string.Join("\n", list.Select(p => "• " + p.Name + " — " + p.Publisher))) + (after.Count > 0 ? "\n\n" + TuneText(after) : ""))) return;
+            int failed = 0, refused = 0;
             Run(T("Programs.Installing", string.Join(", ", list.Select(p => p.Name))), () =>
             {
                 foreach (var p in list)
@@ -260,7 +345,12 @@ namespace OpTicX.App.ViewModels
                     ctx.Log?.Invoke((err == null ? "program | " : "error | ") + p.Id + " | " + (err ?? "ok"));
                     ctx.Activity?.Append(ActivityKind.Apply, p.Name, err == null, err);
                 }
-            }, () => Message = failed == 0 ? T("Programs.Done") : T("Programs.SomeFailed", failed));
+                if (after.Count > 0) refused = Boost(after.Where(b => list.Any(p => p.For == b.Vendor && installed.Contains(p.Id))).ToList());
+            }, () =>
+            {
+                Message = failed > 0 ? T("Programs.SomeFailed", failed) : refused > 0 ? T("Programs.Tune.Some", refused) : after.Count > 0 ? T("Programs.Tune.Done") : T("Programs.Done");
+                if (after.Count > 0) changed?.Invoke();
+            });
         }
         void ReadApps() => Run(T("Programs.Reading"), () =>
         {
@@ -278,7 +368,7 @@ namespace OpTicX.App.ViewModels
                 foreach (var l in leftovers)
                     yield return new ToolRow
                     {
-                        Id = l.Path, Title = l.Path, Detail = T("Programs.Kind." + l.Kind), HasCheck = true, IsChecked = !dropped.Contains(l.Path),
+                        Id = l.Path, Title = l.Shown, Detail = T("Programs.Kind." + l.Kind), HasCheck = true, IsChecked = !dropped.Contains(l.Path),
                         CheckedChanged = x => { if (x.IsChecked) dropped.Remove(l.Path); else dropped.Add(l.Path); },
                     };
                 yield break;
@@ -294,7 +384,7 @@ namespace OpTicX.App.ViewModels
                 {
                     if (!noUninstaller.Contains(a.Id)) acts.Add(Act("Programs.Uninstall", () => Uninstall(a)));
                     if (stillThere.Contains(a.Id)) acts.Add(Act("Programs.FindLeftovers", () => Find(a, false)));
-                    if (!a.Store && (noUninstaller.Contains(a.Id) || stillThere.Contains(a.Id))) acts.Add(Act("Programs.Force", () => Find(a, true)));
+                    if (!a.Store) acts.Add(Act("Programs.Force", () => Find(a, true)));
                 }
                 yield return new ToolRow
                 {
@@ -353,7 +443,7 @@ namespace OpTicX.App.ViewModels
             var a = cleaning;
             var chosen = leftovers.Where(l => !dropped.Contains(l.Path)).ToList();
             if (chosen.Count == 0) { Back(); return; }
-            var list = string.Join("\n", chosen.Take(12).Select(l => "• " + l.Path)) + (chosen.Count > 12 ? "\n" + T("Programs.More", chosen.Count - 12) : "");
+            var list = string.Join("\n", chosen.Take(12).Select(l => "• " + l.Shown)) + (chosen.Count > 12 ? "\n" + T("Programs.More", chosen.Count - 12) : "");
             if (!Ask(T("Programs.RemoveConfirm", a.Name, list))) return;
             RemoveResult res = null;
             Run(T("Programs.Removing"), () =>
@@ -361,7 +451,7 @@ namespace OpTicX.App.ViewModels
                 try { res = ctx.Uninstaller.Remove(a, chosen, DateTime.Now); }
                 finally
                 {
-                    ctx.Log?.Invoke((res?.Failed.Count == 0 ? "leftovers | " : "error | ") + a.Name + " | " + (res == null ? "failed" : res.Removed + " removed, " + res.Failed.Count + " failed, copy " + res.Backup));
+                    ctx.Log?.Invoke((res?.Failed.Count == 0 ? "leftovers | " : "error | ") + a.Name + " | " + (res == null ? "failed" : res.Removed + " removed, " + res.AtRestart + " at restart, " + res.Failed.Count + " failed, copy " + res.Backup));
                     ctx.Activity?.Append(ActivityKind.Revert, a.Name, res?.Failed.Count == 0, res == null ? null : string.Join(", ", res.Failed));
                 }
                 apps = ctx.Uninstaller.List();
@@ -370,7 +460,7 @@ namespace OpTicX.App.ViewModels
             {
                 cleaning = null; leftovers = new Leftover[0]; Raise(nameof(Actions));
                 var copy = res.Backup == null ? "" : " " + T("Programs.Copy", res.Backup);
-                Message = (res.Failed.Count == 0 ? T("Programs.Removed", res.Removed) : T("Programs.RemovedSome", res.Removed, res.Failed.Count, string.Join(", ", res.Failed.Take(3)))) + copy;
+                Message = (res.Failed.Count == 0 ? T("Programs.Removed", res.Removed) : T("Programs.RemovedSome", res.Removed, res.Failed.Count, string.Join(", ", res.Failed.Take(3)))) + (res.AtRestart > 0 ? " " + T("Programs.AtRestart", res.AtRestart) : "") + copy;
             });
         }
     }

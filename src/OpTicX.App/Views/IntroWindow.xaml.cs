@@ -46,6 +46,15 @@ namespace OpTicX.App.Views
             Finished?.Invoke(this, EventArgs.Empty);
         }
 
+        // The bar fades away and the logo stays still: the app's first drawing stops every window for a moment, and with nothing moving it cannot be seen.
+        public void Settle(Action then)
+        {
+            if (!Motion.Enabled) { then(); return; }
+            var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(150));
+            fade.Completed += (s, e) => { ((Storyboard)Resources["Spin"]).Stop(this); then(); };
+            Track.BeginAnimation(OpacityProperty, fade);
+        }
+
         // Fades out over whatever opened beneath, then closes.
         public void FadeOutAndClose()
         {

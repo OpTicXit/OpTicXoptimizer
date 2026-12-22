@@ -18,7 +18,7 @@ using Xunit;
 public class PowerViewModelTests : IDisposable
 {
     const string SubUsb = "2a737441-1930-4402-8d77-b2bebba308a3", SubCpu = "54533251-82be-4824-96c1-47b60b740d00";
-    const string SetUsb = "48e6b7a6-50f5-4738-b2ce-1ea1d5e77b7c", SetBoost = "be337238-0d82-4146-a960-4f3749d470c7", SetMin = "893dee8e-2bef-41e0-89c6-b55d0929964c";
+    const string SetUsb = "48e6b7a6-50f5-4782-a5d4-53bb8f07e226", SetBoost = "be337238-0d82-4146-a960-4f3749d470c7", SetMin = "893dee8e-2bef-41e0-89c6-b55d0929964c";
 
     class FakeReader : IPowerSettingsReader
     {
@@ -449,6 +449,51 @@ public class PowerViewModelTests : IDisposable
         Assert.Contains(cmd.Calls, c => c.Value == "/setacvalueindex " + PowerSchemeChange.BalancedGuid + " " + SubCpu + " " + SetMin + " 5");
         Assert.True(backup.TryGet(Scope.Machine, "power-setting:balanced:" + SubCpu + ":" + SetMin + ":ac", out _));
         Assert.True(backup.TryGet(Scope.Machine, "power-scheme", out _));
+    }
+
+    [Fact]
+    public void BalancePlan_AlsoWritesBatteryValues_InItsOwnPlan_AndCanBeUndone()
+    {
+        var v = Vm(hw: new FakeHardware { Info = Pc(true) });
+        Assert.Equal(new[] { "windows", "equilibrio", "opticx", "ultra" }, v.Options.Select(o => o.Id));
+        v.ApplyRecommended.Execute("equilibrio");
+        Assert.Contains("Minimum cores: 50 % → 5 %", v.RecommendChanges);
+        Assert.Contains("Minimum cores (Power.OnBattery): 50 % → 5 %", v.RecommendChanges);
+        Assert.Equal("Power.Safety.equilibrio", v.RecommendSafety);
+        Assert.Empty(cmd.Calls);
+        var plan = PowerSchemeChange.Own("equilibrio").Guid;
+        cmd.Default = new CommandResult { ExitCode = 0, Output = "381b4222-f694-41f0-9685-ff5bb260df2e " + plan + " 0x00000000 0x00000001 0x00000001" };
+        v.ConfirmRecommended.Execute(null);
+        Assert.Contains(cmd.Calls, c => c.Value == "/setactive " + plan);
+        foreach (var mode in new[] { "ac", "dc" })
+        {
+            Assert.Contains(cmd.Calls, c => c.Value == "/set" + mode + "valueindex " + plan + " " + SubCpu + " " + SetMin + " 5");
+            var key = "power-setting:equilibrio:" + SubCpu + ":" + SetMin + ":" + mode;
+            Assert.True(backup.TryGet(Scope.Machine, key, out _));
+            Assert.Equal(key, PowerBackupKeys.ChangeFor(key, cmd, reg).Key);
+        }
+    }
+
+    [Theory]
+    [InlineData(OpTicX.Engine.Analysis.ThermalState.Cold, "1")]
+    [InlineData(OpTicX.Engine.Analysis.ThermalState.Hot, null)]
+    public void UltraPlan_PushesEveryPolicy_ButLetsAHotProcessorRest(OpTicX.Engine.Analysis.ThermalState cpu, string idle)
+    {
+        const string Idle = "5d76a2ca-e8c0-402f-a133-2158492d58ad", Hold = "d8edeb9b-95cf-4f95-a73c-b061973693c8";
+        File.WriteAllText(notesFile, Idle + ":\n  apply: { ac: 1 }\n" + SetMin + ":\n  apply: { ac: 100 }\n");
+        reader.Items.Add(new PowerSettingInfo { SubgroupGuid = SubCpu, SettingGuid = Idle, Name = "Idle", Ac = 0, Dc = 0, Options = new[] { new PowerOption { Value = 0, Name = "on" }, new PowerOption { Value = 1, Name = "off" } } });
+        reader.Items.Add(new PowerSettingInfo { SubgroupGuid = SubCpu, SettingGuid = Hold, Name = "Hold", Ac = 1, Dc = 1, Min = 1, Max = 100 });
+        var v = Vm(hw: new FakeHardware { Info = Pc(true) }, cpu: cpu);
+        v.ApplyRecommended.Execute("ultra");
+        Assert.Equal("Power.Safety.ultra Power.Safety.ultraLaptop", v.RecommendSafety);
+        Assert.Equal(idle == null, v.RecommendSkipped.Contains("Idle: Power.SkipHot"));
+        var plan = PowerSchemeChange.Own("ultra").Guid;
+        cmd.Default = new CommandResult { ExitCode = 0, Output = "381b4222-f694-41f0-9685-ff5bb260df2e " + plan + " 0x00000000 0x00000002 0x00000002" };
+        v.ConfirmRecommended.Execute(null);
+        Assert.Contains(cmd.Calls, c => c.Value == "/setacvalueindex " + plan + " " + SubCpu + " " + Hold + " 100");
+        Assert.Contains(cmd.Calls, c => c.Value == "/setacvalueindex " + plan + " " + SubCpu + " " + SetMin + " 100");
+        Assert.Equal(idle != null, cmd.Calls.Any(c => c.Value.Contains(Idle) && c.Value.StartsWith("/setac")));
+        Assert.DoesNotContain(cmd.Calls, c => c.Value.StartsWith("/setdc"));
     }
 
     [Fact]

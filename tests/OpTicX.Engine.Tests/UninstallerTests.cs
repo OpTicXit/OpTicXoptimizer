@@ -16,7 +16,10 @@ public class UninstallerTests
     {
         public readonly HashSet<string> Dirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public readonly Dictionary<string, string> Text = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); // file -> content (shortcut: its target)
-        public readonly List<string> Recycled = new List<string>(), Copied = new List<string>();
+        public readonly List<string> Recycled = new List<string>(), Copied = new List<string>(), Closed = new List<string>(), Later = new List<string>();
+        public string InUse; // a folder that will not go
+        public void CloseInside(string p) => Closed.Add(p);
+        public bool DeleteAtRestart(string p) { Later.Add(p); return true; }
         public bool FolderExists(string p) => Dirs.Contains(p);
         public bool FileExists(string p) => Text.ContainsKey(p);
         public IReadOnlyList<string> Folders(string p) => Dirs.Where(d => string.Equals(Path.GetDirectoryName(d), p, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -26,7 +29,7 @@ public class UninstallerTests
         public string ReadText(string f) => Text.TryGetValue(f, out var t) ? t : null;
         public void CreateFolder(string p) => Dirs.Add(p);
         public void Copy(string f, string to) => Copied.Add(f + " > " + to);
-        public bool Recycle(string p) { Recycled.Add(p); Dirs.RemoveWhere(d => d.Equals(p, StringComparison.OrdinalIgnoreCase) || d.StartsWith(p + "\\", StringComparison.OrdinalIgnoreCase)); Text.Remove(p); return true; }
+        public bool Recycle(string p) { if (p == InUse) return false; Recycled.Add(p); Dirs.RemoveWhere(d => d.Equals(p, StringComparison.OrdinalIgnoreCase) || d.StartsWith(p + "\\", StringComparison.OrdinalIgnoreCase)); Text.Remove(p); return true; }
     }
 
     public class Runner : ICommandRunner
@@ -171,6 +174,42 @@ public class UninstallerTests
         Assert.Empty(reg.GetValueNames(Entry)); Assert.Empty(reg.GetValueNames(@"HKCU\Software\Zap Player"));
         Assert.Contains(@"C:\PF\Zap Player", files.Recycled); Assert.Contains(@"C:\U\me\Desktop\Zap.lnk", files.Recycled);
         Assert.Contains(@"C:\U\me\AppData\Local\Microsoft", files.Dirs);
+    }
+
+    [Fact]
+    public void Remove_ClosesIt_TakesStartupAndFirewall_AndLeavesWhatIsInUseForTheRestart()
+    {
+        ZapInstalled();
+        const string run_ = @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", wall = @"HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules", paths = @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths";
+        Put(run_, "Zap", "\"C:\\PF\\Zap Player\\zap.exe\" -tray"); Put(run_, "Other", @"C:\PF\Other\o.exe"); Put(run_, "Near", @"C:\PF\Zap Player 2\z.exe");
+        Put(wall, "{1}", @"v2.33|Action=Allow|App=C:\PF\Zap Player\zap.exe|Name=Zap|"); Put(wall, "{2}", @"v2.33|Action=Allow|App=C:\PF\Other\o.exe|Name=Other|");
+        Put(paths + @"\zap.exe", "", @"C:\PF\Zap Player\zap.exe"); Put(paths + @"\o.exe", "", @"C:\PF\Other\o.exe");
+        var u = Make(); var app = u.List().Single(a => a.Name.StartsWith("Zap"));
+        var left = u.Leftovers(app); files.InUse = @"C:\PF\Zap Player";
+        Assert.Equal("Zap", left.Single(l => l.Kind == "startup").Shown); Assert.Equal(@"Zap · C:\PF\Zap Player\zap.exe", left.Single(l => l.Kind == "firewall").Shown);
+
+        var res = u.Remove(app, left, DateTime.Now);
+
+        Assert.Empty(res.Failed); Assert.Equal(1, res.AtRestart); Assert.Equal(files.InUse, files.Later.Single()); Assert.Contains(files.InUse, files.Closed);
+        Assert.Equal(new[] { "Near", "Other" }, reg.GetValueNames(run_).OrderBy(x => x)); Assert.Equal("{2}", reg.GetValueNames(wall).Single()); Assert.Equal("o.exe", reg.GetSubKeyNames(paths).Single());
+        Assert.Contains(run.Ran, r => r.StartsWith("reg.exe export \"" + wall)); // saved before
+        // Never a value anywhere else, whatever the list says.
+        Put(@"HKLM\SOFTWARE\Zapper", "keep", 1);
+        Assert.Equal(1, u.Remove(app, new[] { new Leftover { Kind = "startup", Path = "x", Detail = @"HKLM\SOFTWARE\Zapper", Name = "keep" } }, DateTime.Now).Failed.Count); Assert.Contains("keep", reg.GetValueNames(@"HKLM\SOFTWARE\Zapper"));
+    }
+
+    // On real files, in a folder of its own: only what is running from it is closed, and it can then go.
+    [Fact]
+    public void CloseInside_EndsOnlyWhatRunsFromThatFolder()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "opticx-close-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
+        var exe = Path.Combine(dir, "zapwait.exe"); File.Copy(Path.Combine(Environment.SystemDirectory, "PING.EXE"), exe);
+        System.Diagnostics.Process Start(string f) => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(f, "-n 60 127.0.0.1") { UseShellExecute = false, CreateNoWindow = true });
+        using (var mine = Start(exe)) using (var other = Start(Path.Combine(Environment.SystemDirectory, "PING.EXE")))
+            try { new WindowsAppFiles().CloseInside(dir); Assert.True(mine.WaitForExit(5000)); Assert.False(other.HasExited); }
+            finally { foreach (var p in new[] { mine, other }) try { if (!p.HasExited) p.Kill(); } catch (InvalidOperationException) { } }
+        for (var i = 0; i < 20 && Directory.Exists(dir); i++) try { Directory.Delete(dir, true); } catch (Exception) { System.Threading.Thread.Sleep(100); }
+        Assert.False(Directory.Exists(dir));
     }
 
     [Fact]

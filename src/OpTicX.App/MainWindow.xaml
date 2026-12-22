@@ -24,6 +24,8 @@
         <DataTemplate DataType="{x:Type vm:UsbRateViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:NvidiaProfilesViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:IntelApoViewModel}"><views:ToolPageView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RadeonProfilesViewModel}"><views:ToolPageView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RyzenViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:FpsViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:LatencyViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:StreamingViewModel}"><views:ToolPageView/></DataTemplate>
@@ -268,6 +270,8 @@
                             AutomationProperties.Name="{DynamicResource Nav.Graphics}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.NvidiaProfiles}" Content="{DynamicResource Nav.NvidiaProfiles}" Tag="&#xE7F4;"
                             AutomationProperties.Name="{DynamicResource Nav.NvidiaProfiles}" Visibility="{Binding HasNvidia, Converter={StaticResource RowB2V}, FallbackValue=Collapsed}"/>
+                    <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.RadeonProfiles}" Content="{DynamicResource Nav.RadeonProfiles}" Tag="&#xE7F4;"
+                            AutomationProperties.Name="{DynamicResource Nav.RadeonProfiles}" Visibility="{Binding HasRadeon, Converter={StaticResource RowB2V}, FallbackValue=Collapsed}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Disks}" Content="{DynamicResource Nav.Disks}" Tag="&#xEDA2;"
                             AutomationProperties.Name="{DynamicResource Nav.Disks}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Privacy}" Content="{DynamicResource Nav.Privacy}" Tag="&#xE72E;"
@@ -308,6 +312,8 @@
                             AutomationProperties.Name="{DynamicResource Nav.Mouse}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.UsbRate}" Content="{DynamicResource Nav.UsbRate}" Tag="&#xE88E;"
                             AutomationProperties.Name="{DynamicResource Nav.UsbRate}"/>
+                    <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Ryzen}" Content="{DynamicResource Nav.Ryzen}" Tag="&#xE950;"
+                            AutomationProperties.Name="{DynamicResource Nav.Ryzen}" Visibility="{Binding HasRyzen, Converter={StaticResource RowB2V}, FallbackValue=Collapsed}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.IntelApo}" Content="{DynamicResource Nav.IntelApo}" Tag="&#xE950;"
                             AutomationProperties.Name="{DynamicResource Nav.IntelApo}" Visibility="{Binding HasIntelApo, Converter={StaticResource RowB2V}, FallbackValue=Collapsed}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Bios}" Content="{DynamicResource Nav.Bios}" Tag="&#xE950;"

@@ -4,8 +4,8 @@ using System.Linq;
 
 namespace OpTicX.Engine.Power
 {
-    public class PowerRecommendation { public PowerSettingInfo Setting; public uint Value; public string Reason; } // "note" (same on every PC) | "laptop" | "windows"
-    public class PowerSkip { public PowerSettingInfo Setting; public string Reason; } // "laptop" | "invalid"
+    public class PowerRecommendation { public PowerSettingInfo Setting; public uint Value; public string Reason; public bool Battery; } // "note" (same on every PC) | "laptop" | "windows" | a plan of PowerPlans | "hot"
+    public class PowerSkip { public PowerSettingInfo Setting; public string Reason; } // "laptop" | "invalid" | "hot"
 
     public class PowerRecommendationPlan
     {
@@ -49,11 +49,11 @@ namespace OpTicX.Engine.Power
             return plan;
         }
 
-        static void Add(PowerRecommendationPlan plan, PowerSettingInfo s, uint value, string reason)
+        internal static void Add(PowerRecommendationPlan plan, PowerSettingInfo s, uint value, string reason, bool battery = false)
         {
-            var r = new PowerRecommendation { Setting = s, Value = value, Reason = reason };
+            var r = new PowerRecommendation { Setting = s, Value = value, Reason = reason, Battery = battery };
             plan.Targets.Add(r);
-            if (s.Ac == value) plan.AlreadySet++; else plan.Changes.Add(r);
+            if ((battery ? s.Dc : s.Ac) == value) plan.AlreadySet++; else plan.Changes.Add(r);
         }
 
         /// <summary>This PC lists the value, or it is inside its range.</summary>

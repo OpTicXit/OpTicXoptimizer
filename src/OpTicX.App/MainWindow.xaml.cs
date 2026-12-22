@@ -42,6 +42,8 @@ namespace OpTicX.App
             // The state dot breathes only while the window is in front: nothing to draw behind a game.
             Activated += (s, e) => { if (Motion.Enabled && !Motion.Light) StateHalo.BeginAnimation(OpacityProperty, Breath); };
             Deactivated += (s, e) => StateHalo.BeginAnimation(OpacityProperty, null);
+            Activated += (s, e) => WakeUp();
+            Deactivated += (s, e) => RestSoon();
             Frame.SizeChanged += (s, e) => SpotGuide();
             PreviewMouseWheel += WheelPastInnerLists;
             MouseWheel += WheelOutsideTheList;
@@ -76,7 +78,7 @@ namespace OpTicX.App
 
         void OnModel(object s, PropertyChangedEventArgs a)
         {
-            if (a.PropertyName == "CurrentContent") PlayPageTransition();
+            if (a.PropertyName == "CurrentContent") { PlayPageTransition(); TidySoon(); }
             if (a.PropertyName == "CurrentPage") ShowSection();
         }
 
@@ -195,6 +197,38 @@ namespace OpTicX.App
                 if (c is ScrollViewer v) yield return v;
                 foreach (var x in Lists(c)) yield return x;
             }
+        }
+
+        // Behind another program the window lets go of the graphics card: its surfaces and the driver's own data are most of the app's
+        // memory. The processor draws the little that changes meanwhile; the card is back as soon as the window is in front.
+        System.Windows.Threading.DispatcherTimer rest;
+        void RestSoon()
+        {
+            if (rest == null)
+            {
+                rest = new System.Windows.Threading.DispatcherTimer { Interval = System.TimeSpan.FromSeconds(5) };
+                rest.Tick += (s, e) => { rest.Stop(); if (!IsActive) Rest(); };
+            }
+            rest.Stop(); rest.Start();
+        }
+        public void Rest() { DrawWith(System.Windows.Interop.RenderMode.SoftwareOnly); System.GC.Collect(); } // Windows frees it some 5 s later
+        public void WakeUp() { rest?.Stop(); DrawWith(System.Windows.Interop.RenderMode.Default); }
+        void DrawWith(System.Windows.Interop.RenderMode mode)
+        {
+            if (PresentationSource.FromVisual(this) is System.Windows.Interop.HwndSource source && source.CompositionTarget.RenderMode != mode) source.CompositionTarget.RenderMode = mode;
+        }
+        public System.Windows.Interop.RenderMode DrawnWith => ((System.Windows.Interop.HwndSource)PresentationSource.FromVisual(this)).CompositionTarget.RenderMode;
+
+        // Once the user stays on a page, what the previous ones left behind goes back to Windows.
+        System.Windows.Threading.DispatcherTimer tidy;
+        void TidySoon()
+        {
+            if (tidy == null)
+            {
+                tidy = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.SystemIdle) { Interval = System.TimeSpan.FromSeconds(5) };
+                tidy.Tick += (s, e) => { tidy.Stop(); System.GC.Collect(); };
+            }
+            tidy.Stop(); tidy.Start();
         }
 
         // 180 ms fade plus a small slide on page change; nothing when Windows animations are off.

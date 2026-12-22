@@ -380,7 +380,7 @@ public class ToolPagesTests : IDisposable
         await Show(vm);
         vm.SetFilter.Execute("installed"); await vm.Current; run.Ran.Clear(); // the Store listing
         var zap = vm.Rows.Single(r => r.Id == entry);
-        Assert.Equal("Programs.Uninstall", Assert.Single(zap.Actions).Label);
+        Assert.Equal(new[] { "Programs.Uninstall", "Programs.Force" }, zap.Actions.Select(a => a.Label)); Assert.True(vm.TabsOnTop);
 
         answer = false; zap.Actions[0].Command.Execute(null); await vm.Current; Assert.Empty(run.Ran);
         answer = true; zap.Actions[0].Command.Execute(null); await vm.Current; // the uninstaller ran but Windows still lists it

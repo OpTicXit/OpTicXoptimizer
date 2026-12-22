@@ -29,19 +29,19 @@ namespace OpTicX.Engine.Changes
             return r.Output ?? "";
         }
 
-        // Scheme null = the active scheme; "opticx" = the fixed OpTicX scheme; "balanced" = Windows' own.
-        bool Opticx
+        // Scheme null = the active scheme; "balanced" = Windows' own; any other = a plan OpTicX creates.
+        PowerSchemeChange.OwnPlan Own
         {
             get
             {
-                if (_spec.Scheme == null) return false;
-                if (_spec.Scheme == "opticx") return true;
-                if (_spec.Scheme == "balanced") return false;
+                if (_spec.Scheme == null || _spec.Scheme == "balanced") return null;
+                var own = PowerSchemeChange.OwnPlans.FirstOrDefault(p => p.Alias == _spec.Scheme);
+                if (own != null) return own;
                 throw new ArgumentException("Unknown power setting scheme: " + _spec.Scheme);
             }
         }
 
-        string Target { get { return Opticx ? PowerSchemeChange.OpticxGuid : _spec.Scheme == "balanced" ? PowerSchemeChange.BalancedGuid : "SCHEME_CURRENT"; } }
+        string Target { get { return Own?.Guid ?? (_spec.Scheme == "balanced" ? PowerSchemeChange.BalancedGuid : "SCHEME_CURRENT"); } }
 
         bool IsAc
         {
@@ -58,14 +58,18 @@ namespace OpTicX.Engine.Changes
             var ac = IsAc;
             var query = " " + _spec.Subgroup + " " + _spec.Setting;
             string output;
-            if (Opticx && !PowerSchemeChange.OpticxExists(_runner))
+            var own = Own;
+            if (own != null && !PowerSchemeChange.Exists(_runner, own))
             {
-                // Read-only: the value the plan would start with once copied (High performance, else Balanced).
-                output = Hidden(PowerSchemeChange.HighGuid + query);
-                if (output == null)
+                // Read-only: the value the plan would start with once copied.
+                output = null;
+                foreach (var source in own.Sources)
                 {
-                    var r = _runner.Run("powercfg.exe", "/query " + PowerSchemeChange.HighGuid + query);
-                    output = r.ExitCode == 0 ? r.Output ?? "" : Hidden(PowerSchemeChange.BalancedGuid + query) ?? Powercfg("/query " + PowerSchemeChange.BalancedGuid + query);
+                    output = Hidden(source + query);
+                    if (output != null) break;
+                    if (source == own.Sources.Last()) { output = Powercfg("/query " + source + query); break; }
+                    var r = _runner.Run("powercfg.exe", "/query " + source + query);
+                    if (r.ExitCode == 0) { output = r.Output ?? ""; break; }
                 }
             }
             else output = Hidden(Target + query) ?? Powercfg("/query " + Target + query);
@@ -85,7 +89,7 @@ namespace OpTicX.Engine.Changes
 
         public void Write(string value)
         {
-            if (Opticx) PowerSchemeChange.EnsureOpticx(_runner);
+            if (Own != null) PowerSchemeChange.Ensure(_runner, Own);
             Powercfg("/set" + (IsAc ? "ac" : "dc") + "valueindex " + Target + " " + _spec.Subgroup + " " + _spec.Setting + " " + value);
             // The value is written: a failed re-apply must not throw, or Apply's rollback would drop a valid backup.
             try

@@ -39,6 +39,17 @@ public class ToolsTests : IDisposable
     }
 
     // ---- services
+        [Theory]
+        [InlineData(" NOEXECUTE=OPTIN  TESTSIGNING  HYPERVISORLAUNCHTYPE=AUTO", true)]
+        [InlineData(" NOEXECUTE=OPTIN  NOVGA", false)]
+        [InlineData(null, false)]
+        public void TestMode_IsReadFromTheStartOptions(string options, bool on)
+        {
+            var reg = new FakeRegistry();
+            if (options != null) reg.Values[FakeRegistry.K(@"HKLM\SYSTEM\CurrentControlSet\Control", "SystemStartOptions")] = options;
+            Assert.Equal(on, OpTicX.Engine.Tools.TestMode.On(reg));
+        }
+
     [Fact]
     public void Winget_OnlyFromTheProtectedFolder()
     {
@@ -155,9 +166,15 @@ public class ToolsTests : IDisposable
     public void Programs_FileIsValid()
     {
         var l = ProgramList.Load(Path.Combine(Path.GetDirectoryName(CatalogDir), "catalog-notes", "programs.yml"));
-        Assert.Equal(34, l.Items.Count);
+        Assert.Equal(41, l.Items.Count); Assert.Equal(new[] { "AMD.Software", "AMD.RyzenMaster", "Intel.PerformancePackage", "Intel.ApplicationOptimization" }, l.Items.Where(i => i.Link).Select(i => i.Id));
         Assert.Equal(l.Items.Count, l.Items.Select(i => i.Id).Distinct().Count());
         Assert.All(l.Items, i => Assert.False(string.IsNullOrEmpty(i.What.Es) || string.IsNullOrEmpty(i.What.En)));
+    }
+
+    [Fact]
+    public void Winget_TellsBattleNetWhereToGo()
+    {
+        new Winget(run, "winget.exe").Install("Blizzard.BattleNet"); Assert.Contains("Battle.net\" --exact", run.Ran.Single());
     }
 
     [Theory]

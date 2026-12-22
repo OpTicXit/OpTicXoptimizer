@@ -38,9 +38,21 @@ namespace OpTicX.App.Infrastructure
                 }
                 catch (Exception e) { failed?.Invoke(e); }
                 finally { finished.TrySetResult(true); }
-            }) { IsBackground = true, Name = "Intro" };
+            }) { IsBackground = true, Name = "Intro", Priority = ThreadPriority.AboveNormal }; // the start keeps every core busy; drawing a frame takes very little
             t.SetApartmentState(ApartmentState.STA);
             t.Start();
+        }
+
+        /// <summary>Leaves the intro still, ready for the main window to be drawn. Never holds the start back: half a second at most.</summary>
+        public Task SettleAsync()
+        {
+            var still = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            lock (gate)
+            {
+                if (closing || window == null || window.Dispatcher.HasShutdownStarted) return Task.CompletedTask;
+                window.Dispatcher.BeginInvoke(new Action(() => window.Settle(() => still.TrySetResult(true))));
+            }
+            return Task.WhenAny(still.Task, Task.Delay(500));
         }
 
         public void FadeOutAndClose()

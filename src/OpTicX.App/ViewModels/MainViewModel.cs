@@ -15,7 +15,7 @@ using OpTicX.Engine.Update;
 
 namespace OpTicX.App.ViewModels
 {
-    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings, Network, Privacy, Services, Debloat, Monitor, Bios, Cleanup, Diagnostics, Log, Programs, Repairs, GameGpu, Interrupts, Fps, Streaming, Latency, Graphics, UsbRate, Disks, Featured, Info, IntelApo, NvidiaProfiles }
+    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings, Network, Privacy, Services, Debloat, Monitor, Bios, Cleanup, Diagnostics, Log, Programs, Repairs, GameGpu, Interrupts, Fps, Streaming, Latency, Graphics, UsbRate, Disks, Featured, Info, IntelApo, NvidiaProfiles, RadeonProfiles, Ryzen }
 
     public enum SystemState { Stable, Review, Error }
 
@@ -145,7 +145,7 @@ namespace OpTicX.App.ViewModels
         };
 
         // ---- sidebar badges: "4/12" on pages made of options, «Nuevo» on new pages until they are opened once.
-        static readonly Page[] NewPages = { Page.Privacy, Page.Services, Page.Debloat, Page.Programs, Page.Cleanup, Page.Repairs, Page.Diagnostics, Page.Log, Page.GameGpu, Page.Interrupts, Page.Fps, Page.Streaming, Page.Latency, Page.Graphics, Page.UsbRate, Page.Disks, Page.Featured, Page.Info, Page.IntelApo, Page.NvidiaProfiles };
+        static readonly Page[] NewPages = { Page.Privacy, Page.Services, Page.Debloat, Page.Programs, Page.Cleanup, Page.Repairs, Page.Diagnostics, Page.Log, Page.GameGpu, Page.Interrupts, Page.Fps, Page.Streaming, Page.Latency, Page.Graphics, Page.UsbRate, Page.Disks, Page.Featured, Page.Info, Page.IntelApo, Page.NvidiaProfiles, Page.RadeonProfiles, Page.Ryzen };
         readonly HashSet<Page> seen = new HashSet<Page>();
         string SeenFile => userDir == null ? null : System.IO.Path.Combine(userDir, "pages-seen.txt");
         void LoadSeen()
@@ -324,6 +324,8 @@ namespace OpTicX.App.ViewModels
         public string NipFolder { get; set; } = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "OpTicX NVIDIA");
         /// <summary>The Intel APO page is only offered to processors that can use it.</summary>
         public bool HasIntelApo => IsLoaded && IntelApoViewModel.Offers(Context);
+        public bool HasRadeon => IsLoaded && Context.System?.GpuVendors?.Contains("amd") == true;
+        public bool HasRyzen => IsLoaded && RyzenViewModel.Offers(Context);
         public IReadOnlyList<string> LoadErrors { get; }
         public ICommand Navigate { get; }
         public ICommand Search { get; }
@@ -462,7 +464,7 @@ namespace OpTicX.App.ViewModels
                 case Page.Graphics: case Page.Disks: case Page.Featured: case Page.Info: v = new CatalogSliceViewModel(p, Catalog.Rows, Context, Localizer, runner, confirm, null, x => Navigate.Execute(x)); break;
                 case Page.Debloat: v = new CatalogSliceViewModel(p, Catalog.Rows, Context, Localizer, runner, confirm, HomeTools); break;
                 case Page.Services: v = new ServicesViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null)); break;
-                case Page.Programs: v = new ProgramsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;
+                case Page.Programs: v = new ProgramsViewModel(Context, Localizer, runner, confirm, OpenUrl, x => Navigate.Execute(x), () => Catalog.RefreshAll.Execute(null)); break;
                 case Page.Cleanup: v = new CleanupViewModel(Context, Localizer, runner, confirm); break;
                 case Page.GameGpu: v = new GameGpuViewModel(Context, Localizer, runner, () => PickGame()); break;
                 case Page.Streaming: v = new StreamingViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null), key => Toast?.Invoke(Localizer.Text(key))); break;
@@ -472,6 +474,8 @@ namespace OpTicX.App.ViewModels
                 case Page.UsbRate: v = new UsbRateViewModel(Context, Localizer, runner, confirm, OpenUrl, () => PickZip(), () => Navigate.Execute(Page.Mouse), () => Catalog.RefreshAll.Execute(null)); break;
                 case Page.NvidiaProfiles: v = new NvidiaProfilesViewModel(Context, Localizer, runner, confirm, OpenUrl, NipFolder) { changed = () => Catalog.RefreshAll.Execute(null) }; break;
                 case Page.IntelApo: v = new IntelApoViewModel(Context, Localizer, runner, confirm, OpenUrl); break;
+                case Page.RadeonProfiles: v = new RadeonProfilesViewModel(Context, Localizer, runner, confirm, OpenUrl); break;
+                case Page.Ryzen: v = new RyzenViewModel(Context, Localizer, runner, confirm, OpenUrl, x => Navigate.Execute(x), () => PickGame()); break;
                 case Page.Repairs: v = new RepairsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;
                 case Page.Diagnostics: v = new DiagnosticsViewModel(Context, Localizer, runner, n => SavePath(n)); break;
                 case Page.Log: v = new LogViewModel(Context, Localizer, runner, confirm, n => SavePath(n), () => Catalog.RefreshAll.Execute(null)); break;
@@ -504,6 +508,7 @@ namespace OpTicX.App.ViewModels
                         if (g.Narrow) list.Add(new ReviewFact("Pcie", g.Name + ": x" + g.Width + " / x" + g.MaxWidth, null));
             }
             catch (Exception) { }
+            if (Context.Registry != null && OpTicX.Engine.Tools.TestMode.On(Context.Registry)) list.Add(new ReviewFact("TestMode", "", null));
             if (Context.Registry != null && OpTicX.Engine.Tools.PendingRestart.Any(Context.Registry)) list.Add(new ReviewFact("Restart", "", null));
             return list;
         }
@@ -511,6 +516,7 @@ namespace OpTicX.App.ViewModels
         CatalogViewModel BuildCatalog()
         {
             var c = new CatalogViewModel(Context, Localizer, runner, confirm, readingLater ? Context.Catalog.Tweaks.Where(t => t.Id != null).ToDictionary(t => t.Id, t => new TweakReading { Status = RowStatus.NotApplied }) : readings);
+            c.Go = new RelayCommand(p => Navigate.Execute(p));
             foreach (var r in c.Rows)
                 r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status)) { Raise(nameof(State)); Raise(nameof(NotificationCount)); RaiseStatus(); } };
             c.Refreshed += () => { if (currentPage == Page.Home) home?.Refresh(); if (currentPage == Page.Profiles) profiles?.Refresh(); };

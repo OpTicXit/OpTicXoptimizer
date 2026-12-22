@@ -23,9 +23,12 @@ namespace OpTicX.Engine.Tools
     /// <summary>Something an uninstalled program left behind.</summary>
     public class Leftover
     {
-        public string Kind;          // folder, file, key, service, task
+        public string Kind;          // folder, file, key, service, task, startup, firewall
         public string Path;          // folder or file path, registry path, service name, task path
-        public string Detail = "";   // for a task: its file
+        public string Detail = "";   // for a task: its file; for a startup or firewall value: its key
+        public string Name;          // for a value: its name in that key
+        public string Label;
+        public string Shown => Label ?? Path;
     }
 
     /// <summary>Folders the scan looks in. Replaced by tests.</summary>
@@ -76,6 +79,8 @@ namespace OpTicX.Engine.Tools
         void CreateFolder(string path);
         void Copy(string file, string to);
         bool Recycle(string path);                                  // to the Recycle Bin; false = still there
+        void CloseInside(string folder);                            // ends the programs running from it
+        bool DeleteAtRestart(string path);                          // for what is in use: Windows deletes it, for good, before anything opens
     }
 
     public class WindowsAppFiles : IAppFiles
@@ -130,6 +135,36 @@ namespace OpTicX.Engine.Tools
             if (IntPtr.Size == 8) { var o = new Op64 { Func = 3, From = from, Flags = flags }; Op(ref o); }
             else { var o = new Op32 { Func = 3, From = from, Flags = flags }; Op(ref o); }
             return !Directory.Exists(path) && !File.Exists(path);
+        }
+
+        public void CloseInside(string folder)
+        {
+            var inside = folder.TrimEnd('\\') + "\\"; var me = System.Diagnostics.Process.GetCurrentProcess().Id;
+            foreach (var p in System.Diagnostics.Process.GetProcesses())
+                using (p)
+                    try { if (p.Id != me && p.MainModule.FileName.StartsWith(inside, StringComparison.OrdinalIgnoreCase)) { p.Kill(); p.WaitForExit(3000); } }
+                    catch (Exception) { } // protected, or gone meanwhile
+        }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool MoveFileEx(string from, string to, uint flags);
+
+        public bool DeleteAtRestart(string path)
+        {
+            try
+            {
+                if (File.Exists(path)) return MoveFileEx(path, null, 4);
+                var d = new DirectoryInfo(path);
+                if (!d.Exists) return true;
+                var ok = true;
+                // A link is removed as a link: what it points to is not this program's.
+                if ((d.Attributes & FileAttributes.ReparsePoint) == 0)
+                {
+                    foreach (var f in d.GetFiles()) ok &= MoveFileEx(f.FullName, null, 4);
+                    foreach (var s in d.GetDirectories()) ok &= DeleteAtRestart(s.FullName);
+                }
+                return MoveFileEx(path, null, 4) && ok;
+            }
+            catch (Exception) { return false; }
         }
     }
 
@@ -343,6 +378,29 @@ namespace OpTicX.Engine.Tools
             var places = new[] { app.Folder }.Concat(homes).Where(h => !string.IsNullOrEmpty(h) && Mine(h)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             if (places.Count == 0) return found;
 
+            bool Inside(string text) => places.Any(h => (Environment.ExpandEnvironmentVariables(text ?? "")).Trim('"', ' ').StartsWith(h.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase));
+
+            // What opens with Windows from its folder, and its short name for the Run box.
+            foreach (var hive in Hives)
+            {
+                var run = hive + @"\Microsoft\Windows\CurrentVersion\Run";
+                foreach (var v in reg.GetValueNames(run))
+                    if (Inside(reg.GetValue(run, v) as string)) found.Add(new Leftover { Kind = "startup", Path = run + "\\" + v, Detail = run, Name = v, Label = v });
+                var paths = hive + @"\Microsoft\Windows\CurrentVersion\App Paths";
+                foreach (var k in reg.GetSubKeyNames(paths)) if (Inside(reg.GetValue(paths + "\\" + k, "") as string)) Key(paths + "\\" + k);
+            }
+
+            // Its permissions in the firewall.
+            const string firewall = @"HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules";
+            foreach (var v in reg.GetValueNames(firewall))
+            {
+                var rule = (reg.GetValue(firewall, v) as string ?? "").Split('|');
+                var app_ = rule.FirstOrDefault(p => p.StartsWith("App=", StringComparison.OrdinalIgnoreCase));
+                if (app_ == null || !Inside(app_.Substring(4))) continue;
+                var title = rule.FirstOrDefault(p => p.StartsWith("Name=", StringComparison.OrdinalIgnoreCase))?.Substring(5);
+                found.Add(new Leftover { Kind = "firewall", Path = firewall + "\\" + v, Detail = firewall, Name = v, Label = (string.IsNullOrEmpty(title) || title[0] == '@' ? "" : title + " · ") + app_.Substring(4) });
+            }
+
             // Services whose program lives in its folder. Never one Windows starts while booting.
             const string services = @"HKLM\SYSTEM\CurrentControlSet\Services";
             foreach (var s in reg.GetSubKeyNames(services))
@@ -365,7 +423,7 @@ namespace OpTicX.Engine.Tools
         }
     }
 
-    public class RemoveResult { public int Removed; public List<string> Failed = new List<string>(); public string Backup; }
+    public class RemoveResult { public int Removed, AtRestart; public List<string> Failed = new List<string>(); public string Backup; }
 
     /// <summary>Runs a program's own uninstaller and removes what it left. Registry keys, services and tasks are saved first; folders and files go to the Recycle Bin.</summary>
     public class Uninstaller
@@ -423,13 +481,14 @@ namespace OpTicX.Engine.Tools
             var res = new RemoveResult { Backup = Path.Combine(backupRoot, now.ToString("yyyyMMdd-HHmmss") + "-" + Safe(app.Name)) };
             var made = false;
             var n = 0;
+            var exported = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             string Save(string ext) { if (!made) { files.CreateFolder(res.Backup); made = true; } return Path.Combine(res.Backup, (++n).ToString("00") + ext); }
             bool Export(string key) { var to = Save(".reg"); return commands.Run("reg.exe", "export \"" + key + "\" \"" + to + "\" /y /reg:64").ExitCode == 0; }
 
             // Services first, so their files are free; keys last, the uninstall entry among them.
-            foreach (var l in chosen.OrderBy(x => x.Kind == "service" ? 0 : x.Kind == "task" ? 1 : x.Kind == "key" ? 3 : 2).ToList())
+            foreach (var l in chosen.OrderBy(x => x.Kind == "service" ? 0 : x.Kind == "task" ? 1 : x.Kind == "key" || x.Name != null ? 3 : 2).ToList())
             {
-                var ok = false;
+                bool ok = false, later = false;
                 try
                 {
                     switch (l.Kind)
@@ -450,7 +509,15 @@ namespace OpTicX.Engine.Tools
                             ok = reg.GetValueNames(l.Path).Count == 0 && reg.GetSubKeyNames(l.Path).Count == 0;
                             break;
                         case "folder":
-                            ok = Tools.Leftovers.SafeFolder(l.Path, Roots) && files.Recycle(l.Path);
+                            if (!Tools.Leftovers.SafeFolder(l.Path, Roots)) break;
+                            files.CloseInside(l.Path);
+                            ok = files.Recycle(l.Path) || (later = files.DeleteAtRestart(l.Path));
+                            break;
+                        case "startup": case "firewall":
+                            if (!ValueKeys.IsMatch(l.Detail) || !exported.Contains(l.Detail) && !Export(l.Detail)) break;
+                            exported.Add(l.Detail);
+                            reg.DeleteValue(l.Detail, l.Name);
+                            ok = !reg.GetValueNames(l.Detail).Contains(l.Name, StringComparer.OrdinalIgnoreCase);
                             break;
                         case "file":
                             ok = l.Path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase) && files.Recycle(l.Path);
@@ -458,11 +525,14 @@ namespace OpTicX.Engine.Tools
                     }
                 }
                 catch (Exception) { ok = false; }
-                if (ok) res.Removed++; else res.Failed.Add(l.Path);
+                if (later) res.AtRestart++; else if (ok) res.Removed++; else res.Failed.Add(l.Shown);
             }
             if (!made) res.Backup = null;
             return res;
         }
+
+        // The only two places where single values are removed.
+        static readonly Regex ValueKeys = new Regex(@"^HK(LM|CU)\\Software\\(WOW6432Node\\)?Microsoft\\Windows\\CurrentVersion\\Run$|^HKLM\\SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\FirewallRules$", RegexOptions.IgnoreCase);
 
         static bool Under(string path, string folder) => !string.IsNullOrEmpty(path) && !string.IsNullOrEmpty(folder) && path.StartsWith(folder.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
         static string Safe(string name) { var s = new string((name ?? "").Where(ch => char.IsLetterOrDigit(ch) || ch == '-' || ch == ' ').ToArray()).Trim(); return s.Length == 0 ? "app" : s.Length > 40 ? s.Substring(0, 40) : s; }

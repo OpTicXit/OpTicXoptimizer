@@ -184,8 +184,10 @@ namespace OpTicX.App
                     if (showMe != null) System.Threading.ThreadPool.RegisterWaitForSingleObject(showMe, (_, __) => Dispatcher.BeginInvoke(new Action(Show)), null, -1, false);
                     // Built behind the intro while the states were being read.
                     await Built();
-                    if (intro != null) await intro.Finished;
+                    if (intro != null) { await intro.Finished; await intro.SettleAsync(); }
                     if (hidden) Hide(); else Show();
+                    // The intro goes only once the window beneath has drawn itself: fading over that work made it stutter.
+                    if (!hidden) await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
                 }
                 finally { if (!hidden) ShutdownMode = ShutdownMode.OnLastWindowClose; intro?.FadeOutAndClose(); card?.Close(); }
             }

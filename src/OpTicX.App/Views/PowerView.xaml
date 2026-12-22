@@ -175,7 +175,7 @@
             <StackPanel>
                 <TextBlock Style="{StaticResource CardTitle}" Text="{Binding RecommendTitle}"/>
                 <TextBlock Margin="0,6,0,0" TextWrapping="Wrap"><Run Text="{DynamicResource Power.RecommendAnalyzed}" FontWeight="SemiBold"/><Run Text=" "/><Run Text="{Binding RecommendAnalysis, Mode=OneWay}"/></TextBlock>
-                <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Power.RecommendSafety}"/>
+                <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding RecommendSafety}"/>
                 <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Power.RecommendNothing}"
                            Visibility="{Binding NothingToRecommend, Converter={StaticResource B2V}}"/>
                 <TextBlock Margin="0,8,0,4" FontWeight="SemiBold" TextWrapping="Wrap"><Run Text="{DynamicResource Power.RecommendConfirm1}"/><Run Text=" "/><Run Text="{Binding RecommendCount, Mode=OneWay}"/><Run Text=" "/><Run Text="{DynamicResource Power.RecommendConfirm2}"/></TextBlock>
@@ -245,35 +245,30 @@
                     </StackPanel>
                 </DockPanel>
             </Border>
-            <Grid Margin="0,0,0,12">
-                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,6,0" Padding="16">
-                    <DockPanel>
-                        <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,12,0,0" Style="{StaticResource SecondaryButton}" Content="{DynamicResource Power.Preview}" Command="{Binding ApplyRecommended}" CommandParameter="windows"
-                                AutomationProperties.Name="{DynamicResource Power.Preview}" AutomationProperties.HelpText="{DynamicResource Power.Option.Windows}"/>
-                        <StackPanel>
-                            <WrapPanel>
-                                <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Power.Option.Windows}" VerticalAlignment="Center"/>
-                                <Border Style="{StaticResource Pill}" Margin="8,0,0,0" Visibility="{Binding WindowsActive, Converter={StaticResource B2V}}"><TextBlock Text="{DynamicResource Power.Active}" FontSize="12"/></Border>
-                            </WrapPanel>
-                            <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Power.Option.Windows.Body}"/>
-                        </StackPanel>
-                    </DockPanel>
-                </Border>
-                <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,0" Padding="16">
-                    <DockPanel>
-                        <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,12,0,0" Style="{StaticResource PrimaryButton}" Content="{DynamicResource Power.Preview}" Command="{Binding ApplyRecommended}" CommandParameter="opticx"
-                                AutomationProperties.Name="{DynamicResource Power.Preview}" AutomationProperties.HelpText="{DynamicResource Power.Option.Opticx}"/>
-                        <StackPanel>
-                            <WrapPanel>
-                                <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Power.Option.Opticx}" VerticalAlignment="Center"/>
-                                <Border Style="{StaticResource Pill}" Margin="8,0,0,0" Visibility="{Binding OpticxActive, Converter={StaticResource B2V}}"><TextBlock Text="{DynamicResource Power.Active}" FontSize="12"/></Border>
-                            </WrapPanel>
-                            <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Power.Option.Opticx.Body}"/>
-                        </StackPanel>
-                    </DockPanel>
-                </Border>
-            </Grid>
+            <ItemsControl ItemsSource="{Binding Options}" IsTabStop="False" Margin="0,0,-12,0">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:PowerOptionCard}">
+                        <Border Style="{StaticResource Card}" Margin="0,0,12,12" Padding="16">
+                            <DockPanel>
+                                <Button x:Name="Preview" DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,12,0,0" Style="{StaticResource SecondaryButton}" Content="{DynamicResource Power.Preview}"
+                                        Command="{Binding DataContext.ApplyRecommended, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Id}"
+                                        AutomationProperties.Name="{DynamicResource Power.Preview}" AutomationProperties.HelpText="{Binding Title}"/>
+                                <StackPanel>
+                                    <WrapPanel>
+                                        <TextBlock Style="{StaticResource CardTitle}" Text="{Binding Title}" VerticalAlignment="Center"/>
+                                        <Border Style="{StaticResource Pill}" Margin="8,0,0,0" Visibility="{Binding Active, Converter={StaticResource B2V}}"><TextBlock Text="{DynamicResource Power.Active}" FontSize="12"/></Border>
+                                    </WrapPanel>
+                                    <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding Body}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Main}" Value="True"><Setter TargetName="Preview" Property="Style" Value="{StaticResource PrimaryButton}"/></DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,12">
                 <StackPanel>
                     <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Power.CompareTitle}"/>

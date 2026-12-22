@@ -1,5 +1,5 @@
 using System;
-using System.Globalization;
+using System.Linq;
 using System.Text.RegularExpressions;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.SystemAccess;
@@ -14,6 +14,16 @@ namespace OpTicX.Engine.Changes
         // Windows hides its Ultimate Performance plan: OpTicX activates a copy with this GUID and deletes it when it goes back.
         public const string UltimateSource = "e9a42b02-d5df-448d-aa00-03f14749eb61", UltimateGuid = "5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b2";
         public const string OpticxName = "OpTicXit Power plan";
+
+        /// <summary>A plan OpTicX creates: its name in the catalog and backups, and the Windows plans it is copied from, best first.</summary>
+        public class OwnPlan { public string Alias, Guid, Name; public string[] Sources; }
+        public static readonly OwnPlan[] OwnPlans =
+        {
+            new OwnPlan { Alias = "opticx", Guid = OpticxGuid, Name = OpticxName, Sources = new[] { HighGuid, BalancedGuid } },
+            new OwnPlan { Alias = "equilibrio", Guid = "5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b3", Name = "OpTicX Equilibrio", Sources = new[] { BalancedGuid } },
+            new OwnPlan { Alias = "ultra", Guid = "5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b4", Name = "OpTicX Ultra Max Performance", Sources = new[] { UltimateSource, HighGuid, BalancedGuid } },
+        };
+        public static OwnPlan Own(string aliasOrGuid) => OwnPlans.FirstOrDefault(p => p.Alias == aliasOrGuid || p.Guid == aliasOrGuid);
         readonly PowerSchemeSpec _spec;
         readonly ICommandRunner _runner;
 
@@ -28,11 +38,12 @@ namespace OpTicX.Engine.Changes
 
         static string Resolve(string v)
         {
+            var own = Own((v ?? "").Trim().ToLowerInvariant());
+            if (own != null) return own.Guid;
             switch ((v ?? "").Trim().ToLowerInvariant())
             {
                 case "balanced": return BalancedGuid;
                 case "high-performance": return HighGuid;
-                case "opticx": return OpticxGuid;
                 case "ultimate": return UltimateGuid;
                 case "power-saver": return "a1841308-3541-4fab-bc81-f71556f20b4a";
             }
@@ -50,24 +61,23 @@ namespace OpTicX.Engine.Changes
             return r.Output ?? "";
         }
 
-        // True when the OpTicX scheme exists in powercfg /list.
-        public static bool OpticxExists(ICommandRunner runner) => PowercfgOk(runner, "/list").ToLowerInvariant().Contains(OpticxGuid);
+        // True when the plan exists in powercfg /list.
+        public static bool Exists(ICommandRunner runner, OwnPlan plan) => PowercfgOk(runner, "/list").ToLowerInvariant().Contains(plan.Guid);
 
-        // Creates the OpTicX scheme (copy of High performance, else Balanced) when missing; does not activate it.
-        public static void EnsureOpticx(ICommandRunner runner)
+        // Creates the plan (a copy of the first Windows plan this PC allows) when missing; does not activate it.
+        public static void Ensure(ICommandRunner runner, OwnPlan plan)
         {
             var list = PowercfgOk(runner, "/list");
-            if (list.ToLowerInvariant().Contains(OpticxGuid))
+            if (list.ToLowerInvariant().Contains(plan.Guid))
             {
                 // Plans made before 0.7 keep their GUID and only get the new name.
-                if (list.IndexOf("OpTicX Alto rendimiento", StringComparison.OrdinalIgnoreCase) >= 0) runner.Run("powercfg.exe", "/changename " + OpticxGuid + " \"" + OpticxName + "\"");
+                if (plan.Guid == OpticxGuid && list.IndexOf("OpTicX Alto rendimiento", StringComparison.OrdinalIgnoreCase) >= 0) runner.Run("powercfg.exe", "/changename " + OpticxGuid + " \"" + OpticxName + "\"");
                 return;
             }
-            if (runner.Run("powercfg.exe", "/duplicatescheme " + HighGuid + " " + OpticxGuid).ExitCode != 0
-                && runner.Run("powercfg.exe", "/duplicatescheme " + BalancedGuid + " " + OpticxGuid).ExitCode != 0)
+            if (plan.Sources.All(source => runner.Run("powercfg.exe", "/duplicatescheme " + source + " " + plan.Guid).ExitCode != 0))
                 // Some laptops hide the plan from /list while it exists ("already exists"): use it if /query finds it.
-                PowercfgOk(runner, "/query " + OpticxGuid);
-            PowercfgOk(runner, "/changename " + OpticxGuid + " \"" + OpticxName + "\"");
+                PowercfgOk(runner, "/query " + plan.Guid);
+            PowercfgOk(runner, "/changename " + plan.Guid + " \"" + plan.Name + "\"");
         }
 
         public static string ActiveGuid(ICommandRunner runner)
@@ -82,7 +92,7 @@ namespace OpTicX.Engine.Changes
         public void Write(string value)
         {
             var guid = Resolve(value);
-            if (guid == OpticxGuid) EnsureOpticx(_runner);
+            if (Own(guid) != null) Ensure(_runner, Own(guid));
             else if (!Powercfg("/list").ToLowerInvariant().Contains(guid)
                 && _runner.Run("powercfg.exe", "/duplicatescheme " + (guid == UltimateGuid ? UltimateSource : guid) + " " + guid).ExitCode != 0)
                 Powercfg("/query " + guid);

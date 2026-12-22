@@ -285,7 +285,7 @@ namespace OpTicX.App.ViewModels
                 s.Verdict = CpuAnalysis.Analyze(s.Hw.Cpu, s.Hw.IsLaptop, ctx.OverclockContent);
                 s.Ram = RamAnalysis.Analyze(s.Hw, ctx.OverclockContent);
                 GatherMemory(s);
-                s.PlanOn = Try(() => string.Equals(PowerSchemeChange.ActiveGuid(ctx.Commands), PowerSchemeChange.OpticxGuid, StringComparison.OrdinalIgnoreCase), false);
+                s.PlanOn = Try(() => { var active = PowerSchemeChange.ActiveGuid(ctx.Commands); return active == PowerSchemeChange.OpticxGuid || active == PowerSchemeChange.Own("ultra").Guid; }, false);
                 var sysmain = ctx.Catalog?.Tweaks.FirstOrDefault(t => t.Id == "sysmain-off");
                 s.SysMain = sysmain != null && IsLowRam(s.Hw) && Try(() => ctx.Engine.Detect(sysmain) == TweakState.Applied, false);
             }

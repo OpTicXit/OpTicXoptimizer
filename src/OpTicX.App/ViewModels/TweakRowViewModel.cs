@@ -104,7 +104,8 @@ namespace OpTicX.App.ViewModels
         public ICommand OpenSource { get; }
         public ICommand OpenUpdate { get; }
         /// <summary>The page that sets this up, when there is one and it is for this PC.</summary>
-        public Page? SetupPage => (Tweak.Id == IntelApoViewModel.CardId || Tweak.Id == IntelApoViewModel.BinaryId) && (Cpu == CpuFit.Yes || Cpu == CpuFit.Limited) ? Page.IntelApo : (Page?)null;
+        public Page? SetupPage => (Tweak.Id == IntelApoViewModel.CardId || Tweak.Id == IntelApoViewModel.BinaryId) && (Cpu == CpuFit.Yes || Cpu == CpuFit.Limited) ? Page.IntelApo
+            : Tweak.Id == RadeonProfilesViewModel.CardId && ctx.System?.GpuVendors?.Contains("amd") == true ? Page.RadeonProfiles : (Page?)null;
         public bool HasSetup => SetupPage != null;
 
         bool CanAct => !IsInfo && !fromWindows && status != RowStatus.NotCompatible;

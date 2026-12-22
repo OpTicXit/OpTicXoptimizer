@@ -59,6 +59,22 @@ namespace OpTicX.App.Controls
             m.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(from, 0, Fast) { EasingFunction = Ease });
         }
 
+        // Fades and settles into place when it appears: the inside of a card that has just been opened.
+        public static readonly DependencyProperty RevealProperty = DependencyProperty.RegisterAttached("Reveal", typeof(bool), typeof(Fx), new PropertyMetadata(false, OnReveal));
+        public static bool GetReveal(DependencyObject d) => (bool)d.GetValue(RevealProperty);
+        public static void SetReveal(DependencyObject d, bool v) => d.SetValue(RevealProperty, v);
+        static void OnReveal(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (!(d is FrameworkElement f) || !(bool)e.NewValue) return;
+            f.Loaded += (s, a) =>
+            {
+                if (!Motion.Enabled) return;
+                var m = new TranslateTransform(); f.RenderTransform = m;
+                f.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, Fast));
+                m.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-6, 0, Fast) { EasingFunction = Ease });
+            };
+        }
+
         // Set on the container, not on the card: the container stays still, so the card never slips from under the mouse.
         public static readonly DependencyProperty LiftProperty = DependencyProperty.RegisterAttached("Lift", typeof(bool), typeof(Fx), new PropertyMetadata(false, OnLift));
         public static bool GetLift(DependencyObject d) => (bool)d.GetValue(LiftProperty);

@@ -66,6 +66,23 @@ namespace OpTicX.Engine.Tests
             Assert.Equal(new[] { "/list", "/setactive 381b4222-f694-41f0-9685-ff5bb260df2e" }, Args());
         }
 
+        [Fact] public void Ultra_IsCopiedFromUltimate_ElseHighPerformance()
+        {
+            var own = PowerSchemeChange.Own("ultra");
+            Set("/list", Fixture("powercfg-list-es.txt"));
+            Set("/duplicatescheme " + PowerSchemeChange.UltimateSource + " " + own.Guid, "not here", 1);
+            Scheme().Write(own.Guid);
+            Assert.Equal(new[] { "/list", "/duplicatescheme " + PowerSchemeChange.UltimateSource + " " + own.Guid, "/duplicatescheme " + PowerSchemeChange.HighGuid + " " + own.Guid,
+                "/changename " + own.Guid + " \"OpTicX Ultra Max Performance\"", "/setactive " + own.Guid }, Args());
+        }
+
+        // Every value of the two plans belongs to a setting the app explains.
+        [Fact] public void PlanValues_AllHaveANote()
+        {
+            var notes = OpTicX.Engine.Power.PowerNotes.Load(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog-notes", "power-notes.yml"));
+            Assert.Empty(OpTicX.Engine.Power.PowerPlans.Guids.Where(g => !notes.TryGet(g, out _)));
+        }
+
         [Fact] public void Scheme_Failure_Throws()
         {
             Set("/getactivescheme", "boom", 1);

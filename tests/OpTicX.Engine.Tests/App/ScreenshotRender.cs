@@ -161,13 +161,18 @@ public class ScreenshotRender
             foreach (var kv in new Dictionary<Page, string> { { Page.Privacy, "privacidad" }, { Page.Services, "servicios" }, { Page.Debloat, "debloat" }, { Page.Programs, "programas" }, { Page.Cleanup, "limpieza" },
                 { Page.Repairs, "arreglos" }, { Page.Graphics, "grafica" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Fps, "medidor-fps" }, { Page.Streaming, "grabar-y-emitir" }, { Page.Latency, "latencia" }, { Page.Interrupts, "interrupciones" }, { Page.UsbRate, "hz-usb" }, { Page.Disks, "discos" }, { Page.Featured, "windows-featured" }, { Page.Info, "tarjetas-informativas" }, { Page.IntelApo, "intel-apo" }, { Page.NvidiaProfiles, "perfiles-nvidia" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
             { vm.Navigate.Execute(kv.Key); Wait(900); Shot(kv.Value); }
+            { vm.Navigate.Execute(Page.RadeonProfiles); Wait(900); Shot("perfiles-radeon"); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToEnd(); Wait(500); Shot("perfiles-radeon-abajo"); }
+            { var pc = vm.Context.System; vm.Context.System = new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string> { "amd" }) { CpuName = "AMD Ryzen 9 9950X3D 16-Core Processor" };
+              vm.Context.Registry.SetValue(OpTicX.Engine.Hardware.VCache.Service, "Start", 3, Microsoft.Win32.RegistryValueKind.DWord);
+              vm.Navigate.Execute(Page.Ryzen); Wait(900); Shot("ryzen"); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToEnd(); Wait(500); Shot("ryzen-abajo"); vm.Context.System = pc; }
+            { vm.Navigate.Execute(Page.Privacy); Wait(900); var open = ((CatalogSliceViewModel)vm.CurrentContent).Rows.First(); open.IsExpanded = true; Wait(900); Shot("mas-informacion"); open.IsExpanded = false; }
             { vm.Navigate.Execute(Page.NvidiaProfiles); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToEnd(); Wait(700); Shot("perfiles-nvidia-abajo"); }
             { vm.Navigate.Execute(Page.Info); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToVerticalOffset(760); Wait(700); Shot("tarjetas-informativas-abajo"); } }
             if (Runs("3"))
             {
-            { vm.Navigate.Execute(Page.Programs); var pg = (ToolPageViewModel)vm.CurrentContent; pg.SetFilter.Execute("installed"); Wait(900); Shot("programas-instalados");
+            { vm.Navigate.Execute(Page.Programs); var pg = (ToolPageViewModel)vm.CurrentContent; Wait(900); Shot("programas-instalar"); pg.SetFilter.Execute("installed"); Wait(900); Shot("programas-instalados");
               sayYes = true; pg.Rows.Single(r => r.Title == "Zap Player").Actions.Last().Command.Execute(null); Wait(900); sayYes = false; Shot("programas-restos"); pg.Actions[1].Command.Execute(null); pg.SetFilter.Execute("catalog"); }
-            vm.Navigate.Execute(Page.Power); Wait(900); Shot("energia-resumen"); ((PowerViewModel)vm.CurrentContent).SetTab.Execute("processor"); Wait(700); Shot("energia-procesador"); vm.ShowHelp = true; Wait(500); Shot("guia-de-pagina"); vm.ShowHelp = false;
+            vm.Navigate.Execute(Page.Power); Wait(900); Shot("energia-resumen"); ((PowerViewModel)vm.CurrentContent).ApplyRecommended.Execute("ultra"); Wait(900); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToVerticalOffset(330); Wait(500); Shot("energia-planes"); ((PowerViewModel)vm.CurrentContent).CancelRecommended.Execute(null); ((PowerViewModel)vm.CurrentContent).SetTab.Execute("processor"); Wait(700); Shot("energia-procesador"); vm.ShowHelp = true; Wait(500); Shot("guia-de-pagina"); vm.ShowHelp = false;
             vm.PickZip = () => UsbSample.Zip("NoPatch", "K1", "K4", "K8"); vm.Navigate.Execute(Page.UsbRate); Wait(900); ((ToolPageViewModel)vm.CurrentContent).Rows.Single(r => r.Id == "driver").Actions[1].Command.Execute(null); Wait(900); Shot("hz-usb-listo");
             { var r = ((ToolPageViewModel)vm.CurrentContent).Rows.Single(x => x.Title == "Wireless Controller"); sayYes = true; r.Option = r.Options.Single(o => o.Id == "1000"); Wait(900); sayYes = false; Shot("hz-usb-a-prueba"); UsbSample.Dispose(); }
             vm.Navigate.Execute(Page.Latency); ((ToolPageViewModel)vm.CurrentContent).Actions[0].Command.Execute(null); Wait(900); Shot("latencia-medida");
@@ -257,7 +262,7 @@ public class ScreenshotRender
     class FakeApo : OpTicX.Engine.Hardware.IApoSource { public OpTicX.Engine.Hardware.ApoState Read() => new OpTicX.Engine.Hardware.ApoState { Framework = true, FastCores = 4 }; }
     internal static void FakeTools(OpTicX.Engine.Engine.CliContext c, string dir)
     {
-        c.Apo = new FakeApo(); c.NvidiaProfile = new OpTicX.Engine.Hardware.NvidiaProfileStore(new OpTicX.Engine.Tests.FakeNvidia(), Path.Combine(dir, "nv.txt"));
+        c.Apo = new FakeApo(); c.Radeon = new OpTicX.Engine.Hardware.RadeonStore(new OpTicX.Engine.Tests.FakeRadeon(), Path.Combine(dir, "radeon.txt")); c.NvidiaProfile = new OpTicX.Engine.Hardware.NvidiaProfileStore(new OpTicX.Engine.Tests.FakeNvidia(), Path.Combine(dir, "nv.txt"));
         // The real texts over an engine that never touches the PC.
         c.Catalog = OpTicX.Engine.Catalog.CatalogLoader.LoadFromDirectory(Path.Combine(RepoRoot(), "catalog"));
         c.Engine = new OpTicX.Engine.Engine.TweakEngine(new OpTicX.Engine.Backup.BackupStore(Path.Combine(dir, "bm"), Path.Combine(dir, "bu")), t => new List<OpTicX.Engine.Changes.IChange> { new Still { Id = t.Id, On = t.Id.GetHashCode() % 3 == 0 } }, _ => true, _ => { });

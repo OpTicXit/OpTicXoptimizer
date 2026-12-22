@@ -33,6 +33,28 @@ public class IntroWindowTests
         Assert.Null(failed);
     }
 
+    // The app waits for the bar to go before it draws its window; a closed or broken intro must not hold it.
+    [Fact]
+    public void IntroThread_Settles_AndNeverHoldsTheStart()
+    {
+        _ = Played.Value;
+        Exception failed = null;
+        var intro = new OpTicX.App.Infrastructure.IntroThread(e => failed = e);
+        Assert.True(intro.Finished.Wait(8000));
+        Assert.True(intro.SettleAsync().Wait(3000));
+        intro.FadeOutAndClose();
+        Assert.True(intro.SettleAsync().IsCompleted);
+        Assert.Null(failed);
+    }
+
+    // At 30 frames the loading bar looked like a stutter next to the rest.
+    [Fact]
+    public void Intro_HasNoFrameLimit()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory); while (!File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;
+        Assert.DoesNotContain("DesiredFrameRate", File.ReadAllText(Path.Combine(root.FullName, "src", "OpTicX.App", "Views", "IntroWindow.xaml")));
+    }
+
     // WPF animates nothing once an Application has been shut down, so the tests that create one play this first
     // (whoever comes first runs it; the rest wait for it). The outcome is only judged in the test above.
     internal static readonly Lazy<System.Runtime.ExceptionServices.ExceptionDispatchInfo> Played = new Lazy<System.Runtime.ExceptionServices.ExceptionDispatchInfo>(() =>

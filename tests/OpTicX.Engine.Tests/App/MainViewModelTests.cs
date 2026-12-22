@@ -313,6 +313,14 @@ public class MainViewModelTests
     }
 
     [Fact]
+    public void CatalogCards_CanOpenTheirSetupPage()
+    {
+        var vm = new MainViewModel(() => RevertedCtx(false), Loc());
+        vm.Catalog.Go.Execute(Page.Power);
+        Assert.Equal(Page.Power, vm.CurrentPage);
+    }
+
+    [Fact]
     public void State_ErrorBeatsReview()
     {
         var vm = new MainViewModel(() => RevertedCtx(true), Loc());
@@ -463,6 +471,9 @@ public class MainWindowSmokeTests : System.IDisposable
             Assert.True(intro.Finished.Wait(8000)); intro.FadeOutAndClose(); System.Threading.Thread.Sleep(400);
             Assert.True(introFailed == null, introFailed?.ToString());
             Assert.Same(w, app.MainWindow); // the intro never counts as the app's window
+            // Behind another program it lets go of the graphics card; in front it takes it back.
+            w.Rest(); Assert.Equal(System.Windows.Interop.RenderMode.SoftwareOnly, w.DrawnWith);
+            w.WakeUp(); Assert.Equal(System.Windows.Interop.RenderMode.Default, w.DrawnWith);
             var buttons = Descend<System.Windows.Controls.Button>(w).ToList();
             foreach (var g in Descend<OpTicX.App.Controls.NavGroup>(w).ToList()) // the menu opens one group at a time
             {
@@ -470,7 +481,7 @@ public class MainWindowSmokeTests : System.IDisposable
                 buttons = buttons.Union(Descend<System.Windows.Controls.Button>(w)).ToList();
             }
             var nav = buttons.Where(b => b.CommandParameter is Page).ToList();
-            Assert.Equal(31, nav.Count); // every Page has its sidebar row (Home's duplicate tool row is gone)
+            Assert.Equal(33, nav.Count); // every Page has its sidebar row (Home's duplicate tool row is gone)
             foreach (var n in new[] { "Red", "Privacidad", "Servicios", "Debloat", "Programas", "Arreglos", "Monitor en vivo", "BIOS", "Limpieza", "Diagnóstico", "Registro", "Revertir todo", "Plegar o desplegar el menú" })
                 Assert.Contains(buttons, b => System.Windows.Automation.AutomationProperties.GetName(b) == n);
             Assert.All(nav, b => Assert.False(string.IsNullOrEmpty(System.Windows.Automation.AutomationProperties.GetName(b))));

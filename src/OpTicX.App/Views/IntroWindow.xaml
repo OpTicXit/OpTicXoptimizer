@@ -37,8 +37,8 @@
             <DoubleAnimation Storyboard.TargetName="LetterX" Storyboard.TargetProperty="StrokeDashOffset" From="40" To="0" BeginTime="0:0:0.95" Duration="0:0:0.45" EasingFunction="{StaticResource Out}"/>
             <DoubleAnimation Storyboard.TargetName="Track" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.5" Duration="0:0:0.4" EasingFunction="{StaticResource Out}"/>
         </Storyboard>
-        <!-- Moves until the intro closes, so a slow start never looks like a hang. Half the frames: it may run while the processor is busy. -->
-        <Storyboard x:Key="Spin" Timeline.DesiredFrameRate="30">
+        <!-- Moves until the intro closes, so a slow start never looks like a hang. As many frames as the rest: at half of them it looked like a stutter. -->
+        <Storyboard x:Key="Spin">
             <DoubleAnimation Storyboard.TargetName="Run" Storyboard.TargetProperty="X" From="-160" To="420" Duration="0:0:1.2" RepeatBehavior="Forever"><DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
         </Storyboard>
         </ResourceDictionary>

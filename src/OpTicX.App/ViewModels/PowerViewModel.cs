@@ -24,6 +24,9 @@ namespace OpTicX.App.ViewModels
 
     public class PowerTab { public string Id { get; set; } public string Title { get; set; } public string Glyph { get; set; } public string Count { get; set; } }
 
+    // One plan the page offers.
+    public class PowerOptionCard { public string Id { get; set; } public string Title { get; set; } public string Body { get; set; } public bool Active { get; set; } public bool Main { get; set; } }
+
     // One line of the comparison: now, Windows, OpTicXit and why.
     public class PowerCompareRow
     {
@@ -56,7 +59,7 @@ namespace OpTicX.App.ViewModels
         PowerRecommendationPlan recommendPlan;
         HardwareInfo analyzedHardware;
         bool analyzedLaptop, showRecommendConfirm, nothingToRecommend;
-        bool windowsOption; // which of the two options the open preview is for
+        string option = "opticx"; // which plan the open preview is for
         IReadOnlyList<PowerCompareRow> compare = new PowerCompareRow[0];
         string recommendAnalysis = "";
         IReadOnlyList<string> recommendChanges = new string[0], recommendSkipped = new string[0];
@@ -81,7 +84,7 @@ namespace OpTicX.App.ViewModels
             var reload = new RelayCommand(_ => { var __ = ReloadAsync(null); }, _ => !runner.IsBusy);
             var restore = new RelayCommand(_ => { var __ = AskRestoreAllAsync(); }, _ => !runner.IsBusy);
             confirmRestore = new RelayCommand(_ => { PendingRestoreCount = 0; var __ = RestoreAllAsync(); }, _ => pendingRestoreCount > 0 && !runner.IsBusy);
-            var recommend = new RelayCommand(p => { windowsOption = p as string == "windows"; var __ = AnalyzeRecommendedAsync(); }, _ => !runner.IsBusy);
+            var recommend = new RelayCommand(p => { option = OptionIds.Contains(p as string) ? (string)p : "opticx"; var __ = AnalyzeRecommendedAsync(); }, _ => !runner.IsBusy);
             confirmRecommended = new RelayCommand(_ => { ShowRecommendConfirm = false; var __ = ApplyRecommendedAsync(); },
                 _ => showRecommendConfirm && recommendPlan != null && (recommendPlan.Changes.Count > 0 || !OptionActive) && !runner.IsBusy);
             Reload = reload; RestoreAll = restore; ApplyRecommended = recommend;
@@ -94,7 +97,7 @@ namespace OpTicX.App.ViewModels
                 recommend.RaiseCanExecuteChanged(); confirmRecommended.RaiseCanExecuteChanged();
                 foreach (var r in items) r.OnRunnerBusyChanged();
             };
-            loc.LanguageChanged += (s, e) => { foreach (var r in items) r.OnLanguageChanged(); RaiseGroups(); Raise(nameof(PowerSourceText)); BuildRecommendTexts(); BuildCompare(); Raise(nameof(RecommendTitle)); };
+            loc.LanguageChanged += (s, e) => { foreach (var r in items) r.OnLanguageChanged(); RaiseGroups(); Raise(nameof(PowerSourceText)); BuildRecommendTexts(); BuildCompare(); Raise(nameof(RecommendTitle)); Raise(nameof(RecommendSafety)); };
             if (!runner.IsBusy) { var started = ReloadAsync(null); }
             else
             {
@@ -164,9 +167,16 @@ namespace OpTicX.App.ViewModels
         public bool NothingToRecommend { get => nothingToRecommend; private set => Set(ref nothingToRecommend, value); }
         public AnalysisViewModel Analysis { get; }
         public IReadOnlyList<PowerCompareRow> Compare { get => compare; private set => Set(ref compare, value); }
-        public bool WindowsActive => items.Any(r => PowerBackupKeys.SchemeName(r.Info.Scheme) == "balanced");
-        public bool OpticxActive => items.Any(r => PowerBackupKeys.SchemeName(r.Info.Scheme) == "opticx");
-        public string RecommendTitle => loc.Text(windowsOption ? "Power.Option.Windows" : "Power.Option.Opticx");
+        static readonly string[] OptionIds = { "windows", PowerPlans.Balance, "opticx", PowerPlans.Ultra };
+        static string SchemeOf(string id) => id == "windows" ? "balanced" : id;
+        bool IsActive(string id) => items.Any(r => PowerBackupKeys.SchemeName(r.Info.Scheme) == SchemeOf(id));
+        public bool WindowsActive => IsActive("windows");
+        public bool OpticxActive => IsActive("opticx");
+        /// <summary>The four plans, from the coolest to the fastest.</summary>
+        public IReadOnlyList<PowerOptionCard> Options => OptionIds.Select(id => new PowerOptionCard
+        { Id = id, Title = loc.Text("Power.Option." + id), Body = loc.Text("Power.Option." + id + ".Body"), Active = IsActive(id), Main = id != "windows" }).ToList();
+        public string RecommendTitle => loc.Text("Power.Option." + option);
+        public string RecommendSafety => loc.Text("Power.Safety." + option) + (option == PowerPlans.Ultra && analyzedLaptop ? " " + loc.Text("Power.Safety.ultraLaptop") : "");
 
         void BuildCompare()
         {
@@ -182,7 +192,7 @@ namespace OpTicX.App.ViewModels
                 Why = loc.Text("Power.Why." + t.Reason),
                 Differs = t.Setting.Ac != t.Value,
             }).ToList();
-            Raise(nameof(WindowsActive)); Raise(nameof(OpticxActive));
+            Raise(nameof(WindowsActive)); Raise(nameof(OpticxActive)); Raise(nameof(Options));
         }
 
         public int RecommendCount => recommendPlan?.Changes.Count ?? 0;
@@ -300,17 +310,23 @@ namespace OpTicX.App.ViewModels
             recommendPlan = plan; analyzedHardware = hw; analyzedLaptop = laptop;
             BuildRecommendTexts();
             NothingToRecommend = plan.Changes.Count == 0 && OptionActive;
-            Raise(nameof(RecommendTitle));
+            Raise(nameof(RecommendTitle)); Raise(nameof(RecommendSafety));
             ShowRecommendConfirm = true;
             Raise(nameof(RecommendCount));
         }
 
-        bool OptionActive => windowsOption ? WindowsActive : OpticxActive;
+        bool OptionActive => IsActive(option);
 
         PowerRecommendationPlan BuildPlan(bool laptop)
         {
             var settings = reader.ReadAll(out _);
-            return windowsOption ? PowerRecommendations.BuildWindows(settings) : PowerRecommendations.Build(settings, notes, laptop);
+            switch (option)
+            {
+                case "windows": return PowerRecommendations.BuildWindows(settings);
+                case PowerPlans.Balance: return PowerPlans.BuildBalance(settings);
+                case PowerPlans.Ultra: return PowerPlans.BuildUltra(settings, notes, laptop, PowerLimits.CpuHot(ctx.Analysis, laptop));
+                default: return PowerRecommendations.Build(settings, notes, laptop);
+            }
         }
 
         void BuildRecommendTexts()
@@ -325,31 +341,31 @@ namespace OpTicX.App.ViewModels
             parts.Add(PowerSourceText);
             RecommendAnalysis = string.Join(" · ", parts);
             RecommendChanges = recommendPlan.Changes
-                .Select(c => c.Setting.Name + ": " + PowerSettingRowViewModel.ValueText(c.Setting, c.Setting.Ac) + " → " + PowerSettingRowViewModel.ValueText(c.Setting, c.Value))
+                .Select(c => c.Setting.Name + (c.Battery ? " (" + loc.Text("Power.OnBattery") + ")" : "") + ": " + PowerSettingRowViewModel.ValueText(c.Setting, c.Battery ? c.Setting.Dc : c.Setting.Ac) + " → " + PowerSettingRowViewModel.ValueText(c.Setting, c.Value))
                 .ToList();
             RecommendSkipped = recommendPlan.Skipped
-                .Select(k => k.Setting.Name + ": " + loc.Text(k.Reason == "laptop" ? "Power.SkipLaptop" : "Power.SkipInvalid"))
-                .ToList();
+                .Select(k => k.Setting.Name + ": " + loc.Text(k.Reason == "laptop" ? "Power.SkipLaptop" : k.Reason == "hot" ? "Power.SkipHot" : "Power.SkipInvalid"))
+                .Distinct().ToList();
         }
 
-        // Writes only plugged-in values, through the engine, so each original is saved and «Restaurar todo» reverts it.
+        // Writes plugged-in values (and battery ones where the plan has them), through the engine, so each original is saved and «Restaurar todo» reverts it.
         async Task ApplyRecommendedAsync()
         {
             var plan = recommendPlan;
             if (plan == null || runner.IsBusy) return;
             var failures = new List<string>();
-            var scheme = windowsOption ? "balanced" : "opticx";
+            var scheme = SchemeOf(option);
             try
             {
                 await runner.RunAsync(() =>
                 {
                     // The plan first, then its values: the preview compared with the plan that was active, so read again.
                     ctx.Engine.SetValue(new PowerSchemeChange(new PowerSchemeSpec { Applied = scheme, Default = "balanced" }, ctx.Commands),
-                        windowsOption ? PowerSchemeChange.BalancedGuid : PowerSchemeChange.OpticxGuid, "power-screen");
+                        PowerSchemeChange.Own(scheme)?.Guid ?? PowerSchemeChange.BalancedGuid, "power-screen");
                     plan = BuildPlan(analyzedLaptop);
                     foreach (var c in plan.Changes)
                     {
-                        var change = new PowerSettingChange(new PowerSettingSpec { Scheme = scheme, Subgroup = c.Setting.SubgroupGuid, Setting = c.Setting.SettingGuid, Mode = "ac" }, ctx.Commands);
+                        var change = new PowerSettingChange(new PowerSettingSpec { Scheme = scheme, Subgroup = c.Setting.SubgroupGuid, Setting = c.Setting.SettingGuid, Mode = c.Battery ? "dc" : "ac" }, ctx.Commands);
                         try { ctx.Engine.SetValue(change, c.Value.ToString(System.Globalization.CultureInfo.InvariantCulture), "power-screen"); }
                         catch (Exception e) { failures.Add(c.Setting.Name + ": " + e.Message); }
                     }

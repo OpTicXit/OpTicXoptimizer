@@ -77,6 +77,16 @@ namespace OpTicX.Engine.Tools
         }
     }
 
+    public static class TestMode
+    {
+        // Windows started accepting drivers without a real signature (bcdedit testsigning): several anti-cheats refuse to run.
+        public static bool On(IRegistry reg)
+        {
+            try { return (reg.GetValue(@"HKLM\SYSTEM\CurrentControlSet\Control", "SystemStartOptions") as string ?? "").ToUpperInvariant().Split(' ', '/').Contains("TESTSIGNING"); }
+            catch (Exception) { return false; }
+        }
+    }
+
     public static class PendingRestart
     {
         // Windows Update or a component change is waiting for a restart.
