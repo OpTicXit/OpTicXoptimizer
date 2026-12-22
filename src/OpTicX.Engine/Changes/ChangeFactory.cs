@@ -29,6 +29,7 @@ namespace OpTicX.Engine.Changes
 
         // Null = not on this PC. Only the real app sets them, so a test never reaches the driver or Discord.
         public INvidiaDriver Nvidia { get; set; }
+        public IFeatureStore Features { get; set; }
         public string DiscordFile { get; set; }
         public Func<bool> DiscordRunning { get; set; }
         public Func<int> DisplayHz { get; set; }
@@ -68,6 +69,7 @@ namespace OpTicX.Engine.Changes
                 else if (c.PowerAttributes != null) list.AddRange(ExpandPowerAttributes());
                 else if (c.ReservedStorage != null) list.Add(new ReservedStorageChange(c.ReservedStorage, _runner));
                 else if (c.OptionalFeature != null) list.Add(new OptionalFeatureChange(c.OptionalFeature, _runner));
+                else if (c.Feature != null) list.Add(new FeatureChange(c.Feature, _reg, Features));
                 else if (c.StartupItem != null) list.Add(new StartupItemChange(c.StartupItem, Startup));
                 else if (c.PnpDevice != null) list.AddRange(ExpandPnpDevice(c.PnpDevice));
                 else if (c.TcpipInterface != null) list.AddRange(Interfaces().Select(g => new RegistryChange(new RegistrySpec

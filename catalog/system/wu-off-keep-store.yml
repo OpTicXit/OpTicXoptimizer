@@ -1,6 +1,6 @@
 id: wu-off-keep-store
 group: wu-off-keep-store
-since: "0.9.11"
+since: "0.9.12"
 category: system
 profiles: []
 risk: high

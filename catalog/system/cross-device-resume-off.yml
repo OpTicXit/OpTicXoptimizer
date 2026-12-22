@@ -1,6 +1,6 @@
 id: cross-device-resume-off
 group: cross-device-resume-off
-since: "0.9.11"
+since: "0.9.12"
 category: system
 profiles: []
 risk: low

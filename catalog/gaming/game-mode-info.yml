@@ -1,0 +1,14 @@
+id: game-mode-info
+group: game-mode-info
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Modo Juego", en: "Game Mode" }
+does:     { es: "Mientras juegas, Windows deja los drivers y las actualizaciones para después y da preferencia al juego. Viene activado: compruébalo en Configuración, Juegos, Modo de juego.", en: "While you play, Windows leaves drivers and updates for later and favors the game. It comes on: check it in Settings, Gaming, Game Mode." }
+benefit:  { es: "FPS más estables si tienes otras cosas abiertas.", en: "Steadier FPS if you have other things open." }
+tradeoff: { es: "En algún PC da tirones al grabar o emitir. Para ese caso está la opción de desactivarlo en el Catálogo.", en: "On some PCs it causes stutter when recording or streaming. For that case the Catalog has the option to turn it off." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://support.xbox.com/help/games-apps/game-setup-and-play/use-game-mode-gaming-on-pc"]

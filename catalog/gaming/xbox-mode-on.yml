@@ -1,0 +1,16 @@
+id: xbox-mode-on
+group: xbox-mode-on
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 26100 }
+name:     { es: "Modo Xbox", en: "Xbox mode" }
+does:     { es: "Pone la app Xbox como pantalla principal de juego, a pantalla completa y pensada para mando. Es la opción Modo Xbox de Configuración, Juegos. Se entra con Win + F11.", en: "Sets the Xbox app as the main gaming screen, full screen and made for a controller. It is the Xbox mode option in Settings, Gaming. Press Win + F11 to enter." }
+benefit:  { es: "Todos tus juegos en una pantalla que se maneja con el mando. Mientras estás dentro, Windows carga menos cosas del escritorio.", en: "All your games on a screen you drive with a controller. While you are in it, Windows loads fewer desktop things." }
+tradeoff: { es: "Necesita la app Xbox y solo está en algunos países: en el resto no hace nada.", en: "It needs the Xbox app and is only in some countries: elsewhere it does nothing." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\GamingConfiguration', name: GamingHomeApp, kind: string, applied: 'Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App', default: '<absent>' }
+evidence: { status: pending, notes: "El nombre y el valor están en SettingsHandlers_Gaming.dll de 26300.10251." }
+sources: ["https://www.elevenforum.com/t/enable-or-disable-xbox-mode-in-windows-11.42303/","https://blogs.windows.com/windowsexperience/2026/12/09/windows-pc-gaming-in-2026-more-playing-less-waiting/"]

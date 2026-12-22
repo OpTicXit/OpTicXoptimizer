@@ -1,0 +1,16 @@
+id: intel-vmin-info
+group: intel-vmin-info
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 22000 }
+conditions: [cpu-intel]
+cpu: { fits: 'i[579]-1[34]\d{3}(K|KF|KS|F)?( |$)' }
+name:     { es: "Intel de 13.ª y 14.ª: evitar cuelgues", en: "Intel 13th and 14th gen: avoid crashes" }
+does:     { es: "Los procesadores de sobremesa de 13.ª y 14.ª generación podían desgastarse y dar cuelgues. Actualiza la BIOS de tu placa a una versión con el microcódigo 0x12F o posterior y usa los ajustes predeterminados de Intel.", en: "13th and 14th generation desktop processors could wear out and crash. Update your board's BIOS to a version with microcode 0x12F or later and use the Intel default settings." }
+benefit:  { es: "Evita cuelgues en juegos y un desgaste que no tiene arreglo. Según Intel, no resta rendimiento.", en: "It avoids crashes in games and wear that cannot be repaired. Intel says it costs no performance." }
+tradeoff: { es: "No repara un procesador ya dañado. Los de portátil no tienen este problema, según Intel.", en: "It does not repair a processor that is already damaged. Laptop ones do not have this problem, according to Intel." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://www.tomshardware.com/pc-components/cpus/raptor-lake-instability-saga-continues-as-intel-releases-0x12f-update-to-fix-vmin-instability"]

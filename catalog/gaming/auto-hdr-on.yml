@@ -1,0 +1,16 @@
+id: auto-hdr-on
+group: auto-hdr-on
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 22000 }
+name:     { es: "HDR automático en los juegos", en: "Auto HDR in games" }
+does:     { es: "Da colores y brillo HDR a juegos DirectX 11 y 12 que no lo traen. Es el mismo interruptor de Configuración, Pantalla, HDR. Se nota al volver a abrir el juego.", en: "Gives HDR colors and brightness to DirectX 11 and 12 games that do not have it. It is the same switch as in Settings, Display, HDR. You notice it when you open the game again." }
+benefit:  { es: "Mejor imagen en una pantalla HDR.", en: "Better image on an HDR screen." }
+tradeoff: { es: "No sube los FPS y puede costar alguno. Sin pantalla HDR, o con HDR apagado en Windows, no hace nada.", en: "It does not raise FPS and may cost a few. Without an HDR screen, or with HDR off in Windows, it does nothing." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\DirectX\UserGpuPreferences', name: DirectXUserGlobalSettings, part: AutoHDREnable, kind: string, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "El nombre está en directxdatabasehelper.dll de 26300.10251." }
+sources: ["https://support.microsoft.com/en-us/windows/hardware/display-graphics/use-auto-hdr-for-better-gaming-in-windows"]

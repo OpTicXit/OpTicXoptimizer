@@ -45,7 +45,7 @@ public class ScreenshotRender
         var dead = new List<string>(); tried = 0;
         var dir = Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName());
         var loc = new Localizer(Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("es-ES")) { Resource = k => app.TryFindResource(k) as string };
-        var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); FakeTools(c, dir); c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30); c.Firmware = new FakeFirmware(); c.BiosContent = OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(RepoRoot(), "catalog-notes", "bios.yml")); return c; }, loc,
+        var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); FakeTools(c, dir); c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30) { Revision = 4000, CpuName = "12th Gen Intel(R) Core(TM) i5-12450H", HybridCpu = true }; c.Firmware = new FakeFirmware(); c.BiosContent = OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(RepoRoot(), "catalog-notes", "bios.yml")); return c; }, loc,
             liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(new OpTicX.Engine.Tests.Fakes.FakeCounters(), () => new List<OpTicX.Engine.SystemAccess.DriveUsage>(), (_, a) => new MemoryStream(), new FakeSensors())) { NetworkReader = new FakeNet() };
         var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0, Width = 1300, Height = 640 };
         w.Show(); Wait(200);
@@ -108,7 +108,7 @@ public class ScreenshotRender
             var loc = new Localizer(Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo(en ? "en-US" : "es-ES"));
             loc.Resource = k => app.TryFindResource(k) as string;
             var counters = new OpTicX.Engine.Tests.Fakes.FakeCounters(); var sensors = new FakeSensors(); System.Action liveTick = null;
-            var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); FakeTools(c, dir); c.WindowsSize = new OpTicX.Engine.Tools.WindowsSize(new Quiet(), () => false, () => 50L << 30); if (en) c.Services = new FakeServices { En = true }; c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30); c.Firmware = new FakeFirmware(); c.BiosContent = OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(RepoRoot(), "catalog-notes", "bios.yml")); return c; }, loc,
+            var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); FakeTools(c, dir); c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, true, new System.Collections.Generic.List<string> { "nvidia" }); c.WindowsSize = new OpTicX.Engine.Tools.WindowsSize(new Quiet(), () => false, () => 50L << 30); if (en) c.Services = new FakeServices { En = true }; c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30) { Revision = 4000, CpuName = "12th Gen Intel(R) Core(TM) i5-12450H", HybridCpu = true }; c.Firmware = new FakeFirmware(); c.BiosContent = OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(RepoRoot(), "catalog-notes", "bios.yml")); return c; }, loc,
                 confirm: _ => sayYes, liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(counters, () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => { liveTick = a; return new MemoryStream(); }, sensors), userName: en ? "User" : "Usuario");
             vm.Settings.UserFolder = @"C:\Users\Usuario\AppData\Local\OpTicXoptimizer"; // neutral, never the real user path
             var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
@@ -159,8 +159,10 @@ public class ScreenshotRender
             if (vm.CurrentContent is MouseTestViewModel m) { m.ShowCheck = true; m.ButtonDown("Left", 0); m.WheelMoved(120); Wait(600); Shot("raton-chequeo"); m.ShowCheck = false; }
             File.WriteAllLines(Path.Combine(Path.GetTempPath(), "opticx-obs-shot", "live.txt"), new[] { "stream", "+delivery-optimization-off", "+gamedvr-off", "-discord-low-priority" });
             foreach (var kv in new Dictionary<Page, string> { { Page.Privacy, "privacidad" }, { Page.Services, "servicios" }, { Page.Debloat, "debloat" }, { Page.Programs, "programas" }, { Page.Cleanup, "limpieza" },
-                { Page.Repairs, "arreglos" }, { Page.Graphics, "grafica" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Fps, "medidor-fps" }, { Page.Streaming, "grabar-y-emitir" }, { Page.Latency, "latencia" }, { Page.Interrupts, "interrupciones" }, { Page.UsbRate, "hz-usb" }, { Page.Disks, "discos" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
-            { vm.Navigate.Execute(kv.Key); Wait(900); Shot(kv.Value); } }
+                { Page.Repairs, "arreglos" }, { Page.Graphics, "grafica" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Fps, "medidor-fps" }, { Page.Streaming, "grabar-y-emitir" }, { Page.Latency, "latencia" }, { Page.Interrupts, "interrupciones" }, { Page.UsbRate, "hz-usb" }, { Page.Disks, "discos" }, { Page.Featured, "windows-featured" }, { Page.Info, "tarjetas-informativas" }, { Page.IntelApo, "intel-apo" }, { Page.NvidiaProfiles, "perfiles-nvidia" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
+            { vm.Navigate.Execute(kv.Key); Wait(900); Shot(kv.Value); }
+            { vm.Navigate.Execute(Page.NvidiaProfiles); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToEnd(); Wait(700); Shot("perfiles-nvidia-abajo"); }
+            { vm.Navigate.Execute(Page.Info); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToVerticalOffset(760); Wait(700); Shot("tarjetas-informativas-abajo"); } }
             if (Runs("3"))
             {
             { vm.Navigate.Execute(Page.Programs); var pg = (ToolPageViewModel)vm.CurrentContent; pg.SetFilter.Execute("installed"); Wait(900); Shot("programas-instalados");
@@ -172,7 +174,7 @@ public class ScreenshotRender
             vm.Navigate.Execute(Page.Streaming); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 400) sv.ScrollToEnd();
             Wait(600); Shot("grabar-y-emitir-abajo");
             vm.Navigate.Execute(Page.Overclock); Wait(900); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 400) sv.ScrollToVerticalOffset(350); Wait(500); Shot("overclock-grafica");
-            vm.Navigate.Execute(Page.Catalog); vm.Catalog.Filter = CatalogFilter.Guides; Wait(700); Shot("guias-y-avisos"); vm.Catalog.Filter = CatalogFilter.All;
+            vm.Navigate.Execute(Page.Catalog);
             vm.NetworkReader = new FakeNet();
             vm.Navigate.Execute(Page.Network); Wait(900); Shot("red");
             vm.Navigate.Execute(Page.Monitor); Wait(300);
@@ -226,11 +228,12 @@ public class ScreenshotRender
         }
     }
     class Quiet : OpTicX.Engine.SystemAccess.ICommandRunner { public OpTicX.Engine.SystemAccess.CommandResult Run(string exe, string args) => new OpTicX.Engine.SystemAccess.CommandResult { Output = "" }; }
-    class Still : OpTicX.Engine.Changes.IChange
+    class Still : OpTicX.Engine.Changes.IChange, OpTicX.Engine.Changes.IFromWindows
     {
+        public bool FromWindows => Id == "low-latency-shell-on" || Id == "explorer-fast-start-on";
         public bool On; public string Id;
         public string Key => "still:" + Id; public OpTicX.Engine.Changes.Scope Scope => OpTicX.Engine.Changes.Scope.User; public string AppliedValue => "1"; public string DefaultValue => "0";
-        public bool TargetExists() => true; public string ReadCurrent() => On ? "1" : "0"; public void Write(string value) { }
+        public bool TargetExists() => Id != "low-latency-apps-on"; public string ReadCurrent() => On || FromWindows ? "1" : "0"; public void Write(string value) { }
     }
     class FakeServices : OpTicX.Engine.Tools.IServiceList
     {
@@ -251,8 +254,10 @@ public class ScreenshotRender
 
     static OpTicX.Engine.Tests.UsbPc UsbSample;
     static bool sayYes;
+    class FakeApo : OpTicX.Engine.Hardware.IApoSource { public OpTicX.Engine.Hardware.ApoState Read() => new OpTicX.Engine.Hardware.ApoState { Framework = true, FastCores = 4 }; }
     internal static void FakeTools(OpTicX.Engine.Engine.CliContext c, string dir)
     {
+        c.Apo = new FakeApo(); c.NvidiaProfile = new OpTicX.Engine.Hardware.NvidiaProfileStore(new OpTicX.Engine.Tests.FakeNvidia(), Path.Combine(dir, "nv.txt"));
         // The real texts over an engine that never touches the PC.
         c.Catalog = OpTicX.Engine.Catalog.CatalogLoader.LoadFromDirectory(Path.Combine(RepoRoot(), "catalog"));
         c.Engine = new OpTicX.Engine.Engine.TweakEngine(new OpTicX.Engine.Backup.BackupStore(Path.Combine(dir, "bm"), Path.Combine(dir, "bu")), t => new List<OpTicX.Engine.Changes.IChange> { new Still { Id = t.Id, On = t.Id.GetHashCode() % 3 == 0 } }, _ => true, _ => { });

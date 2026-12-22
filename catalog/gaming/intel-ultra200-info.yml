@@ -1,0 +1,17 @@
+id: intel-ultra200-info
+group: intel-ultra200-info
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 26100 }
+conditions: [cpu-intel]
+update: { month: "2024-11", build: 26100, revision: 2314 }
+cpu: { fits: 'Ultra [579] 2\d\d(K|KF|F|T)?( |$)' }
+name:     { es: "Intel Core Ultra 200S: arreglo de rendimiento", en: "Intel Core Ultra 200S: performance fix" }
+does:     { es: "Estos procesadores de sobremesa salieron rindiendo menos de lo debido. Se corrige con Windows al día y con la última BIOS de tu placa.", en: "These desktop processors launched running below what they should. It is fixed with Windows up to date and your board's latest BIOS." }
+benefit:  { es: "Recuperas el rendimiento que faltaba en juegos.", en: "You get back the performance that was missing in games." }
+tradeoff: { es: "En pruebas independientes la mejora fue pequeña. Hacen falta las dos cosas: Windows y BIOS.", en: "In independent tests the gain was small. Both are needed: Windows and BIOS." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://www.club386.com/intel-core-ultra-200s-cpus-now-perform-as-intended-with-new-fixes/"]

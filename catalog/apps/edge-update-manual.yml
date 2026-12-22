@@ -1,6 +1,6 @@
 id: edge-update-manual
 group: edge-update-manual
-since: "0.9.11"
+since: "0.9.12"
 category: apps
 profiles: []
 risk: medium

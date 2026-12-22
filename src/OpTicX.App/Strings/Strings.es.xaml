@@ -1032,8 +1032,8 @@
     <sys:String x:Key="News.Never">No volver a mostrar</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.11</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Perfiles que se confirman|La app comprueba cada ajuste, dice cuáles faltan y lo repasa todo después de reiniciar.&#10;new|Compactar Windows|En Limpieza: suele liberar entre 2 y 6 GB y se puede deshacer.&#10;new|Windows Update, Defender y Edge|Opciones nuevas, solo a mano. Cada una dice qué se pierde.&#10;improved|Memoria|Inicio explica cómo frenar los programas que más gastan.&#10;improved|Más rápida|Abre antes y gasta menos mientras está abierta.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.12</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">new|Perfiles NVIDIA|Elige tu gráfica y un modo: latencia, rendimiento o calidad. Un botón guarda el .nip y lo aplica.&#10;new|Windows Featured|Funciones ocultas de Windows que ayudan a los juegos, con vuelta atrás.&#10;new|Intel APO y tarjetas informativas|Una guía para activar APO, y las explicaciones sin interruptor en su propia página.&#10;new|Perfiles que se confirman|La app comprueba cada ajuste y lo repasa todo después de reiniciar.&#10;new|Compactar Windows, Update, Defender y Edge|Opciones nuevas, solo a mano. Cada una dice qué se pierde.&#10;improved|Más rápida|Abre antes y gasta menos mientras está abierta.</sys:String>
     <sys:String x:Key="News.Tag.new">NUEVO</sys:String>
     <sys:String x:Key="News.Tag.improved">MEJORA</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
@@ -1490,10 +1490,131 @@
     <sys:String x:Key="Graphics.Group.intel">Para tu Intel</sys:String>
     <sys:String x:Key="Graphics.Group.common">Para cualquier gráfica</sys:String>
     <sys:String x:Key="Graphics.Group.apps">Programas que usan la gráfica mientras juegas</sys:String>
-    <sys:String x:Key="Graphics.Group.guides">Guías y avisos</sys:String>
-    <sys:String x:Key="Cat.FilterGuides">Guías</sys:String>
     <sys:String x:Key="Discord.Close">Discord está abierto. Ciérralo del todo, también el icono junto al reloj, y prueba otra vez.</sys:String>
     <sys:String x:Key="Help.Graphics">Reúne en un sitio todo lo que toca tu gráfica, según la marca que tengas.|Mira arriba qué gráficas ha detectado. Activa los ajustes de uno en uno y comprueba cada uno con el Medidor de FPS.|Bueno: menos retraso o FPS más estables en tu juego. Malo: parpadeos, cierres o más calor sin ganar nada: desactívalo.|Los ajustes de NVIDIA cambian el driver para todos los juegos; si un juego tiene perfil propio en el Panel de control, manda ese. En AMD solo hay unos pocos y no se han probado en un PC real.</sys:String>
+    <sys:String x:Key="Nav.Featured">Windows Featured</sys:String>
+    <sys:String x:Key="Tool.Featured">Lo que Microsoft ha ido añadiendo a Windows 11 para que abra antes y los juegos vayan mejor. Aquí ves qué tienes ya, qué puedes activar y qué depende de tu PC.</sys:String>
+    <sys:String x:Key="Help.Featured">Reúne las funciones de rendimiento que trae el propio Windows. No instala nada: solo activa lo que ya está dentro.|Mira cada tarjeta. Si pone «Ya la trae activada tu Windows», no tienes que hacer nada. Si tiene interruptor, puedes activarla y reiniciar si lo pide.|Bueno: el menú Inicio, las apps y el Explorador responden antes. Malo: alguna función es tan nueva que Windows puede cambiarla o quitarla en otra versión.|El perfil de baja latencia sube el procesador un momento con cualquier app. Windows no deja elegir para cuáles.</sys:String>
+    <sys:String x:Key="Featured.Group.speed">Abrir antes</sys:String>
+    <sys:String x:Key="Featured.Group.games">Juegos</sys:String>
+    <sys:String x:Key="Featured.Included">Tu Windows ya lo trae. No hay nada que activar.</sys:String>
+    <sys:String x:Key="Featured.Group.system">Energía y disco</sys:String>
+    <sys:String x:Key="Featured.FromWindows">Ya la trae activada tu Windows. No hay nada que cambiar.</sys:String>
+    <sys:String x:Key="Why.update">Necesitas la actualización de Windows de {0} o posterior. Tienes la {1}.</sys:String>
+    <sys:String x:Key="Featured.OpenUpdate">Abrir Windows Update</sys:String>
+    <sys:String x:Key="Why.feature">Tu Windows no tiene este interruptor: o aún no ha llegado, o ya va incluido sin él</sys:String>
+    <sys:String x:Key="Nav.Info">Tarjetas informativas</sys:String>
+    <sys:String x:Key="Info.Title">Tarjetas informativas de optimización</sys:String>
+    <sys:String x:Key="Tool.Info">Consejos y explicaciones para leer. Estas tarjetas no llevan interruptor porque OpTicX no puede activarlas: dependen de una actualización, de tu procesador, de un juego o de otro programa.</sys:String>
+    <sys:String x:Key="Help.Info">Reúne todo lo que la app te explica pero no puede activar por ti.|Pulsa «Más información» para ver qué ganas y qué pierdes. Si depende de una actualización o de tu procesador, la tarjeta te dice si ya lo tienes o si es compatible.|Bueno: sabes qué mirar en la BIOS, en Windows o en el juego. Malo: hay que hacerlo a mano.|Solo salen las tarjetas de tu marca de procesador y de gráfica. Todo lo que sí se puede activar está en el Catálogo.</sys:String>
+    <sys:String x:Key="Info.Group.updates">Llegan con las actualizaciones de Windows</sys:String>
+    <sys:String x:Key="Info.Group.processor">Tu procesador</sys:String>
+    <sys:String x:Key="Info.Group.graphics">Tu gráfica y tu pantalla</sys:String>
+    <sys:String x:Key="Info.Group.games">Funciones de los juegos</sys:String>
+    <sys:String x:Key="Info.Group.programs">Programas</sys:String>
+    <sys:String x:Key="Info.Group.avoid">Qué no tocar y mitos</sys:String>
+    <sys:String x:Key="Info.Open">Ver tarjetas informativas</sys:String>
+    <sys:String x:Key="Info.Cpu.Yes">Tu procesador ({0}) es compatible.</sys:String>
+    <sys:String x:Key="Info.Cpu.Limited">Tu procesador ({0}) tiene soporte limitado: puede que no funcione.</sys:String>
+    <sys:String x:Key="Info.Cpu.No">No es para tu procesador ({0}).</sys:String>
+    <sys:String x:Key="Why.cpu-intel">Solo para procesadores Intel</sys:String>
+    <sys:String x:Key="Why.cpu-amd">Solo para procesadores AMD</sys:String>
+    <sys:String x:Key="Nav.IntelApo">Intel APO</sys:String>
+    <sys:String x:Key="Tool.IntelApo">Activa la optimización por juego de Intel paso a paso. OpTicX mira qué tienes ya y te lleva a lo que falta. Intel solo deja encenderla desde su propia app.</sys:String>
+    <sys:String x:Key="Help.IntelApo">Reparte los juegos de la lista de Intel entre los núcleos como mejor les va.|Sigue los pasos de arriba abajo y pulsa «Actualizar» después de cada uno.|Bueno: más FPS en los juegos compatibles. Malo: en los demás no cambia nada, y con soporte limitado algún juego puede ir peor.|Si algo va mal, apágalo en la app de Intel: todo vuelve a como estaba.</sys:String>
+    <sys:String x:Key="Apo.Setup">Activar paso a paso</sys:String>
+    <sys:String x:Key="Apo.Intel">Requisitos de Intel</sys:String>
+    <sys:String x:Key="Apo.Reading">Mirando qué tienes instalado…</sys:String>
+    <sys:String x:Key="Apo.Cpu.Yes">Compatible</sys:String>
+    <sys:String x:Key="Apo.Cpu.Limited">Soporte limitado</sys:String>
+    <sys:String x:Key="Apo.Cpu.Yes.Note">Intel ha comprobado APO en tu procesador.</sys:String>
+    <sys:String x:Key="Apo.Cpu.Limited.Note">Intel no ha comprobado APO en tu procesador. Solo funciona con el «Modo avanzado» encendido, y algún juego puede ir peor.</sys:String>
+    <sys:String x:Key="Apo.Cpu.Few">Tu procesador tiene {0} núcleos rápidos. Intel avisa de que algunos con menos de 6 no funcionan ni con el modo avanzado.</sys:String>
+    <sys:String x:Key="Apo.Steps">Pasos</sys:String>
+    <sys:String x:Key="Apo.Found">Detectado</sys:String>
+    <sys:String x:Key="Apo.NotFound">No detectado</sys:String>
+    <sys:String x:Key="Apo.Installed">Instalado</sys:String>
+    <sys:String x:Key="Apo.Old">Versión antigua</sys:String>
+    <sys:String x:Key="Apo.Unsure">Sin comprobar</sys:String>
+    <sys:String x:Key="Apo.InApp">En la app de Intel</sys:String>
+    <sys:String x:Key="Apo.Version">Versión {0}</sys:String>
+    <sys:String x:Key="Apo.OpenDownload">Abrir la descarga</sys:String>
+    <sys:String x:Key="Apo.OpenApp">Abrir la app</sys:String>
+    <sys:String x:Key="Apo.Bios">1. Activar Intel DTT en la BIOS</sys:String>
+    <sys:String x:Key="Apo.Bios.On">Windows ve Intel DTT, así que la BIOS lo tiene activado.</sys:String>
+    <sys:String x:Key="Apo.Bios.Framework">Windows ve la base de Intel (IPF), pero no DTT. Prueba primero con el driver. Si sigue sin salir, busca en la BIOS «Intel Dynamic Tuning» o «DTT» y actívalo. Algunos equipos no traen esa opción.</sys:String>
+    <sys:String x:Key="Apo.Bios.Off">Busca en la BIOS «Intel Dynamic Tuning», «DTT» o «IPF» y actívalo. Si no sale, actualiza la BIOS. Algunos equipos no traen esa opción.</sys:String>
+    <sys:String x:Key="Apo.Driver">2. Driver Intel Dynamic Tuning (DTT)</sys:String>
+    <sys:String x:Key="Apo.Driver.Ready">Tienes la versión que pide el modo avanzado, o una más nueva.</sys:String>
+    <sys:String x:Key="Apo.Driver.Package">Se abre la página de Intel. Descarga Intel Platform Performance Package: trae el driver y la app juntos. Después reinicia.</sys:String>
+    <sys:String x:Key="Apo.Driver.Maker">Intel pide usar el driver del fabricante de tu placa o portátil{0}. Mira en su página de soporte, o en Windows Update, dentro de «Actualizaciones opcionales». Hace falta la versión 9.0.11405 o posterior.</sys:String>
+    <sys:String x:Key="Apo.App.On">La app de Intel ya está en tu PC.</sys:String>
+    <sys:String x:Key="Apo.App.Package">Viene con el paquete del paso anterior. También puedes descargarla suelta de Intel.</sys:String>
+    <sys:String x:Key="Apo.App.Get">Se abre la página de Intel. Descarga la app e instálala después del driver.</sys:String>
+    <sys:String x:Key="Apo.On">4. Encender la optimización</sys:String>
+    <sys:String x:Key="Apo.On.Note">Abre la app y enciende la optimización, para todos los juegos o solo para los que elijas.</sys:String>
+    <sys:String x:Key="Apo.On.Limited">Abre la app, enciende «Advanced Mode» y elige los juegos. Compara los FPS antes y después: si un juego va peor, apágalo en ese juego.</sys:String>
+    <sys:String x:Key="Apo.Binary.Note">En la app, enciende «Advanced Mode» y activa la herramienta en cada juego compatible. Pide reiniciar.</sys:String>
+    <sys:String x:Key="Nav.NvidiaProfiles" xml:space="preserve">Perfiles NVIDIA</sys:String>
+    <sys:String x:Key="Tool.NvidiaProfiles" xml:space="preserve">Elige tu gráfica y lo que más te importa. OpTicX guarda el perfil .nip y lo pone en el driver: no hace falta NVIDIA Profile Inspector.</sys:String>
+    <sys:String x:Key="Help.NvidiaProfiles" xml:space="preserve">Ajusta el driver de NVIDIA para tu gráfica con un clic.|Elige serie, gráfica y modo, y pulsa «Descargar y aplicar». Reinicia el juego después.|Bueno: cada modo toca todo lo que el driver permite. Malo: los ajustes propios de un juego mandan sobre estos.|Con «Quitar el perfil» vuelve lo que tenías antes.</sys:String>
+    <sys:String x:Key="Nip.Apply" xml:space="preserve">Descargar y aplicar el perfil .nip seleccionado</sys:String>
+    <sys:String x:Key="Nip.Save" xml:space="preserve">Solo descargar el .nip</sys:String>
+    <sys:String x:Key="Nip.Folder" xml:space="preserve">Abrir la carpeta</sys:String>
+    <sys:String x:Key="Nip.Undo" xml:space="preserve">Quitar el perfil</sys:String>
+    <sys:String x:Key="Nip.Laptop" xml:space="preserve">portátil</sys:String>
+    <sys:String x:Key="Nip.Mode.latency" xml:space="preserve">Baja latencia</sys:String>
+    <sys:String x:Key="Nip.Mode.performance" xml:space="preserve">Alto rendimiento</sys:String>
+    <sys:String x:Key="Nip.Mode.quality" xml:space="preserve">Calidad máxima</sys:String>
+    <sys:String x:Key="Nip.Mode.latency.Note" xml:space="preserve">El juego responde antes a tus manos. La imagen casi no cambia.</sys:String>
+    <sys:String x:Key="Nip.Mode.performance.Note" xml:space="preserve">Exprime la gráfica al máximo: todo lo que da FPS, aunque la imagen empeore y se caliente más.</sys:String>
+    <sys:String x:Key="Nip.Mode.quality.Note" xml:space="preserve">La mejor imagen que tu gráfica puede mover con soltura. Da menos FPS.</sys:String>
+    <sys:String x:Key="Nip.NoCard" xml:space="preserve">No se ha encontrado ninguna gráfica NVIDIA</sys:String>
+    <sys:String x:Key="Nip.Mine" xml:space="preserve">Es la gráfica de este PC.</sys:String>
+    <sys:String x:Key="Nip.Unlisted" xml:space="preserve">No está en la lista. Elige la más parecida.</sys:String>
+    <sys:String x:Key="Nip.None" xml:space="preserve">Sin perfil</sys:String>
+    <sys:String x:Key="Nip.Using" xml:space="preserve">En uso: {0}, {1}</sys:String>
+    <sys:String x:Key="Nip.Changed" xml:space="preserve">{0}, {1}: cambiado después</sys:String>
+    <sys:String x:Key="Nip.Refused" xml:space="preserve">Tu driver no admite {0} de los ajustes. Los demás están puestos.</sys:String>
+    <sys:String x:Key="Nip.Choose" xml:space="preserve">Elige el perfil</sys:String>
+    <sys:String x:Key="Nip.What" xml:space="preserve">Qué hace este perfil</sys:String>
+    <sys:String x:Key="Nip.Series.rtx" xml:space="preserve">RTX serie {0}</sys:String>
+    <sys:String x:Key="Nip.Series.gtx" xml:space="preserve">GTX serie {0}</sys:String>
+    <sys:String x:Key="Nip.Series.mx" xml:space="preserve">MX (portátiles)</sys:String>
+    <sys:String x:Key="Nip.Pick.series" xml:space="preserve">Serie</sys:String>
+    <sys:String x:Key="Nip.Pick.series.Note" xml:space="preserve">La familia de tu gráfica.</sys:String>
+    <sys:String x:Key="Nip.Pick.card" xml:space="preserve">Gráfica</sys:String>
+    <sys:String x:Key="Nip.Pick.card.Note" xml:space="preserve">Portátil y sobremesa van por separado: no aguantan lo mismo.</sys:String>
+    <sys:String x:Key="Nip.Pick.mode" xml:space="preserve">Modo</sys:String>
+    <sys:String x:Key="Nip.NotMine" xml:space="preserve">Tu gráfica es la {0}. Este perfil está hecho para otra.</sys:String>
+    <sys:String x:Key="Nip.Heat" xml:space="preserve">En un portátil da más calor. Si la gráfica se calienta demasiado, baja sola y pierdes FPS.</sys:String>
+    <sys:String x:Key="Nip.Saved" xml:space="preserve">Guardado en {0}</sys:String>
+    <sys:String x:Key="Nip.NoDriver" xml:space="preserve">El driver de NVIDIA no responde. No se ha cambiado nada.</sys:String>
+    <sys:String x:Key="Nip.Confirm" xml:space="preserve">Se aplicará a todos los juegos: {0}, {1}.&#10;&#10;OpTicX guarda antes lo que tienes ahora, para poder volver atrás.</sys:String>
+    <sys:String x:Key="Nip.Done" xml:space="preserve">Perfil aplicado. Reinicia el juego para notarlo. Archivo: {0}</sys:String>
+    <sys:String x:Key="Nip.Undone" xml:space="preserve">Perfil quitado. El driver está como antes.</sys:String>
+    <sys:String x:Key="Nip.L.power" xml:space="preserve">Potencia al máximo mientras juegas</sys:String>
+    <sys:String x:Key="Nip.L.powerAuto" xml:space="preserve">Potencia normal: menos calor y ruido</sys:String>
+    <sys:String x:Key="Nip.L.queue1" xml:space="preserve">Solo un fotograma en espera, para responder antes</sys:String>
+    <sys:String x:Key="Nip.L.queue0" xml:space="preserve">El juego decide los fotogramas en espera: es lo que da más FPS</sys:String>
+    <sys:String x:Key="Nip.L.vsyncOff" xml:space="preserve">Sincronización vertical apagada: menos retraso, con posibles cortes en la imagen</sys:String>
+    <sys:String x:Key="Nip.L.vsyncGame" xml:space="preserve">Sincronización vertical según el juego</sys:String>
+    <sys:String x:Key="Nip.L.free" xml:space="preserve">Sin límite de FPS y con los Hz más altos de tu pantalla</sys:String>
+    <sys:String x:Key="Nip.L.texFast" xml:space="preserve">Texturas y filtros al mínimo: más FPS y suelos lejanos borrosos</sys:String>
+    <sys:String x:Key="Nip.L.texMid" xml:space="preserve">Texturas en modo rendimiento, sin apenas pérdida</sys:String>
+    <sys:String x:Key="Nip.L.tex16" xml:space="preserve">Texturas en alta calidad y filtro x16</sys:String>
+    <sys:String x:Key="Nip.L.tex8" xml:space="preserve">Texturas en alta calidad y filtro x8</sys:String>
+    <sys:String x:Key="Nip.L.shade" xml:space="preserve">Sombras de contacto más realistas en juegos compatibles</sys:String>
+    <sys:String x:Key="Nip.L.aa4" xml:space="preserve">Bordes de vallas y hojas suavizados x4, en juegos con MSAA</sys:String>
+    <sys:String x:Key="Nip.L.aa2" xml:space="preserve">Bordes de vallas y hojas suavizados x2, en juegos con MSAA</sys:String>
+    <sys:String x:Key="Nip.L.mfaa" xml:space="preserve">Suavizado MFAA, más barato, en juegos con MSAA</sys:String>
+    <sys:String x:Key="Nip.L.dlssK" xml:space="preserve">DLSS con el modelo K, el que NVIDIA aconseja para este uso</sys:String>
+    <sys:String x:Key="Nip.L.dlssM" xml:space="preserve">DLSS con el modelo M, pensado para el modo Rendimiento</sys:String>
+    <sys:String x:Key="Nip.L.dlssFast" xml:space="preserve">DLSS siempre en modo Rendimiento: muchos más FPS e imagen algo menos nítida</sys:String>
+    <sys:String x:Key="Nip.L.rays" xml:space="preserve">Luces de trazado de rayos más limpias con DLSS</sys:String>
+    <sys:String x:Key="Nip.L.frames" xml:space="preserve">Generación de fotogramas con la versión más nueva, si la enciendes en el juego</sys:String>
+    <sys:String x:Key="Nip.L.frames4" xml:space="preserve">Generación de fotogramas x4, si la enciendes en el juego</sys:String>
+    <sys:String x:Key="Nip.L.cache" xml:space="preserve">Caché de sombreadores sin límite: menos tirones</sys:String>
     <sys:String x:Key="Nav.Disks">Discos</sys:String>
     <sys:String x:Key="Tool.Disks">Detecta tus discos, su salud y su velocidad, y reúne las opciones que mejor les van según sean HDD, SSD o NVMe.</sys:String>
     <sys:String x:Key="Help.Disks">Muestra cada disco del PC: si es HDD, SSD SATA, NVMe o USB, su salud y su velocidad real.|Pulsa «Probar velocidad» antes y después de un cambio para ver si mejora. «Optimizar» desfragmenta un HDD o hace TRIM a un SSD.|Bueno: más MB/s, sobre todo en lectura aleatoria, que es lo que hace que Windows y los juegos abran rápido. Malo: si la salud avisa de fallos, haz copia de tus datos antes de nada.|Un M.2 no es un tipo de disco sino una ranura: un SSD M.2 aparece como NVMe o como SSD SATA según lo que sea por dentro. Ninguna opción hace que un HDD rinda como un SSD.</sys:String>

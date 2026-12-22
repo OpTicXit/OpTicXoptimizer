@@ -148,6 +148,31 @@ public class CatalogViewModelTests : IDisposable
         Assert.Equal("Why.missing", new TweakRowViewModel(d, ctx, loc, runner).ReasonLine);
     }
 
+    [Theory, InlineData(4000, "agosto de 2026|26100.4000", true), InlineData(9168, "Why.feature", false), InlineData(0, "Why.feature", false)]
+    public void FeatureNotHere_NamesTheUpdateThatBringsIt(int revision, string text, bool button)
+    {
+        loc.Resource = k => k == "Why.update" ? "{0}|{1}" : k; loc.Language = "es";
+        var d = Def("a", "A", "A"); d.Changes = new List<ChangeSpec> { new ChangeSpec { Feature = new FeatureSpec { Id = 1, Update = "2026-08", Revision = 9168 } } };
+        compatible["a"] = false;
+        var ctx = Ctx(d); ctx.System = new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>()) { Revision = revision };
+        var row = new TweakRowViewModel(d, ctx, loc, runner);
+        Assert.Equal(text, row.ReasonLine); Assert.Equal(button, row.NeedsUpdate);
+    }
+
+    [Theory, InlineData(26300, 10251, "Featured.Included", false), InlineData(26100, 4000, "octubre de 2026|26100.4000", true), InlineData(26100, 0, "", false)]
+    public void InfoOfAnUpdate_SaysWhetherThisWindowsHasIt(int build, int revision, string text, bool button)
+    {
+        loc.Resource = k => k == "Why.update" ? "{0}|{1}" : k; loc.Language = "es";
+        var d = Def("a", "A", "A"); d.Type = "info"; d.Changes = null; d.Update = new UpdateSpec { Month = "2026-10", Build = 26100, Revision = 9711 };
+        var ctx = Ctx(d); ctx.System = new OpTicX.Engine.SystemAccess.SystemInfo(build, false, new List<string>()) { Revision = revision };
+        var row = new TweakRowViewModel(d, ctx, loc, runner);
+        Assert.Equal(text, row.ReasonLine); Assert.Equal(button, row.NeedsUpdate);
+    }
+
+    [Theory, InlineData(22631, 4000, false), InlineData(22631, 4112, true), InlineData(26100, 863, true), InlineData(22000, 9000, false)]
+    public void HasUpdate_ComparesWithinTheSameFamily(int build, int revision, bool has) =>
+        Assert.Equal(has, new OpTicX.Engine.SystemAccess.SystemInfo(build, false, new List<string>()) { Revision = revision }.HasUpdate(22621, 4112));
+
     // "Se omite" already says why; the reason line must not show the Windows build range.
     [Fact]
     public void TamperSkipped_ReasonLineIsVisibleText_OtherRowsHaveNone()

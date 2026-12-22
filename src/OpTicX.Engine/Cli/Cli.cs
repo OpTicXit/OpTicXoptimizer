@@ -37,6 +37,8 @@ namespace OpTicX.Engine.Engine
         public IDisplayModes Displays;
         public OverclockContent OverclockContent;
         public global::OpTicX.Engine.Hardware.IFirmwareSource Firmware;
+        public global::OpTicX.Engine.Hardware.NvidiaProfileStore NvidiaProfile;
+        public global::OpTicX.Engine.Hardware.IApoSource Apo; // null = read this PC
         public global::OpTicX.Engine.Hardware.BiosContent BiosContent;
         public MacmClient Macm;
         public GpuStepper GpuStepper;
@@ -104,9 +106,10 @@ namespace OpTicX.Engine.Engine
             var log = new FileLog(DefaultLogFile, SecureDataDirectory.Ensure).Write;
             var registry = new WindowsRegistry();
             var commands = new BatchRunner(new ProcessRunner()) { Direct = true };
+            var nvidia = new NvidiaDriver();
             var factory = new ChangeFactory(registry, commands, new ComTaskScheduler(), new TrustedInstallerRunner())
             {
-                Nvidia = new NvidiaDriver(), DiscordFile = DiscordSettingChange.DefaultFile, DiscordRunning = () => Running("Discord"),
+                Nvidia = nvidia, Features = new WindowsFeatureStore(), DiscordFile = DiscordSettingChange.DefaultFile, DiscordRunning = () => Running("Discord"),
                 DisplayHz = () => new WindowsDisplayModes().List().Select(d => d.Hz).DefaultIfEmpty(0).Max(),
                 Startup = new OpTicX.Engine.Tools.WindowsStartupItems(),
             };
@@ -123,6 +126,7 @@ namespace OpTicX.Engine.Engine
                 CreateRestorePoint = RestorePoint.TryCreate,
                 ProfileFile = Path.Combine(dir, "profile.txt"),
                 TunedFile = Path.Combine(dir, "tuned-power.txt"),
+                NvidiaProfile = new global::OpTicX.Engine.Hardware.NvidiaProfileStore(nvidia, Path.Combine(dir, "nvidia-profile.txt"), SecureDataDirectory.Ensure),
                 SessionFile = DefaultSessionFile,
                 BootGuardFile = DefaultBootGuardFile,
                 DesktopDir = Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
@@ -360,8 +364,17 @@ namespace OpTicX.Engine.Engine
                         }
                         catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); }
                     }
+                    // The NVIDIA profile went over the options below: off first. A second look after them catches what one of them put back.
+                    void NvidiaProfile(bool last)
+                    {
+                        if (ctx.NvidiaProfile == null) return;
+                        try { ctx.NvidiaProfile.Undo(); if (last) ctx.NvidiaProfile.Forget(); }
+                        catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR nvidia-profile: " + e.Message); }
+                    }
+                    NvidiaProfile(false);
                     // Only functions with a saved original: never touches what OpTicX did not change.
                     revertRc = Math.Max(revertRc, ForEach(ctx, output, t => true, t => { if (ctx.Engine.HasOriginals(t)) ctx.Engine.RevertSaved(t); }));
+                    NvidiaProfile(true);
                     foreach (var key in ctx.Engine.SavedKeys(Scope.User, OpTicX.Engine.Tools.GameGpu.KeyPrefix))
                         try { var g = OpTicX.Engine.Tools.GameGpu.FromKey(key, ctx.Registry); if (g != null) ctx.Engine.RevertValue(g, "revert-all"); }
                         catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); }

@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -11,7 +12,7 @@ namespace OpTicX.App.ViewModels
 {
     public enum RowStatus { Applied, NotApplied, Partial, RevertedByWindows, NotCompatible, Error }
 
-    public class TweakReading { public RowStatus Status; public string Error; }
+    public class TweakReading { public RowStatus Status; public string Error; public bool FromWindows; }
 
     public class TweakRowViewModel : ObservableObject
     {
@@ -33,6 +34,7 @@ namespace OpTicX.App.ViewModels
             Toggle = toggle; Revert = revert; RestoreDefaults = restore;
             runner.PropertyChanged += (s, e) => { toggle.RaiseCanExecuteChanged(); revert.RaiseCanExecuteChanged(); restore.RaiseCanExecuteChanged(); };
             OpenSource = new RelayCommand(_ => OpenFirstSource(), _ => tweak.Sources != null && tweak.Sources.Count > 0);
+            OpenUpdate = new RelayCommand(_ => Open("ms-settings:windowsupdate"));
             loc.LanguageChanged += (s, e) => { Raise(nameof(Name)); Raise(nameof(Does)); Raise(nameof(Tradeoff)); Raise(nameof(Benefit)); Raise(nameof(ProfilesText)); Raise(nameof(NotCompatibleText)); Raise(nameof(ReasonLine)); };
             Show(reading ?? Read(ctx, tweak));
         }
@@ -50,15 +52,20 @@ namespace OpTicX.App.ViewModels
         public bool HasBenefit => !string.IsNullOrEmpty(Benefit);
         // Explanation only: the card shows no switch.
         public bool IsInfo => Tweak.Type == "info";
-        public bool HasSwitch => !IsInfo && !IsAction;
+        // Windows already brings it on: the card says so instead of showing a switch that would do nothing.
+        bool fromWindows;
+        public bool FromWindows { get => fromWindows; private set { if (Set(ref fromWindows, value)) foreach (var n in new[] { nameof(HasSwitch), nameof(HasUndo), nameof(ReasonLine), nameof(NeedsRestart) }) Raise(n); } }
+        public bool HasSwitch => !IsInfo && !IsAction && !fromWindows;
         // One rule for every "applied of total": guides, DNS servers and withdrawn options that are off are not things to apply.
         public bool Counts => !IsInfo && Category != CatalogViewModel.HiddenCategory && (!IsRetired || IsOn);
-        public bool HasUndo => !IsInfo;
+        /// <summary>Nothing to apply, so no risk to warn about.</summary>
+        public bool ShowsRisk => !IsInfo;
+        public bool HasUndo => !IsInfo && !fromWindows;
         public bool IsNew => Tweak.Since == CatalogViewModel.NewVersion;
         public bool Heat => Tweak.Heat;
         public bool IsExperimental => Tweak.Experimental;
         // Catalog texts say "needs a restart" when the change waits for one.
-        public bool NeedsRestart => Tweak.Does?.En != null && Tweak.Does.En.IndexOf("needs a restart", StringComparison.OrdinalIgnoreCase) >= 0;
+        public bool NeedsRestart => !fromWindows && Tweak.Does?.En != null && Tweak.Does.En.IndexOf("needs a restart", StringComparison.OrdinalIgnoreCase) >= 0;
         public string ProfilesText => Tweak.Profiles == null || Tweak.Profiles.Count == 0 ? loc.Text("Cat.NoProfiles") : string.Join(", ", Tweak.Profiles.Select(p => ProfileNames.Label(p, loc)));
         public string Category => Tweak.Category;
         public string CategoryGlyph => CatalogViewModel.CategoryIcon(Tweak.Category);
@@ -68,7 +75,7 @@ namespace OpTicX.App.ViewModels
         // Tamper Protection can't be switched off by script, so those functions are skipped, not "incompatible".
         public string NotCompatibleText => loc.Text(Tweak.Conditions != null && Tweak.Conditions.Contains("tamper-off") ? "Catalog.SkippedTamper" : "Status.NotCompatible");
         // Visible explanation for a NotCompatible row: the tamper skip text, or the build/condition reason.
-        public string ReasonLine => status != RowStatus.NotCompatible ? "" : Tweak.Conditions != null && Tweak.Conditions.Contains("tamper-off") ? NotCompatibleText : IncompatibleReason ?? "";
+        public string ReasonLine => fromWindows ? loc.Text("Featured.FromWindows") : IsIncluded ? loc.Text("Featured.Included") : IsInfo && MissingUpdate is string m ? UpdateText(m) : status != RowStatus.NotCompatible ? CpuText : Tweak.Conditions != null && Tweak.Conditions.Contains("tamper-off") ? NotCompatibleText : IncompatibleReason ?? "";
         public bool HasTradeoff => !string.IsNullOrEmpty(Tradeoff);
 
         public RowStatus Status { get => status; private set { if (Set(ref status, value)) { Raise(nameof(IsOn)); Raise(nameof(ReasonLine)); } } }
@@ -76,6 +83,17 @@ namespace OpTicX.App.ViewModels
         public bool HasError => errorMessage != null;
         // Why, in the language shown now.
         bool notHere;
+        // The feature comes in a Windows update this PC does not have yet.
+        CpuFit Cpu => CpuFits.Of(Tweak.Cpu, ctx.System);
+        string CpuText => Cpu == CpuFit.Unknown ? "" : string.Format(loc.Text("Info.Cpu." + Cpu), CpuFits.Short(ctx.System.CpuName));
+        string MissingUpdate => ctx.System == null || Cpu == CpuFit.No || Compatibility.Failing(Tweak, ctx.System) != null ? null
+            : Tweak.Update is UpdateSpec u ? (ctx.System.HasUpdate(u.Build, u.Revision) == false ? u.Month : null)
+            : !notHere ? null : Tweak.Changes?.Select(c => c.Feature).FirstOrDefault(f => f != null && ctx.System.HasUpdate(26100, f.Revision) == false)?.Update;
+        public bool NeedsUpdate => MissingUpdate != null;
+        // An improvement with no switch that this Windows already has.
+        public bool IsIncluded => Cpu != CpuFit.No && Tweak.Update is UpdateSpec u && ctx.System?.HasUpdate(u.Build, u.Revision) == true;
+        string UpdateText(string month) => string.Format(loc.Text("Why.update"),
+            DateTime.ParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture).ToString("Y", CultureInfo.GetCultureInfo(loc.Language == "pt" ? "pt-BR" : loc.Language)), ctx.System.Build + "." + ctx.System.Revision);
         public string IncompatibleReason => notHere ? Reason() : null;
         public bool IsOn => status == RowStatus.Applied || status == RowStatus.Partial;
         public bool IsExpanded { get => isExpanded; set => Set(ref isExpanded, value); }
@@ -84,8 +102,12 @@ namespace OpTicX.App.ViewModels
         public ICommand Revert { get; }
         public ICommand RestoreDefaults { get; }
         public ICommand OpenSource { get; }
+        public ICommand OpenUpdate { get; }
+        /// <summary>The page that sets this up, when there is one and it is for this PC.</summary>
+        public Page? SetupPage => (Tweak.Id == IntelApoViewModel.CardId || Tweak.Id == IntelApoViewModel.BinaryId) && (Cpu == CpuFit.Yes || Cpu == CpuFit.Limited) ? Page.IntelApo : (Page?)null;
+        public bool HasSetup => SetupPage != null;
 
-        bool CanAct => !IsInfo && status != RowStatus.NotCompatible;
+        bool CanAct => !IsInfo && !fromWindows && status != RowStatus.NotCompatible;
 
         // Reads the state without touching the window, so it can run on any thread; a read failure (e.g. a corrupt backup file) marks only this row.
         public static TweakReading Read(CliContext ctx, TweakDefinition t)
@@ -95,6 +117,7 @@ namespace OpTicX.App.ViewModels
                 var state = ctx.Engine.Detect(t);
                 return new TweakReading
                 {
+                    FromWindows = state == TweakState.Applied && ctx.Engine.FromWindows(t),
                     Status = state == TweakState.NotCompatible ? RowStatus.NotCompatible
                                         // DNS providers share their saved originals, so a saved value says nothing about this one.
                     : (state == TweakState.NotApplied || state == TweakState.Partial) && t.Category != CatalogViewModel.HiddenCategory && ctx.Engine.HasOriginals(t) ? RowStatus.RevertedByWindows
@@ -126,9 +149,10 @@ namespace OpTicX.App.ViewModels
             else
             {
                 notHere = r.Status == RowStatus.NotCompatible;
-                Raise(nameof(IncompatibleReason)); Raise(nameof(ReasonLine));
+                Raise(nameof(IncompatibleReason)); Raise(nameof(ReasonLine)); Raise(nameof(NeedsUpdate));
             }
             ErrorMessage = r.Error;
+            FromWindows = r.FromWindows;
             Status = r.Status;
         }
 
@@ -171,7 +195,8 @@ namespace OpTicX.App.ViewModels
         {
             if (Tweak.Conditions != null && Tweak.Conditions.Contains("tamper-off")) return ""; // "Se omite" already says why
             var why = ctx.System == null ? null : Compatibility.Failing(Tweak, ctx.System);
-            if (why == null) return loc.Text(Tweak.Id == "cpu-idle-off" ? "Why.hot" : "Why.missing"); // the PC meets the conditions: what it changes is not here
+            if (MissingUpdate is string m) return UpdateText(m);
+            if (why == null) return loc.Text(Tweak.Id == "cpu-idle-off" ? "Why.hot" : Tweak.Changes?.Any(c => c.Feature != null) == true ? "Why.feature" : "Why.missing"); // the PC meets the conditions: what it changes is not here
             if (why == "windows")
             {
                 var min = Tweak.Windows.Min ?? 0;
@@ -186,10 +211,13 @@ namespace OpTicX.App.ViewModels
         {
             // Only web links from the catalog; anything else is ignored.
             if (Uri.TryCreate(Tweak.Sources[0], UriKind.Absolute, out var u) && (u.Scheme == Uri.UriSchemeHttps || u.Scheme == Uri.UriSchemeHttp))
-            {
-                try { Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true }); }
-                catch (Exception e) { ctx.Log?.Invoke("error | open source | " + Tweak.Id + " | " + e.Message); }
-            }
+                Open(u.AbsoluteUri);
+        }
+
+        void Open(string address)
+        {
+            try { Process.Start(new ProcessStartInfo(address) { UseShellExecute = true })?.Dispose(); }
+            catch (Exception e) { ctx.Log?.Invoke("error | open | " + Tweak.Id + " | " + e.Message); }
         }
     }
 }

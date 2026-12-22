@@ -1,0 +1,16 @@
+id: low-latency-apps-on
+group: low-latency-apps-on
+since: "0.9.12"
+category: system
+profiles: []
+risk: medium
+windows: { min: 26100 }
+name:     { es: "Baja latencia al abrir programas", en: "Low latency when opening programs" }
+does:     { es: "Lleva ese mismo impulso del procesador a cualquier programa que abras. Windows lo hace con todos: no deja elegir cuáles. Llegó con la actualización de agosto de 2026. Necesita reiniciar.", en: "Brings that same processor boost to any program you open. Windows does it with all of them: it does not let you choose which. It came with the August 2026 update. It needs a restart." }
+benefit:  { es: "Los programas abren antes. Una vez abiertos, van igual que siempre.", en: "Programs open sooner. Once open, they run the same as always." }
+tradeoff: { es: "El interruptor no es oficial. Solo funciona si también tienes la baja latencia en Inicio y menús y la apertura rápida del Explorador.", en: "The switch is not official. It only works if you also have low latency in Start and menus and the fast File Explorer start." }
+type: toggle
+changes:
+  - feature: { id: 61391826, update: "2026-08", revision: 9168 }
+evidence: { status: pending, notes: "Número publicado por la prensa. En 26300.10251 Windows no lo conoce." }
+sources: ["https://admin365.blog/2026/08/14/kb5121003-windows-11-low-latency-profile-now-boosts-every-app/","https://pureinfotech.com/windows-11-enable-low-latency-profile-cpu-boost-feature/"]

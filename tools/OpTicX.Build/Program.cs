@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using OpTicX.Engine.Catalog;
+using OpTicX.Engine.Hardware;
 using OpTicX.Engine.Install;
 using OpTicX.Engine.Drivers;
 using OpTicX.Engine.Overclock;
@@ -14,7 +15,7 @@ namespace OpTicX.Build
     {
         static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
 
-        static readonly string[] Known = { "--config", "--out", "--render-brand", "--make-update-key", "--review", "--docs", "--sign", "--release", "--key", "--old-key", "--notes-es", "--notes-en" };
+        static readonly string[] Known = { "--config", "--out", "--render-brand", "--make-update-key", "--review", "--docs", "--nvidia", "--sign", "--release", "--key", "--old-key", "--notes-es", "--notes-en" };
 
         static int Main(string[] args)
         {
@@ -52,6 +53,20 @@ namespace OpTicX.Build
                 var installNotes = InstallNotesText.Load(Path.Combine(root, "catalog-notes", "install-notes.yml"));
                 File.WriteAllText(review, CatalogReview.Render(catalog, text) + CatalogReview.RenderDriverNotes(driverNotes) + CatalogReview.RenderOverclock(overclock) + CatalogReview.RenderInstallNotes(installNotes), Utf8);
                 Console.WriteLine("Creado: " + review);
+                return 0;
+            }
+
+            // Every GeForce profile as a file, by series: out/nvidia.
+            if (args.Contains("--nvidia"))
+            {
+                var modes = new System.Collections.Generic.Dictionary<string, string> { ["latency"] = "Baja latencia", ["performance"] = "Alto rendimiento", ["quality"] = "Calidad máxima" };
+                foreach (var c in NvidiaProfiles.Cards) foreach (var m in modes)
+                {
+                    var dir = Path.Combine(root, "out", "nvidia", c.Series == "mx" ? "Serie MX" : (c.Rtx ? "RTX " : "GTX ") + c.Series, c.Model + (c.Laptop ? " portátil" : ""));
+                    Directory.CreateDirectory(dir);
+                    File.WriteAllBytes(Path.Combine(dir, "OpTicX " + c.Model + (c.Laptop ? " portátil" : "") + " - " + m.Value + ".nip"), NvidiaProfiles.Nip(c, m.Key));
+                }
+                Console.WriteLine("Creados: " + NvidiaProfiles.Cards.Count * modes.Count + " perfiles de " + NvidiaProfiles.Cards.Count + " gráficas");
                 return 0;
             }
 

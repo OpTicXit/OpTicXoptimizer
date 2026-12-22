@@ -1,6 +1,6 @@
 id: edge-sleeping-tabs-fast
 group: edge-sleeping-tabs-fast
-since: "0.9.11"
+since: "0.9.12"
 category: apps
 profiles: []
 risk: low

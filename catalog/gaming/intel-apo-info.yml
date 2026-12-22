@@ -1,0 +1,16 @@
+id: intel-apo-info
+group: intel-apo-info
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 22000 }
+conditions: [cpu-intel]
+cpu: { fits: 'i9-14900(K|KF|KS|HX)( |$)|i7-14700(K|KF|HX)( |$)|i5-14600KF?( |$)|Ultra 9 285(K|HX)( |$)|Ultra 9 275HX|Ultra 7 265(K|KF|HX)( |$)|Ultra 7 255HX|Ultra 5 245(K|KF|HX)( |$)|Ultra 5 235HX|Ultra [579] (250KF?|270K|290HX|270HX) Plus|Ultra 7 356H|Ultra 9 386H', limited: 'i[3579]-1[234](\d{3}|\d\dP)|Ultra [579] 2\d\d(F|T|H|HX)?( |$)' }
+name:     { es: "Intel: optimización por juego (APO)", en: "Intel: per-game optimization (APO)" }
+does:     { es: "Una app de Intel que reparte cada juego de su lista entre los núcleos como mejor le va. Necesita activar Intel DTT en la BIOS, su driver y la app Intel Application Optimization.", en: "An Intel app that spreads each game on its list across the cores the way that suits it best. It needs Intel DTT turned on in the BIOS, its driver and the Intel Application Optimization app." }
+benefit:  { es: "Más FPS en los juegos de su lista, sobre todo cuando el límite es el procesador.", en: "More FPS in the games on its list, above all when the processor is the limit." }
+tradeoff: { es: "En los demás juegos no cambia nada. Los modelos de 12.ª y 13.ª generación tienen soporte limitado, y algunos con menos de 6 núcleos rápidos no funcionan.", en: "It changes nothing in other games. 12th and 13th generation models have limited support, and some with fewer than 6 fast cores do not work." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://www.intel.com/content/www/us/en/support/articles/000095419/processors.html","https://www.intel.com/content/www/us/en/support/articles/000098240/processors.html"]

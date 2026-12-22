@@ -1,0 +1,16 @@
+id: intel-bot-info
+group: intel-bot-info
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 22000 }
+conditions: [cpu-intel]
+cpu: { fits: 'Ultra [579] (250KF?|270K|290HX|270HX) Plus|Ultra 7 356H|Ultra 9 386H' }
+name:     { es: "Intel Binary Optimization Tool", en: "Intel Binary Optimization Tool" }
+does:     { es: "Adapta el código de unos pocos juegos a los procesadores Intel más nuevos. Se activa dentro de la app Intel Application Optimization, en el modo avanzado, y pide reiniciar.", en: "Adapts the code of a few games to the newest Intel processors. You turn it on inside the Intel Application Optimization app, in advanced mode, and it asks for a restart." }
+benefit:  { es: "Más FPS en los juegos compatibles.", en: "More FPS in the supported games." }
+tradeoff: { es: "Solo funciona con unos pocos procesadores y unos pocos juegos.", en: "It only works with a few processors and a few games." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://www.intel.com/content/www/us/en/support/articles/000102604/processors.html"]

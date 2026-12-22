@@ -1,0 +1,16 @@
+id: windowed-vrr-on
+group: windowed-vrr-on
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 22621 }
+name:     { es: "Frecuencia variable en más juegos", en: "Variable refresh rate in more games" }
+does:     { es: "Activa la frecuencia variable de Windows en juegos DirectX 11 que no la usan por su cuenta. Es el mismo interruptor de Configuración, Pantalla, Gráficos. Se nota al volver a abrir el juego.", en: "Turns on Windows variable refresh rate in DirectX 11 games that do not use it themselves. It is the same switch as in Settings, Display, Graphics. You notice it when you open the game again." }
+benefit:  { es: "Menos cortes y tirones de imagen cuando los FPS suben y bajan.", en: "Less tearing and stutter when FPS go up and down." }
+tradeoff: { es: "Solo sirve con una pantalla G-Sync, FreeSync o de frecuencia variable. Alguna pantalla puede parpadear.", en: "It only helps with a G-Sync, FreeSync or variable refresh rate screen. Some screens may flicker." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\DirectX\UserGpuPreferences', name: DirectXUserGlobalSettings, part: VRROptimizeEnable, kind: string, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "El nombre está en directxdatabasehelper.dll de 26300.10251." }
+sources: ["https://devblogs.microsoft.com/directx/os-variable-refresh-rate/"]

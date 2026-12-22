@@ -1,0 +1,15 @@
+id: le-audio-info
+group: le-audio-info
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 26100 }
+update: { month: "2025-06", build: 26100, revision: 4484 }
+name:     { es: "Sonido estéreo con el micrófono abierto", en: "Stereo sound with the microphone on" }
+does:     { es: "Con auriculares Bluetooth LE Audio, el juego sigue sonando en estéreo y con buena calidad mientras hablas por el chat. Antes pasaba a mono.", en: "With Bluetooth LE Audio headphones, the game keeps sounding in stereo and with good quality while you talk in chat. Before, it switched to mono." }
+benefit:  { es: "Sigues oyendo por qué lado viene cada sonido mientras hablas.", en: "You still hear which side each sound comes from while you talk." }
+tradeoff: { es: "Los auriculares, el Bluetooth del PC y sus drivers tienen que ser compatibles. Con cable sigue habiendo menos retardo.", en: "The headphones, the PC Bluetooth and its drivers must support it. A cable still has less delay." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://techcommunity.microsoft.com/blog/windowsosplatform/cutting-the-wire-without-cutting-the-audio-quality/4447942"]

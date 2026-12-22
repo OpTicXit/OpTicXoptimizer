@@ -10,6 +10,14 @@ namespace OpTicX.Engine.SystemAccess
     public class SystemInfo
     {
         public int Build { get; private set; }
+        // The number after the build (26100.8875): which monthly update is in. 0 = unknown.
+        public int Revision { get; set; }
+        /// <summary>Whether a monthly update is in; null = unknown. 22621 and 22631 share theirs, and so do 26100, 26200 and 26300.</summary>
+        public bool? HasUpdate(int build, int revision) => Revision <= 0 ? (bool?)null : Build / 1000 > build / 1000 || Build >= build && Build / 1000 == build / 1000 && Revision >= revision;
+        // As Windows names it; null = unknown.
+        public string CpuName { get; set; }
+        // Fast and efficiency cores in the same processor.
+        public bool HybridCpu { get; set; }
         public bool IsLaptop { get; private set; }
         public List<string> GpuVendors { get; private set; }
         // 0 = unknown.
@@ -44,10 +52,19 @@ namespace OpTicX.Engine.SystemAccess
 
         public static SystemInfo Detect()
         {
-            int build;
+            int build, revision;
             using (var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
             using (var k = hklm.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
+            {
                 build = int.Parse((string)k.GetValue("CurrentBuildNumber"));
+                revision = k.GetValue("UBR") as int? ?? 0;
+            }
+
+            string cpu; var hybrid = false;
+            using (var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
+            using (var k = hklm.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0")) cpu = (k?.GetValue("ProcessorNameString") as string)?.Trim();
+            try { hybrid = CpuTopology.Read().Select(c => c.Efficiency).Distinct().Count() > 1; }
+            catch (Exception) { } // only tells which cards to read
 
             bool laptop;
             using (var s = new ManagementObjectSearcher("SELECT * FROM Win32_Battery"))
@@ -56,7 +73,7 @@ namespace OpTicX.Engine.SystemAccess
             var reg = new WindowsRegistry();
             var vendors = GpuVendorsNow();
             var disk = OpTicX.Engine.Tools.Disks.SystemKind();
-            return new SystemInfo(build, laptop, vendors, () => ReadTamperOn(reg), ReadTotalRam()) { SystemDisk = disk, SystemOnHdd = disk == "hdd", Needs = OpTicX.Engine.Tools.ServiceNeeds.Detect(reg, laptop) };
+            return new SystemInfo(build, laptop, vendors, () => ReadTamperOn(reg), ReadTotalRam()) { Revision = revision, CpuName = cpu, HybridCpu = hybrid, SystemDisk = disk, SystemOnHdd = disk == "hdd", Needs = OpTicX.Engine.Tools.ServiceNeeds.Detect(reg, laptop) };
         }
 
         // Direct3D answers at once; WMI takes over a second the first time, and the app waits for this. WMI only when Direct3D names no card.

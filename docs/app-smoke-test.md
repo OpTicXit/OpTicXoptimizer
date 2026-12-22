@@ -300,8 +300,10 @@ Primero en el PC de prueba de 4 GB; después en el principal. Haz antes una copi
 8. **Modo Directo**: empieza, abre OBS, graba un minuto y ciérralo: todo vuelve a como estaba.
 9. **Grabar y emitir**: un ajuste de OBS se aplica con OBS cerrado y OBS abre bien después.
 10. **Interrupciones**: cambia un dispositivo de núcleo, reinicia, comprueba que funciona y deshaz.
-11. **Catálogo**: entre los interruptores no sale ninguna ficha de solo lectura; están todas en «Guías».
-12. **Revertir todo**: devuelve también los ajustes de NVIDIA y Discord.
+11. **Catálogo**: entre los interruptores no sale ninguna ficha de solo lectura; están todas en la página **Tarjetas informativas**.
+12. **Intel APO** (solo con procesador Intel compatible): cada paso dice si está instalado; «Reiniciar en la BIOS» pregunta antes; con la app de Intel instalada, «Abrir la app» la abre.
+13. **Perfiles NVIDIA** (solo con gráfica NVIDIA): sale elegida la gráfica del PC. «Descargar y aplicar» pregunta, guarda el .nip en Documentos\OpTicX NVIDIA y NVIDIA Profile Inspector muestra esos valores en el perfil global. Cambiar de modo y «Quitar el perfil» deja los valores que había al principio.
+14. **Revertir todo**: devuelve también los ajustes de NVIDIA, su perfil y Discord.
 
 ## 24. Versión 0.9.0: Hz USB
 
@@ -394,7 +396,7 @@ Antes: punto de restauración, y otro ratón o teclado a mano por si el que prue
 4. **Ventana:** al cerrar y abrir, conserva el tamaño.
 5. **Novedades:** la ventana sale una vez con lo de la 0.9.10.
 
-## 35. Perfiles confirmados, compactar y opciones nuevas (0.9.11)
+## 35. Perfiles confirmados, compactar y opciones nuevas (0.9.12)
 1. **Actualizar desde 0.9.10 con un perfil puesto:** no reinicia el PC ni aplica nada nuevo. La ventana de novedades sale una vez.
 2. **Aplicar un perfil:** el resultado muestra cuántos ajustes quedan activos y cuáles faltan. El PC se reinicia a los 30 segundos, y Cancelar lo detiene.
 3. **Tras ese reinicio:** la app se abre una vez en Perfiles con la confirmación. Al reiniciar otra vez ya no sale.

@@ -1,0 +1,16 @@
+id: low-latency-shell-on
+group: low-latency-shell-on
+since: "0.9.12"
+category: system
+profiles: []
+risk: medium
+windows: { min: 26100 }
+name:     { es: "Baja latencia en Inicio y menús", en: "Low latency in Start and menus" }
+does:     { es: "Activa el perfil de baja latencia de Windows 11: el procesador sube a su velocidad máxima de uno a tres segundos al abrir Inicio, la búsqueda o un menú, y luego vuelve a la normal. Microsoft lo reparte poco a poco desde junio de 2026. Necesita reiniciar.", en: "Turns on the Windows 11 low latency profile: the processor goes to its top speed for one to three seconds when you open Start, search or a menu, then back to normal. Microsoft has been rolling it out since June 2026. It needs a restart." }
+benefit:  { es: "Los menús se abren antes, sobre todo en PC modestos. No sube los FPS.", en: "Menus open sooner, above all on modest PCs. It does not raise FPS." }
+tradeoff: { es: "El interruptor no es oficial y Microsoft puede cambiarlo. Trae también otras novedades de junio de 2026. En un portátil a batería gasta un poco más.", en: "The switch is not official and Microsoft may change it. It also brings other June 2026 changes. A laptop on battery uses a little more." }
+type: toggle
+changes:
+  - feature: { id: 58989092, update: "2026-06", revision: 8655 }
+evidence: { status: pending, notes: "Número publicado por la prensa, no por Microsoft. En 26300.10251 viene fijada y activada." }
+sources: ["https://pureinfotech.com/windows-11-enable-low-latency-profile-cpu-boost-feature/"]

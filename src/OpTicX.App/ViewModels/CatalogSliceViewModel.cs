@@ -57,20 +57,23 @@ namespace OpTicX.App.ViewModels
             loc.LanguageChanged += (s, e) => { foreach (var n in new[] { nameof(Title), nameof(Subtitle), nameof(Groups), nameof(Cards), nameof(CardsTitle), nameof(DiskCards) }) Raise(n); Message = ""; };
         }
 
-        public static bool Belongs(Page page, TweakRowViewModel r) => page == Page.Privacy ? r.Category == "privacy" : page == Page.Graphics ? GraphicsGroup(r.Tweak) != null
-            : page == Page.Disks ? DiskGroups.ContainsKey(r.Tweak.Id) : r.Tweak.Id.StartsWith("appx-", StringComparison.Ordinal);
+        public static bool Belongs(Page page, TweakRowViewModel r) => page == Page.Info ? r.IsInfo : page == Page.Privacy ? r.Category == "privacy" : page == Page.Graphics ? GraphicsGroup(r.Tweak) != null
+            : page == Page.Disks ? DiskGroups.ContainsKey(r.Tweak.Id) : page == Page.Featured ? FeaturedGroups.ContainsKey(r.Tweak.Id) : r.Tweak.Id.StartsWith("appx-", StringComparison.Ordinal);
 
         public IReadOnlyList<TweakRowViewModel> Rows { get; }
-        public string Title => loc.Text("Nav." + page);
+        public string Title => loc.Text(page == Page.Info ? "Info.Title" : "Nav." + page);
+        /// <summary>Pages whose advice without a switch lives in the info page.</summary>
+        public bool LinksToInfo => IsGraphics || IsFeatured;
         public string Subtitle => loc.Text("Tool." + page);
         public string Message { get => message; private set => Set(ref message, value); }
         public bool IsPrivacy => page == Page.Privacy;
         public bool IsGraphics => page == Page.Graphics;
         public bool IsDisks => page == Page.Disks;
+        public bool IsFeatured => page == Page.Featured;
 
         // ---- Graphics: what this PC has, and only the settings that fit it.
         static readonly string[] Vendors = { "nvidia", "amd", "intel" };
-        static readonly string[] CommonIds = { "hags-on", "mpo-off", "windowed-games-on", "fso-off" }, GuideIds = { "frame-limit-info", "lossless-scaling-info", "specialk-info", "dxvk-info" };
+        static readonly string[] CommonIds = { "hags-on", "mpo-off", "windowed-games-on", "fso-off" };
         IReadOnlyList<string> vendors = new string[0];
         IReadOnlyList<GpuCard> gpus = new GpuCard[0];
         bool detected;
@@ -78,7 +81,7 @@ namespace OpTicX.App.ViewModels
         public ICommand Go { get; }
 
         static string VendorOf(TweakDefinition t) => t.Conditions?.FirstOrDefault(Vendors.Contains);
-        static string GraphicsGroup(TweakDefinition t) => t.Type == "info" ? (VendorOf(t) != null || GuideIds.Contains(t.Id) || t.Id.StartsWith("nvidia-", StringComparison.Ordinal) ? "guides" : null)
+        static string GraphicsGroup(TweakDefinition t) => t.Type == "info" ? null
             : VendorOf(t) ?? (CommonIds.Contains(t.Id) ? "common" : t.Id.EndsWith("-gpu-off", StringComparison.Ordinal) ? "apps" : null);
 
         async Task DetectAsync()
@@ -106,7 +109,7 @@ namespace OpTicX.App.ViewModels
             return d.Length < 5 ? g.Driver : d.Substring(d.Length - 5, 3) + "." + d.Substring(d.Length - 2);
         }
 
-        IReadOnlyList<SliceGroup> GraphicsGroups => Vendors.Where(vendors.Contains).Concat(new[] { "common", "apps", "guides" })
+        IReadOnlyList<SliceGroup> GraphicsGroups => Vendors.Where(vendors.Contains).Concat(new[] { "common", "apps" })
             .Select(g => new SliceGroup { Title = loc.Text("Graphics.Group." + g), Rows = Rows.Where(r => GraphicsGroup(r.Tweak) == g && (VendorOf(r.Tweak) == null || vendors.Contains(VendorOf(r.Tweak))) && (g != "guides" || !r.Tweak.Id.StartsWith("nvidia-", StringComparison.Ordinal) || vendors.Contains("nvidia"))).ToList() })
             .Where(g => g.Rows.Count > 0).ToArray();
 
@@ -117,6 +120,33 @@ namespace OpTicX.App.ViewModels
         public ICommand ApplyLow { get; }
         public ICommand ShowApps { get; }
         public ICommand ShowStartup { get; }
+
+        // ---- Windows Featured: what Microsoft added to make Windows and games faster.
+        static readonly Dictionary<string, string> FeaturedGroups = new Dictionary<string, string>
+        {
+            ["low-latency-shell-on"] = "speed", ["low-latency-apps-on"] = "speed", ["explorer-fast-start-on"] = "speed", ["explorer-preload-on"] = "speed",
+            ["xbox-mode-on"] = "games", ["windowed-games-on"] = "games", ["windowed-vrr-on"] = "games", ["hags-on"] = "games", ["auto-hdr-on"] = "games",
+            ["ultimate-performance-plan"] = "system", ["trim-on"] = "system",
+        };
+        IReadOnlyList<SliceGroup> FeaturedSliceGroups => new[] { "speed", "games", "system" }
+            .Select(g => new SliceGroup { Title = loc.Text("Featured.Group." + g), Rows = FeaturedGroups.Where(f => f.Value == g).Select(f => Rows.FirstOrDefault(r => r.Tweak.Id == f.Key)).Where(r => r != null).ToList() }).Where(g => g.Rows.Count > 0).ToArray();
+
+        // ---- Things to read: every entry without a switch, here and nowhere else. A new one shows under "avoid" until it gets its group.
+        static readonly Dictionary<string, string> InfoGroups = new Dictionary<string, string>
+        {
+            ["mouse-stutter-fix-info"] = "updates", ["mouse-high-rate-info"] = "updates", ["le-audio-info"] = "updates",
+            ["intel-apo-info"] = "processor", ["intel-bot-info"] = "processor", ["intel-ultra200-info"] = "processor", ["intel-hybrid-info"] = "processor", ["intel-vmin-info"] = "processor", ["ryzen-branch-info"] = "processor",
+            ["nvidia-power-saving-info"] = "graphics", ["nvidia-thermal-limit-info"] = "graphics", ["amd-software-info"] = "graphics", ["intel-software-info"] = "graphics",
+            ["hybrid-laptop-info"] = "graphics", ["frame-limit-info"] = "graphics", ["dynamic-refresh-info"] = "graphics",
+            ["game-mode-info"] = "games", ["shader-delivery-info"] = "games", ["auto-sr-info"] = "games", ["directstorage-info"] = "games",
+            ["lossless-scaling-info"] = "programs", ["specialk-info"] = "programs", ["dxvk-info"] = "programs", ["opera-gx-info"] = "programs",
+        };
+        static string InfoGroup(string id) => InfoGroups.TryGetValue(id, out var g) ? g : "avoid";
+        // Another brand's advice only confuses; an old Windows is told what it needs.
+        static readonly string[] Brands = { "nvidia", "amd", "intel", "cpu-intel", "cpu-amd" };
+        bool OfThisPc(TweakRowViewModel r) => ctx.System == null || !Brands.Contains(Compatibility.Failing(r.Tweak, ctx.System));
+        IReadOnlyList<SliceGroup> InfoSliceGroups => new[] { "updates", "processor", "graphics", "games", "programs", "avoid" }
+            .Select(g => new SliceGroup { Title = loc.Text("Info.Group." + g), Rows = Rows.Where(r => InfoGroup(r.Tweak.Id) == g && OfThisPc(r)).ToList() }).Where(g => g.Rows.Count > 0).ToArray();
 
         // ---- Disks: what this PC has, its health, and the options that fit each kind of disk.
         static readonly Dictionary<string, string> DiskGroups = new Dictionary<string, string>
@@ -210,7 +240,7 @@ namespace OpTicX.App.ViewModels
             }
         }
 
-        public IReadOnlyList<SliceGroup> Groups => IsGraphics ? GraphicsGroups : IsDisks ? (disksRead ? DiskSliceGroups : new SliceGroup[0]) : !IsPrivacy ? new[] { new SliceGroup { Title = loc.Text("Debloat.Apps"), Rows = Rows } }
+        public IReadOnlyList<SliceGroup> Groups => IsGraphics ? GraphicsGroups : IsFeatured ? FeaturedSliceGroups : page == Page.Info ? InfoSliceGroups : IsDisks ? (disksRead ? DiskSliceGroups : new SliceGroup[0]) : !IsPrivacy ? new[] { new SliceGroup { Title = loc.Text("Debloat.Apps"), Rows = Rows } }
             : PrivacyGroups.Select(g => new SliceGroup { Title = loc.Text("Privacy.Group." + g), Rows = Rows.Where(r => GroupOf(r.Tweak.Id) == g).ToList() }).Where(g => g.Rows.Count > 0).ToArray();
 
         static string GroupOf(string id)

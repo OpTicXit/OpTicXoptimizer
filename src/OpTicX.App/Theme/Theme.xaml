@@ -60,9 +60,8 @@
         <Setter Property="TextWrapping" Value="Wrap"/>
         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
         <Setter Property="Margin" Value="0,4,0,0"/>
-        <Setter Property="Visibility" Value="Collapsed"/>
         <Style.Triggers>
-            <DataTrigger Binding="{Binding Status}" Value="NotCompatible"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+            <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="ErrorText" TargetType="TextBlock">
@@ -179,7 +178,7 @@
                         <TextBlock Text="{DynamicResource Cat.MoreInfo}" FontSize="13" Foreground="{StaticResource AccentBrush}"/>
                     </ToggleButton>
                     <WrapPanel>
-                        <ctl:RiskBadge Risk="{Binding Risk}" Margin="0,0,6,4"/>
+                        <ctl:RiskBadge Risk="{Binding Risk}" Margin="0,0,6,4" Visibility="{Binding ShowsRisk, Converter={StaticResource RowB2V}}"/>
                         <!-- On and off are already said by the switch: only the other states get a tag. -->
                         <ctl:StatusTag Status="{Binding Status}" Margin="0,0,6,4">
                             <ctl:StatusTag.Style>
@@ -204,6 +203,10 @@
                         <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Style.Triggers><DataTrigger Binding="{Binding IsExpanded}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
                     </TextBlock>
                     <TextBlock Style="{StaticResource ReasonText}" Text="{Binding ReasonLine}"/>
+                    <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Content="{DynamicResource Featured.OpenUpdate}" Command="{Binding OpenUpdate}"
+                            AutomationProperties.Name="{DynamicResource Featured.OpenUpdate}" Visibility="{Binding NeedsUpdate, Converter={StaticResource RowB2V}}"/>
+                    <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Content="{DynamicResource Apo.Setup}" CommandParameter="{Binding SetupPage}"
+                            Command="{Binding DataContext.Go, RelativeSource={RelativeSource AncestorType=UserControl}}" AutomationProperties.Name="{DynamicResource Apo.Setup}" Visibility="{Binding HasSetup, Converter={StaticResource RowB2V}}"/>
                     <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ErrorMessage}"/>
                     <ContentControl Style="{StaticResource WhenOpen}" Tag="{StaticResource TweakCardDetails}"/>
                 </StackPanel>
@@ -246,6 +249,8 @@
                             AutomationProperties.Name="{Binding Name}" Visibility="{Binding IsAction, Converter={StaticResource RowB2V}}"/>
                 </Grid>
                 <TextBlock Style="{StaticResource ReasonText}" Text="{Binding ReasonLine}"/>
+                <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Content="{DynamicResource Featured.OpenUpdate}" Command="{Binding OpenUpdate}"
+                        AutomationProperties.Name="{DynamicResource Featured.OpenUpdate}" Visibility="{Binding NeedsUpdate, Converter={StaticResource RowB2V}}"/>
                 <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ErrorMessage}"/>
                 <ContentControl Style="{StaticResource WhenOpen}" Tag="{StaticResource TweakRowDetails}"/>
             </StackPanel>

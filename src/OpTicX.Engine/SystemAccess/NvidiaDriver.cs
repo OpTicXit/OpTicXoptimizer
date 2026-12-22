@@ -59,9 +59,11 @@ namespace OpTicX.Engine.SystemAccess
 
         public void Set(uint id, uint? value) => Session((s, p) =>
         {
-            known.Clear();
+            var fresh = value != null && DateTime.UtcNow - knownAt < Fresh && known.Count > 0;
+            if (!fresh) known.Clear();
             Write(s, p, id, value);
             Check(Fn<One>(0xfcbc7e14)(s), "save");
+            if (fresh) { known[id] = Read(s, p, id); knownAt = DateTime.UtcNow; }
         });
 
         /// <summary>Writes and reads back in a session that is thrown away: proves the calls work and leaves the driver as it was.</summary>

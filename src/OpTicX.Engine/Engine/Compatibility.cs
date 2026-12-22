@@ -40,6 +40,9 @@ namespace OpTicX.Engine.Engine
                     case "no-remote": if (s.Needs?.Remote == true) ok = false; break;
                     case "nvidia": case "amd": case "intel":
                         if (!s.GpuVendors.Contains(c, StringComparer.OrdinalIgnoreCase)) ok = false; break;
+                    // The processor, not the graphics card. An unknown name hides nothing.
+                    case "cpu-intel": case "cpu-amd":
+                        if (!string.IsNullOrWhiteSpace(s.CpuName) && s.CpuName.IndexOf(c.Substring(4), StringComparison.OrdinalIgnoreCase) < 0) ok = false; break;
                     default: throw new ArgumentException("Unknown condition '" + c + "' in tweak " + t.Id);
                 }
                 if (!ok) failing = failing ?? c;

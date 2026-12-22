@@ -1,0 +1,14 @@
+id: shader-delivery-info
+group: shader-delivery-info
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 26100 }
+name:     { es: "Sombreadores ya preparados (Advanced Shader Delivery)", en: "Shaders ready in advance (Advanced Shader Delivery)" }
+does:     { es: "La app Xbox descarga el juego con los sombreadores ya preparados para tu gráfica. No hay interruptor: actualiza Windows, la app Xbox y el driver. Funciona en gráficas AMD, Intel, NVIDIA y Qualcomm compatibles.", en: "The Xbox app downloads the game with its shaders already prepared for your card. There is no switch: update Windows, the Xbox app and the driver. It works on supported AMD, Intel, NVIDIA and Qualcomm graphics." }
+benefit:  { es: "La primera vez que abres un juego compatible esperas mucho menos y hay menos tirones.", en: "The first time you open a supported game you wait much less and there is less stutter." }
+tradeoff: { es: "Solo con juegos preparados y descargados de la Tienda o la app Xbox. Steam y Epic aún no lo tienen.", en: "Only with games that support it, from the Store or the Xbox app. Steam and Epic do not have it yet." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://blogs.windows.com/windowsexperience/2026/12/09/windows-pc-gaming-in-2026-more-playing-less-waiting/"]

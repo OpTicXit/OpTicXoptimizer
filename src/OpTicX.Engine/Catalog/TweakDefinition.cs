@@ -33,6 +33,12 @@ namespace OpTicX.Engine.Catalog
     public class ReservedStorageSpec { public string Applied { get; set; } public string Default { get; set; } }
     // enabled|disabled; a Windows optional feature by its DISM name, turned off without removing its files.
     public class OptionalFeatureSpec { public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } }
+    // A feature Windows ships and turns on little by little, by its number. Update (yyyy-MM) and Revision: the Windows update that brings it to builds 26100 and later.
+    public class FeatureSpec { public uint Id { get; set; } public string Update { get; set; } public int Revision { get; set; } }
+    // The Windows update (yyyy-MM) that brings what an info entry explains, and the first build with it.
+    public class UpdateSpec { public string Month { get; set; } public int Build { get; set; } public int Revision { get; set; } }
+    // For info entries about some processors: patterns over the name Windows gives it, or Hybrid = with fast and efficiency cores.
+    public class CpuSpec { public string Fits { get; set; } public string Limited { get; set; } public bool Hybrid { get; set; } }
     // on|off; Name is the program's entry in the startup list (Run value or shortcut name).
     public class StartupItemSpec { public string Name { get; set; } public string Applied { get; set; } public string Default { get; set; } }
 
@@ -66,6 +72,7 @@ namespace OpTicX.Engine.Catalog
         public DefenderExclusionSpec DefenderExclusion { get; set; }
         public ReservedStorageSpec ReservedStorage { get; set; }
         public OptionalFeatureSpec OptionalFeature { get; set; }
+        public FeatureSpec Feature { get; set; }
         public StartupItemSpec StartupItem { get; set; }
         public PnpDeviceSpec PnpDevice { get; set; }
         public TcpipInterfaceSpec TcpipInterface { get; set; }
@@ -92,6 +99,8 @@ namespace OpTicX.Engine.Catalog
         // In the profile but unchecked in the review (spec 5.4).
         public bool OptIn { get; set; }
         public BuildRange Windows { get; set; }
+        public UpdateSpec Update { get; set; }
+        public CpuSpec Cpu { get; set; }
         public List<string> Conditions { get; set; }
         public LocalizedText Name { get; set; }
         public LocalizedText Does { get; set; }

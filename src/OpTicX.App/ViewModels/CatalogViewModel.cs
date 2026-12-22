@@ -14,7 +14,7 @@ using OpTicX.Engine.Engine;
 
 namespace OpTicX.App.ViewModels
 {
-    public enum CatalogFilter { All, Applied, NotApplied, New, HighRisk, RevertedByWindows, Error, Lab, Guides }
+    public enum CatalogFilter { All, Applied, NotApplied, New, HighRisk, RevertedByWindows, Error, Lab }
 
     // Id null = all profiles; LabelKey is a string-resource key the view resolves per language.
     public class ProfileOption
@@ -49,7 +49,7 @@ namespace OpTicX.App.ViewModels
             view.SortDescriptions.Add(new SortDescription(nameof(TweakRowViewModel.Category), ListSortDirection.Ascending));
             view.SortDescriptions.Add(new SortDescription(nameof(TweakRowViewModel.Name), ListSortDirection.Ascending));
             foreach (var r in Rows)
-                r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status) && (r.IsRetired || filter != CatalogFilter.All && filter != CatalogFilter.HighRisk && filter != CatalogFilter.New && filter != CatalogFilter.Lab && filter != CatalogFilter.Guides)) view.Refresh(); };
+                r.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(TweakRowViewModel.Status) && (r.IsRetired || filter != CatalogFilter.All && filter != CatalogFilter.HighRisk && filter != CatalogFilter.New && filter != CatalogFilter.Lab)) view.Refresh(); };
             // Turning one on undoes the others of its group: read those again, once the row itself has finished.
             foreach (var r in Rows.Where(r => r.Tweak.Exclusive != null))
                 r.Changed += () => Refreshing = ReadAsync(Rows.Where(o => o != r && o.Tweak.Exclusive == r.Tweak.Exclusive).ToList());
@@ -108,7 +108,7 @@ namespace OpTicX.App.ViewModels
         }
         // DNS providers are picked one at a time on the Network page; two on at once would fight over the same servers.
         public const string HiddenCategory = "dns";
-        public const string NewVersion = "0.9.11";
+        public const string NewVersion = "0.9.12";
         public ICommand RefreshAll { get; }
         public ICommand SetFilter { get; }
         public ICommand SetLanguage { get; }
@@ -145,7 +145,7 @@ namespace OpTicX.App.ViewModels
         {
             var r = (TweakRowViewModel)o;
             if (r.Category == HiddenCategory) return false;
-            if (r.IsInfo != (filter == CatalogFilter.Guides)) return false; // things to read never sit among the switches
+            if (r.IsInfo) return false; // things to read have their own page
             if (r.IsRetired && !r.IsOn) return false;
             if (search.Length > 0 && r.Name.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0
                 && r.Does.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0) return false;

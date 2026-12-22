@@ -119,7 +119,6 @@
             <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterLab}" CommandParameter="{x:Static vm:CatalogFilter.Lab}" ToolTip="{DynamicResource Cat.FilterLab.Hint}" AutomationProperties.Name="{DynamicResource Cat.FilterLab}"/>
             <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterReverted}" CommandParameter="{x:Static vm:CatalogFilter.RevertedByWindows}" ToolTip="{DynamicResource Status.RevertedByWindows}" AutomationProperties.Name="{DynamicResource Cat.FilterReverted}"/>
             <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterError}" CommandParameter="{x:Static vm:CatalogFilter.Error}" AutomationProperties.Name="{DynamicResource Cat.FilterError}"/>
-            <Button Style="{StaticResource FilterPill}" Content="{DynamicResource Cat.FilterGuides}" CommandParameter="{x:Static vm:CatalogFilter.Guides}" AutomationProperties.Name="{DynamicResource Cat.FilterGuides}"/>
         </WrapPanel>
         <TextBlock Text="{DynamicResource Catalog.Empty}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,24" DockPanel.Dock="Top">
             <TextBlock.Style>

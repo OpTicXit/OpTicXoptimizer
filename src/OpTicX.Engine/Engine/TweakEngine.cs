@@ -49,6 +49,9 @@ namespace OpTicX.Engine.Engine
         // True when a saved original exists for any change of t. Reads no system state beyond resolveChanges.
         public bool HasOriginals(TweakDefinition t) => _resolve(t).Any(c => _backup.TryGet(c.Scope, c.Key, out _));
 
+        /// <summary>Windows already brings all of it on: nothing to apply, and an undo would do nothing.</summary>
+        public bool FromWindows(TweakDefinition t) { var l = _resolve(t); return l.Count > 0 && l.All(c => c is IFromWindows w && w.FromWindows); }
+
         // Per change: read current -> save backup -> write. Errors propagate; nothing after a failure is written.
         // Returns false (and logs a skip) when the tweak is not compatible.
         public bool Apply(TweakDefinition t)

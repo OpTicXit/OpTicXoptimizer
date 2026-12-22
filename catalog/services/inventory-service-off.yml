@@ -1,6 +1,6 @@
 id: inventory-service-off
 group: inventory-service-off
-since: "0.9.11"
+since: "0.9.12"
 category: services
 profiles: []
 risk: low

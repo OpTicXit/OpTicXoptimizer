@@ -1,0 +1,14 @@
+id: native-nvme-info
+group: native-nvme-info
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 26100 }
+name:     { es: "Driver NVMe nativo", en: "Native NVMe driver" }
+does:     { es: "Windows Server 2025 trae un driver nuevo para SSD NVMe. En Windows 11 Microsoft no lo ofrece, y bloqueó el truco del registro que lo forzaba. OpTicX no lo activa.", en: "Windows Server 2025 brings a new driver for NVMe SSDs. Microsoft does not offer it in Windows 11, and blocked the registry trick that forced it. OpTicX does not turn it on." }
+benefit:  { es: "En pruebas mejora los accesos pequeños al disco. En juegos apenas se nota.", en: "In tests it improves small disk accesses. In games you hardly notice." }
+tradeoff: { es: "Forzarlo puede dejar Windows sin arrancar o hacer que otros programas no vean el disco. Espera a que llegue oficialmente.", en: "Forcing it can leave Windows unable to start or make other programs not see the disk. Wait until it arrives officially." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://www.tomshardware.com/software/windows/microsoft-blocks-the-registry-hack-trick-that-unlocked-native-nvme-performance-on-windows-11"]

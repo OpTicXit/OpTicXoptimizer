@@ -2,7 +2,7 @@
 
 Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve para buscar qué optimizaciones faltan.
 
-- **Estado:** código del 22/12/2026 (v0.9.11).
+- **Estado:** código del 22/12/2026 (v0.9.12).
 - **Origen:** las tablas de los apartados 4 a 10 salen del catálogo, las notas y el código, no de memoria. Las cifras y los apartados 3 y 4 se regeneran con `OpTicX.Build.exe --docs`; el resto se revisa a mano.
 - **Para buscar ideas:** ve directo al [apartado 13](#13-qué-falta-ideas-para-añadir) y comprueba antes el [apartado 12](#12-lo-que-opticx-no-hace-a-propósito).
 
@@ -26,19 +26,19 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 
 | Qué | Cuánto |
 |---|---|
-| Opciones del catálogo | 242: 223 con interruptor y 19 solo informativas |
-| Cambios concretos que escriben | 400 |
-| Riesgo | 172 bajo, 37 medio, 33 alto |
-| Opciones en algún perfil | 95; las otras 147 solo se activan a mano |
+| Opciones del catálogo | 265: 230 con interruptor y 35 solo informativas |
+| Cambios concretos que escriben | 407 |
+| Riesgo | 192 bajo, 40 medio, 33 alto |
+| Opciones en algún perfil | 95; las otras 170 solo se activan a mano |
 | Ajustes de energía con nota propia | 173, de los que «OpTicXit Power plan» escribe 48 |
 | Servicios clasificados | 60 bloqueados, 10 de Defender y 73 con aviso de qué se pierde |
 | Ajustes de BIOS explicados | 36 |
 | Guías paso a paso de BIOS | 22 |
 | Programas instalables | 33 |
 | Arreglos | 13, más la prueba de RAM de Windows |
-| Opciones con su efecto ya medido | 0 de 242 |
+| Opciones con su efecto ya medido | 0 de 265 |
 
-> **El dato más importante para decidir qué añadir:** 242 de las 242 opciones tienen la evidencia en «pendiente». Sabemos qué cambia cada una, pero no hay ninguna medida propia de cuánto mejora.
+> **El dato más importante para decidir qué añadir:** 265 de las 265 opciones tienen la evidencia en «pendiente». Sabemos qué cambia cada una, pero no hay ninguna medida propia de cuánto mejora.
 
 **Partes del sistema**
 
@@ -66,7 +66,7 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 
 | Tipo | Cómo lo hace | Usos en el catálogo |
 |---|---|---|
-| Registro | Escribe o borra un valor en HKLM o HKCU | 210 |
+| Registro | Escribe o borra un valor en HKLM o HKCU | 214 |
 | Servicio | Tipo de inicio con `sc.exe`. Los vitales están bloqueados en el motor | 61 |
 | App de Windows | La quita solo para tu usuario, nunca para todos | 16 |
 | Valor de dispositivo | Un valor por cada dispositivo que coincida | 16 |
@@ -79,6 +79,7 @@ Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve pa
 | DNS | `netsh`, solo IPv4 | 3 |
 | Adaptador de red | Un valor en cada adaptador | 3 |
 | Característica opcional | DISM, sin `/Remove`: vuelve a activarse sin descargar nada. .NET, DirectPlay, vídeo, virtualización, WSL y Hyper-V están protegidos | 5 |
+| Función de Windows | Activa una función que Windows ya trae y reparte poco a poco. Deshacer borra solo esa elección | 3 |
 | Plan de energía | Crea y activa «OpTicXit Power plan», copia de Alto rendimiento, o una copia de Máximo rendimiento | 2 |
 | Dispositivo | Lo desactiva con `pnputil` | 2 |
 | Discord | Una palabra de su `settings.json`, con copia | 1 |
@@ -115,13 +116,13 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 
 **Al cambiar de perfil:** la app enseña qué se aplica y qué se revierte, crea un punto de restauración y solo escribe cuando confirmas. Extremo y Torneo piden aceptar el riesgo; Hardcore pide escribir su nombre.
 
-**En ningún perfil:** AMD: qué tocar en AMD Software, AMD: apagar el reposo profundo (ULPS), DXVK en juegos antiguos, Limitar los FPS, Desactivar el Modo Juego, Desactivar el servicio de grabación de Game Bar, Desactivar las interrupciones de la gráfica, Intel: qué tocar en Intel Graphics Software, Lossless Scaling, Más prioridad para los juegos (MMCSS), Prioridad alta para los hilos de juego registrados en MMCSS, Ajustes del programador multimedia que no hacen nada, NVIDIA: limitar los FPS a tu pantalla, NVIDIA: desactivar HDCP, NVIDIA: OpenGL en varios núcleos, NVIDIA: forzar la frecuencia máxima, NVIDIA: quitar todo el ahorro de energía, NVIDIA: quitar el límite de temperatura, Special K, Apagar el procesador de eventos de energía, Apagar la suspensión moderna, Plan «Máximo rendimiento» de Windows, MouseHoverTime y ForegroundLockTimeout, Repetición de teclas más rápida al escribir, Desactivar el Bluetooth, Rechazar desvíos de red no pedidos, Desactivar el ayudante de IP, No reaccionar a cortes breves del cable, Desactivar el algoritmo de Nagle, Apagar el contador de uso de datos, TCPNoDelay y DefaultTTL, Ajustes de red que no te dan nada, Avisar de cada paquete de red al momento, Copiar más rápido desde un NAS, Confirmar al instante los paquetes TCP, Fijar la ventana de descarga TCP, Aviso de congestión de red (ECN), TCP Chimney, un ajuste retirado, No agrupar los datos recibidos (RSC), Marcas de tiempo TCP siempre activas, Desactivar los túneles Teredo, No conectar a redes Wi-Fi sugeridas, Desactivar el Wi-Fi, Usar el DNS de Cloudflare, Usar el DNS de Google, Usar el DNS de Quad9, Desactivar la reproducción automática, Temporizador sin pausas en reposo, Usar el reloj de la placa (HPET), Usar el pulso de la placa, Desactivar Reanudar (seguir lo que hacías en el móvil), Ajustes peligrosos que otros venden, No cifrar el disco automáticamente, Desactivar temporizadores y controladores heredados, Desactivar dispositivos que casi nadie usa, Mantener el núcleo de Windows en la RAM, Mover ventanas solo con el borde, Abrir el Explorador en «Este equipo», Cerrar rápido las apps colgadas al apagar, Desactivar la impresión por Internet, Quitar Imprimir en PDF, Desactivar Carpetas de trabajo, Quitar los documentos XPS, Ver las extensiones de los archivos, Resolución del temporizador para todo el sistema, Quitar el tope de espera de los discos SATA, Prioridad del reloj (IRQ8), Más hilos de trabajo del sistema, Caché de archivos grande, Quitar efectos del Explorador, Quitar el desenfoque al iniciar sesión, Quitar el aviso de poco espacio, Desactivar tareas de fondo poco útiles, Apagar el diagnóstico automático de la RAM, Ajustes de memoria antiguos o de servidor, Dar más memoria al sistema de archivos, No unir páginas de memoria iguales, Desactivar la precarga de programas, No iniciar sesión solo tras actualizar, Desactivar el diagnóstico programado, Win32PrioritySeparation, No buscar accesos directos rotos, Tiempos de espera al apagar, Desactivar el sensor de almacenamiento, Agrupar servicios en menos procesos svchost, Mostrar iconos en vez de miniaturas, Resolución del temporizador, Más CPU para el programa activo, Desactivar Windows Update por completo, Desactivar Windows Update sin tocar la Tienda ni Xbox, Desactivar la red móvil, Desactivar los datos de contactos y mensajes, Dejar de compartir archivos en la red, Desactivar la ubicación, Desactivar el servicio Windows Insider, Desactivar el inventario de compatibilidad, Desactivar los discos iSCSI, Desactivar el seguimiento de accesos directos, Desactivar la zona con cobertura móvil, Desactivar los pagos y el NFC, Desactivar los archivos sin conexión, Desactivar el control parental, Desactivar el servicio de teléfono, Desactivar el asistente de compatibilidad, Desactivar la instalación de apps a distancia, Desactivar los servicios de escáner, Desactivar los sensores, Desactivar las tarjetas inteligentes, Dejar de buscar aparatos en la red, Desactivar las pantallas inalámbricas, Desactivar los servicios de Xbox, Desactivar el inventario de programas, No registrar qué programas usas, Desactivar el historial del portapapeles, Desactivar seguir en otro dispositivo, No descargar iconos y apps de aparatos, Desactivar los informes de error, No descargar fuentes de Internet, Desactivar el seguimiento del Reproductor, No descargar ajustes remotos de Microsoft, Quitar «Terminar de configurar el PC», No actualizar los modelos de voz, Quitar Outlook (nuevo), Quitar Enlace Móvil, Brave: quitar la aceleración por hardware, No descargar el modelo de IA de Chrome, Chrome: quitar la aceleración por hardware, Ahorro de memoria en Chrome, Quitar los añadidos de Edge, Edge: quitar la aceleración por hardware, Edge: menos conexiones por su cuenta, No precargar pestañas nuevas en Edge, Edge: sin noticias, recompensas ni sugerencias, Edge: dormir las pestañas a los 5 minutos, Dormir las pestañas de Edge que no usas, Edge: que EdgeUpdate no trabaje en segundo plano, Edge: apagar los servicios de EdgeUpdate, Que OneDrive no arranque con Windows, Opera GX: fondo y aceleración, Desactivar la protección en tiempo real de Microsoft Defender, Desactivar Microsoft Defender por completo, Quitar los análisis programados de Defender, Permitir siempre los dispositivos DMA externos, Desactivar PowerShell 2.0, Desactivar la Asistencia remota, Ocultar los avisos de Seguridad de Windows, Desactivar UAC por completo.
+**En ningún perfil:** AMD: qué tocar en AMD Software, AMD: apagar el reposo profundo (ULPS), HDR automático en los juegos, Superresolución automática (Auto SR), DirectStorage, DXVK en juegos antiguos, Frecuencia de pantalla dinámica, Limitar los FPS, Modo Juego, Desactivar el Modo Juego, Desactivar el servicio de grabación de Game Bar, Desactivar las interrupciones de la gráfica, Portátiles con dos gráficas (CASO), Intel: optimización por juego (APO), Intel Binary Optimization Tool, Intel: núcleos rápidos y de eficiencia, Intel: qué tocar en Intel Graphics Software, Intel Core Ultra 200S: arreglo de rendimiento, Intel de 13.ª y 14.ª: evitar cuelgues, Sonido estéreo con el micrófono abierto, Lossless Scaling, Más prioridad para los juegos (MMCSS), Prioridad alta para los hilos de juego registrados en MMCSS, Ajustes del programador multimedia que no hacen nada, Ratones de muchos Hz sin tirones, Arreglo de los tirones con el ratón, Driver NVMe nativo, NVIDIA: limitar los FPS a tu pantalla, NVIDIA: desactivar HDCP, NVIDIA: OpenGL en varios núcleos, NVIDIA: forzar la frecuencia máxima, NVIDIA: quitar todo el ahorro de energía, NVIDIA: quitar el límite de temperatura, Más rendimiento en AMD Ryzen, Sombreadores ya preparados (Advanced Shader Delivery), Special K, Frecuencia variable en más juegos, Modo Xbox, Apagar el procesador de eventos de energía, Apagar la suspensión moderna, Plan «Máximo rendimiento» de Windows, MouseHoverTime y ForegroundLockTimeout, Repetición de teclas más rápida al escribir, Desactivar el Bluetooth, Rechazar desvíos de red no pedidos, Desactivar el ayudante de IP, No reaccionar a cortes breves del cable, Desactivar el algoritmo de Nagle, Apagar el contador de uso de datos, TCPNoDelay y DefaultTTL, Ajustes de red que no te dan nada, Avisar de cada paquete de red al momento, Copiar más rápido desde un NAS, Confirmar al instante los paquetes TCP, Fijar la ventana de descarga TCP, Aviso de congestión de red (ECN), TCP Chimney, un ajuste retirado, No agrupar los datos recibidos (RSC), Marcas de tiempo TCP siempre activas, Desactivar los túneles Teredo, No conectar a redes Wi-Fi sugeridas, Desactivar el Wi-Fi, Usar el DNS de Cloudflare, Usar el DNS de Google, Usar el DNS de Quad9, Desactivar la reproducción automática, Temporizador sin pausas en reposo, Usar el reloj de la placa (HPET), Usar el pulso de la placa, Desactivar Reanudar (seguir lo que hacías en el móvil), Ajustes peligrosos que otros venden, No cifrar el disco automáticamente, Desactivar temporizadores y controladores heredados, Desactivar dispositivos que casi nadie usa, Mantener el núcleo de Windows en la RAM, Mover ventanas solo con el borde, Apertura rápida del Explorador, Tener el Explorador listo de antemano, Abrir el Explorador en «Este equipo», Cerrar rápido las apps colgadas al apagar, Desactivar la impresión por Internet, Quitar Imprimir en PDF, Desactivar Carpetas de trabajo, Quitar los documentos XPS, Ver las extensiones de los archivos, Resolución del temporizador para todo el sistema, Quitar el tope de espera de los discos SATA, Prioridad del reloj (IRQ8), Más hilos de trabajo del sistema, Caché de archivos grande, Quitar efectos del Explorador, Quitar el desenfoque al iniciar sesión, Quitar el aviso de poco espacio, Baja latencia al abrir programas, Baja latencia en Inicio y menús, Desactivar tareas de fondo poco útiles, Apagar el diagnóstico automático de la RAM, Ajustes de memoria antiguos o de servidor, Dar más memoria al sistema de archivos, No unir páginas de memoria iguales, Desactivar la precarga de programas, No iniciar sesión solo tras actualizar, Desactivar el diagnóstico programado, Win32PrioritySeparation, No buscar accesos directos rotos, Tiempos de espera al apagar, Desactivar el sensor de almacenamiento, Agrupar servicios en menos procesos svchost, Mostrar iconos en vez de miniaturas, Resolución del temporizador, Más CPU para el programa activo, Desactivar Windows Update por completo, Desactivar Windows Update sin tocar la Tienda ni Xbox, Desactivar la red móvil, Desactivar los datos de contactos y mensajes, Dejar de compartir archivos en la red, Desactivar la ubicación, Desactivar el servicio Windows Insider, Desactivar el inventario de compatibilidad, Desactivar los discos iSCSI, Desactivar el seguimiento de accesos directos, Desactivar la zona con cobertura móvil, Desactivar los pagos y el NFC, Desactivar los archivos sin conexión, Desactivar el control parental, Desactivar el servicio de teléfono, Desactivar el asistente de compatibilidad, Desactivar la instalación de apps a distancia, Desactivar los servicios de escáner, Desactivar los sensores, Desactivar las tarjetas inteligentes, Dejar de buscar aparatos en la red, Desactivar las pantallas inalámbricas, Desactivar los servicios de Xbox, Desactivar el inventario de programas, No registrar qué programas usas, Desactivar el historial del portapapeles, Desactivar seguir en otro dispositivo, No descargar iconos y apps de aparatos, Desactivar los informes de error, No descargar fuentes de Internet, Desactivar el seguimiento del Reproductor, No descargar ajustes remotos de Microsoft, Quitar «Terminar de configurar el PC», No actualizar los modelos de voz, Quitar Outlook (nuevo), Quitar Enlace Móvil, Brave: quitar la aceleración por hardware, No descargar el modelo de IA de Chrome, Chrome: quitar la aceleración por hardware, Ahorro de memoria en Chrome, Quitar los añadidos de Edge, Edge: quitar la aceleración por hardware, Edge: menos conexiones por su cuenta, No precargar pestañas nuevas en Edge, Edge: sin noticias, recompensas ni sugerencias, Edge: dormir las pestañas a los 5 minutos, Dormir las pestañas de Edge que no usas, Edge: que EdgeUpdate no trabaje en segundo plano, Edge: apagar los servicios de EdgeUpdate, Que OneDrive no arranque con Windows, Opera GX: fondo y aceleración, Desactivar la protección en tiempo real de Microsoft Defender, Desactivar Microsoft Defender por completo, Quitar los análisis programados de Defender, Permitir siempre los dispositivos DMA externos, Desactivar PowerShell 2.0, Desactivar la Asistencia remota, Ocultar los avisos de Seguridad de Windows, Desactivar UAC por completo.
 
 ## 4. Catálogo completo
 
 «No existe» significa que Windows trae ese valor sin crear. La columna «De fábrica» solo se usa si no hay un original guardado.
 
-### Gaming (33)
+### Gaming (52)
 
 #### AMD: qué tocar en AMD Software
 
@@ -145,6 +146,37 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Dispositivo | `EnableUlps` (dword) en la clave del driver; PCI {4d36e968-e325-11ce-bfc1-08002be10318} (opcional: se salta si no existe) | 0 | 1 |
 
+#### HDR automático en los juegos
+
+*`auto-hdr-on` · riesgo bajo · solo a mano · Windows 11*
+
+- **Qué hace:** Da colores y brillo HDR a juegos DirectX 11 y 12 que no lo traen. Es el mismo interruptor de Configuración, Pantalla, HDR. Se nota al volver a abrir el juego.
+- **Qué ganas:** Mejor imagen en una pantalla HDR.
+- **Qué pierdes:** No sube los FPS y puede costar alguno. Sin pantalla HDR, o con HDR apagado en Windows, no hace nada.
+- **Fuente:** <https://support.microsoft.com/en-us/windows/hardware/display-graphics/use-auto-hdr-for-better-gaming-in-windows>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKCU\Software\Microsoft\DirectX\UserGpuPreferences\DirectXUserGlobalSettings`, solo su parte `AutoHDREnable` (string) | 1 | no existe |
+
+#### Superresolución automática (Auto SR)
+
+*`auto-sr-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · Windows 11 24H2 o posterior*
+
+- **Qué hace:** Windows dibuja el juego a menos resolución y lo agranda con el chip de IA. Está en Configuración, Pantalla, Gráficos, y solo aparece en algunos Copilot+ PC y consolas ROG Xbox Ally X.
+- **Qué ganas:** Más FPS en juegos compatibles con poca pérdida de imagen.
+- **Qué pierdes:** Sin chip de IA compatible no se puede activar. En una gráfica dedicada usa DLSS, FSR o XeSS.
+- **Fuente:** <https://blogs.windows.com/windowsexperience/2026/12/09/windows-pc-gaming-in-2026-more-playing-less-waiting/>
+
+#### DirectStorage
+
+*`directstorage-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · Windows 11 24H2 o posterior*
+
+- **Qué hace:** Permite que un juego cargue sus datos del SSD con menos trabajo del procesador. No hay nada que activar: lo usa el juego, si su estudio lo ha incluido. Instala el juego en un SSD NVMe.
+- **Qué ganas:** Cargas más cortas en los juegos que lo usan.
+- **Qué pierdes:** No cambia nada en los demás juegos. En un disco duro no aporta.
+- **Fuente:** <https://blogs.windows.com/windowsexperience/2026/12/09/windows-pc-gaming-in-2026-more-playing-less-waiting/>
+
 #### DXVK en juegos antiguos
 
 *`dxvk-info` · riesgo alto · solo a mano · solo informa, no cambia nada · **experimental***
@@ -153,6 +185,15 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 - **Qué ganas:** Puede arreglar juegos antiguos que van mal con gráficas o drivers modernos.
 - **Qué pierdes:** Sus propios autores avisan de que en juegos en línea te pueden expulsar la cuenta, también en los de un jugador con parte en línea.
 - **Fuente:** <https://github.com/doitsujin/dxvk>
+
+#### Frecuencia de pantalla dinámica
+
+*`dynamic-refresh-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · Windows 11*
+
+- **Qué hace:** Windows sube los Hz al desplazarte o escribir y los baja cuando no hace falta. Está en Configuración, Pantalla, Pantalla avanzada, y solo sale en pantallas compatibles, casi siempre de portátil.
+- **Qué ganas:** Movimiento fluido gastando menos batería.
+- **Qué pierdes:** Para jugar es mejor dejar fijos los Hz más altos.
+- **Fuente:** <https://support.microsoft.com/windows/change-the-refresh-rate-on-your-monitor-in-windows-c8ea729e-0678-015c-c415-f806f04aae5a>
 
 #### Limitar los FPS
 
@@ -178,6 +219,15 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Registro | `HKCU\System\GameConfigStore\GameDVR_HonorUserFSEBehaviorMode` (dword) | 1 | no existe |
 | Registro | `HKCU\System\GameConfigStore\GameDVR_DXGIHonorFSEWindowsCompatible` (dword) | 1 | no existe |
 | Registro | `HKCU\System\GameConfigStore\GameDVR_FSEBehavior` (dword) | 2 | no existe |
+
+#### Modo Juego
+
+*`game-mode-info` · riesgo bajo · solo a mano · solo informa, no cambia nada*
+
+- **Qué hace:** Mientras juegas, Windows deja los drivers y las actualizaciones para después y da preferencia al juego. Viene activado: compruébalo en Configuración, Juegos, Modo de juego.
+- **Qué ganas:** FPS más estables si tienes otras cosas abiertas.
+- **Qué pierdes:** En algún PC da tirones al grabar o emitir. Para ese caso está la opción de desactivarlo en el Catálogo.
+- **Fuente:** <https://support.xbox.com/help/games-apps/game-setup-and-play/use-game-mode-gaming-on-pc>
 
 #### Desactivar el Modo Juego
 
@@ -246,6 +296,42 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Registro | `HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\HwSchMode` (dword) | 2 | no existe |
 
+#### Portátiles con dos gráficas (CASO)
+
+*`hybrid-laptop-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · Windows 11*
+
+- **Qué hace:** En portátiles con gráfica integrada y dedicada, Windows 11 manda la imagen a la pantalla con una copia menos. Va solo en los equipos compatibles: mantén al día los drivers de las dos gráficas.
+- **Qué ganas:** Más FPS y menos retardo sin tocar nada.
+- **Qué pierdes:** Si tu portátil deja usar solo la gráfica dedicada (interruptor MUX), eso rinde todavía mejor.
+- **Fuente:** <https://devblogs.microsoft.com/directx/optimizing-hybrid-laptop-performance-with-cross-adapter-scan-out-caso/>
+
+#### Intel: optimización por juego (APO)
+
+*`intel-apo-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · Windows 11 · solo procesadores Intel*
+
+- **Qué hace:** Una app de Intel que reparte cada juego de su lista entre los núcleos como mejor le va. Necesita activar Intel DTT en la BIOS, su driver y la app Intel Application Optimization.
+- **Qué ganas:** Más FPS en los juegos de su lista, sobre todo cuando el límite es el procesador.
+- **Qué pierdes:** En los demás juegos no cambia nada. Los modelos de 12.ª y 13.ª generación tienen soporte limitado, y algunos con menos de 6 núcleos rápidos no funcionan.
+- **Fuente:** <https://www.intel.com/content/www/us/en/support/articles/000095419/processors.html>, <https://www.intel.com/content/www/us/en/support/articles/000098240/processors.html>
+
+#### Intel Binary Optimization Tool
+
+*`intel-bot-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · Windows 11 · solo procesadores Intel*
+
+- **Qué hace:** Adapta el código de unos pocos juegos a los procesadores Intel más nuevos. Se activa dentro de la app Intel Application Optimization, en el modo avanzado, y pide reiniciar.
+- **Qué ganas:** Más FPS en los juegos compatibles.
+- **Qué pierdes:** Solo funciona con unos pocos procesadores y unos pocos juegos.
+- **Fuente:** <https://www.intel.com/content/www/us/en/support/articles/000102604/processors.html>
+
+#### Intel: núcleos rápidos y de eficiencia
+
+*`intel-hybrid-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · Windows 11 · solo procesadores Intel*
+
+- **Qué hace:** Tu procesador tiene núcleos rápidos y núcleos de eficiencia, y Windows 11 sabe repartir el trabajo entre ellos: el juego a los rápidos y lo de fondo a los otros.
+- **Qué ganas:** El juego rinde bien sin que tengas que elegir núcleos a mano.
+- **Qué pierdes:** No apagues los núcleos de eficiencia por costumbre: lo de fondo pasaría a los rápidos. Prueba solo si un juego antiguo da tirones.
+- **Fuente:** <https://cdrdv2-public.intel.com/685865/211112_Hybrid_WP_2_Developing_v1.2.pdf>
+
 #### Intel: qué tocar en Intel Graphics Software
 
 *`intel-software-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · solo Intel*
@@ -254,6 +340,33 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 - **Qué ganas:** Con dos módulos de RAM, una gráfica integrada puede ir bastante más rápido.
 - **Qué pierdes:** Nada: solo es información.
 - **Fuente:** <https://www.intel.com/content/www/us/en/download-center/home.html>
+
+#### Intel Core Ultra 200S: arreglo de rendimiento
+
+*`intel-ultra200-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · Windows 11 24H2 o posterior · solo procesadores Intel*
+
+- **Qué hace:** Estos procesadores de sobremesa salieron rindiendo menos de lo debido. Se corrige con Windows al día y con la última BIOS de tu placa.
+- **Qué ganas:** Recuperas el rendimiento que faltaba en juegos.
+- **Qué pierdes:** En pruebas independientes la mejora fue pequeña. Hacen falta las dos cosas: Windows y BIOS.
+- **Fuente:** <https://www.club386.com/intel-core-ultra-200s-cpus-now-perform-as-intended-with-new-fixes/>
+
+#### Intel de 13.ª y 14.ª: evitar cuelgues
+
+*`intel-vmin-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · Windows 11 · solo procesadores Intel*
+
+- **Qué hace:** Los procesadores de sobremesa de 13.ª y 14.ª generación podían desgastarse y dar cuelgues. Actualiza la BIOS de tu placa a una versión con el microcódigo 0x12F o posterior y usa los ajustes predeterminados de Intel.
+- **Qué ganas:** Evita cuelgues en juegos y un desgaste que no tiene arreglo. Según Intel, no resta rendimiento.
+- **Qué pierdes:** No repara un procesador ya dañado. Los de portátil no tienen este problema, según Intel.
+- **Fuente:** <https://www.tomshardware.com/pc-components/cpus/raptor-lake-instability-saga-continues-as-intel-releases-0x12f-update-to-fix-vmin-instability>
+
+#### Sonido estéreo con el micrófono abierto
+
+*`le-audio-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · Windows 11 24H2 o posterior*
+
+- **Qué hace:** Con auriculares Bluetooth LE Audio, el juego sigue sonando en estéreo y con buena calidad mientras hablas por el chat. Antes pasaba a mono.
+- **Qué ganas:** Sigues oyendo por qué lado viene cada sonido mientras hablas.
+- **Qué pierdes:** Los auriculares, el Bluetooth del PC y sus drivers tienen que ser compatibles. Con cable sigue habiendo menos retardo.
+- **Fuente:** <https://techcommunity.microsoft.com/blog/windowsosplatform/cutting-the-wire-without-cutting-the-audio-quality/4447942>
 
 #### Lossless Scaling
 
@@ -301,6 +414,24 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 - **Qué pierdes:** Ninguno: es solo información, OpTicX no cambia nada.
 - **Fuente:** <https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service>
 
+#### Ratones de muchos Hz sin tirones
+
+*`mouse-high-rate-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · Windows 11 22H2 o posterior*
+
+- **Qué hace:** Windows 11 trabaja menos con los ratones de 1000 Hz o más mientras juegas. Llegó con la actualización de julio de 2023.
+- **Qué ganas:** Menos tirones al mover rápido un ratón de juego.
+- **Qué pierdes:** A 4000 u 8000 Hz el procesador sigue trabajando bastante. Si tu juego se resiente, baja a 1000 Hz.
+- **Fuente:** <https://support.microsoft.com/help/5028185>
+
+#### Arreglo de los tirones con el ratón
+
+*`mouse-stutter-fix-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · Windows 11 24H2 o posterior*
+
+- **Qué hace:** Microsoft corrigió un fallo de Windows 11 que daba tirones al mover el ratón en algunos juegos. Llega con la actualización de octubre de 2026.
+- **Qué ganas:** La cámara se mueve sin saltos en los juegos afectados.
+- **Qué pierdes:** Microsoft no dice qué juegos eran. Si los tirones siguen, la causa es otra.
+- **Fuente:** <https://support.microsoft.com/help/5127648>
+
 #### Desactivar MPO (superposiciones de varios planos)
 
 *`mpo-off` · riesgo bajo · perfil Seguro y superiores · avisa en portátiles*
@@ -313,6 +444,15 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Tipo | Qué modifica | OpTicX pone | De fábrica |
 |---|---|---|---|
 | Registro | `HKLM\SOFTWARE\Microsoft\Windows\Dwm\OverlayTestMode` (dword) | 5 | no existe |
+
+#### Driver NVMe nativo
+
+*`native-nvme-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · Windows 11 24H2 o posterior*
+
+- **Qué hace:** Windows Server 2025 trae un driver nuevo para SSD NVMe. En Windows 11 Microsoft no lo ofrece, y bloqueó el truco del registro que lo forzaba. OpTicX no lo activa.
+- **Qué ganas:** En pruebas mejora los accesos pequeños al disco. En juegos apenas se nota.
+- **Qué pierdes:** Forzarlo puede dejar Windows sin arrancar o hacer que otros programas no vean el disco. Espera a que llegue oficialmente.
+- **Fuente:** <https://www.tomshardware.com/software/windows/microsoft-blocks-the-registry-hack-trick-that-unlocked-native-nvme-performance-on-windows-11>
 
 #### NVIDIA: desactivar Ansel
 
@@ -496,6 +636,24 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | Driver de NVIDIA | `VSYNCMODE` (perfil global) | 138504007 | lo que tenías |
 
+#### Más rendimiento en AMD Ryzen
+
+*`ryzen-branch-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · Windows 11 22H2 o posterior · solo procesadores AMD*
+
+- **Qué hace:** Solo para procesadores AMD Ryzen: Windows aprovecha mejor cómo el procesador adivina el siguiente paso. Viene en 24H2 y llegó a 23H2 en agosto de 2024.
+- **Qué ganas:** Más FPS cuando el límite es el procesador. En pruebas con Ryzen 9000, en torno a un 10 % de media.
+- **Qué pierdes:** En Intel no cambia nada, y no todos los juegos lo notan.
+- **Fuente:** <https://www.tomshardware.com/software/windows/microsoft-backports-branch-prediction-improvements-to-windows-11-23h2-more-users-will-see-ryzen-performance-improvements>
+
+#### Sombreadores ya preparados (Advanced Shader Delivery)
+
+*`shader-delivery-info` · riesgo bajo · solo a mano · solo informa, no cambia nada · Windows 11 24H2 o posterior*
+
+- **Qué hace:** La app Xbox descarga el juego con los sombreadores ya preparados para tu gráfica. No hay interruptor: actualiza Windows, la app Xbox y el driver. Funciona en gráficas AMD, Intel, NVIDIA y Qualcomm compatibles.
+- **Qué ganas:** La primera vez que abres un juego compatible esperas mucho menos y hay menos tirones.
+- **Qué pierdes:** Solo con juegos preparados y descargados de la Tienda o la app Xbox. Steam y Epic aún no lo tienen.
+- **Fuente:** <https://blogs.windows.com/windowsexperience/2026/12/09/windows-pc-gaming-in-2026-more-playing-less-waiting/>
+
 #### Special K
 
 *`specialk-info` · riesgo alto · solo a mano · solo informa, no cambia nada · **experimental***
@@ -530,6 +688,32 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Tipo | Qué modifica | OpTicX pone | De fábrica |
 |---|---|---|---|
 | Registro | `HKCU\Software\Microsoft\DirectX\UserGpuPreferences\DirectXUserGlobalSettings`, solo su parte `SwapEffectUpgradeEnable` (string) | 1 | no existe |
+
+#### Frecuencia variable en más juegos
+
+*`windowed-vrr-on` · riesgo bajo · solo a mano · Windows 11 22H2 o posterior*
+
+- **Qué hace:** Activa la frecuencia variable de Windows en juegos DirectX 11 que no la usan por su cuenta. Es el mismo interruptor de Configuración, Pantalla, Gráficos. Se nota al volver a abrir el juego.
+- **Qué ganas:** Menos cortes y tirones de imagen cuando los FPS suben y bajan.
+- **Qué pierdes:** Solo sirve con una pantalla G-Sync, FreeSync o de frecuencia variable. Alguna pantalla puede parpadear.
+- **Fuente:** <https://devblogs.microsoft.com/directx/os-variable-refresh-rate/>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKCU\Software\Microsoft\DirectX\UserGpuPreferences\DirectXUserGlobalSettings`, solo su parte `VRROptimizeEnable` (string) | 1 | no existe |
+
+#### Modo Xbox
+
+*`xbox-mode-on` · riesgo bajo · solo a mano · Windows 11 24H2 o posterior*
+
+- **Qué hace:** Pone la app Xbox como pantalla principal de juego, a pantalla completa y pensada para mando. Es la opción Modo Xbox de Configuración, Juegos. Se entra con Win + F11.
+- **Qué ganas:** Todos tus juegos en una pantalla que se maneja con el mando. Mientras estás dentro, Windows carga menos cosas del escritorio.
+- **Qué pierdes:** Necesita la app Xbox y solo está en algunos países: en el resto no hace nada.
+- **Fuente:** <https://www.elevenforum.com/t/enable-or-disable-xbox-mode-in-windows-11.42303/>, <https://blogs.windows.com/windowsexperience/2026/12/09/windows-pc-gaming-in-2026-more-playing-less-waiting/>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKCU\Software\Microsoft\Windows\CurrentVersion\GamingConfiguration\GamingHomeApp` (string) | Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App | no existe |
 
 ### Energía (15)
 
@@ -1129,7 +1313,7 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 |---|---|---|---|
 | DNS | IPv4 de los adaptadores conectados | 9.9.9.9, 149.112.112.112 | lo que tenías |
 
-### Sistema (59)
+### Sistema (63)
 
 #### Quitar las animaciones de ventanas
 
@@ -1322,6 +1506,32 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Tipo | Qué modifica | OpTicX pone | De fábrica |
 |---|---|---|---|
 | Registro | `HKCU\Control Panel\Desktop\DragFullWindows` (string) | 0 | 1 |
+
+#### Apertura rápida del Explorador
+
+*`explorer-fast-start-on` · riesgo medio · solo a mano · Windows 11 24H2 o posterior*
+
+- **Qué hace:** Activa las mejoras de julio de 2026, que hacen que el Explorador de archivos arranque antes. Microsoft las reparte poco a poco. Necesita reiniciar.
+- **Qué ganas:** Las carpetas se abren antes la primera vez.
+- **Qué pierdes:** El interruptor no es oficial y activa todo el paquete de julio, con cambios que no son de rendimiento.
+- **Fuente:** <https://allthings.how/vivetool-codes-for-hidden-windows-11-features/>, <https://www.techpowerup.com/350444/microsoft-improves-file-explorer-launch-speed-in-windows-11>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Función de Windows | `58989177` | activada | lo que decida Microsoft |
+
+#### Tener el Explorador listo de antemano
+
+*`explorer-preload-on` · riesgo bajo · solo a mano · Windows 11 24H2 o posterior*
+
+- **Qué hace:** Windows deja el Explorador de archivos cargado en segundo plano para que aparezca al momento. Es la casilla de precarga de las Opciones de carpeta. En la versión 26H2 suele venir activada aunque aquí salga apagada.
+- **Qué ganas:** La primera ventana de carpetas sale sin espera.
+- **Qué pierdes:** Ocupa algo de RAM todo el tiempo. Con 8 GB o menos puede no compensar.
+- **Fuente:** <https://www.askvg.com/how-to-enable-or-disable-file-explorer-preloading-in-windows-11/>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Registro | `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\ShouldPrelaunchFileExplorer` (dword) | 1 | no existe |
 
 #### Abrir el Explorador en «Este equipo»
 
@@ -1548,6 +1758,32 @@ Cada perfil incluye todo lo del anterior. Se puede desmarcar cualquier opción a
 | Tipo | Qué modifica | OpTicX pone | De fábrica |
 |---|---|---|---|
 | Registro | `HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer\NoLowDiskSpaceChecks` (dword) | 1 | no existe |
+
+#### Baja latencia al abrir programas
+
+*`low-latency-apps-on` · riesgo medio · solo a mano · Windows 11 24H2 o posterior*
+
+- **Qué hace:** Lleva ese mismo impulso del procesador a cualquier programa que abras. Windows lo hace con todos: no deja elegir cuáles. Llegó con la actualización de agosto de 2026. Necesita reiniciar.
+- **Qué ganas:** Los programas abren antes. Una vez abiertos, van igual que siempre.
+- **Qué pierdes:** El interruptor no es oficial. Solo funciona si también tienes la baja latencia en Inicio y menús y la apertura rápida del Explorador.
+- **Fuente:** <https://admin365.blog/2026/08/14/kb5121003-windows-11-low-latency-profile-now-boosts-every-app/>, <https://pureinfotech.com/windows-11-enable-low-latency-profile-cpu-boost-feature/>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Función de Windows | `61391826` | activada | lo que decida Microsoft |
+
+#### Baja latencia en Inicio y menús
+
+*`low-latency-shell-on` · riesgo medio · solo a mano · Windows 11 24H2 o posterior*
+
+- **Qué hace:** Activa el perfil de baja latencia de Windows 11: el procesador sube a su velocidad máxima de uno a tres segundos al abrir Inicio, la búsqueda o un menú, y luego vuelve a la normal. Microsoft lo reparte poco a poco desde junio de 2026. Necesita reiniciar.
+- **Qué ganas:** Los menús se abren antes, sobre todo en PC modestos. No sube los FPS.
+- **Qué pierdes:** El interruptor no es oficial y Microsoft puede cambiarlo. Trae también otras novedades de junio de 2026. En un portátil a batería gasta un poco más.
+- **Fuente:** <https://pureinfotech.com/windows-11-enable-low-latency-profile-cpu-boost-feature/>
+
+| Tipo | Qué modifica | OpTicX pone | De fábrica |
+|---|---|---|---|
+| Función de Windows | `58989092` | activada | lo que decida Microsoft |
 
 #### Desactivar tareas de fondo poco útiles
 

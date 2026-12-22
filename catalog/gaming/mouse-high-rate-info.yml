@@ -1,0 +1,15 @@
+id: mouse-high-rate-info
+group: mouse-high-rate-info
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 22621 }
+update: { month: "2023-07", build: 22621, revision: 1992 }
+name:     { es: "Ratones de muchos Hz sin tirones", en: "High Hz mice without stutter" }
+does:     { es: "Windows 11 trabaja menos con los ratones de 1000 Hz o más mientras juegas. Llegó con la actualización de julio de 2023.", en: "Windows 11 does less work with mice of 1000 Hz or more while you play. It came with the July 2023 update." }
+benefit:  { es: "Menos tirones al mover rápido un ratón de juego.", en: "Less stutter when you move a gaming mouse fast." }
+tradeoff: { es: "A 4000 u 8000 Hz el procesador sigue trabajando bastante. Si tu juego se resiente, baja a 1000 Hz.", en: "At 4000 or 8000 Hz the processor still works quite a lot. If your game suffers, go down to 1000 Hz." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://support.microsoft.com/help/5028185"]

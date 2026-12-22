@@ -12,7 +12,7 @@ namespace OpTicX.Engine.Catalog
         static readonly string[] RegistryKinds = { "dword", "qword", "string" };
         static readonly string[] Risks = { "low", "medium", "high" };
         static readonly string[] Types = { "toggle", "action", "info" };
-        static readonly string[] Conditions = { "desktop-only", "laptop-warn", "tamper-off", "nvidia", "amd", "intel", "no-hdd-system", "no-printer", "no-bluetooth", "no-work", "no-remote", "undo-only" };
+        static readonly string[] Conditions = { "desktop-only", "laptop-warn", "tamper-off", "nvidia", "amd", "intel", "cpu-intel", "cpu-amd", "no-hdd-system", "no-printer", "no-bluetooth", "no-work", "no-remote", "undo-only" };
         // .NET, DirectPlay and old components for games, Media Features (codecs games use), virtualization, WSL and Hyper-V.
         static readonly string[] KeptFeatures = { "NetFx", "WCF-", "DirectPlay", "LegacyComponents", "MediaPlayback", "WindowsMediaPlayer", "VirtualMachinePlatform", "HypervisorPlatform", "Microsoft-Hyper-V", "Microsoft-Windows-Subsystem-Linux", "Containers" };
         static readonly string[] ServiceStates = { "disabled", "manual", "auto", "delayed-auto", "boot", "system" };
@@ -24,6 +24,7 @@ namespace OpTicX.Engine.Catalog
         static readonly Regex Token = new Regex("^[A-Za-z0-9_.{}-]+$");
         static readonly Regex Guid = new Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$");
 
+        static bool Month(string s) => DateTime.TryParseExact(s, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
         static bool Blank(string s) => string.IsNullOrWhiteSpace(s);
         static bool IsToken(string s) => s != null && Token.IsMatch(s);
         static bool IsLowerGuid(string s) => s != null && Guid.IsMatch(s) && s == s.ToLowerInvariant();
@@ -66,12 +67,15 @@ namespace OpTicX.Engine.Catalog
 
                 var changes = t.Changes ?? new List<ChangeSpec>();
                 if (t.Type == "toggle" && changes.Count == 0) err("toggle has no changes");
+                if (t.Update != null && (t.Type != "info" || t.Update.Build <= 0 || t.Update.Revision <= 0 || !Month(t.Update.Month))) err("update is for info and needs month (yyyy-MM), build and revision");
+                if (t.Cpu != null && (t.Type != "info" || t.Cpu.Hybrid == !Blank(t.Cpu.Fits))) err("cpu is for info and needs fits or hybrid");
+                foreach (var p in new[] { t.Cpu?.Fits, t.Cpu?.Limited }) if (!Blank(p)) try { new Regex(p); } catch (ArgumentException) { err("bad cpu pattern '" + p + "'"); }
                 if (t.Type == "info" && (changes.Count > 0 || (t.Profiles ?? new List<string>()).Count > 0)) err("info has changes or profiles");
 
                 var tweakKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var c in changes)
                 {
-                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device, c.PowerAttributes, c.Appx, c.DefenderExclusion, c.ReservedStorage, c.OptionalFeature, c.StartupItem, c.PnpDevice, c.TcpipInterface, c.TcpGlobal, c.Mmagent, c.NvidiaSetting, c.DiscordAcceleration, c.Dns }.Where(x => x != null).ToList();
+                    var specs = new object[] { c.Registry, c.Service, c.Task, c.Bcd, c.PowerScheme, c.PowerSetting, c.Device, c.PowerAttributes, c.Appx, c.DefenderExclusion, c.ReservedStorage, c.OptionalFeature, c.Feature, c.StartupItem, c.PnpDevice, c.TcpipInterface, c.TcpGlobal, c.Mmagent, c.NvidiaSetting, c.DiscordAcceleration, c.Dns }.Where(x => x != null).ToList();
                     if (specs.Count != 1) { err("change must have exactly one change type"); continue; }
 
                     string applied, def, key;
@@ -154,6 +158,14 @@ namespace OpTicX.Engine.Catalog
                         if (KeptFeatures.Any(k => n.StartsWith(k, StringComparison.OrdinalIgnoreCase))) err("optional feature '" + n + "' is kept on purpose");
                         valueOk = v => v == "disabled" || v == "enabled";
                         valueError = "optional-feature value must be disabled or enabled";
+                    }
+                    else if (c.Feature != null)
+                    {
+                        applied = Changes.FeatureChange.On; def = Absent; key = "feature:" + c.Feature.Id;
+                        if (c.Feature.Id == 0) err("feature needs an id");
+                        if (c.Feature.Revision <= 0 || !Month(c.Feature.Update)) err("feature needs the update (yyyy-MM) and revision that bring it");
+                        valueOk = v => v == Absent || v == Changes.FeatureChange.On;
+                        valueError = "feature value must be on";
                     }
                     else if (c.PnpDevice != null)
                     {

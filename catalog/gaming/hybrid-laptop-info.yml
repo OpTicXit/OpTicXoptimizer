@@ -1,0 +1,14 @@
+id: hybrid-laptop-info
+group: hybrid-laptop-info
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 22000 }
+name:     { es: "Portátiles con dos gráficas (CASO)", en: "Laptops with two graphics cards (CASO)" }
+does:     { es: "En portátiles con gráfica integrada y dedicada, Windows 11 manda la imagen a la pantalla con una copia menos. Va solo en los equipos compatibles: mantén al día los drivers de las dos gráficas.", en: "On laptops with integrated and dedicated graphics, Windows 11 sends the image to the screen with one copy less. It works by itself on supported machines: keep the drivers of both cards up to date." }
+benefit:  { es: "Más FPS y menos retardo sin tocar nada.", en: "More FPS and less delay without touching anything." }
+tradeoff: { es: "Si tu portátil deja usar solo la gráfica dedicada (interruptor MUX), eso rinde todavía mejor.", en: "If your laptop lets you use only the dedicated card (MUX switch), that performs even better." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://devblogs.microsoft.com/directx/optimizing-hybrid-laptop-performance-with-cross-adapter-scan-out-caso/"]

@@ -1,0 +1,14 @@
+id: auto-sr-info
+group: auto-sr-info
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 26100 }
+name:     { es: "Superresolución automática (Auto SR)", en: "Automatic Super Resolution (Auto SR)" }
+does:     { es: "Windows dibuja el juego a menos resolución y lo agranda con el chip de IA. Está en Configuración, Pantalla, Gráficos, y solo aparece en algunos Copilot+ PC y consolas ROG Xbox Ally X.", en: "Windows draws the game at a lower resolution and enlarges it with the AI chip. It is in Settings, Display, Graphics, and only appears on some Copilot+ PCs and ROG Xbox Ally X handhelds." }
+benefit:  { es: "Más FPS en juegos compatibles con poca pérdida de imagen.", en: "More FPS in supported games with little image loss." }
+tradeoff: { es: "Sin chip de IA compatible no se puede activar. En una gráfica dedicada usa DLSS, FSR o XeSS.", en: "Without a supported AI chip it cannot be turned on. On a dedicated card use DLSS, FSR or XeSS." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://blogs.windows.com/windowsexperience/2026/12/09/windows-pc-gaming-in-2026-more-playing-less-waiting/"]

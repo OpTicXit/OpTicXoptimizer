@@ -82,6 +82,97 @@ public class ToolPagesTests : IDisposable
         Assert.Equal("Disks.Disk", vm.DiskCards[1].Name);
     }
 
+    [Theory, InlineData("12th Gen Intel(R) Core(TM) i5-12450H", "nvidia", 5), InlineData("AMD Ryzen 7 9800X3D 8-Core Processor", "amd", 1), InlineData(null, "intel", 6)]
+    public void Info_HoldsEveryCardWithoutSwitch_OfThisPcsBrands(string cpu, string gpu, int processor)
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory); while (!File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;
+        ctx.Catalog = CatalogLoader.LoadFromDirectory(Path.Combine(root.FullName, "catalog"));
+        ctx.System = new SystemInfo(26100, false, new List<string> { gpu }) { CpuName = cpu };
+        var loc = Loc(); var runner = new OperationRunner(null);
+        var rows = ctx.Catalog.Tweaks.Select(t => new TweakRowViewModel(t, ctx, loc, runner)).ToList();
+        var vm = new CatalogSliceViewModel(Page.Info, rows, ctx, loc, runner, Ask);
+        Assert.Equal(rows.Count(r => r.IsInfo), vm.Rows.Count);
+        var shown = vm.Groups.SelectMany(g => g.Rows).ToList();
+        Assert.All(shown, r => Assert.False(r.HasSwitch));
+        Assert.Equal(processor, vm.Groups.Single(g => g.Title == "Info.Group.processor").Rows.Count);
+        // Only other brands are left out.
+        Assert.All(vm.Rows.Except(shown), r => Assert.NotEmpty(r.Tweak.Conditions));
+        foreach (var p in Enum.GetValues(typeof(Page)).Cast<Page>().Where(p => p != Page.Info && p != Page.Services))
+            Assert.DoesNotContain(rows, r => r.IsInfo && CatalogSliceViewModel.Belongs(p, r));
+    }
+
+    class ApoFake : OpTicX.Engine.Hardware.IApoSource { public OpTicX.Engine.Hardware.ApoState S; public OpTicX.Engine.Hardware.ApoState Read() => S; }
+    class Uefi : OpTicX.Engine.Hardware.IFirmwareSource { public OpTicX.Engine.Hardware.FirmwareInfo Read() => new OpTicX.Engine.Hardware.FirmwareInfo { Uefi = true, BoardMaker = "HP" }; }
+
+    [Fact]
+    public async Task IntelApo_ShowsWhatIsMissing_AndLeadsToIt()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory); while (!File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;
+        ctx.Catalog = CatalogLoader.LoadFromDirectory(Path.Combine(root.FullName, "catalog")); ctx.Firmware = new Uefi();
+        void Cpu(string name) => ctx.System = new SystemInfo(26200, false, new List<string>()) { CpuName = name };
+        ToolRow Row(ToolPageViewModel p, string id) => p.Rows.SingleOrDefault(r => r.Id == id);
+        Cpu("AMD Ryzen 7 9800X3D 8-Core Processor"); Assert.False(IntelApoViewModel.Offers(ctx));
+        Cpu(null); Assert.False(IntelApoViewModel.Offers(ctx));
+        Cpu("12th Gen Intel(R) Core(TM) i5-12450H"); Assert.True(IntelApoViewModel.Offers(ctx));
+
+        var fake = new ApoFake { S = new OpTicX.Engine.Hardware.ApoState { Framework = true, FastCores = 4 } }; ctx.Apo = fake;
+        var opened = new List<string>(); var loc = Loc();
+        var vm = new IntelApoViewModel(ctx, loc, new OperationRunner(null), Ask, opened.Add); await Show(vm);
+        Assert.Equal("Apo.Cpu.Limited", Row(vm, "cpu").State); Assert.NotEqual("", Row(vm, "cpu").Warning);
+        Assert.Equal("Apo.NotFound", Row(vm, "driver").State); Assert.Null(Row(vm, "binary")); Assert.Empty(Row(vm, "on").Actions);
+        Row(vm, "driver").Actions.Single().Command.Execute(null); Assert.Equal("ms-settings:windowsupdate", opened.Last());
+        Row(vm, "app").Actions.Single().Command.Execute(null); Assert.StartsWith("https://www.intel.com/", opened.Last());
+        Assert.Equal("Apo.Unsure", Row(vm, "bios").State); // the framework alone does not prove DTT is on
+        // The restart asks first.
+        answer = false; Row(vm, "bios").Actions.Single().Command.Execute(null); Assert.DoesNotContain(run.Ran, c => c.Contains("/fw"));
+        answer = true; Row(vm, "bios").Actions.Single().Command.Execute(null); Assert.Contains(run.Ran, c => c.Contains("/r /fw"));
+
+        // Everything in place: only the app is left to open.
+        Cpu("Intel(R) Core(TM) Ultra 7 270K Plus");
+        fake.S = new OpTicX.Engine.Hardware.ApoState { Dtt = true, DttVersion = new Version(9, 1, 10011, 2963), AppId = "Intel.App_x!App", FastCores = 8 };
+        vm = new IntelApoViewModel(ctx, loc, new OperationRunner(null), Ask, opened.Add); await Show(vm);
+        Assert.Equal("Apo.Cpu.Yes", Row(vm, "cpu").State); Assert.Equal("", Row(vm, "cpu").Warning);
+        foreach (var id in new[] { "bios", "driver", "app" }) { Assert.Equal(ToolState.Good, Row(vm, id).StateKind); Assert.Empty(Row(vm, id).Actions); }
+        Assert.NotNull(Row(vm, "binary")); Row(vm, "on").Actions.Single().Command.Execute(null); Assert.Contains(run.Ran, c => c.Contains("shell:AppsFolder\\Intel.App_x!App"));
+        fake.S = new OpTicX.Engine.Hardware.ApoState { Dtt = true, DttVersion = new Version(9, 0, 11000, 1) };
+        vm = new IntelApoViewModel(ctx, loc, new OperationRunner(null), Ask, opened.Add); await Show(vm);
+        Assert.Equal("Apo.Old", Row(vm, "driver").State);
+    }
+
+    [Theory, InlineData("Calculator|x!App\r\nIntel® Application Optimization|AppUp.Apo_1!App\r\n", "AppUp.Apo_1!App"), InlineData("Intel® Application Optimization|bad\" & calc", null), InlineData(null, null)]
+    public void IntelApo_FindsTheApp(string lines, string id) => Assert.Equal(id, OpTicX.Engine.Hardware.WindowsApoSource.FindApp(lines));
+
+    [Theory]
+    [InlineData("intel-apo-info", "13th Gen Intel(R) Core(TM) i7-1365U", "No"), InlineData("intel-apo-info", "Intel(R) Core(TM) i5-14400F", "Limited"), InlineData("intel-apo-info", "Intel(R) Core(TM) Ultra 7 265F", "Limited"), InlineData("intel-apo-info", "Intel(R) Core(TM) Ultra 9 386H", "Yes")]
+    [InlineData("intel-apo-info", "Intel(R) Core(TM) i7-14700K", "Yes"), InlineData("intel-apo-info", "12th Gen Intel(R) Core(TM) i5-12450H", "Limited"), InlineData("intel-apo-info", "Intel(R) Core(TM) Ultra 7 265K", "Yes"), InlineData("intel-apo-info", "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz", "No")]
+    [InlineData("intel-bot-info", "Intel(R) Core(TM) Ultra 7 270K Plus", "Yes"), InlineData("intel-bot-info", "Intel(R) Core(TM) Ultra 7 265K", "No")]
+    [InlineData("intel-ultra200-info", "Intel(R) Core(TM) Ultra 5 245KF", "Yes"), InlineData("intel-ultra200-info", "Intel(R) Core(TM) Ultra 7 258V", "No")]
+    [InlineData("intel-vmin-info", "13th Gen Intel(R) Core(TM) i5-13600K", "Yes"), InlineData("intel-vmin-info", "13th Gen Intel(R) Core(TM) i7-13700H", "No")]
+    public void Info_KnowsTheProcessor(string id, string cpu, string fit)
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory); while (!File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;
+        var t = CatalogLoader.LoadFromDirectory(Path.Combine(root.FullName, "catalog")).Tweaks.Single(x => x.Id == id);
+        Assert.Equal(fit, OpTicX.Engine.Engine.CpuFits.Of(t.Cpu, new SystemInfo(26100, false, new List<string>()) { CpuName = cpu }).ToString());
+        Assert.DoesNotContain("(R)", OpTicX.Engine.Engine.CpuFits.Short(cpu)); Assert.DoesNotContain("Gen", OpTicX.Engine.Engine.CpuFits.Short(cpu)); Assert.DoesNotContain("@", OpTicX.Engine.Engine.CpuFits.Short(cpu));
+    }
+
+    [Fact]
+    public void Featured_ShowsEveryGroup_AndNoSwitchForWhatWindowsBrings()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory); while (!File.Exists(Path.Combine(root.FullName, "OpTicX.sln"))) root = root.Parent;
+        ctx.Catalog = CatalogLoader.LoadFromDirectory(Path.Combine(root.FullName, "catalog"));
+        var loc = Loc(); var runner = new OperationRunner(null);
+        var rows = ctx.Catalog.Tweaks.Select(t => new TweakRowViewModel(t, ctx, loc, runner)).ToList();
+        var vm = new CatalogSliceViewModel(Page.Featured, rows, ctx, loc, runner, Ask);
+        Assert.Equal(new[] { "speed", "games", "system" }.Select(g => "Featured.Group." + g), vm.Groups.Select(g => g.Title));
+        Assert.Equal(11, vm.Groups.Sum(g => g.Rows.Count));
+        var low = vm.Rows.Single(r => r.Tweak.Id == "low-latency-shell-on");
+        low.Show(new TweakReading { Status = RowStatus.Applied, FromWindows = true });
+        Assert.False(low.HasSwitch); Assert.False(low.HasUndo); Assert.False(low.NeedsRestart); Assert.Equal("Featured.FromWindows", low.ReasonLine);
+        low.Show(new TweakReading { Status = RowStatus.NotApplied });
+        Assert.True(low.HasSwitch); Assert.True(low.NeedsRestart); Assert.Equal("", low.ReasonLine);
+    }
+
     [Theory, InlineData("nvidia", "intel", "Graphics.Both"), InlineData("amd", null, "Graphics.OnlyIntegrated"), InlineData("intel", null, "Graphics.OnlyIntegrated")]
     public async Task Graphics_ShowsOnlyWhatFitsTheCards(string first, string second, string title)
     {
@@ -101,11 +192,10 @@ public class ToolPagesTests : IDisposable
             Assert.Equal(has, vm.Groups.Any(g => g.Title == "Graphics.Group." + v));
             Assert.Equal(has, vm.Groups.SelectMany(g => g.Rows).Any(r => r.Tweak.Id.StartsWith(v + "-", StringComparison.Ordinal)));
         }
-        Assert.All(vm.Groups, g => Assert.All(g.Rows, r => Assert.Equal(g.Title == "Graphics.Group.guides", r.IsInfo)));
-        // The catalog lists switches; what is only to read has its own filter.
+        Assert.All(vm.Groups, g => Assert.All(g.Rows, r => Assert.False(r.IsInfo)));
+        // The catalog lists switches; what is only to read has its own page.
         var cat = new CatalogViewModel(ctx, loc, runner);
         Assert.All(cat.View.Cast<TweakRowViewModel>(), r => Assert.False(r.IsInfo));
-        cat.Filter = CatalogFilter.Guides; Assert.NotEmpty(cat.View); Assert.All(cat.View.Cast<TweakRowViewModel>(), r => Assert.True(r.IsInfo));
     }
 
     [Fact]

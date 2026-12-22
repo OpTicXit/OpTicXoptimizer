@@ -1,0 +1,16 @@
+id: explorer-fast-start-on
+group: explorer-fast-start-on
+since: "0.9.12"
+category: system
+profiles: []
+risk: medium
+windows: { min: 26100 }
+name:     { es: "Apertura rápida del Explorador", en: "Fast File Explorer start" }
+does:     { es: "Activa las mejoras de julio de 2026, que hacen que el Explorador de archivos arranque antes. Microsoft las reparte poco a poco. Necesita reiniciar.", en: "Turns on the July 2026 improvements, which make File Explorer start sooner. Microsoft rolls them out little by little. It needs a restart." }
+benefit:  { es: "Las carpetas se abren antes la primera vez.", en: "Folders open sooner the first time." }
+tradeoff: { es: "El interruptor no es oficial y activa todo el paquete de julio, con cambios que no son de rendimiento.", en: "The switch is not official and turns on the whole July package, with changes that are not about performance." }
+type: toggle
+changes:
+  - feature: { id: 58989177, update: "2026-07", revision: 8875 }
+evidence: { status: pending, notes: "Número publicado por la prensa. En 26300.10251 viene fijada y activada." }
+sources: ["https://allthings.how/vivetool-codes-for-hidden-windows-11-features/","https://www.techpowerup.com/350444/microsoft-improves-file-explorer-launch-speed-in-windows-11"]

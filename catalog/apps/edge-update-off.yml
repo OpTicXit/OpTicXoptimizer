@@ -1,6 +1,6 @@
 id: edge-update-off
 group: edge-update-off
-since: "0.9.11"
+since: "0.9.12"
 category: apps
 profiles: []
 risk: high

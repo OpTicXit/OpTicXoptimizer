@@ -1,0 +1,14 @@
+id: directstorage-info
+group: directstorage-info
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 26100 }
+name:     { es: "DirectStorage", en: "DirectStorage" }
+does:     { es: "Permite que un juego cargue sus datos del SSD con menos trabajo del procesador. No hay nada que activar: lo usa el juego, si su estudio lo ha incluido. Instala el juego en un SSD NVMe.", en: "Lets a game load its data from the SSD with less work for the processor. There is nothing to turn on: the game uses it, if its studio included it. Install the game on an NVMe SSD." }
+benefit:  { es: "Cargas más cortas en los juegos que lo usan.", en: "Shorter loading in games that use it." }
+tradeoff: { es: "No cambia nada en los demás juegos. En un disco duro no aporta.", en: "It changes nothing in other games. On a hard drive it does not help." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://blogs.windows.com/windowsexperience/2026/12/09/windows-pc-gaming-in-2026-more-playing-less-waiting/"]

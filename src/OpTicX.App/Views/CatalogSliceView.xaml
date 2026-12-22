@@ -29,6 +29,8 @@
             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                 <Button Style="{StaticResource PrimaryButton}" Content="{DynamicResource Privacy.ApplyLow}" Command="{Binding ApplyLow}" Visibility="{Binding IsPrivacy, Converter={StaticResource RowB2V}}"
                         AutomationProperties.Name="{DynamicResource Privacy.ApplyLow}"/>
+                <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Info.Open}" Command="{Binding Go}" CommandParameter="{x:Static vm:Page.Info}" Visibility="{Binding LinksToInfo, Converter={StaticResource RowB2V}}"
+                        AutomationProperties.Name="{DynamicResource Info.Open}"/>
                 <StackPanel Orientation="Horizontal" Visibility="{Binding HasTabs, Converter={StaticResource RowB2V}}">
                     <Button Style="{StaticResource TabButton}" Tag="{Binding AppsTab}" Content="{DynamicResource Debloat.Apps}" Command="{Binding ShowApps}" AutomationProperties.Name="{DynamicResource Debloat.Apps}"/>
                     <Button Style="{StaticResource TabButton}" Tag="{Binding StartupTab}" Content="{DynamicResource Debloat.Startup}" Command="{Binding ShowStartup}" AutomationProperties.Name="{DynamicResource Debloat.Startup}"/>

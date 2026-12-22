@@ -81,7 +81,7 @@ namespace OpTicX.Build
             ["Registro"] = c => c.Registry != null, ["Servicio"] = c => c.Service != null, ["App de Windows"] = c => c.Appx != null, ["Valor de dispositivo"] = c => c.Device != null,
             ["Tarea programada"] = c => c.Task != null, ["Ajuste de energía"] = c => c.PowerSetting != null, ["Driver de NVIDIA"] = c => c.NvidiaSetting != null,
             ["Exclusión de Defender"] = c => c.DefenderExclusion != null, ["TCP de Windows"] = c => c.TcpGlobal != null, ["Arranque"] = c => c.Bcd != null, ["DNS"] = c => c.Dns != null,
-            ["Adaptador de red"] = c => c.TcpipInterface != null, ["Característica opcional"] = c => c.OptionalFeature != null, ["Plan de energía"] = c => c.PowerScheme != null,
+            ["Adaptador de red"] = c => c.TcpipInterface != null, ["Característica opcional"] = c => c.OptionalFeature != null, ["Función de Windows"] = c => c.Feature != null, ["Plan de energía"] = c => c.PowerScheme != null,
             ["Dispositivo"] = c => c.PnpDevice != null, ["Discord"] = c => c.DiscordAcceleration != null, ["Programa de inicio"] = c => c.StartupItem != null,
             ["Visibilidad de energía"] = c => c.PowerAttributes != null, ["Memoria de Windows"] = c => c.Mmagent != null, ["Almacenamiento reservado"] = c => c.ReservedStorage != null,
         };
@@ -130,6 +130,8 @@ namespace OpTicX.Build
                 {
                     case "amd": yield return "solo AMD"; break;
                     case "nvidia": yield return "solo NVIDIA"; break;
+                    case "cpu-intel": yield return "solo procesadores Intel"; break;
+                    case "cpu-amd": yield return "solo procesadores AMD"; break;
                     case "intel": yield return "solo Intel"; break;
                     case "desktop-only": yield return "solo sobremesa"; break;
                     case "laptop-warn": yield return "avisa en portátiles"; break;
@@ -169,6 +171,7 @@ namespace OpTicX.Build
             if (c.DefenderExclusion is DefenderExclusionSpec e) return new[] { "Exclusión de Defender", "`" + e.Path + "`", OnOff(e.Applied, "excluida", "sin excluir"), OnOff(e.Default, "excluida", "sin excluir") };
             if (c.ReservedStorage is ReservedStorageSpec rs) return new[] { "Almacenamiento reservado", "DISM", OnOff(rs.Applied, "activado", "desactivado"), OnOff(rs.Default, "activado", "desactivado") };
             if (c.OptionalFeature is OptionalFeatureSpec f) return new[] { "Característica opcional", "`" + f.Name + "` (DISM, sin /Remove)", OnOff(f.Applied, "activada", "desactivada"), OnOff(f.Default, "activada", "desactivada") };
+            if (c.Feature is FeatureSpec fe) return new[] { "Función de Windows", "`" + fe.Id + "`", "activada", "lo que decida Microsoft" };
             if (c.StartupItem is StartupItemSpec si) return new[] { "Programa de inicio", "`" + si.Name + "` (marca del Administrador de tareas)", OnOff(si.Applied, "arranca con Windows", "no arranca con Windows"), OnOff(si.Default, "arranca con Windows", "no arranca con Windows") };
             if (c.PnpDevice is PnpDeviceSpec pd) return new[] { "Dispositivo", string.Join(", ", pd.HardwareIds.Select(h => "`" + h + "`")), "desactivado", "activado" };
             if (c.TcpipInterface is TcpipInterfaceSpec ti) return new[] { "Adaptador de red", "`" + ti.Name + "` (" + ti.Kind + ") en cada adaptador", Value(ti.Applied), Value(ti.Default) };

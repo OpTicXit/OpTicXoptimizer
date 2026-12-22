@@ -1,0 +1,16 @@
+id: ryzen-branch-info
+group: ryzen-branch-info
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 22621 }
+conditions: [cpu-amd]
+update: { month: "2024-08", build: 22621, revision: 4112 }
+name:     { es: "Más rendimiento en AMD Ryzen", en: "More performance on AMD Ryzen" }
+does:     { es: "Solo para procesadores AMD Ryzen: Windows aprovecha mejor cómo el procesador adivina el siguiente paso. Viene en 24H2 y llegó a 23H2 en agosto de 2024.", en: "Only for AMD Ryzen processors: Windows makes better use of how the processor guesses the next step. It is in 24H2 and reached 23H2 in August 2024." }
+benefit:  { es: "Más FPS cuando el límite es el procesador. En pruebas con Ryzen 9000, en torno a un 10 % de media.", en: "More FPS when the processor is the limit. In tests with Ryzen 9000, around 10% on average." }
+tradeoff: { es: "En Intel no cambia nada, y no todos los juegos lo notan.", en: "It changes nothing on Intel, and not every game notices." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://www.tomshardware.com/software/windows/microsoft-backports-branch-prediction-improvements-to-windows-11-23h2-more-users-will-see-ryzen-performance-improvements"]

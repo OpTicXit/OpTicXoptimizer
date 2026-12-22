@@ -1,0 +1,16 @@
+id: explorer-preload-on
+group: explorer-preload-on
+since: "0.9.12"
+category: system
+profiles: []
+risk: low
+windows: { min: 26100 }
+name:     { es: "Tener el Explorador listo de antemano", en: "Keep File Explorer ready in advance" }
+does:     { es: "Windows deja el Explorador de archivos cargado en segundo plano para que aparezca al momento. Es la casilla de precarga de las Opciones de carpeta. En la versión 26H2 suele venir activada aunque aquí salga apagada.", en: "Windows keeps File Explorer loaded in the background so it appears at once. It is the preloading box in Folder Options. In version 26H2 it usually comes on even if it shows as off here." }
+benefit:  { es: "La primera ventana de carpetas sale sin espera.", en: "The first folder window shows without waiting." }
+tradeoff: { es: "Ocupa algo de RAM todo el tiempo. Con 8 GB o menos puede no compensar.", en: "It takes some RAM all the time. With 8 GB or less it may not be worth it." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name: ShouldPrelaunchFileExplorer, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "El nombre del valor está en ExplorerFrame.dll y shell32.dll de 26300.10251." }
+sources: ["https://www.askvg.com/how-to-enable-or-disable-file-explorer-preloading-in-windows-11/"]

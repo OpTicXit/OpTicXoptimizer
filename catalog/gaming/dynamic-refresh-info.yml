@@ -1,0 +1,14 @@
+id: dynamic-refresh-info
+group: dynamic-refresh-info
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 22000 }
+name:     { es: "Frecuencia de pantalla dinámica", en: "Dynamic refresh rate" }
+does:     { es: "Windows sube los Hz al desplazarte o escribir y los baja cuando no hace falta. Está en Configuración, Pantalla, Pantalla avanzada, y solo sale en pantallas compatibles, casi siempre de portátil.", en: "Windows raises the Hz when you scroll or write and lowers them when not needed. It is in Settings, Display, Advanced display, and only shows on supported screens, almost always laptop ones." }
+benefit:  { es: "Movimiento fluido gastando menos batería.", en: "Smooth movement using less battery." }
+tradeoff: { es: "Para jugar es mejor dejar fijos los Hz más altos.", en: "For gaming it is better to keep the highest Hz fixed." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://support.microsoft.com/windows/change-the-refresh-rate-on-your-monitor-in-windows-c8ea729e-0678-015c-c415-f806f04aae5a"]

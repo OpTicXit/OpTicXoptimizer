@@ -1,0 +1,15 @@
+id: mouse-stutter-fix-info
+group: mouse-stutter-fix-info
+since: "0.9.12"
+category: gaming
+profiles: []
+risk: low
+windows: { min: 26100 }
+update: { month: "2026-10", build: 26100, revision: 9711 }
+name:     { es: "Arreglo de los tirones con el ratón", en: "Mouse stutter fix" }
+does:     { es: "Microsoft corrigió un fallo de Windows 11 que daba tirones al mover el ratón en algunos juegos. Llega con la actualización de octubre de 2026.", en: "Microsoft fixed a Windows 11 bug that made mouse movement stutter in some games. It comes with the October 2026 update." }
+benefit:  { es: "La cámara se mueve sin saltos en los juegos afectados.", en: "The camera moves without jumps in the affected games." }
+tradeoff: { es: "Microsoft no dice qué juegos eran. Si los tirones siguen, la causa es otra.", en: "Microsoft does not say which games they were. If the stutter stays, the cause is something else." }
+type: info
+evidence: { status: pending, notes: "" }
+sources: ["https://support.microsoft.com/help/5127648"]

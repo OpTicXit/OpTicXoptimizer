@@ -15,7 +15,7 @@ using OpTicX.Engine.Update;
 
 namespace OpTicX.App.ViewModels
 {
-    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings, Network, Privacy, Services, Debloat, Monitor, Bios, Cleanup, Diagnostics, Log, Programs, Repairs, GameGpu, Interrupts, Fps, Streaming, Latency, Graphics, UsbRate, Disks }
+    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings, Network, Privacy, Services, Debloat, Monitor, Bios, Cleanup, Diagnostics, Log, Programs, Repairs, GameGpu, Interrupts, Fps, Streaming, Latency, Graphics, UsbRate, Disks, Featured, Info, IntelApo, NvidiaProfiles }
 
     public enum SystemState { Stable, Review, Error }
 
@@ -145,7 +145,7 @@ namespace OpTicX.App.ViewModels
         };
 
         // ---- sidebar badges: "4/12" on pages made of options, «Nuevo» on new pages until they are opened once.
-        static readonly Page[] NewPages = { Page.Privacy, Page.Services, Page.Debloat, Page.Programs, Page.Cleanup, Page.Repairs, Page.Diagnostics, Page.Log, Page.GameGpu, Page.Interrupts, Page.Fps, Page.Streaming, Page.Latency, Page.Graphics, Page.UsbRate, Page.Disks };
+        static readonly Page[] NewPages = { Page.Privacy, Page.Services, Page.Debloat, Page.Programs, Page.Cleanup, Page.Repairs, Page.Diagnostics, Page.Log, Page.GameGpu, Page.Interrupts, Page.Fps, Page.Streaming, Page.Latency, Page.Graphics, Page.UsbRate, Page.Disks, Page.Featured, Page.Info, Page.IntelApo, Page.NvidiaProfiles };
         readonly HashSet<Page> seen = new HashSet<Page>();
         string SeenFile => userDir == null ? null : System.IO.Path.Combine(userDir, "pages-seen.txt");
         void LoadSeen()
@@ -173,6 +173,7 @@ namespace OpTicX.App.ViewModels
                 Count(Page.Privacy, Catalog.Rows.Where(r => CatalogSliceViewModel.Belongs(Page.Privacy, r)));
                 Count(Page.Graphics, Catalog.Rows.Where(r => CatalogSliceViewModel.Belongs(Page.Graphics, r) && r.Status != RowStatus.NotCompatible));
                 Count(Page.Disks, Catalog.Rows.Where(r => CatalogSliceViewModel.Belongs(Page.Disks, r) && r.Status != RowStatus.NotCompatible));
+                Count(Page.Featured, Catalog.Rows.Where(r => CatalogSliceViewModel.Belongs(Page.Featured, r) && r.Status != RowStatus.NotCompatible));
                 Count(Page.Debloat, Catalog.Rows.Where(r => CatalogSliceViewModel.Belongs(Page.Debloat, r)));
                 return d;
             }
@@ -318,6 +319,11 @@ namespace OpTicX.App.ViewModels
         public Localizer Localizer { get; }
         public SettingsViewModel Settings { get; }
         public bool IsLoaded { get; }
+        public bool HasNvidia => IsLoaded && Context.System?.GpuVendors?.Contains("nvidia") == true;
+        /// <summary>Where the .nip files are saved. Replaced by tests.</summary>
+        public string NipFolder { get; set; } = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "OpTicX NVIDIA");
+        /// <summary>The Intel APO page is only offered to processors that can use it.</summary>
+        public bool HasIntelApo => IsLoaded && IntelApoViewModel.Offers(Context);
         public IReadOnlyList<string> LoadErrors { get; }
         public ICommand Navigate { get; }
         public ICommand Search { get; }
@@ -453,7 +459,7 @@ namespace OpTicX.App.ViewModels
             switch (p)
             {
                 case Page.Privacy: v = new CatalogSliceViewModel(p, Catalog.Rows, Context, Localizer, runner, confirm); break;
-                case Page.Graphics: case Page.Disks: v = new CatalogSliceViewModel(p, Catalog.Rows, Context, Localizer, runner, confirm, null, x => Navigate.Execute(x)); break;
+                case Page.Graphics: case Page.Disks: case Page.Featured: case Page.Info: v = new CatalogSliceViewModel(p, Catalog.Rows, Context, Localizer, runner, confirm, null, x => Navigate.Execute(x)); break;
                 case Page.Debloat: v = new CatalogSliceViewModel(p, Catalog.Rows, Context, Localizer, runner, confirm, HomeTools); break;
                 case Page.Services: v = new ServicesViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null)); break;
                 case Page.Programs: v = new ProgramsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;
@@ -464,6 +470,8 @@ namespace OpTicX.App.ViewModels
                 case Page.Fps: v = new FpsViewModel(Context, Localizer, runner, confirm); break;
                 case Page.Interrupts: v = new InterruptsViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null)); break;
                 case Page.UsbRate: v = new UsbRateViewModel(Context, Localizer, runner, confirm, OpenUrl, () => PickZip(), () => Navigate.Execute(Page.Mouse), () => Catalog.RefreshAll.Execute(null)); break;
+                case Page.NvidiaProfiles: v = new NvidiaProfilesViewModel(Context, Localizer, runner, confirm, OpenUrl, NipFolder) { changed = () => Catalog.RefreshAll.Execute(null) }; break;
+                case Page.IntelApo: v = new IntelApoViewModel(Context, Localizer, runner, confirm, OpenUrl); break;
                 case Page.Repairs: v = new RepairsViewModel(Context, Localizer, runner, confirm, OpenUrl); break;
                 case Page.Diagnostics: v = new DiagnosticsViewModel(Context, Localizer, runner, n => SavePath(n)); break;
                 case Page.Log: v = new LogViewModel(Context, Localizer, runner, confirm, n => SavePath(n), () => Catalog.RefreshAll.Execute(null)); break;
