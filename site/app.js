@@ -124,7 +124,7 @@ let prof = 0;
 const inProfile = id => CATALOG.filter(c => c.p.includes(id));
 const added = i => i ? inProfile(PROFILES[i].id).filter(c => !c.p.includes(PROFILES[i - 1].id)) : inProfile(PROFILES[0].id);
 function ladder() {
-  $("ladder").innerHTML = PROFILES.map((p, i) => `<button type="button" role="radio" style="--c:var(${p.color})">${icon(p.icon)}<b>${p.name[L]}</b><span class="total">${t("total", inProfile(p.id).length)}</span><span class="risk ${p.risk}">${t(p.risk)}</span><span class="meter" aria-hidden="true">${PROFILES.map((_, n) => `<i${n <= i ? ' class="on"' : ""}></i>`).join("")}</span></button>`).join("");
+  $("ladder").innerHTML = PROFILES.map((p, i) => `<button type="button" role="radio" style="--c:var(${p.color})"><span class="plate" aria-hidden="true">${icon(p.icon)}<canvas data-icon="${p.icon}"></canvas></span><b>${p.name[L]}</b><span class="total">${t("total", inProfile(p.id).length)}</span><span class="risk ${p.risk}">${t(p.risk)}</span><span class="meter" aria-hidden="true">${PROFILES.map((_, n) => `<i${n <= i ? ' class="on"' : ""}></i>`).join("")}</span></button>`).join("");
   showProfile();
 }
 function showProfile() {
@@ -217,3 +217,8 @@ document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click"
 }));
 let saved = null; try { saved = localStorage.getItem("opticx-lang"); } catch { }
 setLang(new URLSearchParams(location.search).get("lang") || saved || "en");
+
+
+// --- The icons in 3D wait until the page is on screen
+const solid = () => (window.requestIdleCallback || setTimeout)(() => document.head.append(Object.assign(document.createElement("script"), { src: "icons3d.js" })));
+document.readyState === "complete" ? solid() : addEventListener("load", solid);

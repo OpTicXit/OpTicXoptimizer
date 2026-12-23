@@ -44,7 +44,7 @@ Se distribuye de dos formas:
 | `catalog/` | Un archivo YAML por opción, en 10 categorías (161 archivos) |
 | `catalog-notes/` | Contenido de texto en YAML: energía, BIOS, drivers, overclock, programas, playbook e instalación |
 | `docs/` | Documentación: funciones, perfiles, pruebas manuales, especificaciones, planes y notas de versión |
-| `site/` | Página web: `index.html`, `style.css`, `app.js`, `light.js`, `catalog.js`, `es.js`, `build.mjs`, `img/`, `vercel.json` |
+| `site/` | Página web: `index.html`, `style.css`, `app.js`, `light.js`, `icons3d.js` (iconos en 3D; se genera desde `src/` con `npm run build`), `catalog.js`, `es.js`, `build.mjs`, `img/`, `vercel.json` |
 | `assets/`, `capturas/` | Imágenes de marca y capturas |
 | `out/` | Lo que genera el build (no se sube al repositorio) |
 | `analisis/` | Análisis locales de packs e ISOs ajenos (no se sube nunca) |

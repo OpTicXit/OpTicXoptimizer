@@ -8,3 +8,4 @@ analisis/
 out/
 *.private.xml
 update-private*.xml
+node_modules/
