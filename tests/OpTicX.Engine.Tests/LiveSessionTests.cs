@@ -66,6 +66,16 @@ public class LiveSessionTests : IDisposable
     }
 
     [Fact]
+    public void Equilibrio_StaysOn()
+    {
+        var cmd = new FakeCommandRunner(); cmd.Results["powercfg.exe /getactivescheme"] = new OpTicX.Engine.SystemAccess.CommandResult { Output = "GUID: 5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b3" };
+        Get("opticx-power-plan").Changes.Add(new ChangeSpec { PowerScheme = new PowerSchemeSpec { Applied = "opticx", Default = "balanced" } });
+        ctx.Engine = new TweakEngine(new BackupStore(Path.Combine(dir, "m"), Path.Combine(dir, "u")), t => new IChange[] { new FakeChange(t.Id, "0", "1", "0") }, _ => true, _ => { });
+        ctx.Commands = cmd; Assert.Empty(ctx.Live.Start(false));
+        Assert.DoesNotContain(ctx.Live.Changed, c => c.Key == "opticx-power-plan"); Assert.Contains(ctx.Live.Changed, c => c.Key == "audio-ducking-off");
+    }
+
+    [Fact]
     public void WhatFailsIsTriedAgain()
     {
         ctx.Live.Start(false); broken = "gamedvr-off";

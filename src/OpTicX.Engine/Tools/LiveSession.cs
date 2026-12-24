@@ -44,6 +44,7 @@ namespace OpTicX.Engine.Tools
                 {
                     // Half applied = the user changed part of it by hand: leave it alone. Another plan of the same group is the user's choice too.
                     if (ctx.Engine.Detect(t) != (on ? TweakState.NotApplied : TweakState.Applied)) continue;
+                    if (on && OpTicX.Engine.Changes.PowerSchemeChange.LeavesUsersPlan(t, ctx.Commands)) continue;
                     if (on && t.Exclusive != null && ctx.Catalog.Tweaks.Any(o => o.Id != id && o.Exclusive == t.Exclusive && ctx.Engine.Detect(o) != TweakState.NotApplied && ctx.Engine.Detect(o) != TweakState.NotCompatible)) continue;
                     File.AppendAllLines(file, new[] { (on ? "+" : "-") + id });
                     if (on) ctx.Engine.Apply(t); else ctx.Engine.Revert(t);

@@ -89,6 +89,24 @@ public class ReviewViewModelTests : ReviewFixture
         Assert.Equal("NotApplied", OpTicX.Engine.Tools.Snapshots.Load(photo)["option|a"]);
     }
 
+    // Chosen on the Power page because the other one runs hotter: a profile does not take it away unless ticked.
+    [Fact]
+    public void Equilibrio_ThePlanOfTheProfile_IsNotTicked_AndSaysWhy()
+    {
+        TweakDefinition plan = Def("plan", "torneo"), a = Def("a", "torneo"); plan.Changes = new List<ChangeSpec> { new ChangeSpec { PowerScheme = new PowerSchemeSpec { Applied = "opticx", Default = "balanced" } } };
+        var rows = RowsWithCtx(out var ctx, plan, a);
+        var cmd = new FakeCommandRunner(); ctx.Commands = cmd; ctx.Registry = new FakeRegistry();
+        cmd.Results["powercfg.exe /getactivescheme"] = new OpTicX.Engine.SystemAccess.CommandResult { Output = "GUID: 5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b3" };
+        var r = new ReviewViewModel("torneo", rows, ctx, runner, loc, opened.Add);
+        Assert.False(Item(r, "plan").IsChecked); Assert.Equal(loc.Text("Rev.KeepsPlan"), Item(r, "plan").Warning); Assert.True(Item(r, "a").IsChecked); Assert.False(r.Again);
+        r.Apply.Execute(null);
+        Assert.Equal((1, 1), (r.Result.Active, r.Result.Total)); Assert.Empty(r.Result.Errors); Assert.Equal("7", fakes["plan"].Value);
+
+        r = new ReviewViewModel("torneo", rows, ctx, runner, loc, opened.Add); // the rest is on: it can still be applied again
+        Assert.True(r.Again); Assert.True(r.Apply.CanExecute(null));
+        Item(r, "plan").IsChecked = true; Assert.False(r.Again); r.Apply.Execute(null); Assert.Equal("0", fakes["plan"].Value); // ticked: it is what they want
+    }
+
     // ---- a profile always goes in, and what did not is said
 
     class ForgetfulChange : FakeChange

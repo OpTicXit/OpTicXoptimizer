@@ -1086,10 +1086,9 @@
     <sys:String x:Key="News.Open">Voir sur GitHub</sys:String>
     <sys:String x:Key="News.Never">Ne plus afficher</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.22</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Avis si le portable freine la carte|Si les FPS s'effondrent parce que votre portable freine la carte graphique, OpTicX vous prévient et dit quoi faire.
-new|Un mode pour les portables chauds|Énergie recommande « OpTicX Equilibrio » quand votre portable chauffe trop.
-improved|L'undervolt est-il toujours actif ?|Overclock lit la vraie courbe de la carte, vous le dit et la remet.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.23</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Votre mode d'alimentation est conservé|Si vous utilisez « OpTicX Equilibrio », appliquer un profil ne change plus votre mode.
+improved|Plus de fausses alertes d'énergie|Sur certains portables, trois options semblaient annulées sans l'être.</sys:String>
     <sys:String x:Key="News.Tag.new">NOUVEAU</sys:String>
     <sys:String x:Key="News.Tag.improved">AMÉLIORÉ</sys:String>
     <sys:String x:Key="News.Tag.hardware">MATÉRIEL</sys:String>
@@ -1867,6 +1866,7 @@ improved|L'undervolt est-il toujours actif ?|Overclock lit la vraie courbe de la
     <sys:String x:Key="Rev.Counts">{0} à appliquer · {1} à annuler</sys:String>
     <sys:String x:Key="Rev.ApplyCount">Appliquer {0} sur {1}</sys:String>
     <sys:String x:Key="Rev.Laptop">C'est un portable : ce réglage peut augmenter la consommation et réduire l'autonomie.</sys:String>
+    <sys:String x:Key="Rev.KeepsPlan">Vous utilisez « OpTicX Equilibrio » et il est conservé : c'est pourquoi ceci n'est pas coché. Si vous le cochez, votre PC passera à ce mode, qui chauffe plus.</sys:String>
     <sys:String x:Key="Home.Profile.None">Aucun</sys:String>
     <sys:String x:Key="Home.Profile.Customized">{0} (personnalisé)</sys:String>
     <sys:String x:Key="Mouse.Verdict.8000">Votre souris atteint ~8000 Hz</sys:String>

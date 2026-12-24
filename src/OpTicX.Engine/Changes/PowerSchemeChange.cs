@@ -61,8 +61,21 @@ namespace OpTicX.Engine.Changes
             return r.Output ?? "";
         }
 
-        // True when the plan exists in powercfg /list.
-        public static bool Exists(ICommandRunner runner, OwnPlan plan) => PowercfgOk(runner, "/list").ToLowerInvariant().Contains(plan.Guid);
+        /// <summary>Laptops with modern standby leave every plan but Balanced and the active one out of /list, so one that is missing there is asked for by its GUID.</summary>
+        public static bool Exists(ICommandRunner runner, OwnPlan plan) => PowercfgOk(runner, "/list").ToLowerInvariant().Contains(plan.Guid) || Answers(runner, plan);
+
+        static bool Answers(ICommandRunner runner, OwnPlan plan)
+        {
+            var r = runner.Run("powercfg.exe", "/query " + plan.Guid);
+            return r.ExitCode == 0 && (r.Output ?? "").ToLowerInvariant().Contains(plan.Guid);
+        }
+
+        /// <summary>The option would take the user off «OpTicX Equilibrio», which only gets active by choosing it on the Power page: profiles leave it alone.</summary>
+        public static bool LeavesUsersPlan(TweakDefinition t, ICommandRunner runner)
+        {
+            if (runner == null || t?.Changes?.Any(c => c.PowerScheme?.Applied == "opticx") != true) return false;
+            try { return ActiveGuid(runner) == Own("equilibrio").Guid; } catch (InvalidOperationException) { return false; }
+        }
 
         // Creates the plan (a copy of the first Windows plan this PC allows) when missing; does not activate it.
         public static void Ensure(ICommandRunner runner, OwnPlan plan)
@@ -74,8 +87,8 @@ namespace OpTicX.Engine.Changes
                 if (plan.Guid == OpticxGuid && list.IndexOf("OpTicX Alto rendimiento", StringComparison.OrdinalIgnoreCase) >= 0) runner.Run("powercfg.exe", "/changename " + OpticxGuid + " \"" + OpticxName + "\"");
                 return;
             }
+            if (Answers(runner, plan)) return; // there, only not listed
             if (plan.Sources.All(source => runner.Run("powercfg.exe", "/duplicatescheme " + source + " " + plan.Guid).ExitCode != 0))
-                // Some laptops hide the plan from /list while it exists ("already exists"): use it if /query finds it.
                 PowercfgOk(runner, "/query " + plan.Guid);
             PowercfgOk(runner, "/changename " + plan.Guid + " \"" + plan.Name + "\"");
         }

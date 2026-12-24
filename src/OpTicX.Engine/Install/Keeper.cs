@@ -25,7 +25,7 @@ namespace OpTicX.Engine.Install
             foreach (var t in ctx.Catalog.Tweaks.Where(t => t.Id != null && t.Type == "toggle" && !Asks(t) && undone?.Contains(t.Id) != false))
                 try
                 {
-                    if (!ctx.Engine.Look(t).Known) continue;
+                    if (!ctx.Engine.Look(t).Known || OpTicX.Engine.Changes.PowerSchemeChange.LeavesUsersPlan(t, ctx.Commands)) continue;
                     ctx.Engine.Apply(t);
                     (ctx.Engine.Detect(t) == TweakState.Applied ? res.Back : res.Failed).Add(t.Id);
                 }

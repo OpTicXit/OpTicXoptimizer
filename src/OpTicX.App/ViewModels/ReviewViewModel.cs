@@ -48,7 +48,7 @@ namespace OpTicX.App.ViewModels
             settled = ProfileMath.Members(all, profile).Except(plan.ToApply).ToList();
             bool Warn(TweakRowViewModel r) => ctx.System != null && Compatibility.NeedsLaptopWarning(r.Tweak, ctx.System);
             NotRevertable = plan.NotRevertable.Select(r => r.Name).ToList();
-            items = plan.ToApply.Select(r => new ReviewItemViewModel(r, false, Warn(r), loc))
+            items = plan.ToApply.Select(r => new ReviewItemViewModel(r, false, Warn(r), loc, OpTicX.Engine.Changes.PowerSchemeChange.LeavesUsersPlan(r.Tweak, ctx.Commands)))
                 .Concat(plan.ToRevert.Select(r => new ReviewItemViewModel(r, true, Warn(r), loc))).ToList();
             ToApplyCount = items.Count(i => !i.IsRevert);
             ToRevertCount = items.Count(i => i.IsRevert);
@@ -89,8 +89,8 @@ namespace OpTicX.App.ViewModels
         public bool HasErrors => result != null && result.Errors.Count > 0;
 
         public string CountsText => string.Format(T("Rev.Counts", "Se aplican {0} · se revierten {1}", "{0} to apply · {1} to revert"), ToApplyCount, ToRevertCount);
-        /// <summary>Everything is on already: applying checks each one again.</summary>
-        public bool Again => items.Count == 0 && settled.Count > 0;
+        /// <summary>Everything is on already, but for the power plan the user chose to keep: applying checks each one again.</summary>
+        public bool Again => settled.Count > 0 && items.All(i => i.KeepsPlan && !i.IsChecked);
         public string ActiveText => result == null ? "" : string.Format(T("Rev.Active", "Ajustes del perfil activos ahora: {0} de {1}", "Profile settings on now: {0} of {1}"), result.Active, result.Total);
 
         // ---- the restart that confirms the profile

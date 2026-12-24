@@ -1086,10 +1086,9 @@
     <sys:String x:Key="News.Open">Ver no GitHub</sys:String>
     <sys:String x:Key="News.Never">Não mostrar de novo</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.22</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Aviso se o portátil travar a placa|Se os FPS caírem porque o teu portátil trava a placa gráfica, o OpTicX avisa-te e diz o que fazer.
-new|Plano para portáteis quentes|Energia recomenda «OpTicX Equilibrio» quando o teu portátil aquece demasiado.
-improved|O undervolt continua ativo?|Overclock lê a curva real da placa, diz-te e volta a pô-la.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.23</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|O teu plano de energia é respeitado|Se usas «OpTicX Equilibrio», aplicar um perfil já não te muda de plano.
+improved|Sem falsos alarmes de energia|Em alguns portáteis, três opções apareciam como desfeitas sem o estarem.</sys:String>
     <sys:String x:Key="News.Tag.new">NOVO</sys:String>
     <sys:String x:Key="News.Tag.improved">MELHORADO</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
@@ -1867,6 +1866,7 @@ improved|O undervolt continua ativo?|Overclock lê a curva real da placa, diz-te
     <sys:String x:Key="Rev.Counts">Aplicam-se {0} · revertem-se {1}</sys:String>
     <sys:String x:Key="Rev.ApplyCount">Aplicar {0} de {1}</sys:String>
     <sys:String x:Key="Rev.Laptop">É um notebook: este ajuste pode aumentar o consumo e reduzir a bateria.</sys:String>
+    <sys:String x:Key="Rev.KeepsPlan">Usas «OpTicX Equilibrio» e é respeitado: por isso não está marcado. Se o marcares, o teu PC muda para este plano, que aquece mais.</sys:String>
     <sys:String x:Key="Home.Profile.None">Nenhum</sys:String>
     <sys:String x:Key="Home.Profile.Customized">{0} (personalizado)</sys:String>
     <sys:String x:Key="Mouse.Verdict.8000">Seu mouse chega a ~8000 Hz</sys:String>

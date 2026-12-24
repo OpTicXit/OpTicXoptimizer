@@ -51,6 +51,7 @@ namespace OpTicX.Engine.Install
             var res = new ProfileConfirmation { Profile = lines[0].Trim() };
             foreach (var t in ctx.Catalog.Tweaks.Where(t => t.Id != null && ids.Contains(t.Id)))
             {
+                if (OpTicX.Engine.Changes.PowerSchemeChange.LeavesUsersPlan(t, ctx.Commands)) continue; // chosen after the profile
                 res.Total++;
                 try
                 {

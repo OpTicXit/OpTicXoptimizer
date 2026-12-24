@@ -72,7 +72,7 @@ namespace OpTicX.Engine.Tests
             Set("/list", Fixture("powercfg-list-es.txt"));
             Set("/duplicatescheme " + PowerSchemeChange.UltimateSource + " " + own.Guid, "not here", 1);
             Scheme().Write(own.Guid);
-            Assert.Equal(new[] { "/list", "/duplicatescheme " + PowerSchemeChange.UltimateSource + " " + own.Guid, "/duplicatescheme " + PowerSchemeChange.HighGuid + " " + own.Guid,
+            Assert.Equal(new[] { "/list", "/query " + own.Guid, "/duplicatescheme " + PowerSchemeChange.UltimateSource + " " + own.Guid, "/duplicatescheme " + PowerSchemeChange.HighGuid + " " + own.Guid,
                 "/changename " + own.Guid + " \"OpTicX Ultra Max Performance\"", "/setactive " + own.Guid }, Args());
         }
 
@@ -161,7 +161,7 @@ namespace OpTicX.Engine.Tests
             Assert.Equal(2, Args().Count(a => a == "/setacvalueindex " + Opt + " " + Sub + " " + Min + " 100"));
         }
     
-        const string Opt = "5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b1", Bal = "381b4222-f694-41f0-9685-ff5bb260df2e";
+        const string Equi = "5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b3", Opt = "5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b1", Bal = "381b4222-f694-41f0-9685-ff5bb260df2e";
 
         PowerSettingChange OptSetting() => new PowerSettingChange(new PowerSettingSpec
             { Subgroup = Sub, Setting = Min, Mode = "ac", Scheme = "opticx", Applied = "100", Default = "5" }, _run);
@@ -170,7 +170,7 @@ namespace OpTicX.Engine.Tests
         {
             Set("/list", Fixture("powercfg-list-es.txt"));
             Scheme("opticx", "balanced").Write(Scheme("opticx").AppliedValue);
-            Assert.Equal(new[] { "/list", "/duplicatescheme " + High + " " + Opt, "/changename " + Opt + " \"OpTicXit Power plan\"", "/setactive " + Opt }, Args());
+            Assert.Equal(new[] { "/list", "/query " + Opt, "/duplicatescheme " + High + " " + Opt, "/changename " + Opt + " \"OpTicXit Power plan\"", "/setactive " + Opt }, Args());
         }
 
         [Fact] public void PowerScheme_Opticx_FallsBackToBalanced()
@@ -198,6 +198,31 @@ namespace OpTicX.Engine.Tests
             s.Write("100");
             Assert.Contains("/setacvalueindex " + Opt + " " + Sub + " " + Min + " 100", Args());
             Assert.DoesNotContain(Args(), a => a.Contains("SCHEME_CURRENT"));
+        }
+
+        // Laptops with modern standby list only Balanced and the active plan: the others are still there.
+        [Fact] public void PowerSetting_PlanLeftOutOfTheList_IsReadAndNeverCopiedAgain()
+        {
+            Set("/list", "GUID: " + Bal + "\nGUID: " + Equi + " *"); Set("/query " + Opt, "GUID: " + Opt + "  (OpTicXit Power plan)");
+            Set("/qh " + Opt + " " + Sub + " " + Min, "0x00000064 0x00000005"); Set("/qh " + High + " " + Sub + " " + Min, "0x00000004 0x00000004");
+            Set("/getactivescheme", "GUID: " + Equi);
+            Assert.Equal("100", OptSetting().ReadCurrent());
+            OptSetting().Write("100");
+            Assert.DoesNotContain(Args(), a => a.StartsWith("/duplicatescheme") || a.StartsWith("/setactive") || a.StartsWith("/changename"));
+        }
+
+        [Theory]
+        [InlineData("opticx", Equi, true)]
+        [InlineData("opticx", Bal, false)]
+        [InlineData("opticx", Opt, false)]
+        [InlineData("ultimate", Equi, false)]
+        public void OnlyTheOpticxPlan_LeavesEquilibrio(string applied, string active, bool leaves)
+        {
+            var t = new TweakDefinition { Id = "p", Changes = new System.Collections.Generic.List<ChangeSpec> { new ChangeSpec { PowerScheme = new PowerSchemeSpec { Applied = applied, Default = "balanced" } } } };
+            Set("/getactivescheme", "GUID: " + active);
+            Assert.Equal(leaves, PowerSchemeChange.LeavesUsersPlan(t, _run));
+            Assert.False(PowerSchemeChange.LeavesUsersPlan(t, null)); Assert.False(PowerSchemeChange.LeavesUsersPlan(new TweakDefinition { Id = "q" }, _run));
+            Set("/getactivescheme", "no", 1); Assert.False(PowerSchemeChange.LeavesUsersPlan(t, _run));
         }
 
         // Missing plan: read from the plan it would be copied from (High performance, else Balanced), read-only.

@@ -48,6 +48,7 @@ namespace OpTicX.Engine.Install
                 try { profile = File.ReadAllText(ctx.ProfileFile).Trim(); } catch (Exception e) { res.Errors.Add("profile: " + e.Message); }
                 foreach (var t in ctx.Catalog.Tweaks.Where(t => t.Type == "toggle"))
                 {
+                    if (OpTicX.Engine.Changes.PowerSchemeChange.LeavesUsersPlan(t, ctx.Commands)) { log("skip | " + t.Id + " | OpTicX Equilibrio is in use"); continue; }
                     try { if (ctx.Engine.HasOriginals(t) && ctx.Engine.Apply(t)) { res.Applied++; on.Add(t.Id); } }
                     catch (Exception e) { res.Errors.Add(t.Id + ": " + e.Message); log("error | reapply | " + t.Id + " | " + e.Message); }
                 }
@@ -93,7 +94,7 @@ namespace OpTicX.Engine.Install
             var ids = new HashSet<string>(added, StringComparer.Ordinal); var on = new List<string>();
             foreach (var t in ctx.Catalog.Tweaks.Where(t => ids.Contains(t.Id)))
             {
-                try { if (ctx.Engine.Detect(t) == TweakState.NotApplied && ctx.Engine.Apply(t)) { res.Applied++; on.Add(t.Id); } }
+                try { if (!OpTicX.Engine.Changes.PowerSchemeChange.LeavesUsersPlan(t, ctx.Commands) && ctx.Engine.Detect(t) == TweakState.NotApplied && ctx.Engine.Apply(t)) { res.Applied++; on.Add(t.Id); } }
                 catch (Exception e) { res.Errors.Add(t.Id + ": " + e.Message); log("error | added | " + t.Id + " | " + e.Message); }
             }
             try { BootGuard.Run(ctx.Commands, ctx.Registry, log); } catch (Exception e) { res.Errors.Add("boot-guard: " + e.Message); }

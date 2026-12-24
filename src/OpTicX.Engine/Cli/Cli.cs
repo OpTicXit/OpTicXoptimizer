@@ -370,7 +370,7 @@ namespace OpTicX.Engine.Engine
                         return 2;
                     }
                     return ForEach(ctx, output, t => t.Group == group && t.Profiles != null && t.Profiles.Contains(profile),
-                        t => { if (!ctx.Engine.Apply(t)) output.WriteLine("skip | " + t.Id + " | not compatible" + TamperNote(ctx, t)); });
+                        t => { if (PowerSchemeChange.LeavesUsersPlan(t, ctx.Commands)) output.WriteLine("skip | " + t.Id + " | OpTicX Equilibrio is in use"); else if (!ctx.Engine.Apply(t)) output.WriteLine("skip | " + t.Id + " | not compatible" + TamperNote(ctx, t)); });
                 case "--revert-all":
                     var revertRc = 0;
                     // USB rates first: Memory Integrity, which may come back below, refuses their driver.

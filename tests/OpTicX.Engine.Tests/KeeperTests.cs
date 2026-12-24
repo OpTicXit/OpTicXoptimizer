@@ -62,6 +62,25 @@ namespace OpTicX.Engine.Tests
             c.Engine.Apply(t); a.Value = "0"; c.Engine.AcceptAll(); Assert.False(c.Engine.Look(t).Undone); Assert.Empty(Keeper.Run(c).Back); Assert.Equal("0", a.Value);
         }
 
+        [Fact] public void Equilibrio_is_never_swapped_by_what_runs_on_its_own()
+        {
+            var plan = new FakeChange("p", "0", "1", "0"); var a = new FakeChange("a", "0", "1", "0"); changes["p"] = new IChange[] { plan }; changes["a"] = new IChange[] { a };
+            TweakDefinition tp = Tweak("p", "power"), ta = Tweak("a"); tp.Changes = new List<ChangeSpec> { new ChangeSpec { PowerScheme = new PowerSchemeSpec { Applied = "opticx", Default = "balanced" } } };
+            var cmd = new FakeCommandRunner(); var active = new CommandResult { Output = "GUID: 5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b3" }; cmd.Results["powercfg.exe /getactivescheme"] = active;
+            CliContext Ctx() { var c = Open(true, tp, ta); c.Commands = cmd; c.Registry = reg; c.ProfileFile = Path.Combine(dir, "profile.txt"); c.ReapplyFile = Path.Combine(dir, "reapplied.txt"); return c; }
+            File.WriteAllText(Path.Combine(dir, "profile.txt"), "torneo");
+            var x = Ctx(); x.Engine.Apply(tp); x.Engine.Apply(ta);
+
+            plan.Value = a.Value = "0"; var kept = Keeper.Run(Ctx()); Assert.Equal("a", Assert.Single(kept.Back)); Assert.Empty(kept.Failed); Assert.Equal("0", plan.Value);
+            a.Value = "0"; x = Ctx(); ProfileCheck.Save(x, "torneo", new[] { "p", "a" }); var check = ProfileCheck.Run(x);
+            Assert.Equal((1, "a"), (check.Total, Assert.Single(check.Fixed))); Assert.Empty(check.Failed); Assert.Equal("0", plan.Value);
+            a.Value = "0"; Assert.Empty(ProfileReapply.Run(Ctx(), new Version(9, 9, 9), "x").Errors); Assert.Equal("10", a.Value + plan.Value);
+            a.Value = "0"; Assert.Equal(1, ProfileReapply.ApplyAdded(Ctx(), new[] { "p", "a" }, "torneo", new Version(9, 9, 9), "x").Applied); Assert.Equal("10", a.Value + plan.Value);
+
+            active.Output = "GUID: 381b4222-f694-41f0-9685-ff5bb260df2e"; // any other plan: as always
+            Assert.Equal("p", Assert.Single(Keeper.Run(Ctx()).Back)); Assert.Equal("1", plan.Value);
+        }
+
         [Fact] public void Protections_and_apps_are_only_told()
         {
             var a = new FakeChange("a", "0", "1", "0"); var b = new FakeChange("b", "0", "1", "0"); changes["a"] = new IChange[] { a }; changes["b"] = new IChange[] { b };

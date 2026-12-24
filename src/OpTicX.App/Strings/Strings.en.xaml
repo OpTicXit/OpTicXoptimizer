@@ -1092,10 +1092,9 @@
     <sys:String x:Key="News.Never">Do not show again</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.22</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Notice when the laptop holds the card back|If the FPS sink because your laptop holds the graphics card back, OpTicX tells you and says what to do.
-new|A plan for hot laptops|Power recommends “OpTicX Equilibrio” when your laptop gets too hot.
-improved|Is the undervolt still on?|Overclock reads the card's real curve, tells you and puts it back.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.23</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Your power plan is kept|If you use “OpTicX Equilibrio”, applying a profile no longer changes your plan.
+improved|No more false power alarms|On some laptops, three options showed as undone when they were not.</sys:String>
     <sys:String x:Key="News.Tag.new">NEW</sys:String>
     <sys:String x:Key="News.Tag.improved">IMPROVED</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
@@ -1873,6 +1872,7 @@ improved|Is the undervolt still on?|Overclock reads the card's real curve, tells
     <sys:String x:Key="Rev.Counts">{0} to apply · {1} to revert</sys:String>
     <sys:String x:Key="Rev.ApplyCount">Apply {0} of {1}</sys:String>
     <sys:String x:Key="Rev.Laptop">This is a laptop: this setting can raise power use and reduce battery life.</sys:String>
+    <sys:String x:Key="Rev.KeepsPlan">You use “OpTicX Equilibrio” and it is kept: that is why this is not ticked. Tick it and your PC switches to this plan, which runs hotter.</sys:String>
     <sys:String x:Key="Home.Profile.None">None</sys:String>
     <sys:String x:Key="Home.Profile.Customized">{0} (customized)</sys:String>
     <sys:String x:Key="Mouse.Verdict.8000">Your mouse reaches ~8000 Hz</sys:String>
