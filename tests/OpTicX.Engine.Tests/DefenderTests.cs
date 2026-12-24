@@ -45,7 +45,8 @@ namespace OpTicX.Engine.Tests
         }
 
         public void AddExclusion(string p) { if (!Added.Contains(p)) Added.Add(p); Prefs.ExclusionPaths = Added.ToList(); }
-        public void RemoveExclusion(string p) { Added.Remove(p); Prefs.ExclusionPaths = Added.ToList(); }
+        public bool KeepExclusions; // Windows ignores the removal
+        public void RemoveExclusion(string p) { if (KeepExclusions) return; Added.Remove(p); Prefs.ExclusionPaths = Added.ToList(); }
     }
 
     public class DefenderStatusTests
@@ -134,11 +135,61 @@ namespace OpTicX.Engine.Tests
         }
 
         [Fact]
-        public void Optimize_Throws_WhenWindowsDoesNotTake_ButKeepsStore()
+        public void Optimize_Throws_WhenWindowsDoesNotTake_AndDoesNotLookOptimized()
         {
             var d = new FakeDefender { OnApply = _ => false }; var store = new DefenderTuningStore(d, File0());
             Assert.Throws<InvalidOperationException>(() => store.Optimize());
-            Assert.True(store.Optimized); // the original was saved first, so Undo still works
+            Assert.False(store.Optimized); Assert.False(store.HasChanges); // nothing moved, nothing to put back
+        }
+
+        [Fact]
+        public void Optimize_HalfTaken_KeepsTheWayBack()
+        {
+            var d = new FakeDefender(); var store = new DefenderTuningStore(d, File0());
+            d.OnApply = _ => { d.Prefs.ScanAvgCpuLoadFactor = 20; return false; };
+            Assert.Throws<InvalidOperationException>(() => store.Optimize());
+            Assert.True(store.Optimized); Assert.False(store.StillApplied(d.ReadPrefs()));
+            d.OnApply = null; store.Undo();
+            Assert.Equal(50, d.Prefs.ScanAvgCpuLoadFactor); Assert.False(store.HasChanges);
+        }
+
+        [Fact]
+        public void Optimize_LeavesAlone_WhatThisWindowsDoesNotHave()
+        {
+            var d = new FakeDefender(); d.Prefs.DisableCpuThrottleOnIdleScans = null; var store = new DefenderTuningStore(d, File0());
+            store.Optimize();
+            Assert.Null(d.Writes.Single().DisableCpuThrottleOnIdleScans); Assert.True(store.StillApplied(d.ReadPrefs()));
+            d.Prefs.ScanAvgCpuLoadFactor = null;
+            Assert.Throws<InvalidOperationException>(() => new DefenderTuningStore(d, File0()).Optimize()); // unreadable: no original, no change
+            Assert.Single(d.Writes);
+        }
+
+        [Fact]
+        public void ExclusionAlone_IsNotOptimized_AndUndoOptimizeKeepsIt()
+        {
+            var d = new FakeDefender(); var store = new DefenderTuningStore(d, File0());
+            store.AddExclusion(@"C:\OpTicXTest\MiJuego");
+            Assert.False(store.Optimized); Assert.True(store.HasChanges);
+            store.Optimize(); store.UndoOptimize();
+            Assert.Single(d.Added); Assert.False(store.Optimized); Assert.True(store.HasChanges);
+        }
+
+        [Fact]
+        public void AddExclusion_NeverTakesOverOneTheUserHad()
+        {
+            var d = new FakeDefender(); d.AddExclusion(@"C:\OpTicXTest\MiJuego"); var store = new DefenderTuningStore(d, File0());
+            Assert.Throws<InvalidOperationException>(() => store.AddExclusion(@"c:\opticxtest\mijuego\"));
+            store.Undo();
+            Assert.Single(d.Added);
+        }
+
+        [Fact]
+        public void Undo_ReportsExclusionsItCouldNotRemove_AndRemembersThem()
+        {
+            var d = new FakeDefender(); var store = new DefenderTuningStore(d, File0());
+            store.AddExclusion(@"C:\OpTicXTest\MiJuego"); store.Optimize(); d.KeepExclusions = true;
+            Assert.Throws<InvalidOperationException>(() => store.Undo());
+            Assert.Equal(50, d.Prefs.ScanAvgCpuLoadFactor); Assert.Single(store.AddedExclusions());
         }
 
         [Fact]
@@ -167,6 +218,8 @@ namespace OpTicX.Engine.Tests
         [InlineData(@"D:\Games")]            // a first-level folder is too broad
         [InlineData(@"\\server\share\x")]    // network
         [InlineData(@"D:\Games\*")]          // wildcard
+        [InlineData("D:\\Games\\Assassin\u2019s")] // PowerShell takes the curly quote as a quote
+        [InlineData("D:\\Games\\a\" b")]
         public void GuardExclusion_Rejects_BroadOrUnsafePaths(string path)
         {
             Assert.Throws<ArgumentException>(() => DefenderTuningStore.GuardExclusion(path));

@@ -1060,8 +1060,8 @@
     <sys:String x:Key="News.ForVersion">0.9.16</sys:String>
     <sys:String x:Key="News.Lines" xml:space="preserve">new|Nueva página Defender|Mira el estado real de Microsoft Defender (activo, pasivo u otro antivirus) y reduce su consumo con ajustes oficiales, todo reversible. Puedes excluir carpetas de confianza, con avisos.
 new|15 ajustes nuevos|Más opciones de barra de tareas, privacidad, red y aplicaciones, listas para activar.
-hardware|GPU y latencia|Límite de energía de la gráfica reversible y medición de Frame Latency.
-bios|Aviso de BIOS|La app comprueba si hay una actualización de BIOS para tu placa.</sys:String>
+hardware|Latencia y energía de la gráfica|Ajusta la latencia de cada juego por separado y el límite de energía de la gráfica. El límite aún no se ha probado en una gráfica real: úsalo con cuidado.
+bios|Buscar BIOS nueva|Un botón abre la web de soporte del fabricante para que compares tu versión. OpTicX no descarga ni instala nada.</sys:String>
     <sys:String x:Key="News.Tag.new">NUEVO</sys:String>
     <sys:String x:Key="News.Tag.improved">MEJORA</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
@@ -2017,6 +2017,7 @@ bios|Aviso de BIOS|La app comprueba si hay una actualización de BIOS para tu pl
     <sys:String x:Key="Defender.State.ThirdParty">Otro antivirus activo</sys:String>
     <sys:String x:Key="Defender.State.Disabled">Desactivado</sys:String>
     <sys:String x:Key="Defender.State.Unknown">No se pudo leer</sys:String>
+    <sys:String x:Key="Defender.State.Changed">Ya no está como lo dejó OpTicX</sys:String>
     <sys:String x:Key="Defender.State.Optimized">Optimizado</sys:String>
     <sys:String x:Key="Defender.Scenario.A">Hay otro antivirus activo ({0}). Windows pasa Defender a modo pasivo por sí mismo; es lo correcto y no hay que forzar nada.</sys:String>
     <sys:String x:Key="Defender.Scenario.B">No hay otro antivirus. Windows no permite apagar Defender de forma permanente sin bajar la Protección contra alteraciones; aquí solo se reduce su consumo.</sys:String>

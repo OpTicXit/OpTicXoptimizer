@@ -49,7 +49,7 @@ namespace OpTicX.Engine.Hardware
         public DefenderPrefs ReadPrefs()
         {
             var p = new DefenderPrefs();
-            Row(DefenderNs, "SELECT ScanAvgCPULoadFactor, ScanOnlyIfIdleEnabled, DisableCpuThrottleOnIdleScans, RandomizeScheduleTaskTimes, DisableCatchupQuickScan, DisableCatchupFullScan, ExclusionPath FROM MSFT_MpPreference", o =>
+            Row(DefenderNs, "SELECT * FROM MSFT_MpPreference", o =>
             {
                 p.ScanAvgCpuLoadFactor = Int(o, "ScanAvgCPULoadFactor");
                 p.ScanOnlyIfIdleEnabled = Bool(o, "ScanOnlyIfIdleEnabled");
@@ -57,7 +57,7 @@ namespace OpTicX.Engine.Hardware
                 p.RandomizeScheduleTaskTimes = Bool(o, "RandomizeScheduleTaskTimes");
                 p.DisableCatchupQuickScan = Bool(o, "DisableCatchupQuickScan");
                 p.DisableCatchupFullScan = Bool(o, "DisableCatchupFullScan");
-                p.ExclusionPaths = (o["ExclusionPath"] as string[])?.ToList() ?? new List<string>();
+                p.ExclusionPaths = (Get(o, "ExclusionPath") as string[])?.ToList() ?? new List<string>();
                 return true;
             });
             return p;
@@ -91,7 +91,7 @@ namespace OpTicX.Engine.Hardware
         {
             if (t == null) return;
             var args = new List<string>();
-            if (t.ScanAvgCpuLoadFactor.HasValue) args.Add("-ScanAvgCPULoadFactor " + Clamp(t.ScanAvgCpuLoadFactor.Value, 5, 100));
+            if (t.ScanAvgCpuLoadFactor.HasValue) args.Add("-ScanAvgCPULoadFactor " + Clamp(t.ScanAvgCpuLoadFactor.Value, 0, 100));
             if (t.ScanOnlyIfIdleEnabled.HasValue) args.Add("-ScanOnlyIfIdleEnabled " + Ps(t.ScanOnlyIfIdleEnabled.Value));
             if (t.DisableCpuThrottleOnIdleScans.HasValue) args.Add("-DisableCpuThrottleOnIdleScans " + Ps(t.DisableCpuThrottleOnIdleScans.Value));
             if (t.RandomizeScheduleTaskTimes.HasValue) args.Add("-RandomizeScheduleTaskTimes " + Ps(t.RandomizeScheduleTaskTimes.Value));
@@ -144,8 +144,10 @@ namespace OpTicX.Engine.Hardware
             return r == null ? (bool?)null : (bool)r;
         }
 
-        static bool? Bool(ManagementBaseObject o, string name) { var v = o[name]; return v == null ? (bool?)null : Convert.ToBoolean(v, CultureInfo.InvariantCulture); }
-        static int? Int(ManagementBaseObject o, string name) { var v = o[name]; return v == null ? (int?)null : Convert.ToInt32(v, CultureInfo.InvariantCulture); }
+        // Older Windows versions lack some of these settings: missing reads as null instead of failing the whole read.
+        static object Get(ManagementBaseObject o, string name) { try { return o[name]; } catch (ManagementException) { return null; } }
+        static bool? Bool(ManagementBaseObject o, string name) { var v = Get(o, name); return v == null ? (bool?)null : Convert.ToBoolean(v, CultureInfo.InvariantCulture); }
+        static int? Int(ManagementBaseObject o, string name) { var v = Get(o, name); return v == null ? (int?)null : Convert.ToInt32(v, CultureInfo.InvariantCulture); }
         static string Ps(bool b) => b ? "$true" : "$false";
         static int Clamp(int v, int lo, int hi) => Math.Max(lo, Math.Min(hi, v));
         static string Quote(string path) { if (path != null && path.IndexOf('\'') >= 0) throw new ArgumentException("bad path"); return "'" + path + "'"; }

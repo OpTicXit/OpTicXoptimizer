@@ -383,7 +383,7 @@ namespace OpTicX.Engine.Engine
                     NvidiaProfile(true);
                     try { ctx.Radeon?.Undo(); ctx.Radeon?.Forget(); } catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR radeon: " + e.Message); }
                     try { ctx.GpuPower?.Undo(); } catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR gpu-power: " + e.Message); }
-                    try { if (ctx.Defender?.Optimized == true) ctx.Defender.Undo(); } catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR defender-optimize: " + e.Message); }
+                    try { if (ctx.Defender?.HasChanges == true) ctx.Defender.Undo(); } catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR defender-optimize: " + e.Message); }
                     if (ctx.Registry != null) global::OpTicX.Engine.Hardware.VCache.RevertAll(ctx.Engine, ctx.Registry, (what, e) => { revertRc = 1; Report(ctx, output, "ERROR " + what + ": " + e.Message); });
                     foreach (var key in ctx.Engine.SavedKeys(Scope.User, OpTicX.Engine.Tools.GameGpu.KeyPrefix))
                         try { var g = OpTicX.Engine.Tools.GameGpu.FromKey(key, ctx.Registry); if (g != null) ctx.Engine.RevertValue(g, "revert-all"); }

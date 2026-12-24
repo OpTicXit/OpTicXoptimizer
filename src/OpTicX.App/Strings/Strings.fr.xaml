@@ -1054,8 +1054,8 @@
     <sys:String x:Key="News.ForVersion">0.9.16</sys:String>
     <sys:String x:Key="News.Lines" xml:space="preserve">new|Nouvelle page Defender|Voyez l'état réel de Microsoft Defender (actif, passif ou autre antivirus) et réduisez sa consommation avec des réglages officiels, tous réversibles. Vous pouvez exclure des dossiers de confiance, avec des avertissements.
 new|15 nouveaux réglages|Plus d'options de barre des tâches, de confidentialité, de réseau et d'applications, prêtes à activer.
-hardware|GPU et latence|Limite de puissance de la carte graphique réversible et mesure de la Frame Latency.
-bios|Alerte BIOS|L'application vérifie si une mise à jour du BIOS est disponible pour votre carte.</sys:String>
+hardware|Latence et puissance de la carte graphique|Réglez la latence de chaque jeu séparément, ainsi que la limite de puissance de la carte. Cette limite n'a pas encore été essayée sur une vraie carte : à utiliser avec prudence.
+bios|Chercher un nouveau BIOS|Un bouton ouvre la page d'assistance du fabricant pour comparer votre version. OpTicX ne télécharge et n'installe rien.</sys:String>
     <sys:String x:Key="News.Tag.new">NOUVEAU</sys:String>
     <sys:String x:Key="News.Tag.improved">AMÉLIORÉ</sys:String>
     <sys:String x:Key="News.Tag.hardware">MATÉRIEL</sys:String>
@@ -2011,6 +2011,7 @@ bios|Alerte BIOS|L'application vérifie si une mise à jour du BIOS est disponib
     <sys:String x:Key="Defender.State.ThirdParty">Un autre antivirus actif</sys:String>
     <sys:String x:Key="Defender.State.Disabled">Désactivé</sys:String>
     <sys:String x:Key="Defender.State.Unknown">Lecture impossible</sys:String>
+    <sys:String x:Key="Defender.State.Changed">N'est plus comme OpTicX l'avait laissé</sys:String>
     <sys:String x:Key="Defender.State.Optimized">Optimisé</sys:String>
     <sys:String x:Key="Defender.Scenario.A">Un autre antivirus est actif ({0}). Windows met Defender en mode passif de lui-même ; c'est correct et rien ne doit être forcé.</sys:String>
     <sys:String x:Key="Defender.Scenario.B">Pas d'autre antivirus. Windows ne laisse pas désactiver Defender de façon permanente sans abaisser la protection contre les falsifications ; ici on réduit seulement sa consommation.</sys:String>

@@ -24,8 +24,12 @@ namespace OpTicX.Engine.Hardware
         }
 
         public bool Available { get { try { return Dfn != null && Dfn.Available; } catch { return false; } } }
-        /// <summary>True once OpTicX has saved an original to put back (scan prefs tuned and/or an exclusion it added).</summary>
-        public bool Optimized => File.Exists(file);
+        /// <summary>The scan settings were changed by OpTicX and their originals are saved. An exclusion alone does not count.</summary>
+        public bool Optimized => Load().Prefs != null;
+        /// <summary>Anything of OpTicX's to put back: scan settings or exclusions.</summary>
+        public bool HasChanges => File.Exists(file);
+        /// <summary>Whether Windows still has the low-impact values, so the page never claims what is no longer true.</summary>
+        public bool StillApplied(DefenderPrefs now) { var saved = Load().Prefs; return saved != null && Differences(TargetFor(saved), now).Count == 0; }
 
         public DefenderAssessment Status() => DefenderAssessment.Evaluate(Dfn.ReadStatus());
         public DefenderPrefs CurrentPrefs() => Dfn.ReadPrefs();
@@ -37,23 +41,37 @@ namespace OpTicX.Engine.Hardware
         {
             if (!Available) throw new InvalidOperationException("Microsoft Defender no está disponible en este equipo");
             var state = Load();
-            // Keep the real original: only record it the first time, never overwrite an earlier saved value.
-            if (state.Prefs == null) { state.Prefs = Dfn.ReadPrefs(); Save(state); }
-            Dfn.ApplyPrefs(DefenderPrefs.LowImpact);
-            Verify(DefenderPrefs.LowImpact);
+            var before = Dfn.ReadPrefs();
+            if (before?.ScanAvgCpuLoadFactor == null) throw new InvalidOperationException("No se pudieron leer los ajustes de análisis de Defender; no se ha cambiado nada");
+            var first = state.Prefs == null;
+            if (first) { state.Prefs = before; Save(state); } // never overwrites an earlier original
+            var target = TargetFor(state.Prefs);
+            try { Dfn.ApplyPrefs(target); Verify(target); }
+            catch
+            {
+                // Nothing moved: nothing to put back, so it must not look optimized.
+                if (first && Differences(before, Dfn.ReadPrefs()).Count == 0) { state.Prefs = null; Store(state); }
+                throw;
+            }
         }
 
-        /// <summary>Puts the saved scan preferences back and removes only the exclusions OpTicX added, then forgets them.</summary>
+        /// <summary>Puts the saved scan settings back. Exclusions stay: they have their own button.</summary>
+        public void UndoOptimize()
+        {
+            var state = Load();
+            if (state.Prefs == null) return;
+            Dfn.ApplyPrefs(state.Prefs); Verify(state.Prefs);
+            state.Prefs = null; Store(state);
+        }
+
+        /// <summary>Everything back: scan settings and the exclusions OpTicX added. What could not be undone stays written down.</summary>
         public void Undo()
         {
-            if (!Optimized) return;
-            var state = Load();
-            foreach (var p in state.AddedExclusions.ToList())
-            {
-                try { Dfn.RemoveExclusion(p); } catch { /* already gone: leave the rest to run */ }
-            }
-            if (state.Prefs != null) { Dfn.ApplyPrefs(state.Prefs); Verify(state.Prefs); }
-            Forget();
+            var failed = new List<string>();
+            foreach (var p in Load().AddedExclusions.ToList())
+                try { RemoveExclusion(p); } catch (Exception e) { failed.Add(p + ": " + e.Message); }
+            UndoOptimize();
+            if (failed.Count > 0) throw new InvalidOperationException("No se pudieron quitar estas exclusiones: " + string.Join("; ", failed));
         }
 
         /// <summary>Adds a folder exclusion after checking it is specific and safe, and records it so Undo can remove it.</summary>
@@ -61,13 +79,12 @@ namespace OpTicX.Engine.Hardware
         {
             GuardExclusion(path);
             var full = Normalize(path);
+            if (Excluded(full)) throw new InvalidOperationException("Esa carpeta ya estaba excluida; no se ha cambiado nada"); // the user's own is never taken over
             var state = Load();
-            if (!state.AddedExclusions.Any(p => string.Equals(p, full, StringComparison.OrdinalIgnoreCase)))
-            {
-                Dfn.AddExclusion(full);
-                state.AddedExclusions.Add(full);
-                Save(state);
-            }
+            // Written down first: a crash halfway still leaves the way back.
+            if (!state.AddedExclusions.Contains(full, StringComparer.OrdinalIgnoreCase)) { state.AddedExclusions.Add(full); Save(state); }
+            try { Dfn.AddExclusion(full); if (!Excluded(full)) throw new InvalidOperationException("Windows no añadió la exclusión"); }
+            catch { if (!Excluded(full)) { state.AddedExclusions.Remove(full); Store(state); } throw; }
         }
 
         /// <summary>Removes an exclusion OpTicX added earlier. Leaves exclusions the user set by hand untouched.</summary>
@@ -77,10 +94,12 @@ namespace OpTicX.Engine.Hardware
             var state = Load();
             var mine = state.AddedExclusions.FirstOrDefault(p => string.Equals(p, full, StringComparison.OrdinalIgnoreCase));
             if (mine == null) throw new InvalidOperationException("OpTicX no añadió esa exclusión; quítala desde Seguridad de Windows");
-            Dfn.RemoveExclusion(mine);
+            if (Excluded(mine)) { Dfn.RemoveExclusion(mine); if (Excluded(mine)) throw new InvalidOperationException("Windows no quitó la exclusión"); }
             state.AddedExclusions.Remove(mine);
-            if (state.Prefs == null && state.AddedExclusions.Count == 0) Forget(); else Save(state);
+            Store(state);
         }
+
+        bool Excluded(string full) => (Dfn.ReadPrefs()?.ExclusionPaths ?? new string[0]).Any(p => string.Equals(p.TrimEnd('\\'), full, StringComparison.OrdinalIgnoreCase));
 
         public IReadOnlyList<string> AddedExclusions() => Load().AddedExclusions;
         public DefenderPrefs SavedOriginal() => Load().Prefs;
@@ -90,7 +109,8 @@ namespace OpTicX.Engine.Hardware
         public static void GuardExclusion(string path)
         {
             if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException("Escribe una carpeta concreta");
-            if (path.IndexOf('\'') >= 0 || path.IndexOf('*') >= 0 || path.IndexOf('?') >= 0) throw new ArgumentException("La exclusión debe ser una carpeta concreta, sin comodines");
+            // PowerShell also reads the curly quotes as quotes, so a path with any of them never reaches the command line.
+            if (path.Trim().Trim('"').IndexOfAny("'\u2018\u2019\u201A\u201B\"\u201C\u201D\u201E*?<>|\r\n\t".ToCharArray()) >= 0) throw new ArgumentException("La exclusión debe ser una carpeta concreta, sin comodines ni comillas");
             // A bare drive ("C:" or "C:\") must be rejected before Path.GetFullPath, which would turn "C:" into the current folder.
             var raw = Environment.ExpandEnvironmentVariables(path.Trim().Trim('"')).TrimEnd('\\');
             if (System.Text.RegularExpressions.Regex.IsMatch(raw, @"^[A-Za-z]:$")) throw new ArgumentException("No se puede excluir la raíz de una unidad");
@@ -132,16 +152,38 @@ namespace OpTicX.Engine.Hardware
             return p.TrimEnd('\\');
         }
 
+        // Only what this Windows version has: a setting that could not be read is not written either.
+        static DefenderPrefs TargetFor(DefenderPrefs had)
+        {
+            var low = DefenderPrefs.LowImpact;
+            return new DefenderPrefs
+            {
+                ScanAvgCpuLoadFactor = had.ScanAvgCpuLoadFactor == null ? null : low.ScanAvgCpuLoadFactor,
+                ScanOnlyIfIdleEnabled = had.ScanOnlyIfIdleEnabled == null ? null : low.ScanOnlyIfIdleEnabled,
+                DisableCpuThrottleOnIdleScans = had.DisableCpuThrottleOnIdleScans == null ? null : low.DisableCpuThrottleOnIdleScans,
+                RandomizeScheduleTaskTimes = had.RandomizeScheduleTaskTimes == null ? null : low.RandomizeScheduleTaskTimes,
+                DisableCatchupQuickScan = had.DisableCatchupQuickScan == null ? null : low.DisableCatchupQuickScan,
+                DisableCatchupFullScan = had.DisableCatchupFullScan == null ? null : low.DisableCatchupFullScan,
+            };
+        }
+
+        static List<string> Differences(DefenderPrefs want, DefenderPrefs got)
+        {
+            string Bad(string n, object w, object g) => w == null || Equals(w, g) ? null : n + " (pedido " + w + ", quedó " + (g?.ToString() ?? "sin valor") + ")";
+            return new[]
+            {
+                Bad("ScanAvgCPULoadFactor", want.ScanAvgCpuLoadFactor, got?.ScanAvgCpuLoadFactor),
+                Bad("ScanOnlyIfIdleEnabled", want.ScanOnlyIfIdleEnabled, got?.ScanOnlyIfIdleEnabled),
+                Bad("DisableCpuThrottleOnIdleScans", want.DisableCpuThrottleOnIdleScans, got?.DisableCpuThrottleOnIdleScans),
+                Bad("RandomizeScheduleTaskTimes", want.RandomizeScheduleTaskTimes, got?.RandomizeScheduleTaskTimes),
+                Bad("DisableCatchupQuickScan", want.DisableCatchupQuickScan, got?.DisableCatchupQuickScan),
+                Bad("DisableCatchupFullScan", want.DisableCatchupFullScan, got?.DisableCatchupFullScan),
+            }.Where(x => x != null).ToList();
+        }
+
         void Verify(DefenderPrefs target)
         {
-            var now = Dfn.ReadPrefs();
-            string Bad(string n, object want, object got) => want == null || Equals(want, got) ? null : n + " (pedido " + want + ", quedó " + (got?.ToString() ?? "sin valor") + ")";
-            var problems = new[]
-            {
-                Bad("ScanAvgCPULoadFactor", target.ScanAvgCpuLoadFactor, now.ScanAvgCpuLoadFactor),
-                Bad("ScanOnlyIfIdleEnabled", target.ScanOnlyIfIdleEnabled, now.ScanOnlyIfIdleEnabled),
-                Bad("DisableCpuThrottleOnIdleScans", target.DisableCpuThrottleOnIdleScans, now.DisableCpuThrottleOnIdleScans),
-            }.Where(x => x != null).ToList();
+            var problems = Differences(target, Dfn.ReadPrefs());
             if (problems.Count > 0) throw new InvalidOperationException("Windows no aplicó: " + string.Join("; ", problems));
         }
 
@@ -189,6 +231,8 @@ namespace OpTicX.Engine.Hardware
             File.WriteAllLines(file + ".new", lines);
             if (File.Exists(file)) File.Replace(file + ".new", file, null); else File.Move(file + ".new", file);
         }
+
+        void Store(State s) { if (s.Prefs == null && s.AddedExclusions.Count == 0) Forget(); else Save(s); }
 
         public void Forget() { if (File.Exists(file)) File.Delete(file); }
 

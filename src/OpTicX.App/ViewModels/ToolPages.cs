@@ -1474,7 +1474,7 @@ namespace OpTicX.App.ViewModels
         OpTicX.Engine.Hardware.DefenderAssessment status;
         OpTicX.Engine.Hardware.DefenderPrefs prefs;
         OpTicX.Engine.Hardware.DefenderActivity activity;
-        bool available, optimized;
+        bool available, optimized, stillApplied;
         string opError;
         string pendingExcl = ""; // text kept in the exclusion box across a redraw, so a rejected path is not lost
 
@@ -1499,6 +1499,7 @@ namespace OpTicX.App.ViewModels
                 prefs = Store.CurrentPrefs();
                 activity = Store.Activity();
                 optimized = Store.Optimized;
+                stillApplied = Store.StillApplied(prefs);
             }
             catch { available = false; }
         }
@@ -1511,7 +1512,7 @@ namespace OpTicX.App.ViewModels
                 yield return new ToolRow
                 {
                     Id = "gone", Title = T("Defender.Gone"), Note = T("Defender.Gone.Note"),
-                    State = T("Defender.State.Disabled"), StateKind = ToolState.Bad,
+                    State = T("Defender.State.Unknown"), StateKind = ToolState.Warn,
                     Actions = new[] { Act("Defender.OpenDisable", () => openDisableOptions?.Invoke()) },
                 };
                 yield break;
@@ -1530,7 +1531,7 @@ namespace OpTicX.App.ViewModels
             var optRow = new ToolRow
             {
                 Id = "opt", Title = T("Defender.Opt.Title"), Note = PrefsNote(), Detail = ActivityLine(),
-                State = optimized ? T("Defender.State.Optimized") : "", StateKind = optimized ? ToolState.Good : ToolState.None,
+                State = !optimized ? "" : T(stillApplied ? "Defender.State.Optimized" : "Defender.State.Changed"), StateKind = !optimized ? ToolState.None : stillApplied ? ToolState.Good : ToolState.Warn,
                 Warning = activity != null && activity.HighActivity ? T("Defender.Opt.Busy") : "",
                 Actions = optimized ? new[] { Act("Defender.Opt.Undo", Undo) } : new[] { Act("Defender.Opt.Apply", Optimize, true) },
             };
@@ -1600,7 +1601,7 @@ namespace OpTicX.App.ViewModels
             Run(T("Tool.Working"), () =>
             {
                 var ok = false;
-                try { Store.Undo(); ok = true; }
+                try { Store.UndoOptimize(); ok = true; }
                 catch (Exception e) { opError = e.Message; }
                 finally { ctx.Activity?.Append(ActivityKind.Revert, "defender-optimize", ok); Reload(); }
             }, () => Message = opError == null ? T("Defender.Opt.UndoDone") : "");

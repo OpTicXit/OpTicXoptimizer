@@ -1054,8 +1054,8 @@
     <sys:String x:Key="News.ForVersion">0.9.16</sys:String>
     <sys:String x:Key="News.Lines" xml:space="preserve">new|Neue Defender-Seite|Sieh den echten Zustand von Microsoft Defender (aktiv, passiv oder anderes Antivirus) und senke seinen Verbrauch mit offiziellen, umkehrbaren Einstellungen. Vertrauenswürdige Ordner kannst du ausnehmen, mit Hinweisen.
 new|15 neue Optimierungen|Mehr Optionen für Taskleiste, Datenschutz, Netzwerk und Apps, bereit zum Aktivieren.
-hardware|GPU und Latenz|Umkehrbares Leistungslimit der Grafikkarte und Frame-Latency-Messung.
-bios|BIOS-Hinweis|Die App prüft, ob ein BIOS-Update für dein Board verfügbar ist.</sys:String>
+hardware|Latenz und Leistung der Grafikkarte|Stell die Latenz für jedes Spiel einzeln und das Leistungslimit der Grafikkarte ein. Das Limit wurde noch nicht auf einer echten Karte getestet: mit Vorsicht verwenden.
+bios|Neues BIOS suchen|Eine Schaltfläche öffnet die Support-Seite des Herstellers, damit du deine Version vergleichen kannst. OpTicX lädt nichts herunter und installiert nichts.</sys:String>
     <sys:String x:Key="News.Tag.new">NEU</sys:String>
     <sys:String x:Key="News.Tag.improved">VERBESSERT</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
@@ -2011,6 +2011,7 @@ bios|BIOS-Hinweis|Die App prüft, ob ein BIOS-Update für dein Board verfügbar 
     <sys:String x:Key="Defender.State.ThirdParty">Anderes Antivirus aktiv</sys:String>
     <sys:String x:Key="Defender.State.Disabled">Deaktiviert</sys:String>
     <sys:String x:Key="Defender.State.Unknown">Konnte nicht gelesen werden</sys:String>
+    <sys:String x:Key="Defender.State.Changed">Nicht mehr so, wie OpTicX es eingestellt hat</sys:String>
     <sys:String x:Key="Defender.State.Optimized">Optimiert</sys:String>
     <sys:String x:Key="Defender.Scenario.A">Ein anderes Antivirus ist aktiv ({0}). Windows versetzt Defender von selbst in den passiven Modus; das ist richtig und muss nicht erzwungen werden.</sys:String>
     <sys:String x:Key="Defender.Scenario.B">Kein anderes Antivirus. Windows lässt Defender nicht dauerhaft abschalten, ohne den Manipulationsschutz zu senken; hier wird nur der Verbrauch gesenkt.</sys:String>

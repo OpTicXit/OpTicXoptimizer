@@ -1060,8 +1060,8 @@
     <sys:String x:Key="News.ForVersion">0.9.16</sys:String>
     <sys:String x:Key="News.Lines" xml:space="preserve">new|New Defender page|See Microsoft Defender's real state (active, passive or another antivirus) and lower its resource use with official, reversible settings. You can exclude trusted folders, with warnings.
 new|15 new tweaks|More taskbar, privacy, network and app options, ready to turn on.
-hardware|GPU and latency|Reversible graphics-card power limit and Frame Latency measurement.
-bios|BIOS check|The app checks whether a BIOS update is available for your board.</sys:String>
+hardware|Graphics latency and power|Set the latency of each game separately, and the graphics card's power limit. The limit has not been tried on a real card yet: use it with care.
+bios|Look for a newer BIOS|A button opens the maker's support page so you can compare your version. OpTicX does not download or install anything.</sys:String>
     <sys:String x:Key="News.Tag.new">NEW</sys:String>
     <sys:String x:Key="News.Tag.improved">IMPROVED</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
@@ -2017,6 +2017,7 @@ bios|BIOS check|The app checks whether a BIOS update is available for your board
     <sys:String x:Key="Defender.State.ThirdParty">Another antivirus active</sys:String>
     <sys:String x:Key="Defender.State.Disabled">Disabled</sys:String>
     <sys:String x:Key="Defender.State.Unknown">Could not read</sys:String>
+    <sys:String x:Key="Defender.State.Changed">No longer as OpTicX left it</sys:String>
     <sys:String x:Key="Defender.State.Optimized">Optimized</sys:String>
     <sys:String x:Key="Defender.Scenario.A">Another antivirus is active ({0}). Windows moves Defender to passive mode on its own; that is correct and nothing needs forcing.</sys:String>
     <sys:String x:Key="Defender.Scenario.B">No other antivirus. Windows will not let Defender be turned off permanently without lowering Tamper Protection; here you only reduce its resource use.</sys:String>

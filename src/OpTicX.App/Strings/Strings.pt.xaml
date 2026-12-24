@@ -1054,8 +1054,8 @@
     <sys:String x:Key="News.ForVersion">0.9.16</sys:String>
     <sys:String x:Key="News.Lines" xml:space="preserve">new|Nova página Defender|Vê o estado real do Microsoft Defender (ativo, passivo ou outro antivírus) e reduz o seu consumo com definições oficiais, tudo reversível. Podes excluir pastas de confiança, com avisos.
 new|15 ajustes novos|Mais opções de barra de tarefas, privacidade, rede e aplicações, prontas a ativar.
-hardware|GPU e latência|Limite de energia da gráfica reversível e medição de Frame Latency.
-bios|Aviso de BIOS|A app verifica se há uma atualização de BIOS para a tua placa.</sys:String>
+hardware|Latência e energia da gráfica|Ajusta a latência de cada jogo em separado e o limite de energia da gráfica. O limite ainda não foi testado numa gráfica real: usa-o com cuidado.
+bios|Procurar BIOS nova|Um botão abre a página de suporte do fabricante para comparares a tua versão. O OpTicX não descarrega nem instala nada.</sys:String>
     <sys:String x:Key="News.Tag.new">NOVO</sys:String>
     <sys:String x:Key="News.Tag.improved">MELHORADO</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
@@ -2011,6 +2011,7 @@ bios|Aviso de BIOS|A app verifica se há uma atualização de BIOS para a tua pl
     <sys:String x:Key="Defender.State.ThirdParty">Outro antivírus ativo</sys:String>
     <sys:String x:Key="Defender.State.Disabled">Desativado</sys:String>
     <sys:String x:Key="Defender.State.Unknown">Não foi possível ler</sys:String>
+    <sys:String x:Key="Defender.State.Changed">Já não está como o OpTicX deixou</sys:String>
     <sys:String x:Key="Defender.State.Optimized">Otimizado</sys:String>
     <sys:String x:Key="Defender.Scenario.A">Há outro antivírus ativo ({0}). O Windows põe o Defender em modo passivo por si; é o correto e não é preciso forçar nada.</sys:String>
     <sys:String x:Key="Defender.Scenario.B">Não há outro antivírus. O Windows não deixa desligar o Defender de forma permanente sem baixar a Proteção contra adulteração; aqui só se reduz o consumo.</sys:String>
