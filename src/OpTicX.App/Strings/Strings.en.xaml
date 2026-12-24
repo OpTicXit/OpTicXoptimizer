@@ -1081,11 +1081,10 @@
     <sys:String x:Key="News.Never">Do not show again</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.16</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|New Defender page|See Microsoft Defender's real state (active, passive or another antivirus) and lower its resource use with official, reversible settings. You can exclude trusted folders, with warnings.
-new|15 new tweaks|More taskbar, privacy, network and app options, ready to turn on.
-hardware|Graphics latency and power|Set the latency of each game separately, and the graphics card's power limit. The limit has not been tried on a real card yet: use it with care.
-bios|Look for a newer BIOS|A button opens the maker's support page so you can compare your version. OpTicX does not download or install anything.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.17</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">new|Christmas theme|Snow, lights and Christmas colours across the whole program. It shows by itself until 6 January; turn it off in Settings, under Look.
+new|20 colour palettes|Pick OpTicX's colour in Settings, under Look. They work with the dark, light and neon looks.
+improved|A roomier catalog|Options have more space, and “More information” opens in a panel at the side.</sys:String>
     <sys:String x:Key="News.Tag.new">NEW</sys:String>
     <sys:String x:Key="News.Tag.improved">IMPROVED</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

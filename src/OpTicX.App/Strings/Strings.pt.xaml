@@ -1075,11 +1075,10 @@
     <sys:String x:Key="News.Open">Ver no GitHub</sys:String>
     <sys:String x:Key="News.Never">Não mostrar de novo</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.16</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Nova página Defender|Vê o estado real do Microsoft Defender (ativo, passivo ou outro antivírus) e reduz o seu consumo com definições oficiais, tudo reversível. Podes excluir pastas de confiança, com avisos.
-new|15 ajustes novos|Mais opções de barra de tarefas, privacidade, rede e aplicações, prontas a ativar.
-hardware|Latência e energia da gráfica|Ajusta a latência de cada jogo em separado e o limite de energia da gráfica. O limite ainda não foi testado numa gráfica real: usa-o com cuidado.
-bios|Procurar BIOS nova|Um botão abre a página de suporte do fabricante para comparares a tua versão. O OpTicX não descarrega nem instala nada.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.17</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">new|Tema de Natal|Neve, luzes e cores de Natal em todo o programa. Aparece sozinho até 6 de janeiro; desliga-se nas Configurações, em Aparência.
+new|20 paletas de cores|Escolhe a cor do OpTicX nas Configurações, em Aparência. Funcionam com o aspeto escuro, claro e néon.
+improved|Catálogo mais arejado|As opções têm mais espaço e «Mais informações» abre num painel ao lado.</sys:String>
     <sys:String x:Key="News.Tag.new">NOVO</sys:String>
     <sys:String x:Key="News.Tag.improved">MELHORADO</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
