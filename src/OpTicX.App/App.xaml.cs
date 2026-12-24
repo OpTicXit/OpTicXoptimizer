@@ -282,12 +282,14 @@ namespace OpTicX.App
         // Puts in the palette and the moving rainbow. WPF freezes a colour once a style uses it, so the whole theme is loaded again: windows made after this wear it.
         void ApplyTheme(AppOptions o, bool first = false)
         {
+            var look = Palettes.Look(o.Theme);
+            var palette = o.Christmas ? Palettes.Christmas : o.Palette;
+            Controls.Festive.On = o.Christmas;
             var theme = Resources.MergedDictionaries.FirstOrDefault(d => d.Source != null && d.Source.OriginalString.EndsWith("Theme/Theme.xaml", StringComparison.OrdinalIgnoreCase));
             if (theme != null)
             {
                 var fresh = first ? theme : new ResourceDictionary { Source = new Uri("/OpTicXoptimizer;component/Theme/Theme.xaml", UriKind.Relative) };
-                var palette = IsLight(o.Theme) ? "ColorsLight" : o.Theme == "neon" ? "ColorsNeon" : null;
-                if (palette != null) UsePalette(fresh, () => new ResourceDictionary { Source = new Uri("/OpTicXoptimizer;component/Theme/" + palette + ".xaml", UriKind.Relative) });
+                if (look != "dark" || palette != Palettes.Original) UsePalette(fresh, () => Palettes.Load(look, palette));
                 Resources.Remove("Accent.Cool"); // the rainbow of the look before
                 Resources.MergedDictionaries[Resources.MergedDictionaries.IndexOf(theme)] = fresh;
             }
@@ -296,7 +298,9 @@ namespace OpTicX.App
             Controls.ToastHost.Muted = !o.Toasts;
             // Windows' own "animation effects" switch off (or OpTicX's) means no moving rainbow either.
             if (!o.Rainbow || !Controls.Motion.Enabled || Controls.Motion.Light || !(TryFindResource("Rainbow.Colors") is System.Windows.Media.Color[] colors)) { Controls.Rainbow.FollowFocus(this, null); return; }
-            Resources["Accent.Cool"] = Controls.Rainbow.Create(colors, out var clock);
+            System.Windows.Media.Animation.AnimationClock clock;
+            if (o.Christmas) { var candy = Controls.Rainbow.Candy(Palettes.CandyColors(look), out clock); Controls.Rainbow.Slide(candy, clock); Resources["Accent.Cool"] = candy; }
+            else Resources["Accent.Cool"] = Controls.Rainbow.Create(colors, out clock);
             Controls.Rainbow.FollowFocus(this, clock);
         }
 
@@ -309,14 +313,6 @@ namespace OpTicX.App
                 if (m.Source != null && m.Source.OriginalString.EndsWith("Colors.xaml", StringComparison.OrdinalIgnoreCase)) d.MergedDictionaries[i] = palette();
                 else UsePalette(m, palette);
             }
-        }
-
-        static bool IsLight(string theme)
-        {
-            if (theme == "light") return true;
-            if (theme != "system") return false;
-            try { return Equals(Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 0), 1); }
-            catch (Exception) { return false; }
         }
 
         static void Draw(bool software) => System.Windows.Media.RenderOptions.ProcessRenderMode = software ? System.Windows.Interop.RenderMode.SoftwareOnly : System.Windows.Interop.RenderMode.Default;

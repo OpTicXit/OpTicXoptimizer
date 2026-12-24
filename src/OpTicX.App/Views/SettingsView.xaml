@@ -11,6 +11,38 @@
         <Style x:Key="SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource CardTitle}">
             <Setter Property="Margin" Value="0,16,0,8"/>
         </Style>
+        <!-- A palette: a band with its colours, its name, and a tick on the one in use. -->
+        <Style x:Key="PaletteTile" TargetType="RadioButton">
+            <Setter Property="Width" Value="154"/>
+            <Setter Property="Margin" Value="0,0,10,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Foreground" Value="{StaticResource Text.Soft}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Tile" CornerRadius="10" BorderThickness="1" BorderBrush="{StaticResource Ov.1C}" Background="{StaticResource Ov.0A}" Padding="7,7,7,8">
+                            <StackPanel>
+                                <Border Height="26" CornerRadius="5" Background="{TemplateBinding Background}"/>
+                                <DockPanel Margin="3,7,2,0">
+                                    <TextBlock x:Name="Tick" DockPanel.Dock="Right" Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{StaticResource Accent.Light}" VerticalAlignment="Center" Visibility="Hidden"/>
+                                    <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Foreground="{TemplateBinding Foreground}" FontSize="13" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="{StaticResource Fill.Hover}"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Tile" Property="BorderBrush" Value="{StaticResource Accent.Light}"/>
+                                <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="{StaticResource Text.Primary}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tile" Property="BorderBrush" Value="{StaticResource Text.Primary}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel Margin="0,0,12,8">
@@ -49,6 +81,26 @@
                         <RadioButton GroupName="Theme" Content="{DynamicResource Settings.Theme.Neon}" IsChecked="{Binding ThemeNeon}" Margin="0,0,24,0"/>
                         <RadioButton GroupName="Theme" Content="{DynamicResource Settings.Theme.System}" IsChecked="{Binding ThemeSystem}"/>
                     </WrapPanel>
+                    <TextBlock Text="{DynamicResource Settings.Palette}" TextWrapping="Wrap" Margin="0,20,0,0"/>
+                    <TextBlock Text="{DynamicResource Settings.Palette.Info}" Style="{StaticResource Caption}" Margin="0,2,0,12"/>
+                    <!-- One stop for Tab; the arrows go from one to the next. -->
+                    <ItemsControl ItemsSource="{Binding Palettes}" Focusable="False" Margin="0,0,-10,0" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <RadioButton GroupName="Palette" Style="{StaticResource PaletteTile}" IsChecked="{Binding IsSelected}" Content="{Binding Name}" Background="{Binding Sample}" AutomationProperties.Name="{Binding Name}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <DockPanel Margin="0,12,0,0">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="16,0,0,0" IsChecked="{Binding Christmas}"
+                                  AutomationProperties.Name="{DynamicResource Settings.Christmas}" AutomationProperties.HelpText="{DynamicResource Settings.Christmas.Info}"/>
+                        <Image DockPanel.Dock="Left" Source="{DynamicResource Festive.Hat}" Width="34" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource Settings.Christmas}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{DynamicResource Settings.Christmas.Info}" Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
                     <DockPanel Margin="0,16,0,0">
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="16,0,0,0" IsChecked="{Binding Rainbow}"
                                   AutomationProperties.Name="{DynamicResource Settings.Rainbow}"/>

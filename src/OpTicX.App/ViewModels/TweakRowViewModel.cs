@@ -21,7 +21,6 @@ namespace OpTicX.App.ViewModels
         readonly OperationRunner runner;
         RowStatus status;
         string errorMessage;
-        bool isExpanded;
         readonly Func<string, bool> confirm;
 
         public TweakRowViewModel(TweakDefinition tweak, CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm = null, TweakReading reading = null)
@@ -96,7 +95,6 @@ namespace OpTicX.App.ViewModels
             DateTime.ParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture).ToString("Y", CultureInfo.GetCultureInfo(loc.Language == "pt" ? "pt-BR" : loc.Language)), ctx.System.Build + "." + ctx.System.Revision);
         public string IncompatibleReason => notHere ? Reason() : null;
         public bool IsOn => status == RowStatus.Applied || status == RowStatus.Partial;
-        public bool IsExpanded { get => isExpanded; set => Set(ref isExpanded, value); }
 
         public ICommand Toggle { get; }
         public ICommand Revert { get; }

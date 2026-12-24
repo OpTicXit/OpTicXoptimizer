@@ -25,8 +25,15 @@
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
     <StackPanel Margin="0,0,12,8">
-        <TextBlock Text="{Binding Greeting}" Style="{StaticResource PageTitle}"/>
-        <TextBlock Text="{Binding StateText}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,20"/>
+        <DockPanel>
+            <!-- Christmas: standing on the card below. -->
+            <Image DockPanel.Dock="Right" Source="{DynamicResource Festive.Scene}" Height="84" Margin="12,-6,24,-2" VerticalAlignment="Bottom" Visibility="{x:Static ctl:Festive.Shown}" IsHitTestVisible="False"/>
+            <TextBlock DockPanel.Dock="Right" Text="{DynamicResource Home.Festive}" FontFamily="{StaticResource Font.Title}" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Tone.Amber}" VerticalAlignment="Center" Margin="16,0,4,0" Visibility="{x:Static ctl:Festive.Shown}" IsHitTestVisible="False"/>
+            <StackPanel>
+                <TextBlock Text="{Binding Greeting}" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="{Binding StateText}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,20"/>
+            </StackPanel>
+        </DockPanel>
 
         <!-- First steps (16.2): short, translatable, dismissed once. -->
         <Border Style="{StaticResource Card}" Margin="0,0,0,18" Visibility="{Binding ShowGuide, Converter={StaticResource RowB2V}}"

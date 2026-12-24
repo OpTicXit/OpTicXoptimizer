@@ -28,6 +28,17 @@ namespace OpTicX.App.Infrastructure
         public bool SoftwareDrawing { get => Is("software-drawing"); set => Put("software-drawing", value); }
         /// <summary>"dark", "light", "neon" or "system" (follows Windows).</summary>
         public string Theme { get => values.TryGetValue("theme", out var v) && (v == "light" || v == "neon" || v == "system") ? v : "dark"; set => Put("theme", value == "dark" ? null : value); }
+        /// <summary>One of <see cref="Palettes.Ids"/>, over whichever theme is on.</summary>
+        public string Palette { get => values.TryGetValue("palette", out var v) && Palettes.Ids.Contains(v) ? v : Palettes.Original; set => Put("palette", value == Palettes.Original ? null : value); }
+        /// <summary>The Christmas look: by itself from 1 December to 6 January, until someone decides otherwise.</summary>
+        public bool Christmas
+        {
+            get => values.TryGetValue("christmas", out var v) && (v == "1" || v == "0") ? v == "1" : InSeason(Today);
+            set => Put("christmas", value == InSeason(Today) ? null : value ? "1" : "0");
+        }
+        public static bool InSeason(DateTime day) => day.Month == 12 || day.Month == 1 && day.Day <= 6;
+        /// <summary>For tests.</summary>
+        public DateTime Today { get; set; } = DateTime.Today;
         public bool Rainbow { get => !Is("rainbow-off"); set => Put("rainbow-off", !value); }
         /// <summary>The short first-steps guide on Home was dismissed.</summary>
         public bool GuideSeen { get => Is("guide-seen"); set => Put("guide-seen", value); }

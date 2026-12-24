@@ -90,6 +90,10 @@
     <LinearGradientBrush x:Key="Hero.Fill" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#267C3AED" Offset="0"/><GradientStop Color="#1F3B5BDB" Offset="0.55"/><GradientStop Color="#1406B6D4" Offset="1"/>
     </LinearGradientBrush>
+    <!-- The heading of the news. -->
+    <LinearGradientBrush x:Key="News.Fill" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#3306B6D4" Offset="0"/><GradientStop Color="#476366F1" Offset="0.5"/><GradientStop Color="#1F8B5CF6" Offset="1"/>
+    </LinearGradientBrush>
     <!-- Card: glass over the ambient background, lit along the top edge. Overlays use Bg.Card (opaque). -->
     <SolidColorBrush x:Key="Card.Fill" Color="#E6FFFFFF"/>
     <LinearGradientBrush x:Key="Card.Border" StartPoint="0,0" EndPoint="0,1">
@@ -119,6 +123,15 @@
     <LinearGradientBrush x:Key="Mouse.Body" StartPoint="0.2,0" EndPoint="0.8,1">
         <GradientStop Color="#FFFFFF" Offset="0"/><GradientStop Color="#EEF0F8" Offset="0.6"/><GradientStop Color="#DADDEB" Offset="1"/>
     </LinearGradientBrush>
+    <!-- Parts already tried and the button held down on it; the two ends of the reading ring. -->
+    <SolidColorBrush x:Key="Tile.Fill" Color="#1F8B5CF6"/>
+    <SolidColorBrush x:Key="Tile.Hot" Color="#268B5CF6"/>
+    <SolidColorBrush x:Key="Tile.Border" Color="#338B5CF6"/>
+    <SolidColorBrush x:Key="Pill.Border" Color="#408B5CF6"/>
+    <SolidColorBrush x:Key="Mouse.Seen" Color="#598B5CF6"/>
+    <SolidColorBrush x:Key="Mouse.Held" Color="#B306B6D4"/>
+    <Color x:Key="Ring.From">#06B6D4</Color>
+    <Color x:Key="Ring.To">#8B5CF6</Color>
     <!-- Opacity masks for the light on a card's top edge. -->
     <LinearGradientBrush x:Key="Mask.Line" StartPoint="0,0" EndPoint="1,0">
         <GradientStop Color="#00000000" Offset="0.04"/>

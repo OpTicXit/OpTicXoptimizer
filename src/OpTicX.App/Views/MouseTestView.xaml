@@ -60,7 +60,7 @@
                 <Grid>
                     <!-- Polling-rate ring: 125 Hz a quarter, 1000 Hz or more full. -->
                     <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
-                        <ctl:RingGauge Open="True" Width="150" Height="150" Value="{Binding HzValue}" Label="{Binding HzText}" Caption="{DynamicResource Mouse.Rate}"
+                        <ctl:RingGauge Open="True" From="{StaticResource Ring.From}" To="{StaticResource Ring.To}" Width="150" Height="150" Value="{Binding HzValue}" Label="{Binding HzText}" Caption="{DynamicResource Mouse.Rate}"
                                        AutomationProperties.Name="{Binding HzText}"/>
                         <TextBlock Text="125 · 250 · 500 · 1000+" Style="{StaticResource Caption}" HorizontalAlignment="Center" Margin="0,-12,0,0"/>
                     </StackPanel>
@@ -136,8 +136,8 @@
                                     <Path.Style>
                                         <Style TargetType="Path" BasedOn="{StaticResource Zone}">
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Spots[0].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="#598B5CF6"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
-                                                <DataTrigger Binding="{Binding Held}" Value="Left"><Setter Property="Fill" Value="#B306B6D4"/><Setter Property="Stroke" Value="{StaticResource Tone.Cyan}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Spots[0].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="{StaticResource Mouse.Seen}"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Held}" Value="Left"><Setter Property="Fill" Value="{StaticResource Mouse.Held}"/><Setter Property="Stroke" Value="{StaticResource Tone.Cyan}"/></DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </Path.Style>
@@ -146,8 +146,8 @@
                                     <Path.Style>
                                         <Style TargetType="Path" BasedOn="{StaticResource Zone}">
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Spots[1].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="#598B5CF6"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
-                                                <DataTrigger Binding="{Binding Held}" Value="Right"><Setter Property="Fill" Value="#B306B6D4"/><Setter Property="Stroke" Value="{StaticResource Tone.Cyan}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Spots[1].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="{StaticResource Mouse.Seen}"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Held}" Value="Right"><Setter Property="Fill" Value="{StaticResource Mouse.Held}"/><Setter Property="Stroke" Value="{StaticResource Tone.Cyan}"/></DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </Path.Style>
@@ -156,8 +156,8 @@
                                     <Path.Style>
                                         <Style TargetType="Path" BasedOn="{StaticResource Zone}">
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Spots[3].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="#598B5CF6"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
-                                                <DataTrigger Binding="{Binding Held}" Value="XButton2"><Setter Property="Fill" Value="#B306B6D4"/><Setter Property="Stroke" Value="{StaticResource Tone.Cyan}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Spots[3].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="{StaticResource Mouse.Seen}"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Held}" Value="XButton2"><Setter Property="Fill" Value="{StaticResource Mouse.Held}"/><Setter Property="Stroke" Value="{StaticResource Tone.Cyan}"/></DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </Path.Style>
@@ -166,8 +166,8 @@
                                     <Path.Style>
                                         <Style TargetType="Path" BasedOn="{StaticResource Zone}">
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Spots[4].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="#598B5CF6"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
-                                                <DataTrigger Binding="{Binding Held}" Value="XButton1"><Setter Property="Fill" Value="#B306B6D4"/><Setter Property="Stroke" Value="{StaticResource Tone.Cyan}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Spots[4].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="{StaticResource Mouse.Seen}"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Held}" Value="XButton1"><Setter Property="Fill" Value="{StaticResource Mouse.Held}"/><Setter Property="Stroke" Value="{StaticResource Tone.Cyan}"/></DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </Path.Style>
@@ -176,9 +176,9 @@
                                     <Path.Style>
                                         <Style TargetType="Path" BasedOn="{StaticResource Zone}">
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Spots[2].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="#598B5CF6"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
-                                                <DataTrigger Binding="{Binding Spots[5].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="#598B5CF6"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
-                                                <DataTrigger Binding="{Binding Held}" Value="Middle"><Setter Property="Fill" Value="#B306B6D4"/><Setter Property="Stroke" Value="{StaticResource Tone.Cyan}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Spots[2].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="{StaticResource Mouse.Seen}"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Spots[5].Seen, FallbackValue=False}" Value="True"><Setter Property="Fill" Value="{StaticResource Mouse.Seen}"/><Setter Property="Stroke" Value="{StaticResource Accent.Light}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding Held}" Value="Middle"><Setter Property="Fill" Value="{StaticResource Mouse.Held}"/><Setter Property="Stroke" Value="{StaticResource Tone.Cyan}"/></DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </Path.Style>

@@ -43,8 +43,8 @@
         <Setter Property="Width" Value="34"/>
         <Setter Property="Height" Value="34"/>
         <Setter Property="CornerRadius" Value="9"/>
-        <Setter Property="Background" Value="#1F8B5CF6"/>
-        <Setter Property="BorderBrush" Value="#338B5CF6"/>
+        <Setter Property="Background" Value="{StaticResource Tile.Fill}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Tile.Border}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="VerticalAlignment" Value="Top"/>
         <Setter Property="Margin" Value="0,0,12,0"/>

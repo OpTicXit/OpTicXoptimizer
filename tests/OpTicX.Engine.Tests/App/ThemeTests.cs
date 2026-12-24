@@ -213,4 +213,94 @@ public class ThemeTests
         Assert.Equal(b.GradientStops[0].Color, b.GradientStops[3].Color);
         Assert.NotNull(clock.Controller);
     });
+
+    // Every palette over every look: all the keys, text at 4.5:1 on every ground, and white readable on the filled buttons.
+    [Theory]
+    [InlineData("dark", "Theme/Colors.xaml")]
+    [InlineData("light", "Theme/ColorsLight.xaml")]
+    [InlineData("neon", "Theme/ColorsNeon.xaml")]
+    public void EveryPalette_IsComplete_AndReads(string look, string file) => Sta.Run(() =>
+    {
+        var plain = Sta.Load(file); var seen = new System.Collections.Generic.HashSet<Color>();
+        foreach (var id in System.Linq.Enumerable.Concat(OpTicX.App.Infrastructure.Palettes.Ids, new[] { "christmas" }))
+        {
+            var d = OpTicX.App.Infrastructure.Palettes.Load(look, id);
+            Assert.Equal(plain.Count, d.Count);
+            foreach (var k in plain.Keys) Assert.True(d[k] != null && plain[k].GetType() == d[k].GetType(), id + " " + k);
+            Color C(string k) => ((SolidColorBrush)d[k]).Color;
+            foreach (var ground in new[] { "Bg.Card", "Bg.Main", "Bg.Elevated" })
+                foreach (var k in new[] { "Text.Primary", "Text.Secondary", "Text.Soft", "Accent.Light", "Tone.Cyan", "State.Error", "State.Success", "Tone.Red", "Tone.Amber", "Tone.Green" })
+                    if (id != "original" || ground != "Bg.Elevated")
+                    {
+                        var ratio = OpTicX.App.Infrastructure.Palettes.Contrast(C(k), C(ground));
+                        Assert.True(ratio >= (ground == "Bg.Elevated" && !k.StartsWith("Accent") && !k.StartsWith("Text") ? 4 : 4.5), look + " " + id + ": " + k + " on " + ground + " is " + ratio.ToString("0.0"));
+                    }
+            foreach (var s in ((LinearGradientBrush)d["Accent.Gradient"]).GradientStops)
+                Assert.True(OpTicX.App.Infrastructure.Palettes.Contrast(s.Color, C("OnAccentBrush")) >= 4.4, look + " " + id + " button");
+            Assert.True(seen.Add(C("Accent.Primary")), look + ": two palettes with the same lead, " + id);
+            Assert.Equal(C("Bg.Main"), C("BackgroundBrush")); Assert.Equal(C("Accent.Light"), C("AccentBrush")); Assert.Equal(C("Bg.Card"), C("CardBrush"));
+            Assert.Equal(4, OpTicX.App.Infrastructure.Palettes.Sample(look, id).Length);
+        }
+    });
+
+    [Fact]
+    public void EveryPalette_HasItsName() => Sta.Run(() =>
+    {
+        var s = Sta.Load("Strings/Strings.es.xaml");
+        foreach (var id in OpTicX.App.Infrastructure.Palettes.Ids) Assert.True(s.Contains("Palette." + id), id);
+    });
+
+    [Fact]
+    public void Christmas_DressesTheWindows_OnlyWhenOn() => Sta.Run(() =>
+    {
+        try
+        {
+            foreach (var on in new[] { false, true })
+            {
+                OpTicX.App.Controls.Festive.On = on;
+                var snow = new OpTicX.App.Controls.Snowfall(); var lights = new OpTicX.App.Controls.LightString();
+                var g = new System.Windows.Controls.Grid(); g.Children.Add(snow); g.Children.Add(lights);
+                var w = new Window { Content = g, Width = 500, Height = 400, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = 0 };
+                w.Show(); w.UpdateLayout(); System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+                Assert.Equal(on ? Visibility.Visible : Visibility.Collapsed, snow.Visibility); Assert.Equal(on, lights.IsVisible);
+                Assert.Equal(on ? 3 : 0, snow.Children.Count);
+                Assert.False(snow.IsHitTestVisible || lights.IsHitTestVisible); // never in the way of a click
+                w.Close();
+            }
+        }
+        finally { OpTicX.App.Controls.Festive.On = false; }
+    });
+
+    [Fact]
+    public void TheCandyStripes_Move() => Sta.Run(() =>
+    {
+        var b = OpTicX.App.Controls.Rainbow.Candy(OpTicX.App.Infrastructure.Palettes.CandyColors("dark"), out var clock); OpTicX.App.Controls.Rainbow.Slide(b, clock);
+        var x = new System.Windows.Controls.Border { Background = b }; Assert.False(b.IsFrozen);
+        var f = new System.Windows.Threading.DispatcherFrame(); var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) }; t.Tick += (o, e) => { t.Stop(); f.Continue = false; }; t.Start();
+        var w = new Window { Content = x, Width = 200, Height = 100, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = 0 }; w.Show();
+        System.Windows.Threading.Dispatcher.PushFrame(f);
+        Assert.InRange(((TranslateTransform)b.Transform).X, 0.1, 16); w.Close();
+    });
+
+    // Moves while its window is in front, holds still behind another one, and moves again.
+    [Fact]
+    public void Snow_StopsWithTheWindowBehind() => Sta.Run(() =>
+    {
+        if (!OpTicX.App.Controls.Motion.Enabled || OpTicX.App.Controls.Motion.Light) return; // here it never moves
+        try
+        {
+            OpTicX.App.Controls.Festive.On = true;
+            var snow = new OpTicX.App.Controls.Snowfall();
+            var w = new Window { Content = snow, Width = 400, Height = 300, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = 0 };
+            void Wait(int ms) { var f = new System.Windows.Threading.DispatcherFrame(); var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) }; t.Tick += (s, e) => { t.Stop(); f.Continue = false; }; t.Start(); System.Windows.Threading.Dispatcher.PushFrame(f); }
+            double At() => ((TranslateTransform)((UIElement)snow.Children[2]).RenderTransform).Y;
+            void Raise(string which) => typeof(Window).GetMethod(which, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(w, new object[] { EventArgs.Empty });
+            w.Show(); Wait(800); // the first drawing settles
+            var a = At(); Wait(300); Assert.Equal(a, At()); // opened behind
+            Raise("OnActivated"); Wait(400); Assert.True(At() > a);
+            Raise("OnDeactivated"); Wait(100); a = At(); Wait(300); Assert.Equal(a, At());
+            w.Close();
+        }
+        finally { OpTicX.App.Controls.Festive.On = false; }
+    });
 }

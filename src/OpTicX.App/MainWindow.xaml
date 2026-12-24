@@ -99,7 +99,7 @@
                         </MultiBinding>
                     </DataTrigger.Binding>
                     <Setter Property="Background" Value="{StaticResource AccentBackgroundBrush}"/>
-                    <Setter Property="BorderBrush" Value="#268B5CF6"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource Tile.Hot}"/>
                     <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
                 </DataTrigger>
             </Style.Triggers>
@@ -193,6 +193,9 @@
         <Border Grid.ColumnSpan="2" Background="{StaticResource Ambient.Violet}" IsHitTestVisible="False"/>
         <Border Grid.ColumnSpan="2" Background="{StaticResource Ambient.Cyan}" IsHitTestVisible="False"/>
         <Border Grid.ColumnSpan="2" Background="{StaticResource Ambient.Dots}" IsHitTestVisible="False"/>
+        <!-- Christmas: hills and snow behind the menu and the page. -->
+        <Image Grid.ColumnSpan="2" Source="{DynamicResource Festive.Land}" Height="240" Stretch="UniformToFill" VerticalAlignment="Bottom" Visibility="{x:Static ctl:Festive.Shown}" IsHitTestVisible="False"/>
+        <ctl:Snowfall Grid.ColumnSpan="2"/>
         <DockPanel Background="{StaticResource Scrim.8C}">
             <DockPanel.Style>
                 <Style TargetType="DockPanel">
@@ -210,7 +213,10 @@
                             <Style.Triggers><DataTrigger Binding="{Binding IsCompact, ElementName=Root}" Value="True"><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,3,36"/></DataTrigger></Style.Triggers>
                         </Style>
                     </StackPanel.Style>
-                    <Image Source="{StaticResource Brand.Isotype}" Width="30" Height="30"/>
+                    <Grid>
+                        <Image Source="{StaticResource Brand.Isotype}" Width="30" Height="30"/>
+                        <Image Source="{DynamicResource Festive.Hat}" Width="25" Margin="6,-9,-10,0" HorizontalAlignment="Center" VerticalAlignment="Top" RenderTransformOrigin="0.5,0.5" Visibility="{x:Static ctl:Festive.Shown}" IsHitTestVisible="False"><Image.RenderTransform><RotateTransform Angle="14"/></Image.RenderTransform></Image>
+                    </Grid>
                     <TextBlock x:Name="Brand" Text="OpTicX" Style="{StaticResource WideOnlyText}" Foreground="{StaticResource TextBrush}" FontFamily="{StaticResource Font.Title}" FontSize="20" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
                 <!-- Collapse/expand: the user's choice wins over the width rule until the next click. -->
@@ -351,6 +357,9 @@
         <Grid Grid.Column="1">
             <Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
             <Border Height="1" VerticalAlignment="Bottom" Background="{StaticResource Ov.12}"/>
+            <!-- Christmas: lights under the title bar, settled snow over the foot. -->
+            <ctl:LightString Grid.Row="1"/>
+            <Rectangle Grid.Row="1" Height="12" VerticalAlignment="Bottom" Fill="{DynamicResource Festive.Drift}" Visibility="{x:Static ctl:Festive.Shown}" IsHitTestVisible="False"/>
             <Grid Margin="32,0,8,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
@@ -566,6 +575,33 @@
                 </StackPanel>
             </Border>
         </Grid>
+        <!-- «More information» of one option. The list stays as it was behind it. -->
+        <Grid x:Name="DetailsLayer" Grid.ColumnSpan="2">
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Style.Triggers><DataTrigger Binding="{Binding Details}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                </Style>
+            </Grid.Style>
+            <Border Background="{StaticResource Scrim.66}" MouseLeftButtonDown="OnDetailsBackdrop"/>
+            <Border Width="540" HorizontalAlignment="Right" Margin="0,60,16,16" Style="{StaticResource OverlayCard}" Padding="0" KeyboardNavigation.TabNavigation="Cycle" AutomationProperties.Name="{DynamicResource Cat.MoreInfo}">
+                <Border.RenderTransform><TranslateTransform x:Name="DetailsSlide"/></Border.RenderTransform>
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="32,24,24,20">
+                        <Button x:Name="DetailsClose" DockPanel.Dock="Right" VerticalAlignment="Center" Content="{DynamicResource News.Close}" Command="{Binding CloseDetails}" Style="{StaticResource SecondaryButton}" AutomationProperties.Name="{DynamicResource News.Close}"/>
+                        <TextBlock Text="{DynamicResource Cat.MoreInfo}" Style="{StaticResource PageSubtitle}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ContentControl Content="{Binding Details}" Focusable="False">
+                        <!-- Closed there is nothing in it: a template over no content would still be drawn, with empty buttons. -->
+                        <ContentControl.Style>
+                            <Style TargetType="ContentControl">
+                                <Setter Property="ContentTemplate" Value="{StaticResource TweakDetails}"/>
+                                <Style.Triggers><DataTrigger Binding="{Binding Details}" Value="{x:Null}"><Setter Property="ContentTemplate" Value="{x:Null}"/></DataTrigger></Style.Triggers>
+                            </Style>
+                        </ContentControl.Style>
+                    </ContentControl>
+                </DockPanel>
+            </Border>
+        </Grid>
         <!-- The open page's guide. -->
         <Grid Grid.ColumnSpan="2">
             <Grid.Style>
@@ -613,14 +649,12 @@
             <Border Background="{StaticResource Scrim.A6}" IsHitTestVisible="False"/>
             <Border Width="600" MaxHeight="600" Margin="24,64,24,24" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource OverlayCard}" Padding="0" AutomationProperties.Name="{Binding Title}">
                 <DockPanel>
-                    <Border DockPanel.Dock="Top" CornerRadius="15,15,0,0" Padding="24,20" BorderBrush="{StaticResource Ov.1C}" BorderThickness="0,0,0,1">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#3306B6D4" Offset="0"/><GradientStop Color="#476366F1" Offset="0.5"/><GradientStop Color="#1F8B5CF6" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
+                    <Border Background="{StaticResource News.Fill}" DockPanel.Dock="Top" CornerRadius="15,15,0,0" Padding="24,20" BorderBrush="{StaticResource Ov.1C}" BorderThickness="0,0,0,1">
                         <DockPanel>
-                            <Image Source="{StaticResource Brand.Isotype}" Width="36" Height="36" Margin="0,0,14,0"/>
+                            <Grid Margin="0,0,14,0">
+                                <Image Source="{StaticResource Brand.Isotype}" Width="36" Height="36"/>
+                                <Image Source="{DynamicResource Festive.Hat}" Width="30" Margin="7,-11,-12,0" HorizontalAlignment="Center" VerticalAlignment="Top" RenderTransformOrigin="0.5,0.5" Visibility="{x:Static ctl:Festive.Shown}" IsHitTestVisible="False"><Image.RenderTransform><RotateTransform Angle="14"/></Image.RenderTransform></Image>
+                            </Grid>
                             <Border DockPanel.Dock="Right" Style="{StaticResource Pill}" VerticalAlignment="Center" Padding="10,3"><TextBlock Text="{Binding Version, StringFormat=v{0}}" FontFamily="{StaticResource Font.Mono}" FontSize="12" Foreground="{StaticResource TextBrush}"/></Border>
                             <TextBlock Text="{Binding Title}" Style="{StaticResource CardTitle}" FontSize="19" VerticalAlignment="Center"/>
                         </DockPanel>

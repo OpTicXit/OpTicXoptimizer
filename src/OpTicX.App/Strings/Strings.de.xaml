@@ -23,8 +23,33 @@
     <sys:String x:Key="Settings.Theme.Light">Hell</sys:String>
     <sys:String x:Key="Settings.Theme.Neon">Neon</sys:String>
     <sys:String x:Key="Settings.Theme.System">Wie Windows</sys:String>
+    <sys:String x:Key="Settings.Palette">Farbpalette</sys:String>
+    <sys:String x:Key="Settings.Palette.Info">Ändert die Farbe des ganzen Programms. Passt zur dunklen, hellen und Neon-Ansicht.</sys:String>
+    <sys:String x:Key="Palette.original">Original</sys:String>
+    <sys:String x:Key="Palette.electric">Elektrischblau</sys:String>
+    <sys:String x:Key="Palette.ocean">Ozean</sys:String>
+    <sys:String x:Key="Palette.ice">Eis</sys:String>
+    <sys:String x:Key="Palette.turquoise">Türkis</sys:String>
+    <sys:String x:Key="Palette.emerald">Smaragd</sys:String>
+    <sys:String x:Key="Palette.forest">Wald</sys:String>
+    <sys:String x:Key="Palette.lime">Limette</sys:String>
+    <sys:String x:Key="Palette.gold">Gold</sys:String>
+    <sys:String x:Key="Palette.orange">Orange</sys:String>
+    <sys:String x:Key="Palette.sunset">Abendrot</sys:String>
+    <sys:String x:Key="Palette.red">Rot</sys:String>
+    <sys:String x:Key="Palette.wine">Wein</sys:String>
+    <sys:String x:Key="Palette.pink">Rosa</sys:String>
+    <sys:String x:Key="Palette.fuchsia">Fuchsia</sys:String>
+    <sys:String x:Key="Palette.lavender">Lavendel</sys:String>
+    <sys:String x:Key="Palette.indigo">Indigo</sys:String>
+    <sys:String x:Key="Palette.aurora">Polarlicht</sys:String>
+    <sys:String x:Key="Palette.copper">Kupfer</sys:String>
+    <sys:String x:Key="Palette.graphite">Graphit</sys:String>
+    <sys:String x:Key="Settings.Christmas">Weihnachtsthema</sys:String>
+    <sys:String x:Key="Settings.Christmas.Info">Schnee, Lichter, eine Mütze auf dem Logo und Weihnachtsfarben im ganzen Programm. Es erscheint von selbst vom 1. Dezember bis zum 6. Januar und lässt sich hier jederzeit aus- und einschalten. Mit der Wahl einer Palette geht es aus.</sys:String>
+    <sys:String x:Key="Home.Festive">Frohe Festtage!</sys:String>
     <sys:String x:Key="Settings.Rainbow">Bewegter Regenbogen</sys:String>
-    <sys:String x:Key="Settings.Rainbow.Info">Die Farben gleiten über die Leiste des aktiven Menüs und die Fortschrittsbalken. Er hält an, sobald OpTicX nicht im Vordergrund ist, zum Beispiel beim Spielen, und kostet im Spiel daher nichts. Auf PCs mit wenig Speicher oder ohne Grafiktreiber steht er still.</sys:String>
+    <sys:String x:Key="Settings.Rainbow.Info">Die Farben gleiten über die Leiste des aktiven Menüs und die Fortschrittsbalken. Er hält an, sobald OpTicX nicht im Vordergrund ist, zum Beispiel beim Spielen, und kostet im Spiel daher nichts. Auf PCs mit wenig Speicher oder ohne Grafiktreiber steht er still. Mit einer Palette trägt er ihre Farben.</sys:String>
     <sys:String x:Key="Settings.Animations">Animationen</sys:String>
     <sys:String x:Key="Settings.Animations.Info">Übergänge und Bewegungseffekte von OpTicX. Sind Animationen in Windows aus, sind sie es auch hier.</sys:String>
     <sys:String x:Key="Settings.Toasts">Hinweis-Pop-ups</sys:String>
@@ -90,7 +115,6 @@
     <sys:String x:Key="Cat.Source">Quelle</sys:String>
     <sys:String x:Key="Cat.Run">Ausführen</sys:String>
     <sys:String x:Key="Cat.Refresh">Aktualisieren</sys:String>
-    <sys:String x:Key="Cat.Details">Details</sys:String>
     <sys:String x:Key="Home.CurrentProfile">Aktuelles Profil</sys:String>
     <sys:String x:Key="Home.ChangeProfile">Profil wechseln</sys:String>
     <sys:String x:Key="Home.NoProfile">Noch kein Profil</sys:String>
@@ -1973,7 +1997,6 @@ bios|Neues BIOS suchen|Eine Schaltfläche öffnet die Support-Seite des Herstell
     <sys:String x:Key="Ryz.OpenBios" xml:space="preserve">BIOS öffnen</sys:String>
     <sys:String x:Key="Ryz.OpenGameMode" xml:space="preserve">Spielmodus öffnen</sys:String>
     <sys:String x:Key="Ryz.OpenMaster" xml:space="preserve">Bei AMD ansehen</sys:String>
-    <sys:String x:Key="Cat.LessInfo" xml:space="preserve">Weniger Informationen</sys:String>
     <sys:String x:Key="Programs.Group.boost" xml:space="preserve">Mehr Leistung auf diesem PC</sys:String>
     <sys:String x:Key="Programs.Setup" xml:space="preserve">Einrichten</sys:String>
     <sys:String x:Key="Programs.Tune" xml:space="preserve">Verbesserungen für deine Grafikkarte bereit</sys:String>

@@ -118,11 +118,9 @@
                 <ItemsControl ItemsSource="{Binding Groups}" IsTabStop="False">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <StackPanel Margin="0,0,0,10">
-                                <TextBlock Text="{Binding Title}" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
-                                <ItemsControl ItemsSource="{Binding Rows}" IsTabStop="False" ItemTemplate="{StaticResource DeferredCardTemplate}" ItemContainerStyle="{StaticResource CardContainer}">
-                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><ctl:ColumnsPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                                </ItemsControl>
+                            <StackPanel Margin="0,0,0,40">
+                                <TextBlock Text="{Binding Title}" Style="{StaticResource CardTitle}" FontSize="19" TextWrapping="Wrap" Margin="0,8,0,20"/>
+                                <ItemsControl ItemsSource="{Binding Rows}" IsTabStop="False" ItemTemplate="{StaticResource DeferredRowTemplate}"/>
                             </StackPanel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>

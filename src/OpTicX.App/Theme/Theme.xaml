@@ -18,7 +18,7 @@
 
     <Style x:Key="Pill" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource AccentBackgroundBrush}"/>
-        <Setter Property="BorderBrush" Value="#408B5CF6"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Pill.Border}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="10"/>
         <Setter Property="Padding" Value="8,2"/>
@@ -54,7 +54,7 @@
         <Setter Property="ctl:Fx.Smooth" Value="True"/>
         <Setter Property="Template" Value="{StaticResource ButtonTemplate}"/>
     </Style>
-    <!-- One catalog row (switch, details, revert); shared by the Catalog and the Network page. -->
+    <!-- Rows of options: the Catalog and every page with a part of it. -->
     <BooleanToVisibilityConverter x:Key="RowB2V"/>
     <Style x:Key="ReasonText" TargetType="TextBlock">
         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -72,35 +72,6 @@
             <DataTrigger Binding="{Binding HasError}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
         </Style.Triggers>
     </Style>
-    <!-- «More information»: a quiet pill with an arrow that turns when the card is open. -->
-    <Style x:Key="ExpandToggle" TargetType="ToggleButton">
-        <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="Box" Background="Transparent" BorderBrush="{StaticResource Ov.1A}" BorderThickness="1" CornerRadius="14" Padding="12,4,10,5">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock x:Name="Words" Text="{DynamicResource Cat.MoreInfo}" FontSize="13" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="Arrow" Text="&#xE70D;" FontFamily="{StaticResource IconFont}" FontSize="9" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" Margin="8,1,0,0" RenderTransformOrigin="0.5,0.5"/>
-                        </StackPanel>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Words" Property="Text" Value="{DynamicResource Cat.LessInfo}"/>
-                            <Setter TargetName="Arrow" Property="RenderTransform"><Setter.Value><RotateTransform Angle="180"/></Setter.Value></Setter>
-                        </Trigger>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Background" Value="{StaticResource Ov.12}"/></Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource TextBrush}"/></Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-    <Style x:Key="CardContainer" TargetType="ContentPresenter">
-        <Setter Property="ctl:ColumnsPanel.Wide" Value="{Binding IsExpanded}"/>
-    </Style>
     <Style x:Key="Tag" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource Ov.14}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Ov.1A}"/>
@@ -109,162 +80,172 @@
         <Setter Property="Padding" Value="8,2"/>
         <Setter Property="Margin" Value="0,0,6,4"/>
     </Style>
-    <!-- One half of an open card: what you gain or what you lose. -->
-    <Style x:Key="FactPanel" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource Ov.0A}"/>
-        <Setter Property="CornerRadius" Value="12"/>
-        <Setter Property="Padding" Value="16,14"/>
-        <Setter Property="Margin" Value="0,0,12,0"/>
+    <!-- One option of a list: text, its risk and state in their own column, and the switch. No box around it; the space separates.
+         The whole row is one button that opens the details, so the keyboard stops twice per option and no more. -->
+    <Style x:Key="RowFocus" TargetType="Control">
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Control"><Border BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" CornerRadius="12"/></ControlTemplate></Setter.Value></Setter>
     </Style>
-    <Style x:Key="FactIcon" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
-        <Setter Property="FontSize" Value="14"/>
-        <Setter Property="Margin" Value="0,0,8,0"/>
-        <Setter Property="VerticalAlignment" Value="Center"/>
+    <Style x:Key="RowButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource RowFocus}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Box" Background="Transparent" CornerRadius="12"/>
+                    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Background" Value="{StaticResource Ov.0A}"/></Trigger></ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
-    <Style x:Key="FactText" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+    <!-- A dot of colour and the word: says the same as the pill with much less noise. -->
+    <ControlTemplate x:Key="QuietTag" TargetType="ctl:TagBase">
+        <DockPanel>
+            <Ellipse Width="7" Height="7" Fill="{TemplateBinding Foreground}" VerticalAlignment="Top" Margin="0,6,9,0"/>
+            <TextBlock Text="{TemplateBinding Text}" Foreground="{StaticResource Text.Soft}" FontSize="13" LineHeight="19"/>
+        </DockPanel>
+    </ControlTemplate>
+    <Style x:Key="RowNote" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="LineHeight" Value="19"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
-        <Setter Property="LineHeight" Value="21"/>
+        <Setter Property="Margin" Value="16,4,0,0"/>
+        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
     </Style>
-    <!-- What a card shows only when it is open. Made when it opens: closed, a list of 200 does not carry 200 of them. Tag = the template. -->
-    <Style x:Key="WhenOpen" TargetType="ContentControl">
-        <Setter Property="Focusable" Value="False"/>
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding IsExpanded}" Value="True">
-                <Setter Property="Content" Value="{Binding}"/>
-                <Setter Property="ContentTemplate" Value="{Binding Tag, RelativeSource={RelativeSource Self}}"/>
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
-    <DataTemplate x:Key="TweakCardDetails" DataType="{x:Type vm:TweakRowViewModel}">
-        <StackPanel Margin="0,8,0,0" ctl:Fx.Reveal="True">
-            <TextBlock Style="{StaticResource FactText}" Text="{Binding Does}" MaxWidth="860" HorizontalAlignment="Left" Margin="0,0,0,16"/>
-            <!-- Side by side; on its own, one of them takes the whole width. -->
-            <UniformGrid Rows="1" Margin="0,0,-12,0">
-                <Border Style="{StaticResource FactPanel}" Visibility="{Binding HasBenefit, Converter={StaticResource RowB2V}}">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                            <TextBlock Style="{StaticResource FactIcon}" Text="&#xE73E;" Foreground="{StaticResource State.Success}"/>
-                            <TextBlock Text="{DynamicResource Cat.Benefit}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource State.Success}"/>
-                        </StackPanel>
-                        <TextBlock Style="{StaticResource FactText}" Text="{Binding Benefit}"/>
-                    </StackPanel>
-                </Border>
-                <Border Style="{StaticResource FactPanel}" Visibility="{Binding HasTradeoff, Converter={StaticResource RowB2V}}">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                            <TextBlock Style="{StaticResource FactIcon}" Text="&#xE7BA;" Foreground="{StaticResource WarnBrush}"/>
-                            <TextBlock Text="{DynamicResource Cat.Tradeoff}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource WarnBrush}"/>
-                        </StackPanel>
-                        <TextBlock Style="{StaticResource FactText}" Text="{Binding Tradeoff}"/>
-                    </StackPanel>
-                </Border>
-            </UniformGrid>
-            <DockPanel Margin="0,16,0,0">
-                <TextBlock Style="{StaticResource FactIcon}" Text="&#xE716;" Foreground="{StaticResource TextSecondaryBrush}"/>
-                <TextBlock FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Text="{DynamicResource Cat.InProfiles}" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                <TextBlock FontSize="13" Text="{Binding ProfilesText}" TextWrapping="Wrap" VerticalAlignment="Center"/>
-            </DockPanel>
-            <WrapPanel Margin="0,14,0,0">
-                <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.RevertOriginal}" Command="{Binding Revert}" Margin="0,0,8,0" Visibility="{Binding HasUndo, Converter={StaticResource RowB2V}}"/>
-                <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.WindowsDefault}" Command="{Binding RestoreDefaults}" Margin="0,0,8,0" Visibility="{Binding HasUndo, Converter={StaticResource RowB2V}}"/>
-                <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.Source}" Command="{Binding OpenSource}"/>
-            </WrapPanel>
+    <!-- Risk, state and notes, one under another; shared by the row and the details. On and off are already said by the switch. -->
+    <DataTemplate x:Key="TweakFacts" DataType="{x:Type vm:TweakRowViewModel}">
+        <StackPanel IsHitTestVisible="False">
+            <ctl:RiskBadge Risk="{Binding Risk}" Template="{StaticResource QuietTag}" Visibility="{Binding ShowsRisk, Converter={StaticResource RowB2V}}"/>
+            <ctl:StatusTag Status="{Binding Status}" Margin="0,4,0,0">
+                <ctl:StatusTag.Style>
+                    <Style TargetType="ctl:StatusTag" BasedOn="{StaticResource {x:Type ctl:StatusTag}}">
+                        <Setter Property="Template" Value="{StaticResource QuietTag}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasSwitch}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                            <DataTrigger Binding="{Binding Status}" Value="Applied"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                            <DataTrigger Binding="{Binding Status}" Value="NotApplied"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ctl:StatusTag.Style>
+            </ctl:StatusTag>
+            <TextBlock Style="{StaticResource RowNote}" Text="{DynamicResource Cat.TagHeat}" Foreground="{StaticResource WarnBrush}" Visibility="{Binding Heat, Converter={StaticResource RowB2V}}"/>
+            <TextBlock Style="{StaticResource RowNote}" Text="{DynamicResource Cat.TagExperimental}" Foreground="{StaticResource WarnBrush}" Visibility="{Binding IsExperimental, Converter={StaticResource RowB2V}}"/>
+            <TextBlock Style="{StaticResource RowNote}" Text="{DynamicResource Cat.TagRestart}" Visibility="{Binding NeedsRestart, Converter={StaticResource RowB2V}}"/>
+            <TextBlock Style="{StaticResource RowNote}" Margin="16,0,0,0" Text="{DynamicResource Cat.TagInfo}" Visibility="{Binding IsInfo, Converter={StaticResource RowB2V}}"/>
+            <TextBlock Style="{StaticResource RowNote}" Text="{DynamicResource Nav.New}" Foreground="{StaticResource AccentBrush}" Visibility="{Binding IsNew, Converter={StaticResource RowB2V}}"/>
         </StackPanel>
     </DataTemplate>
-    <!-- Catalog card: icon, name, what it does, switch and tags; open, it takes the full row with what you gain and lose. -->
-    <DataTemplate x:Key="TweakCardTemplate" DataType="{x:Type vm:TweakRowViewModel}">
-        <Grid Background="Transparent" ctl:Fx.Lift="True">
-        <Border Style="{StaticResource HoverCard}" Padding="20,18">
-            <DockPanel>
-                <!-- No icon: the group header already has it, and the name gets the whole width. -->
-                <Grid DockPanel.Dock="Top">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" LineHeight="20" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                    <CheckBox Grid.Column="1" VerticalAlignment="Top" IsChecked="{Binding IsOn, Mode=OneWay}" Command="{Binding Toggle}"
-                              Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="{Binding Name}" Visibility="{Binding HasSwitch, Converter={StaticResource RowB2V}}"/>
-                    <Button Grid.Column="1" VerticalAlignment="Top" Style="{StaticResource AccentButton}" Content="{DynamicResource Cat.Run}" Command="{Binding Toggle}"
-                            AutomationProperties.Name="{Binding Name}" Visibility="{Binding IsAction, Converter={StaticResource RowB2V}}"/>
-                </Grid>
-                <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
-                    <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ExpandToggle}" IsChecked="{Binding IsExpanded}" VerticalAlignment="Bottom"
-                                  AutomationProperties.Name="{DynamicResource Cat.Details}" AutomationProperties.HelpText="{Binding Name}" ToolTip="{DynamicResource Cat.Details}"/>
-                    <WrapPanel>
-                        <ctl:RiskBadge Risk="{Binding Risk}" Margin="0,0,6,4" Visibility="{Binding ShowsRisk, Converter={StaticResource RowB2V}}"/>
-                        <!-- On and off are already said by the switch: only the other states get a tag. -->
-                        <ctl:StatusTag Status="{Binding Status}" Margin="0,0,6,4">
-                            <ctl:StatusTag.Style>
-                                <Style TargetType="ctl:StatusTag" BasedOn="{StaticResource {x:Type ctl:StatusTag}}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding HasSwitch}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                                        <DataTrigger Binding="{Binding Status}" Value="Applied"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                                        <DataTrigger Binding="{Binding Status}" Value="NotApplied"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </ctl:StatusTag.Style>
-                        </ctl:StatusTag>
-                        <Border Style="{StaticResource Tag}" Visibility="{Binding Heat, Converter={StaticResource RowB2V}}"><TextBlock FontSize="12" Text="{DynamicResource Cat.TagHeat}" Foreground="{StaticResource WarnBrush}"/></Border>
-                        <Border Style="{StaticResource Tag}" Visibility="{Binding NeedsRestart, Converter={StaticResource RowB2V}}"><TextBlock FontSize="12" Text="{DynamicResource Cat.TagRestart}"/></Border>
-                        <Border Style="{StaticResource Tag}" Visibility="{Binding IsInfo, Converter={StaticResource RowB2V}}"><TextBlock FontSize="12" Text="{DynamicResource Cat.TagInfo}"/></Border>
-                        <Border Style="{StaticResource Tag}" Visibility="{Binding IsExperimental, Converter={StaticResource RowB2V}}"><TextBlock FontSize="12" Text="{DynamicResource Cat.TagExperimental}" Foreground="{StaticResource WarnBrush}"/></Border>
-                        <Border Style="{StaticResource Tag}" Visibility="{Binding IsNew, Converter={StaticResource RowB2V}}"><TextBlock FontSize="12" Text="{DynamicResource Nav.New}" Foreground="{StaticResource AccentBrush}"/></Border>
-                    </WrapPanel>
-                </DockPanel>
-                <StackPanel Margin="0,8,0,0">
-                    <TextBlock Text="{Binding Does}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" LineHeight="19" MaxHeight="58" TextWrapping="Wrap" TextTrimming="CharacterEllipsis">
-                        <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Style.Triggers><DataTrigger Binding="{Binding IsExpanded}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
-                    </TextBlock>
-                    <TextBlock Style="{StaticResource ReasonText}" Text="{Binding ReasonLine}"/>
-                    <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Content="{DynamicResource Featured.OpenUpdate}" Command="{Binding OpenUpdate}"
-                            AutomationProperties.Name="{DynamicResource Featured.OpenUpdate}" Visibility="{Binding NeedsUpdate, Converter={StaticResource RowB2V}}"/>
-                    <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Content="{DynamicResource Apo.Setup}" CommandParameter="{Binding SetupPage}"
-                            Command="{Binding DataContext.Go, RelativeSource={RelativeSource AncestorType=UserControl}}" AutomationProperties.Name="{DynamicResource Apo.Setup}" Visibility="{Binding HasSetup, Converter={StaticResource RowB2V}}"/>
-                    <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ErrorMessage}"/>
-                    <ContentControl Style="{StaticResource WhenOpen}" Tag="{StaticResource TweakCardDetails}"/>
-                </StackPanel>
-            </DockPanel>
-        </Border>
-        </Grid>
-    </DataTemplate>
-    <DataTemplate x:Key="DeferredCardTemplate"><ctl:DeferredCard Card="{StaticResource TweakCardTemplate}"/></DataTemplate>
     <DataTemplate x:Key="TweakRowTemplate" DataType="{x:Type vm:TweakRowViewModel}">
-        <Border Padding="16,12" BorderBrush="{StaticResource Border.Subtle}" BorderThickness="0,1,0,0" Margin="0,-1,0,0">
-            <StackPanel>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"/>
-                        <TextBlock Text="{Binding Does}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                        <ToggleButton Style="{StaticResource ExpandToggle}" IsChecked="{Binding IsExpanded}" HorizontalAlignment="Left" Margin="0,8,0,0"
-                                      AutomationProperties.Name="{DynamicResource Cat.Details}" AutomationProperties.HelpText="{Binding Name}" ToolTip="{DynamicResource Cat.Details}"/>
+        <Border BorderBrush="{StaticResource Border.Subtle}" BorderThickness="0,1,0,0" Padding="0,4">
+            <Grid x:Name="Row">
+                <Button x:Name="Open" Style="{StaticResource RowButton}" Command="{Binding DataContext.ShowDetails, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                        AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{DynamicResource Cat.MoreInfo}"/>
+                <Grid Margin="16,20">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="148"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto" MinWidth="44"/></Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,32,0">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" LineHeight="21" IsHitTestVisible="False"/>
+                        <TextBlock Text="{Binding Does}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14" LineHeight="21" MaxHeight="63" MaxWidth="640" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" Margin="0,6,0,0" IsHitTestVisible="False"/>
+                        <TextBlock Style="{StaticResource ReasonText}" Text="{Binding ReasonLine}" Foreground="{StaticResource Text.Soft}" FontSize="13" LineHeight="19" Margin="0,10,0,0" IsHitTestVisible="False"/>
+                        <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ErrorMessage}" Margin="0,10,0,0" IsHitTestVisible="False"/>
+                        <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,14,0,0" Content="{DynamicResource Featured.OpenUpdate}" Command="{Binding OpenUpdate}"
+                                AutomationProperties.Name="{DynamicResource Featured.OpenUpdate}" Visibility="{Binding NeedsUpdate, Converter={StaticResource RowB2V}}"/>
+                        <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,14,0,0" Content="{DynamicResource Apo.Setup}" CommandParameter="{Binding SetupPage}"
+                                Command="{Binding DataContext.Navigate, RelativeSource={RelativeSource AncestorType=Window}}" AutomationProperties.Name="{DynamicResource Apo.Setup}" Visibility="{Binding HasSetup, Converter={StaticResource RowB2V}}"/>
                     </StackPanel>
-                    <ctl:StatusTag Grid.Column="2" Status="{Binding Status}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <ctl:RiskBadge Grid.Column="3" Risk="{Binding Risk}" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                    <CheckBox Grid.Column="4" VerticalAlignment="Center"
-                              IsChecked="{Binding IsOn, Mode=OneWay}" Command="{Binding Toggle}"
-                              AutomationProperties.Name="{Binding Name}">
-                        <CheckBox.Style>
-                            <Style TargetType="CheckBox" BasedOn="{StaticResource ToggleSwitch}">
-                                <Style.Triggers><DataTrigger Binding="{Binding IsAction}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
-                            </Style>
-                        </CheckBox.Style>
-                    </CheckBox>
-                    <Button Grid.Column="4" Style="{StaticResource AccentButton}" Content="{DynamicResource Cat.Run}" Command="{Binding Toggle}"
+                    <ContentControl Grid.Column="1" Content="{Binding}" ContentTemplate="{StaticResource TweakFacts}" Focusable="False" Margin="0,1,0,0"/>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="16,1,28,0" IsHitTestVisible="False">
+                        <TextBlock x:Name="Words" Text="{DynamicResource Cat.MoreInfo}" FontSize="13" LineHeight="19" TextWrapping="NoWrap" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,8,0"/>
+                        <TextBlock x:Name="Arrow" Text="&#xE76C;" FontFamily="{StaticResource IconFont}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,1,0,0"/>
+                    </StackPanel>
+                    <CheckBox Grid.Column="3" VerticalAlignment="Top" HorizontalAlignment="Right" IsChecked="{Binding IsOn, Mode=OneWay}" Command="{Binding Toggle}"
+                              Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="{Binding Name}" Visibility="{Binding HasSwitch, Converter={StaticResource RowB2V}}"/>
+                    <Button Grid.Column="3" VerticalAlignment="Top" Style="{StaticResource AccentButton}" Content="{DynamicResource Cat.Run}" Command="{Binding Toggle}"
                             AutomationProperties.Name="{Binding Name}" Visibility="{Binding IsAction, Converter={StaticResource RowB2V}}"/>
                 </Grid>
-                <TextBlock Style="{StaticResource ReasonText}" Text="{Binding ReasonLine}"/>
-                <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Content="{DynamicResource Featured.OpenUpdate}" Command="{Binding OpenUpdate}"
-                        AutomationProperties.Name="{DynamicResource Featured.OpenUpdate}" Visibility="{Binding NeedsUpdate, Converter={StaticResource RowB2V}}"/>
-                <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ErrorMessage}"/>
-                <ContentControl Style="{StaticResource WhenOpen}" Tag="{StaticResource TweakCardDetails}"/>
-            </StackPanel>
+            </Grid>
         </Border>
+        <DataTemplate.Triggers>
+            <Trigger SourceName="Open" Property="IsMouseOver" Value="True">
+                <Setter TargetName="Words" Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                <Setter TargetName="Arrow" Property="Foreground" Value="{StaticResource AccentBrush}"/>
+            </Trigger>
+            <!-- Not enough width for the words: the arrow stays, and the text keeps a readable line. -->
+            <DataTrigger Binding="{Binding ActualWidth, ElementName=Row, Converter={x:Static views:NarrowConverter.Instance}, ConverterParameter=700}" Value="True"><Setter TargetName="Words" Property="Visibility" Value="Collapsed"/></DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+    <DataTemplate x:Key="DeferredRowTemplate"><ctl:DeferredCard Card="{StaticResource TweakRowTemplate}"/></DataTemplate>
+
+    <!-- «More information»: a panel at the side with room to read. One thing under another, nothing in boxes. -->
+    <Style x:Key="DetailHead" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    </Style>
+    <Style x:Key="DetailText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="LineHeight" Value="24"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="Foreground" Value="{StaticResource Text.Soft}"/>
+    </Style>
+    <Style x:Key="DetailIcon" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="Width" Value="28"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+    </Style>
+    <Style x:Key="DetailPart" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{StaticResource Border.Subtle}"/>
+        <Setter Property="BorderThickness" Value="0,1,0,0"/>
+        <Setter Property="Padding" Value="0,24"/>
+    </Style>
+    <DataTemplate x:Key="TweakDetails" DataType="{x:Type vm:TweakRowViewModel}">
+        <DockPanel>
+            <Border DockPanel.Dock="Bottom" Style="{StaticResource DetailPart}" Padding="32,20,32,12">
+                <WrapPanel>
+                    <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.RevertOriginal}" Command="{Binding Revert}" Margin="0,0,8,8" Visibility="{Binding HasUndo, Converter={StaticResource RowB2V}}"/>
+                    <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.WindowsDefault}" Command="{Binding RestoreDefaults}" Margin="0,0,8,8" Visibility="{Binding HasUndo, Converter={StaticResource RowB2V}}"/>
+                    <Button Style="{StaticResource SecondaryButton}" Content="{DynamicResource Cat.Source}" Command="{Binding OpenSource}" Margin="0,0,0,8"/>
+                </WrapPanel>
+            </Border>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel Margin="32,0,32,8">
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource CardTitle}" FontSize="23" LineHeight="31" TextWrapping="Wrap"/>
+                    <TextBlock Style="{StaticResource DetailText}" Text="{Binding Does}" Margin="0,14,0,0"/>
+                    <TextBlock Style="{StaticResource ReasonText}" Text="{Binding ReasonLine}" FontSize="14" LineHeight="21" Margin="0,16,0,0"/>
+                    <TextBlock Style="{StaticResource ErrorText}" Text="{Binding ErrorMessage}" FontSize="14" LineHeight="21" Margin="0,16,0,0" AutomationProperties.LiveSetting="Polite"/>
+                    <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,16,0,0" Content="{DynamicResource Featured.OpenUpdate}" Command="{Binding OpenUpdate}" Visibility="{Binding NeedsUpdate, Converter={StaticResource RowB2V}}"/>
+                    <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,16,0,0" Content="{DynamicResource Apo.Setup}" CommandParameter="{Binding SetupPage}"
+                            Command="{Binding DataContext.Navigate, RelativeSource={RelativeSource AncestorType=Window}}" Visibility="{Binding HasSetup, Converter={StaticResource RowB2V}}"/>
+                    <Grid Margin="0,26,0,28">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TweakFacts}" Focusable="False" VerticalAlignment="Center"/>
+                        <CheckBox Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding IsOn, Mode=OneWay}" Command="{Binding Toggle}"
+                                  Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="{Binding Name}" Visibility="{Binding HasSwitch, Converter={StaticResource RowB2V}}"/>
+                        <Button Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource AccentButton}" Content="{DynamicResource Cat.Run}" Command="{Binding Toggle}"
+                                AutomationProperties.Name="{Binding Name}" Visibility="{Binding IsAction, Converter={StaticResource RowB2V}}"/>
+                    </Grid>
+                    <Border Style="{StaticResource DetailPart}" Visibility="{Binding HasBenefit, Converter={StaticResource RowB2V}}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource DetailIcon}" Text="&#xE73E;" Foreground="{StaticResource State.Success}"/><TextBlock Style="{StaticResource DetailHead}" Text="{DynamicResource Cat.Benefit}"/></StackPanel>
+                            <TextBlock Style="{StaticResource DetailText}" Text="{Binding Benefit}" Margin="28,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource DetailPart}" Visibility="{Binding HasTradeoff, Converter={StaticResource RowB2V}}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource DetailIcon}" Text="&#xE7BA;" Foreground="{StaticResource WarnBrush}"/><TextBlock Style="{StaticResource DetailHead}" Text="{DynamicResource Cat.Tradeoff}"/></StackPanel>
+                            <TextBlock Style="{StaticResource DetailText}" Text="{Binding Tradeoff}" Margin="28,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource DetailPart}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource DetailIcon}" Text="&#xE716;"/><TextBlock Style="{StaticResource DetailHead}" Text="{DynamicResource Cat.InProfiles}"/></StackPanel>
+                            <TextBlock Style="{StaticResource DetailText}" Text="{Binding ProfilesText}" Margin="28,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
     </DataTemplate>
     <!-- Wallpaper thumbnails. No scroller of its own: the page around it scrolls. -->
     <Style x:Key="WallpaperGallery" TargetType="ListBox">

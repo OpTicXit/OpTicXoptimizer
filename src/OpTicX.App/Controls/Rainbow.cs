@@ -28,6 +28,21 @@ namespace OpTicX.App.Controls
             return brush;
         }
 
+        /// <summary>Slanted stripes like a stick of candy, the same width on a thin bar and on a long one.</summary>
+        public static LinearGradientBrush Candy(Color[] two, out AnimationClock clock)
+        {
+            var stops = new GradientStopCollection { new GradientStop(two[0], 0), new GradientStop(two[0], 0.5), new GradientStop(two[1], 0.5), new GradientStop(two[1], 1) };
+            var move = new TranslateTransform();
+            var brush = new LinearGradientBrush(stops, new Point(0, 0), new Point(8, 8)) { MappingMode = BrushMappingMode.Absolute, SpreadMethod = GradientSpreadMethod.Repeat, Transform = move };
+            var slide = new DoubleAnimation(0, 16, TimeSpan.FromSeconds(1.6)) { RepeatBehavior = RepeatBehavior.Forever }; // 16 along the bar is one whole stripe
+            Timeline.SetDesiredFrameRate(slide, 30);
+            clock = slide.CreateClock();
+            return brush;
+        }
+
+        /// <summary>Sets the stripes moving; without it they stay still.</summary>
+        public static void Slide(LinearGradientBrush candy, AnimationClock clock) => ((TranslateTransform)candy.Transform).ApplyAnimationClock(TranslateTransform.XProperty, clock);
+
         static AnimationClock current;
         static bool following;
 

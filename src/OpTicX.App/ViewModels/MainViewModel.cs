@@ -359,6 +359,12 @@ namespace OpTicX.App.ViewModels
         public bool ShowHelp { get => showHelp; set => Set(ref showHelp, value); }
         ICommand toggleHelp;
         public ICommand ToggleHelp => toggleHelp ?? (toggleHelp = new RelayCommand(_ => ShowHelp = !ShowHelp));
+        TweakRowViewModel details;
+        /// <summary>The option whose details are open at the side, or null.</summary>
+        public TweakRowViewModel Details { get => details; private set => Set(ref details, value); }
+        ICommand showDetails, closeDetails;
+        public ICommand ShowDetails => showDetails ?? (showDetails = new RelayCommand(r => Details = r as TweakRowViewModel));
+        public ICommand CloseDetails => closeDetails ?? (closeDetails = new RelayCommand(_ => Details = null));
         public string HelpTitle => Localizer.Text("Nav." + currentPage);
         static readonly string[] HelpGlyphs = { "\uE946", "\uE8FD", "\uE9D9", "\uE7BA" };
         public IReadOnlyList<NewsItem> HelpSections => Localizer.Text("Help." + currentPage).Split('|').Take(HelpGlyphs.Length)
@@ -377,7 +383,7 @@ namespace OpTicX.App.ViewModels
         public Page CurrentPage
         {
             get => currentPage;
-            private set { if (Set(ref currentPage, value)) { ShowHelp = false; Raise(nameof(HelpTitle)); Raise(nameof(HelpSections)); MarkSeen(value); if (value == Page.Home) home?.Refresh(); if (value == Page.Profiles) profiles?.Refresh(); RaiseStatus(); Raise(nameof(CurrentContent)); (CurrentContent as ToolPageViewModel)?.OnShown(); UpdateLive(); } }
+            private set { if (Set(ref currentPage, value)) { ShowHelp = false; Details = null; Raise(nameof(HelpTitle)); Raise(nameof(HelpSections)); MarkSeen(value); if (value == Page.Home) home?.Refresh(); if (value == Page.Profiles) profiles?.Refresh(); RaiseStatus(); Raise(nameof(CurrentContent)); (CurrentContent as ToolPageViewModel)?.OnShown(); UpdateLive(); } }
         }
 
         // Catalog, Home and Profiles are built on first visit (they read system state) and share the catalog rows.

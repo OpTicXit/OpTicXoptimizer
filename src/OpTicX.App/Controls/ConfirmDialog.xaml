@@ -11,7 +11,10 @@
         </ResourceDictionary>
     </Window.Resources>
     <Border BorderBrush="{StaticResource Border.Hot}" BorderThickness="1" Padding="24">
+        <Grid>
+        <ctl:LightString Margin="-24,-24,-24,0"/>
         <StackPanel>
+            <Border Height="16" Visibility="{x:Static ctl:Festive.Shown}"/>
             <TextBlock x:Name="Message" FontSize="14" Margin="0,0,0,24"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button x:Name="Yes" Style="{StaticResource PrimaryButton}" Click="OnYes" IsDefault="True"/>
@@ -19,5 +22,6 @@
                 <Button x:Name="Cancel" Margin="8,0,0,0" Click="OnCancel" IsCancel="True"/>
             </StackPanel>
         </StackPanel>
+        </Grid>
     </Border>
 </Window>

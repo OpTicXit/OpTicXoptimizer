@@ -21,8 +21,33 @@
     <sys:String x:Key="Settings.Theme.Light">Claro</sys:String>
     <sys:String x:Key="Settings.Theme.Neon">Neón</sys:String>
     <sys:String x:Key="Settings.Theme.System">Como Windows</sys:String>
+    <sys:String x:Key="Settings.Palette">Paleta de colores</sys:String>
+    <sys:String x:Key="Settings.Palette.Info">Cambia el color de todo el programa. Vale para el aspecto oscuro, el claro y el neón.</sys:String>
+    <sys:String x:Key="Palette.original">Original</sys:String>
+    <sys:String x:Key="Palette.electric">Azul eléctrico</sys:String>
+    <sys:String x:Key="Palette.ocean">Océano</sys:String>
+    <sys:String x:Key="Palette.ice">Hielo</sys:String>
+    <sys:String x:Key="Palette.turquoise">Turquesa</sys:String>
+    <sys:String x:Key="Palette.emerald">Esmeralda</sys:String>
+    <sys:String x:Key="Palette.forest">Bosque</sys:String>
+    <sys:String x:Key="Palette.lime">Lima</sys:String>
+    <sys:String x:Key="Palette.gold">Dorado</sys:String>
+    <sys:String x:Key="Palette.orange">Naranja</sys:String>
+    <sys:String x:Key="Palette.sunset">Atardecer</sys:String>
+    <sys:String x:Key="Palette.red">Rojo</sys:String>
+    <sys:String x:Key="Palette.wine">Vino</sys:String>
+    <sys:String x:Key="Palette.pink">Rosa</sys:String>
+    <sys:String x:Key="Palette.fuchsia">Fucsia</sys:String>
+    <sys:String x:Key="Palette.lavender">Lavanda</sys:String>
+    <sys:String x:Key="Palette.indigo">Índigo</sys:String>
+    <sys:String x:Key="Palette.aurora">Aurora</sys:String>
+    <sys:String x:Key="Palette.copper">Cobre</sys:String>
+    <sys:String x:Key="Palette.graphite">Grafito</sys:String>
+    <sys:String x:Key="Settings.Christmas">Temática navideña</sys:String>
+    <sys:String x:Key="Settings.Christmas.Info">Nieve, luces, gorro en el logotipo y colores de Navidad en todo el programa. Se pone sola del 1 de diciembre al 6 de enero, y aquí la quitas o la pones cuando quieras. Si eliges una paleta, se quita.</sys:String>
+    <sys:String x:Key="Home.Festive">¡Felices fiestas!</sys:String>
     <sys:String x:Key="Settings.Rainbow">Arcoíris en movimiento</sys:String>
-    <sys:String x:Key="Settings.Rainbow.Info">Los colores se deslizan en la barra del menú activo y en las barras de progreso. Se para solo cuando OpTicX no está delante, por ejemplo mientras juegas, así que no gasta nada en el juego. En equipos con poca memoria o sin driver de gráfica se queda quieto.</sys:String>
+    <sys:String x:Key="Settings.Rainbow.Info">Los colores se deslizan en la barra del menú activo y en las barras de progreso. Se para solo cuando OpTicX no está delante, por ejemplo mientras juegas, así que no gasta nada en el juego. En equipos con poca memoria o sin driver de gráfica se queda quieto. Con una paleta, lleva sus colores.</sys:String>
     <sys:String x:Key="Settings.Animations">Animaciones</sys:String>
     <sys:String x:Key="Settings.Animations.Info">Transiciones y efectos de movimiento de OpTicX. Si Windows tiene las animaciones apagadas, también se apagan aquí.</sys:String>
     <sys:String x:Key="Settings.Toasts">Avisos emergentes</sys:String>
@@ -88,7 +113,6 @@
     <sys:String x:Key="Cat.Source">Fuente</sys:String>
     <sys:String x:Key="Cat.Run">Ejecutar</sys:String>
     <sys:String x:Key="Cat.Refresh">Actualizar</sys:String>
-    <sys:String x:Key="Cat.Details">Detalles</sys:String>
     <sys:String x:Key="Home.CurrentProfile">Perfil actual</sys:String>
     <sys:String x:Key="Home.ChangeProfile">Cambiar perfil</sys:String>
     <sys:String x:Key="Home.NoProfile">Aún no tienes perfil</sys:String>
@@ -1979,7 +2003,6 @@ bios|Buscar BIOS nueva|Un botón abre la web de soporte del fabricante para que 
     <sys:String x:Key="Ryz.OpenBios" xml:space="preserve">Abrir BIOS</sys:String>
     <sys:String x:Key="Ryz.OpenGameMode" xml:space="preserve">Abrir Modo Juego</sys:String>
     <sys:String x:Key="Ryz.OpenMaster" xml:space="preserve">Ver en AMD</sys:String>
-    <sys:String x:Key="Cat.LessInfo" xml:space="preserve">Menos información</sys:String>
     <sys:String x:Key="Programs.Group.boost" xml:space="preserve">Para rendir más en este PC</sys:String>
     <sys:String x:Key="Programs.Setup" xml:space="preserve">Configurar</sys:String>
     <sys:String x:Key="Programs.Tune" xml:space="preserve">Mejoras listas para tu gráfica</sys:String>

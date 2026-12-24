@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -32,6 +34,8 @@ namespace OpTicX.App.ViewModels
                 catch (Exception e) { log?.Invoke("error | open log | " + e.Message); }
             });
             RevertAll = new RelayCommand(_ => { var __ = RevertAllAsync(); }, _ => !runner.IsBusy);
+            Palettes = Infrastructure.Palettes.Ids.Select(id => new PaletteChoice(this, id)).ToArray();
+            localizer.LanguageChanged += (s, e) => { foreach (var p in Palettes) p.Refresh(); };
             runner.PropertyChanged += (s, e) => CommandManager.InvalidateRequerySuggested();
         }
 
@@ -64,12 +68,19 @@ namespace OpTicX.App.ViewModels
         public bool RememberWindow { get => Options.RememberWindow; set { Options.RememberWindow = value; Raise(nameof(RememberWindow)); } }
         /// <summary>Set by the app: puts the new colours on right away.</summary>
         public Action LookChanged { get; set; }
-        void Look(Action change) { change(); foreach (var n in new[] { nameof(ThemeDark), nameof(ThemeLight), nameof(ThemeNeon), nameof(ThemeSystem), nameof(Rainbow) }) Raise(n); LookChanged?.Invoke(); }
+        void Look(Action change) { change(); foreach (var n in new[] { nameof(ThemeDark), nameof(ThemeLight), nameof(ThemeNeon), nameof(ThemeSystem), nameof(Rainbow), nameof(Christmas) }) Raise(n); foreach (var p in Palettes) p.Refresh(); LookChanged?.Invoke(); }
         void PickTheme(string theme) { if (Options.Theme != theme) Look(() => Options.Theme = theme); }
         public bool ThemeDark { get => Options.Theme == "dark"; set { if (value) PickTheme("dark"); } }
         public bool ThemeLight { get => Options.Theme == "light"; set { if (value) PickTheme("light"); } }
         public bool ThemeNeon { get => Options.Theme == "neon"; set { if (value) PickTheme("neon"); } }
         public bool ThemeSystem { get => Options.Theme == "system"; set { if (value) PickTheme("system"); } }
+        /// <summary>Every palette, painted as it looks over the theme in use.</summary>
+        public IReadOnlyList<PaletteChoice> Palettes { get; }
+        internal string CurrentPalette => Christmas ? Infrastructure.Palettes.Christmas : Options.Palette;
+        /// <summary>Christmas brings its own colours: choosing others takes it off.</summary>
+        internal void PickPalette(string id) { if (CurrentPalette != id) Look(() => { Options.Palette = id; Options.Christmas = false; }); }
+        /// <summary>Off, the palette chosen before comes back.</summary>
+        public bool Christmas { get => Options.Christmas; set { if (value != Options.Christmas) Look(() => Options.Christmas = value); } }
         public bool Rainbow { get => Options.Rainbow; set => Look(() => Options.Rainbow = value); }
         public bool Animations { get => Options.Animations; set { Options.Animations = value; OpTicX.App.Controls.Motion.AppEnabled = value; Raise(nameof(Animations)); LookChanged?.Invoke(); } }
         public bool Toasts { get => Options.Toasts; set { Options.Toasts = value; OpTicX.App.Controls.ToastHost.Muted = !value; Raise(nameof(Toasts)); } }

@@ -37,6 +37,7 @@ namespace OpTicX.App
             PreviewKeyDown += (s, e) =>
             {
                 if (e.Key == System.Windows.Input.Key.Escape && DataContext is ViewModels.MainViewModel g && g.Guide.IsOpen) { g.Guide.Skip.Execute(null); e.Handled = true; }
+                else if (e.Key == Key.Escape && Model?.Details != null) { Model.CloseDetails.Execute(null); e.Handled = true; }
                 if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control) { SearchBox.Focus(); SearchBox.SelectAll(); e.Handled = true; }
             };
             // The state dot breathes only while the window is in front: nothing to draw behind a game.
@@ -80,6 +81,25 @@ namespace OpTicX.App
         {
             if (a.PropertyName == "CurrentContent") { PlayPageTransition(); TidySoon(); }
             if (a.PropertyName == "CurrentPage") ShowSection();
+            if (a.PropertyName == "Details") ShowDetails();
+        }
+
+        // The panel slides in and takes the keyboard; closed, the keyboard goes back to the row it came from.
+        IInputElement cameFrom;
+        void ShowDetails()
+        {
+            if (Model?.Details == null)
+            {
+                var back = cameFrom as UIElement; cameFrom = null;
+                if (back != null && back.IsVisible) back.Focus();
+                return;
+            }
+            cameFrom = Keyboard.FocusedElement;
+            Dispatcher.BeginInvoke(new System.Action(() => DetailsClose.Focus()), System.Windows.Threading.DispatcherPriority.Input);
+            if (!Motion.Enabled) return;
+            var d = new Duration(System.TimeSpan.FromMilliseconds(200));
+            DetailsLayer.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, d));
+            DetailsSlide.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(32, 0, d) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
         }
 
         /// <summary>Takes the place of a window made with another look: where it was, how it was, and how far down its page.</summary>
@@ -245,6 +265,7 @@ namespace OpTicX.App
         void OnMinimize(object s, RoutedEventArgs e) => WindowState = WindowState.Minimized;
         void OnMaximize(object s, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
         void OnClose(object s, RoutedEventArgs e) => Close();
+        void OnDetailsBackdrop(object s, MouseButtonEventArgs e) => Model?.CloseDetails.Execute(null);
         void OnHelpBackdrop(object s, System.Windows.Input.MouseButtonEventArgs e) { if (DataContext is ViewModels.MainViewModel vm) vm.ShowHelp = false; }
     }
 }

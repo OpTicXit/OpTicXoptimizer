@@ -512,6 +512,16 @@ public class MainWindowSmokeTests : System.IDisposable
             Assert.Contains(texts, t => t.StartsWith("Se omite"));  // tamper-off row: visible reason
             Assert.DoesNotContain(Descend<OpTicX.App.Controls.StatusTag>(w), t => t.IsVisible && Equals(t.Status, RowStatus.NotApplied)); // the switch already says so
             Assert.Contains("Riesgo bajo", texts);  // risk badge
+            // «More information»: the row opens the panel, its command closes it, and leaving the page closes it too.
+            var layer = (System.Windows.FrameworkElement)w.FindName("DetailsLayer"); Assert.False(layer.IsVisible);
+            var rowButton = Descend<System.Windows.Controls.Button>(w).First(b => b.CommandParameter is TweakRowViewModel);
+            rowButton.Command.Execute(rowButton.CommandParameter); w.UpdateLayout(); Pump();
+            Assert.True(layer.IsVisible);
+            var open = new List<string>(); CollectText(layer, open);
+            Assert.Contains(((TweakRowViewModel)rowButton.CommandParameter).Name, open); Assert.Contains("Perfiles", open);
+            vm.CloseDetails.Execute(null); w.UpdateLayout(); Assert.False(layer.IsVisible); Pump(); Assert.Empty(Descend<System.Windows.Controls.CheckBox>(layer));
+            rowButton.Command.Execute(rowButton.CommandParameter); vm.Navigate.Execute(Page.Profiles); Assert.Null(vm.Details);
+            vm.Navigate.Execute(Page.Catalog); w.UpdateLayout(); Pump();
             var names = Descend<System.Windows.Controls.Button>(w).Select(b => System.Windows.Automation.AutomationProperties.GetName(b)).ToList();
             foreach (var n in new[] { "Todas", "Aplicadas", "No aplicadas", "Riesgo alto", "Revertidas", "Error", "Gaming", "Seguridad" })
                 Assert.True(names.Contains(n), n + " not in " + string.Join("|", names));

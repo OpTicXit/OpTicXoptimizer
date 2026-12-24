@@ -72,4 +72,43 @@ public class AppOptionsTests : IDisposable
         Assert.Equal(@"C:\A & B\a.exe", x.Root.Element(n + "Actions").Element(n + "Exec").Element(n + "Command").Value);
         Assert.Equal("false", x.Root.Element(n + "Settings").Element(n + "DisallowStartIfOnBatteries").Value);
     }
+
+    [Fact]
+    public void APalette_IsRemembered_AndAnUnknownOneIsTheOriginal()
+    {
+        var o = new AppOptions(FilePath); Assert.Equal("original", o.Palette);
+        o.Palette = "ocean"; Assert.Equal("ocean", new AppOptions(FilePath).Palette);
+        o.Palette = "original"; Assert.DoesNotContain("palette", File.ReadAllText(FilePath));
+        File.WriteAllText(FilePath, "palette=nope"); Assert.Equal("original", new AppOptions(FilePath).Palette);
+    }
+
+    [Theory]
+    [InlineData("2026-11-30", false)]
+    [InlineData("2026-12-01", true)]
+    [InlineData("2026-12-25", true)]
+    [InlineData("2027-01-06", true)]
+    [InlineData("2027-01-07", false)]
+    public void Christmas_ComesByItself_AndTheUserDecides(string day, bool season)
+    {
+        AppOptions At() => new AppOptions(FilePath) { Today = DateTime.Parse(day, CultureInfo.InvariantCulture) };
+        Assert.Equal(season, At().Christmas);
+        At().Christmas = !season; Assert.Equal(!season, At().Christmas);
+        At().Christmas = season; Assert.Equal(season, At().Christmas);
+        Assert.DoesNotContain("christmas", File.ReadAllText(FilePath)); // back to the calendar
+    }
+
+    [Fact]
+    public void ChoosingAPalette_TakesChristmasOff_AndTheSwitchBringsThePaletteBack()
+    {
+        var vm = Vm(null); vm.Options.Today = new DateTime(2026, 12, 23);
+        var looks = 0; vm.LookChanged = () => looks++;
+        string On() => string.Join(",", System.Linq.Enumerable.Select(System.Linq.Enumerable.Where(vm.Palettes, p => p.IsSelected), p => p.Id));
+        Assert.Equal(20, vm.Palettes.Count); Assert.True(vm.Christmas); Assert.Equal("", On());
+        PaletteChoice P(string id) => System.Linq.Enumerable.Single(vm.Palettes, p => p.Id == id);
+        P("ocean").IsSelected = true; Assert.False(vm.Christmas); Assert.Equal("ocean", On()); Assert.Equal(1, looks);
+        P("ocean").IsSelected = true; P("red").IsSelected = false; Assert.Equal(1, looks); // nothing new, nothing redrawn
+        vm.Christmas = true; Assert.Equal("", On()); vm.Christmas = false; Assert.Equal("ocean", On());
+        vm.ThemeLight = true; Assert.Equal("ocean", On()); // the palette stays over another look
+        Assert.NotEqual(P("ocean").Sample.ToString(), null); Assert.Equal(4, looks);
+    }
 }

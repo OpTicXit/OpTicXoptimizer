@@ -13,7 +13,7 @@ namespace OpTicX.App.Controls
     public class DeferredCard : ContentControl
     {
         const int AtOnce = 10, PerTurn = 3;
-        const double Reserved = 165; // about a card's height: the scroll bar hardly moves as they come in
+        const double Reserved = 110; // about a row's height: the scroll bar hardly moves as they come in
         const double Ahead = 900;    // drawn this far above and below, so normal scrolling never shows a gap
 
         public static readonly DependencyProperty CardProperty = DependencyProperty.Register(nameof(Card), typeof(DataTemplate), typeof(DeferredCard));

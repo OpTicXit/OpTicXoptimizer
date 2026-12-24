@@ -98,8 +98,10 @@ public class ScreenshotRender
             System.Diagnostics.PresentationTraceSources.DataBindingSource.Listeners.Add(new BrokenBindings { Found = broken });
             app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Theme.xaml"));
             var themeDict = app.Resources.MergedDictionaries[app.Resources.MergedDictionaries.Count - 1];
-            if (System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_THEME") == "light") OpTicX.App.App.UsePalette(themeDict, () => Sta.Load("Theme/ColorsLight.xaml"));
-            if (System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_THEME") == "neon") OpTicX.App.App.UsePalette(themeDict, () => Sta.Load("Theme/ColorsNeon.xaml"));
+            var look = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_THEME") ?? "dark"; var palette = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_PALETTE") ?? "original"; // any palette, or "christmas"
+            OpTicX.App.Controls.Festive.On = palette == "christmas";
+            OpTicX.App.App.UsePalette(themeDict, () => Palettes.Load(look, palette));
+            app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Festive.xaml"));
             if (System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_RAINBOW") == "1") app.Resources["Accent.Cool"] = OpTicX.App.Controls.Rainbow.Create((System.Windows.Media.Color[])app.TryFindResource("Rainbow.Colors"), out _);
             app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Brand.xaml"));
             app.Resources.MergedDictionaries.Add(Sta.Load("Strings/Strings." + lang + ".xaml"));
@@ -110,6 +112,7 @@ public class ScreenshotRender
             var counters = new OpTicX.Engine.Tests.Fakes.FakeCounters(); var sensors = new FakeSensors(); System.Action liveTick = null;
             var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); FakeTools(c, dir); c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, true, new System.Collections.Generic.List<string> { "nvidia" }); c.WindowsSize = new OpTicX.Engine.Tools.WindowsSize(new Quiet(), () => false, () => 50L << 30); if (en) c.Services = new FakeServices { En = true }; c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30) { Revision = 4000, CpuName = "12th Gen Intel(R) Core(TM) i5-12450H", HybridCpu = true }; c.Firmware = new FakeFirmware(); c.BiosContent = OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(RepoRoot(), "catalog-notes", "bios.yml")); return c; }, loc,
                 confirm: _ => sayYes, liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(counters, () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => { liveTick = a; return new MemoryStream(); }, sensors), userName: en ? "User" : "Usuario");
+            vm.Settings.Options.Theme = look; vm.Settings.Options.Christmas = palette == "christmas"; if (palette != "christmas") vm.Settings.Options.Palette = palette;
             vm.Settings.UserFolder = @"C:\Users\Usuario\AppData\Local\OpTicXoptimizer"; // neutral, never the real user path
             var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
             w.Show(); Wait(300);
@@ -141,6 +144,23 @@ public class ScreenshotRender
                 }
             }
             // Extra shots at 1366x768: the mouse check with two buttons pressed.
+            // The windows that are not the main one, as they look with the palette asked for.
+            if (System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_PART") == "windows")
+            {
+                void Save(System.Windows.Window x, string name)
+                {
+                    var b = new System.Windows.Media.Imaging.RenderTargetBitmap((int)x.ActualWidth, (int)x.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32); b.Render(x);
+                    var e = new System.Windows.Media.Imaging.PngBitmapEncoder(); e.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(b));
+                    using (var fs = File.Create(Path.Combine(outDir, name + ".png"))) e.Save(fs);
+                    x.Close();
+                }
+                var intro = new OpTicX.App.Views.IntroWindow { ShowActivated = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
+                intro.Show(); Wait(2200); Save(intro, "intro");
+                var ask = OpTicX.App.Controls.ConfirmDialog.CreateAsk(null, loc.Text("Settings.RevertAllConfirm"), loc.Text("Dialog.Yes"), loc.Text("Dialog.No"));
+                ask.WindowStartupLocation = System.Windows.WindowStartupLocation.Manual; ask.Left = -20000; ask.Top = 0; ask.ShowActivated = false; ask.Show(); Wait(500); Save(ask, "dialogo");
+                vm.Navigate.Execute(Page.Settings); Wait(900); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToVerticalOffset(300); Shot("ajustes-paletas");
+                typeof(NewsViewModel).GetProperty("IsOpen").SetValue(vm.News, true); Wait(700); Shot("novedades");
+            }
             void Shot(string name)
             {
                 w.Width = 1366; w.Height = 768; w.UpdateLayout(); Wait(400);
@@ -165,7 +185,8 @@ public class ScreenshotRender
             { var pc = vm.Context.System; vm.Context.System = new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string> { "amd" }) { CpuName = "AMD Ryzen 9 9950X3D 16-Core Processor" };
               vm.Context.Registry.SetValue(OpTicX.Engine.Hardware.VCache.Service, "Start", 3, Microsoft.Win32.RegistryValueKind.DWord);
               vm.Navigate.Execute(Page.Ryzen); Wait(900); Shot("ryzen"); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToEnd(); Wait(500); Shot("ryzen-abajo"); vm.Context.System = pc; }
-            { vm.Navigate.Execute(Page.Privacy); Wait(900); var open = ((CatalogSliceViewModel)vm.CurrentContent).Rows.First(); open.IsExpanded = true; Wait(900); Shot("mas-informacion"); open.IsExpanded = false; }
+            { vm.Navigate.Execute(Page.Privacy); Wait(900); vm.ShowDetails.Execute(((CatalogSliceViewModel)vm.CurrentContent).Rows.First()); Wait(900); Shot("mas-informacion");
+              vm.ShowDetails.Execute(vm.Catalog.Rows.OrderByDescending(r => r.Does.Length + r.Benefit.Length + r.Tradeoff.Length).First()); Wait(900); Shot("mas-informacion-larga"); vm.CloseDetails.Execute(null); }
             { vm.Navigate.Execute(Page.NvidiaProfiles); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToEnd(); Wait(700); Shot("perfiles-nvidia-abajo"); }
             { vm.Navigate.Execute(Page.Info); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToVerticalOffset(760); Wait(700); Shot("tarjetas-informativas-abajo"); }
             { vm.Navigate.Execute(Page.Defender); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToEnd(); Wait(500); Shot("defender-abajo"); } }
