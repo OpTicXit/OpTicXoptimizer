@@ -146,7 +146,7 @@ namespace OpTicX.Engine.Overclock
         // Plain clocks are off limits when the matching boost exists (same rule as MacmClient).
         static IEnumerable<KeyValuePair<string, GpuControl>> Usable(MacmGpu g)
         {
-            foreach (var key in new[] { "CoreBoost", "MemoryBoost", "CoreClock", "MemoryClock", "PowerLimit", "ThermalLimit" })
+            foreach (var key in new[] { "CoreBoost", "MemoryBoost", "CoreClock", "MemoryClock", "PowerLimit", "ThermalLimit", "CoreVoltage", "MemoryVoltage", "AuxVoltage" })
             {
                 var c = g.Control(key);
                 if (c == null || !c.Available) continue;
@@ -159,6 +159,7 @@ namespace OpTicX.Engine.Overclock
 
         StepProposal Next(MacmGpu gpu, bool isLaptop, bool onBattery, bool past)
         {
+            if (gpu.CurveOn) return null; // steps move the whole card and would take the user's curve off
             if (onBattery) return null; // any PC on battery: desktops report AC 1 or 255, so this only blocks a real battery
             var st = State(gpu.GpuId);
             if (st.Steps.Any(s => s.Status == StepStatus.Testing)) return null;
@@ -193,6 +194,65 @@ namespace OpTicX.Engine.Overclock
             return new StepProposal { Kind = kind, Values = { { boost.Available ? boostKey : plainKey, (int)next } } };
         }
 
+        // What the card had before OpTicX touched it, once.
+        static void Remember(GpuStepState st, MacmGpu gpu)
+        {
+            if (st.Originals.Count == 0) foreach (var kv in Usable(gpu)) st.Originals[kv.Key] = kv.Value.Value;
+            if (st.OriginalCurve == null && gpu.Curve.Count > 0) st.OriginalCurve = gpu.CurveOn ? gpu.Curve.Select(p => p.OffsetKhz).ToList() : new List<int>();
+            if (st.OriginalFan == null && gpu.Fan.Available) st.OriginalFan = gpu.FanAuto ? GpuSettings.AutoFan : gpu.Fan.Value;
+        }
+
+        /// <summary>The card as it is now for the same settings, to go back to them.</summary>
+        public static GpuSettings Back(MacmGpu gpu, GpuSettings s)
+        {
+            var back = new GpuSettings { Values = s.Values.Keys.Where(k => gpu.Control(k)?.Available == true).ToDictionary(k => k, k => gpu.Control(k).Value) };
+            if (s.Curve != null || gpu.CurveOn && s.Values.ContainsKey("CoreBoost"))
+            {
+                back.Curve = gpu.CurveOn ? gpu.Curve.Select(p => p.OffsetKhz).ToArray() : new int[0];
+                if (gpu.CurveOn) back.Values.Remove("CoreBoost"); else if (gpu.CoreBoost.Available) back.Values["CoreBoost"] = gpu.CoreBoost.Value;
+            }
+            if (s.Fan != null) back.Fan = gpu.FanAuto ? GpuSettings.AutoFan : gpu.Fan.Value;
+            return back;
+        }
+
+        /// <summary>More clock or more voltage than now somewhere: what can hang a card.</summary>
+        public static bool Raises(MacmGpu gpu, GpuSettings s)
+        {
+            if (s.Values.Any(kv => kv.Key != "PowerLimit" && kv.Key != "ThermalLimit" && kv.Value > (gpu.Control(kv.Key)?.Value ?? int.MaxValue))) return true;
+            var now = gpu.CurveOn ? gpu.Curve.Select(p => p.OffsetKhz).ToArray() : gpu.Curve.Select(p => gpu.CoreBoost.Value).ToArray();
+            return s.Curve != null && (s.Curve.Length == 0 ? now.Any(o => o < 0) : s.Curve.Where((o, i) => i < now.Length && o > now[i]).Any());
+        }
+
+        /// <summary>Past what OpTicX advises for this PC.</summary>
+        public bool PastLimit(MacmGpu gpu, GpuSettings s) =>
+            s.Values.Any(kv => kv.Key.EndsWith("Voltage", StringComparison.Ordinal) ? kv.Value > gpu.Control(kv.Key).Default : kv.Value > Limit(gpu, kv.Key))
+            || s.Curve != null && s.Curve.Length > 0 && s.Curve.Max() > Limit(gpu, "CoreBoost");
+
+        /// <summary>Writes what the user chose by hand. The curve is read back: if Afterburner did not take it, the card goes back to what it had.</summary>
+        public MacmApplyResult ApplyCustom(MacmGpu gpu, GpuSettings s, bool restoring = false)
+        {
+            var fresh = Fresh(gpu);
+            if (fresh == null) return Gone(gpu, "custom");
+            // The temperature limit is never raised.
+            if (s.Values.TryGetValue("ThermalLimit", out var top) && top > Math.Max(fresh.ThermalLimit.Default, fresh.ThermalLimit.Value)) return MacmApplyResult.OutOfRange;
+            var st = State(fresh.GpuId);
+            if (!restoring && st.Steps.Any(x => x.Status == StepStatus.Testing)) return MacmApplyResult.Busy;
+            var back = Back(fresh, s);
+            if (!restoring) { Remember(st, fresh); Save(); } // before the card is touched: a hang still leaves the way back
+            var r = _macm.Apply(fresh.Index, s, ApplyTimeout, fresh.GpuId);
+            if (r == MacmApplyResult.Applied && s.Curve != null && s.Curve.Length > 0)
+            {
+                var after = Fresh(fresh);
+                if (after == null || !after.CurveOn || !GpuCurve.Same(s.Curve, after.Curve.Select(p => p.OffsetKhz).ToList()))
+                {
+                    Log("overclock | " + fresh.GpuId + " | the curve read back is not the one written, going back | " + _macm.Apply(fresh.Index, back, ApplyTimeout, fresh.GpuId));
+                    r = MacmApplyResult.NotTaken;
+                }
+            }
+            Log("overclock | " + fresh.GpuId + " | " + (restoring ? "back" : "custom") + " | " + r);
+            return r;
+        }
+
         public MacmApplyResult ApplyNext(MacmGpu gpu, bool isLaptop, bool onBattery, StartupApply startup)
         {
             if (startup == StartupApply.On)
@@ -207,8 +267,7 @@ namespace OpTicX.Engine.Overclock
             var p = Next(gpu, isLaptop, onBattery);
             if (p == null) return MacmApplyResult.NotAvailable;
             var st = State(gpu.GpuId);
-            if (st.Originals.Count == 0)
-                foreach (var kv in Usable(gpu)) st.Originals[kv.Key] = kv.Value.Value;
+            Remember(st, gpu);
             var r = _macm.Apply(gpu.Index, p.Values, ApplyTimeout, gpu.GpuId);
             if (r == MacmApplyResult.Applied)
                 st.Steps.Add(new GpuStep { Kind = p.Kind, Values = new Dictionary<string, int>(p.Values), Previous = p.Values.Keys.ToDictionary(k => k, k => gpu.Control(k).Value), Status = StepStatus.Testing, AppliedUtc = _utcNow() });
@@ -346,8 +405,7 @@ namespace OpTicX.Engine.Overclock
             var values = GpuProfiles.For(fresh, verified, slot);
             if (values.Count == 0) return MacmApplyResult.NotAvailable;
             var st = State(fresh.GpuId);
-            if (st.Originals.Count == 0)
-                foreach (var kv in Usable(fresh)) st.Originals[kv.Key] = kv.Value.Value;
+            Remember(st, fresh);
             var r = _macm.Apply(fresh.Index, values, ApplyTimeout, fresh.GpuId);
             Save();
             Log("overclock | " + fresh.GpuId + " | profile " + slot + " " + string.Join(", ", values.Select(kv => kv.Key + "=" + kv.Value)) + " | " + r);
@@ -363,7 +421,14 @@ namespace OpTicX.Engine.Overclock
             var fresh = Fresh(gpu);
             if (fresh == null) return Gone(gpu, "restore");
             var values = factory ? Usable(fresh).ToDictionary(kv => kv.Key, kv => kv.Value.Default) : st.Originals;
-            var r = values.Count == 0 ? MacmApplyResult.NotAvailable : _macm.Apply(fresh.Index, new Dictionary<string, int>(values), ApplyTimeout, fresh.GpuId);
+            var put = new GpuSettings { Values = new Dictionary<string, int>(values) };
+            if (fresh.HasCurve && fresh.Curve.Count > 0 && (fresh.CurveOn || !factory && st.OriginalCurve?.Count > 0))
+            {
+                var mine = factory || st.OriginalCurve?.Count != fresh.Curve.Count ? new int[0] : st.OriginalCurve.ToArray();
+                put.Curve = mine; if (mine.Length > 0) put.Values.Remove("CoreBoost");
+            }
+            if (fresh.Fan.Available) { var fan = factory ? GpuSettings.AutoFan : st.OriginalFan; if (fan != null && (fan != GpuSettings.AutoFan || !fresh.FanAuto)) put.Fan = fan; }
+            var r = values.Count == 0 ? MacmApplyResult.NotAvailable : _macm.Apply(fresh.Index, put, ApplyTimeout, fresh.GpuId);
             // A restore that took effect ends any test in progress (history stays); a failed one leaves it Testing.
             if (r == MacmApplyResult.Applied || values.Count == 0)
             {

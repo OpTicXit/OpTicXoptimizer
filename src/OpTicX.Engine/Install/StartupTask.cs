@@ -22,6 +22,8 @@ namespace OpTicX.Engine.Install
         public const string ReadyName = "OpTicXoptimizer ready", ReadyArg = "--ready";
         // Once, after the restart that follows a profile, to check that Windows kept it.
         public const string ConfirmName = "OpTicXoptimizer confirm", ConfirmArg = "--confirm";
+        // Every sign-in, without a window: puts back what Windows undid and closes.
+        public const string KeepName = "OpTicXoptimizer keep", KeepArg = "--keep";
         const int NotFound = unchecked((int)0x80070002);
         readonly string _exe, _installDir, _name, _arg;
 
@@ -29,6 +31,7 @@ namespace OpTicX.Engine.Install
         static readonly string DefaultDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "OpTicXoptimizer");
         public static StartupTask CreateDefault(string exe) => new StartupTask(exe, DefaultDir);
         public static StartupTask Confirm(string exe) => new StartupTask(exe, DefaultDir, ConfirmName, ConfirmArg);
+        public static StartupTask Keep(string exe) => new StartupTask(exe, DefaultDir, KeepName, KeepArg);
         public static StartupTask Ready(string exe) => new StartupTask(exe, DefaultDir, ReadyName, ReadyArg);
 
         // A task with administrator rights for an exe anyone can replace would hand those rights to anyone.
@@ -69,7 +72,7 @@ namespace OpTicX.Engine.Install
         // On battery too, with no time limit: Windows' defaults would skip it on an unplugged laptop and close the app after three days.
         public static string Xml(string exe, string sid, string arg = HiddenArg) =>
             "<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">"
-            + "<Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + sid + "</UserId><Delay>PT10S</Delay></LogonTrigger></Triggers>"
+            + "<Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + sid + "</UserId><Delay>" + (arg == KeepArg ? "PT1M" : "PT10S") + "</Delay></LogonTrigger></Triggers>"
             + "<Principals><Principal id=\"Author\"><UserId>" + sid + "</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals>"
             + "<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>"
             + "<ExecutionTimeLimit>PT0S</ExecutionTimeLimit><Priority>7</Priority></Settings>"

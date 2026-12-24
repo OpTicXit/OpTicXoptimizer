@@ -1231,6 +1231,7 @@ namespace OpTicX.App.ViewModels
             Run(T(r.Slow ? "Repair.RunningSlow" : "Repair.Running", T("Repair." + r.Id)), () =>
             {
                 var res = results[r.Id] = Repairs.Run(r, ctx.Log);
+                ctx.Engine?.AcceptAll(); // what a repair put back stays that way
                 ctx.Activity?.Append(ActivityKind.Apply, "repair: " + r.Id, res.Ok, string.Join("; ", res.Errors));
             }, () => Message = !results[r.Id].Ok ? "" : T(r.NeedsRestart ? "Repair.RestartAfter" : "Repair.Ok"));
         }

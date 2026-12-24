@@ -27,7 +27,7 @@ namespace OpTicX.App.ViewModels
     {
         const string AfterburnerUrl = "https://www.msi.com/Landing/afterburner/graphics-cards";
         static readonly string[] ControlIds = { "CoreBoost", "MemoryBoost", "CoreClock", "MemoryClock", "PowerLimit", "ThermalLimit" };
-        enum StepMode { None, Testing, Next, Battery, AllStable, AtLimit }
+        enum StepMode { None, Curve, Testing, Next, Battery, AllStable, AtLimit }
 
         // Everything read from the PC; filled off the UI thread, shown on it (so no localized text is made while reading).
         class Scan
@@ -89,6 +89,7 @@ namespace OpTicX.App.ViewModels
             emptyStandby = new RelayCommand(_ => { var __ = EmptyStandbyAsync(); }, _ => !runner.IsBusy);
             OpenAfterburnerPage = new RelayCommand(_ => this.openUrl?.Invoke(AfterburnerUrl));
             OpenPower = new RelayCommand(_ => this.openPower?.Invoke());
+            InitTune();
             runner.PropertyChanged += (s, e) => RaiseCommands();
             loc.LanguageChanged += (s, e) => { searchText = null; Raise(nameof(SearchText)); if (scan != null) Render(); };
             if (!runner.IsBusy) { var started = AnalyzeAsync(true); }
@@ -197,6 +198,7 @@ namespace OpTicX.App.ViewModels
             LiveRamText = l?.AvailableRam == null ? Dash : (l.AvailableRam.Value / 1073741824.0).ToString("0.0", Inv) + " GB";
             LiveTempLines = SensorLines.Temps(l?.Sensors, loc.Text);
             LiveClockLines = SensorLines.Clocks(l?.Sensors, loc.Text);
+            RenderGpuLive(l?.Sensors);
         }
 
         void RenderSpecs(HardwareInfo hw, double gb)
@@ -251,7 +253,7 @@ namespace OpTicX.App.ViewModels
         void RaiseCommands()
         {
             foreach (var c in new[] { refresh, startAfterburner, applyMemory, undoMemory, stepUp, markStable, markFailed, restoreMine, restoreFactory, emptyStandby }) c.RaiseCanExecuteChanged();
-            searchStart?.RaiseCanExecuteChanged();
+            searchStart?.RaiseCanExecuteChanged(); RaiseTune();
         }
 
         // ---- reading (through the runner) ----
@@ -307,8 +309,10 @@ namespace OpTicX.App.ViewModels
             if (s.Battery)
                 foreach (var g in others.Where(g => ctx.GpuStepper.State(g.GpuId).Steps.Any(x => x.Status == StepStatus.Testing)))
                     s.Interrupted = ctx.GpuStepper.MarkInterrupted(g);
+            if (hardware) ctx.Macm.RefreshCurve(TimeSpan.FromSeconds(2));
             s.Snap = ctx.Macm.Read(); // crash handling and reverts may have changed the values
             s.Startup = ReadStartup(s.Exe);
+            ReadLocks(s.Snap);
         }
 
         static StartupApply ReadStartup(string exe) =>
@@ -436,7 +440,7 @@ namespace OpTicX.App.ViewModels
             }
             else { stepMode = StepMode.None; hasProposal = false; hasOriginals = false; stepValues = new Dictionary<string, int>(); }
             StepText = StepLine();
-            RenderProfiles();
+            RenderProfiles(); RenderTune();
             Raise(nameof(ShowPassLimit)); Raise(nameof(LimitReason));
             RaiseCommands(); passLimit.RaiseCanExecuteChanged();
         }
@@ -450,6 +454,7 @@ namespace OpTicX.App.ViewModels
             hasOriginals = st.Originals.Count > 0;
             stepValues = testing != null ? testing.Values : next?.Values ?? new Dictionary<string, int>();
             stepMode = testing != null ? StepMode.Testing : next != null ? StepMode.Next
+                : g.CurveOn ? StepMode.Curve
                 : scan.Battery ? StepMode.Battery
                 : ctx.GpuStepper.StoppedByLimit(g, scan.Hw.IsLaptop, scan.Battery) ? StepMode.AtLimit
                 : st.Steps.Any(x => x.Status == StepStatus.Stable) ? StepMode.AllStable : StepMode.None;
@@ -462,6 +467,7 @@ namespace OpTicX.App.ViewModels
             {
                 case StepMode.Testing: return string.Format(loc.Text("Overclock.Step.Testing"), values);
                 case StepMode.Next: return string.Format(loc.Text("Overclock.Step.Next"), values);
+                case StepMode.Curve: return loc.Text("Overclock.Step.Curve");
                 case StepMode.Battery: return loc.Text("Overclock.Step.Battery");
                 case StepMode.AtLimit: return loc.Text("Overclock.Step.AtLimit");
                 case StepMode.AllStable: return loc.Text("Overclock.Step.AllStable");
@@ -528,6 +534,7 @@ namespace OpTicX.App.ViewModels
         /// <summary>The app is closing while a new rate waits for «Mantener»: nobody would put the old one back afterwards.</summary>
         public void EndDisplayTest()
         {
+            PutBack();
             if (pendingRevert == null) return;
             pendingRevert = null;
             string err;
@@ -630,7 +637,8 @@ namespace OpTicX.App.ViewModels
             var g = selectedGpu;
             if (runner.IsBusy || g == null) return;
             var r = MacmApplyResult.NotAvailable;
-            if (await Op(() => r = mine ? ctx.GpuStepper.RestoreMine(g) : ctx.GpuStepper.RestoreFactory(g)))
+            testing = null; TuneTestText = ""; // what was being tried is over
+            if (await Op(() => { ctx.GpuFan?.Stop(); r = mine ? ctx.GpuStepper.RestoreMine(g) : ctx.GpuStepper.RestoreFactory(g); if (lockRangeOf == g.GpuId) ctx.GpuLocks?.Reset(g.GpuId, lockRange); }))
                 Summary = r == MacmApplyResult.Applied ? loc.Text("Overclock.Restored") : string.Format(loc.Text("Overclock.RestoreFailed"), DescribeRevert(r));
             await AnalyzeAsync(false);
         }

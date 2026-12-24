@@ -12,7 +12,7 @@ namespace OpTicX.App.ViewModels
 {
     public enum RowStatus { Applied, NotApplied, Partial, RevertedByWindows, NotCompatible, Error }
 
-    public class TweakReading { public RowStatus Status; public string Error; public bool FromWindows; }
+    public class TweakReading { public RowStatus Status; public string Error; public bool FromWindows, Gone, ByProfile; }
 
     public class TweakRowViewModel : ObservableObject
     {
@@ -54,12 +54,16 @@ namespace OpTicX.App.ViewModels
         // Windows already brings it on: the card says so instead of showing a switch that would do nothing.
         bool fromWindows;
         public bool FromWindows { get => fromWindows; private set { if (Set(ref fromWindows, value)) foreach (var n in new[] { nameof(HasSwitch), nameof(HasUndo), nameof(ReasonLine), nameof(NeedsRestart) }) Raise(n); } }
+        // What it takes away is not on this PC: done. The switch stays on and there is nothing to undo.
+        bool gone, byProfile;
+        public bool Gone { get => gone; private set { if (Set(ref gone, value)) { Raise(nameof(HasUndo)); Raise(nameof(ReasonLine)); } } }
+        string UndoneText => status == RowStatus.RevertedByWindows && OpTicX.Engine.Install.Keeper.Asks(Tweak) ? loc.Text(Category == "security" ? "Cat.AskSecurity" : "Cat.AskApp") : "";
         public bool HasSwitch => !IsInfo && !IsAction && !fromWindows;
         // One rule for every "applied of total": guides, DNS servers and withdrawn options that are off are not things to apply.
         public bool Counts => !IsInfo && Category != CatalogViewModel.HiddenCategory && (!IsRetired || IsOn);
         /// <summary>Nothing to apply, so no risk to warn about.</summary>
         public bool ShowsRisk => !IsInfo;
-        public bool HasUndo => !IsInfo && !fromWindows;
+        public bool HasUndo => !IsInfo && !fromWindows && !gone;
         public bool IsNew => Tweak.Since == CatalogViewModel.NewVersion;
         public bool Heat => Tweak.Heat;
         public bool IsExperimental => Tweak.Experimental;
@@ -74,7 +78,7 @@ namespace OpTicX.App.ViewModels
         // Tamper Protection can't be switched off by script, so those functions are skipped, not "incompatible".
         public string NotCompatibleText => loc.Text(Tweak.Conditions != null && Tweak.Conditions.Contains("tamper-off") ? "Catalog.SkippedTamper" : "Status.NotCompatible");
         // Visible explanation for a NotCompatible row: the tamper skip text, or the build/condition reason.
-        public string ReasonLine => fromWindows ? loc.Text("Featured.FromWindows") : IsIncluded ? loc.Text("Featured.Included") : IsInfo && MissingUpdate is string m ? UpdateText(m) : status != RowStatus.NotCompatible ? CpuText : Tweak.Conditions != null && Tweak.Conditions.Contains("tamper-off") ? NotCompatibleText : IncompatibleReason ?? "";
+        public string ReasonLine => gone ? loc.Text("Cat.Gone") : byProfile ? loc.Text("Cat.ByProfile") : UndoneText.Length > 0 ? UndoneText : fromWindows ? loc.Text("Featured.FromWindows") : IsIncluded ? loc.Text("Featured.Included") : IsInfo && MissingUpdate is string m ? UpdateText(m) : status != RowStatus.NotCompatible ? CpuText : Tweak.Conditions != null && Tweak.Conditions.Contains("tamper-off") ? NotCompatibleText : IncompatibleReason ?? "";
         public bool HasTradeoff => !string.IsNullOrEmpty(Tradeoff);
 
         public RowStatus Status { get => status; private set { if (Set(ref status, value)) { Raise(nameof(IsOn)); Raise(nameof(ReasonLine)); } } }
@@ -106,20 +110,21 @@ namespace OpTicX.App.ViewModels
             : Tweak.Id == RadeonProfilesViewModel.CardId && ctx.System?.GpuVendors?.Contains("amd") == true ? Page.RadeonProfiles : (Page?)null;
         public bool HasSetup => SetupPage != null;
 
-        bool CanAct => !IsInfo && !fromWindows && status != RowStatus.NotCompatible;
+        bool CanAct => !IsInfo && !fromWindows && !gone && status != RowStatus.NotCompatible;
 
         // Reads the state without touching the window, so it can run on any thread; a read failure (e.g. a corrupt backup file) marks only this row.
         public static TweakReading Read(CliContext ctx, TweakDefinition t)
         {
             try
             {
-                var state = ctx.Engine.Detect(t);
+                var look = ctx.Engine.Look(t); var state = look.State;
                 return new TweakReading
                 {
-                    FromWindows = state == TweakState.Applied && ctx.Engine.FromWindows(t),
+                    Gone = look.Gone, ByProfile = look.ByProfile && !look.Undone,
+                    FromWindows = !look.Gone && state == TweakState.Applied && ctx.Engine.FromWindows(t),
                     Status = state == TweakState.NotCompatible ? RowStatus.NotCompatible
                                         // DNS providers share their saved originals, so a saved value says nothing about this one.
-                    : (state == TweakState.NotApplied || state == TweakState.Partial) && t.Category != CatalogViewModel.HiddenCategory && ctx.Engine.HasOriginals(t) ? RowStatus.RevertedByWindows
+                    : look.Undone && t.Category != CatalogViewModel.HiddenCategory ? RowStatus.RevertedByWindows
                     : state == TweakState.Applied ? RowStatus.Applied
                     : state == TweakState.Partial ? RowStatus.Partial : RowStatus.NotApplied,
                 };
@@ -151,8 +156,9 @@ namespace OpTicX.App.ViewModels
                 Raise(nameof(IncompatibleReason)); Raise(nameof(ReasonLine)); Raise(nameof(NeedsUpdate));
             }
             ErrorMessage = r.Error;
-            FromWindows = r.FromWindows;
+            FromWindows = r.FromWindows; Gone = r.Gone; byProfile = r.ByProfile;
             Status = r.Status;
+            Raise(nameof(ReasonLine));
         }
 
         // Actions always run; only toggles revert when on.

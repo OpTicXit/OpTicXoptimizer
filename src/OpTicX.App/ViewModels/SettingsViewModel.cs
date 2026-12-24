@@ -64,6 +64,9 @@ namespace OpTicX.App.ViewModels
                 startupOn = null; Raise(nameof(StartWithWindows)); // what Windows says now, not what was asked
             }
         }
+        /// <summary>Set by the app: adds or takes away the start with Windows that puts options back.</summary>
+        public Action<bool> KeepChanged { get; set; }
+        public bool KeepOptions { get => Options.KeepOptions; set { Options.KeepOptions = value; Raise(nameof(KeepOptions)); KeepChanged?.Invoke(value); } }
         public bool CloseToTray { get => Options.CloseToTray; set { Options.CloseToTray = value; Raise(nameof(CloseToTray)); } }
         public bool RememberWindow { get => Options.RememberWindow; set { Options.RememberWindow = value; Raise(nameof(RememberWindow)); } }
         /// <summary>Set by the app: puts the new colours on right away.</summary>

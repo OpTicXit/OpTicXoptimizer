@@ -45,6 +45,39 @@ namespace OpTicX.Engine.Tests.Fakes
             return v;
         }
 
+        /// <summary>A desktop card with everything: the real curve of an RTX 3050 (127 points), voltage and a fan on automatic. Behaves like Afterburner on a flush.</summary>
+        public static FakeMacmView WithCurve(bool takesCurve = true)
+        {
+            var v = Valid();
+            v.SetEntry(0, 0, 0x800 | 0x1000 | 0x400 | 0x2000 | 0x8 | 0x80 | MacmLayout.FlagCurve);
+            Control(v, 0, 47, 0, -1000000, 1000000, 0); Control(v, 0, 31, 0, 0, 100, 0);
+            v.SetEntry(0, MacmLayout.FanSpeed, 34); v.SetEntry(0, MacmLayout.FanFlags, 1); v.SetEntry(0, MacmLayout.FanMin, 30); v.SetEntry(0, MacmLayout.FanMax, 100);
+            int[] mv = { 450, 650, 700, 750, 800, 850, 900, 950, 1000, 1050, 1100, 1150, 1238 }, mhz = { 210, 1100, 1237, 1402, 1537, 1642, 1740, 1815, 1882, 1935, 1972, 1987, 1995 };
+            var factory = new int[127]; v.SetEntry(0, MacmLayout.CurveCount, 127);
+            for (var i = 0; i < 127; i++)
+            {
+                var at = 450 + i * 6.25; var k = 1; while (at > mv[k]) k++;
+                factory[i] = (int)Math.Round((mhz[k - 1] + (mhz[k] - mhz[k - 1]) * (at - mv[k - 1]) / (mv[k] - mv[k - 1])) / 7.5) * 7500;
+                v.SetEntry(0, MacmLayout.CurvePoints + 3 * i, 450000 + i * 6250); v.SetEntry(0, MacmLayout.CurvePoints + 3 * i + 1, factory[i]);
+            }
+            v.AfterWrite = (o, val) =>
+            {
+                if (o != MacmLayout.OffCommand || val == 0) return;
+                if (val == MacmLayout.FlushCommand)
+                {
+                    var on = (v.GetEntry(0, 0) & MacmLayout.FlagCurveOn) != 0;
+                    for (var i = 0; i < 127; i++)
+                    {
+                        var f = MacmLayout.CurvePoints + 3 * i;
+                        if (on && !takesCurve) v.SetEntry(0, f + 2, 0);
+                        v.SetEntry(0, f + 1, factory[i] + (on ? v.GetEntry(0, f + 2) : 0));
+                    }
+                }
+                v.SetHeader(MacmLayout.OffCommand, 0);
+            };
+            return v;
+        }
+
         static void Control(FakeMacmView v, int e, int first, int cur, int min, int max, int def)
         {
             v.SetEntry(e, first, cur); v.SetEntry(e, first + 1, min); v.SetEntry(e, first + 2, max); v.SetEntry(e, first + 3, def);

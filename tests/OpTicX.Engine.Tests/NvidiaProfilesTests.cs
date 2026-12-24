@@ -108,6 +108,31 @@ namespace OpTicX.Engine.Tests
             Assert.Equal(4, vm.Actions.Count); vm.Actions[3].Command.Execute(null); await vm.Current; Assert.Empty(nv.Set_); Assert.Equal(3, vm.Actions.Count);
         }
 
+        [Fact] public async Task Page_always_finds_the_files_and_the_one_in_use()
+        {
+            var nv = new FakeNvidia(); var folder = Path.Combine(dir, "nip"); Directory.CreateDirectory(folder); var mine = Card("RTX 3050|laptop");
+            NvidiaProfilesViewModel Page()
+            {
+                var ctx = new CliContext { NvidiaProfile = new NvidiaProfileStore(nv, File_), Gpus = () => new[] { new GpuCard { Name = "NVIDIA GeForce RTX 3050 Laptop GPU", Vendor = "nvidia" } }, System = new SystemInfo(26100, true, new List<string> { "nvidia" }) };
+                return new NvidiaProfilesViewModel(ctx, new Localizer(Path.Combine(dir, "l.txt"), new CultureInfo("es-ES")), new OperationRunner(null), _ => true, null, folder);
+            }
+            File.WriteAllBytes(Path.Combine(folder, "a latency.nip"), NvidiaProfiles.Nip(mine, "latency")); // another name, as saved in another language
+            File.WriteAllBytes(Path.Combine(folder, "b quality.nip"), NvidiaProfiles.Nip(mine, "quality"));
+            File.WriteAllText(Path.Combine(folder, "broken.nip"), "<x"); File.WriteAllText(Path.Combine(folder, "other.nip"), "<ArrayOfProfile/>");
+            foreach (var mode in NvidiaProfiles.Modes)
+            {
+                new NvidiaProfileStore(nv, File_).Apply(mine, mode);
+                var vm = Page(); vm.OnShown(); await vm.Current;
+                Assert.Equal(mode, vm.Rows.Single(r => r.Id == "mode").Option.Id); Assert.Equal(ToolState.Good, vm.Rows.Single(r => r.Id == "mine").StateKind);
+                var files = vm.Rows.Where(r => r.Id?.StartsWith("file:") == true).ToList(); Assert.Equal(new[] { "a latency", "b quality" }, files.Select(f => f.Title));
+                Assert.Equal(new[] { mode == "latency", mode == "quality" }, files.Select(f => f.StateKind == ToolState.Good)); Assert.All(files, f => Assert.Equal(f.StateKind == ToolState.Good ? 0 : 1, f.Actions.Count));
+            }
+            // Put in the driver with NVIDIA Profile Inspector, or OpTicX lost its own note: told by what the driver holds.
+            File.Delete(File_); var again = Page(); again.OnShown(); await again.Current;
+            Assert.Equal("quality", again.Rows.Single(r => r.Id == "mode").Option.Id); Assert.Equal(ToolState.Good, again.Rows.Single(r => r.Id == "mine").StateKind); Assert.Equal(3, again.Actions.Count);
+            again.Rows.Single(r => r.Id == "file:a latency.nip").Actions[0].Command.Execute(null); await again.Current; Assert.Equal(1u, nv.Set_[0x007BA09E]); Assert.Equal(4, again.Actions.Count);
+        }
+
         [Theory, InlineData("nvidia", true), InlineData("amd", false)]
         public void Menu_shows_the_page_only_with_an_nvidia_card(string vendor, bool shown)
         {

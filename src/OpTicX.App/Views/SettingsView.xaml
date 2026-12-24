@@ -136,7 +136,15 @@
             <Border Style="{StaticResource Card}" Margin="0,12,0,0">
                 <StackPanel>
                     <TextBlock Text="{DynamicResource Settings.Startup}" Style="{StaticResource CardTitle}"/>
-                    <DockPanel Margin="0,12,0,0">
+                    <DockPanel Margin="0,12,0,16">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="16,0,0,0" IsChecked="{Binding KeepOptions}"
+                                  AutomationProperties.Name="{DynamicResource Settings.Keep}"/>
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource Settings.Keep}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{DynamicResource Settings.Keep.Info}" Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel>
                         <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="16,0,0,0" IsChecked="{Binding StartWithWindows}" IsEnabled="{Binding CanStartWithWindows}"
                                   AutomationProperties.Name="{DynamicResource Settings.WithWindows}"/>
                         <StackPanel>

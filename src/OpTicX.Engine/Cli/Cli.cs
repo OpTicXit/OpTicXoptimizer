@@ -45,6 +45,7 @@ namespace OpTicX.Engine.Engine
         public global::OpTicX.Engine.Hardware.BiosContent BiosContent;
         public MacmClient Macm;
         public GpuStepper GpuStepper;
+        public GpuPresets GpuPresets; public GpuFanCurve GpuFan; public GpuLocks GpuLocks;
         public OpTicX.Engine.Tools.IServiceList Services;
         public OpTicX.Engine.Tools.IStartupItems Startup;
         public System.Collections.Generic.IReadOnlyList<OpTicX.Engine.Tools.CleanArea> CleanAreas;
@@ -153,6 +154,9 @@ namespace OpTicX.Engine.Engine
                 Analyses = new OpTicX.Engine.Analysis.AnalysisStore(Path.Combine(dir, "analysis.json"), SecureDataDirectory.Ensure),
             }.WithDrivers(registry, notesDir).WithOverclock(notesDir).WithTools(notesDir);
             ctx.Engine.Tweaks = ctx.Catalog.Tweaks;
+            ctx.Engine.Kept = ctx.NvidiaProfile.Kept = ctx.Radeon.Kept = new KeptValues(new BackupStore(Path.Combine(dir, "kept-machine.json"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OpTicXoptimizer", "kept-user.json"), SecureDataDirectory.Ensure), registry, log);
+            ctx.Engine.ProfileValue = ctx.NvidiaProfile.Wanted;
             ctx.UseAnalysis(ctx.Analyses.Load(() => OpTicX.Engine.Analysis.PcAnalysis.HardwareId(ctx.Hardware.Read()), DateTime.UtcNow));
             return ctx;
         }
@@ -235,9 +239,14 @@ namespace OpTicX.Engine.Engine
             BiosContent = global::OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(notesDir, "bios.yml"));
             Macm = new MacmClient(() => MappedMacmView.TryOpen(), Log);
             GpuStepper = new GpuStepper(Macm, new EventLogStability(Log), Path.Combine(DataDir, "overclock-state.yml"), Log, () => DateTime.UtcNow) { Thermal = () => Analysis?.Gpu ?? OpTicX.Engine.Analysis.ThermalState.NoData };
+            GpuPresets = new GpuPresets(Path.Combine(DataDir, "gpu-presets.yml"), Log, SecureDataDirectory.Ensure);
+            GpuFan = new GpuFanCurve(Macm, i => AfterburnerMonitoring.Gpu(AfterburnerMonitoring.TryRead(), i, AfterburnerMonitoring.GpuTemperature), Path.Combine(DataDir, "gpu-fan.txt"), Log, SecureDataDirectory.Ensure);
+            GpuLocks = new GpuLocks(new NvidiaClocks(), Path.Combine(DataDir, "gpu-locks.txt"), () => DateTime.UtcNow - TimeSpan.FromMilliseconds(TickCount64()), Log, SecureDataDirectory.Ensure);
             RamTargetFile = Path.Combine(DataDir, "ram-target.txt");
             return this;
         }
+
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "GetTickCount64")] static extern ulong TickCount64();
     }
 
     public static class Cli
@@ -409,6 +418,7 @@ namespace OpTicX.Engine.Engine
                         revertRc = Math.Max(revertRc, 1);
                         Report(ctx, output, "ERROR wallpaper: previous wallpaper could not be restored");
                     }
+                    ctx.Engine.Kept?.Forget(); // also what could not be undone: nothing comes back by itself
                     ctx.Activity?.Append(ActivityKind.RevertAll, "all", revertRc == 0);
                     return revertRc;
                 default: // --detect

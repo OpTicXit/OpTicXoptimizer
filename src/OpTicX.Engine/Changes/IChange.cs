@@ -4,6 +4,9 @@ namespace OpTicX.Engine.Changes
 
     public static class Values { public const string Absent = "<absent>"; }
 
+    /// <summary>A change that takes something away or turns it off: when that is not on the PC, there is nothing left to do.</summary>
+    public interface IRemoval { bool DoneWhenMissing { get; } }
+
     public interface IChange
     {
         string Key { get; }

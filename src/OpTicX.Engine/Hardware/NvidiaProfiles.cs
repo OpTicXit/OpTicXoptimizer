@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
+using OpTicX.Engine.Backup;
 using OpTicX.Engine.Changes;
 using OpTicX.Engine.SystemAccess;
 
@@ -157,6 +158,10 @@ namespace OpTicX.Engine.Hardware
         readonly string file;
         readonly Action<string> ensureDir;
 
+        /// <summary>What OpTicX last left in each setting, shared with the catalog: it tells the user's own changes from the ones the driver undid.</summary>
+        public KeptValues Kept { get; set; }
+        static string Key(string name) => "nvidia:" + name;
+
         public NvidiaProfileStore(INvidiaDriver driver, string file, Action<string> ensureDir = null) { this.driver = driver; this.file = file; this.ensureDir = ensureDir ?? (d => Directory.CreateDirectory(d)); }
 
         public bool Available => driver != null && driver.Available;
@@ -164,12 +169,55 @@ namespace OpTicX.Engine.Hardware
         public string Mode { get; private set; }
         /// <summary>Settings changed by someone else since.</summary>
         public int Changed { get; private set; }
+        /// <summary>Settings the user changed afterwards in the catalog: those win over the profile.</summary>
+        public int Yours { get; private set; }
 
         public void Read()
         {
-            var saved = Load();
-            Changed = CardId == null || !Available ? 0 : saved.Count(s => Now(s.Key) != s.Value.Applied);
+            var saved = Load(); Changed = Yours = 0;
+            if (CardId == null || !Available) return;
+            foreach (var s in saved)
+            {
+                var now = Now(s.Key);
+                if (now == s.Value.Applied) continue;
+                if (Kept?.Get(Scope.Machine, Key(s.Key)) == now) Yours++; else Changed++;
+            }
         }
+
+        /// <summary>The value the profile in use wants for a change of the catalog ("nvidia:NAME"); null = no profile, or it has no say.</summary>
+        public string Wanted(string key)
+        {
+            if (!key.StartsWith("nvidia:", StringComparison.Ordinal)) return null;
+            lock (file)
+            {
+                var stamp = File.Exists(file) ? File.GetLastWriteTimeUtc(file).Ticks : 0;
+                if (wanted == null || stamp != wantedStamp) { string c = CardId, m = Mode; wanted = Load().ToDictionary(s => s.Key, s => s.Value.Applied); CardId = c; Mode = m; wantedStamp = stamp; }
+                return wanted.TryGetValue(key.Substring(7), out var v) ? v : null;
+            }
+        }
+        Dictionary<string, string> wanted;
+        long wantedStamp;
+
+        /// <summary>Puts back what a new driver undid, and leaves what the user changed. Returns how many settings.</summary>
+        public int Keep()
+        {
+            var saved = Load(); var back = 0;
+            if (CardId == null || !Available) return 0;
+            foreach (var s in saved)
+            {
+                var now = Now(s.Key);
+                var left = Kept?.Get(Scope.Machine, Key(s.Key));
+                // Applied by a version that kept no notes: from now on there is one.
+                if (left == null && now == s.Value.Applied) Kept?.Set(Scope.Machine, Key(s.Key), now);
+                if (now == s.Value.Applied || left != s.Value.Applied) continue;
+                try { driver.Set(NvidiaSettingChange.Ids[s.Key], uint.Parse(s.Value.Applied, CultureInfo.InvariantCulture)); back++; }
+                catch (InvalidOperationException) { } // the new driver does not know it
+            }
+            return back;
+        }
+
+        /// <summary>The driver already has every setting of this profile, whoever put them there.</summary>
+        public bool Has(NvidiaCard card, string mode) => Available && NvidiaProfiles.Settings(card, mode).All(s => Now(s.Key) == Text(s.Value));
 
         /// <summary>The settings this driver does not take: an old one does not know them all.</summary>
         public IReadOnlyList<string> Apply(NvidiaCard card, string mode)
@@ -195,6 +243,8 @@ namespace OpTicX.Engine.Hardware
             }
             if (next.Count == 0) { Forget(); throw new InvalidOperationException("the NVIDIA driver took none of the settings"); }
             Save(card.Id, mode, next);
+            foreach (var g in gone) Kept?.Remove(Scope.Machine, Key(g.Key));
+            Kept?.Set(Scope.Machine, next.Select(s => new KeyValuePair<string, string>(Key(s.Key), s.Value.Applied)).ToList());
             return refused;
         }
 
@@ -204,11 +254,11 @@ namespace OpTicX.Engine.Hardware
             var left = Load();
             if (left.Count == 0) return;
             string card = CardId, mode = Mode;
-            foreach (var s in left.ToList()) if (Restore(s.Key, s.Value)) left.Remove(s.Key);
+            foreach (var s in left.ToList()) if (Restore(s.Key, s.Value)) { left.Remove(s.Key); Kept?.Remove(Scope.Machine, Key(s.Key)); }
             Save(card, mode, left);
         }
 
-        public void Forget() { if (File.Exists(file)) File.Delete(file); CardId = Mode = null; Changed = 0; }
+        public void Forget() { if (File.Exists(file)) File.Delete(file); CardId = Mode = null; Changed = Yours = 0; }
 
         bool Restore(string name, Saved s)
         {
@@ -238,7 +288,7 @@ namespace OpTicX.Engine.Hardware
             ensureDir(Path.GetDirectoryName(file));
             File.WriteAllLines(file + ".new", new[] { card + "\t" + mode }.Concat(saved.Select(s => s.Key + "\t" + s.Value.Before + "\t" + s.Value.Applied)));
             if (File.Exists(file)) File.Replace(file + ".new", file, null); else File.Move(file + ".new", file);
-            CardId = card; Mode = mode; Changed = 0;
+            CardId = card; Mode = mode; Changed = Yours = 0;
         }
     }
 }

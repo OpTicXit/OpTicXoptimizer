@@ -14,6 +14,8 @@ namespace OpTicX.Engine.SystemAccess
     {
         public string Name;
         public double? TempC, HotspotC, FanPercent, FanRpm, PowerW, CoreMhz, MemMhz, LoadPercent;
+        /// <summary>What holds the clock back right now, as NVIDIA's bits (nvmlClocksEventReasons). Null = not told.</summary>
+        public ulong? HeldBackBy;
         public long? VramUsedBytes, VramTotalBytes;
     }
 
@@ -25,6 +27,8 @@ namespace OpTicX.Engine.SystemAccess
         /// <summary>The temperature came from the board's thermal zone, not the processor's own sensor: approximate.</summary>
         public bool CpuTempFromBoard;
         public List<GpuSensors> Gpus = new List<GpuSensors>();
+        /// <summary>Afterburner's own block, when it is open (AfterburnerMonitoring.Gpu reads it). Valid until the next read.</summary>
+        public byte[] Afterburner;
         public List<DiskSensors> Disks = new List<DiskSensors>();
     }
 
@@ -56,6 +60,7 @@ namespace OpTicX.Engine.SystemAccess
             {
                 var s = new SensorSnapshot { CpuMhz = CpuMhz() };
                 _mahm = AfterburnerMonitoring.TryRead(_mahm);
+                s.Afterburner = _mahm;
                 s.CpuTempC = AfterburnerMonitoring.CpuTemp(_mahm);
                 if (s.CpuTempC == null) { s.CpuTempC = CpuTemp(); s.CpuTempFromBoard = s.CpuTempC != null; }
                 if (!_nvmlTried) { _nvmlTried = true; _nvml = Nvml.TryOpen(); }
@@ -181,6 +186,7 @@ namespace OpTicX.Engine.SystemAccess
             [DllImport("nvml.dll")] static extern int nvmlDeviceGetPowerUsage(IntPtr dev, out uint mw);
             [DllImport("nvml.dll")] static extern int nvmlDeviceGetClockInfo(IntPtr dev, int type, out uint mhz);
             [DllImport("nvml.dll")] static extern int nvmlDeviceGetUtilizationRates(IntPtr dev, out Util u);
+            [DllImport("nvml.dll")] static extern int nvmlDeviceGetCurrentClocksThrottleReasons(IntPtr dev, out ulong bits);
             [DllImport("nvml.dll")] static extern int nvmlDeviceGetMemoryInfo(IntPtr dev, out Mem m);
 
             public static Nvml TryOpen()
@@ -209,6 +215,7 @@ namespace OpTicX.Engine.SystemAccess
                     if (nvmlDeviceGetClockInfo(d, 0, out var c) == 0) g.CoreMhz = c; // graphics
                     if (nvmlDeviceGetClockInfo(d, 2, out var m) == 0) g.MemMhz = m; // memory
                     if (nvmlDeviceGetUtilizationRates(d, out var u) == 0) g.LoadPercent = u.Gpu;
+                    try { if (nvmlDeviceGetCurrentClocksThrottleReasons(d, out var held) == 0) g.HeldBackBy = held; } catch (EntryPointNotFoundException) { }
                     if (nvmlDeviceGetMemoryInfo(d, out var mem) == 0) { g.VramUsedBytes = (long)mem.Used; g.VramTotalBytes = (long)mem.Total; }
                     yield return g;
                 }

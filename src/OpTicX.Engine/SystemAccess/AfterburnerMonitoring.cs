@@ -14,6 +14,7 @@ namespace OpTicX.Engine.SystemAccess
         public const string MapName = "MAHMSharedMemory";
         const uint Signature = 0x4D41484D; // 'MAHM'
         const int NameLen = 260, DataAt = NameLen * 5, SrcIdAt = DataAt + 20;
+        public const uint GpuTemperature = 0, MemoryTemperature = 2, FanTachometer = 0x11, GpuVoltage = 0x40;
         const uint CpuTemperature = 0x80; // MONITORING_SOURCE_ID_CPU_TEMPERATURE
 
         /// <summary>CPU temperature in °C, or null when the block has none (Afterburner closed, source off, old layout).</summary>
@@ -33,6 +34,23 @@ namespace OpTicX.Engine.SystemAccess
                 if (!cpu) continue;
                 var v = BitConverter.ToSingle(b, at + DataAt);
                 return v > 5 && v < 125 ? Math.Round(v, 1) : (double?)null; // FLT_MAX = no reading
+            }
+            return null;
+        }
+
+        /// <summary>One reading of one card (its place in Afterburner's list), or null.</summary>
+        public static double? Gpu(byte[] b, int gpu, uint source)
+        {
+            if (b == null || b.Length < 32 || BitConverter.ToUInt32(b, 0) != Signature || BitConverter.ToUInt32(b, 4) < 0x20000) return null;
+            int header = BitConverter.ToInt32(b, 8), count = BitConverter.ToInt32(b, 12), size = BitConverter.ToInt32(b, 16);
+            if (header < 20 || count <= 0 || count > 512 || size < SrcIdAt + 4) return null;
+            for (var i = 0; i < count; i++)
+            {
+                var at = header + i * size;
+                if (at + size > b.Length) break;
+                if (BitConverter.ToUInt32(b, at + SrcIdAt) != source || BitConverter.ToInt32(b, at + SrcIdAt - 4) != gpu) continue;
+                var v = BitConverter.ToSingle(b, at + DataAt);
+                return v >= 0 && v < 1e6 ? v : (double?)null; // FLT_MAX = no reading
             }
             return null;
         }

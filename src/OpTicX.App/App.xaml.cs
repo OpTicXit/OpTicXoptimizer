@@ -52,6 +52,12 @@ namespace OpTicX.App
             ApplyLanguage(localizer.Language);
             localizer.LanguageChanged += (s, a) => ApplyLanguage(localizer.Language);
             if (e.Args.Contains("--uninstall")) { ShutdownMode = ShutdownMode.OnExplicitShutdown; RunUninstall(); Shutdown(); return; }
+            if (e.Args.Contains(StartupTask.KeepArg))
+            {
+                ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                System.Threading.Tasks.Task.Run(new Action(KeepOnly)).ContinueWith(_ => Dispatcher.BeginInvoke(new Action(Shutdown)));
+                return;
+            }
             localizer.Resource = k => TryFindResource(k) as string;
             // One window per copy of the app: opening it again brings back the one that is already there, hidden or not.
             var first = true;
@@ -80,7 +86,8 @@ namespace OpTicX.App
                 try { c.Live?.End(); } catch (Exception ex) { LogError("live", ex); } // left over from a crash: put back before reading
                 return c;
             });
-            var readings = System.Threading.Tasks.Task.Run(async () => CatalogViewModel.ReadAll(await calm));
+            KeepResult kept = null;
+            var readings = System.Threading.Tasks.Task.Run(async () => ReadAndKeep(await calm, options.KeepOptions, out kept));
             System.Threading.Tasks.Task making = null, building = null;
             System.Threading.Tasks.Task Made() => making ?? (making = Make());
             System.Threading.Tasks.Task Built() => building ?? (building = Build());
@@ -100,6 +107,7 @@ namespace OpTicX.App
                     startSelfUpdate: StartSelfUpdate, readingLater: true);
                 vm.Settings.Options = options;
                 vm.Settings.Startup = StartupTask.CreateDefault(System.Reflection.Assembly.GetExecutingAssembly().Location);
+                vm.Settings.KeepChanged = KeepAtSignIn;
                 vm.Settings.SoftwareDrawingChanged = Draw;
                 vm.Settings.LookChanged = () => Dispatcher.BeginInvoke(new Action(() => { if (reopen != null) reopen(); else ApplyTheme(options); })); // after the click that asked for it
             }
@@ -163,6 +171,8 @@ namespace OpTicX.App
                         if (shown) return;
                         shown = true; // the first time only, also when it started hidden: these talk to the user
                         if (await vm.RunImportantUpdateAsync()) return; // Windows restarts in a few seconds
+                        vm.TellKept(kept);
+                        KeepAtSignIn(options.KeepOptions);
                         vm.OnStartupArgs(e.Args);
                         if (await vm.ConfirmProfileAsync() || e.Args.Contains(StartupTask.ConfirmArg))
                             _ = System.Threading.Tasks.Task.Run(() => { try { StartupTask.Remove(StartupTask.ConfirmName); } catch (Exception ex) { LogError("confirm", ex); } }); // once
@@ -247,6 +257,47 @@ namespace OpTicX.App
             if (hidden) { ShutdownMode = ShutdownMode.OnMainWindowClose; Open(); return; }
             Open();
         }
+
+        /// <summary>The state of every option. What Windows undid since the last time is put back first, so the app opens with it already in place.</summary>
+        static System.Collections.Generic.IReadOnlyDictionary<string, TweakReading> ReadAndKeep(CliContext c, bool keep, out KeepResult kept)
+        {
+            kept = null;
+            var restored = c.Engine.Kept?.ForgetIfRestored() == true;
+            var read = CatalogViewModel.ReadAll(c);
+            try
+            {
+                c.Engine.Learn(c.Catalog.Tweaks.Where(t => t.Id != null && t.Type == "toggle" && read.TryGetValue(t.Id, out var r) && r.Status == RowStatus.Applied && !r.Gone && !r.FromWindows));
+                if (!keep || restored) return read;
+                kept = Keeper.Run(c, read.Where(r => r.Value.Status == RowStatus.RevertedByWindows).Select(r => r.Key).ToList());
+                var again = new System.Collections.Generic.HashSet<string>(kept.Back.Concat(kept.Failed));
+                if (kept.Driver > 0) foreach (var t in c.Catalog.Tweaks.Where(t => t.Changes?.Any(x => x.NvidiaSetting != null) == true)) again.Add(t.Id);
+                if (again.Count == 0) return read;
+                var all = read.ToDictionary(r => r.Key, r => r.Value);
+                foreach (var r in CatalogViewModel.ReadAll(c, only: c.Catalog.Tweaks.Where(t => again.Contains(t.Id)).ToList())) all[r.Key] = r.Value;
+                return all;
+            }
+            catch (Exception ex) { LogError("keep", ex); return read; }
+        }
+
+        /// <summary>Started by Windows at sign-in: no window. An app that is already open did this when it opened.</summary>
+        static void KeepOnly()
+        {
+            try
+            {
+                if (!new AppOptions(AppOptions.DefaultFile).KeepOptions) return;
+                if (System.Threading.EventWaitHandle.TryOpenExisting(@"Local\OpTicXoptimizer-" + CopyId(), out var open)) { open.Dispose(); return; }
+                using (var me = System.Diagnostics.Process.GetCurrentProcess()) me.PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal;
+                var c = CliContext.CreateDefault(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "catalog"));
+                if (c.Engine.Kept?.Any == true && c.Live?.Active != true) ReadAndKeep(c, true, out _);
+            }
+            catch (Exception ex) { LogError("keep", ex); }
+        }
+
+        static void KeepAtSignIn(bool on) => System.Threading.Tasks.Task.Run(() =>
+        {
+            try { var t = StartupTask.Keep(System.Reflection.Assembly.GetExecutingAssembly().Location); if (t.IsOn != on && (t.Available || !on)) t.Set(on); }
+            catch (Exception ex) { LogError("keep", ex); }
+        });
 
         static void LogError(string kind, object error)
         {
@@ -364,7 +415,7 @@ namespace OpTicX.App
                 () =>
                 {
                     CloseOtherWindow();
-                    try { StartupTask.Remove(); StartupTask.Remove(StartupTask.ReadyName); StartupTask.Remove(StartupTask.ConfirmName); new OpTicX.Engine.Tools.DesktopMenu(new OpTicX.Engine.SystemAccess.WindowsRegistry(), "").Set(false); } catch (Exception ex) { log("error | uninstall | " + ex.Message); }
+                    try { StartupTask.Remove(); StartupTask.Remove(StartupTask.ReadyName); StartupTask.Remove(StartupTask.ConfirmName); StartupTask.Remove(StartupTask.KeepName); new OpTicX.Engine.Tools.DesktopMenu(new OpTicX.Engine.SystemAccess.WindowsRegistry(), "").Set(false); } catch (Exception ex) { log("error | uninstall | " + ex.Message); }
                     try { Installer.CreateDefault().Uninstall(); }
                     catch (Exception ex) { log("error | uninstall | " + ex); throw; }
                 },

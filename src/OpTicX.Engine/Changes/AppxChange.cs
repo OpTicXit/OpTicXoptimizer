@@ -6,7 +6,7 @@ using OpTicX.Engine.SystemAccess;
 namespace OpTicX.Engine.Changes
 {
     // Preinstalled app: removed for the current user only (never -AllUsers, never the provisioned copy); -AllUsers is only read.
-    public class AppxChange : IChange
+    public class AppxChange : IChange, IRemoval
     {
         public static readonly Regex Name = new Regex(@"\A[A-Za-z0-9.]+\z");
         const int NoCopyExit = 3;
@@ -22,6 +22,7 @@ namespace OpTicX.Engine.Changes
         public string Key { get { return "appx:" + _spec.Package; } }
         public Scope Scope { get { return Scope.User; } }
         public string AppliedValue { get { return _spec.Applied; } }
+        public bool DoneWhenMissing => _spec.Applied == "absent";
         public string DefaultValue { get { return _spec.Default; } }
         // False when no user has a copy left (nothing to restore): the row is not compatible and Revert skips it.
         public bool TargetExists()

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="clr-namespace:OpTicX.App.Views"
              xmlns:vm="clr-namespace:OpTicX.App.ViewModels"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
              xmlns:ctl="clr-namespace:OpTicX.App.Controls">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="B2V"/>
@@ -51,6 +52,45 @@
         <Style x:Key="SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource CardTitle}">
             <Setter Property="Margin" Value="0,0,0,8"/>
         </Style>
+        <sys:Boolean x:Key="Yes">True</sys:Boolean>
+        <Style x:Key="OcTab" TargetType="Button" BasedOn="{StaticResource TabButton}">
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding Content, RelativeSource={RelativeSource Self}}"/>
+            <Style.Triggers>
+                <Trigger Property="Tag" Value="{StaticResource Yes}">
+                    <Setter Property="Background" Value="{StaticResource AccentBackgroundBrush}"/><Setter Property="Foreground" Value="{StaticResource AccentBrush}"/><Setter Property="BorderBrush" Value="{StaticResource Accent.Primary}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <!-- One setting: name, value, slider, what it is, and what raising or lowering it does. -->
+        <DataTemplate x:Key="TuneRow" DataType="{x:Type vm:TuneRow}">
+            <StackPanel Margin="0,14,0,0">
+                <DockPanel>
+                    <ToggleButton DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center" IsChecked="{Binding IsOn}" IsEnabled="{Binding IsEnabled}" Visibility="{Binding IsSwitch, Converter={StaticResource B2V}}" AutomationProperties.Name="{Binding Name}"/>
+                    <TextBlock DockPanel.Dock="Right" Margin="12,0,0,0" FontSize="16" FontWeight="SemiBold" Text="{Binding Text}">
+                        <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource TextBrush}"/><Style.Triggers><DataTrigger Binding="{Binding IsEdited}" Value="True"><Setter Property="Foreground" Value="{StaticResource AccentBrush}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding Name}"/>
+                </DockPanel>
+                <TextBlock Style="{StaticResource Muted}" Margin="0,3,0,0" Text="{Binding What}"/>
+                <StackPanel Visibility="{Binding IsSlider, Converter={StaticResource B2V}}">
+                    <Slider Margin="0,6,0,0" Minimum="{Binding Min}" Maximum="{Binding Max}" SmallChange="{Binding Step}" LargeChange="{Binding Step}" IsMoveToPointEnabled="True" Value="{Binding Value, Mode=TwoWay}" IsEnabled="{Binding IsEnabled}"
+                            AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding What}"/>
+                    <Grid>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" HorizontalAlignment="Left" Text="{Binding MinText}"/>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" HorizontalAlignment="Center" Text="{Binding FactoryText}"/>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" HorizontalAlignment="Right" Text="{Binding MaxText}"/>
+                    </Grid>
+                </StackPanel>
+                <TextBlock Style="{StaticResource OptionalWarn}" Margin="0,4,0,0" Text="{Binding Note}"/>
+                <Expander Margin="0,4,0,0" Header="{DynamicResource Tune.More}" AutomationProperties.Name="{Binding Name}">
+                    <StackPanel Margin="26,2,0,4">
+                        <TextBlock TextWrapping="Wrap" Text="{Binding Effect}"/>
+                        <TextBlock TextWrapping="Wrap" Margin="0,4,0,0"><Run FontWeight="SemiBold" Foreground="{StaticResource WarnBrush}" Text="{DynamicResource Tune.RiskLabel}"/><Run Text=": "/><Run Text="{Binding Risk, Mode=OneWay}"/></TextBlock>
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+        </DataTemplate>
     </UserControl.Resources>
     <DockPanel>
         <TextBlock DockPanel.Dock="Top" Text="{DynamicResource Nav.Section.Hardware}" Style="{StaticResource PageEyebrow}"/>
@@ -61,96 +101,48 @@
                     AutomationProperties.Name="{DynamicResource Overclock.Refresh}"/>
             <TextBlock Style="{StaticResource Muted}" VerticalAlignment="Center" Text="{Binding SummaryLine}"/>
         </DockPanel>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+            <Button Style="{StaticResource OcTab}" Tag="{Binding IsTune}" Command="{Binding ShowTab}" CommandParameter="tune" Content="{DynamicResource Oc.Tab.Tune}"/>
+            <Button Style="{StaticResource OcTab}" Tag="{Binding IsCurve}" Command="{Binding ShowTab}" CommandParameter="curve" Content="{DynamicResource Oc.Tab.Curve}"/>
+            <Button Style="{StaticResource OcTab}" Tag="{Binding IsLimit}" Command="{Binding ShowTab}" CommandParameter="limit" Content="{DynamicResource Oc.Tab.Limit}"/>
+            <Button Style="{StaticResource OcTab}" Tag="{Binding IsLiveTab}" Command="{Binding ShowTab}" CommandParameter="live" Content="{DynamicResource Oc.Tab.Live}"/>
+            <Button Style="{StaticResource OcTab}" Tag="{Binding IsCpuRam}" Command="{Binding ShowTab}" CommandParameter="cpu" Content="{DynamicResource Oc.Tab.Cpu}"/>
+        </WrapPanel>
         <!-- Results and crash messages stay visible next to the GPU actions, outside the scroll. -->
         <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" Text="{Binding Summary}">
             <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource OptionalMuted}"><Setter Property="Foreground" Value="{StaticResource TextBrush}"/></Style></TextBlock.Style>
         </TextBlock>
+        <!-- Outside the scroll and on every tab: new values wait here for «Keep». -->
+        <Border DockPanel.Dock="Bottom" Margin="0,8,12,0" Padding="14,8" Background="{StaticResource WarnBackgroundBrush}" CornerRadius="8" Visibility="{Binding IsTesting, Converter={StaticResource B2V}}">
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,6,0,0">
+                    <Button Style="{StaticResource PrimaryButton}" Margin="0,0,8,6" Content="{DynamicResource Tune.Keep}" Command="{Binding KeepTune}" AutomationProperties.Name="{DynamicResource Tune.Keep}"/>
+                    <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Content="{DynamicResource Tune.Drop}" Command="{Binding DropTune}" AutomationProperties.Name="{DynamicResource Tune.Drop}"/>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource WarnText}" VerticalAlignment="Center" Text="{Binding TuneTestText}" AutomationProperties.LiveSetting="Assertive"/>
+            </DockPanel>
+        </Border>
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Margin="0,8,12,0" Padding="16,10" Visibility="{Binding ShowTuneBar, Converter={StaticResource B2V}}">
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,6,0,0">
+                    <Button Style="{StaticResource PrimaryButton}" Margin="0,0,8,6" Content="{DynamicResource Tune.Apply}" Command="{Binding ApplyTune}" AutomationProperties.Name="{DynamicResource Tune.Apply}"/>
+                    <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Content="{DynamicResource Tune.Discard}" Command="{Binding DiscardTune}" AutomationProperties.Name="{DynamicResource Tune.Discard}"/>
+                    <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Content="{DynamicResource Overclock.RestoreMine}" Command="{Binding RestoreMine}" AutomationProperties.Name="{DynamicResource Overclock.RestoreMine}"/>
+                    <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Content="{DynamicResource Overclock.RestoreFactory}" Command="{Binding RestoreFactory}" AutomationProperties.Name="{DynamicResource Overclock.RestoreFactory}"/>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource Muted}" VerticalAlignment="Center" Text="{Binding TuneState}"/>
+            </DockPanel>
+        </Border>
         <Border DockPanel.Dock="Top" Style="{StaticResource ErrorCard}" Margin="0,0,0,8" Padding="12,8" Background="{StaticResource WarnBackgroundBrush}">
             <TextBlock Style="{StaticResource WarnText}" Text="{Binding LoadError}"/>
         </Border>
         <TextBlock DockPanel.Dock="Top" Style="{StaticResource Muted}" Margin="0,0,0,8" Text="{Binding AnalyzingText}"
                    Visibility="{Binding IsAnalyzing, Converter={StaticResource B2V}}"/>
-        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" Focusable="False" SizeChanged="Scroll_SizeChanged">
             <StackPanel Margin="0,0,12,0">
-                <v:AnalysisPanel DataContext="{Binding Analysis}" Margin="0,0,0,12"/>
-                <!-- Live panels: static specs plus measured CPU, GPU and available RAM. -->
-                <Grid Margin="0,0,0,12">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,6,0" Padding="20,16">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Cpu}"/>
-                            <TextBlock Style="{StaticResource Muted}" Text="{Binding CpuSpec}" AutomationProperties.Name="{Binding CpuSpec}"/>
-                            <TextBlock FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0" Text="{Binding LiveCpuText}" AutomationProperties.Name="{Binding LiveCpuText}"/>
-                            <ctl:Sparkline Height="32" Points="{Binding LiveCpuPoints}" Stroke="{StaticResource Accent.Light}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,6,0" Padding="20,16">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Gpu}"/>
-                            <TextBlock Style="{StaticResource Muted}" Text="{Binding GpuSpec}" AutomationProperties.Name="{Binding GpuSpec}"/>
-                            <TextBlock FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0" Text="{Binding LiveGpuText}" AutomationProperties.Name="{Binding LiveGpuText}"/>
-                            <ctl:Sparkline Height="32" Points="{Binding LiveGpuPoints}" Stroke="{StaticResource Accent.Pink}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="2" Style="{StaticResource Card}" Margin="6,0,0,0" Padding="20,16">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Ram}"/>
-                            <TextBlock Style="{StaticResource Muted}" Text="{Binding RamSpec}" AutomationProperties.Name="{Binding RamSpec}"/>
-                            <TextBlock FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0" Text="{Binding LiveRamText}" AutomationProperties.Name="{Binding LiveRamText}"/>
-                            <ctl:Sparkline Height="32" Points="{Binding LiveRamPoints}" Stroke="{StaticResource Accent.Primary}"/>
-                        </StackPanel>
-                    </Border>
-                </Grid>
-                <!-- Live sensors (read-only, from Windows and the graphics drivers); a missing one says why. -->
-                <Grid Margin="0,0,0,12">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,6,0" Padding="20,16">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Temperature}"/>
-                            <ItemsControl ItemsSource="{Binding LiveTempLines}" IsTabStop="False" Margin="0,4,0,0">
-                                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,0" Padding="20,16">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Clocks}"/>
-                            <ItemsControl ItemsSource="{Binding LiveClockLines}" IsTabStop="False" Margin="0,4,0,0">
-                                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Border>
-                </Grid>
-                <!-- Displays: refresh rate. A new rate goes back on its own unless kept (a black screen can't be clicked). -->
-                <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16">
-                    <StackPanel>
-                        <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Display}"/>
-                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Text="{DynamicResource Overclock.Display.Intro}"/>
-                        <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="{DynamicResource Overclock.Display.None}"
-                                   Visibility="{Binding HasNoDisplays, Converter={StaticResource B2V}}"/>
-                        <ItemsControl ItemsSource="{Binding DisplayRows}" IsTabStop="False" Margin="0,4,0,0">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <DockPanel Margin="0,4,0,0">
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="{DynamicResource Overclock.Display.UseMax}" Command="{Binding UseMax}"
-                                                Visibility="{Binding CanRaise, Converter={StaticResource B2V}}" AutomationProperties.Name="{DynamicResource Overclock.Display.UseMax}" AutomationProperties.HelpText="{Binding Text}"/>
-                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <Border Margin="0,8,0,0" Padding="10,6" Background="{StaticResource WarnBackgroundBrush}" CornerRadius="6"
-                                Visibility="{Binding ShowDisplayKeep, Converter={StaticResource B2V}}">
-                            <DockPanel>
-                                <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Content="{DynamicResource Overclock.Display.Keep}" Command="{Binding KeepDisplay}"
-                                        AutomationProperties.Name="{DynamicResource Overclock.Display.Keep}"/>
-                                <TextBlock Style="{StaticResource WarnText}" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding DisplayKeepText}"/>
-                            </DockPanel>
-                        </Border>
-                    </StackPanel>
-                </Border>
+                <StackPanel Visibility="{Binding IsGpuTab, Converter={StaticResource B2V}}">
                 <!-- Graphics card -->
-                <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16">
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16" Visibility="{Binding ShowGpuHead, Converter={StaticResource B2V}}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding GpuTitle}"/>
                         <TextBlock Text="{Binding GpuStateText}"/>
@@ -161,11 +153,19 @@
                                     AutomationProperties.Name="{DynamicResource Overclock.StartAfterburner}"/>
                         </WrapPanel>
                         <StackPanel Style="{StaticResource WhenReady}" Margin="0,6,0,0">
-                            
                             <ComboBox Margin="0,0,0,8" HorizontalAlignment="Left" MinWidth="240" ItemsSource="{Binding GpuOptions}" SelectedItem="{Binding SelectedGpuOption}"
                                       AutomationProperties.Name="{DynamicResource Overclock.Section.Gpu}">
                                 <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>
                             </ComboBox>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                </StackPanel>
+                <StackPanel Visibility="{Binding IsLimit, Converter={StaticResource B2V}}">
+                <v:AnalysisPanel DataContext="{Binding Analysis}" Margin="0,0,0,12"/>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16">
+                    <StackPanel>
+                        <StackPanel Style="{StaticResource WhenReady}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
@@ -254,6 +254,225 @@
                         </StackPanel>
                     </StackPanel>
                 </Border>
+                </StackPanel>
+                <StackPanel Visibility="{Binding IsTune, Converter={StaticResource B2V}}">
+                    <!-- What the card is doing while its settings are moved. -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,12" Visibility="{Binding HasGpuLive, Converter={StaticResource B2V}}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0" Text="{DynamicResource GpuLive.Title}"/>
+                            <ItemsControl ItemsSource="{Binding GpuLive}" IsTabStop="False">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate><DataTemplate>
+                                    <StackPanel Margin="0,6,24,0" MinWidth="86">
+                                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Text="{Binding Name}"/>
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding Value}"/>
+                                    </StackPanel>
+                                </DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16" Visibility="{Binding HasTune, Converter={StaticResource B2V}}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,2" Text="{DynamicResource Tune.Section.Clocks}"/>
+                            <ItemsControl ItemsSource="{Binding TuneClocks}" ItemTemplate="{StaticResource TuneRow}" IsTabStop="False"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16" Visibility="{Binding HasTunePower, Converter={StaticResource B2V}}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,2" Text="{DynamicResource Tune.Section.Power}"/>
+                            <ItemsControl ItemsSource="{Binding TunePower}" ItemTemplate="{StaticResource TuneRow}" IsTabStop="False"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16" Visibility="{Binding HasLocks, Converter={StaticResource B2V}}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,2" Text="{DynamicResource Tune.Section.Locks}"/>
+                            <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Tune.Section.Locks.Info}"/>
+                            <ItemsControl ItemsSource="{Binding TuneLocks}" ItemTemplate="{StaticResource TuneRow}" IsTabStop="False"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16" Visibility="{Binding HasFan, Converter={StaticResource B2V}}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,2" Text="{DynamicResource Tune.Fan}"/>
+                            <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Tune.Fan.What}"/>
+                            <Expander Margin="0,4,0,0" Header="{DynamicResource Tune.More}" AutomationProperties.Name="{DynamicResource Tune.Fan}">
+                                <StackPanel Margin="26,2,0,4">
+                                    <TextBlock TextWrapping="Wrap" Text="{DynamicResource Tune.Fan.Effect}"/>
+                                    <TextBlock TextWrapping="Wrap" Margin="0,4,0,0"><Run FontWeight="SemiBold" Foreground="{StaticResource WarnBrush}" Text="{DynamicResource Tune.RiskLabel}"/><Run Text=": "/><Run Text="{DynamicResource Tune.Fan.Risk}"/></TextBlock>
+                                </StackPanel>
+                            </Expander>
+                            <WrapPanel Margin="0,10,0,0">
+                                <Button Style="{StaticResource OcTab}" Tag="{Binding IsFanAuto}" Command="{Binding FanAuto}" Content="{DynamicResource Fan.auto}"/>
+                                <Button Style="{StaticResource OcTab}" Tag="{Binding IsFanFixed}" Command="{Binding FanFixed}" Content="{DynamicResource Fan.fixed}"/>
+                                <Button Style="{StaticResource OcTab}" Tag="{Binding IsFanCurve}" Command="{Binding FanCurve}" Content="{DynamicResource Fan.curve}"/>
+                            </WrapPanel>
+                            <TextBlock Style="{StaticResource Muted}" Text="{Binding FanText}"/>
+                            <DockPanel Margin="0,8,0,0" Visibility="{Binding IsFanFixed, Converter={StaticResource B2V}}">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Content="{DynamicResource Fan.Set}" Command="{Binding FanFixed}" AutomationProperties.Name="{DynamicResource Fan.Set}"/>
+                                <TextBlock DockPanel.Dock="Right" Width="56" TextAlignment="Right" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding FanSpeedText}"/>
+                                <TextBlock DockPanel.Dock="Left" Margin="0,0,12,0" VerticalAlignment="Center" Text="{DynamicResource Fan.fixed}"/>
+                                <Slider Minimum="{Binding FanMin}" Maximum="{Binding FanMax}" SmallChange="1" LargeChange="5" IsMoveToPointEnabled="True" Value="{Binding FanSpeed}" AutomationProperties.Name="{DynamicResource Fan.fixed}"/>
+                            </DockPanel>
+                            <ctl:CurveEditor Height="220" Margin="0,10,0,0" Visibility="{Binding IsFanCurve, Converter={StaticResource B2V}}" Points="{Binding FanPoints}" Selected="{Binding SelectedFan}" Range="{Binding FanRange, Mode=OneWay}" StepX="10" StepY="20" NudgeX="1" NudgeY="1" UnitX="°C" UnitY="%"
+                                             Move="{Binding MoveFan}" AutomationProperties.Name="{DynamicResource Fan.curve}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16" Visibility="{Binding HasTune, Converter={StaticResource B2V}}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,2" Text="{DynamicResource Presets.Title}"/>
+                            <TextBlock Style="{StaticResource Muted}" Text="{DynamicResource Presets.Intro}"/>
+                            <DockPanel Margin="0,10,0,0" HorizontalAlignment="Left">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Content="{DynamicResource Presets.Save}" Command="{Binding SavePreset}" AutomationProperties.Name="{DynamicResource Presets.Save}"/>
+                                <TextBlock DockPanel.Dock="Left" Margin="0,0,10,0" VerticalAlignment="Center" Text="{DynamicResource Presets.Name}"/>
+                                <TextBox Width="220" MaxLength="40" Text="{Binding PresetName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{DynamicResource Presets.Name}"/>
+                            </DockPanel>
+                            <ItemsControl Margin="0,6,0,0" ItemsSource="{Binding Presets}" IsTabStop="False">
+                                <ItemsControl.ItemTemplate><DataTemplate>
+                                    <DockPanel Margin="0,6,0,0">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource DangerButton}" Margin="8,0,0,0" Content="{DynamicResource Presets.Delete}" Command="{Binding Delete}" AutomationProperties.Name="{DynamicResource Presets.Delete}" AutomationProperties.HelpText="{Binding Name}"/>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Margin="12,0,0,0" Content="{DynamicResource Presets.Apply}" Command="{Binding Apply}" AutomationProperties.Name="{DynamicResource Presets.Apply}" AutomationProperties.HelpText="{Binding Name}"/>
+                                        <StackPanel VerticalAlignment="Center"><TextBlock FontWeight="SemiBold" Text="{Binding Name}"/><TextBlock Style="{StaticResource Muted}" Text="{Binding Values}"/></StackPanel>
+                                    </DockPanel>
+                                </DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16" Visibility="{Binding HasMissing, Converter={StaticResource B2V}}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,2" Text="{DynamicResource Tune.Section.Missing}"/>
+                            <ItemsControl ItemsSource="{Binding TuneMissing}" IsTabStop="False">
+                                <ItemsControl.ItemTemplate><DataTemplate>
+                                    <StackPanel Margin="0,10,0,0">
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding Name}"/>
+                                        <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,0" Text="{Binding What}"/>
+                                        <TextBlock TextWrapping="Wrap" Margin="0,2,0,0" Text="{Binding Why}"/>
+                                    </StackPanel>
+                                </DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel Visibility="{Binding IsCurve, Converter={StaticResource B2V}}">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16" Visibility="{Binding HasCurve, Converter={StaticResource B2V}}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0,0,0,2" Text="{DynamicResource Tune.Curve}"/>
+                            <WrapPanel Margin="0,8,0,0">
+                                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Content="{DynamicResource Curve.Flatten}" Command="{Binding Flatten}" AutomationProperties.Name="{DynamicResource Curve.Flatten}"/>
+                                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Content="{DynamicResource Curve.Up}" Command="{Binding CurveUp}" AutomationProperties.Name="{DynamicResource Curve.Up}"/>
+                                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Content="{DynamicResource Curve.Down}" Command="{Binding CurveDown}" AutomationProperties.Name="{DynamicResource Curve.Down}"/>
+                                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Content="{DynamicResource Curve.AllUp}" Command="{Binding CurveAllUp}" AutomationProperties.Name="{DynamicResource Curve.AllUp}"/>
+                                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Content="{DynamicResource Curve.AllDown}" Command="{Binding CurveAllDown}" AutomationProperties.Name="{DynamicResource Curve.AllDown}"/>
+                                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Content="{DynamicResource Curve.Clear}" Command="{Binding ClearCurve}" AutomationProperties.Name="{DynamicResource Curve.Clear}"/>
+                            </WrapPanel>
+                            <ctl:CurveEditor x:Name="CurveBox" Height="300" Margin="0,4,0,0" Points="{Binding CurvePoints}" Factory="{Binding CurveFactory}" Selected="{Binding SelectedPoint}" Range="{Binding CurveRange}" Live="{Binding CurveLive}" StepX="25" StepY="100" NudgeY="15"
+                                             UnitX="mV" UnitY="MHz" Move="{Binding MoveCurve}" AutomationProperties.Name="{DynamicResource Tune.Curve}"/>
+                            <TextBlock Margin="0,8,0,0" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding PointText}" AutomationProperties.LiveSetting="Polite"/>
+                            <TextBlock Style="{StaticResource Muted}" Margin="0,2,0,0" FontSize="12" Text="{DynamicResource Curve.Legend}"/>
+                            <TextBlock Style="{StaticResource Muted}" FontSize="12" Text="{DynamicResource Curve.Keys}"/>
+                        </StackPanel>
+                    </Border>
+                    <!-- What the card is doing while its settings are moved. -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,12" Visibility="{Binding HasGpuLive, Converter={StaticResource B2V}}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0" Text="{DynamicResource GpuLive.Title}"/>
+                            <ItemsControl ItemsSource="{Binding GpuLive}" IsTabStop="False">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate><DataTemplate>
+                                    <StackPanel Margin="0,6,24,0" MinWidth="86">
+                                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Text="{Binding Name}"/>
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding Value}"/>
+                                    </StackPanel>
+                                </DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16">
+                        <StackPanel>
+                            <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Text="{DynamicResource Tune.Why.Curve}" Visibility="{Binding HasNoCurve, Converter={StaticResource B2V}}"/>
+                            <TextBlock TextWrapping="Wrap" Text="{DynamicResource Tune.Curve.What}"/>
+                            <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" Text="{DynamicResource Tune.Curve.Effect}"/>
+                            <TextBlock TextWrapping="Wrap" Margin="0,6,0,0"><Run FontWeight="SemiBold" Foreground="{StaticResource WarnBrush}" Text="{DynamicResource Tune.RiskLabel}"/><Run Text=": "/><Run Text="{DynamicResource Tune.Curve.Risk}"/></TextBlock>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel Visibility="{Binding IsLiveTab, Converter={StaticResource B2V}}">
+                <!-- Live panels: static specs plus measured CPU, GPU and available RAM. -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,6,0" Padding="20,16">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Cpu}"/>
+                            <TextBlock Style="{StaticResource Muted}" Text="{Binding CpuSpec}" AutomationProperties.Name="{Binding CpuSpec}"/>
+                            <TextBlock FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0" Text="{Binding LiveCpuText}" AutomationProperties.Name="{Binding LiveCpuText}"/>
+                            <ctl:Sparkline Height="32" Points="{Binding LiveCpuPoints}" Stroke="{StaticResource Accent.Light}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,6,0" Padding="20,16">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Gpu}"/>
+                            <TextBlock Style="{StaticResource Muted}" Text="{Binding GpuSpec}" AutomationProperties.Name="{Binding GpuSpec}"/>
+                            <TextBlock FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0" Text="{Binding LiveGpuText}" AutomationProperties.Name="{Binding LiveGpuText}"/>
+                            <ctl:Sparkline Height="32" Points="{Binding LiveGpuPoints}" Stroke="{StaticResource Accent.Pink}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Card}" Margin="6,0,0,0" Padding="20,16">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Ram}"/>
+                            <TextBlock Style="{StaticResource Muted}" Text="{Binding RamSpec}" AutomationProperties.Name="{Binding RamSpec}"/>
+                            <TextBlock FontSize="20" FontWeight="SemiBold" Margin="0,6,0,0" Text="{Binding LiveRamText}" AutomationProperties.Name="{Binding LiveRamText}"/>
+                            <ctl:Sparkline Height="32" Points="{Binding LiveRamPoints}" Stroke="{StaticResource Accent.Primary}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                <!-- Live sensors (read-only, from Windows and the graphics drivers); a missing one says why. -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,6,0" Padding="20,16">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Temperature}"/>
+                            <ItemsControl ItemsSource="{Binding LiveTempLines}" IsTabStop="False" Margin="0,4,0,0">
+                                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,0" Padding="20,16">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Clocks}"/>
+                            <ItemsControl ItemsSource="{Binding LiveClockLines}" IsTabStop="False" Margin="0,4,0,0">
+                                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                <!-- Displays: refresh rate. A new rate goes back on its own unless kept (a black screen can't be clicked). -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="{DynamicResource Overclock.Section.Display}"/>
+                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Text="{DynamicResource Overclock.Display.Intro}"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="{DynamicResource Overclock.Display.None}"
+                                   Visibility="{Binding HasNoDisplays, Converter={StaticResource B2V}}"/>
+                        <ItemsControl ItemsSource="{Binding DisplayRows}" IsTabStop="False" Margin="0,4,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,4,0,0">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="{DynamicResource Overclock.Display.UseMax}" Command="{Binding UseMax}"
+                                                Visibility="{Binding CanRaise, Converter={StaticResource B2V}}" AutomationProperties.Name="{DynamicResource Overclock.Display.UseMax}" AutomationProperties.HelpText="{Binding Text}"/>
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border Margin="0,8,0,0" Padding="10,6" Background="{StaticResource WarnBackgroundBrush}" CornerRadius="6"
+                                Visibility="{Binding ShowDisplayKeep, Converter={StaticResource B2V}}">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Content="{DynamicResource Overclock.Display.Keep}" Command="{Binding KeepDisplay}"
+                                        AutomationProperties.Name="{DynamicResource Overclock.Display.Keep}"/>
+                                <TextBlock Style="{StaticResource WarnText}" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding DisplayKeepText}"/>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+                </StackPanel>
+                <StackPanel Visibility="{Binding IsCpuRam, Converter={StaticResource B2V}}">
                 <!-- Processor -->
                 <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16">
                     <StackPanel>
@@ -294,6 +513,7 @@
                         <TextBlock Style="{StaticResource OptionalMuted}" Margin="0,4,0,0" Text="{Binding RamGuide}"/>
                     </StackPanel>
                 </Border>
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
     </DockPanel>

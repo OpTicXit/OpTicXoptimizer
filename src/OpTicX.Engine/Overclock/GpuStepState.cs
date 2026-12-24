@@ -21,6 +21,9 @@ namespace OpTicX.Engine.Overclock
     {
         public string GpuId { get; set; }
         public Dictionary<string, int> Originals { get; set; } = new Dictionary<string, int>();
+        /// <summary>The curve's offsets and the fan before the first change (null = the card has none; fan -1 = automatic). An empty curve = none in use.</summary>
+        public List<int> OriginalCurve { get; set; }
+        public int? OriginalFan { get; set; }
         public List<GpuStep> Steps { get; set; } = new List<GpuStep>();
         public bool CoreDone { get; set; }
         public bool MemoryDone { get; set; }

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using OpTicX.Engine.Backup;
+using OpTicX.Engine.Changes;
 using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.Engine.Hardware
@@ -48,6 +50,9 @@ namespace OpTicX.Engine.Hardware
         readonly IRadeonDriver driver;
         readonly string file;
         readonly Action<string> ensureDir;
+        /// <summary>Notes of what OpTicX left on; forgotten when Windows goes back to a restore point.</summary>
+        public KeptValues Kept { get; set; }
+        const string KeptKey = "radeon";
 
         public RadeonStore(IRadeonDriver driver, string file, Action<string> ensureDir = null) { this.driver = driver; this.file = file; this.ensureDir = ensureDir ?? (d => Directory.CreateDirectory(d)); }
 
@@ -62,6 +67,21 @@ namespace OpTicX.Engine.Hardware
             var saved = Load(); var s = driver.Read();
             Changed = saved.Count(x => s.Values.TryGetValue(x.Key, out var now) && now != x.Value.Applied);
             return s;
+        }
+
+        /// <summary>Puts back what a new driver undid. Returns how many settings.</summary>
+        public int Keep()
+        {
+            if (!Available) return 0;
+            var saved = Load();
+            if (saved.Count == 0) return 0;
+            var now = driver.Read().Values;
+            var lost = saved.Where(x => now.TryGetValue(x.Key, out var n) && n != x.Value.Applied).ToList();
+            if (lost.Count == 0) { if (Kept?.Get(Scope.Machine, KeptKey) == null) Kept?.Set(Scope.Machine, KeptKey, "on"); return 0; }
+            if (Kept?.Get(Scope.Machine, KeptKey) == null) return 0;
+            driver.Set(InOrder(lost.Select(x => new KeyValuePair<string, int>(x.Key, x.Value.Applied))));
+            var after = driver.Read().Values;
+            return lost.Count(x => after.TryGetValue(x.Key, out var n) && n == x.Value.Applied);
         }
 
         /// <summary>The settings this card has but did not take.</summary>
@@ -99,6 +119,7 @@ namespace OpTicX.Engine.Hardware
                 else next[n.Key] = new Saved { Before = Original(n.Key), Applied = n.Value };
             }
             Save(mode, next.Where(x => x.Value.Before != x.Value.Applied));
+            Kept?.Set(Scope.Machine, KeptKey, "on");
             return refused;
         }
 
@@ -116,7 +137,7 @@ namespace OpTicX.Engine.Hardware
             if (failed.Count > 0) throw new InvalidOperationException("the AMD driver did not take back: " + string.Join(", ", failed));
         }
 
-        public void Forget() { if (File.Exists(file)) File.Delete(file); Mode = null; Changed = 0; }
+        public void Forget() { if (File.Exists(file)) File.Delete(file); Mode = null; Changed = 0; Kept?.Remove(Scope.Machine, KeptKey); }
 
         public void ClearShaders() => driver.ClearShaders();
 

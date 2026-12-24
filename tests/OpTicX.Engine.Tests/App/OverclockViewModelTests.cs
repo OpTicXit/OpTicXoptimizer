@@ -12,6 +12,7 @@ using OpTicX.Engine.Changes;
 using OpTicX.Engine.Engine;
 using OpTicX.Engine.Overclock;
 using OpTicX.Engine.Overclock.Macm;
+using OpTicX.Engine.SystemAccess;
 using OpTicX.Engine.Tests.Fakes;
 using Xunit;
 
@@ -97,11 +98,156 @@ public class OverclockViewModelTests : IDisposable
             Macm = new MacmClient(() => denied ? throw new UnauthorizedAccessException("access denied") : (IMacmView)view, log.Add, _ => { }),
         };
         ctx.GpuStepper = new GpuStepper(ctx.Macm, events, Path.Combine(dir, "overclock-state.yml"), log.Add, () => DateTime.UtcNow, d => Directory.CreateDirectory(d));
+        ctx.GpuPresets = new GpuPresets(Path.Combine(dir, "presets.yml"), log.Add, null); ctx.GpuFan = new GpuFanCurve(ctx.Macm, _ => gpuTemp, Path.Combine(dir, "fan.txt"), log.Add, null);
+        ctx.GpuLocks = new GpuLocks(clocks, Path.Combine(dir, "locks.txt"), () => DateTime.UtcNow.AddHours(-1), log.Add, null);
         loc.Resource = k => k == "Overclock.YourPc" ? "PC: {0}" : k == "Overclock.Cores" ? "{0} cores" : k == "Overclock.Ram.Module" ? "{0} module {1}"
             : k == "Overclock.RestoreFailed" || k == "Overclock.RevertNotApplied" || k == "Overclock.CrashNotReverted" ? k + " {0}" : k;
         return new OverclockViewModel(ctx, runner, loc, confirmAnswer == null ? (Func<string, bool>)null : m => { asked++; return confirmAnswer.Value; },
             () => battery, urls.Add, started.Add, null, () => exe, live);
     }
+
+    class FakeClocks : IGpuClocks
+    {
+        public readonly List<string> Calls = new List<string>(); public string Error;
+        string Did(string s) { Calls.Add(s); return Error; }
+        public GpuClockRange Read(string id) => new GpuClockRange { CoreMin = 210, CoreMax = 2100, MemoryMax = 6000 };
+        public string LockCore(string id, int min, int max) => Did("core " + min + "-" + max);
+        public string FreeCore(string id) => Did("core free");
+        public string LockMemory(string id, int mhz) => Did("memory " + mhz);
+        public string FreeMemory(string id) => Did("memory free");
+        public string SetPower(string id, int w) => Did("power " + w);
+    }
+    readonly FakeClocks clocks = new FakeClocks();
+    TaskCompletionSource<int> window = new TaskCompletionSource<int>();
+    double? gpuTemp = 60;
+
+    OverclockViewModel TuneVm(bool? yes = true, bool takesCurve = true)
+    {
+        view = FakeMacmView.WithCurve(takesCurve);
+        var vm = Vm(DesktopK(), yes); vm.TuneWindow = () => window.Task; vm.Refresh.Execute(null);
+        return vm;
+    }
+    TuneRow Tune(OverclockViewModel vm, string id) => vm.TuneClocks.Concat(vm.TunePower).Concat(vm.TuneLocks).Single(r => r.Id == id);
+    MacmGpu Card() => new MacmClient(() => view, null, _ => { }).Read().Gpus[0];
+
+    [Fact]
+    public void Tune_ShowsWhatTheCardAllows_AndExplainsTheRest()
+    {
+        var vm = TuneVm();
+        Assert.Equal(new[] { "CoreBoost", "MemoryBoost", "CoreVoltage" }, vm.TuneClocks.Select(r => r.Id)); Assert.Equal(new[] { "PowerLimit", "ThermalLimit" }, vm.TunePower.Select(r => r.Id));
+        Assert.Equal(new[] { "LockMin", "LockMax", "LockMemory" }, vm.TuneLocks.Select(r => r.Id));
+        Assert.Equal(83, Tune(vm, "ThermalLimit").Max); // never above the factory value
+        Assert.Equal(4, vm.TuneMissing.Count); Assert.True(vm.HasCurve); Assert.True(vm.HasFan); Assert.False(vm.ApplyTune.CanExecute(null));
+        view = FakeMacmView.Valid(); view.SetEntry(0, 0, 0x800 | 0x1000); Wire(view); vm.Refresh.Execute(null); // a laptop: only core and memory
+        Assert.Equal(2, vm.TuneClocks.Count); Assert.Empty(vm.TunePower); Assert.False(vm.HasCurve); Assert.False(vm.HasFan);
+        Assert.Equal(new[] { "Tune.CoreVoltage", "Overclock.Control.PowerLimit", "Overclock.Control.ThermalLimit", "Tune.Fan", "Tune.Curve" }, vm.TuneMissing.Take(5).Select(m => m.Name));
+    }
+
+    [Fact]
+    public async Task Tune_Applied_GoesBackAlone_UnlessKept()
+    {
+        var vm = TuneVm(); Tune(vm, "CoreBoost").Value = 52; Assert.Equal(50, Tune(vm, "CoreBoost").Value);
+        Assert.Equal(0, Card().CoreBoost.Value); // nothing until Apply
+        vm.ApplyTune.Execute(null);
+        Assert.Equal(50000, Card().CoreBoost.Value); Assert.True(vm.IsTesting); Assert.False(vm.HasEdits); Assert.Equal(1, asked);
+        window.SetResult(0); await vm.TuneEnd; Assert.False(vm.IsTesting); Assert.Equal(0, Card().CoreBoost.Value); Assert.Equal("Tune.WentBack", vm.Summary);
+
+        window = new TaskCompletionSource<int>(); Tune(vm, "CoreBoost").Value = 30; vm.ApplyTune.Execute(null); vm.KeepTune.Execute(null);
+        window.SetResult(0); await vm.TuneEnd; Assert.Equal(30000, Card().CoreBoost.Value); Assert.False(vm.IsTesting);
+    }
+
+    [Fact]
+    public void Tune_LoweringNeedsNoTest_BatteryAndNoStopRaising()
+    {
+        var vm = TuneVm(); Tune(vm, "PowerLimit").Value = 80; vm.ApplyTune.Execute(null);
+        Assert.Equal(80, Card().PowerLimit.Value); Assert.False(vm.IsTesting); Assert.Equal(0, asked);
+        battery = true; Tune(vm, "CoreBoost").Value = 30; vm.ApplyTune.Execute(null); Assert.Equal(0, Card().CoreBoost.Value); Assert.Equal("Tune.Battery", vm.Summary); battery = false;
+        vm = TuneVm(false); Tune(vm, "CoreBoost").Value = 30; vm.ApplyTune.Execute(null); Assert.Equal(0, Card().CoreBoost.Value); Assert.True(vm.HasEdits);
+    }
+
+    [Fact]
+    public void Curve_Undervolt_IsWrittenAsOffsets_AndTakenOff()
+    {
+        var vm = TuneVm(); var i = 72; Assert.Equal(900, vm.CurvePoints[i].X); // 900 mV
+        vm.SelectedPoint = i; vm.CurveUp.Execute(null); vm.Flatten.Execute(null);
+        Assert.False(Tune(vm, "CoreBoost").IsEnabled); Assert.All(vm.CurvePoints.Skip(i), p => Assert.Equal(vm.CurvePoints[i].Y, p.Y));
+        vm.ApplyTune.Execute(null); vm.KeepTune.Execute(null);
+        var g = Card(); Assert.True(g.CurveOn); Assert.All(g.Curve.Skip(i), p => Assert.Equal(g.Curve[i].Khz, p.Khz)); Assert.True(g.Curve[126].OffsetKhz < 0);
+        Assert.False(vm.StepUp.CanExecute(null)); Assert.Equal("Overclock.Step.Curve", vm.StepText);
+        vm.ClearCurve.Execute(null); vm.ApplyTune.Execute(null);
+        g = Card(); Assert.False(g.CurveOn); Assert.All(g.Curve, p => Assert.Equal(0, p.OffsetKhz)); Assert.True(Tune(vm, "CoreBoost").IsEnabled);
+    }
+
+    [Fact]
+    public void Curve_NotTakenByTheCard_IsRemovedAndSaid()
+    {
+        var vm = TuneVm(takesCurve: false); vm.SelectedPoint = 60; vm.CurveUp.Execute(null); vm.CurveUp.Execute(null); vm.ApplyTune.Execute(null);
+        Assert.Equal("Overclock.Result.NotTaken", vm.Summary); Assert.False(Card().CurveOn); Assert.False(vm.IsTesting);
+    }
+
+    [Fact]
+    public void Curve_Edits_SurviveARefresh_AndAreDiscarded()
+    {
+        var vm = TuneVm(); vm.MoveCurve.Execute(new OpTicX.App.Controls.CurveMove { Index = 80, X = 0, Y = 2000 }); var y = vm.CurvePoints[80].Y;
+        vm.Refresh.Execute(null); Assert.Equal(y, vm.CurvePoints[80].Y); Assert.True(vm.HasEdits);
+        vm.DiscardTune.Execute(null); Assert.False(vm.HasEdits); Assert.NotEqual(y, vm.CurvePoints[80].Y);
+    }
+
+    [Fact]
+    public void Locks_AreSet_GoBack_AndAreFreedWithFactory()
+    {
+        var vm = TuneVm(); Tune(vm, "LockMax").Value = 1500; Assert.Equal(1500, Tune(vm, "LockMax").Value); vm.ApplyTune.Execute(null);
+        Assert.Equal(new[] { "core 210-1500" }, clocks.Calls); Assert.False(vm.IsTesting); Assert.Equal(1500, Tune(vm, "LockMax").Value);
+        Tune(vm, "LockMin").Value = 1800; Assert.Equal(1800, Tune(vm, "LockMax").Value); // the lowest pushes the highest
+        vm.RestoreFactory.Execute(null); Assert.Equal("core free", clocks.Calls.Last()); Assert.Equal(2100, Tune(vm, "LockMax").Now);
+        clocks.Error = "no"; Tune(vm, "LockMemory").IsOn = true; vm.ApplyTune.Execute(null); Assert.Equal("Tune.LockFailed", vm.Summary); Assert.False(Tune(vm, "LockMemory").Now > 0);
+    }
+
+    [Fact]
+    public void Fan_FixedCurveAndBackToTheCard()
+    {
+        var vm = TuneVm(); vm.FanSpeed = 70; vm.FanFixed.Execute(null); Assert.False(Card().FanAuto); Assert.Equal(70, Card().Fan.Value); Assert.True(vm.IsFanFixed);
+        vm.FanCurve.Execute(null); Assert.True(vm.IsFanCurve); Assert.Equal(45, Card().Fan.Value); // 60 °C
+        vm.MoveFan.Execute(new OpTicX.App.Controls.CurveMove { Index = 1, X = 90, Y = 80 }); Assert.Equal(74, vm.FanPoints[1].X); Assert.Equal(80, vm.FanPoints[2].Y);
+        vm.FanAuto.Execute(null); Assert.True(Card().FanAuto); Assert.True(vm.IsFanAuto);
+    }
+
+    [Fact]
+    public void Presets_SaveApplyDelete()
+    {
+        var vm = TuneVm(); Tune(vm, "MemoryBoost").Value = 100; vm.SelectedPoint = 72; vm.Flatten.Execute(null); vm.PresetName = "Quiet"; vm.SavePreset.Execute(null);
+        vm.DiscardTune.Execute(null); var p = Assert.Single(vm.Presets); Assert.Equal("Quiet", p.Name);
+        p.Apply.Execute(null); vm.KeepTune.Execute(null); Assert.Equal(100000, Card().MemoryBoost.Value); Assert.True(Card().CurveOn);
+        vm.Presets[0].Apply.Execute(null); Assert.Equal("Presets.Already", vm.Summary);
+        vm.Presets[0].Delete.Execute(null); Assert.Empty(vm.Presets);
+    }
+
+    [Fact]
+    public void Closing_PutsBackWhatWasBeingTried()
+    {
+        var vm = TuneVm(); Tune(vm, "CoreBoost").Value = 60; vm.ApplyTune.Execute(null); Assert.Equal(60000, Card().CoreBoost.Value);
+        vm.EndDisplayTest(); Assert.Equal(0, Card().CoreBoost.Value);
+    }
+
+    [Fact]
+    public void LivePoint_ComesFromTheCurve_WhenThereIsNoVoltage()
+    {
+        var c = new[] { new VfPoint { Uv = 700000, Khz = 1200000 }, new VfPoint { Uv = 800000, Khz = 1500000 }, new VfPoint { Uv = 900000, Khz = 1500000 } };
+        Assert.Equal(new System.Windows.Point(800, 1500), OverclockViewModel.OnCurve(c, 1500, null)); Assert.Equal(new System.Windows.Point(850, 1500), OverclockViewModel.OnCurve(c, 1500, 850)); Assert.Null(OverclockViewModel.OnCurve(c, 1600, null));
+    }
+
+    [Fact]
+    public void LiveReadings_AreNeverAnotherCards()
+    {
+        GpuSensors S(string n) => new GpuSensors { Name = n }; var two = new[] { S("AMD Radeon RX 7800 XT"), S("NVIDIA GeForce RTX 3050 Laptop GPU") };
+        Assert.Same(two[1], OverclockViewModel.SensorsOf(two, "VEN_10DE&DEV_25A2", "GPU 0")); Assert.Same(two[0], OverclockViewModel.SensorsOf(two, "VEN_1002&DEV_1", "GPU 0")); Assert.Null(OverclockViewModel.SensorsOf(two, "VEN_8086&DEV_1", "Intel UHD"));
+        var pair = new[] { S("NVIDIA GeForce RTX 3060"), S("NVIDIA GeForce RTX 4070") };
+        Assert.Same(pair[1], OverclockViewModel.SensorsOf(pair, "VEN_10DE&DEV_1", "NVIDIA GeForce RTX 4070")); Assert.Null(OverclockViewModel.SensorsOf(pair, "VEN_10DE&DEV_1", "GPU 0"));
+    }
+
+    [Theory]
+    [InlineData(0x1ul, "Idle")] [InlineData(0x4ul, "Power")] [InlineData(0x24ul, "Heat")] [InlineData(0ul, "None")] [InlineData(0x88ul, "Brake")]
+    public void HeldBy_SaysTheMostSerious(ulong bits, string why) => Assert.Equal(why, OverclockViewModel.HeldBy(bits));
 
     [Fact]
     public void EmptyStandby_SaysDone_OrWhyNot()

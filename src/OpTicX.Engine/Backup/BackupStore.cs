@@ -64,6 +64,24 @@ namespace OpTicX.Engine.Backup
             return true;
         });
 
+        /// <summary>Several at once, over what there was.</summary>
+        public void Set(Scope scope, IEnumerable<KeyValuePair<string, string>> values) => Locked(scope, path =>
+        {
+            var entries = Load(path);
+            foreach (var v in values) entries[v.Key] = v.Value;
+            Save(path, entries);
+            return true;
+        });
+
+        public void Clear(Scope scope) => Locked(scope, path =>
+        {
+            if (File.Exists(path)) Save(path, new Dictionary<string, string>(StringComparer.Ordinal));
+            return true;
+        });
+
+        /// <summary>For notes that can be made again; an original value is never thrown away like this.</summary>
+        public void Delete(Scope scope) => Locked(scope, path => { File.Delete(path); return true; });
+
         public IReadOnlyList<string> Keys(Scope scope, string prefix)
         {
             var result = new List<string>();

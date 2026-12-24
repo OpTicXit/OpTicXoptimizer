@@ -25,6 +25,8 @@ namespace OpTicX.App.Infrastructure
         public bool CloseToTray { get => Is("close-to-tray"); set => Put("close-to-tray", value); }
         /// <summary>On unless turned off.</summary>
         public bool RememberWindow { get => !Is("remember-window-off"); set { Put("remember-window-off", !value); if (!value) Put("window", null); } }
+        /// <summary>Puts back what Windows undoes; on unless turned off.</summary>
+        public bool KeepOptions { get => !Is("keep-off"); set => Put("keep-off", !value); }
         public bool SoftwareDrawing { get => Is("software-drawing"); set => Put("software-drawing", value); }
         /// <summary>"dark", "light", "neon" or "system" (follows Windows).</summary>
         public string Theme { get => values.TryGetValue("theme", out var v) && (v == "light" || v == "neon" || v == "system") ? v : "dark"; set => Put("theme", value == "dark" ? null : value); }

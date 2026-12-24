@@ -9,7 +9,7 @@ namespace OpTicX.Engine.Changes
     /// A Windows optional feature, turned off with DISM without /Remove: the files stay, so turning it back on needs no download.
     /// /English keeps the answer the same in every Windows language.
     /// </summary>
-    public class OptionalFeatureChange : IChange
+    public class OptionalFeatureChange : IChange, IRemoval
     {
         public static readonly Regex Name = new Regex(@"\A[A-Za-z0-9][A-Za-z0-9.\-]*\z");
         static readonly Regex State = new Regex(@"^\s*State\s*:\s*(.+?)\s*$", RegexOptions.Multiline);
@@ -27,6 +27,7 @@ namespace OpTicX.Engine.Changes
         public string Key => "optional-feature:" + _spec.Name;
         public Scope Scope => Scope.Machine;
         public string AppliedValue => _spec.Applied;
+        public bool DoneWhenMissing => _spec.Applied == "disabled";
         public string DefaultValue => _spec.Default;
 
         CommandResult Info() => _runner.Run("dism.exe", "/English /Online /Get-FeatureInfo /FeatureName:" + _spec.Name);

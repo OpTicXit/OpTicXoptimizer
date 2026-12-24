@@ -50,16 +50,17 @@ namespace OpTicX.Engine.Changes
         public IReadOnlyList<IChange> Create(TweakDefinition t)
         {
             var list = new List<IChange>();
+            var gone = new List<IChange>(); // optional parts this PC does not have
             // With a single core there is no other one to move to: the whole tweak is not compatible.
             if (t.Changes != null && t.Changes.Any(c => c.Device?.Applied == OtherCore) && _otherCore.Value == null) return list;
             foreach (var c in t.Changes ?? new List<ChangeSpec>())
             {
                 if (c.Registry != null) list.Add(new RegistryChange(c.Registry, _reg));
-                else if (c.Service != null) { var s = new ServiceChange(c.Service, _reg, (c.Service.TrustedInstaller && _trustedRunner != null) ? _trustedRunner : _runner); if (!c.Service.Optional || s.TargetExists()) list.Add(s); }
+                else if (c.Service != null) { var s = new ServiceChange(c.Service, _reg, (c.Service.TrustedInstaller && _trustedRunner != null) ? _trustedRunner : _runner); (!c.Service.Optional || s.TargetExists() ? list : gone).Add(s); }
                 else if (c.Task != null && c.Task.Path.EndsWith("*"))
                     foreach (var p in (_sched as ITaskNames)?.StartingWith(c.Task.Path.TrimEnd('*')) ?? new string[0])
                         list.Add(new TaskChange(new TaskSpec { Path = p, Applied = c.Task.Applied, Default = c.Task.Default }, _sched));
-                else if (c.Task != null) { if (!c.Task.Optional || _sched.IsEnabled(c.Task.Path) != null) list.Add(new TaskChange(c.Task, _sched)); }
+                else if (c.Task != null) (!c.Task.Optional || _sched.IsEnabled(c.Task.Path) != null ? list : gone).Add(new TaskChange(c.Task, _sched));
                 else if (c.Bcd != null) list.Add(new BcdChange(c.Bcd, _runner));
                 else if (c.PowerScheme != null) list.Add(new PowerSchemeChange(c.PowerScheme, _runner));
                 else if (c.PowerSetting != null) { var p = new PowerSettingChange(c.PowerSetting, _runner); if (!c.PowerSetting.Optional || p.Readable()) list.Add(p); }
@@ -81,7 +82,8 @@ namespace OpTicX.Engine.Changes
                 else if (c.Dns != null) list.AddRange(ExpandDns(c.Dns));
                 else throw new InvalidOperationException("ChangeSpec in tweak " + t.Id + " has no spec set");
             }
-            return list;
+            // None of its parts is here: they say so, instead of an option that looks made for another PC.
+            return list.Count > 0 ? list : gone;
         }
 
         const string EnumRoot = @"HKLM\SYSTEM\CurrentControlSet\Enum\";

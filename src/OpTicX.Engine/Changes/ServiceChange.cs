@@ -5,7 +5,7 @@ using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.Engine.Changes
 {
-    public class ServiceChange : IChange
+    public class ServiceChange : IChange, IRemoval
     {
         readonly ServiceSpec _spec;
         readonly IRegistry _reg;
@@ -19,6 +19,7 @@ namespace OpTicX.Engine.Changes
         public string Key { get { return "service:" + _spec.Name; } }
         public Scope Scope { get { return Scope.Machine; } }
         public string AppliedValue { get { return _spec.Applied; } }
+        public bool DoneWhenMissing => _spec.Applied == "disabled";
         public string DefaultValue { get { return _spec.Default; } }
         public bool TargetExists() { return _reg.GetValue(RegPath, "Start") != null; }
 

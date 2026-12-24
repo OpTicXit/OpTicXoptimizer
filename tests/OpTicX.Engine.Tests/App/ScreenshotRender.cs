@@ -218,7 +218,11 @@ public class ScreenshotRender
             vm.Navigate.Execute(Page.Latency); ((ToolPageViewModel)vm.CurrentContent).Actions[0].Command.Execute(null); Wait(900); Shot("latencia-medida");
             vm.Navigate.Execute(Page.Streaming); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 400) sv.ScrollToEnd();
             Wait(600); Shot("grabar-y-emitir-abajo");
-            vm.Navigate.Execute(Page.Overclock); Wait(900); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 400) sv.ScrollToVerticalOffset(350); Wait(500); Shot("overclock-grafica");
+            vm.Navigate.Execute(Page.Overclock); Wait(900); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 400) sv.ScrollToVerticalOffset(350); Wait(500); Shot("overclock-ajustar-2");
+            { var oc = (OverclockViewModel)vm.CurrentContent; void Down(double y) { foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToVerticalOffset(y); Wait(500); }
+              Down(1150); Shot("overclock-ajustar-3"); Down(1800); Shot("overclock-ajustar-4"); Down(99999); Shot("overclock-ajustar-fin");
+              for (var i = 0; i < 4; i++) liveTick?.Invoke(); Wait(500); oc.FanCurve.Execute(null); Wait(400); Down(1150); Shot("overclock-ventilador"); oc.FanAuto.Execute(null); Down(0); Shot("overclock-ajustar"); oc.Tab = "curve"; oc.SelectedPoint = 72; oc.CurveUp.Execute(null); oc.CurveUp.Execute(null); oc.CurveUp.Execute(null); oc.Flatten.Execute(null); Wait(700); Down(0); Shot("overclock-curva"); Down(99999); Shot("overclock-curva-abajo"); oc.ApplyTune.Execute(null); Wait(500); Down(0); sayYes = true; oc.ApplyTune.Execute(null); Wait(900); sayYes = false; Shot("overclock-mantener"); oc.DropTune.Execute(null); Wait(500);
+              oc.Tab = "limit"; Wait(600); Down(0); Shot("overclock-buscar"); Down(99999); Shot("overclock-buscar-abajo"); oc.Tab = "live"; Wait(600); Down(0); Shot("overclock-en-vivo"); oc.Tab = "cpu"; Wait(600); Down(0); Shot("overclock-cpu"); oc.Tab = "tune"; }
             vm.Navigate.Execute(Page.Catalog);
             vm.NetworkReader = new FakeNet();
             vm.Navigate.Execute(Page.Network); Wait(900); Shot("red");
@@ -297,6 +301,11 @@ public class ScreenshotRender
 
     class Calm : OpTicX.Engine.Overclock.IStabilityEvents { public bool CrashSince(System.DateTime utc) => false; }
 
+    class FakeClocks : OpTicX.Engine.SystemAccess.IGpuClocks
+    {
+        public OpTicX.Engine.SystemAccess.GpuClockRange Read(string id) => new OpTicX.Engine.SystemAccess.GpuClockRange { CoreMin = 210, CoreMax = 2100, MemoryMax = 6000 };
+        public string LockCore(string id, int min, int max) => null; public string FreeCore(string id) => null; public string LockMemory(string id, int mhz) => null; public string FreeMemory(string id) => null; public string SetPower(string id, int w) => null;
+    }
     static OpTicX.Engine.Tests.UsbPc UsbSample;
     static bool sayYes;
     class FakeApo : OpTicX.Engine.Hardware.IApoSource { public OpTicX.Engine.Hardware.ApoState Read() => new OpTicX.Engine.Hardware.ApoState { Framework = true, FastCores = 4 }; }
@@ -308,9 +317,11 @@ public class ScreenshotRender
         // The real texts over an engine that never touches the PC.
         c.Catalog = OpTicX.Engine.Catalog.CatalogLoader.LoadFromDirectory(Path.Combine(RepoRoot(), "catalog"));
         c.Engine = new OpTicX.Engine.Engine.TweakEngine(new OpTicX.Engine.Backup.BackupStore(Path.Combine(dir, "bm"), Path.Combine(dir, "bu")), t => new List<OpTicX.Engine.Changes.IChange> { new Still { Id = t.Id, On = t.Id.GetHashCode() % 3 == 0 } }, _ => true, _ => { });
-        var ab = OpTicX.Engine.Tests.Fakes.FakeMacmView.Valid(); ab.AfterWrite = (o, val) => { if (o == OpTicX.Engine.Overclock.Macm.MacmLayout.OffCommand) ab.SetHeader(o, 0); };
+        var ab = OpTicX.Engine.Tests.Fakes.FakeMacmView.WithCurve();
         c.Macm = new OpTicX.Engine.Overclock.Macm.MacmClient(() => ab, null, _ => { });
         c.GpuStepper = new OpTicX.Engine.Overclock.GpuStepper(c.Macm, new Calm(), Path.Combine(dir, "gpu-steps.yml"), null, () => System.DateTime.UtcNow, _ => { }) { Thermal = () => OpTicX.Engine.Analysis.ThermalState.Cold };
+        c.GpuPresets = new OpTicX.Engine.Overclock.GpuPresets(Path.Combine(dir, "gpu-presets.yml"), null, _ => { }); c.GpuFan = new OpTicX.Engine.Overclock.GpuFanCurve(c.Macm, _ => 62, Path.Combine(dir, "gpu-fan.txt"), null, _ => { });
+        c.GpuLocks = new OpTicX.Engine.Overclock.GpuLocks(new FakeClocks(), Path.Combine(dir, "gpu-locks.txt"), () => System.DateTime.UtcNow, null, _ => { });
         c.Gpus = () => new[] { new OpTicX.Engine.Hardware.GpuCard { Name = "NVIDIA GeForce RTX 4060 Laptop GPU", Vendor = "nvidia", Driver = "32.0.16.1714", MemoryBytes = 8L << 30 }, new OpTicX.Engine.Hardware.GpuCard { Name = "Intel(R) UHD Graphics", Vendor = "intel", Driver = "31.0.101.4502", Integrated = true } };
         var quiet = new Quiet(); var reg = new OpTicX.Engine.Tests.Fakes.FakeRegistry();
         c.Registry = c.Registry ?? reg; foreach (var g in new[] { "Counter-Strike 2\\cs2", "Fortnite\\FortniteClient" }) c.Registry.SetValue(OpTicX.Engine.Tools.GameGpu.Root, "D:\\Juegos\\" + g + ".exe", "GpuPreference=2;", Microsoft.Win32.RegistryValueKind.String);
@@ -373,7 +384,7 @@ public class ScreenshotRender
         {
             i++;
             var s = new OpTicX.Engine.SystemAccess.SensorSnapshot { CpuMhz = 3600 + 600 * System.Math.Sin(i / 7.0), CpuTempC = 55 + 12 * System.Math.Sin(i / 11.0) };
-            s.Gpus.Add(new OpTicX.Engine.SystemAccess.GpuSensors { Name = "NVIDIA GeForce RTX 4060", TempC = 62 + 8 * System.Math.Sin(i / 13.0), HotspotC = 74 + 8 * System.Math.Sin(i / 13.0),
+            s.Gpus.Add(new OpTicX.Engine.SystemAccess.GpuSensors { Name = "NVIDIA GeForce RTX 4060", HeldBackBy = 0x4, TempC = 62 + 8 * System.Math.Sin(i / 13.0), HotspotC = 74 + 8 * System.Math.Sin(i / 13.0),
                 CoreMhz = 2400 + 200 * System.Math.Sin(i / 5.0), MemMhz = 8500, PowerW = 95 + 25 * System.Math.Sin(i / 6.0), FanPercent = 45 + 10 * System.Math.Sin(i / 20.0),
                 LoadPercent = 70 + 25 * System.Math.Sin(i / 14.0), VramUsedBytes = 5L << 30, VramTotalBytes = 8L << 30 });
             s.Gpus.Add(new OpTicX.Engine.SystemAccess.GpuSensors { Name = "AMD Radeon Graphics", TempC = 48 + 4 * System.Math.Sin(i / 9.0) });

@@ -66,6 +66,7 @@ namespace OpTicX.App.ViewModels
             LoadErrors = errors;
             IsLoaded = errors.Count == 0;
             if (IsLoaded) EndLive(); // left over from a crash or a power cut
+            if (IsLoaded && Context.GpuFan != null) fanTimer = new System.Threading.Timer(_ => { try { Context.GpuFan.Tick(); } catch (Exception e) { Context.Log?.Invoke("error | fan curve | " + e.Message); } }, null, 5000, 3000);
             Navigate = new RelayCommand(p => CurrentPage = (Page)p, p => IsLoaded);
             Search = new RelayCommand(_ => { Catalog.Search = SearchText; Catalog.Filter = CatalogFilter.All; CurrentPage = Page.Catalog; }, _ => IsLoaded);
             OpenNotifications = new RelayCommand(_ =>
@@ -114,6 +115,13 @@ namespace OpTicX.App.ViewModels
             foreach (var r in catalog.Rows) if (read != null && read.TryGetValue(r.Tweak.Id ?? "", out var x)) r.Show(x); else r.Refresh();
             home?.Refresh(); RaiseStatus();
         }
+        /// <summary>Says how many options were put back when the app started. Nothing to say, no notice.</summary>
+        public void TellKept(OpTicX.Engine.Install.KeepResult r)
+        {
+            var n = r == null ? 0 : r.Back.Count + (r.Driver > 0 ? 1 : 0);
+            if (n > 0) Toast?.Invoke(string.Format(Localizer.Text(n == 1 ? "Keep.One" : "Keep.Many"), n));
+        }
+
         public bool IsBusy => runner.IsBusy;
         /// <summary>Before the app closes: waits for what is running, so no change is left half made.</summary>
         public System.Threading.Tasks.Task FinishAsync() { runner.Close(); return runner.IdleAsync(); }
@@ -307,10 +315,13 @@ namespace OpTicX.App.ViewModels
             catch { return 0; }
         }
 
+        // The user's fan curve is followed while the app is open, also in the tray.
+        System.Threading.Timer fanTimer;
         /// <summary>Live mode lasts as long as the app is open: nobody would watch for OBS closing afterwards.</summary>
         public void EndLive()
         {
             overclock?.EndDisplayTest();
+            if (fanTimer != null) { fanTimer.Dispose(); fanTimer = null; try { Context.GpuFan.Pause(); } catch (Exception e) { Context.Log?.Invoke("error | fan curve | " + e.Message); } }
             if (runner.IsBusy) return; // the next start puts it back
             try { Context?.Live?.End(); } catch (Exception e) { Context.Log?.Invoke("error | live | " + e.Message); }
         }
@@ -458,7 +469,8 @@ namespace OpTicX.App.ViewModels
         readonly Dictionary<Page, object> tools = new Dictionary<Page, object>();
         HomeToolsViewModel homeTools;
         HomeToolsViewModel HomeTools => homeTools ?? (homeTools = new HomeToolsViewModel(Localizer, confirm, s => Context?.Log?.Invoke(s),
-            new OpTicX.Engine.Tools.WindowsProcessList(), new OpTicX.Engine.Tools.WindowsStartupItems()));
+            new OpTicX.Engine.Tools.WindowsProcessList(), new OpTicX.Engine.Tools.WindowsStartupItems())
+            { StartupChanged = (name, on) => Context?.Engine?.Accept(OpTicX.Engine.Changes.Scope.User, "startup-item:" + name, on ? "on" : "off") });
 
         // Pages built once each; null = not one of these.
         object Tool(Page p)
@@ -538,7 +550,7 @@ namespace OpTicX.App.ViewModels
             : currentPage == Page.Catalog && IsLoaded ? Catalog
             : currentPage == Page.Home && IsLoaded ? home ?? (home = new HomeViewModel(Catalog.Rows, Context.ProfileFile, Localizer, () => Navigate.Execute(Page.Profiles), OpenReview,
                     live ?? (live = liveFactory()), Context.Activity, Context.Hardware, WindowsName, userName)
-                    { Tools = HomeTools, Facts = HomeFacts, Open = p => Navigate.Execute(p), Options = Settings.Options })
+                    { Tools = HomeTools, Facts = HomeFacts, Open = p => { Navigate.Execute(p); if (p == Page.Overclock && overclock != null) overclock.Tab = "cpu"; }, Options = Settings.Options })
             : currentPage == Page.Profiles && IsLoaded ? profiles ?? (profiles = new ProfilesViewModel(Catalog.Rows, Context, runner, Localizer, WindowsName))
             : currentPage == Page.Network && IsLoaded ? network ?? (network = new NetworkViewModel(Catalog.Rows, Localizer, NetworkReader, Pinger,
                     Context.Commands, t => Toast?.Invoke(t)))

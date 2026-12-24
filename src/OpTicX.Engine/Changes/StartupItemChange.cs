@@ -6,8 +6,8 @@ using OpTicX.Engine.Tools;
 namespace OpTicX.Engine.Changes
 {
     /// Turns a program that starts with Windows off or on with the same flag Task Manager writes; the program
-    /// and its Run entry stay, so turning it back on restores it exactly. Absent from the startup list = not offered.
-    public class StartupItemChange : IChange
+    /// and its Run entry stay, so turning it back on restores it exactly. Absent from the startup list = already off.
+    public class StartupItemChange : IChange, IRemoval
     {
         readonly StartupItemSpec _spec;
         readonly IStartupItems _items;
@@ -17,6 +17,8 @@ namespace OpTicX.Engine.Changes
         public string Key => "startup-item:" + _spec.Name;
         public Scope Scope => Scope.User;
         public string AppliedValue => _spec.Applied;
+        // Without a list to look in, nothing is known.
+        public bool DoneWhenMissing => _items != null && _spec.Applied == "off";
         public string DefaultValue => _spec.Default;
 
         StartupItem Find() => _items?.List().FirstOrDefault(i => string.Equals(i.Name, _spec.Name, StringComparison.OrdinalIgnoreCase));

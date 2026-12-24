@@ -89,7 +89,7 @@ namespace OpTicX.App.ViewModels
         public bool IsDebloat => page == Page.Debloat;
         IEnumerable<TweakRowViewModel> CopilotUsable => copilot.Where(r => r.Status != RowStatus.NotCompatible && r.HasSwitch);
         public bool CopilotLeft => CopilotUsable.Any(r => r.Status != RowStatus.Applied);
-        public bool CopilotUndo => CopilotUsable.Any(r => r.IsOn);
+        public bool CopilotUndo => CopilotUsable.Any(r => r.IsOn && !r.Gone);
         public string CopilotState => string.Format(loc.Text("Copilot.Count"), CopilotUsable.Count(r => r.Status == RowStatus.Applied), CopilotUsable.Count());
         public string CopilotParts => string.Join(" · ", CopilotUsable.Select(r => r.Name));
         void RaiseCopilot() { foreach (var n in new[] { nameof(CopilotLeft), nameof(CopilotUndo), nameof(CopilotState), nameof(CopilotParts) }) Raise(n); }
@@ -97,7 +97,7 @@ namespace OpTicX.App.ViewModels
         public async Task CopilotAsync(bool remove)
         {
             if (runner.IsBusy) { Message = loc.Text("Tool.Busy"); return; }
-            var todo = CopilotUsable.Where(r => remove ? r.Status != RowStatus.Applied : r.IsOn).ToList();
+            var todo = CopilotUsable.Where(r => remove ? r.Status != RowStatus.Applied : r.IsOn && !r.Gone).ToList();
             if (todo.Count == 0 || confirm == null || !confirm(string.Format(loc.Text(remove ? "Copilot.Confirm" : "Copilot.UndoConfirm"), string.Join("\n", todo.Select(r => "• " + r.Name))))) return;
             var failed = new List<string>(); var read = new Dictionary<TweakRowViewModel, TweakReading>();
             await runner.RunAsync(() =>

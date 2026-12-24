@@ -31,6 +31,8 @@ namespace OpTicX.App.ViewModels
         readonly Action<string> log;
         readonly IProcessList processes;
         readonly IStartupItems startup;
+        /// <summary>Name of the program and whether it now starts with Windows.</summary>
+        public Action<string, bool> StartupChanged { get; set; }
         string procText = "", startupText = "";
         bool busy;
         IReadOnlyList<ProcessRow> processRows = new ProcessRow[0];
@@ -108,6 +110,7 @@ namespace OpTicX.App.ViewModels
             try
             {
                 startup.SetEnabled(row.Item, on);
+                StartupChanged?.Invoke(row.Item.Name, on);
                 log?.Invoke("startup | " + row.Where + " | " + row.Name + " | " + (on ? "on" : "off"));
                 row.Show(on);
                 StartupText = loc.Text("Home.Startup.Info");

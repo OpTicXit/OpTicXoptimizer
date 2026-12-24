@@ -37,8 +37,8 @@ namespace OpTicX.App.Profiles
         public static bool IsCustomized(IEnumerable<TweakRowViewModel> rows, string profile) =>
             rows.Where(IsCompatibleToggle).Any(r => InProfile(r, profile)
                 ? !r.Tweak.OptIn && r.Status != RowStatus.Applied
-                : r.Status == RowStatus.Applied || r.Status == RowStatus.Partial);
-    
+                : !r.Gone && (r.Status == RowStatus.Applied || r.Status == RowStatus.Partial));
+
         // The one selection both the review and the preview use, so they cannot drift.
         public static ProfilePreview Plan(IEnumerable<TweakRowViewModel> rows, CliContext ctx, string profile)
         {
@@ -46,7 +46,7 @@ namespace OpTicX.App.Profiles
             var members = new HashSet<TweakRowViewModel>(Members(all, profile));
             // Only what OpTicX saved an original for is reverted; an unreadable tweak is left out.
             bool Saved(TweakRowViewModel r) { try { return ctx.Engine.HasOriginals(r.Tweak); } catch { return false; } }
-            bool AppliedNonMember(TweakRowViewModel r) => r.Tweak.Type == "toggle" && !members.Contains(r) && (r.Status == RowStatus.Applied || r.Status == RowStatus.Partial);
+            bool AppliedNonMember(TweakRowViewModel r) => r.Tweak.Type == "toggle" && !r.Gone && !members.Contains(r) && (r.Status == RowStatus.Applied || r.Status == RowStatus.Partial);
             return new ProfilePreview
             {
                 ToApply = members.Where(r => r.Status != RowStatus.Applied).ToList(),

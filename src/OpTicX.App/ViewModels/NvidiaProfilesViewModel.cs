@@ -17,6 +17,9 @@ namespace OpTicX.App.ViewModels
         string series = NvidiaProfiles.Series[0], mode = "performance", found = "";
         NvidiaCard card, mine;
         IReadOnlyList<string> refused = new string[0];
+        class Found { public string Path; public NvidiaCard Card; public string Mode; }
+        IReadOnlyList<Found> files = new Found[0];
+        Found inDriver; // a profile the driver has although OpTicX did not put it there
 
         /// <summary>folder: where the files are saved.</summary>
         public NvidiaProfilesViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm, Action<string> open, string folder)
@@ -42,12 +45,51 @@ namespace OpTicX.App.ViewModels
             found = gpu?.Name ?? ""; mine = NvidiaProfiles.Find(gpu?.Name, ctx.System?.IsLaptop ?? false);
             Store?.Read();
             var last = NvidiaProfiles.Cards.FirstOrDefault(c => c.Id == Store?.CardId);
+            files = FindFiles(); inDriver = null;
+            if (last == null && Store?.Available == true)
+            {
+                var mineToo = mine == null ? new Found[0] : NvidiaProfiles.Modes.Select(m => new Found { Card = mine, Mode = m });
+                inDriver = files.Concat(mineToo).FirstOrDefault(f => Store.Has(f.Card, f.Mode));
+                if (inDriver != null) { last = inDriver.Card; mode = inDriver.Mode; }
+            }
             card = last ?? mine ?? card; series = card.Series;
-            if (last != null && NvidiaProfiles.Modes.Contains(Store.Mode)) mode = Store.Mode;
+            if (last != null && Store?.Mode != null && NvidiaProfiles.Modes.Contains(Store.Mode)) mode = Store.Mode;
         }, () => Raise(nameof(Actions)));
 
         string Name(NvidiaCard c) => c.Model + (c.Laptop ? " " + T("Nip.Laptop") : "");
-        string FileName => "OpTicX " + Name(card) + " - " + T("Nip.Mode." + mode) + ".nip";
+        string FileName => NameOf(card, mode);
+        string NameOf(NvidiaCard c, string m) => "OpTicX " + Name(c) + " - " + T("Nip.Mode." + m) + ".nip";
+
+        /// <summary>The OpTicX profiles in the folder, told by what they hold: the name changes with the language. Cards that share the settings are told by the name.</summary>
+        IReadOnlyList<Found> FindFiles()
+        {
+            var l = new List<Found>();
+            try
+            {
+                if (!Directory.Exists(folder)) return l;
+                var all = NvidiaProfiles.Cards.SelectMany(c => NvidiaProfiles.Modes.Select(m => new Found { Card = c, Mode = m })).ToList();
+                var byContent = all.ToLookup(f => Signature(NvidiaProfiles.Settings(f.Card, f.Mode).Select(s => new KeyValuePair<string, string>(OpTicX.Engine.Changes.NvidiaSettingChange.Ids[s.Key].ToString(), s.Value.ToString()))));
+                foreach (var path in Directory.GetFiles(folder, "*.nip").OrderBy(p => p, StringComparer.CurrentCultureIgnoreCase).Take(50))
+                {
+                    var name = Path.GetFileName(path);
+                    Found f = null;
+                    try
+                    {
+                        var same = byContent[Signature(System.Xml.Linq.XDocument.Load(path).Descendants("ProfileSetting").Select(s => new KeyValuePair<string, string>((string)s.Element("SettingID"), (string)s.Element("SettingValue"))))].ToList();
+                        f = same.FirstOrDefault(x => NameOf(x.Card, x.Mode) == name) ?? same.FirstOrDefault(x => x.Card == mine && name.Contains(x.Card.Model + " "))
+                            ?? same.OrderByDescending(x => x.Card.Model.Length).FirstOrDefault(x => name.Contains(x.Card.Model + " ")) ?? same.FirstOrDefault(x => x.Card == mine) ?? same.FirstOrDefault();
+                    }
+                    catch (System.Xml.XmlException) { continue; }
+                    f = f ?? all.FirstOrDefault(x => NameOf(x.Card, x.Mode) == name); // saved by an earlier version, with other settings
+                    if (f != null) l.Add(new Found { Path = path, Card = f.Card, Mode = f.Mode });
+                }
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { ctx.Log?.Invoke("error | nip | " + e.Message); }
+            return l;
+        }
+        static string Signature(IEnumerable<KeyValuePair<string, string>> s) => string.Join(";", s.OrderBy(x => x.Key, StringComparer.Ordinal).Select(x => x.Key + "=" + x.Value));
+
+        bool InUse(NvidiaCard c, string m) => Applied ? Store.CardId == c.Id && Store.Mode == m : inDriver != null && inDriver.Card == c && inDriver.Mode == m;
 
         protected override IEnumerable<ToolRow> Build()
         {
@@ -55,16 +97,28 @@ namespace OpTicX.App.ViewModels
             yield return new ToolRow
             {
                 Id = "mine", Title = mine != null ? Name(mine) : found.Length > 0 ? found : T("Nip.NoCard"),
-                Note = mine != null ? T("Nip.Mine") : T("Nip.Unlisted"),
-                State = !Applied ? T("Nip.None") : T(Store.Changed > 0 ? "Nip.Changed" : "Nip.Using", using_ == null ? "" : Name(using_), T("Nip.Mode." + Store.Mode)),
-                StateKind = !Applied ? ToolState.None : Store.Changed > 0 ? ToolState.Warn : ToolState.Good,
+                Note = (mine != null ? T("Nip.Mine") : T("Nip.Unlisted")) + (Applied && Store.Yours > 0 ? "\n" + T(Store.Yours == 1 ? "Nip.YoursOne" : "Nip.Yours", Store.Yours) : ""),
+                State = !Applied ? inDriver == null ? T("Nip.None") : T("Nip.Using", Name(inDriver.Card), T("Nip.Mode." + inDriver.Mode)) : T(Store.Changed > 0 ? "Nip.Changed" : "Nip.Using", using_ == null ? "" : Name(using_), T("Nip.Mode." + Store.Mode)),
+                StateKind = !Applied ? inDriver == null ? ToolState.None : ToolState.Good : Store.Changed > 0 ? ToolState.Warn : ToolState.Good,
                 Warning = refused.Count > 0 ? T("Nip.Refused", refused.Count) : "",
             };
+            if (files.Count > 0) yield return new ToolRow { IsHeader = true, Title = T("Nip.Files") };
+            foreach (var f in files)
+            {
+                var on = InUse(f.Card, f.Mode);
+                yield return new ToolRow
+                {
+                    Id = "file:" + Path.GetFileName(f.Path), Title = Path.GetFileNameWithoutExtension(f.Path), Note = T("Nip.Mode." + f.Mode + ".Note"),
+                    State = T(on ? "Nip.FileOn" : "Nip.FileHere"), StateKind = on ? ToolState.Good : ToolState.None,
+                    Warning = mine != null && f.Card != mine ? T("Nip.NotMine", Name(mine)) : "",
+                    Actions = on ? new ToolAction[0] : new[] { Act("Nip.ApplyThis", () => { card = f.Card; series = card.Series; mode = f.Mode; refused = new string[0]; Render(); Apply(); }) },
+                };
+            }
             yield return new ToolRow { IsHeader = true, Title = T("Nip.Choose") };
             yield return Choice("series", NvidiaProfiles.Series.Select(s => new ToolOption { Id = s, Label = T("Nip.Series." + (s == "mx" ? "mx" : int.Parse(s) >= 20 && s.Length == 2 ? "rtx" : "gtx"), s) }), series, v => { series = v; card = mine?.Series == v ? mine : First(v); });
             yield return Choice("card", NvidiaProfiles.Cards.Where(c => c.Series == series).Select(c => new ToolOption { Id = c.Id, Label = Name(c) }), card.Id, v => card = NvidiaProfiles.Cards.Single(c => c.Id == v),
                 mine != null && card != mine ? T("Nip.NotMine", Name(mine)) : "");
-            yield return Choice("mode", NvidiaProfiles.Modes.Select(m => new ToolOption { Id = m, Label = T("Nip.Mode." + m) }), mode, v => mode = v, "", T("Nip.Mode." + mode + ".Note"));
+            yield return Choice("mode", NvidiaProfiles.Modes.Select(m => new ToolOption { Id = m, Label = T("Nip.Mode." + m) + (InUse(card, m) ? " · " + T("Nip.FileOn") : files.Any(f => f.Card == card && f.Mode == m) ? " · " + T("Nip.FileHere") : "") }), mode, v => mode = v, "", T("Nip.Mode." + mode + ".Note"));
             yield return new ToolRow { IsHeader = true, Title = T("Nip.What") };
             yield return new ToolRow { Id = "what", Title = FileName, Note = string.Join("\n", Lines(card, mode).Select(k => "• " + T("Nip.L." + k))), Warning = mode == "performance" && card.Laptop ? T("Nip.Heat") : "" };
         }
@@ -99,7 +153,7 @@ namespace OpTicX.App.ViewModels
 
         string SaveFile() { Directory.CreateDirectory(folder); var f = Path.Combine(folder, FileName); File.WriteAllBytes(f, NvidiaProfiles.Nip(card, mode)); return f; }
 
-        void SaveOnly() => Run(T("Tool.Loading"), () => SaveFile(), () => Message = T("Nip.Saved", Path.Combine(folder, FileName)));
+        void SaveOnly() => Run(T("Tool.Loading"), () => { SaveFile(); files = FindFiles(); }, () => Message = T("Nip.Saved", Path.Combine(folder, FileName)));
 
         void OpenFolder()
         {
@@ -114,7 +168,7 @@ namespace OpTicX.App.ViewModels
             Run(T("Tool.Working"), () =>
             {
                 var ok = false;
-                try { SaveFile(); refused = Store.Apply(card, mode); ok = true; }
+                try { SaveFile(); files = FindFiles(); refused = Store.Apply(card, mode); inDriver = null; ok = true; }
                 finally { ctx.Activity?.Append(ActivityKind.Apply, "NVIDIA " + card.Model, ok, mode); }
             }, () => { Message = T("Nip.Done", Path.Combine(folder, FileName)); Raise(nameof(Actions)); changed?.Invoke(); });
         }

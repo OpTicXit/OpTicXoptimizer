@@ -567,9 +567,10 @@ public class MainWindowSmokeTests : System.IDisposable
             Assert.Contains("Buscar actualizaciones", Descend<OpTicX.App.Controls.PendingCard>(w).Select(c => c.Title));
             // Overclock: header, spec from the fake hardware, live value or dash, pending temperature card.
             vm.Navigate.Execute(Page.Overclock);
+            foreach (var tab in new[] { "curve", "limit", "cpu", "tune", "live" }) { ((OverclockViewModel)vm.CurrentContent).Tab = tab; Pump(); }
             texts = PumpUntil(w, "Fake CPU 9000");
             Assert.Contains("Control avanzado de hardware", texts);
-            Assert.Contains(texts, t => t.StartsWith("Consulta las capacidades"));
+            Assert.Contains(texts, t => t.StartsWith("Ajusta la gráfica a mano"));
             Assert.Contains(texts, t => t.StartsWith("Fake CPU 9000"));
             Assert.Contains(texts, t => t == "—" || t.EndsWith(" %"));
             Assert.Contains("Temperatura", texts); // live sensor card title (no longer a pending placeholder)
