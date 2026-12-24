@@ -12,6 +12,11 @@
             <Setter Property="Margin" Value="0,16,0,8"/>
         </Style>
         <!-- A palette: a band with its colours, its name, and a tick on the one in use. -->
+        <!-- Why the switches below cannot be used. -->
+        <Style x:Key="NoMotionNote" TargetType="Border">
+            <Setter Property="Margin" Value="0,16,0,0"/><Setter Property="Padding" Value="12,8"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Background" Value="{StaticResource AccentBackgroundBrush}"/>
+            <Style.Triggers><DataTrigger Binding="{Binding CanMove}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+        </Style>
         <Style x:Key="PaletteTile" TargetType="RadioButton">
             <Setter Property="Width" Value="154"/>
             <Setter Property="Margin" Value="0,0,10,10"/>
@@ -101,8 +106,9 @@
                             <TextBlock Text="{DynamicResource Settings.Christmas.Info}" Style="{StaticResource Caption}" Margin="0,2,0,0"/>
                         </StackPanel>
                     </DockPanel>
+                    <Border Style="{StaticResource NoMotionNote}"><TextBlock Text="{DynamicResource Settings.NoMotion}" Style="{StaticResource Caption}"/></Border>
                     <DockPanel Margin="0,16,0,0">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="16,0,0,0" IsChecked="{Binding Rainbow}"
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="16,0,0,0" IsChecked="{Binding Rainbow}" IsEnabled="{Binding CanMove}"
                                   AutomationProperties.Name="{DynamicResource Settings.Rainbow}"/>
                         <StackPanel>
                             <TextBlock Text="{DynamicResource Settings.Rainbow}" TextWrapping="Wrap"/>
@@ -110,7 +116,7 @@
                         </StackPanel>
                     </DockPanel>
                     <DockPanel Margin="0,16,0,0">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="16,0,0,0" IsChecked="{Binding Animations}"
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="16,0,0,0" IsChecked="{Binding Animations}" IsEnabled="{Binding CanMove}"
                                   AutomationProperties.Name="{DynamicResource Settings.Animations}" AutomationProperties.HelpText="{DynamicResource Settings.Animations.Info}"/>
                         <StackPanel>
                             <TextBlock Text="{DynamicResource Settings.Animations}" TextWrapping="Wrap"/>

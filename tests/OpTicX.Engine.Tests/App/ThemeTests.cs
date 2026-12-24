@@ -222,9 +222,15 @@ public class ThemeTests
     public void EveryPalette_IsComplete_AndReads(string look, string file) => Sta.Run(() =>
     {
         var plain = Sta.Load(file); var seen = new System.Collections.Generic.HashSet<Color>();
-        foreach (var id in System.Linq.Enumerable.Concat(OpTicX.App.Infrastructure.Palettes.Ids, new[] { "christmas" }))
+        foreach (var id in OpTicX.App.Infrastructure.Palettes.Ids)
         {
             var d = OpTicX.App.Infrastructure.Palettes.Load(look, id);
+            // Dressed for Christmas it keeps every colour: only the bars and, on dark, the edge of the cards change.
+            var x = OpTicX.App.Infrastructure.Palettes.Load(look, id, true); Assert.Equal(d.Count, x.Count);
+            foreach (var k in d.Keys) if (d[k] is SolidColorBrush own) Assert.Equal(own.Color, ((SolidColorBrush)x[k]).Color);
+            Assert.Equal(id == "original" && look != "dark" ? ((GradientBrush)plain["Card.Border"]).GradientStops.Count : 3, ((GradientBrush)x["Card.Border"]).GradientStops.Count);
+            var candy = OpTicX.App.Infrastructure.Palettes.CandyColors(look, d);
+            Assert.True(OpTicX.App.Infrastructure.Palettes.Contrast(candy[0], candy[1]) >= 1.9, look + " " + id + " stripes " + OpTicX.App.Infrastructure.Palettes.Contrast(candy[0], candy[1]).ToString("0.0"));
             Assert.Equal(plain.Count, d.Count);
             foreach (var k in plain.Keys) Assert.True(d[k] != null && plain[k].GetType() == d[k].GetType(), id + " " + k);
             Color C(string k) => ((SolidColorBrush)d[k]).Color;
@@ -274,7 +280,7 @@ public class ThemeTests
     [Fact]
     public void TheCandyStripes_Move() => Sta.Run(() =>
     {
-        var b = OpTicX.App.Controls.Rainbow.Candy(OpTicX.App.Infrastructure.Palettes.CandyColors("dark"), out var clock); OpTicX.App.Controls.Rainbow.Slide(b, clock);
+        var b = OpTicX.App.Controls.Rainbow.Candy(OpTicX.App.Infrastructure.Palettes.CandyColors("dark", Sta.Load("Theme/Colors.xaml")), out var clock); OpTicX.App.Controls.Rainbow.Slide(b, clock);
         var x = new System.Windows.Controls.Border { Background = b }; Assert.False(b.IsFrozen);
         var f = new System.Windows.Threading.DispatcherFrame(); var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) }; t.Tick += (o, e) => { t.Stop(); f.Continue = false; }; t.Start();
         var w = new Window { Content = x, Width = 200, Height = 100, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = 0 }; w.Show();
@@ -296,10 +302,32 @@ public class ThemeTests
             double At() => ((TranslateTransform)((UIElement)snow.Children[2]).RenderTransform).Y;
             void Raise(string which) => typeof(Window).GetMethod(which, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(w, new object[] { EventArgs.Empty });
             w.Show(); Wait(800); // the first drawing settles
-            var a = At(); Wait(300); Assert.Equal(a, At()); // opened behind
-            Raise("OnActivated"); Wait(400); Assert.True(At() > a);
-            Raise("OnDeactivated"); Wait(100); a = At(); Wait(300); Assert.Equal(a, At());
+            var a = At(); Wait(300); Assert.InRange(At() - a, -1.5, 1.5); // opened behind; moving it would do some 10; the clock itself settles by less than 1
+            Raise("OnActivated"); for (var i = 0; i < 40 && At() <= a + 1; i++) Wait(100); Assert.True(At() > a + 1);
+            Raise("OnDeactivated"); Wait(100); a = At(); Wait(300); Assert.InRange(At() - a, -1.5, 1.5);
             w.Close();
+        }
+        finally { OpTicX.App.Controls.Festive.On = false; }
+    });
+
+    // The ornaments take the colours of the look and palette in use; the tree stays green.
+    [Fact]
+    public void TheOrnaments_FollowTheColours() => Sta.Run(() =>
+    {
+        try
+        {
+            OpTicX.App.Controls.Festive.On = true; var hats = new System.Collections.Generic.HashSet<Color>();
+            foreach (var (look, id) in new[] { ("dark", "original"), ("light", "ocean"), ("neon", "gold"), ("dark", "christmas") })
+            {
+                var res = new ResourceDictionary(); res.MergedDictionaries.Add(OpTicX.App.Infrastructure.Palettes.Load(look, id, true)); res.MergedDictionaries.Add(Sta.Load("Theme/Festive.xaml"));
+                OpTicX.App.Controls.Festive.Wear(res, look);
+                Color[] Inks(string key) { var all = new System.Collections.Generic.List<Color>(); void Go(Drawing x) { if (x is DrawingGroup g) foreach (var c in g.Children) Go(c); else if (x is GeometryDrawing s && s.Brush is SolidColorBrush b) all.Add(b.Color); } Go(((DrawingImage)res[key]).Drawing); return all.ToArray(); }
+                Assert.True(res["Festive.Hat"] is DrawingImage h && h.IsFrozen); // the intro shows it from its own thread
+                Assert.True(hats.Add(Inks("Festive.Hat")[1]), id);
+                var second = ((SolidColorBrush)res["Accent.Indigo"]).Color;
+                Assert.Contains(Color.FromArgb(0x24, second.R, second.G, second.B), Inks("Festive.Land"));
+                Assert.Contains(Color.FromRgb(0x1C, 0x7A, 0x4C), Inks("Festive.Scene")); Assert.Contains(((Color[])res["Rainbow.Colors"])[0], Inks("Festive.Scene"));
+            }
         }
         finally { OpTicX.App.Controls.Festive.On = false; }
     });

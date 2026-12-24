@@ -60,8 +60,8 @@ namespace OpTicX.App
             // With --software the copy that lost the graphics card may still be closing: not a second window.
             if (!first && !software) { if (!e.Args.Contains(StartupTask.HiddenArg)) showMe.Set(); Shutdown(); return; }
             options = new AppOptions(AppOptions.DefaultFile);
+            Draw(software || options.SoftwareDrawing); // first: without the graphics card nothing is set in motion
             ApplyTheme(options, true);
-            Draw(software || options.SoftwareDrawing);
             var hidden = e.Args.Contains(StartupTask.HiddenArg);
             // First sign-in after an OpTicX ISO install: the welcome comes first, with the profile picked in the edition list. Nothing applies from here.
             var picked = !hidden && e.Args.Contains(IsoProfile.FirstBootArg) ? IsoProfile.Take(IsoProfile.DefaultFile) : null;
@@ -283,23 +283,23 @@ namespace OpTicX.App
         void ApplyTheme(AppOptions o, bool first = false)
         {
             var look = Palettes.Look(o.Theme);
-            var palette = o.Christmas ? Palettes.Christmas : o.Palette;
             Controls.Festive.On = o.Christmas;
             var theme = Resources.MergedDictionaries.FirstOrDefault(d => d.Source != null && d.Source.OriginalString.EndsWith("Theme/Theme.xaml", StringComparison.OrdinalIgnoreCase));
             if (theme != null)
             {
                 var fresh = first ? theme : new ResourceDictionary { Source = new Uri("/OpTicXoptimizer;component/Theme/Theme.xaml", UriKind.Relative) };
-                if (look != "dark" || palette != Palettes.Original) UsePalette(fresh, () => Palettes.Load(look, palette));
+                if (look != "dark" || o.Palette != Palettes.Original || o.Christmas) UsePalette(fresh, () => Palettes.Load(look, o.Palette, o.Christmas));
                 Resources.Remove("Accent.Cool"); // the rainbow of the look before
                 Resources.MergedDictionaries[Resources.MergedDictionaries.IndexOf(theme)] = fresh;
             }
+            Controls.Festive.Wear(Resources, look);
             Controls.Sparkline.ThemeChanged();
             Controls.Motion.AppEnabled = o.Animations;
             Controls.ToastHost.Muted = !o.Toasts;
             // Windows' own "animation effects" switch off (or OpTicX's) means no moving rainbow either.
             if (!o.Rainbow || !Controls.Motion.Enabled || Controls.Motion.Light || !(TryFindResource("Rainbow.Colors") is System.Windows.Media.Color[] colors)) { Controls.Rainbow.FollowFocus(this, null); return; }
             System.Windows.Media.Animation.AnimationClock clock;
-            if (o.Christmas) { var candy = Controls.Rainbow.Candy(Palettes.CandyColors(look), out clock); Controls.Rainbow.Slide(candy, clock); Resources["Accent.Cool"] = candy; }
+            if (o.Christmas) { var candy = Controls.Rainbow.Candy(Palettes.CandyColors(look, Resources), out clock); Controls.Rainbow.Slide(candy, clock); Resources["Accent.Cool"] = candy; }
             else Resources["Accent.Cool"] = Controls.Rainbow.Create(colors, out clock);
             Controls.Rainbow.FollowFocus(this, clock);
         }

@@ -37,6 +37,7 @@
             <DoubleAnimation Storyboard.TargetName="LetterX" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.95" Duration="0:0:0.05"/>
             <DoubleAnimation Storyboard.TargetName="LetterX" Storyboard.TargetProperty="StrokeDashOffset" From="40" To="0" BeginTime="0:0:0.95" Duration="0:0:0.45" EasingFunction="{StaticResource Out}"/>
             <DoubleAnimation Storyboard.TargetName="Track" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.5" Duration="0:0:0.4" EasingFunction="{StaticResource Out}"/>
+            <DoubleAnimation Storyboard.TargetName="Hat" Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.7" Duration="0:0:0.25"/>
         </Storyboard>
         <!-- Moves until the intro closes, so a slow start never looks like a hang. As many frames as the rest: at half of them it looked like a stutter. -->
         <Storyboard x:Key="Spin">
@@ -103,8 +104,7 @@
                             <Path Fill="#26000000" Data="M3.5,50 L46.5,50 L25,71.5 Z"/>
                         </Canvas>
                     </Canvas>
-                    <Image Source="{StaticResource Festive.Hat}" Canvas.Left="28" Canvas.Top="-34" Width="88" Opacity="0" Visibility="{x:Static ctl:Festive.Shown}" IsHitTestVisible="False"><Image.RenderTransform><RotateTransform Angle="10" CenterX="44" CenterY="32"/></Image.RenderTransform>
-                        <Image.Triggers><EventTrigger RoutedEvent="Loaded"><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" BeginTime="0:0:0.7" Duration="0:0:0.25"/></Storyboard></BeginStoryboard></EventTrigger></Image.Triggers></Image>
+                    <Image x:Name="Hat" Source="{StaticResource Festive.Hat}" Canvas.Left="28" Canvas.Top="-34" Width="88" Opacity="0" Visibility="{x:Static ctl:Festive.Shown}" IsHitTestVisible="False"><Image.RenderTransform><RotateTransform Angle="10" CenterX="44" CenterY="32"/></Image.RenderTransform></Image>
                     <!-- The dash is longer than any letter: sliding it draws the stroke. -->
                     <Path x:Name="Letters" Canvas.Left="140" Canvas.Top="5" Data="{StaticResource Brand.Letters}" Stroke="#EAF0FF" StrokeThickness="10" StrokeDashArray="40 40" StrokeDashCap="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Opacity="0"/>
                     <Path x:Name="LetterX" Canvas.Left="140" Canvas.Top="5" Data="{StaticResource Brand.LetterX}" Stroke="{StaticResource Brand.LogoGradient}" StrokeThickness="10" StrokeDashArray="40 40" StrokeDashCap="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0"/>

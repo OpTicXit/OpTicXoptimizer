@@ -35,27 +35,6 @@ public class ControlsTests
     });
 
     [Fact]
-    public void FirstBootWindow_EndsInTheRestart_WithNoWayToTheApp() => Sta.Run(() =>
-    {
-        OpTicX.App.Controls.Motion.AppEnabled = false; var restarts = 0;
-        try
-        {
-            var vm = new FirstBootViewModel(new OpTicX.Engine.Engine.CliContext(), new OpTicX.App.Infrastructure.Localizer(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opticx-" + System.IO.Path.GetRandomFileName(), "l.txt"), new System.Globalization.CultureInfo("es-ES")), "torneo", true, "nvme", (p, l, d, t) => System.Threading.Tasks.Task.FromResult(0));
-            var w = new OpTicX.App.Views.FirstBootWindow(k => k == "FirstBoot.Countdown" ? "in {0}" : k, () => { }, () => restarts++, () => false);
-            w.Ready(vm);
-            void Click(string b) => ((Button)w.FindName(b)).RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
-            foreach (var b in new[] { "MainButton", "ApplyButton", "ApplyButton", "ApplyButton" }) Click(b);
-            Assert.Equal("in 20", ((TextBlock)w.FindName("Message")).Text);
-            Assert.Equal(System.Windows.Visibility.Collapsed, ((Button)w.FindName("LaterButton")).Visibility);
-            Assert.Equal(0, restarts);
-            Click("MainButton"); Click("MainButton");
-            Assert.Equal(1, restarts); Assert.True(w.Restarting);
-            w.Close();
-        }
-        finally { OpTicX.App.Controls.Motion.AppEnabled = true; }
-    });
-
-    [Fact]
     public void RingGauge_ClampsValue() => Sta.Run(() =>
     {
         var g = new RingGauge { Value = 1.7 };

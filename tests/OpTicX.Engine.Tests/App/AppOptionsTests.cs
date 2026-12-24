@@ -98,17 +98,29 @@ public class AppOptionsTests : IDisposable
     }
 
     [Fact]
-    public void ChoosingAPalette_TakesChristmasOff_AndTheSwitchBringsThePaletteBack()
+    public void Christmas_GoesOverAnyLookAndPalette()
     {
         var vm = Vm(null); vm.Options.Today = new DateTime(2026, 12, 23);
         var looks = 0; vm.LookChanged = () => looks++;
         string On() => string.Join(",", System.Linq.Enumerable.Select(System.Linq.Enumerable.Where(vm.Palettes, p => p.IsSelected), p => p.Id));
-        Assert.Equal(20, vm.Palettes.Count); Assert.True(vm.Christmas); Assert.Equal("", On());
+        Assert.Equal(21, vm.Palettes.Count); Assert.True(vm.Christmas); Assert.Equal("original", On());
         PaletteChoice P(string id) => System.Linq.Enumerable.Single(vm.Palettes, p => p.Id == id);
-        P("ocean").IsSelected = true; Assert.False(vm.Christmas); Assert.Equal("ocean", On()); Assert.Equal(1, looks);
+        P("ocean").IsSelected = true; Assert.True(vm.Christmas); Assert.Equal("ocean", On()); Assert.Equal(1, looks);
         P("ocean").IsSelected = true; P("red").IsSelected = false; Assert.Equal(1, looks); // nothing new, nothing redrawn
-        vm.Christmas = true; Assert.Equal("", On()); vm.Christmas = false; Assert.Equal("ocean", On());
-        vm.ThemeLight = true; Assert.Equal("ocean", On()); // the palette stays over another look
-        Assert.NotEqual(P("ocean").Sample.ToString(), null); Assert.Equal(4, looks);
+        vm.ThemeNeon = true; Assert.True(vm.Christmas); Assert.Equal("ocean", On());
+        vm.Christmas = false; Assert.Equal("ocean", On()); Assert.True(vm.ThemeNeon); vm.Christmas = true; Assert.Equal("ocean", On());
+        P("christmas").IsSelected = true; vm.Christmas = false; Assert.Equal("christmas", On()); Assert.Equal(6, looks); // its colours can be worn all year
+    }
+
+    [Fact]
+    public void WithoutAcceleration_TheMotionSwitchesAreOff_AndComeBackAsTheyWere()
+    {
+        var vm = Vm(null); var looks = 0; vm.LookChanged = () => looks++; vm.Rainbow = false; looks = 0;
+        var raised = new System.Collections.Generic.List<string>(); vm.PropertyChanged += (s, e) => raised.Add(e.PropertyName);
+        vm.SoftwareDrawing = true;
+        Assert.False(vm.CanMove || vm.Animations || vm.Rainbow); Assert.Equal(1, looks); // a new window: what moved in the old one goes with it
+        Assert.Contains("CanMove", raised); Assert.Contains("Animations", raised); Assert.Contains("Rainbow", raised);
+        Assert.True(vm.Options.Animations);
+        vm.SoftwareDrawing = false; Assert.True(vm.CanMove && vm.Animations); Assert.False(vm.Rainbow); Assert.Equal(2, looks);
     }
 }

@@ -192,7 +192,7 @@
         <!-- Ambient light behind everything; cards are translucent over it. -->
         <Border Grid.ColumnSpan="2" Background="{StaticResource Ambient.Violet}" IsHitTestVisible="False"/>
         <Border Grid.ColumnSpan="2" Background="{StaticResource Ambient.Cyan}" IsHitTestVisible="False"/>
-        <Border Grid.ColumnSpan="2" Background="{StaticResource Ambient.Dots}" IsHitTestVisible="False"/>
+        <Border Grid.ColumnSpan="2" Background="{StaticResource Ambient.Dots}" Visibility="{x:Static ctl:Motion.Texture}" IsHitTestVisible="False"/>
         <!-- Christmas: hills and snow behind the menu and the page. -->
         <Image Grid.ColumnSpan="2" Source="{DynamicResource Festive.Land}" Height="240" Stretch="UniformToFill" VerticalAlignment="Bottom" Visibility="{x:Static ctl:Festive.Shown}" IsHitTestVisible="False"/>
         <ctl:Snowfall Grid.ColumnSpan="2"/>

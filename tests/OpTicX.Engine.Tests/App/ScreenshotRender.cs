@@ -98,10 +98,10 @@ public class ScreenshotRender
             System.Diagnostics.PresentationTraceSources.DataBindingSource.Listeners.Add(new BrokenBindings { Found = broken });
             app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Theme.xaml"));
             var themeDict = app.Resources.MergedDictionaries[app.Resources.MergedDictionaries.Count - 1];
-            var look = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_THEME") ?? "dark"; var palette = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_PALETTE") ?? "original"; // any palette, or "christmas"
-            OpTicX.App.Controls.Festive.On = palette == "christmas";
-            OpTicX.App.App.UsePalette(themeDict, () => Palettes.Load(look, palette));
-            app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Festive.xaml"));
+            var look = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_THEME") ?? "dark"; var palette = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_PALETTE") ?? "original"; var festive = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_FESTIVE") == "1"; // any palette, dressed for Christmas or not
+            OpTicX.App.Controls.Festive.On = festive;
+            OpTicX.App.App.UsePalette(themeDict, () => Palettes.Load(look, palette, festive));
+            app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Festive.xaml")); OpTicX.App.Controls.Festive.Wear(app.Resources, look);
             if (System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_RAINBOW") == "1") app.Resources["Accent.Cool"] = OpTicX.App.Controls.Rainbow.Create((System.Windows.Media.Color[])app.TryFindResource("Rainbow.Colors"), out _);
             app.Resources.MergedDictionaries.Add(Sta.Load("Theme/Brand.xaml"));
             app.Resources.MergedDictionaries.Add(Sta.Load("Strings/Strings." + lang + ".xaml"));
@@ -112,8 +112,10 @@ public class ScreenshotRender
             var counters = new OpTicX.Engine.Tests.Fakes.FakeCounters(); var sensors = new FakeSensors(); System.Action liveTick = null;
             var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); FakeTools(c, dir); c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, true, new System.Collections.Generic.List<string> { "nvidia" }); c.WindowsSize = new OpTicX.Engine.Tools.WindowsSize(new Quiet(), () => false, () => 50L << 30); if (en) c.Services = new FakeServices { En = true }; c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30) { Revision = 4000, CpuName = "12th Gen Intel(R) Core(TM) i5-12450H", HybridCpu = true }; c.Firmware = new FakeFirmware(); c.BiosContent = OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(RepoRoot(), "catalog-notes", "bios.yml")); return c; }, loc,
                 confirm: _ => sayYes, liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(counters, () => new List<OpTicX.Engine.SystemAccess.DriveUsage> { new OpTicX.Engine.SystemAccess.DriveUsage { Name = "C:\\", TotalBytes = 100L << 30, FreeBytes = 40L << 30 } }, (_, a) => { liveTick = a; return new MemoryStream(); }, sensors), userName: en ? "User" : "Usuario");
-            vm.Settings.Options.Theme = look; vm.Settings.Options.Christmas = palette == "christmas"; if (palette != "christmas") vm.Settings.Options.Palette = palette;
+            vm.Settings.Options.Theme = look; vm.Settings.Options.Christmas = festive; vm.Settings.Options.Palette = palette;
             vm.Settings.UserFolder = @"C:\Users\Usuario\AppData\Local\OpTicXoptimizer"; // neutral, never the real user path
+            var bySoftware = System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_SOFTWARE") == "1" || System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_PART") == "cost"; vm.Settings.Options.SoftwareDrawing = bySoftware;
+            if (bySoftware) System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly; // as the app does: before the window
             var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0 };
             w.Show(); Wait(300);
             if (vm.Guide.IsOpen) { vm.Guide.Next.Execute(null); vm.Guide.Next.Execute(null); Wait(900); w.Width = 1366; w.Height = 768; w.UpdateLayout(); Wait(400);
@@ -160,6 +162,22 @@ public class ScreenshotRender
                 ask.WindowStartupLocation = System.Windows.WindowStartupLocation.Manual; ask.Left = -20000; ask.Top = 0; ask.ShowActivated = false; ask.Show(); Wait(500); Save(ask, "dialogo");
                 vm.Navigate.Execute(Page.Settings); Wait(900); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToVerticalOffset(300); Shot("ajustes-paletas");
                 typeof(NewsViewModel).GetProperty("IsOpen").SetValue(vm.News, true); Wait(700); Shot("novedades");
+            }
+            // What the window costs when the processor draws it: standing still in front, and while a page scrolls.
+            if (System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_PART") == "cost")
+            {
+                vm.Navigate.Execute(Page.Settings); w.Width = 1366; w.Height = 768; w.UpdateLayout(); Wait(1500);
+                typeof(System.Windows.Window).GetMethod("OnActivated", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(w, new object[] { System.EventArgs.Empty });
+                var me = System.Diagnostics.Process.GetCurrentProcess();
+                double Cores(System.Action during) { me.Refresh(); var cpu = me.TotalProcessorTime; var t = System.Diagnostics.Stopwatch.StartNew(); during(); me.Refresh(); return (me.TotalProcessorTime - cpu).TotalMilliseconds / t.Elapsed.TotalMilliseconds * 100; }
+                Wait(1000);
+                var still = Cores(() => Wait(5000));
+                // A frame is timed until it is really drawn: CompleteRender waits for WPF's own drawing thread.
+                var list = Descend<System.Windows.Controls.ScrollViewer>(w).First(v => v.ActualWidth > 700); var mc = typeof(System.Windows.Media.Visual).Assembly.GetType("System.Windows.Media.MediaContext"); var bf = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+                var media = mc.GetMethod("From", bf).Invoke(null, new object[] { w.Dispatcher }); var complete = mc.GetMethod("CompleteRender", bf); var ms = new List<double>();
+                for (var i = 0; i < 40; i++) { var t = System.Diagnostics.Stopwatch.StartNew(); list.ScrollToVerticalOffset(i * 20); w.UpdateLayout(); w.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Loaded); complete.Invoke(media, null); if (i > 4) ms.Add(t.Elapsed.TotalMilliseconds); Wait(1); }
+                ms.Sort();
+                File.WriteAllText(Path.Combine(outDir, "coste.txt"), look + " " + palette + (festive ? " con Navidad" : "") + ": quieto " + still.ToString("0.0") + " % de un nucleo; al desplazar " + ms[ms.Count / 2].ToString("0") + " ms por cuadro");
             }
             void Shot(string name)
             {

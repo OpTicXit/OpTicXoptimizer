@@ -45,13 +45,15 @@
     <sys:String x:Key="Palette.aurora">Aurore</sys:String>
     <sys:String x:Key="Palette.copper">Cuivre</sys:String>
     <sys:String x:Key="Palette.graphite">Graphite</sys:String>
+    <sys:String x:Key="Palette.christmas">Noël</sys:String>
     <sys:String x:Key="Settings.Christmas">Thème de Noël</sys:String>
-    <sys:String x:Key="Settings.Christmas.Info">Neige, guirlandes, bonnet sur le logo et couleurs de Noël dans tout le programme. Il s'active tout seul du 1er décembre au 6 janvier, et vous pouvez l'enlever ou le remettre ici quand vous voulez. Choisir une palette l'enlève.</sys:String>
+    <sys:String x:Key="Settings.Christmas.Info">Neige, guirlandes, bonnet sur le logo et dessins de Noël dans tout le programme, aux couleurs de l'aspect et de la palette choisis. Pour le rouge et vert classiques, prenez la palette Noël. Il s'active tout seul du 1er décembre au 6 janvier, et vous pouvez l'enlever ou le remettre ici quand vous voulez.</sys:String>
     <sys:String x:Key="Home.Festive">Joyeuses fêtes !</sys:String>
     <sys:String x:Key="Settings.Rainbow">Arc-en-ciel animé</sys:String>
     <sys:String x:Key="Settings.Rainbow.Info">Les couleurs glissent sur la barre du menu actif et sur les barres de progression. Il s'arrête dès qu'OpTicX n'est pas au premier plan, par exemple pendant que vous jouez : il ne coûte rien en jeu. Sur les PC avec peu de mémoire ou sans pilote graphique, il reste immobile. Avec une palette, il prend ses couleurs.</sys:String>
     <sys:String x:Key="Settings.Animations">Animations</sys:String>
     <sys:String x:Key="Settings.Animations.Info">Transitions et effets de mouvement d'OpTicX. Si Windows a désactivé les animations, elles le sont ici aussi.</sys:String>
+    <sys:String x:Key="Settings.NoMotion">L'accélération matérielle est désactivée, donc rien ne bouge. L'arc-en-ciel et les animations reviennent quand vous la réactivez, plus bas sur cette page.</sys:String>
     <sys:String x:Key="Settings.Toasts">Notifications</sys:String>
     <sys:String x:Key="Settings.Toasts.Info">Messages courts dans le coin quand quelque chose est appliqué, annulé ou terminé. Désactivées, les erreurs restent affichées.</sys:String>
     <sys:String x:Key="A11y.Sparkline">{0} valeurs ; dernière {1}, entre {2} et {3}</sys:String>
@@ -1075,10 +1077,10 @@
     <sys:String x:Key="News.Open">Voir sur GitHub</sys:String>
     <sys:String x:Key="News.Never">Ne plus afficher</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.17</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Thème de Noël|Neige, guirlandes et couleurs de Noël dans tout le programme. Il s'affiche tout seul jusqu'au 6 janvier ; désactivez-le dans les Paramètres, sous Apparence.
-new|20 palettes de couleurs|Choisissez la couleur d'OpTicX dans les Paramètres, sous Apparence. Elles fonctionnent avec les aspects sombre, clair et néon.
-improved|Un catalogue plus aéré|Les options ont plus d'espace et « Plus d'informations » s'ouvre dans un panneau sur le côté.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.18</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Noël à vos couleurs|Le thème de Noël s'adapte à l'aspect sombre, clair ou néon et à la palette choisie. Changer de couleur ne l'enlève plus.
+new|Palette Noël|Le rouge et vert est désormais une palette de plus, la 21e. Elle est dans les Paramètres, sous Apparence.
+improved|Fluide sans accélération matérielle|La désactiver arrête toutes les animations : OpTicX ne saccade plus.</sys:String>
     <sys:String x:Key="News.Tag.new">NOUVEAU</sys:String>
     <sys:String x:Key="News.Tag.improved">AMÉLIORÉ</sys:String>
     <sys:String x:Key="News.Tag.hardware">MATÉRIEL</sys:String>
@@ -1847,7 +1849,7 @@ improved|Un catalogue plus aéré|Les options ont plus d'espace et « Plus d'inf
     <sys:String x:Key="Settings.RememberWindow.Info">La prochaine fois, il s'ouvre à la taille et à l'endroit où vous l'avez laissé.</sys:String>
     <sys:String x:Key="Settings.Acceleration">Accélération matérielle</sys:String>
     <sys:String x:Key="Settings.SoftwareDrawing">La désactiver dans OpTicX</sys:String>
-    <sys:String x:Key="Settings.SoftwareDrawing.Info">OpTicX dessine avec le processeur et laisse la carte graphique libre pour le jeu. En contrepartie, les animations peuvent être moins fluides et il utilise un peu plus de processeur quand sa fenêtre est ouverte. Il occupe aussi beaucoup moins de mémoire.</sys:String>
+    <sys:String x:Key="Settings.SoftwareDrawing.Info">OpTicX dessine avec le processeur et laisse la carte graphique libre pour le jeu. Toutes les animations disparaissent pour qu'il reste fluide, et reviennent quand vous désactivez cette option. Il occupe aussi beaucoup moins de mémoire, mais utilise un peu plus de processeur quand sa fenêtre est ouverte.</sys:String>
     <sys:String x:Key="Settings.Acceleration.Windows">Celle de Windows (planification GPU à accélération matérielle) et celle de Discord se changent dans la page Graphismes.</sys:String>
     <sys:String x:Key="Settings.Acceleration.Go">Aller à Graphismes</sys:String>
     <sys:String x:Key="Tray.Open">Ouvrir OpTicX</sys:String>

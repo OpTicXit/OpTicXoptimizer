@@ -14,6 +14,45 @@ namespace OpTicX.App.Controls
     {
         public static volatile bool On; // the intro asks from its own thread
         public static Visibility Shown => On ? Visibility.Visible : Visibility.Collapsed;
+
+        /// <summary>The bulbs, their wire and the snow, in the colours of the look in use.</summary>
+        internal static Color[] Lights = { Color.FromRgb(0xFF, 0x4B, 0x55), Color.FromRgb(0xFF, 0xCB, 0x47), Color.FromRgb(0x3E, 0xDC, 0x8B), Color.FromRgb(0x5A, 0xB8, 0xFF), Color.FromRgb(0xFF, 0x9A, 0x3D) };
+        internal static Color Wire = Color.FromRgb(0x2F, 0x6B, 0x4C), Snow = Colors.White;
+        /// <summary>The hat for the intro, which lives on its own thread; null = as drawn.</summary>
+        internal static ImageSource Hat;
+
+        static uint Rgb(Color c) => (uint)(c.R << 16 | c.G << 8 | c.B);
+
+        /// <summary>
+        /// The drawings of Theme/Festive.xaml in the colours the app wears: hat, scarf and one present take the lead, the other present and the
+        /// far pines its companion, the baubles the bulbs' own. Call it once the theme is in <paramref name="app"/> and before making a window.
+        /// </summary>
+        public static void Wear(ResourceDictionary app, string look)
+        {
+            Color C(string key) => ((SolidColorBrush)app[key]).Color;
+            Color lead = Infrastructure.Palettes.OnWhite(C("Accent.Primary")), mate = C("Accent.Indigo");
+            Lights = (Color[])app["Rainbow.Colors"];
+            Wire = Infrastructure.Palettes.Darker(mate, 0.4); Snow = Infrastructure.Palettes.Snow(look, C("Accent.Primary"));
+            var to = new Dictionary<uint, Color> { { 0xD9303C, lead }, { 0x2C78C9, Infrastructure.Palettes.OnWhite(mate) }, { 0x2FA866, mate } };
+            var bulbs = new uint[] { 0xFF4B55, 0xFFCB47, 0x5AB8FF, 0x3EDC8B, 0xFF9A3D };
+            for (var i = 0; i < bulbs.Length; i++) to[bulbs[i]] = Lights[i % Lights.Length];
+
+            var drawn = new ResourceDictionary { Source = new Uri("pack://application:,,,/OpTicXoptimizer;component/Theme/Festive.xaml") };
+            foreach (var key in new[] { "Festive.Hat", "Festive.Scene", "Festive.Land" })
+            {
+                if (!On && key != "Festive.Hat") { app.Remove(key); continue; } // Settings always shows the hat
+                var image = ((DrawingImage)drawn[key]).Clone();
+                Repaint(image.Drawing, to);
+                image.Freeze(); app[key] = image;
+            }
+            Hat = (ImageSource)app["Festive.Hat"];
+        }
+
+        static void Repaint(Drawing d, Dictionary<uint, Color> to)
+        {
+            if (d is DrawingGroup g) { foreach (var x in g.Children) Repaint(x, to); return; }
+            if (d is GeometryDrawing s && s.Brush is SolidColorBrush b && to.TryGetValue(Rgb(b.Color), out var c)) s.Brush = new SolidColorBrush(Color.FromArgb(b.Color.A, c.R, c.G, c.B));
+        }
     }
 
     /// <summary>Endless motion for an ornament: only while its window is in front, never on a modest PC or with animations off.</summary>
@@ -86,11 +125,11 @@ namespace OpTicX.App.Controls
         {
             motion.Stop(); Children.Clear();
             if (Visibility != Visibility.Visible) return;
-            var ink = Ink();
+            if (Motion.Software) { Children.Add(new Settled()); Fit(); return; }
             foreach (var d in Depths)
             {
                 var move = new TranslateTransform();
-                var r = new Rectangle { Fill = Tile(d, ink), Opacity = d.Opacity, RenderTransform = move, Tag = d };
+                var r = new Rectangle { Fill = Tile(d, Festive.Snow), Opacity = d.Opacity, RenderTransform = move, Tag = d };
                 SetLeft(r, -d.Sway); SetTop(r, -d.Height);
                 Children.Add(r);
                 if (!EndlessMotion.Allowed) continue;
@@ -103,35 +142,47 @@ namespace OpTicX.App.Controls
 
         void Fit()
         {
-            foreach (Rectangle r in Children) { var d = (Depth)r.Tag; r.Width = ActualWidth + 2 * d.Sway; r.Height = ActualHeight + d.Height; }
+            foreach (FrameworkElement r in Children) { if (r is Settled) { r.Width = ActualWidth; r.Height = ActualHeight; continue; } var d = (Depth)r.Tag; r.Width = ActualWidth + 2 * d.Sway; r.Height = ActualHeight + d.Height; }
         }
-
-        // White on the dark looks; on a light one white would not show.
-        Color Ink() => TryFindResource("Bg.Main") is SolidColorBrush b && b.Color.R + b.Color.G + b.Color.B > 380 ? Color.FromRgb(0x7F, 0xA9, 0xC4) : Colors.White;
 
         static Brush Tile(Depth d, Color ink)
         {
-            var random = new Random(d.Seed);
-            var fill = new SolidColorBrush(ink); fill.Freeze();
-            var pen = new Pen(fill, 1.1) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }; pen.Freeze();
             var v = new DrawingVisual();
-            using (var dc = v.RenderOpen())
-                for (var i = 0; i < d.Flakes; i++)
-                {
-                    double x = random.NextDouble() * d.Width, y = random.NextDouble() * d.Height, size = d.Small + random.NextDouble() * (d.Big - d.Small), turn = random.NextDouble() * 60;
-                    // Those near an edge are drawn on the other side too: the picture repeats with no cut flakes.
-                    foreach (var ox in new[] { -d.Width, 0, d.Width }) foreach (var oy in new[] { -d.Height, 0, d.Height })
-                    {
-                        var c = new Point(x + ox, y + oy);
-                        if (c.X < -size || c.Y < -size || c.X > d.Width + size || c.Y > d.Height + size) continue;
-                        if (d.Crystals) Crystal(dc, pen, c, size, turn); else dc.DrawEllipse(fill, null, c, size, size);
-                    }
-                }
+            using (var dc = v.RenderOpen()) Flakes(dc, d, ink, 1, d.Width, d.Height);
             var picture = new RenderTargetBitmap(d.Width, d.Height, 96, 96, PixelFormats.Pbgra32);
             picture.Render(v); picture.Freeze();
             var tile = new ImageBrush(picture) { TileMode = TileMode.Tile, Viewport = new Rect(0, 0, d.Width, d.Height), ViewportUnits = BrushMappingMode.Absolute, Stretch = Stretch.None };
             tile.Freeze();
             return tile;
+        }
+
+        // The same flakes over and over until width x height is covered. Those near an edge show on the other side too: no cut flakes where it repeats.
+        static void Flakes(DrawingContext dc, Depth d, Color ink, double opacity, double width, double height)
+        {
+            var random = new Random(d.Seed);
+            var fill = new SolidColorBrush(ink) { Opacity = opacity }; fill.Freeze();
+            var pen = new Pen(fill, 1.1) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }; pen.Freeze();
+            for (var i = 0; i < d.Flakes; i++)
+            {
+                double x = random.NextDouble() * d.Width, y = random.NextDouble() * d.Height, size = d.Small + random.NextDouble() * (d.Big - d.Small), turn = random.NextDouble() * 60;
+                for (var cx = x - d.Width; cx < width + size; cx += d.Width) for (var cy = y - d.Height; cy < height + size; cy += d.Height)
+                {
+                    if (cx < -size || cy < -size) continue;
+                    if (d.Crystals) Crystal(dc, pen, new Point(cx, cy), size, turn); else dc.DrawEllipse(fill, null, new Point(cx, cy), size, size);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Still snow for a window the processor draws. A repeated picture is cheap for the graphics card and very dear without it
+        /// (89 ms a frame against 33): flake by flake, only those where something changes are drawn.
+        /// </summary>
+        sealed class Settled : FrameworkElement
+        {
+            protected override void OnRender(DrawingContext dc)
+            {
+                foreach (var d in Depths) Flakes(dc, d, Festive.Snow, d.Opacity, ActualWidth, ActualHeight);
+            }
         }
 
         // Six arms with a small fork on each.
@@ -175,7 +226,6 @@ namespace OpTicX.App.Controls
         sealed class Strand : FrameworkElement
         {
             const double Swag = 150, Drop = 9; const int Bulbs = 4;
-            static readonly Color[] Lights = { Color.FromRgb(0xFF, 0x4B, 0x55), Color.FromRgb(0xFF, 0xCB, 0x47), Color.FromRgb(0x3E, 0xDC, 0x8B), Color.FromRgb(0x5A, 0xB8, 0xFF), Color.FromRgb(0xFF, 0x9A, 0x3D) };
             readonly int part;
             public Strand(int part) { this.part = part; }
 
@@ -193,15 +243,15 @@ namespace OpTicX.App.Controls
                         for (var x = 6.0; x < ActualWidth + 6; x += 6) g.LineTo(new Point(x, Hang(x)), true, true);
                     }
                     wire.Freeze();
-                    dc.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromRgb(0x2F, 0x6B, 0x4C)), 1.4), wire);
+                    dc.DrawGeometry(null, new Pen(new SolidColorBrush(Festive.Wire), 1.4), wire);
                 }
                 var n = 0;
                 for (var x = Swag / Bulbs / 2; x < ActualWidth; x += Swag / Bulbs, n++)
                 {
-                    var c = Lights[n % Lights.Length]; var y = Hang(x);
+                    var c = Festive.Lights[n % Festive.Lights.Length]; var y = Hang(x);
                     if (part < 0)
                     {
-                        dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(0x24, 0x54, 0x3C)), null, new Rect(x - 1.8, y - 0.5, 3.6, 3.6), 1, 1);
+                        dc.DrawRoundedRectangle(new SolidColorBrush(Infrastructure.Palettes.Darker(Festive.Wire, 0.2)), null, new Rect(x - 1.8, y - 0.5, 3.6, 3.6), 1, 1);
                         dc.DrawEllipse(new SolidColorBrush(Color.FromRgb((byte)(c.R * 0.72), (byte)(c.G * 0.72), (byte)(c.B * 0.72))), null, new Point(x, y + 6.6), 2.9, 4.2);
                     }
                     else if (n % 2 == part)

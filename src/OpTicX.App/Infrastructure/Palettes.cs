@@ -51,11 +51,10 @@ namespace OpTicX.App.Infrastructure
                 new Palette("aurora", 0x34E0A1, 0x4F9DFF, 0xA56BFF, 0xFF6BD6, 222, 1.2),
                 new Palette("copper", 0xD98A5B, 0xB8684A, 0xF0C49A, 0xC9A27A, 20, 0.6),
                 new Palette("graphite", 0xA9B1C2, 0x7F8AA0, 0xD5DAE4, 0x94A3B8, 220, 0.25),
+                new Palette(Christmas, 0xEF3F4A, 0x2FA866, 0xFFC94D, 0x4CC38A, 158, 1.0),
             };
             Ids = new[] { Original }.Concat(list.Select(p => p.Id)).ToArray();
             all = list.ToDictionary(p => p.Id);
-            // Not in the list: it comes with its own switch, the snow and the lights.
-            all[Christmas] = new Palette(Christmas, 0xEF3F4A, 0x2FA866, 0xFFC94D, 0x4CC38A, 158, 1.0);
         }
 
         /// <summary>"dark", "light" or "neon": what the chosen theme means right now.</summary>
@@ -66,12 +65,16 @@ namespace OpTicX.App.Infrastructure
             catch (Exception) { return "dark"; }
         }
 
-        /// <summary>The colours file of <paramref name="look"/>, repainted with <paramref name="id"/>.</summary>
-        public static ResourceDictionary Load(string look, string id)
+        /// <summary>The colours file of <paramref name="look"/>, repainted with <paramref name="id"/>. Festive: candy stripes and frost, in those same colours.</summary>
+        public static ResourceDictionary Load(string look, string id, bool festive = false)
         {
             var file = look == "light" ? "ColorsLight" : look == "neon" ? "ColorsNeon" : "Colors";
             var d = new ResourceDictionary { Source = new Uri("pack://application:,,,/OpTicXoptimizer;component/Theme/" + file + ".xaml") };
             if (id != null && all.TryGetValue(id, out var p)) Paint(d, look, p);
+            if (!festive) return d;
+            d["Accent.Cool"] = Controls.Rainbow.Candy(CandyColors(look, d), out _);
+            // A line of frost along the top of every card; neon keeps its lit edge and a light ground would not show it.
+            if (look == "dark") d["Card.Border"] = Frozen(new LinearGradientBrush(new GradientStopCollection { new GradientStop(Color.FromArgb(0xB0, 0xEA, 0xF6, 0xFF), 0), new GradientStop(Color.FromArgb(0x38, 0xEA, 0xF6, 0xFF), 0.12), new GradientStop(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF), 1) }, new Point(0, 0), new Point(0, 1)));
             return d;
         }
 
@@ -123,13 +126,25 @@ namespace OpTicX.App.Infrastructure
             if (look == "neon") Stops("Card.Border", live, second, lead);
             if (p.Id != Christmas) return;
             Stops("Accent.Gradient", Fit(Rgb(0xD62F3C), Colors.White, 4.9, false), Rgb(0x9E1B2A)); // green into red goes brown halfway
-            // Sticks of candy for the bars, and a line of frost along the top of every card.
-            d["Accent.Cool"] = Controls.Rainbow.Candy(CandyColors(look), out _);
-            if (dark) d["Card.Border"] = Frozen(new LinearGradientBrush(new GradientStopCollection { new GradientStop(Color.FromArgb(0xB0, 0xEA, 0xF6, 0xFF), 0), new GradientStop(Color.FromArgb(0x38, 0xEA, 0xF6, 0xFF), 0.12), new GradientStop(Color.FromArgb(0x14, 0xFF, 0xFF, 0xFF), 1) }, new Point(0, 0), new Point(0, 1)));
         }
 
-        /// <summary>Red and white; on a white ground, red and green.</summary>
-        public static Color[] CandyColors(string look) => look == "light" ? new[] { Rgb(0xD0202E), Rgb(0x1E8A50) } : new[] { Rgb(0xEF3F4A), Rgb(0xFFF4F2) };
+        /// <summary>The palette's lead and white; on a light ground, the lead and a pale shade of it.</summary>
+        public static Color[] CandyColors(string look, ResourceDictionary colors)
+        {
+            var lead = OnWhite(((SolidColorBrush)colors["Accent.Primary"]).Color);
+            return new[] { lead, look == "light" ? Mix(lead, Colors.White, 0.68) : Rgb(0xFFF4F2) };
+        }
+
+        /// <summary>Deep enough to stand next to white: a pale palette's hat would melt into its own fur.</summary>
+        internal static Color OnWhite(Color c) => Fit(c, Colors.White, 3, false);
+        internal static Color Darker(Color c, double by) => Mix(c, Colors.Black, by);
+        /// <summary>Snow: white on a dark ground; on a light one, the palette's hue, soft.</summary>
+        internal static Color Snow(string look, Color lead)
+        {
+            if (look != "light") return Colors.White;
+            Split(lead, out var h, out var s, out _);
+            return Join(255, h, Math.Min(s, 0.42), 0.66);
+        }
 
         internal static Color Rgb(uint c) => Color.FromRgb((byte)(c >> 16), (byte)(c >> 8), (byte)c);
         static T Frozen<T>(T f) where T : Freezable { f.Freeze(); return f; }

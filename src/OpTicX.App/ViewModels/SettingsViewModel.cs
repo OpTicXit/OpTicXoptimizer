@@ -76,15 +76,17 @@ namespace OpTicX.App.ViewModels
         public bool ThemeSystem { get => Options.Theme == "system"; set { if (value) PickTheme("system"); } }
         /// <summary>Every palette, painted as it looks over the theme in use.</summary>
         public IReadOnlyList<PaletteChoice> Palettes { get; }
-        internal string CurrentPalette => Christmas ? Infrastructure.Palettes.Christmas : Options.Palette;
-        /// <summary>Christmas brings its own colours: choosing others takes it off.</summary>
-        internal void PickPalette(string id) { if (CurrentPalette != id) Look(() => { Options.Palette = id; Options.Christmas = false; }); }
-        /// <summary>Off, the palette chosen before comes back.</summary>
+        internal string CurrentPalette => Options.Palette;
+        internal void PickPalette(string id) { if (CurrentPalette != id) Look(() => Options.Palette = id); }
+        /// <summary>Snow, lights and drawings over the look and the palette in use; it changes neither.</summary>
         public bool Christmas { get => Options.Christmas; set { if (value != Options.Christmas) Look(() => Options.Christmas = value); } }
-        public bool Rainbow { get => Options.Rainbow; set => Look(() => Options.Rainbow = value); }
-        public bool Animations { get => Options.Animations; set { Options.Animations = value; OpTicX.App.Controls.Motion.AppEnabled = value; Raise(nameof(Animations)); LookChanged?.Invoke(); } }
+        /// <summary>Without hardware acceleration nothing moves; what was chosen comes back with it.</summary>
+        public bool CanMove => !Options.SoftwareDrawing && !OpTicX.App.Controls.Motion.Software;
+        public bool Rainbow { get => CanMove && Options.Rainbow; set => Look(() => Options.Rainbow = value); }
+        public bool Animations { get => CanMove && Options.Animations; set { Options.Animations = value; OpTicX.App.Controls.Motion.AppEnabled = value; Raise(nameof(Animations)); LookChanged?.Invoke(); } }
         public bool Toasts { get => Options.Toasts; set { Options.Toasts = value; OpTicX.App.Controls.ToastHost.Muted = !value; Raise(nameof(Toasts)); } }
-        public bool SoftwareDrawing { get => Options.SoftwareDrawing; set { Options.SoftwareDrawing = value; SoftwareDrawingChanged?.Invoke(value); Raise(nameof(SoftwareDrawing)); } }
+        // A new window comes with it: what was already moving in this one would go on.
+        public bool SoftwareDrawing { get => Options.SoftwareDrawing; set { Options.SoftwareDrawing = value; SoftwareDrawingChanged?.Invoke(value); foreach (var n in new[] { nameof(SoftwareDrawing), nameof(CanMove), nameof(Animations), nameof(Rainbow) }) Raise(n); LookChanged?.Invoke(); } }
 
         // Set by MainViewModel before the window binds; null when the catalog (and so the wallpaper store) did not load.
         public PersonalizationViewModel Personalization { get; set; }

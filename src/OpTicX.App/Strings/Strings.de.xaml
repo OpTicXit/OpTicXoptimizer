@@ -45,13 +45,15 @@
     <sys:String x:Key="Palette.aurora">Polarlicht</sys:String>
     <sys:String x:Key="Palette.copper">Kupfer</sys:String>
     <sys:String x:Key="Palette.graphite">Graphit</sys:String>
+    <sys:String x:Key="Palette.christmas">Weihnachten</sys:String>
     <sys:String x:Key="Settings.Christmas">Weihnachtsthema</sys:String>
-    <sys:String x:Key="Settings.Christmas.Info">Schnee, Lichter, eine Mütze auf dem Logo und Weihnachtsfarben im ganzen Programm. Es erscheint von selbst vom 1. Dezember bis zum 6. Januar und lässt sich hier jederzeit aus- und einschalten. Mit der Wahl einer Palette geht es aus.</sys:String>
+    <sys:String x:Key="Settings.Christmas.Info">Schnee, Lichter, eine Mütze auf dem Logo und Weihnachtsbilder im ganzen Programm, in den Farben der gewählten Ansicht und Palette. Für das klassische Rot und Grün wählst du die Palette Weihnachten. Es erscheint von selbst vom 1. Dezember bis zum 6. Januar und lässt sich hier jederzeit aus- und einschalten.</sys:String>
     <sys:String x:Key="Home.Festive">Frohe Festtage!</sys:String>
     <sys:String x:Key="Settings.Rainbow">Bewegter Regenbogen</sys:String>
     <sys:String x:Key="Settings.Rainbow.Info">Die Farben gleiten über die Leiste des aktiven Menüs und die Fortschrittsbalken. Er hält an, sobald OpTicX nicht im Vordergrund ist, zum Beispiel beim Spielen, und kostet im Spiel daher nichts. Auf PCs mit wenig Speicher oder ohne Grafiktreiber steht er still. Mit einer Palette trägt er ihre Farben.</sys:String>
     <sys:String x:Key="Settings.Animations">Animationen</sys:String>
     <sys:String x:Key="Settings.Animations.Info">Übergänge und Bewegungseffekte von OpTicX. Sind Animationen in Windows aus, sind sie es auch hier.</sys:String>
+    <sys:String x:Key="Settings.NoMotion">Die Hardwarebeschleunigung ist aus, deshalb bewegt sich nichts. Regenbogen und Animationen kommen zurück, wenn du sie weiter unten auf dieser Seite einschaltest.</sys:String>
     <sys:String x:Key="Settings.Toasts">Hinweis-Pop-ups</sys:String>
     <sys:String x:Key="Settings.Toasts.Info">Kurze Meldungen in der Ecke, wenn etwas angewendet, rückgängig gemacht oder beendet wurde. Aus: Fehler werden weiter angezeigt.</sys:String>
     <sys:String x:Key="A11y.Sparkline">{0} Werte; zuletzt {1}, zwischen {2} und {3}</sys:String>
@@ -1075,10 +1077,10 @@
     <sys:String x:Key="News.Open">Auf GitHub ansehen</sys:String>
     <sys:String x:Key="News.Never">Nicht mehr anzeigen</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.17</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Weihnachtsthema|Schnee, Lichter und Weihnachtsfarben im ganzen Programm. Es erscheint von selbst bis zum 6. Januar; ausschalten kannst du es in den Einstellungen unter Darstellung.
-new|20 Farbpaletten|Wähl die Farbe von OpTicX in den Einstellungen unter Darstellung. Sie passen zur dunklen, hellen und Neon-Ansicht.
-improved|Mehr Platz im Katalog|Die Optionen haben mehr Abstand, und „Mehr Informationen“ öffnet sich in einem Feld an der Seite.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.18</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Weihnachten in deinen Farben|Das Weihnachtsthema passt sich der dunklen, hellen oder Neon-Ansicht und der gewählten Palette an. Ein Farbwechsel schaltet es nicht mehr aus.
+new|Palette Weihnachten|Rot und Grün sind jetzt eine eigene Palette, die 21. Du findest sie in den Einstellungen unter Darstellung.
+improved|Flüssig ohne Hardwarebeschleunigung|Beim Ausschalten halten alle Animationen an, und OpTicX ruckelt nicht mehr.</sys:String>
     <sys:String x:Key="News.Tag.new">NEU</sys:String>
     <sys:String x:Key="News.Tag.improved">VERBESSERT</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
@@ -1847,7 +1849,7 @@ improved|Mehr Platz im Katalog|Die Optionen haben mehr Abstand, und „Mehr Info
     <sys:String x:Key="Settings.RememberWindow.Info">Beim nächsten Mal öffnet es sich in der Größe und an der Stelle, die du zuletzt hattest.</sys:String>
     <sys:String x:Key="Settings.Acceleration">Hardwarebeschleunigung</sys:String>
     <sys:String x:Key="Settings.SoftwareDrawing">In OpTicX ausschalten</sys:String>
-    <sys:String x:Key="Settings.SoftwareDrawing.Info">OpTicX zeichnet mit dem Prozessor und lässt die Grafikkarte für das Spiel frei. Dafür können Animationen weniger flüssig sein, und bei offenem Fenster braucht es etwas mehr Prozessor. Außerdem belegt es deutlich weniger Arbeitsspeicher.</sys:String>
+    <sys:String x:Key="Settings.SoftwareDrawing.Info">OpTicX zeichnet mit dem Prozessor und lässt die Grafikkarte für das Spiel frei. Alle Animationen fallen weg, damit es flüssig bleibt, und kommen zurück, wenn du dies ausschaltest. Außerdem belegt es deutlich weniger Arbeitsspeicher, braucht bei offenem Fenster aber etwas mehr Prozessor.</sys:String>
     <sys:String x:Key="Settings.Acceleration.Windows">Die von Windows (hardwarebeschleunigte GPU-Planung) und die von Discord werden auf der Seite Grafik geändert.</sys:String>
     <sys:String x:Key="Settings.Acceleration.Go">Zu Grafik</sys:String>
     <sys:String x:Key="Tray.Open">OpTicX öffnen</sys:String>

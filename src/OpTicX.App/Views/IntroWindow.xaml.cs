@@ -18,6 +18,7 @@ namespace OpTicX.App.Views
             InitializeComponent();
             play = (Storyboard)Resources["Play"];
             play.Completed += (s, e) => Finish();
+            if (Festive.Hat != null) Hat.Source = Festive.Hat;
             Loaded += (s, e) => Start();
             MouseDown += (s, e) => Finish();
             KeyDown += (s, e) => Finish();
@@ -25,7 +26,8 @@ namespace OpTicX.App.Views
 
         void Start()
         {
-            ((Storyboard)Resources["Spin"]).Begin(this, true); // spins even with Windows animations off: it is the "still loading" signal
+            // Moves even with Windows animations off: it is the "still loading" signal. Without hardware acceleration it stands still, like everything else.
+            if (Motion.Software) Run.X = 130; else ((Storyboard)Resources["Spin"]).Begin(this, true);
             play.Begin(this, true);
             if (Motion.Enabled) return;
             // Animations off in Windows: show the finished logo briefly instead.

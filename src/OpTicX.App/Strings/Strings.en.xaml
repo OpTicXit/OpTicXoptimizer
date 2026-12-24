@@ -43,13 +43,15 @@
     <sys:String x:Key="Palette.aurora">Aurora</sys:String>
     <sys:String x:Key="Palette.copper">Copper</sys:String>
     <sys:String x:Key="Palette.graphite">Graphite</sys:String>
+    <sys:String x:Key="Palette.christmas">Christmas</sys:String>
     <sys:String x:Key="Settings.Christmas">Christmas theme</sys:String>
-    <sys:String x:Key="Settings.Christmas.Info">Snow, lights, a hat on the logo and Christmas colours across the whole program. It comes on by itself from 1 December to 6 January, and you can turn it off or on here whenever you like. Choosing a palette turns it off.</sys:String>
+    <sys:String x:Key="Settings.Christmas.Info">Snow, lights, a hat on the logo and Christmas drawings across the whole program, in the colours of the look and palette you choose. For the classic red and green, pick the Christmas palette. It comes on by itself from 1 December to 6 January, and you can turn it off or on here whenever you like.</sys:String>
     <sys:String x:Key="Home.Festive">Happy holidays!</sys:String>
     <sys:String x:Key="Settings.Rainbow">Moving rainbow</sys:String>
     <sys:String x:Key="Settings.Rainbow.Info">The colours slide along the active menu bar and the progress bars. It stops whenever OpTicX is not in front, for example while you play, so it costs nothing in the game. On PCs with little memory or no graphics driver it stays still. With a palette, it wears its colours.</sys:String>
     <sys:String x:Key="Settings.Animations">Animations</sys:String>
     <sys:String x:Key="Settings.Animations.Info">OpTicX's transitions and motion effects. If Windows has animations off, they're off here too.</sys:String>
+    <sys:String x:Key="Settings.NoMotion">Hardware acceleration is turned off, so nothing moves. The rainbow and the animations come back when you turn it on, further down in Settings.</sys:String>
     <sys:String x:Key="Settings.Toasts">Pop-up notices</sys:String>
     <sys:String x:Key="Settings.Toasts.Info">Short messages in the corner when something is applied, reverted or finished. When off, errors still show.</sys:String>
     <sys:String x:Key="A11y.Sparkline">{0} values; last {1}, between {2} and {3}</sys:String>
@@ -1081,10 +1083,10 @@
     <sys:String x:Key="News.Never">Do not show again</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.17</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Christmas theme|Snow, lights and Christmas colours across the whole program. It shows by itself until 6 January; turn it off in Settings, under Look.
-new|20 colour palettes|Pick OpTicX's colour in Settings, under Look. They work with the dark, light and neon looks.
-improved|A roomier catalog|Options have more space, and “More information” opens in a panel at the side.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.18</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Christmas in your colours|The Christmas theme follows the dark, light or neon look and the palette you choose. Changing colour no longer turns it off.
+new|Christmas palette|The red and green are now one more palette, number 21. Find it in Settings, under Look.
+improved|Smooth without hardware acceleration|Turning it off stops every animation, so OpTicX no longer stutters.</sys:String>
     <sys:String x:Key="News.Tag.new">NEW</sys:String>
     <sys:String x:Key="News.Tag.improved">IMPROVED</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
@@ -1853,7 +1855,7 @@ improved|A roomier catalog|Options have more space, and “More information” o
     <sys:String x:Key="Settings.RememberWindow.Info">Next time it opens at the size and place you left it.</sys:String>
     <sys:String x:Key="Settings.Acceleration">Hardware acceleration</sys:String>
     <sys:String x:Key="Settings.SoftwareDrawing">Turn it off in OpTicX</sys:String>
-    <sys:String x:Key="Settings.SoftwareDrawing.Info">OpTicX draws with the processor and leaves the graphics card free for the game. In return, animations may be less smooth and it uses a little more processor while its window is open. It also uses much less memory.</sys:String>
+    <sys:String x:Key="Settings.SoftwareDrawing.Info">OpTicX draws with the processor and leaves the graphics card free for the game. All animations go away so it stays smooth, and they come back when you turn this off. It also uses much less memory, though a little more processor while its window is open.</sys:String>
     <sys:String x:Key="Settings.Acceleration.Windows">Windows' own (hardware-accelerated GPU scheduling) and Discord's are changed on the Graphics page.</sys:String>
     <sys:String x:Key="Settings.Acceleration.Go">Go to Graphics</sys:String>
     <sys:String x:Key="Tray.Open">Open OpTicX</sys:String>
