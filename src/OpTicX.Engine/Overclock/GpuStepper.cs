@@ -122,6 +122,35 @@ namespace OpTicX.Engine.Overclock
             }
         }
 
+        /// <summary>Puts in each curve the MHz the card really uses. reread: Afterburner has just read the curve again, so one without offsets is the factory one and is remembered.</summary>
+        public void SettleCurves(MacmSnapshot snap, bool reread, Func<string, int?> topKhz)
+        {
+            foreach (var g in snap.Gpus.Where(x => x.Curve.Count > 0))
+            {
+                var st = State(g.GpuId); var raw = g.Curve;
+                if (reread && !g.CurveOn && g.CoreBoost.Value == 0 && raw.All(p => p.OffsetKhz == 0))
+                {
+                    // It moves a step or two with the temperature: not worth writing every time.
+                    if (st.FactoryCurve?.Count != raw.Count || raw.Where((p, i) => Math.Abs(p.Khz - st.FactoryCurve[i]) > 20000).Any()) { st.FactoryCurve = raw.Select(p => p.Khz).ToList(); Save(); }
+                    continue;
+                }
+                g.Curve = GpuCurve.Settle(g, st.FactoryCurve, topKhz(g.GpuId));
+                var said = "overclock | " + g.GpuId + " | curve | " + (g.CurveOn ? "on" : "off") + ", highest " + g.Curve.Max(p => p.Khz) / 1000 + " MHz, Afterburner gives " + (reread ? "" : "(not read again) ") + raw.Max(p => p.Khz) / 1000;
+                if (g.CurveOn && said != _curveSaid) Log(_curveSaid = said);
+            }
+        }
+        string _curveSaid;
+
+        /// <summary>The voltage the automatic undervolt must stay above. One still written down as being tried means the PC did not survive it.</summary>
+        public int UndervoltFloor(string gpuId)
+        {
+            var st = State(gpuId);
+            if (st.UndervoltTrying is int hung) { st.UndervoltFloor = Math.Max(st.UndervoltFloor, hung); st.UndervoltTrying = null; Save(); Log("undervolt | " + gpuId + " | the PC did not survive " + hung / 1000.0 + " mV"); }
+            return st.UndervoltFloor;
+        }
+        public void UndervoltTrying(string gpuId, int? uv) { var st = State(gpuId); if (st.UndervoltTrying == uv) return; st.UndervoltTrying = uv; Save(); }
+        public bool CrashSince(DateTime utc) { try { return _events?.CrashSince(utc) == true; } catch (Exception e) { Log("overclock | events not read | " + e.Message); return false; } }
+
         // The GPU as Afterburner shows it right now, found by id: null when it is gone (or Afterburner is closed).
         MacmGpu Fresh(MacmGpu gpu)
         {

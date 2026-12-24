@@ -60,8 +60,20 @@ namespace OpTicX.Engine.Tests
         [Fact]
         public void Unknown_refresh_command_is_not_left_behind()
         {
-            view.AfterWrite = null; macm.RefreshCurve(TimeSpan.FromMilliseconds(300));
+            Assert.True(macm.RefreshCurve(TimeSpan.FromMilliseconds(300))); view.AfterWrite = null; Assert.False(macm.RefreshCurve(TimeSpan.FromMilliseconds(300)));
             Assert.Equal(0, BitConverter.ToInt32(view.Data, MacmLayout.OffCommand));
+        }
+
+        [Theory, InlineData(true, true), InlineData(true, false), InlineData(false, true), InlineData(false, false)]
+        public void The_mhz_of_a_curve_are_worked_out_whatever_afterburner_gives(bool mhzMove, bool seen)
+        {
+            // As read from a real RTX 3050: flat at 1530 MHz while the points still say the factory MHz.
+            var v = FakeMacmView.WithCurve(true, mhzMove); var m = new MacmClient(() => v, _ => { }, null); var s = new GpuStepper(m, null, Path.Combine(dir, "settle.yml"), null, () => DateTime.UtcNow, d => Directory.CreateDirectory(d));
+            int? Top(string id) => 2100000; MacmGpu Read(bool again) { var ok = again && m.RefreshCurve(TimeSpan.FromSeconds(1)); var x = m.Read(); s.SettleCurves(x, ok, Top); return x.Gpus[0]; }
+            var factory = m.Read().Gpus[0].Curve.Select(p => p.Khz).ToArray(); if (seen) Read(true);
+            var target = GpuCurve.Flatten(GpuCurve.Move(factory, 49, 1530000), 49); m.Apply(0, new GpuSettings { Curve = GpuCurve.Offsets(factory, target, -1000000, 1000000) }, TimeSpan.FromSeconds(1));
+            if (seen) Assert.Equal(target, GpuCurve.Now(Read(false).Curve)); // not even read again
+            var g = Read(true); Assert.Equal(target, GpuCurve.Now(g.Curve)); Assert.Equal(factory, GpuCurve.Factory(g.Curve));
         }
 
         [Fact]

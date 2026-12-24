@@ -1077,10 +1077,9 @@
     <sys:String x:Key="News.Open">Ver no GitHub</sys:String>
     <sys:String x:Key="News.Never">Não mostrar de novo</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.19</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Overclock com curva|Controles deslizantes, curva de tensão e ventoinha, com cada opção explicada. O que subir volta sozinho se você não clicar em «Manter».
-new|Seus ajustes continuam aplicados|Se o Windows desfizer uma opção, o OpTicX volta a aplicá-la. Dá para desligar nas Configurações.
-improved|Detecta o que já está feito|As opções já cumpridas no seu PC e os perfis .nip baixados aparecem como tal.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.20</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">new|Undervolt automático|Em Overclock &gt; Curva: mede sua placa e busca a menor tensão que ela aguenta sem perder velocidade. Menos calor e MHz mais regulares.
+improved|Curva desenhada certo|Depois de uma mudança, a página lê de novo a curva real da placa.</sys:String>
     <sys:String x:Key="News.Tag.new">NOVO</sys:String>
     <sys:String x:Key="News.Tag.improved">MELHORADO</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
@@ -2222,4 +2221,28 @@ improved|Detecta o que já está feito|As opções já cumpridas no seu PC e os 
     <sys:String x:Key="GpuLive.Held.None">Nada</sys:String>
     <sys:String x:Key="Tune.Why.Same">Pelo mesmo motivo do clock XBAR.</sys:String>
     <sys:String x:Key="Fan.Set">Usar esta velocidade</sys:String>
+    <sys:String x:Key="Undervolt.Title">Undervolt automático</sys:String>
+    <sys:String x:Key="Undervolt.Start">Analisar minha placa</sys:String>
+    <sys:String x:Key="Undervolt.Before">De fábrica</sys:String>
+    <sys:String x:Key="Undervolt.After">Com undervolt</sys:String>
+    <sys:String x:Key="Undervolt.Work">Desempenho no teste</sys:String>
+    <sys:String x:Key="Undervolt.Intro">Mede sua placa com carga e busca a menor tensão que ela aguenta sem perder velocidade: menos calor, menos barulho e MHz mais regulares. Cada chip é diferente, então o teste é feito no seu. Leva de 8 a 20 minutos.</sys:String>
+    <sys:String x:Key="Undervolt.Confirm">Vou colocar a placa no máximo por 8 a 20 minutos e baixar a tensão aos poucos. Começa com o núcleo, a memória e a curva de fábrica e sem clocks fixos.&#10;&#10;Salve seu trabalho e feche os jogos: se faltar tensão, a tela pode piscar ou o PC reiniciar. Se reiniciar, a placa volta aos valores de fábrica e o OpTicX não repete essa tensão.&#10;&#10;Nunca pede mais tensão nem mais MHz do que a placa já usava. Se você parar, tirar da tomada ou esquentar demais, tudo volta a como estava.</sys:String>
+    <sys:String x:Key="Undervolt.Phase.Warm">1 de 4 · Aquecendo a placa com valores de fábrica… Não use o PC enquanto isso.</sys:String>
+    <sys:String x:Key="Undervolt.Phase.Measure">2 de 4 · Medindo MHz, temperatura, consumo e o que a segura…</sys:String>
+    <sys:String x:Key="Undervolt.Phase.Try">3 de 4 · Testando {0} MHz com {1} mV. Não use o PC enquanto isso.</sys:String>
+    <sys:String x:Key="Undervolt.Phase.Bursts">4 de 4 · Verificando {0} MHz com {1} mV em mudanças bruscas de carga…</sys:String>
+    <sys:String x:Key="Undervolt.Phase.Soak">4 de 4 · Último teste longo: {0} MHz com {1} mV…</sys:String>
+    <sys:String x:Key="Undervolt.Done">Pronto: {0} MHz com {2} mV em vez de {1}. Já está aplicado até você reiniciar. Em jogos leves a placa não passará desses MHz. Jogue algumas partidas: se algo fechar ou piscar, clique em «Valores de fábrica».</sys:String>
+    <sys:String x:Key="Undervolt.Saved">Salvei em «Meus ajustes» com o nome Undervolt para usar de novo com um clique.</sys:String>
+    <sys:String x:Key="Undervolt.Same">Sua placa já usa quase a tensão mínima para esses MHz, ou a diferença não aparece na temperatura nem no consumo. Tudo fica como estava.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.Cancelled">Cancelado. Tudo fica como estava.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.TooHot">Parado: a placa chegou a 99 °C. Tudo fica como estava. Limpe as ventoinhas e veja se o ar sai bem antes de repetir.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.Unplugged">Parado: o PC ficou sem energia da tomada. Tudo fica como estava.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.NotApplied">O MSI Afterburner não aceitou uma mudança. Tudo fica como estava. Veja se ele continua aberto.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.NotFollowed">Sua placa não segue a curva: rodou com mais MHz do que o pedido. Tudo fica como estava.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.Unstable">Nenhuma tensão mais baixa aguentou o teste longo. Tudo fica como estava.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.UnstableBefore">A placa já falha com valores de fábrica, antes de baixar qualquer coisa. Verifique o driver e a temperatura.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.NoCurve">O Afterburner não fornece a curva desta placa. As NVIDIA GTX 10 e mais novas têm uma.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.NoReading">Não consegui ler os MHz da placa com carga, então não dá para comparar. Tudo fica como estava.</sys:String>
 </ResourceDictionary>

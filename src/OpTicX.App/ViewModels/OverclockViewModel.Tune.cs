@@ -115,10 +115,11 @@ namespace OpTicX.App.ViewModels
         void InitTune()
         {
             ShowTab = new RelayCommand(p => Tab = (string)p);
+            runner.Closing += () => searchCancelled = undervoltCancelled = true; // both put back what they were trying
             bool Free() => gpuState == GpuState.Ready && selectedGpu != null && !runner.IsBusy && testing == null;
             applyTune = new RelayCommand(_ => TuneEnd = ApplyTuneAsync(), _ => Free() && HasEdits && stepMode != StepMode.Testing);
             discardTune = new RelayCommand(_ => RenderTune(true), _ => Free() && HasEdits);
-            keepTune = new RelayCommand(_ => { testing = null; TuneTestText = ""; Summary = loc.Text("Tune.Kept"); RenderTune(true); });
+            keepTune = new RelayCommand(_ => { if (testing != null) ctx.Log?.Invoke("overclock | " + testing.Gpu.GpuId + " | custom | kept by the user"); testing = null; TuneTestText = ""; Summary = loc.Text("Tune.Kept"); RenderTune(true); });
             dropTune = new RelayCommand(_ => { var __ = DropTuneAsync(); }, _ => testing != null);
             bool Curved() => Free() && curveTarget.Length > 0;
             bool Point() => Curved() && selectedPoint >= 0 && selectedPoint < curveTarget.Length;
@@ -140,6 +141,7 @@ namespace OpTicX.App.ViewModels
         {
             if (applyTune == null) return;
             foreach (var c in new[] { applyTune, discardTune, dropTune, flatten, curveUp, curveDown, curveAllUp, curveAllDown, clearCurve, savePreset, fanAuto, fanFixed, fanCurve }) c.RaiseCanExecuteChanged();
+            undervoltStart?.RaiseCanExecuteChanged();
             Raise(nameof(HasEdits)); Raise(nameof(TuneState));
         }
 

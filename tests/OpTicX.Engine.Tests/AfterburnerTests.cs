@@ -19,7 +19,11 @@ namespace OpTicX.Engine.Tests
             return r;
         }
 
-        [Fact]
+        [Theory, InlineData("", "", StartupApply.Off), InlineData("15000", "", StartupApply.On), InlineData("", "0000020 07F", StartupApply.On)]
+    public void Startup_WithASavedProfile_OnlyCountsRealValues(string core, string curve, StartupApply expected) =>
+        Assert.Equal(expected, AfterburnerStartup.Read("x", _ => new[] { "VEN_10DE&DEV_25A2.cfg" }, _ => "[Startup]\r\nFormat=2\r\nCoreClkBoost=" + core + "\r\nVFCurve=" + curve + "\r\nMemClkBoost=\r\n[Profile1]\r\nFormat=2\r\nCoreClkBoost=-502000\r\n"));
+
+    [Fact]
         public void FindExe_uses_uninstall_then_default_path()
         {
             var reg = RegWith("MSI Afterburner", "MSI Afterburner 4.6.5", @"D:\Tools\AB");
@@ -59,7 +63,7 @@ namespace OpTicX.Engine.Tests
             Assert.Equal(StartupApply.On, Read("[Startup]\r\nCoreClkBoost=15000\r\n"));
             Assert.Equal(StartupApply.Off, Read("[Settings]\r\nA=1\r\n"));
             Assert.Equal(StartupApply.Off, Read("[Startup]\r\nCoreClkBoost=\r\n[Other]\r\nB=2\r\n"));  // empty value, other section
-            Assert.Equal(StartupApply.On, Read("[Settings]\r\nA=1\r\n", "[startup]\r\nFormat=2\r\n"));
+            Assert.Equal(StartupApply.On, Read("[Settings]\r\nA=1\r\n", "[startup]\r\nFormat=2\r\nMemClkBoost=50000\r\n")); // any of the files, any case
             Assert.Equal(StartupApply.Unknown, AfterburnerStartup.Read(@"C:\AB", d => new string[0], f => ""));
             Assert.Equal(StartupApply.Unknown, AfterburnerStartup.Read(@"C:\AB", d => new[] { @"C:\AB\Profiles\notes.txt" }, f => "[Startup]\r\nA=1"));
             Assert.Equal(StartupApply.Unknown, AfterburnerStartup.Read(@"C:\AB", d => throw new IOException(), f => ""));

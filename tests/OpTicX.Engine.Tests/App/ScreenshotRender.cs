@@ -222,6 +222,8 @@ public class ScreenshotRender
             { var oc = (OverclockViewModel)vm.CurrentContent; void Down(double y) { foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToVerticalOffset(y); Wait(500); }
               Down(1150); Shot("overclock-ajustar-3"); Down(1800); Shot("overclock-ajustar-4"); Down(99999); Shot("overclock-ajustar-fin");
               for (var i = 0; i < 4; i++) liveTick?.Invoke(); Wait(500); oc.FanCurve.Execute(null); Wait(400); Down(1150); Shot("overclock-ventilador"); oc.FanAuto.Execute(null); Down(0); Shot("overclock-ajustar"); oc.Tab = "curve"; oc.SelectedPoint = 72; oc.CurveUp.Execute(null); oc.CurveUp.Execute(null); oc.CurveUp.Execute(null); oc.Flatten.Execute(null); Wait(700); Down(0); Shot("overclock-curva"); Down(99999); Shot("overclock-curva-abajo"); oc.ApplyTune.Execute(null); Wait(500); Down(0); sayYes = true; oc.ApplyTune.Execute(null); Wait(900); sayYes = false; Shot("overclock-mantener"); oc.DropTune.Execute(null); Wait(500);
+              { oc.Tab = "curve"; oc.RestoreFactory.Execute(null); Wait(900); var chip = new OpTicX.Engine.Tests.Fakes.FakeSilicon(ShotCard) { Heat = 58 }; oc.OpenBench = _ => chip; oc.UndervoltSample = chip.Sample; var hold = new System.Threading.ManualResetEventSlim();
+                oc.UndervoltSleep = _ => { }; chip.OnRun = n => { if (n == 3) hold.Wait(8000); }; sayYes = true; oc.UndervoltStart.Execute(null); Wait(1200); Down(0); Shot("overclock-undervolt-midiendo"); hold.Set(); while (!oc.Undervolt.IsCompleted) Wait(200); sayYes = false; Wait(900); Down(0); Shot("overclock-undervolt"); }
               oc.Tab = "limit"; Wait(600); Down(0); Shot("overclock-buscar"); Down(99999); Shot("overclock-buscar-abajo"); oc.Tab = "live"; Wait(600); Down(0); Shot("overclock-en-vivo"); oc.Tab = "cpu"; Wait(600); Down(0); Shot("overclock-cpu"); oc.Tab = "tune"; }
             vm.Navigate.Execute(Page.Catalog);
             vm.NetworkReader = new FakeNet();
@@ -306,6 +308,7 @@ public class ScreenshotRender
         public OpTicX.Engine.SystemAccess.GpuClockRange Read(string id) => new OpTicX.Engine.SystemAccess.GpuClockRange { CoreMin = 210, CoreMax = 2100, MemoryMax = 6000 };
         public string LockCore(string id, int min, int max) => null; public string FreeCore(string id) => null; public string LockMemory(string id, int mhz) => null; public string FreeMemory(string id) => null; public string SetPower(string id, int w) => null;
     }
+    static OpTicX.Engine.Tests.Fakes.FakeMacmView ShotCard;
     static OpTicX.Engine.Tests.UsbPc UsbSample;
     static bool sayYes;
     class FakeApo : OpTicX.Engine.Hardware.IApoSource { public OpTicX.Engine.Hardware.ApoState Read() => new OpTicX.Engine.Hardware.ApoState { Framework = true, FastCores = 4 }; }
@@ -317,7 +320,7 @@ public class ScreenshotRender
         // The real texts over an engine that never touches the PC.
         c.Catalog = OpTicX.Engine.Catalog.CatalogLoader.LoadFromDirectory(Path.Combine(RepoRoot(), "catalog"));
         c.Engine = new OpTicX.Engine.Engine.TweakEngine(new OpTicX.Engine.Backup.BackupStore(Path.Combine(dir, "bm"), Path.Combine(dir, "bu")), t => new List<OpTicX.Engine.Changes.IChange> { new Still { Id = t.Id, On = t.Id.GetHashCode() % 3 == 0 } }, _ => true, _ => { });
-        var ab = OpTicX.Engine.Tests.Fakes.FakeMacmView.WithCurve();
+        var ab = ShotCard = OpTicX.Engine.Tests.Fakes.FakeMacmView.WithCurve(true, false);
         c.Macm = new OpTicX.Engine.Overclock.Macm.MacmClient(() => ab, null, _ => { });
         c.GpuStepper = new OpTicX.Engine.Overclock.GpuStepper(c.Macm, new Calm(), Path.Combine(dir, "gpu-steps.yml"), null, () => System.DateTime.UtcNow, _ => { }) { Thermal = () => OpTicX.Engine.Analysis.ThermalState.Cold };
         c.GpuPresets = new OpTicX.Engine.Overclock.GpuPresets(Path.Combine(dir, "gpu-presets.yml"), null, _ => { }); c.GpuFan = new OpTicX.Engine.Overclock.GpuFanCurve(c.Macm, _ => 62, Path.Combine(dir, "gpu-fan.txt"), null, _ => { });

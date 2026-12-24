@@ -1083,10 +1083,9 @@
     <sys:String x:Key="News.Never">Do not show again</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.19</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Overclock with a curve|Sliders, voltage curve and fan, with every option explained. What you raise goes back on its own unless you press “Keep”.
-new|Your settings stay on|If Windows undoes an option, OpTicX applies it again. You can turn it off in Settings.
-improved|It sees what is already done|Options already met on your PC and downloaded .nip profiles now show as such.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.20</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">new|Automatic undervolt|In Overclock &gt; Curve: it measures your card and finds the lowest voltage it holds without losing speed. Less heat and steadier MHz.
+improved|Curve drawn right|After a change, the page reads the card's real curve again.</sys:String>
     <sys:String x:Key="News.Tag.new">NEW</sys:String>
     <sys:String x:Key="News.Tag.improved">IMPROVED</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
@@ -2228,4 +2227,28 @@ improved|It sees what is already done|Options already met on your PC and downloa
     <sys:String x:Key="GpuLive.Held.None">Nothing</sys:String>
     <sys:String x:Key="Tune.Why.Same">For the same reason as the XBAR clock.</sys:String>
     <sys:String x:Key="Fan.Set">Set this speed</sys:String>
+    <sys:String x:Key="Undervolt.Title">Automatic undervolt</sys:String>
+    <sys:String x:Key="Undervolt.Start">Analyse my card</sys:String>
+    <sys:String x:Key="Undervolt.Before">Factory</sys:String>
+    <sys:String x:Key="Undervolt.After">With undervolt</sys:String>
+    <sys:String x:Key="Undervolt.Work">Performance in the test</sys:String>
+    <sys:String x:Key="Undervolt.Intro">Measures your card under load and finds the lowest voltage it holds without losing speed: less heat, less noise and steadier MHz. Every chip is different, so it tests yours. Takes 8 to 20 minutes.</sys:String>
+    <sys:String x:Key="Undervolt.Confirm">I'm going to run the card flat out for 8 to 20 minutes and lower its voltage little by little. It starts with factory core, memory and curve, and no held clocks.&#10;&#10;Save your work and close your games: when voltage runs short, the screen may flicker or the PC may restart. If it restarts, the card goes back to its factory values and OpTicX will not try that voltage again.&#10;&#10;It never asks for more voltage or more MHz than the card already used. If you stop it, unplug the PC or it gets too hot, everything goes back to how it was.</sys:String>
+    <sys:String x:Key="Undervolt.Phase.Warm">1 of 4 · Warming the card up at factory values… Don't use the PC meanwhile.</sys:String>
+    <sys:String x:Key="Undervolt.Phase.Measure">2 of 4 · Measuring MHz, temperature, power and what holds it back…</sys:String>
+    <sys:String x:Key="Undervolt.Phase.Try">3 of 4 · Trying {0} MHz at {1} mV. Don't use the PC meanwhile.</sys:String>
+    <sys:String x:Key="Undervolt.Phase.Bursts">4 of 4 · Checking {0} MHz at {1} mV with sudden load changes…</sys:String>
+    <sys:String x:Key="Undervolt.Phase.Soak">4 of 4 · Last long test: {0} MHz at {1} mV…</sys:String>
+    <sys:String x:Key="Undervolt.Done">Done: {0} MHz at {2} mV instead of {1}. It stays until you restart. In light games the card will not go above those MHz. Play a few matches: if something closes or flickers, press “Factory values”.</sys:String>
+    <sys:String x:Key="Undervolt.Saved">It is saved under “My settings” as Undervolt, one click to use it again.</sys:String>
+    <sys:String x:Key="Undervolt.Same">Your card already uses close to the least voltage for those MHz, or the difference does not show in temperature or power. Everything is as it was.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.Cancelled">Cancelled. Everything is as it was.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.TooHot">Stopped: the card reached 99 °C. Everything is as it was. Clean the fans and check the airflow before trying again.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.Unplugged">Stopped: the PC lost mains power. Everything is as it was.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.NotApplied">MSI Afterburner did not accept a change. Everything is as it was. Check that it is still open.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.NotFollowed">Your card does not follow the curve: it ran at more MHz than asked. Everything is as it was.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.Unstable">No lower voltage held through the long test. Everything is as it was.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.UnstableBefore">The card already fails at factory values, before lowering anything. Check the driver and the temperature.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.NoCurve">Afterburner does not give this card's curve. NVIDIA GTX 10 and newer have one.</sys:String>
+    <sys:String x:Key="Undervolt.Stop.NoReading">The card's MHz could not be read under load, so there is nothing to compare. Everything is as it was.</sys:String>
 </ResourceDictionary>

@@ -46,7 +46,9 @@ namespace OpTicX.Engine.Tests.Fakes
         }
 
         /// <summary>A desktop card with everything: the real curve of an RTX 3050 (127 points), voltage and a fan on automatic. Behaves like Afterburner on a flush.</summary>
-        public static FakeMacmView WithCurve(bool takesCurve = true)
+        /// <summary>As the real Afterburner: applying leaves the MHz of the points as they were until it is told to read the curve again.
+        /// mhzMove: whether they then carry the offsets (what its SDK says) or stay at the factory ones.</summary>
+        public static FakeMacmView WithCurve(bool takesCurve = true, bool mhzMove = true)
         {
             var v = Valid();
             v.SetEntry(0, 0, 0x800 | 0x1000 | 0x400 | 0x2000 | 0x8 | 0x80 | MacmLayout.FlagCurve);
@@ -63,14 +65,14 @@ namespace OpTicX.Engine.Tests.Fakes
             v.AfterWrite = (o, val) =>
             {
                 if (o != MacmLayout.OffCommand || val == 0) return;
-                if (val == MacmLayout.FlushCommand)
+                if (val == MacmLayout.FlushCommand && !takesCurve) for (var i = 0; i < 127; i++) v.SetEntry(0, MacmLayout.CurvePoints + 3 * i + 2, 0);
+                if (val == MacmLayout.RefreshCurveCommand)
                 {
                     var on = (v.GetEntry(0, 0) & MacmLayout.FlagCurveOn) != 0;
                     for (var i = 0; i < 127; i++)
                     {
                         var f = MacmLayout.CurvePoints + 3 * i;
-                        if (on && !takesCurve) v.SetEntry(0, f + 2, 0);
-                        v.SetEntry(0, f + 1, factory[i] + (on ? v.GetEntry(0, f + 2) : 0));
+                        v.SetEntry(0, f + 1, factory[i] + (on && mhzMove ? v.GetEntry(0, f + 2) : 0));
                     }
                 }
                 v.SetHeader(MacmLayout.OffCommand, 0);

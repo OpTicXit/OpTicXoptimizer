@@ -7,7 +7,7 @@ namespace OpTicX.Engine.Overclock
 
     public static class AfterburnerStartup
     {
-        // shortcut: the profile format comes from observed files only; verify on a real PC (spec 6).
+        // Seen on a real PC: with nothing applied at sign-in, [Startup] still has «Format=2» once a profile has been saved, and its settings are empty.
         public static StartupApply Read(string installDir, Func<string, string[]> listFiles, Func<string, string> readText)
         {
             try
@@ -35,7 +35,7 @@ namespace OpTicX.Engine.Overclock
                 var line = raw.Trim();
                 if (line.StartsWith("[")) { inside = line.Equals("[Startup]", StringComparison.OrdinalIgnoreCase); continue; }
                 var eq = line.IndexOf('=');
-                if (inside && eq > 0 && line.Substring(eq + 1).Trim().Length > 0) return true;
+                if (inside && eq > 0 && !line.Substring(0, eq).Trim().Equals("Format", StringComparison.OrdinalIgnoreCase) && line.Substring(eq + 1).Trim().Length > 0) return true;
             }
             return false;
         }

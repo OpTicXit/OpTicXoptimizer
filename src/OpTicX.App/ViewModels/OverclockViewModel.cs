@@ -309,10 +309,12 @@ namespace OpTicX.App.ViewModels
             if (s.Battery)
                 foreach (var g in others.Where(g => ctx.GpuStepper.State(g.GpuId).Steps.Any(x => x.Status == StepStatus.Testing)))
                     s.Interrupted = ctx.GpuStepper.MarkInterrupted(g);
-            if (hardware) ctx.Macm.RefreshCurve(TimeSpan.FromSeconds(2));
+            // After every change too: Afterburner does not do it on its own and the old MHz would be drawn as the new ones.
+            var reread = ctx.Macm.RefreshCurve(TimeSpan.FromSeconds(2));
             s.Snap = ctx.Macm.Read(); // crash handling and reverts may have changed the values
             s.Startup = ReadStartup(s.Exe);
             ReadLocks(s.Snap);
+            ctx.GpuStepper.SettleCurves(s.Snap, reread, id => id == lockRangeOf ? lockRange?.CoreMax * 1000 : null);
         }
 
         static StartupApply ReadStartup(string exe) =>

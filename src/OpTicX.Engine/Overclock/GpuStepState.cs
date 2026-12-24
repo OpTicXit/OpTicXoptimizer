@@ -23,6 +23,11 @@ namespace OpTicX.Engine.Overclock
         public Dictionary<string, int> Originals { get; set; } = new Dictionary<string, int>();
         /// <summary>The curve's offsets and the fan before the first change (null = the card has none; fan -1 = automatic). An empty curve = none in use.</summary>
         public List<int> OriginalCurve { get; set; }
+        /// <summary>The MHz of each point with no offsets, from the last time the card was read like that.</summary>
+        public List<int> FactoryCurve { get; set; }
+        /// <summary>Voltage (µV) being tried by the automatic undervolt, only while it is; and the highest one that hung the PC: never tried again.</summary>
+        public int? UndervoltTrying { get; set; }
+        public int UndervoltFloor { get; set; }
         public int? OriginalFan { get; set; }
         public List<GpuStep> Steps { get; set; } = new List<GpuStep>();
         public bool CoreDone { get; set; }

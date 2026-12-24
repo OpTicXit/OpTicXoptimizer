@@ -121,9 +121,9 @@ public class OverclockViewModelTests : IDisposable
     TaskCompletionSource<int> window = new TaskCompletionSource<int>();
     double? gpuTemp = 60;
 
-    OverclockViewModel TuneVm(bool? yes = true, bool takesCurve = true)
+    OverclockViewModel TuneVm(bool? yes = true, bool takesCurve = true, bool mhzMove = true)
     {
-        view = FakeMacmView.WithCurve(takesCurve);
+        view = FakeMacmView.WithCurve(takesCurve, mhzMove);
         var vm = Vm(DesktopK(), yes); vm.TuneWindow = () => window.Task; vm.Refresh.Execute(null);
         return vm;
     }
@@ -165,17 +165,48 @@ public class OverclockViewModelTests : IDisposable
         vm = TuneVm(false); Tune(vm, "CoreBoost").Value = 30; vm.ApplyTune.Execute(null); Assert.Equal(0, Card().CoreBoost.Value); Assert.True(vm.HasEdits);
     }
 
-    [Fact]
-    public void Curve_Undervolt_IsWrittenAsOffsets_AndTakenOff()
+    [Theory, InlineData(true), InlineData(false)]
+    public void Curve_Undervolt_IsWrittenAsOffsets_AndTakenOff(bool mhzMove)
     {
-        var vm = TuneVm(); var i = 72; Assert.Equal(900, vm.CurvePoints[i].X); // 900 mV
+        var vm = TuneVm(mhzMove: mhzMove); var factory = vm.CurveFactory.ToList(); var i = 72; Assert.Equal(900, vm.CurvePoints[i].X); // 900 mV
         vm.SelectedPoint = i; vm.CurveUp.Execute(null); vm.Flatten.Execute(null);
         Assert.False(Tune(vm, "CoreBoost").IsEnabled); Assert.All(vm.CurvePoints.Skip(i), p => Assert.Equal(vm.CurvePoints[i].Y, p.Y));
         vm.ApplyTune.Execute(null); vm.KeepTune.Execute(null);
-        var g = Card(); Assert.True(g.CurveOn); Assert.All(g.Curve.Skip(i), p => Assert.Equal(g.Curve[i].Khz, p.Khz)); Assert.True(g.Curve[126].OffsetKhz < 0);
+        var g = Card(); Assert.True(g.CurveOn); var top = factory[i].Y + 15; void Flat() { Assert.Equal(factory, vm.CurveFactory); Assert.All(vm.CurvePoints.Skip(i), p => Assert.Equal(top, p.Y)); }
+        Assert.All(g.Curve.Skip(i).Select((p, k) => factory[i + k].Y + p.OffsetKhz / 1000.0), y => Assert.Equal(top, y)); Assert.True(g.Curve[126].OffsetKhz < 0);
+        Flat(); vm.Refresh.Execute(null); Flat(); // drawn as the card has it
+        vm.SelectedPoint = i - 6; vm.Flatten.Execute(null); vm.ApplyTune.Execute(null); var low = vm.CurvePoints[i - 6].Y; // a second edit starts from what is there
+        Assert.All(Card().Curve.Skip(i - 6).Select((p, k) => factory[i - 6 + k].Y + p.OffsetKhz / 1000.0), y => Assert.Equal(low, y)); Assert.Equal(factory[i - 6].Y, low);
         Assert.False(vm.StepUp.CanExecute(null)); Assert.Equal("Overclock.Step.Curve", vm.StepText);
         vm.ClearCurve.Execute(null); vm.ApplyTune.Execute(null);
         g = Card(); Assert.False(g.CurveOn); Assert.All(g.Curve, p => Assert.Equal(0, p.OffsetKhz)); Assert.True(Tune(vm, "CoreBoost").IsEnabled);
+    }
+
+    [Fact]
+    public async Task Undervolt_Measures_Keeps_SavesItAndShowsTheDifference()
+    {
+        var vm = TuneVm(); Tune(vm, "LockMax").Value = 1005; vm.ApplyTune.Execute(null); clocks.Calls.Clear();
+        var chip = new FakeSilicon(view); vm.OpenBench = _ => chip; vm.UndervoltSample = chip.Sample; vm.UndervoltSleep = _ => { };
+        vm.UndervoltStart.Execute(null); await vm.Undervolt;
+        Assert.StartsWith("Undervolt.Done", vm.UndervoltText); Assert.True(Card().CurveOn); Assert.Equal(new[] { "core free" }, clocks.Calls); Assert.Equal(2100, Tune(vm, "LockMax").Now);
+        Assert.Equal(new[] { "GpuLive.Core", "GpuLive.Voltage", "GpuLive.Temp", "GpuLive.Power", "Undervolt.Work", "GpuLive.Held" }, vm.UndervoltRows.Select(r => r.Name)); Assert.All(vm.UndervoltRows, r => Assert.NotEqual("", r.After));
+        var p = Assert.Single(vm.Presets); Assert.Equal("Undervolt", p.Name); vm.RestoreFactory.Execute(null); Assert.False(Card().CurveOn);
+        p.Apply.Execute(null); vm.KeepTune.Execute(null); Assert.True(Card().CurveOn); // one click after a restart
+    }
+
+    [Theory, InlineData(false, false, "Undervolt.Intro"), InlineData(true, true, "Tune.Battery")]
+    public async Task Undervolt_WithoutAYesOrOnBattery_TouchesNothing(bool yes, bool unplugged, string text)
+    {
+        var vm = TuneVm(yes); battery = unplugged; vm.OpenBench = _ => throw new InvalidOperationException("opened"); var before = view.Data.ToArray();
+        vm.UndervoltStart.Execute(null); await vm.Undervolt; Assert.Equal(text, vm.UndervoltText); Assert.Equal(before, view.Data); Assert.True(vm.IsNotUndervolting);
+    }
+
+    [Fact]
+    public async Task Undervolt_Stopped_HoldsTheClocksAgain()
+    {
+        var vm = TuneVm(); Tune(vm, "LockMax").Value = 1500; vm.ApplyTune.Execute(null); clocks.Calls.Clear();
+        var chip = new FakeSilicon(view); vm.OpenBench = _ => chip; vm.UndervoltSample = chip.Sample; vm.UndervoltSleep = _ => { }; chip.OnRun = n => { if (n == 5) runner.Close(); };
+        vm.UndervoltStart.Execute(null); await vm.Undervolt; Assert.Equal("Undervolt.Stop.Cancelled", vm.UndervoltText); Assert.False(Card().CurveOn); Assert.Equal(new[] { "core free", "core 210-1500" }, clocks.Calls); Assert.Empty(vm.Presets);
     }
 
     [Fact]

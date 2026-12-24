@@ -172,21 +172,23 @@ namespace OpTicX.Engine.Overclock.Macm
         }
 
         /// <summary>Asks Afterburner to read the card's curve again (it changes a little with temperature). Changes nothing on the card.</summary>
-        public void RefreshCurve(TimeSpan timeout)
+        /// <returns>False when Afterburner did not do it: the MHz of the points may be older than their offsets.</returns>
+        public bool RefreshCurve(TimeSpan timeout)
         {
-            try
+            lock (_gate) try
             {
                 using (var v = _open())
                 {
                     var now = Parse(v);
-                    if (now.State != MacmState.Ready || !now.Gpus.Any(g => g.HasCurve) || v.ReadInt32(MacmLayout.OffCommand) != 0) return;
+                    if (now.State != MacmState.Ready || !now.Gpus.Any(g => g.HasCurve) || v.ReadInt32(MacmLayout.OffCommand) != 0) return false;
                     v.WriteInt32(MacmLayout.OffCommand, MacmLayout.RefreshCurveCommand);
                     for (var waited = 0; v.ReadInt32(MacmLayout.OffCommand) != 0 && waited < timeout.TotalMilliseconds; waited += PollMs) _sleep(PollMs);
                     // An Afterburner that does not know the command would leave it there and every later change would find it busy.
-                    if (v.ReadInt32(MacmLayout.OffCommand) == MacmLayout.RefreshCurveCommand) v.WriteInt32(MacmLayout.OffCommand, 0);
+                    if (v.ReadInt32(MacmLayout.OffCommand) != MacmLayout.RefreshCurveCommand) return true;
+                    v.WriteInt32(MacmLayout.OffCommand, 0); return false;
                 }
             }
-            catch (Exception e) { try { _log("macm | curve not read again | " + e.Message); } catch { } }
+            catch (Exception e) { try { _log("macm | curve not read again | " + e.Message); } catch { } return false; }
         }
 
         // expectedGpuId: refuse when the entry at gpuIndex is another GPU (order changed since the caller read it).
@@ -195,6 +197,13 @@ namespace OpTicX.Engine.Overclock.Macm
 
         /// <summary>quiet: no log line when it goes well (the fan moves often).</summary>
         public MacmApplyResult Apply(int gpuIndex, GpuSettings settings, TimeSpan timeout, string expectedGpuId = null, bool quiet = false)
+        {
+            lock (_gate) return ApplyNow(gpuIndex, settings, timeout, expectedGpuId, quiet);
+        }
+        // One command at a time: going back must never find Afterburner busy with our own reading of the curve.
+        readonly object _gate = new object();
+
+        MacmApplyResult ApplyNow(int gpuIndex, GpuSettings settings, TimeSpan timeout, string expectedGpuId, bool quiet)
         {
             var values = settings.Values;
             IMacmView opened;
