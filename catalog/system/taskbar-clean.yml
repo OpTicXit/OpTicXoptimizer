@@ -1,0 +1,17 @@
+id: taskbar-clean
+group: taskbar-clean
+since: "0.9.16"
+category: system
+profiles: []
+risk: low
+windows: { min: 22000 }
+name:     { es: "Barra de tareas más limpia", en: "Cleaner taskbar" }
+does:     { es: "Quita el botón de Vista de tareas y deja el buscador como un icono.", en: "Removes the Task View button and leaves search as an icon." }
+benefit:  { es: "Más sitio para tus programas.", en: "More room for your programs." }
+tradeoff: { es: "Vista de tareas sigue en Win + Tab.", en: "Task View is still on Win + Tab." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name: ShowTaskViewButton, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Search', name: SearchboxTaskbarMode, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "valores del registro sin documentación oficial" }
+sources: ["https://support.microsoft.com/windows/customize-the-taskbar-in-windows-0657a50f-0cc7-dbfd-ae6b-05020b195b07"]

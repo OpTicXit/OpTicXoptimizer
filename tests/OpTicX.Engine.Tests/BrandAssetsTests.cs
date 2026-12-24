@@ -35,6 +35,21 @@ namespace OpTicX.Engine.Tests
         }
 
         [Fact]
+        public void PlaybookImages_SizesAndTransparentCorner()
+        {
+            var files = PlaybookGenerator.ButtonColors.Keys.Select(k => (k + ".png", BrandRender.ButtonSize)).Concat(new[] { (BrandRender.PlaybookImage, BrandRender.PlaybookSize) });
+            foreach (var (file, size) in files)
+            {
+                var b = Open(Path.Combine(Dir(), "playbook", file));
+                Assert.Equal(size, b.PixelWidth);
+                Assert.Equal(size, b.PixelHeight);
+                var px = new byte[4];
+                new FormatConvertedBitmap(b, System.Windows.Media.PixelFormats.Bgra32, null, 0).CopyPixels(new System.Windows.Int32Rect(0, 0, 1, 1), px, 4, 0);
+                Assert.Equal(0, px[3]);
+            }
+        }
+
+        [Fact]
         public void Ico_HasEverySize()
         {
             var bytes = File.ReadAllBytes(Path.Combine(Dir(), "OpTicX.ico"));

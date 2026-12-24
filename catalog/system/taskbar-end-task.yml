@@ -1,0 +1,16 @@
+id: taskbar-end-task
+group: desktop-extras
+since: "0.9.16"
+category: system
+profiles: []
+risk: low
+windows: { min: 22631 }
+name:     { es: "Cerrar programas colgados desde la barra de tareas", en: "End frozen programs from the taskbar" }
+does:     { es: "Añade «Finalizar tarea» al clic derecho sobre un programa en la barra de tareas.", en: "Adds \"End task\" to the right-click menu of a program on the taskbar." }
+benefit:  { es: "Cierras un juego colgado en dos clics, sin abrir el Administrador de tareas.", en: "You close a frozen game in two clicks, without opening Task Manager." }
+tradeoff: { es: "Cierra el programa de golpe: se pierde lo que no hayas guardado.", en: "It closes the program at once: anything unsaved is lost." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings', name: TaskbarEndTask, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "Microsoft documenta la opción de Configuración, no el valor del registro" }
+sources: ["https://learn.microsoft.com/windows/advanced-settings/"]

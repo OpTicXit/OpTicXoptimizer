@@ -56,6 +56,8 @@ namespace OpTicX.Build
             SavePng(Render((Drawing)brand["Brand.LogoLightDrawing"], 1200, 260), Path.Combine(png, "logo-light.png"));
             SavePng(Splash((Drawing)brand["Brand.LogoDarkDrawing"]), Path.Combine(dir, "splash.png"));
 
+            RenderPlaybook(dir, brand);
+
             var wdir = Path.Combine(dir, "wallpaper");
             Directory.CreateDirectory(wdir);
             foreach (var (w, h) in WallpaperSizes)
@@ -80,6 +82,43 @@ namespace OpTicX.Build
             var rtb = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
             rtb.Render(v);
             rtb.Freeze();
+            return rtb;
+        }
+
+        public const string PlaybookImage = "playbook.png";
+        public const int PlaybookSize = 256, ButtonSize = 128; // AME recommends 128 px high drawings for its buttons
+
+        // What AME Wizard shows of the playbook: its picture, and one white drawing per profile button (Playbook.xaml).
+        static void RenderPlaybook(string dir, ResourceDictionary brand)
+        {
+            var art = Load(Path.Combine(dir, "Playbook.xaml"));
+            var pdir = Path.Combine(dir, "playbook");
+            Directory.CreateDirectory(pdir);
+            SavePng(PlaybookTile((Drawing)brand["Brand.IsotypeDrawing"]), Path.Combine(pdir, PlaybookImage));
+            foreach (var key in PlaybookGenerator.ButtonColors.Keys)
+                SavePng(Render((Drawing)art[key], ButtonSize, ButtonSize), Path.Combine(pdir, key + ".png"));
+        }
+
+        static BitmapSource PlaybookTile(Drawing iso)
+        {
+            const double S = PlaybookSize, Pad = 46;
+            var frame = new RectangleGeometry(new Rect(3, 3, S - 6, S - 6), 54, 54);
+            Brush Glow(Color c, double x, double y) => new RadialGradientBrush(Color.FromArgb(0x8C, c.R, c.G, c.B), Color.FromArgb(0, c.R, c.G, c.B)) { Center = new Point(x, y), GradientOrigin = new Point(x, y), RadiusX = 0.75, RadiusY = 0.75 };
+            Color cyan = Color.FromRgb(0x08, 0xC9, 0xF5), violet = Color.FromRgb(0x76, 0x55, 0xF7);
+            var v = new DrawingVisual();
+            using (var dc = v.RenderOpen())
+            {
+                dc.DrawGeometry(new LinearGradientBrush(Color.FromRgb(0x12, 0x1D, 0x40), Color.FromRgb(0x08, 0x0D, 0x1B), 90), null, frame);
+                dc.DrawGeometry(Glow(cyan, 0.15, 0), null, frame);
+                dc.DrawGeometry(Glow(violet, 0.9, 1), null, frame);
+                dc.DrawGeometry(null, new Pen(new LinearGradientBrush(cyan, violet, 45), 3), frame);
+                dc.PushTransform(new TranslateTransform(Pad, Pad));
+                dc.PushTransform(new ScaleTransform((S - 2 * Pad) / iso.Bounds.Width, (S - 2 * Pad) / iso.Bounds.Height));
+                dc.PushTransform(new TranslateTransform(-iso.Bounds.X, -iso.Bounds.Y));
+                dc.DrawDrawing(iso);
+            }
+            var rtb = new RenderTargetBitmap(PlaybookSize, PlaybookSize, 96, 96, PixelFormats.Pbgra32);
+            rtb.Render(v);
             return rtb;
         }
 

@@ -24,8 +24,8 @@ namespace OpTicX.Engine.Tests
         static PlaybookText Text(params (string group, string page)[] groups) => new PlaybookText
         {
             UniqueId = "11111111-2222-4333-8444-555555555555", Username = "OpTicX",
-            Title = L("title"), ShortDescription = L("short"), Description = L("desc"), Details = L("details"),
-            ProfilePage = new PageText { Description = L("profile page"), Option = L("more") },
+            Title = L("title"), ShortDescription = L("short"), Description = L("desc"), Details = L("details"), ProgressText = L("progress"),
+            ProfilePage = new PageText { Description = L("profile page"), TopLine = L("profile top"), Option = L("more") },
             Profiles = CatalogValidator.KnownProfiles.ToDictionary(p => p, p => new ProfileText { Es = p + " es", En = p + " en", Name = L(p) }),
             Pages = new Dictionary<string, PageText>
             {
@@ -144,13 +144,19 @@ namespace OpTicX.Engine.Tests
             Assert.Equal("services-print en", (string)Option(d, "comp-services-print").Element("Text"));
             Assert.Null(Option(d, "seg-services-print"));
             Assert.NotNull(Option(d, "seg-network"));
-            var radios = d.Descendants("RadioPage").ToList();
+            Assert.Empty(d.Descendants("RadioPage"));
+            var radios = d.Descendants("RadioImagePage").ToList();
             Assert.Equal(2, radios.Count);
-            Assert.All(radios, r => Assert.InRange(r.Descendants("RadioOption").Count(), 2, 4)); // AME Wizard refuses more than 4
+            Assert.All(radios, r => Assert.InRange(r.Descendants("RadioImageOption").Count(), 2, 4)); // AME Wizard refuses more than 4
             Assert.Equal("profile-seguro", (string)radios[0].Attribute("DefaultOption"));
             Assert.Null(radios[0].Attribute("DependsOn"));
             Assert.Equal(new[] { "profile-seguro", "profile-competitivo", "profile-extremo", "profile-max" }, radios[0].Descendants("Name").Select(n => n.Value));
-            Assert.Equal("more en", (string)radios[0].Descendants("RadioOption").Last().Element("Text"));
+            Assert.Equal("more en", (string)radios[0].Descendants("RadioImageOption").Last().Element("Text"));
+            // The buttons show only the name; the long text opens the profile's first page.
+            Assert.Equal("competitivo en", (string)radios[0].Descendants("RadioImageOption").ElementAt(1).Element("Text"));
+            Assert.Equal("competitivo en", (string)page.Element("TopLine").Attribute("Text"));
+            Assert.Equal("profile top en", (string)radios[0].Element("TopLine").Attribute("Text"));
+            Assert.Equal("progress en", (string)d.Root.Element("ProgressText"));
             Assert.Equal("profile-max", (string)radios[1].Attribute("DependsOn"));
             Assert.Equal("profile-torneo", (string)radios[1].Attribute("DefaultOption"));
             Assert.Equal("max en", (string)radios[1].Attribute("Description"));
@@ -161,12 +167,32 @@ namespace OpTicX.Engine.Tests
         [Fact]
         public void Generate_SplitsPagesAtMax()
         {
-            var names = Enumerable.Range(1, 5).Select(i => "g" + i).ToArray();
+            var names = Enumerable.Range(1, 8).Select(i => "g" + i).ToArray();
             var cat = Cat(names.Select(n => T(n, n, "seguro")).ToArray());
             var d = XDocument.Parse(PlaybookGenerator.Generate(cat, Text(names.Select(n => (n, "review")).ToArray()), "es", "1").Conf);
             var pages = d.Descendants("CheckboxPage").Where(p => (string)p.Attribute("DependsOn") == "profile-seguro").ToList();
-            Assert.Equal(new[] { 4, 1 }, pages.Select(p => p.Descendants("CheckboxOption").Count()));
+            Assert.Equal(new[] { 3, 4, 1 }, pages.Select(p => p.Descendants("CheckboxOption").Count()));
             Assert.All(pages, p => Assert.Equal("review es", (string)p.Attribute("Description")));
+            Assert.Equal(new[] { true, false, false }, pages.Select(p => p.Element("TopLine") != null));
+        }
+
+        // What AME checks in an image button: a file in Images, and two different #RRGGBB colours, neither black nor white.
+        [Fact]
+        public void Generate_ProfileButtons_HaveDrawingAndColoursAmeAccepts()
+        {
+            var d = XDocument.Parse(PlaybookGenerator.Generate(Cat(T("a", "network", "seguro")), Text(("network", "review")), "es", "1").Conf);
+            var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
+            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "OpTicX.sln"))) dir = dir.Parent;
+            var art = Path.Combine(dir.FullName, "assets", "brand", "playbook");
+            var buttons = d.Descendants("RadioImageOption").ToList();
+            Assert.Equal(6, buttons.Count);
+            foreach (var b in buttons)
+            {
+                Assert.True(File.Exists(Path.Combine(art, (string)b.Element("FileName") + ".png")), (string)b.Element("FileName"));
+                string top = (string)b.Element("GradientTopColor"), bottom = (string)b.Element("GradientBottomColor");
+                Assert.NotEqual(top, bottom);
+                Assert.All(new[] { top, bottom }, c => { Assert.Matches("^#[0-9A-F]{6}$", c); Assert.DoesNotContain(c, new[] { "#000000", "#FFFFFF" }); });
+            }
         }
 
         [Fact]

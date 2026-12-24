@@ -11,14 +11,20 @@ details:
   es: "Antes de cambiar un ajuste, OpTicXoptimizer guarda su valor original. Lo que desmarques sigue disponible en la app, y al desinstalarla puedes revertirlo todo. Nunca se salta la Protección contra alteraciones de Defender."
   en: "Before changing a setting, OpTicXoptimizer saves its original value. Anything you untick stays available in the app, and uninstalling it lets you revert everything. It never bypasses Defender's Tamper Protection."
 
+progress-text:
+  es: "OpTicX guarda el valor original de cada ajuste y aplica tu perfil. No apagues el PC ni cierres esta ventana. Al terminar podrás revisar y deshacer cada cambio en la app OpTicXoptimizer menu."
+  en: "OpTicX saves the original value of each setting and applies your profile. Don't turn off the PC or close this window. When it finishes, you can review and undo every change in the OpTicXoptimizer menu app."
+
 profile-page:
   description: { es: "Elige un perfil. Cada uno incluye todo lo del anterior.", en: "Pick a profile. Each one includes everything in the one before." }
+  # Shown as buttons with a drawing and the profile's short name; the long text opens that profile's first page.
+  top-line:
+    es: "Seguro no quita nada. Competitivo quita servicios, apps y ahorro de energía. Extremo quita protecciones del procesador. Torneo y Hardcore quitan además avisos de seguridad y las actualizaciones automáticas."
+    en: "Safe removes nothing. Competitive removes services, apps and power saving. Extreme removes processor protections. Tournament and Hardcore also remove security prompts and automatic updates."
   # 4th option: AME Wizard shows at most 4, so Torneo and Hardcore get their own page (pages.profile-max).
-  option:
-    es: "Torneo o Hardcore: además quita avisos de seguridad y las actualizaciones automáticas de Windows. Defender sigue activo. Eliges cuál en la página siguiente."
-    en: "Tournament or Hardcore: also removes security prompts and automatic Windows updates. Defender stays on. You pick which on the next page."
+  option: { es: "Torneo / Hardcore", en: "Tournament / Hardcore" }
 
-# Radio option text (name + one line) and the bare name used in status texts.
+# Long text (top of the profile's first page) and the bare name (its button and the status texts).
 profiles:
   seguro:
     es: "Seguro: ajustes de juego que no te quitan nada. Vale para cualquier PC, también portátiles."

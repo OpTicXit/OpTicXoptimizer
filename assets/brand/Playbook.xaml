@@ -1,0 +1,34 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Drawings of the profile buttons in AME Wizard, on a 100x100 grid with a transparent frame. Drawn for OpTicX.
+         Rendered to playbook/<key>.png by OpTicX.Build with the render-brand option. -->
+    <!-- Shield with a tick -->
+    <DrawingGroup x:Key="profile-seguro">
+        <GeometryDrawing Brush="Transparent" Geometry="M0,0 L100,0 L100,100 L0,100 Z"/>
+        <GeometryDrawing Brush="White" Geometry="F0 M50,8 L86,21 L86,48 C86,70 71,85 50,93 C29,85 14,70 14,48 L14,21 Z M32,49 L45,62 L69,37 L75,43 L45,74 L26,55 Z"/>
+    </DrawingGroup>
+    <!-- Lightning -->
+    <DrawingGroup x:Key="profile-competitivo">
+        <GeometryDrawing Brush="Transparent" Geometry="M0,0 L100,0 L100,100 L0,100 Z"/>
+        <GeometryDrawing Brush="White" Geometry="F0 M60,6 L20,56 L46,56 L38,94 L80,42 L53,42 Z"/>
+    </DrawingGroup>
+    <!-- Flame -->
+    <DrawingGroup x:Key="profile-extremo">
+        <GeometryDrawing Brush="Transparent" Geometry="M0,0 L100,0 L100,100 L0,100 Z"/>
+        <GeometryDrawing Brush="White" Geometry="F0 M53,6 C58,24 80,36 80,62 C80,81 67,94 50,94 C33,94 20,81 20,63 C20,50 27,42 32,33 C35,41 38,45 43,47 C41,32 44,17 53,6 Z M51,54 C52,63 62,66 62,76 C62,83 57,87 50,87 C43,87 38,82 38,75 C38,66 47,63 51,54 Z"/>
+    </DrawingGroup>
+    <!-- Crown -->
+    <DrawingGroup x:Key="profile-max">
+        <GeometryDrawing Brush="Transparent" Geometry="M0,0 L100,0 L100,100 L0,100 Z"/>
+        <GeometryDrawing Brush="White" Geometry="F0 M10,30 L31,48 L50,16 L69,48 L90,30 L82,74 L18,74 Z M18,80 L82,80 L82,89 L18,89 Z"/>
+    </DrawingGroup>
+    <!-- Cup -->
+    <DrawingGroup x:Key="profile-torneo">
+        <GeometryDrawing Brush="Transparent" Geometry="M0,0 L100,0 L100,100 L0,100 Z"/>
+        <GeometryDrawing Brush="White" Geometry="F1 M28,10 L72,10 L72,18 L90,18 C90,38 82,49 68,51 C64,58 60,61 55,63 L55,76 L68,76 L68,90 L32,90 L32,76 L45,76 L45,63 C40,61 36,58 32,51 C18,49 10,38 10,18 L28,18 Z"/>
+    </DrawingGroup>
+    <!-- Skull -->
+    <DrawingGroup x:Key="profile-hardcore">
+        <GeometryDrawing Brush="Transparent" Geometry="M0,0 L100,0 L100,100 L0,100 Z"/>
+        <GeometryDrawing Brush="White" Geometry="F0 M50,7 C74,7 89,23 89,45 C89,58 83,67 74,72 L74,91 L62,91 L62,80 L55,80 L55,91 L45,91 L45,80 L38,80 L38,91 L26,91 L26,72 C17,67 11,58 11,45 C11,23 26,7 50,7 Z M33,38 C26,38 22,43 22,49 C22,56 27,60 33,60 C40,60 44,55 44,49 C44,43 40,38 33,38 Z M67,38 C60,38 56,43 56,49 C56,55 60,60 67,60 C73,60 78,56 78,49 C78,43 74,38 67,38 Z M50,58 L56,69 L44,69 Z"/>
+    </DrawingGroup>
+</ResourceDictionary>

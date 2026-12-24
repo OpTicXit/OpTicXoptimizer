@@ -1,0 +1,19 @@
+id: edge-ai-extras-off
+group: edge-ai-extras-off
+since: "0.9.16"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Edge: sin IA en textos, historial ni webs", en: "Edge: no AI in writing, history or websites" }
+does:     { es: "Con directivas oficiales, apaga en Edge la redacción con IA, la búsqueda con IA en el historial, los modelos de IA que pueden usar las webs y el envío del historial a Copilot.", en: "Through official policies, turns off AI writing, AI history search, the AI models websites can use, and sending your history to Copilot." }
+benefit:  { es: "Completa la opción «Edge: sin Copilot ni IA».", en: "Completes the \"Edge: no Copilot or AI\" option." }
+tradeoff: { es: "El historial solo encuentra palabras exactas. Edge dirá que lo gestiona tu organización.", en: "History only finds exact words. Edge will say your organization manages it." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: ComposeInlineEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: EdgeHistoryAISearchEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: BuiltInAIAPIsEnabled, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', name: ShareBrowsingHistoryWithCopilotSearchAllowed, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/deployedge/microsoft-edge-policies/composeinlineenabled", "https://learn.microsoft.com/deployedge/microsoft-edge-policies/edgehistoryaisearchenabled", "https://learn.microsoft.com/deployedge/microsoft-edge-policies/builtinaiapisenabled", "https://learn.microsoft.com/deployedge/microsoft-edge-policies/sharebrowsinghistorywithcopilotsearchallowed"]

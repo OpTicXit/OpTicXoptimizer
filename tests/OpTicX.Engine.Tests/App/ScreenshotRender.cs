@@ -159,7 +159,7 @@ public class ScreenshotRender
             if (vm.CurrentContent is MouseTestViewModel m) { m.ShowCheck = true; m.ButtonDown("Left", 0); m.WheelMoved(120); Wait(600); Shot("raton-chequeo"); m.ShowCheck = false; }
             File.WriteAllLines(Path.Combine(Path.GetTempPath(), "opticx-obs-shot", "live.txt"), new[] { "stream", "+delivery-optimization-off", "+gamedvr-off", "-discord-low-priority" });
             foreach (var kv in new Dictionary<Page, string> { { Page.Privacy, "privacidad" }, { Page.Services, "servicios" }, { Page.Debloat, "debloat" }, { Page.Programs, "programas" }, { Page.Cleanup, "limpieza" },
-                { Page.Repairs, "arreglos" }, { Page.Graphics, "grafica" }, { Page.GameGpu, "grafica-por-juego" }, { Page.Fps, "medidor-fps" }, { Page.Streaming, "grabar-y-emitir" }, { Page.Latency, "latencia" }, { Page.Interrupts, "interrupciones" }, { Page.UsbRate, "hz-usb" }, { Page.Disks, "discos" }, { Page.Featured, "windows-featured" }, { Page.Info, "tarjetas-informativas" }, { Page.IntelApo, "intel-apo" }, { Page.NvidiaProfiles, "perfiles-nvidia" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" } })
+                { Page.Repairs, "arreglos" }, { Page.Graphics, "grafica" }, { Page.GameGpu, "grafica-por-juego" }, { Page.GameLatency, "latencia-por-juego" }, { Page.GpuTuning, "energia-gpu" }, { Page.Fps, "medidor-fps" }, { Page.Streaming, "grabar-y-emitir" }, { Page.Latency, "latencia" }, { Page.Interrupts, "interrupciones" }, { Page.UsbRate, "hz-usb" }, { Page.Disks, "discos" }, { Page.Featured, "windows-featured" }, { Page.Info, "tarjetas-informativas" }, { Page.IntelApo, "intel-apo" }, { Page.NvidiaProfiles, "perfiles-nvidia" }, { Page.Diagnostics, "diagnostico" }, { Page.Log, "registro" }, { Page.Defender, "defender" } })
             { vm.Navigate.Execute(kv.Key); Wait(900); Shot(kv.Value); }
             { vm.Navigate.Execute(Page.RadeonProfiles); Wait(900); Shot("perfiles-radeon"); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToEnd(); Wait(500); Shot("perfiles-radeon-abajo"); }
             { var pc = vm.Context.System; vm.Context.System = new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string> { "amd" }) { CpuName = "AMD Ryzen 9 9950X3D 16-Core Processor" };
@@ -167,7 +167,8 @@ public class ScreenshotRender
               vm.Navigate.Execute(Page.Ryzen); Wait(900); Shot("ryzen"); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToEnd(); Wait(500); Shot("ryzen-abajo"); vm.Context.System = pc; }
             { vm.Navigate.Execute(Page.Privacy); Wait(900); var open = ((CatalogSliceViewModel)vm.CurrentContent).Rows.First(); open.IsExpanded = true; Wait(900); Shot("mas-informacion"); open.IsExpanded = false; }
             { vm.Navigate.Execute(Page.NvidiaProfiles); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToEnd(); Wait(700); Shot("perfiles-nvidia-abajo"); }
-            { vm.Navigate.Execute(Page.Info); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToVerticalOffset(760); Wait(700); Shot("tarjetas-informativas-abajo"); } }
+            { vm.Navigate.Execute(Page.Info); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToVerticalOffset(760); Wait(700); Shot("tarjetas-informativas-abajo"); }
+            { vm.Navigate.Execute(Page.Defender); Wait(600); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToEnd(); Wait(500); Shot("defender-abajo"); } }
             if (Runs("3"))
             {
             { vm.Navigate.Execute(Page.Programs); var pg = (ToolPageViewModel)vm.CurrentContent; Wait(900); Shot("programas-instalar"); pg.SetFilter.Execute("installed"); Wait(900); Shot("programas-instalados");
@@ -262,6 +263,8 @@ public class ScreenshotRender
     class FakeApo : OpTicX.Engine.Hardware.IApoSource { public OpTicX.Engine.Hardware.ApoState Read() => new OpTicX.Engine.Hardware.ApoState { Framework = true, FastCores = 4 }; }
     internal static void FakeTools(OpTicX.Engine.Engine.CliContext c, string dir)
     {
+        c.GpuPower = new OpTicX.Engine.Hardware.GpuTuningStore(new OpTicX.Engine.Tests.FakeGpuPower(), Path.Combine(dir, "gpu-power.txt"));
+        c.Defender = new OpTicX.Engine.Hardware.DefenderTuningStore(new OpTicX.Engine.Tests.FakeDefender(), Path.Combine(dir, "defender-tune.txt"));
         c.Apo = new FakeApo(); c.Radeon = new OpTicX.Engine.Hardware.RadeonStore(new OpTicX.Engine.Tests.FakeRadeon(), Path.Combine(dir, "radeon.txt")); c.NvidiaProfile = new OpTicX.Engine.Hardware.NvidiaProfileStore(new OpTicX.Engine.Tests.FakeNvidia(), Path.Combine(dir, "nv.txt"));
         // The real texts over an engine that never touches the PC.
         c.Catalog = OpTicX.Engine.Catalog.CatalogLoader.LoadFromDirectory(Path.Combine(RepoRoot(), "catalog"));

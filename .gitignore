@@ -9,3 +9,6 @@ out/
 *.private.xml
 update-private*.xml
 node_modules/
+# Playbooks, ISO y archivos de terceros para analizar: solo se sube la guía
+/importar/*
+!/importar/LEEME.md

@@ -33,6 +33,26 @@ public class BiosViewModelTests
         return vm;
     }
 
+    [Theory]
+    [InlineData("ASUSTeK COMPUTER INC.", "https://www.asus.com/support/")]
+    [InlineData("Micro-Star International Co., Ltd.", "https://www.msi.com/support")]
+    [InlineData("Gigabyte Technology Co., Ltd.", "https://www.gigabyte.com/Support")]
+    [InlineData("HP", "https://support.hp.com/drivers")]
+    [InlineData("To Be Filled By O.E.M.", null)]
+    [InlineData(null, null)]
+    public async System.Threading.Tasks.Task Bios_SupportOpensTheMakersSite_OrIsNotOffered(string maker, string url)
+    {
+        System.Threading.SynchronizationContext.SetSynchronizationContext(null);
+        var opened = new List<string>();
+        var vm = new BiosViewModel(new FakeFw { Info = new FirmwareInfo { BoardMaker = maker, BoardModel = "X870" } }, new NoHw(), null, null, run, q => true, null, Loc(), toasts.Add, null, null, opened.Add);
+        Assert.True(await vm.LoadTask.InTime());
+        Assert.Equal(url != null, vm.HasSupport);
+        vm.OpenSupport.Execute(null);
+        Assert.Equal(url == null ? new string[0] : new[] { url }, opened);
+        Assert.Equal(url == null ? 0 : 1, toasts.Count);
+        Assert.Empty(run.Calls);
+    }
+
     [Fact] public async System.Threading.Tasks.Task Bios_RowsShowTheMakersNameAndValue()
     {
         var vm = await Make(new FirmwareInfo { Uefi = true, Settings = new Dictionary<string, string> { ["Secure Boot"] = "Disable", ["XMP Profile"] = "Disabled" } });

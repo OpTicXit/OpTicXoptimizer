@@ -428,6 +428,131 @@ public class ToolPagesTests : IDisposable
     }
 
     [Fact]
+    public async Task GameLatency_AddsChangesAndRemoves()
+    {
+        string exe = null;
+        var vm = new GameLatencyViewModel(ctx, Loc(), new OperationRunner(), () => exe);
+        await Show(vm); Assert.Equal("none", vm.Rows.Single(r => r.Id != "about").Id);
+        vm.Actions[0].Command.Execute(null); await vm.Current; Assert.Empty(reg.GetValueNames(GameLatency.Root)); // cancelled
+        exe = @"C:\Games\a.exe"; vm.Actions[0].Command.Execute(null); await vm.Current;
+        var row = vm.Rows.Single(r => r.Id == exe); Assert.Equal("both", row.Option.Id); Assert.Equal("GameLatency.Missing", row.Warning);
+        Assert.Equal("SwapEffectUpgradeEnable=1;VRROptimizeEnable=1;", reg.GetValue(GameLatency.Root, exe));
+        row.Option = row.Options.Single(o => o.Id == "flip"); await vm.Current;        // drops the variable-refresh flag
+        Assert.Equal("SwapEffectUpgradeEnable=1;", reg.GetValue(GameLatency.Root, exe));
+        vm.Rows.Single(r => r.Id == exe).Actions[0].Command.Execute(null); await vm.Current;
+        Assert.Null(reg.GetValue(GameLatency.Root, exe)); Assert.DoesNotContain(vm.Rows, r => r.Id == exe);
+    }
+
+    [Fact]
+    public async Task GpuTuning_AppliesPowerLimitAndResets()
+    {
+        var drv = new OpTicX.Engine.Tests.FakeGpuPower(); var yes = false;
+        var file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "opticx-gput-" + System.IO.Path.GetRandomFileName(), "gpu-power.txt");
+        ctx.GpuPower = new OpTicX.Engine.Hardware.GpuTuningStore(drv, file);
+        var vm = new GpuTuningViewModel(ctx, Loc(), new OperationRunner(), _ => yes);
+        await Show(vm);
+        var first = vm.Rows.Single(r => r.Id == "card"); first.Option = first.Options.Single(o => o.Id == "110"); await vm.Current;
+        Assert.Equal(100, drv.Current); Assert.Equal("100", vm.Rows.Single(r => r.Id == "card").Option.Id); // said no: nothing moves
+        yes = true;
+        var card = vm.Rows.Single(r => r.Id == "card");
+        Assert.Contains(card.Options, o => o.Id == "120");
+        card.Option = card.Options.Single(o => o.Id == "115"); await vm.Current;
+        Assert.Equal(115, drv.Current);
+        Assert.Equal(115, ctx.GpuPower.Applied);
+        vm.Actions[0].Command.Execute(null); await vm.Current;   // Reset sits first once something is applied
+        Assert.Equal(100, drv.Current);
+        Assert.Null(ctx.GpuPower.Applied);
+    }
+
+    OpTicX.Engine.Hardware.DefenderTuningStore DefStore(OpTicX.Engine.Tests.FakeDefender d) =>
+        new OpTicX.Engine.Hardware.DefenderTuningStore(d, Path.Combine(Path.GetTempPath(), "opticx-defvm-" + Path.GetRandomFileName(), "defender-tune.txt"));
+
+    [Fact]
+    public async Task Defender_ShowsGonePage_WhenNoDefender()
+    {
+        var vm = new DefenderViewModel(ctx, Loc(), new OperationRunner(), Ask, null); // ctx.Defender stays null
+        await Show(vm);
+        Assert.Contains(vm.Rows, r => r.Id == "gone");
+        Assert.DoesNotContain(vm.Rows, r => r.Id == "opt");
+    }
+
+    [Fact]
+    public async Task Defender_ShowsActiveStatus_Optimizes_AndUndoes()
+    {
+        var d = new OpTicX.Engine.Tests.FakeDefender();
+        ctx.Defender = DefStore(d);
+        answer = true;
+        var vm = new DefenderViewModel(ctx, Loc(), new OperationRunner(), Ask, () => { });
+        await Show(vm);
+        Assert.Equal(ToolState.Good, vm.Rows.Single(r => r.Id == "status").StateKind);  // Active
+        Assert.Contains(vm.Rows, r => r.Id == "gain" || r.Id == "lose");
+        vm.Rows.Single(r => r.Id == "opt").Actions[0].Command.Execute(null); await vm.Current;
+        Assert.Equal(20, d.Prefs.ScanAvgCpuLoadFactor);
+        Assert.True(ctx.Defender.Optimized);
+        Assert.Equal(ToolState.Good, vm.Rows.Single(r => r.Id == "opt").StateKind); // optimized
+        vm.Rows.Single(r => r.Id == "opt").Actions[0].Command.Execute(null); await vm.Current; // Undo
+        Assert.Equal(50, d.Prefs.ScanAvgCpuLoadFactor);
+        Assert.False(ctx.Defender.Optimized);
+    }
+
+    [Fact]
+    public async Task Defender_ShowsErrorRow_WhenWindowsRejectsThePreference()
+    {
+        var d = new OpTicX.Engine.Tests.FakeDefender { OnApply = _ => false };
+        ctx.Defender = DefStore(d);
+        answer = true;
+        var vm = new DefenderViewModel(ctx, Loc(), new OperationRunner(), Ask, () => { });
+        await Show(vm);
+        vm.Rows.Single(r => r.Id == "opt").Actions[0].Command.Execute(null); await vm.Current;
+        Assert.Contains(vm.Rows, r => r.Id == "err");          // the real failure is shown, not a fake success
+        Assert.False(string.IsNullOrEmpty(vm.Rows.Single(r => r.Id == "err").Warning));
+    }
+
+    [Fact]
+    public async Task Defender_AddsAndRemovesExclusion_FromTextBox()
+    {
+        var d = new OpTicX.Engine.Tests.FakeDefender();
+        ctx.Defender = DefStore(d);
+        answer = true;
+        var vm = new DefenderViewModel(ctx, Loc(), new OperationRunner(), Ask, () => { });
+        await Show(vm);
+        var input = vm.Rows.Single(r => r.Id == "excl-add");
+        input.InputText = @"C:\OpTicXTest\MiJuego";
+        input.Actions[0].Command.Execute(null); await vm.Current;
+        Assert.Contains(d.Added, p => p.EndsWith("MiJuego", StringComparison.OrdinalIgnoreCase));
+        var row = vm.Rows.Single(r => r.Id.StartsWith("excl:"));
+        row.Actions[0].Command.Execute(null); await vm.Current;   // Quitar
+        Assert.Empty(d.Added);
+    }
+
+    [Fact]
+    public async Task Defender_RejectsUnsafeExclusion_ShowsError_AndKeepsTypedText()
+    {
+        var d = new OpTicX.Engine.Tests.FakeDefender();
+        ctx.Defender = DefStore(d);
+        answer = true;
+        var vm = new DefenderViewModel(ctx, Loc(), new OperationRunner(), Ask, () => { });
+        await Show(vm);
+        var input = vm.Rows.Single(r => r.Id == "excl-add");
+        input.InputText = @"C:\";
+        input.Actions[0].Command.Execute(null); await vm.Current;
+        Assert.Empty(d.Added);                                   // the drive root was refused, not silently accepted
+        Assert.Contains(vm.Rows, r => r.Id == "err");
+        Assert.Equal(@"C:\", vm.Rows.Single(r => r.Id == "excl-add").InputText); // text survives the redraw
+    }
+
+    [Fact]
+    public async Task Defender_PassiveWithOtherAntivirus_ReadsAsGood()
+    {
+        var d = new OpTicX.Engine.Tests.FakeDefender();
+        d.Readings.RunningMode = "Passive";
+        ctx.Defender = DefStore(d);
+        var vm = new DefenderViewModel(ctx, Loc(), new OperationRunner(), Ask, () => { });
+        await Show(vm);
+        Assert.Equal(ToolState.Good, vm.Rows.Single(r => r.Id == "status").StateKind);
+    }
+
+    [Fact]
     public async Task UsbRate_AsksFirst_AndGoesBackUnlessKept()
     {
         using (var pc = new OpTicX.Engine.Tests.UsbPc())

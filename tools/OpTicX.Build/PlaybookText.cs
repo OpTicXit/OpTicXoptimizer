@@ -6,7 +6,7 @@ using YamlDotNet.Serialization.NamingConventions;
 
 namespace OpTicX.Build
 {
-    // Radio text (name + one line) plus the bare name used in status texts.
+    // Long text (top of the profile's first page) plus the bare name (its button and the status texts).
     public class ProfileText : LocalizedText { public LocalizedText Name { get; set; } }
 
     public class PageText
@@ -33,6 +33,7 @@ namespace OpTicX.Build
         public LocalizedText ShortDescription { get; set; }
         public LocalizedText Description { get; set; }
         public LocalizedText Details { get; set; }
+        public LocalizedText ProgressText { get; set; }
         public PageText ProfilePage { get; set; }
         public Dictionary<string, ProfileText> Profiles { get; set; } = new Dictionary<string, ProfileText>();
         public Dictionary<string, PageText> Pages { get; set; } = new Dictionary<string, PageText>();

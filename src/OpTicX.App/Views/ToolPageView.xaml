@@ -173,6 +173,8 @@
                                     </TextBlock.Style>
                                 </TextBlock>
                                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                    <TextBox Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}" Width="280" Height="32" Margin="16,0,0,0" VerticalContentAlignment="Center"
+                                             Visibility="{Binding HasInput, Converter={StaticResource RowB2V}}" AutomationProperties.Name="{Binding Title}"/>
                                     <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Option}" Width="180" Height="32" Margin="16,0,0,0" VerticalContentAlignment="Center"
                                               Visibility="{Binding HasOptions, Converter={StaticResource RowB2V}}" AutomationProperties.Name="{Binding Title}">
                                         <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}"/></DataTemplate></ComboBox.ItemTemplate>

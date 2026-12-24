@@ -1,0 +1,16 @@
+id: wpbt-off
+group: wpbt-off
+since: "0.9.16"
+category: security
+profiles: []
+risk: medium
+windows: { min: 19045 }
+name:     { es: "Impedir que la placa instale programas", en: "Stop the motherboard installing programs" }
+does:     { es: "Algunas placas meten su programa (Armoury Crate, por ejemplo) cada vez que arranca Windows, aunque lo borres. Esto hace que Windows no lo ejecute.", en: "Some motherboards add their program (Armoury Crate, for example) every time Windows starts, even if you delete it. This makes Windows not run it." }
+benefit:  { es: "Un programa de fondo menos y Windows limpio tras reinstalar.", en: "One less background program, and a clean Windows after reinstalling." }
+tradeoff: { es: "Pierdes las funciones que dependan de él, como el antirrobo de algunos portátiles. No quita lo que ya esté instalado.", en: "You lose anything that depends on it, such as anti-theft on some laptops. It does not remove what is already installed." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager', name: DisableWpbtExecution, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "valor sin documentación oficial; comprobar en una placa que use WPBT" }
+sources: ["https://learn.microsoft.com/windows-hardware/drivers/bringup/acpi-system-description-tables"]

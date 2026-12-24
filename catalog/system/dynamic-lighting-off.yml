@@ -1,0 +1,16 @@
+id: dynamic-lighting-off
+group: dynamic-lighting-off
+since: "0.9.16"
+category: system
+profiles: []
+risk: low
+windows: { min: 22631 }
+name:     { es: "Apagar la iluminación RGB de Windows", en: "Turn off Windows RGB lighting" }
+does:     { es: "Windows deja de controlar las luces del teclado, el ratón y otros dispositivos.", en: "Windows stops controlling the lights of your keyboard, mouse and other devices." }
+benefit:  { es: "Evita que se pelee con iCUE, Synapse, OpenRGB o el programa de tu marca.", en: "Keeps it from fighting with iCUE, Synapse, OpenRGB or your brand's program." }
+tradeoff: { es: "Los dispositivos que solo controla Windows vuelven a su efecto de fábrica.", en: "Devices only Windows controls go back to their factory effect." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Lighting', name: AmbientLightingEnabled, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "valor del registro sin documentación oficial" }
+sources: ["https://support.microsoft.com/windows/control-dynamic-lighting-devices-in-windows-8e8f22e3-e820-476c-8f9d-9ffc7b6ffcd2"]

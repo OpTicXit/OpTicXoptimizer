@@ -1,0 +1,16 @@
+id: app-archiving-off
+group: app-archiving-off
+since: "0.9.16"
+category: apps
+profiles: []
+risk: low
+windows: { min: 22000 }
+name:     { es: "No archivar apps que usas poco", en: "Don't archive apps you rarely use" }
+does:     { es: "Aplica la directiva oficial para que Windows no quite del disco las apps y juegos de la Tienda que llevas tiempo sin abrir.", en: "Applies the official policy so Windows does not remove from the disk the Store apps and games you have not opened for a while." }
+benefit:  { es: "No tienes que volver a bajar un juego justo cuando quieres jugar.", en: "You don't have to download a game again right when you want to play." }
+tradeoff: { es: "Windows no recupera ese espacio por su cuenta.", en: "Windows does not free that space by itself." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Appx', name: AllowAutomaticAppArchiving, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-applicationmanagement"]

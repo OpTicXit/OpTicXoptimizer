@@ -610,6 +610,119 @@ namespace OpTicX.App.ViewModels
         }, () => Message = T("GameGpu.Done"));
     }
 
+    /// <summary>Extension: per-game Frame Latency. Sets Windows' per-exe presentation flags (flip-model windowed optimizations and variable refresh); it never enters the game, so it is undoable and anti-cheat safe. Off by default: only the games the user adds are touched.</summary>
+    public class GameLatencyViewModel : ToolPageViewModel
+    {
+        readonly CliContext ctx;
+        readonly Func<string> pick;
+        IReadOnlyList<KeyValuePair<string, string>> games = new KeyValuePair<string, string>[0];
+
+        public GameLatencyViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string> pick)
+            : base(Page.GameLatency, "Extensions", loc, runner, null) { this.ctx = ctx; this.pick = pick; }
+
+        public override IReadOnlyList<ToolAction> Actions => new[] { Act("GameLatency.Add", Add, true), Act("Tool.Refresh", Load) };
+        protected override void Load() => Run(T("Tool.Loading"), Read);
+        void Read() => games = GameLatency.List(ctx.Registry);
+
+        protected override IEnumerable<ToolRow> Build()
+        {
+            yield return new ToolRow { Id = "about", Title = T("GameLatency.About"), Note = T("GameLatency.About.Note") };
+            if (games.Count == 0) yield return new ToolRow { Id = "none", Title = T("GameLatency.None"), Note = T("GameLatency.None.Note") };
+            foreach (var g in games)
+            {
+                var row = new ToolRow { Id = g.Key, Title = Path.GetFileNameWithoutExtension(g.Key), Detail = g.Key, Warning = File.Exists(g.Key) ? "" : T("GameLatency.Missing") };
+                row.Options = GameLatency.Choices.Select(c => new ToolOption { Id = c, Label = T("GameLatency.Choice." + c) }).ToList();
+                row.Option = row.Options.FirstOrDefault(o => o.Id == g.Value);
+                row.Picked = v => Set(g.Key, v);
+                row.Actions = new[] { Act("GameLatency.Remove", () => Set(g.Key, "off")) };
+                yield return row;
+            }
+        }
+
+        void Add()
+        {
+            var exe = pick?.Invoke();
+            if (exe != null) Set(exe, "both");
+        }
+
+        // "off" removes both flags (the game leaves the list); "flip"/"both" set them. The VRR flag is what "both" adds.
+        void Set(string exe, string value) => Run(T("Tool.Working"), () =>
+        {
+            var ok = false;
+            try
+            {
+                ctx.Engine.SetValue(GameLatency.Change(exe, GameLatency.Flip, ctx.Registry), value == "off" ? Values.Absent : "1", "game-latency");
+                ctx.Engine.SetValue(GameLatency.Change(exe, GameLatency.Vrr, ctx.Registry), value == "both" ? "1" : Values.Absent, "game-latency");
+                ok = true;
+            }
+            finally { ctx.Activity?.Append(value == "off" ? ActivityKind.Revert : ActivityKind.Apply, Path.GetFileName(exe), ok, value); Read(); }
+        }, () => Message = T("GameLatency.Done"));
+    }
+
+    /// <summary>Extension: the graphics card's power limit, through the NVIDIA or AMD driver. A percentage inside the range the card reports, reversible to the factory value. It never raises the temperature limit and never touches firmware.</summary>
+    public class GpuTuningViewModel : ToolPageViewModel
+    {
+        readonly CliContext ctx;
+        OpTicX.Engine.SystemAccess.GpuPowerRange range;
+
+        public GpuTuningViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm)
+            : base(Page.GpuTuning, "Extensions", loc, runner, confirm) { this.ctx = ctx; }
+
+        OpTicX.Engine.Hardware.GpuTuningStore Store => ctx.GpuPower;
+
+        public override IReadOnlyList<ToolAction> Actions
+        {
+            get
+            {
+                var l = new List<ToolAction> { Act("Tool.Refresh", Load) };
+                if (range != null && Store?.Applied != null) l.Insert(0, Act("GpuTuning.Reset", Reset));
+                return l;
+            }
+        }
+
+        protected override void Load() => Run(T("Tool.Loading"), () =>
+        {
+            range = null;
+            if (Store?.Available == true) range = Store.Read();
+        }, () => Raise(nameof(Actions)));
+
+        protected override IEnumerable<ToolRow> Build()
+        {
+            yield return new ToolRow { Id = "about", Title = T("GpuTuning.About"), Note = T("GpuTuning.About.Note") };
+            if (range == null) { yield return new ToolRow { Id = "none", Title = T("GpuTuning.None"), Note = T("GpuTuning.None.Note") }; yield break; }
+            var applied = Store.Applied;
+            var row = new ToolRow
+            {
+                Id = "card", Title = string.IsNullOrWhiteSpace(range.Name) ? "GPU" : range.Name,
+                Note = T("GpuTuning.Range", range.Min, range.Max, range.Default),
+                State = applied == null ? "" : T(Store.Changed ? "GpuTuning.Changed" : "GpuTuning.Now", range.Current),
+                StateKind = applied == null ? ToolState.None : Store.Changed ? ToolState.Warn : ToolState.Good,
+            };
+            row.Options = OpTicX.Engine.SystemAccess.GpuPower.Choices(range, 5)
+                .Select(v => new ToolOption { Id = v.ToString(System.Globalization.CultureInfo.InvariantCulture), Label = v == range.Default ? T("GpuTuning.Factory", v) : v + "%" }).ToList();
+            row.Option = row.Options.FirstOrDefault(o => o.Id == range.Current.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            row.Picked = v => Set(int.Parse(v, System.Globalization.CultureInfo.InvariantCulture));
+            yield return row;
+        }
+
+        // Asked first: the write has not been tried on a real card yet.
+        void Set(int percent) { if (!Confirm(T("GpuTuning.Confirm", percent))) Render(); else Write(percent); }
+
+        void Write(int percent) => Run(T("Tool.Working"), () =>
+        {
+            var ok = false;
+            try { Store.Apply(percent); ok = true; }
+            finally { ctx.Activity?.Append(ActivityKind.Apply, "gpu-power", ok, percent + "%"); range = Store.Available ? Store.Read() : null; }
+        }, () => { Message = T("GpuTuning.Done"); Raise(nameof(Actions)); });
+
+        void Reset() => Run(T("Tool.Working"), () =>
+        {
+            var ok = false;
+            try { Store.Undo(); ok = true; }
+            finally { ctx.Activity?.Append(ActivityKind.Revert, "gpu-power", ok); range = Store.Available ? Store.Read() : null; }
+        }, () => { Message = T("GpuTuning.Reset.Done"); Raise(nameof(Actions)); });
+    }
+
     /// <summary>Measures a game before and after a change and says whether it helped. Reads the frames Windows already announces; nothing goes into the game.</summary>
     public class FpsViewModel : ToolPageViewModel
     {
@@ -1348,6 +1461,178 @@ namespace OpTicX.App.ViewModels
             if (diff != null) { Message = Reports.Save(path, string.Join(Environment.NewLine, DiffRows().Select(r => r.Title + " | " + r.Detail + " | " + r.Note)), Loc); return; }
             Message = Reports.Save(path, string.Join(Environment.NewLine, Visible().Select(e =>
                 string.Join(" | ", new[] { e.At.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture), e.Action, e.Source, e.Key, e.Change }.Where(x => x.Length > 0)))), Loc);
+        }
+    }
+
+    /// <summary>The "Defender" page: real status (active / passive / third-party AV / real-time off / disabled), the
+    /// availability situation with Tamper Protection, and the reversible "Optimize consumption" feature. The full
+    /// turn-off stays in the catalog (Security); this page links to it.</summary>
+    public class DefenderViewModel : ToolPageViewModel
+    {
+        readonly CliContext ctx;
+        readonly Action openDisableOptions;
+        OpTicX.Engine.Hardware.DefenderAssessment status;
+        OpTicX.Engine.Hardware.DefenderPrefs prefs;
+        OpTicX.Engine.Hardware.DefenderActivity activity;
+        bool available, optimized;
+        string opError;
+        string pendingExcl = ""; // text kept in the exclusion box across a redraw, so a rejected path is not lost
+
+        public DefenderViewModel(CliContext ctx, Localizer loc, OperationRunner runner, Func<string, bool> confirm, Action openDisableOptions)
+            : base(Page.Defender, "System", loc, runner, confirm) { this.ctx = ctx; this.openDisableOptions = openDisableOptions; }
+
+        OpTicX.Engine.Hardware.DefenderTuningStore Store => ctx?.Defender;
+
+        public override IReadOnlyList<ToolAction> Actions => new[] { Act("Tool.Refresh", Load) };
+
+        protected override void Load() => Run(T("Tool.Loading"), Reload);
+
+        void Reload()
+        {
+            available = false; status = null; prefs = null; activity = null; optimized = false;
+            if (Store == null) return;
+            try
+            {
+                available = Store.Available;
+                if (!available) return;
+                status = Store.Status();
+                prefs = Store.CurrentPrefs();
+                activity = Store.Activity();
+                optimized = Store.Optimized;
+            }
+            catch { available = false; }
+        }
+
+        protected override IEnumerable<ToolRow> Build()
+        {
+            yield return new ToolRow { Id = "about", Title = T("Defender.About"), Note = T("Defender.About.Note") };
+            if (!available)
+            {
+                yield return new ToolRow
+                {
+                    Id = "gone", Title = T("Defender.Gone"), Note = T("Defender.Gone.Note"),
+                    State = T("Defender.State.Disabled"), StateKind = ToolState.Bad,
+                    Actions = new[] { Act("Defender.OpenDisable", () => openDisableOptions?.Invoke()) },
+                };
+                yield break;
+            }
+
+            yield return new ToolRow { Id = "avail-h", IsHeader = true, Title = T("Defender.Avail.Header") };
+            var st = StatusText();
+            yield return new ToolRow
+            {
+                Id = "status", Title = T("Defender.Status.Title"), Note = ScenarioNote(), Detail = TamperLine(),
+                State = st.Item1, StateKind = st.Item2,
+                Actions = new[] { Act("Defender.OpenDisable", () => openDisableOptions?.Invoke()) },
+            };
+
+            yield return new ToolRow { Id = "opt-h", IsHeader = true, Title = T("Defender.Opt.Header") };
+            var optRow = new ToolRow
+            {
+                Id = "opt", Title = T("Defender.Opt.Title"), Note = PrefsNote(), Detail = ActivityLine(),
+                State = optimized ? T("Defender.State.Optimized") : "", StateKind = optimized ? ToolState.Good : ToolState.None,
+                Warning = activity != null && activity.HighActivity ? T("Defender.Opt.Busy") : "",
+                Actions = optimized ? new[] { Act("Defender.Opt.Undo", Undo) } : new[] { Act("Defender.Opt.Apply", Optimize, true) },
+            };
+            yield return optRow;
+
+            if (!string.IsNullOrEmpty(opError))
+                yield return new ToolRow { Id = "err", Title = T("Defender.Error.Title"), Warning = opError, StateKind = ToolState.Bad };
+
+            yield return new ToolRow { Id = "excl-h", IsHeader = true, Title = T("Defender.Excl.Header") };
+            var inputRow = new ToolRow { Id = "excl-add", Title = T("Defender.Excl.Title"), Note = T("Defender.Excl.Hint"), Warning = T("Defender.Excl.Warn"), HasInput = true, InputText = pendingExcl };
+            inputRow.Actions = new[] { Act("Defender.Excl.Add", () => AddExclusion(inputRow), true) };
+            yield return inputRow;
+            foreach (var p in Store.AddedExclusions())
+            {
+                var path = p;
+                yield return new ToolRow { Id = "excl:" + path, Title = path, Note = T("Defender.Excl.AddedNote"), Detail = T("Defender.Excl.Note"),
+                    Actions = new[] { Act("Defender.Excl.Remove", () => RemoveExclusion(path)) } };
+            }
+
+            yield return new ToolRow { Id = "gain", Title = T("Defender.Gain.Title"), Note = T("Defender.Gain.Note") };
+            yield return new ToolRow { Id = "lose", Title = T("Defender.Lose.Title"), Note = T("Defender.Lose.Note") };
+        }
+
+        Tuple<string, ToolState> StatusText()
+        {
+            switch (status?.State ?? OpTicX.Engine.Hardware.DefenderState.Unknown)
+            {
+                case OpTicX.Engine.Hardware.DefenderState.Active: return Tuple.Create(T("Defender.State.Active"), ToolState.Good);
+                case OpTicX.Engine.Hardware.DefenderState.RealtimeOff: return Tuple.Create(T("Defender.State.RealtimeOff"), ToolState.Warn);
+                case OpTicX.Engine.Hardware.DefenderState.Passive: return Tuple.Create(T("Defender.State.Passive"), ToolState.Good);
+                case OpTicX.Engine.Hardware.DefenderState.ThirdParty: return Tuple.Create(T("Defender.State.ThirdParty"), ToolState.Good);
+                case OpTicX.Engine.Hardware.DefenderState.Disabled: return Tuple.Create(T("Defender.State.Disabled"), ToolState.Bad);
+                default: return Tuple.Create(T("Defender.State.Unknown"), ToolState.None);
+            }
+        }
+
+        string ScenarioNote()
+        {
+            if (status == null) return "";
+            if (status.HasActiveOtherAntivirus || status.State == OpTicX.Engine.Hardware.DefenderState.Passive)
+                return T("Defender.Scenario.A", status.OtherAntivirusName ?? T("Defender.OtherAv"));
+            return T("Defender.Scenario.B");
+        }
+
+        string TamperLine() => status?.TamperProtection == null ? "" : T(status.TamperProtection == true ? "Defender.Tamper.On" : "Defender.Tamper.Off");
+
+        string PrefsNote() => prefs == null ? "" : T("Defender.Prefs", prefs.ScanAvgCpuLoadFactor?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "?", Yn(prefs.ScanOnlyIfIdleEnabled));
+        string Yn(bool? b) => T(b == true ? "Defender.Yes" : "Defender.No");
+        string ActivityLine() => activity == null || !activity.Running ? T("Defender.NotRunning") : T("Defender.Mem", activity.WorkingSetBytes / 1024 / 1024);
+
+        void Optimize()
+        {
+            if (!Ask(T("Defender.Opt.Confirm"))) { Render(); return; }
+            opError = null;
+            Run(T("Tool.Working"), () =>
+            {
+                var ok = false;
+                try { Store.Optimize(); ok = true; }
+                catch (Exception e) { opError = e.Message; }
+                finally { ctx.Activity?.Append(ActivityKind.Apply, "defender-optimize", ok); Reload(); }
+            }, () => Message = opError == null ? T("Defender.Opt.Done") : "");
+        }
+
+        void Undo()
+        {
+            opError = null;
+            Run(T("Tool.Working"), () =>
+            {
+                var ok = false;
+                try { Store.Undo(); ok = true; }
+                catch (Exception e) { opError = e.Message; }
+                finally { ctx.Activity?.Append(ActivityKind.Revert, "defender-optimize", ok); Reload(); }
+            }, () => Message = opError == null ? T("Defender.Opt.UndoDone") : "");
+        }
+
+        void AddExclusion(ToolRow row)
+        {
+            var path = (row.InputText ?? "").Trim();
+            pendingExcl = path;
+            if (path.Length == 0) { Render(); return; }
+            if (!Ask(T("Defender.Excl.Confirm", path))) { Render(); return; }
+            opError = null;
+            Run(T("Tool.Working"), () =>
+            {
+                var ok = false;
+                try { Store.AddExclusion(path); ok = true; pendingExcl = ""; }
+                catch (Exception e) { opError = e.Message; }
+                finally { ctx.Activity?.Append(ActivityKind.Apply, "defender-exclusion", ok); Reload(); }
+            }, () => Message = opError == null ? T("Defender.Excl.Done") : "");
+        }
+
+        void RemoveExclusion(string path)
+        {
+            if (!Ask(T("Defender.Excl.RemoveConfirm", path))) { Render(); return; }
+            opError = null;
+            Run(T("Tool.Working"), () =>
+            {
+                var ok = false;
+                try { Store.RemoveExclusion(path); ok = true; }
+                catch (Exception e) { opError = e.Message; }
+                finally { ctx.Activity?.Append(ActivityKind.Revert, "defender-exclusion", ok); Reload(); }
+            }, () => Message = opError == null ? T("Defender.Excl.RemoveDone") : "");
         }
     }
 }

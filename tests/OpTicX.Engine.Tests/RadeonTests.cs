@@ -50,6 +50,8 @@ namespace OpTicX.Engine.Tests
             ["Cards"] = "Acquire Release QueryInterface Size Empty Begin End At Clear Remove_Back Add_Back At_GPUList Add_Back_GPUList",
             ["Gpu"] = "Acquire Release QueryInterface VendorId ASICFamilyType Type IsExternal Name DriverPath PNPString HasDesktops TotalVRAM VRAMType BIOSInfo DeviceId RevisionId SubSystemId SubSystemVendorId UniqueId",
             ["Services"] = "Acquire Release QueryInterface GetAntiLag GetChill GetBoost GetImageSharpening GetEnhancedSync GetWaitForVerticalRefresh GetFrameRateTargetControl GetAntiAliasing GetMorphologicalAntiAliasing GetAnisotropicFiltering GetTessellation GetRadeonSuperResolution GetResetShaderCache Get3DSettingsChangedHandling GetAMDFluidMotionFrames",
+            ["Tuning"] = "Acquire Release QueryInterface GetGPUTuningChangedHandling IsAtFactory ResetToFactory IsSupportedAutoTuning IsSupportedPresetTuning IsSupportedManualGFXTuning IsSupportedManualVRAMTuning IsSupportedManualFanTuning IsSupportedManualPowerTuning GetAutoTuning GetPresetTuning GetManualGFXTuning GetManualVRAMTuning GetManualFanTuning GetManualPowerTuning",
+            ["ManualPower"] = "Acquire Release QueryInterface GetPowerLimitRange GetPowerLimit SetPowerLimit IsSupportedTDCLimit GetTDCLimitRange GetTDCLimit SetTDCLimit GetPowerLimitDefault GetTDCLimitDefault",
             ["AntiLag"] = "Acquire Release QueryInterface IsSupported IsEnabled SetEnabled",
             ["Chill"] = "Acquire Release QueryInterface IsSupported IsEnabled GetFPSRange GetMinFPS GetMaxFPS SetEnabled SetMinFPS SetMaxFPS",
             ["Boost"] = "Acquire Release QueryInterface IsSupported IsEnabled GetResolutionRange GetResolution SetEnabled SetResolution",
@@ -78,7 +80,7 @@ namespace OpTicX.Engine.Tests
         // .NET hands back the same delegate for its own pointers; one native jump in between makes it a real outside call.
         static IntPtr page; static int used = 4096;
         static readonly object gate = new object();
-        IntPtr Fn(Delegate d)
+        internal IntPtr Fn(Delegate d)
         {
             alive.Add(d);
             lock (gate)
@@ -121,6 +123,17 @@ namespace OpTicX.Engine.Tests
             if (call == "At_GPUList") return Fn(new P2((a, i, p) => { Marshal.WriteIntPtr(p, Give("Gpu#" + (int)i)); return 0; }));
             if (kind == "System" && call == "GetGPUs") return Fn(new P1((a, p) => { Marshal.WriteIntPtr(p, Give("Cards")); return 0; }));
             if (kind == "System" && call == "Get3DSettingsServices") return Fn(new P1((a, p) => { Marshal.WriteIntPtr(p, Give("Services")); return 0; }));
+            if (kind == "System" && call == "GetGPUTuningServices") return Fn(new P1((a, p) => { Marshal.WriteIntPtr(p, Give("Tuning")); return 0; }));
+            if (kind == "Tuning" && call == "IsSupportedManualPowerTuning") return Fn(new P2((a, g, p) => { if (g != Obj("Gpu#1")) Wrong.Add("card"); Marshal.WriteByte(p, (byte)(Missing.Contains("ManualPower") ? 0 : 1)); return 0; }));
+            if (kind == "Tuning" && call == "GetManualPowerTuning") return Fn(new P2((a, g, p) => { if (g != Obj("Gpu#1")) Wrong.Add("card"); Marshal.WriteIntPtr(p, Give("ManualPower")); return 0; }));
+            if (kind == "ManualPower")
+            {
+                if (call == "QueryInterface") return Fn(new P2((a, id, p) => { var n = Marshal.PtrToStringUni(id); var ok = n == "IADLXManualPowerTuning" || !Old && n == "IADLXManualPowerTuning1"; Marshal.WriteIntPtr(p, ok ? Give("ManualPower") : IntPtr.Zero); return ok ? 0 : 10; }));
+                if (call == "GetPowerLimitRange") return Fn(new P1((a, p) => { Marshal.WriteInt32(p, -10); Marshal.WriteInt32(p, 4, 15); Marshal.WriteInt32(p, 8, 1); return 0; }));
+                if (call == "GetPowerLimit") return Fn(new P1((a, p) => { Marshal.WriteInt32(p, Get("power")); return 0; }));
+                if (call == "SetPowerLimit") return Fn(new P1((a, v) => { Mem["power"] = unchecked((int)(long)v); return 0; }));
+                if (call == "GetPowerLimitDefault") return Fn(new P1((a, p) => { Marshal.WriteInt32(p, 0); return 0; }));
+            }
             if (kind.StartsWith("Gpu#"))
             {
                 if (call == "Type") return Fn(new P1((a, p) => { Marshal.WriteInt32(p, kind == "Gpu#0" ? 1 : 2); return 0; })); // the first is the one inside the processor

@@ -1,0 +1,16 @@
+id: fast-startup-off
+group: fast-startup-off
+since: "0.9.16"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Apagar de verdad (sin inicio rápido)", en: "Real shutdown (no fast startup)" }
+does:     { es: "Al apagar, Windows cierra también el núcleo y los drivers en vez de guardarlos en el disco. La hibernación sigue disponible.", en: "When you shut down, Windows also closes the kernel and drivers instead of saving them to disk. Hibernation stays available." }
+benefit:  { es: "Cada arranque empieza limpio: arregla fallos de drivers que solo se van al reiniciar.", en: "Every start is clean: it fixes driver faults that only go away with a restart." }
+tradeoff: { es: "Encender tarda unos segundos más, sobre todo en disco duro.", en: "Turning on takes a few seconds longer, above all on a hard drive." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power', name: HiberbootEnabled, kind: dword, applied: '0', default: '1' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows-hardware/drivers/kernel/distinguishing-fast-startup-from-wake-from-hibernation"]

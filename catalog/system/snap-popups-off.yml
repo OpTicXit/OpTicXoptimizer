@@ -1,0 +1,18 @@
+id: snap-popups-off
+group: desktop-extras
+since: "0.9.16"
+category: system
+profiles: []
+risk: low
+windows: { min: 22000 }
+name:     { es: "Sin menús al arrastrar ventanas", en: "No pop-up menus when dragging windows" }
+does:     { es: "Quita el menú de diseños que sale al pasar por el botón de maximizar, la barra que baja al arrastrar una ventana arriba y la bandeja para compartir archivos.", en: "Removes the layouts menu shown over the maximize button, the bar that drops down when you drag a window to the top, and the file sharing tray." }
+benefit:  { es: "No aparecen por accidente encima de un juego en ventana.", en: "They no longer show up by accident over a windowed game." }
+tradeoff: { es: "Puedes seguir acoplando ventanas con Win + flechas o arrastrando a los bordes.", en: "You can still snap windows with Win + arrows or by dragging to the edges." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name: EnableSnapAssistFlyout, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name: EnableSnapBar, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\CDP', name: DragTrayEnabled, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "valores del registro sin documentación oficial" }
+sources: ["https://support.microsoft.com/windows/snap-your-windows-885a9b1e-a983-a3b1-16cd-c531795e6241"]

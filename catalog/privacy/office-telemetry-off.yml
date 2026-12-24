@@ -1,0 +1,16 @@
+id: office-telemetry-off
+group: office-telemetry-off
+since: "0.9.16"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Office: no enviar datos de diagnóstico", en: "Office: don't send diagnostic data" }
+does:     { es: "Aplica la directiva oficial para que Word, Excel y los demás no envíen datos de diagnóstico a Microsoft.", en: "Applies the official policy so Word, Excel and the rest send no diagnostic data to Microsoft." }
+benefit:  { es: "Más privacidad y menos red de fondo. No da FPS.", en: "More privacy and less background network use. It gives no FPS." }
+tradeoff: { es: "Office sigue enviando lo mínimo que necesita para funcionar.", en: "Office still sends the minimum it needs to work." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Policies\Microsoft\office\common\clienttelemetry', name: sendtelemetry, kind: dword, applied: '3', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/microsoft-365-apps/privacy/manage-privacy-controls"]

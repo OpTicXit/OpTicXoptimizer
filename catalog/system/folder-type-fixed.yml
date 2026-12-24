@@ -1,0 +1,16 @@
+id: folder-type-fixed
+group: desktop-extras
+since: "0.9.16"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Carpetas grandes sin espera", en: "Large folders without the wait" }
+does:     { es: "El Explorador deja de mirar qué hay dentro de cada carpeta para elegir su vista, y usa la general.", en: "File Explorer stops looking inside each folder to choose its view, and uses the general one." }
+benefit:  { es: "Las carpetas con muchas fotos, vídeos o descargas se abren antes.", en: "Folders with many photos, videos or downloads open sooner." }
+tradeoff: { es: "Las carpetas de fotos y música que no hayas abierto antes salen como una lista normal. Puedes cambiar cada una a mano.", en: "Photo and music folders you have not opened before show as a plain list. You can change each one by hand." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell', name: FolderType, kind: string, applied: 'NotSpecified', default: '<absent>' }
+evidence: { status: pending, notes: "valor sin documentación oficial; medir en el PC de prueba" }
+sources: ["https://learn.microsoft.com/windows/win32/shell/how-to-implement-custom-verbs-for-folders-through-desktop-ini"]

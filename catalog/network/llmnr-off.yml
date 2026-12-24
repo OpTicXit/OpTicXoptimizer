@@ -1,0 +1,16 @@
+id: llmnr-off
+group: llmnr-off
+since: "0.9.16"
+category: network
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Apagar LLMNR", en: "Turn off LLMNR" }
+does:     { es: "Aplica la directiva oficial para que Windows no pregunte por nombres de equipos a toda la red local.", en: "Applies the official policy so Windows does not ask the whole local network for computer names." }
+benefit:  { es: "Cierra un truco conocido para robar contraseñas en redes compartidas. No da FPS.", en: "Closes a well-known trick for stealing passwords on shared networks. It gives no FPS." }
+tradeoff: { es: "En alguna red de casa, un PC o disco de red puede no encontrarse por su nombre; por su IP sí.", en: "On some home networks, a PC or network drive may not be found by name; its IP still works." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient', name: EnableMulticast, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-dnsclient"]

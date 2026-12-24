@@ -65,6 +65,30 @@ namespace OpTicX.Engine.Tests
             Assert.Null(GameGpu.FromKey(Windowed().Key, _reg)); // the global value is another option's
         }
 
+        // ---- Frame Latency per game (extension)
+
+        [Fact] public void GameLatency_ListsGames_FlipAndBoth_AndRevertsWithoutTouchingTheGlobalOption()
+        {
+            const string a = @"D:\Games\a.exe", b = @"D:\Games\b.exe";
+            Text("SwapEffectUpgradeEnable=1;"); // the global windowed option, not a game
+            _reg.SetValue(Gpu, "Microsoft.Store_app!App", "SwapEffectUpgradeEnable=1;", RegistryValueKind.String); // a store app has no path
+            var e = new TweakEngine(_backup, _ => new List<IChange>(), _ => true, _ => { }, () => false);
+            e.SetValue(GameLatency.Change(a, GameLatency.Flip, _reg), "1", "t");
+            e.SetValue(GameLatency.Change(b, GameLatency.Flip, _reg), "1", "t");
+            e.SetValue(GameLatency.Change(b, GameLatency.Vrr, _reg), "1", "t");
+            Assert.Equal("SwapEffectUpgradeEnable=1;", _reg.GetValue(Gpu, a));
+            Assert.Equal("SwapEffectUpgradeEnable=1;VRROptimizeEnable=1;", _reg.GetValue(Gpu, b));
+            Assert.Equal(new[] { new KeyValuePair<string, string>(a, "flip"), new KeyValuePair<string, string>(b, "both") }, GameLatency.List(_reg));
+            // the global value carries the same names but is not a game, so it is never taken for one
+            Assert.Null(GameLatency.FromKey(Windowed().Key, _reg));
+            foreach (var key in e.SavedKeys(Scope.User, GameLatency.KeyPrefix))
+            { var c = GameLatency.FromKey(key, _reg); if (c != null) e.RevertValue(c, "t"); }
+            Assert.Null(_reg.GetValue(Gpu, a));
+            Assert.Null(_reg.GetValue(Gpu, b));
+            Assert.Equal("SwapEffectUpgradeEnable=1;", Text()); // the global option is left alone
+            Assert.Empty(GameLatency.List(_reg));
+        }
+
         // ---- TCP
 
         // Answers the listing from its own state and applies Set-... like Windows would.

@@ -15,7 +15,7 @@ using OpTicX.Engine.Update;
 
 namespace OpTicX.App.ViewModels
 {
-    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings, Network, Privacy, Services, Debloat, Monitor, Bios, Cleanup, Diagnostics, Log, Programs, Repairs, GameGpu, Interrupts, Fps, Streaming, Latency, Graphics, UsbRate, Disks, Featured, Info, IntelApo, NvidiaProfiles, RadeonProfiles, Ryzen }
+    public enum Page { Home, Catalog, Profiles, Power, Drivers, Overclock, Mouse, Settings, Network, Privacy, Services, Debloat, Monitor, Bios, Cleanup, Diagnostics, Log, Programs, Repairs, GameGpu, Interrupts, Fps, Streaming, Latency, Graphics, UsbRate, Disks, Featured, Info, IntelApo, NvidiaProfiles, RadeonProfiles, Ryzen, GameLatency, GpuTuning, Defender }
 
     public enum SystemState { Stable, Review, Error }
 
@@ -145,7 +145,7 @@ namespace OpTicX.App.ViewModels
         };
 
         // ---- sidebar badges: "4/12" on pages made of options, «Nuevo» on new pages until they are opened once.
-        static readonly Page[] NewPages = { Page.Privacy, Page.Services, Page.Debloat, Page.Programs, Page.Cleanup, Page.Repairs, Page.Diagnostics, Page.Log, Page.GameGpu, Page.Interrupts, Page.Fps, Page.Streaming, Page.Latency, Page.Graphics, Page.UsbRate, Page.Disks, Page.Featured, Page.Info, Page.IntelApo, Page.NvidiaProfiles, Page.RadeonProfiles, Page.Ryzen };
+        static readonly Page[] NewPages = { Page.Privacy, Page.Services, Page.Debloat, Page.Programs, Page.Cleanup, Page.Repairs, Page.Diagnostics, Page.Log, Page.GameGpu, Page.Interrupts, Page.Fps, Page.Streaming, Page.Latency, Page.Graphics, Page.UsbRate, Page.Disks, Page.Featured, Page.Info, Page.IntelApo, Page.NvidiaProfiles, Page.RadeonProfiles, Page.Ryzen, Page.GameLatency, Page.GpuTuning, Page.Defender };
         readonly HashSet<Page> seen = new HashSet<Page>();
         string SeenFile => userDir == null ? null : System.IO.Path.Combine(userDir, "pages-seen.txt");
         void LoadSeen()
@@ -467,6 +467,9 @@ namespace OpTicX.App.ViewModels
                 case Page.Programs: v = new ProgramsViewModel(Context, Localizer, runner, confirm, OpenUrl, x => Navigate.Execute(x), () => Catalog.RefreshAll.Execute(null)); break;
                 case Page.Cleanup: v = new CleanupViewModel(Context, Localizer, runner, confirm); break;
                 case Page.GameGpu: v = new GameGpuViewModel(Context, Localizer, runner, () => PickGame()); break;
+                case Page.GameLatency: v = new GameLatencyViewModel(Context, Localizer, runner, () => PickGame()); break;
+                case Page.GpuTuning: v = new GpuTuningViewModel(Context, Localizer, runner, confirm); break;
+                case Page.Defender: v = new DefenderViewModel(Context, Localizer, runner, confirm, () => { Catalog.Search = "Defender"; Catalog.Filter = CatalogFilter.All; CurrentPage = Page.Catalog; }); break;
                 case Page.Streaming: v = new StreamingViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null), key => Toast?.Invoke(Localizer.Text(key))); break;
                 case Page.Latency: v = new LatencyViewModel(Context, Localizer, runner, confirm, () => Catalog.RefreshAll.Execute(null)); break;
                 case Page.Fps: v = new FpsViewModel(Context, Localizer, runner, confirm); break;
@@ -535,7 +538,7 @@ namespace OpTicX.App.ViewModels
                     Context.Commands, t => Toast?.Invoke(t)))
             : currentPage == Page.Monitor && IsLoaded ? monitor ?? (monitor = new MonitorViewModel(live ?? (live = liveFactory()), () => Context.System?.TotalRamBytes ?? 0, Localizer))
             : currentPage == Page.Bios && IsLoaded ? bios ?? (bios = new BiosViewModel(Context.Firmware, Context.Hardware, Context.OverclockContent, Context.BiosContent, Context.Commands,
-                    confirm, () => Navigate.Execute(Page.Overclock), Localizer, t => Toast?.Invoke(t), null, OpenCatalogItem) { DoneFile = userDir == null ? null : System.IO.Path.Combine(userDir, "bios-done.txt") })
+                    confirm, () => Navigate.Execute(Page.Overclock), Localizer, t => Toast?.Invoke(t), null, OpenCatalogItem, OpenUrl) { DoneFile = userDir == null ? null : System.IO.Path.Combine(userDir, "bios-done.txt") })
             : currentPage == Page.Mouse && IsLoaded ? mouse ?? (mouse = new MouseTestViewModel(Localizer, s => Context?.Log?.Invoke(s)))
             : currentPage == Page.Power && IsLoaded && Context.PowerSettings != null ? power ?? (power = new PowerViewModel(Context.PowerSettings, Context.PowerNotes, Context, runner, Localizer, null, Analysis, confirm))
             : currentPage == Page.Drivers && IsLoaded && Context.DriverStore != null && Context.DriverNotes != null && Context.DriverCleaner != null

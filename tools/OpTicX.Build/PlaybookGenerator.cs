@@ -21,6 +21,13 @@ namespace OpTicX.Build
         const string MoreOption = "profile-max";
         const string Exe = "OpTicX.Cli.exe";
         static readonly string[] Ladder = CatalogValidator.KnownProfiles;
+        // AME has no themes: a playbook's own look is its picture (playbook.png) and image buttons with a gradient.
+        // Drawing (Images/<key>.png, 128 px high) and top and bottom colours of each button; AME refuses equal colours, #000000 and #FFFFFF.
+        public static readonly IReadOnlyDictionary<string, (string Top, string Bottom)> ButtonColors = new Dictionary<string, (string, string)>
+        {
+            ["profile-seguro"] = ("#06799A", "#08C9F5"), ["profile-competitivo"] = ("#0F56C4", "#168BFF"), ["profile-extremo"] = ("#4B2FC0", "#8E72FF"),
+            [MoreOption] = ("#A3371B", "#FF9A3D"), ["profile-torneo"] = ("#9A5B00", "#FFC13D"), ["profile-hardcore"] = ("#7A1030", "#FF3D5E"),
+        };
         static readonly string[] Prefixes = { "seg", "comp", "ext", "tor", "hc" }; // index-aligned with Ladder
         static readonly string[] WarningPages = { "extremo", "torneo", "hardcore" };
         static readonly string[] PageKeys = { "review", "extremo", "torneo", "hardcore", "hardcore-confirm", "profile-max", "wallpaper" };
@@ -76,6 +83,8 @@ namespace OpTicX.Build
             Need("short-description", text.ShortDescription);
             Need("description", text.Description);
             Need("details", text.Details);
+            Need("progress-text", text.ProgressText);
+            Need("profile-page.top-line", text.ProfilePage?.TopLine);
             Need("profile-page.description", text.ProfilePage?.Description);
             Need("profile-page.option", text.ProfilePage?.Option);
             foreach (var k in PageKeys)
@@ -105,22 +114,24 @@ namespace OpTicX.Build
             string G(LocalizedText t) => PlaybookText.Get(t, lang);
             XElement Box(string name, string label, bool isChecked) =>
                 new XElement("CheckboxOption", new XAttribute("IsChecked", isChecked ? "true" : "false"), new XElement("Text", label), new XElement("Name", name));
-            XElement Page(PageText pt, string profile, IEnumerable<XElement> boxes) =>
+            XElement Page(PageText pt, string profile, IEnumerable<XElement> boxes, LocalizedText top = null) =>
                 new XElement("CheckboxPage", new XAttribute("DependsOn", "profile-" + profile), new XAttribute("Description", G(pt.Description)),
-                    pt.TopLine == null ? null : new XElement("TopLine", new XAttribute("Text", G(pt.TopLine))),
+                    (top ?? pt.TopLine) == null ? null : new XElement("TopLine", new XAttribute("Text", G(top ?? pt.TopLine))),
                     new XElement("Options", boxes),
                     pt.BottomLine == null ? null : new XElement("BottomLine", new XAttribute("Text", G(pt.BottomLine)), pt.Link == null ? null : new XAttribute("Link", pt.Link)));
 
             var groups = ToggleGroups(catalog);
-            XElement Radio(string name, LocalizedText label) => new XElement("RadioOption", new XElement("Text", G(label)), new XElement("Name", name));
+            XElement Button(string name, LocalizedText label) => new XElement("RadioImageOption", new XElement("Text", G(label)), new XElement("Name", name),
+                new XElement("FileName", name), new XElement("GradientTopColor", ButtonColors[name].Top), new XElement("GradientBottomColor", ButtonColors[name].Bottom));
             var first = Ladder.Take(MaxOptionsPerPage - 1).ToArray();
             var rest = Ladder.Skip(first.Length).ToArray();
             var pages = new XElement("FeaturePages",
-                new XElement("RadioPage", new XAttribute("DefaultOption", "profile-" + first[0]), new XAttribute("Description", G(text.ProfilePage.Description)),
-                    new XElement("Options", first.Select(p => Radio("profile-" + p, text.Profiles[p])), Radio(MoreOption, text.ProfilePage.Option))),
-                new XElement("RadioPage", new XAttribute("DependsOn", MoreOption), new XAttribute("DefaultOption", "profile-" + rest[0]),
+                new XElement("RadioImagePage", new XAttribute("DefaultOption", "profile-" + first[0]), new XAttribute("IsRequired", "true"), new XAttribute("Description", G(text.ProfilePage.Description)),
+                    text.ProfilePage.TopLine == null ? null : new XElement("TopLine", new XAttribute("Text", G(text.ProfilePage.TopLine))),
+                    new XElement("Options", first.Select(p => Button("profile-" + p, text.Profiles[p].Name)), Button(MoreOption, text.ProfilePage.Option))),
+                new XElement("RadioImagePage", new XAttribute("DependsOn", MoreOption), new XAttribute("DefaultOption", "profile-" + rest[0]), new XAttribute("IsRequired", "true"),
                     new XAttribute("Description", G(text.Pages[MoreOption].Description)),
-                    new XElement("Options", rest.Select(p => Radio("profile-" + p, text.Profiles[p])))));
+                    new XElement("Options", rest.Select(p => Button("profile-" + p, text.Profiles[p].Name)))));
             for (var i = 0; i < Ladder.Length; i++)
             {
                 var p = Ladder[i];
@@ -128,9 +139,14 @@ namespace OpTicX.Build
                 {
                     var inPage = groups.Where(g => text.Groups[g.Key].Page == kind && HasProfile(g, p)).ToList();
                     var size = PageCapacity(text.Pages[kind]);
-                    for (var s = 0; s < inPage.Count; s += size)
-                        pages.Add(Page(text.Pages[kind], p, inPage.Skip(s).Take(size)
-                            .Select(g => Box(Prefixes[i] + "-" + g.Key, G(text.Groups[g.Key].Text), !g.First().OptIn))));
+                    for (int s = 0, take; s < inPage.Count; s += take)
+                    {
+                        // The buttons only carry the profile's name: its first page explains it, in one option's room.
+                        var intro = kind == "review" && s == 0 && text.Pages[kind].TopLine == null ? text.Profiles[p] : null;
+                        take = size - (intro == null ? 0 : 1);
+                        pages.Add(Page(text.Pages[kind], p, inPage.Skip(s).Take(take)
+                            .Select(g => Box(Prefixes[i] + "-" + g.Key, G(text.Groups[g.Key].Text), !g.First().OptIn)), intro));
+                    }
                 }
                 if (p == "hardcore")
                 {
@@ -142,7 +158,7 @@ namespace OpTicX.Build
             // Validate requires the page; a text without it (older test fixtures) simply has no wallpaper option.
             var hasWallpaper = text.Pages.TryGetValue(WallpaperPage, out var wp) && wp != null;
             // Right after the profile pages, so the Hardcore confirmation stays the last page before installing.
-            if (hasWallpaper) pages.Elements("RadioPage").Last().AddAfterSelf(new XElement("CheckboxPage", new XAttribute("Description", G(wp.Description)),
+            if (hasWallpaper) pages.Elements("RadioImagePage").Last().AddAfterSelf(new XElement("CheckboxPage", new XAttribute("Description", G(wp.Description)),
                 wp.TopLine == null ? null : new XElement("TopLine", new XAttribute("Text", G(wp.TopLine))),
                 new XElement("Options", Box(WallpaperOption, G(wp.Option), true))));
 
@@ -157,6 +173,7 @@ namespace OpTicX.Build
                 new XElement("UniqueId", text.UniqueId),
                 new XElement("SupportedBuilds", Builds.Select(b => new XElement("string", b))),
                 new XElement("Requirements", new XElement("Requirement", "NoPendingUpdates"), new XElement("Requirement", "PluggedIn")),
+                new XElement("ProgressText", G(text.ProgressText)),
                 pages));
 
             // Single-quoted YAML scalars: only the quote itself needs escaping (doubled).

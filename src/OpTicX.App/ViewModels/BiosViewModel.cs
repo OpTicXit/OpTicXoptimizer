@@ -40,7 +40,7 @@ namespace OpTicX.App.ViewModels
         public bool HasWindows => WindowsId != null;
     }
 
-    /// <summary>BIOS page: reads the board and firmware, explains the settings that matter. The only action is a confirmed restart into the firmware.</summary>
+    /// <summary>BIOS page: reads the board and firmware, explains the settings that matter. It writes nothing: the actions are a confirmed restart into the firmware and opening the maker's support site.</summary>
     public class BiosViewModel : ObservableObject
     {
         const string Dash = "—";
@@ -61,13 +61,14 @@ namespace OpTicX.App.ViewModels
         IReadOnlyList<BiosItemRow> items = new BiosItemRow[0];
 
         public BiosViewModel(IFirmwareSource firmware, IHardwareSource hardware, OverclockContent overclock, BiosContent content, ICommandRunner commands,
-            Func<string, bool> confirm, Action openOverclock, Localizer loc, Action<string> toast, Func<DateTime> today, Action<string> openCatalogItem = null)
+            Func<string, bool> confirm, Action openOverclock, Localizer loc, Action<string> toast, Func<DateTime> today, Action<string> openCatalogItem = null, Action<string> openUrl = null)
         {
             this.firmware = firmware; this.hardware = hardware; this.overclock = overclock ?? OverclockContent.Empty; this.content = content ?? BiosContent.Empty;
             this.commands = commands; this.confirm = confirm; this.loc = loc; this.toast = toast; this.today = today ?? (() => DateTime.Today);
             ui = SynchronizationContext.Current;
             RebootToFirmware = new RelayCommand(_ => Reboot(), _ => CanReboot);
             OpenGuide = new RelayCommand(_ => openOverclock?.Invoke());
+            OpenSupport = new RelayCommand(_ => Support(openUrl));
             OpenWindows = new RelayCommand(id => openCatalogItem?.Invoke(id as string), id => openCatalogItem != null && id is string);
             SetCategory = new RelayCommand(c => { category = (string)c; Raise(nameof(Category)); Filter(); });
             loc.LanguageChanged += (s, e) => { Raise(nameof(Categories)); Render(); };
@@ -100,6 +101,8 @@ namespace OpTicX.App.ViewModels
 
         public RelayCommand RebootToFirmware { get; }
         public ICommand OpenGuide { get; }
+        public ICommand OpenSupport { get; }
+        public bool HasSupport => BiosSupport.Url(info?.BoardMaker) != null;
         public ICommand OpenWindows { get; }
         // Where the row states come from: the maker's own list, or general knowledge.
         public string ListText => info?.Settings != null ? string.Format(loc.Text("Bios.List.Read"), info.Settings.Count)
@@ -124,7 +127,7 @@ namespace OpTicX.App.ViewModels
 
         void RaiseInfo()
         {
-            foreach (var p in new[] { nameof(Board), nameof(Bios), nameof(BiosDate), nameof(BootMode), nameof(SecureBoot), nameof(CanReboot), nameof(ListText) }) Raise(p);
+            foreach (var p in new[] { nameof(Board), nameof(Bios), nameof(BiosDate), nameof(BootMode), nameof(SecureBoot), nameof(CanReboot), nameof(HasSupport), nameof(ListText) }) Raise(p);
             RebootToFirmware?.RaiseCanExecuteChanged(); // RelayCommand is not hooked to CommandManager
         }
 
@@ -166,6 +169,15 @@ namespace OpTicX.App.ViewModels
             }).OrderBy(r => BiosRules.Rank(r.State)).ToList(); // stable: same-state items keep the file's order
             Filter();
             RaiseInfo();
+        }
+
+        // Opens the maker's site and says what to compare; the version there is for the user to read.
+        void Support(Action<string> openUrl)
+        {
+            var url = BiosSupport.Url(info?.BoardMaker);
+            if (url == null) return;
+            openUrl?.Invoke(url);
+            toast?.Invoke(string.Format(loc.Text(hw?.IsLaptop == true ? "Bios.Support.Laptop" : "Bios.Support.Opened"), info.BoardModel, info.BiosVersion ?? Dash, BiosDate));
         }
 
         void Reboot()

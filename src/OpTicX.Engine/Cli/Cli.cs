@@ -39,6 +39,8 @@ namespace OpTicX.Engine.Engine
         public global::OpTicX.Engine.Hardware.IFirmwareSource Firmware;
         public global::OpTicX.Engine.Hardware.NvidiaProfileStore NvidiaProfile;
         public global::OpTicX.Engine.Hardware.RadeonStore Radeon;
+        public global::OpTicX.Engine.Hardware.GpuTuningStore GpuPower; // opt-in extension: graphics-card power limit via the driver
+        public global::OpTicX.Engine.Hardware.DefenderTuningStore Defender; // reads Defender state and tunes its scan preferences (reversible)
         public global::OpTicX.Engine.Hardware.IApoSource Apo; // null = read this PC
         public global::OpTicX.Engine.Hardware.BiosContent BiosContent;
         public MacmClient Macm;
@@ -129,6 +131,8 @@ namespace OpTicX.Engine.Engine
                 TunedFile = Path.Combine(dir, "tuned-power.txt"),
                 NvidiaProfile = new global::OpTicX.Engine.Hardware.NvidiaProfileStore(nvidia, Path.Combine(dir, "nvidia-profile.txt"), SecureDataDirectory.Ensure),
                 Radeon = new global::OpTicX.Engine.Hardware.RadeonStore(new RadeonDriver(), Path.Combine(dir, "radeon.txt"), SecureDataDirectory.Ensure),
+                GpuPower = new global::OpTicX.Engine.Hardware.GpuTuningStore(() => global::OpTicX.Engine.SystemAccess.GpuPower.Detect(), Path.Combine(dir, "gpu-power.txt"), SecureDataDirectory.Ensure),
+                Defender = new global::OpTicX.Engine.Hardware.DefenderTuningStore(() => new global::OpTicX.Engine.Hardware.WindowsDefender(commands), Path.Combine(dir, "defender-tune.txt"), SecureDataDirectory.Ensure),
                 SessionFile = DefaultSessionFile,
                 BootGuardFile = DefaultBootGuardFile,
                 DesktopDir = Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
@@ -378,9 +382,15 @@ namespace OpTicX.Engine.Engine
                     revertRc = Math.Max(revertRc, ForEach(ctx, output, t => true, t => { if (ctx.Engine.HasOriginals(t)) ctx.Engine.RevertSaved(t); }));
                     NvidiaProfile(true);
                     try { ctx.Radeon?.Undo(); ctx.Radeon?.Forget(); } catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR radeon: " + e.Message); }
+                    try { ctx.GpuPower?.Undo(); } catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR gpu-power: " + e.Message); }
+                    try { if (ctx.Defender?.Optimized == true) ctx.Defender.Undo(); } catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR defender-optimize: " + e.Message); }
                     if (ctx.Registry != null) global::OpTicX.Engine.Hardware.VCache.RevertAll(ctx.Engine, ctx.Registry, (what, e) => { revertRc = 1; Report(ctx, output, "ERROR " + what + ": " + e.Message); });
                     foreach (var key in ctx.Engine.SavedKeys(Scope.User, OpTicX.Engine.Tools.GameGpu.KeyPrefix))
                         try { var g = OpTicX.Engine.Tools.GameGpu.FromKey(key, ctx.Registry); if (g != null) ctx.Engine.RevertValue(g, "revert-all"); }
+                        catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); }
+                    // Shares UserGpuPreferences with GameGpu; GameLatency.FromKey picks up its own value names and skips the rest.
+                    foreach (var key in ctx.Engine.SavedKeys(Scope.User, OpTicX.Engine.Tools.GameLatency.KeyPrefix))
+                        try { var g = OpTicX.Engine.Tools.GameLatency.FromKey(key, ctx.Registry); if (g != null) ctx.Engine.RevertValue(g, "revert-all"); }
                         catch (Exception e) { revertRc = 1; Report(ctx, output, "ERROR " + key + ": " + e.Message); }
                     foreach (var key in ctx.Engine.SavedKeys(Scope.User, OpTicX.Engine.Tools.ObsAdmin.KeyPrefix))
                         try { var o = OpTicX.Engine.Tools.ObsAdmin.FromKey(key, ctx.Registry); if (o != null) ctx.Engine.RevertValue(o, "revert-all"); }

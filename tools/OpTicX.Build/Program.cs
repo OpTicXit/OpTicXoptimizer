@@ -106,6 +106,11 @@ namespace OpTicX.Build
                 return Release.Prepare(layout, relDir, version, Notes("es"), Notes("en"));
             }
 
+            // The picture AME shows for the playbook and the drawings of the profile buttons.
+            var art = Path.Combine(root, "assets", "brand", "playbook");
+            var artMissing = new[] { BrandRender.PlaybookImage }.Concat(PlaybookGenerator.ButtonColors.Keys.Select(k => k + ".png")).Where(f => !File.Exists(Path.Combine(art, f))).ToList();
+            if (artMissing.Count > 0) { Console.Error.WriteLine("Faltan en assets/brand/playbook: " + string.Join(", ", artMissing) + ". Ejecuta --render-brand."); return 2; }
+
             var sevenZip = Find7Zip();
             foreach (var lang in new[] { "es", "en" })
             {
@@ -115,6 +120,9 @@ namespace OpTicX.Build
                 var gen = PlaybookGenerator.Generate(catalog, text, lang, version);
                 File.WriteAllText(Path.Combine(dir, "playbook.conf"), gen.Conf, Utf8);
                 File.WriteAllText(Path.Combine(dir, "Configuration", "main.yml"), gen.MainYml, Utf8);
+                File.Copy(Path.Combine(art, BrandRender.PlaybookImage), Path.Combine(dir, BrandRender.PlaybookImage));
+                var images = Directory.CreateDirectory(Path.Combine(dir, "Images")).FullName;
+                foreach (var k in PlaybookGenerator.ButtonColors.Keys) File.Copy(Path.Combine(art, k + ".png"), Path.Combine(images, k + ".png"));
                 BuildAppLayout(root, appDir, cliDir, Path.Combine(dir, "Executables"));
                 Console.WriteLine("Carpeta: " + dir);
 

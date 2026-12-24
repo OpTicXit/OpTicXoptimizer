@@ -1,0 +1,18 @@
+id: start-recommendations-off
+group: desktop-extras
+since: "0.9.16"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 22000 }
+name:     { es: "Inicio y Explorador sin recomendaciones", en: "Start and File Explorer without recommendations" }
+does:     { es: "Quita de Inicio las recomendaciones de consejos y apps y los avisos de la cuenta de Microsoft, y del Explorador los anuncios de OneDrive.", en: "Removes tips and app recommendations and Microsoft account notices from Start, and OneDrive ads from File Explorer." }
+benefit:  { es: "Menos publicidad dentro de Windows. No da FPS.", en: "Less advertising inside Windows. It gives no FPS." }
+tradeoff: { es: "El Explorador tampoco mostrará avisos útiles de programas de nube, como un fallo de sincronización.", en: "File Explorer will not show useful notices from cloud programs either, such as a sync error." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name: Start_IrisRecommendations, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name: Start_AccountNotifications, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name: ShowSyncProviderNotifications, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "valores del registro sin documentación oficial" }
+sources: ["https://support.microsoft.com/windows/customize-the-windows-start-menu-9ea90c77-5bc6-43e2-a6b1-9b9d2ed8d2a9"]

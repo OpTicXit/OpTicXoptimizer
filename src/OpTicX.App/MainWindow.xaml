@@ -20,6 +20,9 @@
         <DataTemplate DataType="{x:Type vm:ProgramsViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:CleanupViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:GameGpuViewModel}"><views:ToolPageView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:GameLatencyViewModel}"><views:ToolPageView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:GpuTuningViewModel}"><views:ToolPageView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DefenderViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:InterruptsViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:UsbRateViewModel}"><views:ToolPageView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:NvidiaProfilesViewModel}"><views:ToolPageView/></DataTemplate>
@@ -296,6 +299,14 @@
                             AutomationProperties.Name="{DynamicResource Nav.Streaming}"/>
                     </StackPanel>
                 </ctl:NavGroup>
+                <ctl:NavGroup Header="{DynamicResource Nav.Section.Extensions}" Glyph="&#xE710;" Tint="{StaticResource Accent.Indigo}">
+                    <StackPanel>
+                    <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.GameLatency}" Content="{DynamicResource Nav.GameLatency}" Tag="&#xEC4A;"
+                            AutomationProperties.Name="{DynamicResource Nav.GameLatency}"/>
+                    <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.GpuTuning}" Content="{DynamicResource Nav.GpuTuning}" Tag="&#xE950;"
+                            AutomationProperties.Name="{DynamicResource Nav.GpuTuning}"/>
+                    </StackPanel>
+                </ctl:NavGroup>
                 <ctl:NavGroup Header="{DynamicResource Nav.Section.Hardware}" Glyph="&#xE950;" Tint="{StaticResource Accent.Cyan}">
                     <StackPanel>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Monitor}" Content="{DynamicResource Nav.Monitor}" Tag="&#xE7F4;"
@@ -322,6 +333,8 @@
                 </ctl:NavGroup>
                 <ctl:NavGroup Header="{DynamicResource Nav.Section.System}" Glyph="&#xE90F;" Tint="{StaticResource State.Success}">
                     <StackPanel>
+                    <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Defender}" Content="{DynamicResource Nav.Defender}" Tag="&#xE730;"
+                            AutomationProperties.Name="{DynamicResource Nav.Defender}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Cleanup}" Content="{DynamicResource Nav.Cleanup}" Tag="&#xE74D;"
                             AutomationProperties.Name="{DynamicResource Nav.Cleanup}"/>
                     <Button Style="{StaticResource NavRow}" CommandParameter="{x:Static vm:Page.Repairs}" Content="{DynamicResource Nav.Repairs}" Tag="&#xE90F;"

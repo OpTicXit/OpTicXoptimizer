@@ -1,0 +1,16 @@
+id: web-language-off
+group: microsoft-data
+since: "0.9.16"
+category: privacy
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "No dar tu lista de idiomas a las webs", en: "Don't give websites your language list" }
+does:     { es: "Las páginas dejan de recibir la lista de idiomas de Windows.", en: "Websites stop receiving the Windows language list." }
+benefit:  { es: "Un dato menos para reconocerte. No da FPS.", en: "One less detail to identify you. It gives no FPS." }
+tradeoff: { es: "Alguna web puede abrirse en otro idioma. Los navegadores con su propia lista no cambian.", en: "Some websites may open in another language. Browsers with their own list do not change." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Control Panel\International\User Profile', name: HttpAcceptLanguageOptOut, kind: dword, applied: '1', default: '<absent>' }
+evidence: { status: pending, notes: "" }
+sources: ["https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"]

@@ -1,0 +1,21 @@
+id: brave-extras-off
+group: brave-extras-off
+since: "0.9.16"
+category: apps
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Brave: sin cartera, Rewards, VPN ni IA", en: "Brave: no wallet, Rewards, VPN or AI" }
+does:     { es: "Con directivas de Brave, quita la cartera de criptomonedas, Rewards, la VPN, las noticias, Talk y el asistente Leo.", en: "Through Brave policies, removes the crypto wallet, Rewards, the VPN, news, Talk and the Leo assistant." }
+benefit:  { es: "Queda solo el navegador: menos botones y menos procesos.", en: "Only the browser is left: fewer buttons and fewer processes." }
+tradeoff: { es: "Si usas la cartera o Rewards, guarda antes tu frase de recuperación. Brave dirá «administrado por tu organización».", en: "If you use the wallet or Rewards, save your recovery phrase first. Brave will say \"managed by your organization\"." }
+type: toggle
+changes:
+  - registry: { path: 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave', name: BraveRewardsDisabled, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave', name: BraveWalletDisabled, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave', name: BraveVPNDisabled, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave', name: BraveNewsDisabled, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave', name: BraveTalkDisabled, kind: dword, applied: '1', default: '<absent>' }
+  - registry: { path: 'HKLM\SOFTWARE\Policies\BraveSoftware\Brave', name: BraveAIChatEnabled, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "la página de Brave no se pudo abrir al añadirla; confirmar los nombres" }
+sources: ["https://support.brave.app/hc/en-us/articles/360039248271-Group-Policy"]

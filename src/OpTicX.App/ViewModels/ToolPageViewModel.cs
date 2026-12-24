@@ -31,6 +31,10 @@ namespace OpTicX.App.ViewModels
         public ToolState StateKind { get; set; }
         public bool Locked { get; set; }
         public bool HasCheck { get; set; }
+        /// <summary>A row that takes typed text (e.g. a folder to exclude): shows a text box next to its buttons.</summary>
+        public bool HasInput { get; set; }
+        string inputText = "";
+        public string InputText { get => inputText; set { Set(ref inputText, value ?? ""); } }
         public bool IsChecked { get => isChecked; set { if (Set(ref isChecked, value)) CheckedChanged?.Invoke(this); } }
         internal Action<ToolRow> CheckedChanged;
         public IReadOnlyList<ToolAction> Actions { get; set; } = new ToolAction[0];
@@ -67,7 +71,7 @@ namespace OpTicX.App.ViewModels
         /// <summary>The log's detail is a date and a registry path: technical font.</summary>
         public bool TechnicalDetail => page == Page.Log;
         /// <summary>Icon on every row's tile; null = the row's first letter (programs).</summary>
-        public string RowIcon => page == Page.Cleanup ? "\uE74D" : page == Page.UsbRate ? "\uE88E" : page == Page.IntelApo || page == Page.Ryzen ? "\uE950" : page == Page.NvidiaProfiles || page == Page.RadeonProfiles ? "\uE7F4" : page == Page.Interrupts ? "\uE9F5" : page == Page.GameGpu ? "\uE7FC" : page == Page.Fps ? "\uE916" : page == Page.Latency ? "\uEC4A" : page == Page.Streaming ? "\uE714" : page == Page.Repairs ? "\uE90F" : page == Page.Diagnostics ? "\uE9D9" : page == Page.Log ? "\uE81C" : null;
+        public string RowIcon => page == Page.Cleanup ? "\uE74D" : page == Page.UsbRate ? "\uE88E" : page == Page.IntelApo || page == Page.Ryzen ? "\uE950" : page == Page.NvidiaProfiles || page == Page.RadeonProfiles ? "\uE7F4" : page == Page.Interrupts ? "\uE9F5" : page == Page.GameGpu ? "\uE7FC" : page == Page.GameLatency ? "\uEC4A" : page == Page.GpuTuning ? "\uE950" : page == Page.Defender ? "\uE730" : page == Page.Fps ? "\uE916" : page == Page.Latency ? "\uEC4A" : page == Page.Streaming ? "\uE714" : page == Page.Repairs ? "\uE90F" : page == Page.Diagnostics ? "\uE9D9" : page == Page.Log ? "\uE81C" : null;
         public string Subtitle => T("Tool." + page);
         public string Message { get => message; protected set => Set(ref message, value ?? ""); }
         public bool IsIdle => !runner.IsBusy;

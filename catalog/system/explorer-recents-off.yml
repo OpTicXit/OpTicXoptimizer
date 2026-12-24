@@ -1,0 +1,18 @@
+id: explorer-recents-off
+group: explorer-recents-off
+since: "0.9.16"
+category: system
+profiles: []
+risk: low
+windows: { min: 19045 }
+name:     { es: "Explorador sin archivos recientes", en: "File Explorer without recent files" }
+does:     { es: "Quita del Inicio del Explorador los archivos recientes, las carpetas frecuentes y los archivos de la nube.", en: "Removes recent files, frequent folders and cloud files from File Explorer Home." }
+benefit:  { es: "Nadie ve lo último que abriste y el Explorador no consulta la nube al abrirse.", en: "Nobody sees what you opened last, and File Explorer does not ask the cloud when it opens." }
+tradeoff: { es: "Tendrás que ir a cada carpeta para encontrar tus archivos recientes.", en: "You have to go to each folder to find your recent files." }
+type: toggle
+changes:
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer', name: ShowRecent, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer', name: ShowFrequent, kind: dword, applied: '0', default: '<absent>' }
+  - registry: { path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer', name: ShowCloudFilesInQuickAccess, kind: dword, applied: '0', default: '<absent>' }
+evidence: { status: pending, notes: "valores del registro sin documentación oficial" }
+sources: ["https://support.microsoft.com/windows/file-explorer-in-windows-ef370130-1cca-9dc5-e0df-2f7416fe1cb1"]
