@@ -1092,9 +1092,10 @@
     <sys:String x:Key="News.Never">Do not show again</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.23</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Your power plan is kept|If you use “OpTicX Equilibrio”, applying a profile no longer changes your plan.
-improved|No more false power alarms|On some laptops, three options showed as undone when they were not.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.24</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Screen readers and voice control|Switches now apply the option, and every row in the lists can be reached.
+improved|.nip profiles read better|A damaged or half-downloaded file no longer hides the others.
+improved|Better protected|OpTicX loads Windows libraries only from the Windows folder.</sys:String>
     <sys:String x:Key="News.Tag.new">NEW</sys:String>
     <sys:String x:Key="News.Tag.improved">IMPROVED</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

@@ -75,17 +75,23 @@ namespace OpTicX.App.ViewModels
                     Found f = null;
                     try
                     {
-                        var same = byContent[Signature(System.Xml.Linq.XDocument.Load(path).Descendants("ProfileSetting").Select(s => new KeyValuePair<string, string>((string)s.Element("SettingID"), (string)s.Element("SettingValue"))))].ToList();
+                        var same = byContent[Signature(Read(path).Descendants("ProfileSetting").Select(s => new KeyValuePair<string, string>((string)s.Element("SettingID"), (string)s.Element("SettingValue"))))].ToList();
                         f = same.FirstOrDefault(x => NameOf(x.Card, x.Mode) == name) ?? same.FirstOrDefault(x => x.Card == mine && name.Contains(x.Card.Model + " "))
                             ?? same.OrderByDescending(x => x.Card.Model.Length).FirstOrDefault(x => name.Contains(x.Card.Model + " ")) ?? same.FirstOrDefault(x => x.Card == mine) ?? same.FirstOrDefault();
                     }
-                    catch (System.Xml.XmlException) { continue; }
+                    catch (Exception e) when (e is System.Xml.XmlException || e is IOException || e is UnauthorizedAccessException) { continue; } // broken, or in use by another program: the others still count
                     f = f ?? all.FirstOrDefault(x => NameOf(x.Card, x.Mode) == name); // saved by an earlier version, with other settings
                     if (f != null) l.Add(new Found { Path = path, Card = f.Card, Mode = f.Mode });
                 }
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { ctx.Log?.Invoke("error | nip | " + e.Message); }
             return l;
+        }
+        // Anyone may have written these files and the app runs as administrator: no DTD, nothing read from elsewhere, and a size limit.
+        static System.Xml.Linq.XDocument Read(string path)
+        {
+            var safe = new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 4_000_000 };
+            using (var s = File.OpenRead(path)) using (var x = System.Xml.XmlReader.Create(s, safe)) return System.Xml.Linq.XDocument.Load(x);
         }
         static string Signature(IEnumerable<KeyValuePair<string, string>> s) => string.Join(";", s.OrderBy(x => x.Key, StringComparer.Ordinal).Select(x => x.Key + "=" + x.Value));
 

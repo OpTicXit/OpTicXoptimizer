@@ -1,7 +1,7 @@
 <UserControl x:Class="OpTicX.App.Views.CatalogView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="clr-namespace:OpTicX.App.ViewModels"
+             xmlns:vm="clr-namespace:OpTicX.App.ViewModels" xmlns:ctl="clr-namespace:OpTicX.App.Controls"
              xmlns:views="clr-namespace:OpTicX.App.Views">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="B2V"/>
@@ -58,7 +58,7 @@
             <ItemsControl ItemsSource="{Binding CategoryItems}" IsTabStop="False">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Button Style="{StaticResource CategoryRow}" CommandParameter="{Binding Id}">
+                        <Button x:Name="Pick" Style="{StaticResource CategoryRow}" CommandParameter="{Binding Id}">
                             <AutomationProperties.Name>
                                 <MultiBinding Converter="{x:Static views:CategoryLabelConverter.Instance}"><Binding Path="Id"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding>
                             </AutomationProperties.Name>
@@ -69,7 +69,7 @@
                             </DockPanel>
                         </Button>
                         <DataTemplate.Triggers>
-                            <DataTrigger Binding="{Binding Id}" Value="{x:Null}"><Setter TargetName="Glyph" Property="Text" Value="&#xE80A;"/><Setter TargetName="Lbl" Property="Text" Value="{DynamicResource Cat.FilterAll}"/></DataTrigger>
+                            <DataTrigger Binding="{Binding Id}" Value="{x:Null}"><Setter TargetName="Glyph" Property="Text" Value="&#xE80A;"/><Setter TargetName="Lbl" Property="Text" Value="{DynamicResource Cat.FilterAll}"/><Setter TargetName="Pick" Property="AutomationProperties.Name" Value="{DynamicResource Cat.FilterAll}"/></DataTrigger>
                         </DataTemplate.Triggers>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -130,7 +130,7 @@
             </TextBlock.Style>
         </TextBlock>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-            <ItemsControl x:Name="List" ItemsSource="{Binding View}" IsTabStop="False" ItemTemplate="{StaticResource DeferredRowTemplate}">
+            <ctl:GroupedList x:Name="List" ItemsSource="{Binding View}" IsTabStop="False" ItemTemplate="{StaticResource DeferredRowTemplate}">
                 <ItemsControl.GroupStyle>
                     <!-- Each group is a header with its icon, then one option under another. -->
                     <GroupStyle>
@@ -146,9 +146,9 @@
                                                         <StackPanel Orientation="Horizontal">
                                                             <TextBlock FontFamily="{StaticResource IconFont}" FontSize="17" Foreground="{StaticResource Accent.Light}" VerticalAlignment="Center" Margin="0,0,12,0"
                                                                        Text="{Binding Name, Converter={x:Static views:CategoryGlyphConverter.Instance}}"/>
-                                                            <TextBlock Style="{StaticResource CardTitle}" FontSize="19" VerticalAlignment="Center">
+                                                            <ctl:GroupTitle Style="{StaticResource CardTitle}" FontSize="19" VerticalAlignment="Center">
                                                                 <Run><Run.Text><MultiBinding Converter="{x:Static views:CategoryLabelConverter.Instance}"><Binding Path="Name" Mode="OneWay"/><Binding Path="DataContext.Localizer.Language" RelativeSource="{RelativeSource AncestorType=UserControl}"/></MultiBinding></Run.Text></Run><Run Text="  "/><Run Text="{Binding ItemCount, Mode=OneWay}" FontSize="14" Foreground="{StaticResource Text.Secondary}"/>
-                                                            </TextBlock>
+                                                            </ctl:GroupTitle>
                                                         </StackPanel>
                                                     </Border>
                                                     <ItemsPresenter/>
@@ -161,7 +161,7 @@
                         </GroupStyle.ContainerStyle>
                     </GroupStyle>
                 </ItemsControl.GroupStyle>
-            </ItemsControl>
+            </ctl:GroupedList>
         </ScrollViewer>
         </DockPanel>
     </Grid>

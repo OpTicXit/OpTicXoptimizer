@@ -38,16 +38,22 @@ public class ScreenshotRender
         return Path.Combine(d.FullName, "docs", "redesign-screens");
     }
 
+    /// <summary>The real window, off the screen, over a made-up PC with every page filled in: nothing reaches Windows.</summary>
+    internal static OpTicX.App.MainWindow FakeWindow(System.Windows.Application app)
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName());
+        var loc = new Localizer(Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("es-ES")) { Resource = k => app.TryFindResource(k) as string };
+        var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); FakeTools(c, dir); c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30) { Revision = 4000, CpuName = "12th Gen Intel(R) Core(TM) i5-12450H", HybridCpu = true }; c.Firmware = new FakeFirmware(); c.BiosContent = OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(RepoRoot(), "catalog-notes", "bios.yml")); return c; }, loc,
+            liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(new OpTicX.Engine.Tests.Fakes.FakeCounters(), () => new List<OpTicX.Engine.SystemAccess.DriveUsage>(), (_, a) => new MemoryStream(), new FakeSensors())) { NetworkReader = new FakeNet() };
+        return new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0, Width = 1300, Height = 640 };
+    }
+
     /// <summary>Turns the wheel at many points of every page and lists where nothing moved although the page has more below.
     /// Runs inside MainWindowSmokeTests: one Application per test process.</summary>
     internal static List<string> WheelDeadPoints(System.Windows.Application app, out int tried)
     {
         var dead = new List<string>(); tried = 0;
-        var dir = Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName());
-        var loc = new Localizer(Path.Combine(dir, "language.txt"), new System.Globalization.CultureInfo("es-ES")) { Resource = k => app.TryFindResource(k) as string };
-        var vm = new MainViewModel(() => { var c = MainWindowSmokeTests.FakeCtx(dir); FakeTools(c, dir); c.System = c.System ?? new OpTicX.Engine.SystemAccess.SystemInfo(26100, false, new List<string>(), true, 16L << 30) { Revision = 4000, CpuName = "12th Gen Intel(R) Core(TM) i5-12450H", HybridCpu = true }; c.Firmware = new FakeFirmware(); c.BiosContent = OpTicX.Engine.Hardware.BiosContent.Load(Path.Combine(RepoRoot(), "catalog-notes", "bios.yml")); return c; }, loc,
-            liveFactory: () => new OpTicX.Engine.SystemAccess.LiveReadings(new OpTicX.Engine.Tests.Fakes.FakeCounters(), () => new List<OpTicX.Engine.SystemAccess.DriveUsage>(), (_, a) => new MemoryStream(), new FakeSensors())) { NetworkReader = new FakeNet() };
-        var w = new OpTicX.App.MainWindow { DataContext = vm, ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = System.Windows.WindowStartupLocation.Manual, Left = -20000, Top = 0, Width = 1300, Height = 640 };
+        var w = FakeWindow(app); var vm = (MainViewModel)w.DataContext;
         w.Show(); Wait(200);
         if (vm.Guide.IsOpen) vm.Guide.Skip.Execute(null);
         // OPTICX_WHEEL_PART=1, 2 or 3: a third of the pages, so three runs side by side cover them all. Without it, every page.

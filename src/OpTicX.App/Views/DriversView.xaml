@@ -126,7 +126,7 @@
         <TextBlock DockPanel.Dock="Top" Style="{StaticResource Muted}" Margin="0,0,0,8" Text="{DynamicResource Drivers.Loading}"
                    Visibility="{Binding IsLoading, Converter={StaticResource B2V}}"/>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-            <ItemsControl ItemsSource="{Binding Rows}" IsTabStop="False">
+            <ctl:GroupedList ItemsSource="{Binding Rows}" IsTabStop="False">
                 <ItemsControl.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
@@ -211,7 +211,7 @@
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            </ctl:GroupedList>
         </ScrollViewer>
     </DockPanel>
     </ScrollViewer>

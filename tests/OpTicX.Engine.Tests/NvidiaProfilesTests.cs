@@ -133,6 +133,28 @@ namespace OpTicX.Engine.Tests
             again.Rows.Single(r => r.Id == "file:a latency.nip").Actions[0].Command.Execute(null); await again.Current; Assert.Equal(1u, nv.Set_[0x007BA09E]); Assert.Equal(4, again.Actions.Count);
         }
 
+        // The folder is Downloads: anyone may have written what is in it, and the app runs as administrator.
+        [Fact] public async Task Page_leaves_out_unsafe_huge_and_locked_files_and_keeps_the_rest()
+        {
+            var folder = Path.Combine(dir, "nip"); Directory.CreateDirectory(folder); var mine = Card("RTX 3050|laptop");
+            string At(string n) => Path.Combine(folder, n + ".nip");
+            var good = NvidiaProfiles.Nip(mine, "latency"); var text = File.ReadAllText(Written(At("z good"), good));
+            var body = text.Substring(text.IndexOf("?>") + 2); // without the header, so what goes before is still valid XML
+            Assert.False(string.IsNullOrWhiteSpace(body));
+            File.WriteAllText(At("a outside"), "<!DOCTYPE x [<!ENTITY e SYSTEM \"file:///C:/Windows/win.ini\">]>" + body);
+            File.WriteAllText(At("b bomb"), "<!DOCTYPE x [<!ENTITY a \"aaaaaaaaaa\"><!ENTITY b \"&a;&a;&a;&a;\">]>" + body);
+            File.WriteAllText(At("c huge"), "<!--" + new string('x', 4_100_000) + "-->" + body);
+            File.WriteAllText(At("d plain"), body);
+            using (new FileStream(Written(At("e locked"), good), FileMode.Open, FileAccess.Read, FileShare.None)) // still downloading
+            {
+                var ctx = new CliContext { NvidiaProfile = new NvidiaProfileStore(new FakeNvidia(), File_), Gpus = () => new[] { new GpuCard { Name = "NVIDIA GeForce RTX 3050 Laptop GPU", Vendor = "nvidia" } }, System = new SystemInfo(26100, true, new List<string> { "nvidia" }) };
+                var vm = new NvidiaProfilesViewModel(ctx, new Localizer(Path.Combine(dir, "l.txt"), new CultureInfo("es-ES")), new OperationRunner(null), _ => true, null, folder);
+                vm.OnShown(); await vm.Current;
+                Assert.Equal(new[] { "d plain", "z good" }, vm.Rows.Where(r => r.Id?.StartsWith("file:") == true).Select(r => r.Title));
+            }
+        }
+        static string Written(string path, byte[] bytes) { File.WriteAllBytes(path, bytes); return path; }
+
         [Theory, InlineData("nvidia", true), InlineData("amd", false)]
         public void Menu_shows_the_page_only_with_an_nvidia_card(string vendor, bool shown)
         {

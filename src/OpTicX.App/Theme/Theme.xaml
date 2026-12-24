@@ -156,7 +156,7 @@
                         <TextBlock x:Name="Words" Text="{DynamicResource Cat.MoreInfo}" FontSize="13" LineHeight="19" TextWrapping="NoWrap" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,8,0"/>
                         <TextBlock x:Name="Arrow" Text="&#xE76C;" FontFamily="{StaticResource IconFont}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,1,0,0"/>
                     </StackPanel>
-                    <CheckBox Grid.Column="3" VerticalAlignment="Top" HorizontalAlignment="Right" IsChecked="{Binding IsOn, Mode=OneWay}" Command="{Binding Toggle}"
+                    <ctl:CommandSwitch Grid.Column="3" VerticalAlignment="Top" HorizontalAlignment="Right" IsChecked="{Binding IsOn, Mode=OneWay}" Command="{Binding Toggle}"
                               Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="{Binding Name}" Visibility="{Binding HasSwitch, Converter={StaticResource RowB2V}}"/>
                     <Button Grid.Column="3" VerticalAlignment="Top" Style="{StaticResource AccentButton}" Content="{DynamicResource Cat.Run}" Command="{Binding Toggle}"
                             AutomationProperties.Name="{Binding Name}" Visibility="{Binding IsAction, Converter={StaticResource RowB2V}}"/>
@@ -220,7 +220,7 @@
                     <Grid Margin="0,26,0,28">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TweakFacts}" Focusable="False" VerticalAlignment="Center"/>
-                        <CheckBox Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding IsOn, Mode=OneWay}" Command="{Binding Toggle}"
+                        <ctl:CommandSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding IsOn, Mode=OneWay}" Command="{Binding Toggle}"
                                   Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="{Binding Name}" Visibility="{Binding HasSwitch, Converter={StaticResource RowB2V}}"/>
                         <Button Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource AccentButton}" Content="{DynamicResource Cat.Run}" Command="{Binding Toggle}"
                                 AutomationProperties.Name="{Binding Name}" Visibility="{Binding IsAction, Converter={StaticResource RowB2V}}"/>

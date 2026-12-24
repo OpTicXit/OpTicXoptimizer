@@ -1086,9 +1086,10 @@
     <sys:String x:Key="News.Open">Auf GitHub ansehen</sys:String>
     <sys:String x:Key="News.Never">Nicht mehr anzeigen</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.23</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Dein Energieplan bleibt|Wenn du „OpTicX Equilibrio“ nutzt, wechselt ein Profil deinen Plan nicht mehr.
-improved|Keine Fehlalarme bei der Energie|Auf manchen Laptops galten drei Optionen als rückgängig gemacht, obwohl sie aktiv waren.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.24</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Screenreader und Sprachsteuerung|Schalter wenden die Option jetzt an, und jede Zeile der Listen ist erreichbar.
+improved|.nip-Profile besser gelesen|Eine beschädigte oder halb geladene Datei verdeckt die anderen nicht mehr.
+improved|Besser geschützt|OpTicX lädt Windows-Bibliotheken nur noch aus dem Windows-Ordner.</sys:String>
     <sys:String x:Key="News.Tag.new">NEU</sys:String>
     <sys:String x:Key="News.Tag.improved">VERBESSERT</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
