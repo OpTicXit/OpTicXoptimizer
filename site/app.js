@@ -165,7 +165,7 @@ arrows($("risk"), () => RISKS.indexOf(risk), i => { risk = RISKS[i]; narrow(); }
 $("moreBtn").addEventListener("click", () => { full = true; catalog(); const next = $("list").children[FIRST]; if (next) next.firstElementChild.focus(); });
 
 // --- Latest release: the page carries the last known data, and GitHub corrects it when the downloads come near
-const REL = { v: "0.9.16", app: 21305125, book: { EN: 20331289, ES: 20331285 } };
+const REL = { v: "0.9.17", app: 21321410, book: { EN: 20344647, ES: 20344647 } };
 function release() {
   const mb = n => (n / 1e6).toLocaleString(L ? "es" : "en", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " MB";
   const show = { v: REL.v, app: mb(REL.app), book: mb(REL.book[L ? "ES" : "EN"]) };
