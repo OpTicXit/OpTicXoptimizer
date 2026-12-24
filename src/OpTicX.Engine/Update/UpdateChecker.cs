@@ -99,7 +99,40 @@ namespace OpTicX.Engine.Update
         [DataContract] class Release { [DataMember(Name = "tag_name")] public string Tag; [DataMember(Name = "assets")] public List<Asset> Assets; }
 #pragma warning restore 0649
 
-        public ReleaseInfo Latest() => ParseRelease(Get(LatestUrl, "application/vnd.github+json"));
+        public const string PageUrl = "https://github.com/OpTicXit/OpTicXoptimizer/releases/latest";
+        const string DownloadUrl = "https://github.com/OpTicXit/OpTicXoptimizer/releases/download/";
+
+        // GitHub's API may answer with what it knew up to a minute ago, so right after a release the first check said there was nothing new.
+        // Its web page always knows; the API stays for when the page fails or the release is not complete.
+        public ReleaseInfo Latest() => Latest(Redirect, () => ParseRelease(Get(LatestUrl, "application/vnd.github+json")));
+
+        /// <summary>redirect: where a page sends the browser (null = nowhere); throws when the page is not there.</summary>
+        public static ReleaseInfo Latest(Func<string, string> redirect, Func<ReleaseInfo> api)
+        {
+            try
+            {
+                var to = redirect(PageUrl) ?? "";
+                var tag = to.Substring(to.LastIndexOf('/') + 1);
+                var v = UpdateChecker.ParseTag(tag);
+                if (v != null && to == PageUrl.Replace("/latest", "/tag/" + tag))
+                {
+                    var info = new ReleaseInfo { Tag = tag };
+                    foreach (var name in new[] { UpdateChecker.ZipNameFor(v), UpdateChecker.ManifestName, UpdateChecker.SigName }) info.Assets[name] = DownloadUrl + tag + "/" + name;
+                    redirect(info.Assets[UpdateChecker.SigName]); // signed last: with it there, the release is whole
+                    return info;
+                }
+            }
+            catch (Exception e) when (e is WebException || e is IOException) { }
+            return api();
+        }
+
+        static string Redirect(string url)
+        {
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+            var req = (HttpWebRequest)WebRequest.Create(url);
+            req.Method = "HEAD"; req.UserAgent = "OpTicX"; req.AllowAutoRedirect = false; req.Timeout = TimeoutMs;
+            using (var resp = req.GetResponse()) return resp.Headers["Location"];
+        }
 
         public static ReleaseInfo ParseRelease(byte[] json)
         {

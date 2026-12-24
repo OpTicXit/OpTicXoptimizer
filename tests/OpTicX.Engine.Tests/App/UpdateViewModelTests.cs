@@ -56,6 +56,51 @@ public class UpdateViewModelTests
         Assert.Equal("Update.UpToDate", vm.StatusText);
     }
 
+    // The first click used to be lost while the app was looking by itself.
+    [Fact]
+    public async Task Click_during_the_silent_check_gets_its_answer()
+    {
+        var gate = new System.Threading.ManualResetEventSlim(); var checks = 0;
+        var vm = Make(() => { checks++; gate.Wait(5000); return Checker(FakeUpdateSource.Full("v0.2.0", "0.2.0")); });
+        var silent = vm.CheckAsync(true);
+        Assert.Equal("Update.Check", vm.CheckText); Assert.Equal("", vm.StatusText);
+        Assert.True(vm.Check.CanExecute(null));
+        vm.Check.Execute(null);
+        Assert.Equal("Update.CheckingShort", vm.CheckText); Assert.Equal("Update.Checking", vm.StatusText);
+        Assert.False(vm.Check.CanExecute(null)); // one answer at a time
+        gate.Set(); await silent;
+        await WaitFor(() => toasts.Count == 1);
+        Assert.Equal("Update.UpToDate", toasts[0]); Assert.Equal("Update.UpToDate", vm.StatusText);
+        Assert.Equal("Update.Check", vm.CheckText); Assert.Equal(1, checks);
+        Assert.True(vm.Check.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Click_says_when_there_is_no_network_and_stays_quiet_when_the_banner_shows()
+    {
+        var release = (ReleaseInfo)null;
+        var vm = Make(() => Checker(release, release == null ? new System.Net.WebException("offline") : null));
+        vm.Check.Execute(null);
+        await WaitFor(() => toasts.Count == 1);
+        Assert.Equal("Update.CheckFailed", toasts[0]);
+        release = FakeUpdateSource.Full("v0.3.0", "0.3.0");
+        vm.Check.Execute(null);
+        await WaitFor(() => vm.HasUpdate && !vm.IsWorking);
+        Assert.Single(toasts);
+    }
+
+    [Fact]
+    public async Task Back_from_the_tray_looks_again_only_after_a_while()
+    {
+        var checks = 0;
+        var vm = Make(() => { checks++; return Checker(FakeUpdateSource.Full(checks < 2 ? "v0.2.0" : "v0.3.0", checks < 2 ? "0.2.0" : "0.3.0")); });
+        await vm.CheckAsync(true);
+        await vm.CheckAgainAsync(TimeSpan.FromMinutes(30)); Assert.Equal(1, checks);
+        await vm.CheckAgainAsync(TimeSpan.Zero); Assert.Equal(2, checks); Assert.True(vm.HasUpdate);
+        await vm.CheckAgainAsync(TimeSpan.Zero); Assert.Equal(2, checks); // already on offer
+        Assert.Empty(toasts);
+    }
+
     [Fact]
     public async Task Install_Staged_HandsOff()
     {

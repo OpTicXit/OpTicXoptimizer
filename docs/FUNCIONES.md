@@ -2,7 +2,7 @@
 
 Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve para buscar qué optimizaciones faltan.
 
-- **Estado:** código del 24/12/2026 (v0.9.20).
+- **Estado:** código del 24/12/2026 (v0.9.21).
 - **Origen:** las tablas de los apartados 4 a 10 salen del catálogo, las notas y el código, no de memoria. Las cifras y los apartados 3 y 4 se regeneran con `OpTicX.Build.exe --docs`; el resto se revisa a mano.
 - **Para buscar ideas:** ve directo al [apartado 13](#13-qué-falta-ideas-para-añadir) y comprueba antes el [apartado 12](#12-lo-que-opticx-no-hace-a-propósito).
 
@@ -4562,7 +4562,8 @@ Primero calcula y luego borra lo marcado. No toca Descargas, documentos ni datos
 ### Actualizaciones
 
 - Consulta la última versión en GitHub y comprueba la firma y la huella del archivo antes de instalar.
-- Cualquier versión pasa directamente a la última.
+- Pregunta primero a la página de GitHub, que muestra una versión nueva en cuanto se publica; la API, que puede tardar un minuto, queda de reserva.
+- Cualquier versión pasa directamente a la última. Solo se cambia la carpeta del programa: tus opciones, perfiles y copias están en otras carpetas y no se tocan.
 - Una actualización importante vuelve a aplicar lo que tenías activado y reinicia el PC.
 
 ### Qué guarda en el PC

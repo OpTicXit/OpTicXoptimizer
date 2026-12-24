@@ -520,6 +520,7 @@
     <sys:String x:Key="Drivers.CheckUpdates">Rechercher des mises à jour</sys:String>
     <sys:String x:Key="Update.Check">Rechercher des mises à jour</sys:String>
     <sys:String x:Key="Update.Checking">Recherche d'une nouvelle version…</sys:String>
+    <sys:String x:Key="Update.CheckingShort">Recherche…</sys:String>
     <sys:String x:Key="Update.UpToDate">Vous avez la dernière version.</sys:String>
     <sys:String x:Key="Update.CheckFailed">Vérification impossible. Vérifiez votre connexion internet.</sys:String>
     <sys:String x:Key="Update.Available">Une nouvelle version d'OpTicX est disponible ({0}).</sys:String>
@@ -1077,9 +1078,9 @@
     <sys:String x:Key="News.Open">Voir sur GitHub</sys:String>
     <sys:String x:Key="News.Never">Ne plus afficher</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.20</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Undervolt automatique|Dans Overclock &gt; Courbe : mesure votre carte et cherche la tension la plus basse qu'elle supporte sans perdre de vitesse. Moins de chaleur, des MHz plus réguliers.
-improved|Courbe bien tracée|Après un changement, la page relit la vraie courbe de la carte.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.21</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Mises à jour dès le premier clic|Une version qui vient de sortir apparaît en un clic, et le menu indique quand il cherche.
+improved|Vos options sont conservées|Vérifié : une mise à jour ne change que le programme. Vos options et réglages restent tels que vous les avez laissés.</sys:String>
     <sys:String x:Key="News.Tag.new">NOUVEAU</sys:String>
     <sys:String x:Key="News.Tag.improved">AMÉLIORÉ</sys:String>
     <sys:String x:Key="News.Tag.hardware">MATÉRIEL</sys:String>

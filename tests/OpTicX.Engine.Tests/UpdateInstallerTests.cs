@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Text;
 using OpTicX.Engine.Update;
 using Xunit;
@@ -152,6 +153,50 @@ namespace OpTicX.Engine.Tests
             Assert.False(Directory.Exists(Install + ".old"));
             Assert.False(Directory.Exists(Path.Combine(_dir, "updates", "0.3.0")));
             Assert.Equal(new[] { SelfUpdate.AfterUpdateArg }, _launched);
+        }
+
+        // What the user moved in the previous version is there in the next one: same originals, same notes, still on.
+        [Theory, InlineData(false), InlineData(true)]
+        public void Options_stay_after_an_update(bool installFails)
+        {
+            var reg = new Fakes.FakeRegistry(); var data = Path.Combine(_dir, "data");
+            var on = new Fakes.FakeChange("a", "0", "1", "0"); var off = new Fakes.FakeChange("b", "0", "1", "0");
+            var ta = new OpTicX.Engine.Catalog.TweakDefinition { Id = "a", Type = "toggle", Category = "system" }; var tb = new OpTicX.Engine.Catalog.TweakDefinition { Id = "b", Type = "toggle", Category = "system" };
+            OpTicX.Engine.Engine.TweakEngine Open() => new OpTicX.Engine.Engine.TweakEngine(new OpTicX.Engine.Backup.BackupStore(Path.Combine(data, "m.json"), Path.Combine(data, "u.json")),
+                t => new OpTicX.Engine.Changes.IChange[] { t.Id == "a" ? on : off }, t => true, _ => { }, () => false)
+                { Kept = new OpTicX.Engine.Backup.KeptValues(new OpTicX.Engine.Backup.BackupStore(Path.Combine(data, "km.json"), Path.Combine(data, "ku.json")), reg) };
+            var before = Open(); before.Apply(ta); before.Apply(tb); before.Revert(tb);
+            var options = new OpTicX.App.Infrastructure.AppOptions(Path.Combine(data, "app.txt")) { Theme = "neon", CloseToTray = true };
+            var files = Snapshot(data);
+
+            var installer = new OpTicX.Engine.Install.Installer(reg, new Fakes.FakeShortcuts(), Install, Path.Combine(_dir, "menu"), Path.Combine(_dir, "desk"), _ => { });
+            Assert.Equal(installFails ? 1 : 0, Make(s => { if (installFails) throw new IOException("disk"); installer.Install(s); }).Run(Staging));
+
+            Assert.Equal(files, Snapshot(data));
+            var after = Open();
+            Assert.Equal(OpTicX.Engine.Engine.TweakState.Applied, after.Detect(ta)); Assert.Equal(OpTicX.Engine.Engine.TweakState.NotApplied, after.Detect(tb));
+            on.Value = off.Value = "0"; // Windows undoes both: only the one the user had on is noticed
+            Assert.True(after.Look(ta).Known); Assert.False(after.Look(tb).Undone);
+            on.Value = "1"; after.Revert(ta); Assert.Equal("0", on.Value); // and it can still be undone
+            var again = new OpTicX.App.Infrastructure.AppOptions(Path.Combine(data, "app.txt")); Assert.Equal("neon", again.Theme); Assert.True(again.CloseToTray);
+        }
+        static string Snapshot(string dir) => string.Join("\n", Directory.GetFiles(dir, "*", SearchOption.AllDirectories).OrderBy(f => f).Select(f => Path.GetFileName(f) + ":" + Convert.ToBase64String(File.ReadAllBytes(f))));
+
+        [Fact] public void Everything_the_user_chose_is_kept_outside_the_folder_an_update_replaces()
+        {
+            var target = OpTicX.Engine.Install.Installer.CreateDefault().TargetDir.TrimEnd('\\') + "\\";
+            foreach (var p in new[] { global::OpTicX.Engine.Engine.CliContext.DataDir, OpTicX.App.Infrastructure.AppOptions.DefaultFile, OpTicX.Engine.Wallpaper.WallpaperStore.DefaultUserDir, OpTicX.Engine.Drivers.DriverCleaner.DefaultBackupRoot })
+                Assert.False((Path.GetFullPath(p) + "\\").StartsWith(target, StringComparison.OrdinalIgnoreCase), p);
+        }
+
+        // An option that disappears could no longer be seen or undone by whoever had it on. New ones go at the end of the file.
+        [Fact] public void No_published_option_disappears()
+        {
+            var root = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+            while (!File.Exists(Path.Combine(root.FullName, "Directory.Build.props"))) root = root.Parent;
+            var now = new HashSet<string>(OpTicX.Engine.Catalog.CatalogLoader.LoadFromDirectory(Path.Combine(root.FullName, "catalog")).Tweaks.Select(t => t.Id));
+            var gone = File.ReadAllLines(Path.Combine(root.FullName, "tests", "OpTicX.Engine.Tests", "published-options.txt")).Where(l => l.Length > 0 && !now.Contains(l));
+            Assert.Empty(gone);
         }
 
         [Fact] public void InstallFails_RestoresOld()

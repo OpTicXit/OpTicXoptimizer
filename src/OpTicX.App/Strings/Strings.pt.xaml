@@ -520,6 +520,7 @@
     <sys:String x:Key="Drivers.CheckUpdates">Procurar atualizações</sys:String>
     <sys:String x:Key="Update.Check">Procurar atualizações</sys:String>
     <sys:String x:Key="Update.Checking">Procurando uma nova versão…</sys:String>
+    <sys:String x:Key="Update.CheckingShort">Procurando…</sys:String>
     <sys:String x:Key="Update.UpToDate">Você tem a versão mais recente.</sys:String>
     <sys:String x:Key="Update.CheckFailed">Não foi possível verificar. Confira sua conexão com a internet.</sys:String>
     <sys:String x:Key="Update.Available">Há uma nova versão do OpTicX disponível ({0}).</sys:String>
@@ -1077,9 +1078,9 @@
     <sys:String x:Key="News.Open">Ver no GitHub</sys:String>
     <sys:String x:Key="News.Never">Não mostrar de novo</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.20</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Undervolt automático|Em Overclock &gt; Curva: mede sua placa e busca a menor tensão que ela aguenta sem perder velocidade. Menos calor e MHz mais regulares.
-improved|Curva desenhada certo|Depois de uma mudança, a página lê de novo a curva real da placa.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.21</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Atualizações no primeiro clique|Uma versão recém-publicada aparece com um só clique, e o menu avisa quando está procurando.
+improved|Suas opções são mantidas|Verificado: a atualização só troca o programa. Suas opções e ajustes ficam como você deixou.</sys:String>
     <sys:String x:Key="News.Tag.new">NOVO</sys:String>
     <sys:String x:Key="News.Tag.improved">MELHORADO</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

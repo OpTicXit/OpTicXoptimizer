@@ -241,7 +241,7 @@
                         ToolTip="{Binding Updates.StatusText}" AutomationProperties.Name="{DynamicResource Update.Check}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE895;" FontFamily="{StaticResource IconFont}" FontSize="16" Width="30" TextAlignment="Center" Foreground="{StaticResource Text.Secondary}" VerticalAlignment="Center"/>
-                        <TextBlock Text="{DynamicResource Update.Check}" Style="{StaticResource WideOnlyText}" FontSize="13.5" TextWrapping="NoWrap" Margin="10,0,0,0" Foreground="{StaticResource Text.Soft}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Updates.CheckText}" Style="{StaticResource WideOnlyText}" FontSize="13.5" TextWrapping="NoWrap" Margin="10,0,0,0" Foreground="{StaticResource Text.Soft}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <StackPanel Margin="20,10,20,0" Style="{StaticResource WideOnly}">

@@ -168,7 +168,7 @@ namespace OpTicX.App
                         w.Show();
                         if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
                         w.Activate();
-                        if (shown) return;
+                        if (shown) { _ = vm.Updates.CheckAgainAsync(TimeSpan.FromMinutes(30)); return; }
                         shown = true; // the first time only, also when it started hidden: these talk to the user
                         if (await vm.RunImportantUpdateAsync()) return; // Windows restarts in a few seconds
                         vm.TellKept(kept);

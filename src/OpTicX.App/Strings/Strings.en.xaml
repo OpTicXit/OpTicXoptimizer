@@ -525,6 +525,7 @@
     <sys:String x:Key="Drivers.CheckUpdates">Check for updates</sys:String>
     <sys:String x:Key="Update.Check">Check for updates</sys:String>
     <sys:String x:Key="Update.Checking">Looking for a new version…</sys:String>
+    <sys:String x:Key="Update.CheckingShort">Checking…</sys:String>
     <sys:String x:Key="Update.UpToDate">You have the latest version.</sys:String>
     <sys:String x:Key="Update.CheckFailed">Could not check. Check your internet connection.</sys:String>
     <sys:String x:Key="Update.Available">A new version of OpTicX is available ({0}).</sys:String>
@@ -1083,9 +1084,9 @@
     <sys:String x:Key="News.Never">Do not show again</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.20</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">new|Automatic undervolt|In Overclock &gt; Curve: it measures your card and finds the lowest voltage it holds without losing speed. Less heat and steadier MHz.
-improved|Curve drawn right|After a change, the page reads the card's real curve again.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.21</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Updates found on the first click|A version that has just come out shows up with one click, and the menu says when it is looking.
+improved|Your options stay|Checked: an update only changes the program. Your options and settings stay as you left them.</sys:String>
     <sys:String x:Key="News.Tag.new">NEW</sys:String>
     <sys:String x:Key="News.Tag.improved">IMPROVED</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

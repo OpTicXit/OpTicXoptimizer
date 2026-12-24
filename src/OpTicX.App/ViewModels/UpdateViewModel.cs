@@ -19,17 +19,18 @@ namespace OpTicX.App.ViewModels
         readonly RelayCommand check, install;
         AvailableUpdate available;
         string statusKey, statusArg;
-        bool working;
+        bool working, checking, asked; // asked: someone pressed the button and waits for an answer
+        DateTime last = DateTime.MinValue;
 
         public UpdateViewModel(Func<UpdateChecker> checker, Func<AvailableUpdate, string> stage, Action<string> startSelfUpdate,
             OperationRunner runner, Localizer loc, Action<string> toast, Action<string> log)
         {
             this.checker = checker; this.stage = stage; this.startSelfUpdate = startSelfUpdate;
             this.runner = runner; this.loc = loc; this.toast = toast ?? (_ => { }); this.log = log ?? (_ => { });
-            check = new RelayCommand(async _ => await CheckAsync(false), _ => !working);
+            check = new RelayCommand(async _ => { await CheckAsync(false); if (!HasUpdate && !asked) toast(StatusText); }, _ => !asked && (!working || checking));
             install = new RelayCommand(async _ => await InstallAsync(), _ => available != null && !working && !runner.IsBusy);
             runner.PropertyChanged += (s, e) => install.RaiseCanExecuteChanged();
-            if (loc != null) loc.LanguageChanged += (s, e) => { Raise(nameof(StatusText)); Raise(nameof(AvailableText)); RaiseRestart(); };
+            if (loc != null) loc.LanguageChanged += (s, e) => { Raise(nameof(StatusText)); Raise(nameof(CheckText)); Raise(nameof(AvailableText)); RaiseRestart(); };
         }
 
         public ICommand Check => check;
@@ -50,25 +51,40 @@ namespace OpTicX.App.ViewModels
         string T(string key) => loc?.Text(key) ?? key;
         void Status(string key, string arg = null) { statusKey = key; statusArg = arg; Raise(nameof(StatusText)); }
 
+        /// <summary>What the menu's button says: that it is looking, while someone waits for it.</summary>
+        public string CheckText => T(asked ? "Update.CheckingShort" : "Update.Check");
+        bool Asked { set { asked = value; Raise(nameof(CheckText)); check.RaiseCanExecuteChanged(); } }
+
         // silent: no status text, every error swallowed (no network is normal).
+        // Pressing the button while the app looks by itself joins that check and gets its answer.
         public async Task CheckAsync(bool silent)
         {
-            if (working) return;
-            IsWorking = true;
-            if (!silent) Status("Update.Checking");
+            if (!silent && (!working || checking)) { Asked = true; Status("Update.Checking"); }
+            if (working) { if (asked && checking) await current; return; }
+            await (current = RunCheckAsync());
+        }
+        Task current = Task.CompletedTask;
+
+        async Task RunCheckAsync()
+        {
+            checking = true; IsWorking = true;
             try
             {
                 var u = await Task.Run(() => checker().Check());
+                last = DateTime.UtcNow;
                 Available = u;
-                if (!silent) Status(u == null ? "Update.UpToDate" : "Update.Available", u?.Version.ToString(3));
+                if (asked) Status(u == null ? "Update.UpToDate" : "Update.Available", u?.Version.ToString(3));
             }
             catch (Exception e)
             {
                 log("update | check failed | " + e.Message);
-                if (!silent) Status("Update.CheckFailed");
+                if (asked) Status("Update.CheckFailed");
             }
-            finally { IsWorking = false; }
+            finally { checking = false; Asked = false; IsWorking = false; }
         }
+
+        /// <summary>The window came back after a while in the tray: the version published meanwhile shows up too.</summary>
+        public Task CheckAgainAsync(TimeSpan after) => working || HasUpdate || DateTime.UtcNow - last < after ? Task.CompletedTask : CheckAsync(true);
 
         async Task InstallAsync()
         {

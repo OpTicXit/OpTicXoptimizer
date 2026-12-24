@@ -58,6 +58,26 @@ namespace OpTicX.Engine.Tests
             Assert.False(r.Assets.ContainsKey("evil.zip"));
         }
 
+        // Right after a release the API still says the old version; the page already sends to the new one.
+        [Fact] public void Page_ahead_of_the_api_wins_on_the_first_check()
+        {
+            var asked = new List<string>();
+            var r = GitHubUpdateSource.Latest(u => { asked.Add(u); return u == GitHubUpdateSource.PageUrl ? "https://github.com/OpTicXit/OpTicXoptimizer/releases/tag/v0.3.0" : "https://x/file"; },
+                () => throw new Exception("not needed"));
+            var u2 = Check(r);
+            Assert.Equal(new Version(0, 3, 0), u2.Version);
+            Assert.Equal("https://github.com/OpTicXit/OpTicXoptimizer/releases/download/v0.3.0/OpTicX-0.3.0.zip", u2.ZipUrl);
+            Assert.Equal("https://github.com/OpTicXit/OpTicXoptimizer/releases/download/v0.3.0/update.json.sig2", u2.SigUrl);
+            Assert.Equal(new[] { GitHubUpdateSource.PageUrl, u2.SigUrl }, asked);
+        }
+        [Theory, InlineData(null), InlineData("https://github.com/OpTicXit/OpTicXoptimizer/releases"), InlineData("https://evil.example/releases/tag/v9.0.0"), InlineData("https://github.com/OpTicXit/OpTicXoptimizer/releases/tag/beta")]
+        public void Page_that_says_something_else_leaves_it_to_the_api(string to) =>
+            Assert.Equal("v0.3.0", GitHubUpdateSource.Latest(_ => to, () => FakeUpdateSource.Full("v0.3.0", "0.3.0")).Tag);
+        [Theory, InlineData(true), InlineData(false)]
+        public void Page_down_or_release_without_signature_leaves_it_to_the_api(bool pageDown) =>
+            Assert.Equal("v0.2.9", GitHubUpdateSource.Latest(u => pageDown || u != GitHubUpdateSource.PageUrl ? throw new System.Net.WebException("404") : "https://github.com/OpTicXit/OpTicXoptimizer/releases/tag/v0.3.0",
+                () => FakeUpdateSource.Full("v0.2.9", "0.2.9")).Tag);
+
         [Fact] public void NullRelease_IsNull() => Assert.Null(Check(null));
         [Fact] public void SourceError_Propagates() =>
             Assert.Throws<System.Net.WebException>(() => new UpdateChecker(new FakeUpdateSource { Error = new System.Net.WebException() }, new Version(0, 2, 0)).Check());

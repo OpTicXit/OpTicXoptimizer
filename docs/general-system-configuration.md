@@ -23,7 +23,7 @@ Se distribuye de dos formas:
 |---|---|
 | Plataforma | Windows 10 22H2 (19045) y Windows 11; se ejecuta como administrador |
 | Tecnología | C#, WPF, .NET Framework 4.8 |
-| Dependencias externas | Solo YamlDotNet 18.1.0 |
+| Dependencias externas | Solo YamlDotNet 18.1.2 |
 | Idiomas | Español, inglés, portugués, francés y alemán; detecta el idioma de Windows |
 | Repositorio | Público, OpTicXit/OpTicXoptimizer, licencia en `LICENSE` |
 | Web | Carpeta `site/`; Vercel la publica sola desde `main` |
