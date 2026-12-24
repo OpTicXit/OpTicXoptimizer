@@ -141,6 +141,7 @@ namespace OpTicX.App.ViewModels
         {
             if (applyTune == null) return;
             foreach (var c in new[] { applyTune, discardTune, dropTune, flatten, curveUp, curveDown, curveAllUp, curveAllDown, clearCurve, savePreset, fanAuto, fanFixed, fanCurve }) c.RaiseCanExecuteChanged();
+            undervoltAgain?.RaiseCanExecuteChanged();
             undervoltStart?.RaiseCanExecuteChanged();
             Raise(nameof(HasEdits)); Raise(nameof(TuneState));
         }
@@ -220,7 +221,7 @@ namespace OpTicX.App.ViewModels
             }
             TuneClocks = clocks; TuneLocks = locks; TunePower = power; TuneMissing = missing;
             RenderCurve(ready ? g : null, keepCurve);
-            RenderFan(ready ? g : null); RenderPresets(ready ? g : null);
+            RenderFan(ready ? g : null); RenderPresets(ready ? g : null); RenderUndervoltState(ready ? g : null);
             Raise(nameof(ShowTuneBar)); Raise(nameof(ShowGpuHead)); RaiseTune();
         }
         string tuneOf;

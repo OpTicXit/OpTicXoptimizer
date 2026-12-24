@@ -12,6 +12,24 @@ namespace OpTicX.Engine.Overclock
     public enum UndervoltPhase { Warm, Measure, Try, Bursts, Soak }
 
     /// <summary>The card at one moment, or the middle of many. Null = this card does not tell.</summary>
+    /// <summary>Whether the driver still has a saved undervolt: it goes with every restart and with some driver changes.</summary>
+    public static class UndervoltCheck
+    {
+        const int Step = 15000; // the card rounds to its own steps, in kHz
+
+        /// <summary>Null = cannot be told.</summary>
+        public static bool? IsOn(IReadOnlyList<int> driver, IReadOnlyList<int> saved)
+        {
+            if (driver == null || saved == null || driver.Count < saved.Count) return null;
+            int asked = 0, there = 0;
+            for (var i = 0; i < saved.Count; i++) if (Math.Abs(saved[i]) > Step) { asked++; if (Math.Abs(driver[i] - saved[i]) <= Step) there++; }
+            return asked == 0 ? (bool?)null : there >= asked * 0.9;
+        }
+
+        /// <summary>No point of the curve is moved.</summary>
+        public static bool Factory(IReadOnlyList<int> driver) => driver != null && driver.All(d => Math.Abs(d) <= Step);
+    }
+
     public class GpuSample { public double? Mhz, Mv, TempC, PowerW; public ulong? HeldBackBy; /* work done per second */ public double Work; }
 
     public class UndervoltResult

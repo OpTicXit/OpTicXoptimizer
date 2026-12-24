@@ -175,6 +175,26 @@ namespace OpTicX.App.ViewModels
         /// <summary>The four plans, from the coolest to the fastest.</summary>
         public IReadOnlyList<PowerOptionCard> Options => OptionIds.Select(id => new PowerOptionCard
         { Id = id, Title = loc.Text("Power.Option." + id), Body = loc.Text("Power.Option." + id + ".Body"), Active = IsActive(id), Main = id != "windows" }).ToList();
+        // ---- a laptop that gets too hot: say it and offer the plan that lets the processor rest.
+        /// <summary>Null = nothing to say.</summary>
+        public string HeatText { get; private set; }
+        public bool HasHeat => HeatText != null;
+        /// <summary>Not when a cooler plan is on already: then only the advice is left.</summary>
+        public bool HeatOffersPlan { get; private set; }
+
+        void BuildHeat()
+        {
+            var braked = OpTicX.Engine.SystemAccess.BrakeFile.Read(ctx.BrakeFile);
+            if (braked != null && DateTime.Now - braked.At > TimeSpan.FromDays(30)) braked = null;
+            var laptop = (ctx.System?.IsLaptop ?? false) || (analyzedHardware?.IsLaptop ?? false);
+            var cool = IsActive(PowerPlans.Balance) || WindowsActive;
+            HeatOffersPlan = laptop && !cool && items.Count > 0 && (braked != null || ctx.Analysis?.Cpu == OpTicX.Engine.Analysis.ThermalState.Hot);
+            HeatText = !laptop ? null
+                : braked != null ? string.Format(loc.Text(HeatOffersPlan ? "Power.Heat.Brake" : "Power.Heat.BrakeCool"), MainViewModel.Describe(braked))
+                : HeatOffersPlan ? loc.Text("Power.Heat.Hot") : null;
+            Raise(nameof(HeatText)); Raise(nameof(HasHeat)); Raise(nameof(HeatOffersPlan));
+        }
+
         public string RecommendTitle => loc.Text("Power.Option." + option);
         public string RecommendSafety => loc.Text("Power.Safety." + option) + (option == PowerPlans.Ultra && analyzedLaptop ? " " + loc.Text("Power.Safety.ultraLaptop") : "");
 
@@ -192,7 +212,7 @@ namespace OpTicX.App.ViewModels
                 Why = loc.Text("Power.Why." + t.Reason),
                 Differs = t.Setting.Ac != t.Value,
             }).ToList();
-            Raise(nameof(WindowsActive)); Raise(nameof(OpticxActive)); Raise(nameof(Options));
+            Raise(nameof(WindowsActive)); Raise(nameof(OpticxActive)); Raise(nameof(Options)); BuildHeat();
         }
 
         public int RecommendCount => recommendPlan?.Changes.Count ?? 0;

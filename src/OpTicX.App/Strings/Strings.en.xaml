@@ -730,6 +730,13 @@
     <sys:String x:Key="Power.SkipHot">left as it is because the processor runs hot or could not be measured; it holds turbo better this way</sys:String>
     <sys:String x:Key="Power.OnBattery">on battery</sys:String>
     <sys:String x:Key="Power.Active">In use</sys:String>
+    <sys:String x:Key="Power.Heat.Title">Your laptop gets too hot</sys:String>
+    <sys:String x:Key="Power.Heat.Brake">The laptop held the graphics card back while you were playing ({0}). It is usually heat or the charger, not the card. With “OpTicX Equilibrio” the processor rests when it can and leaves more cooling for the card. Capping the FPS, raising the back of the laptop and cleaning the fans also help.</sys:String>
+    <sys:String x:Key="Power.Heat.BrakeCool">The laptop held the graphics card back while you were playing ({0}). It is usually heat or the charger, not the card. You already use a cooler plan: cap the FPS, raise the back of the laptop and clean the fans. If it stays held back, unplug the charger and plug it in again.</sys:String>
+    <sys:String x:Key="Power.Heat.Hot">In the last analysis the processor got too hot. In a laptop it shares the fans with the graphics card. With “OpTicX Equilibrio” it rests when it can, so both run cooler.</sys:String>
+    <sys:String x:Key="Power.Heat.See">See OpTicX Equilibrio</sys:String>
+    <sys:String x:Key="Brake.Title">Your laptop is holding the graphics card back</sys:String>
+    <sys:String x:Key="Brake.Notice">That is why the FPS drop. It is usually heat or the charger. The Power page explains what to do.</sys:String>
     <sys:String x:Key="Power.CompareTitle">Comparison while plugged in</sys:String>
     <sys:String x:Key="Power.Col.Setting">Setting</sys:String>
     <sys:String x:Key="Power.Col.Now">Now</sys:String>
@@ -1068,6 +1075,7 @@
     <sys:String x:Key="Home.Review.Open">View</sys:String>
     <sys:String x:Key="Home.Review.CpuHot">The processor has been at 90 °C or more for 30 seconds (now {0} °C).</sys:String>
     <sys:String x:Key="Home.Review.GpuHot">The graphics card has been at 85 °C or more for 30 seconds (now {0} °C).</sys:String>
+    <sys:String x:Key="Home.Review.Brake">The laptop held the graphics card back while you were playing ({0}). It is usually heat or the charger.</sys:String>
     <sys:String x:Key="Home.Review.Disk">Disk {0} has less than 10% free.</sys:String>
     <sys:String x:Key="Home.Review.Ram">The RAM runs below its rated speed.</sys:String>
     <sys:String x:Key="Home.Review.RamChannel">The RAM modules sit in the same channel. Move them to the slots the board manual names.</sys:String>
@@ -1084,9 +1092,10 @@
     <sys:String x:Key="News.Never">Do not show again</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.21</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Updates found on the first click|A version that has just come out shows up with one click, and the menu says when it is looking.
-improved|Your options stay|Checked: an update only changes the program. Your options and settings stay as you left them.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.22</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">new|Notice when the laptop holds the card back|If the FPS sink because your laptop holds the graphics card back, OpTicX tells you and says what to do.
+new|A plan for hot laptops|Power recommends “OpTicX Equilibrio” when your laptop gets too hot.
+improved|Is the undervolt still on?|Overclock reads the card's real curve, tells you and puts it back.</sys:String>
     <sys:String x:Key="News.Tag.new">NEW</sys:String>
     <sys:String x:Key="News.Tag.improved">IMPROVED</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
@@ -2233,6 +2242,9 @@ improved|Your options stay|Checked: an update only changes the program. Your opt
     <sys:String x:Key="Undervolt.Before">Factory</sys:String>
     <sys:String x:Key="Undervolt.After">With undervolt</sys:String>
     <sys:String x:Key="Undervolt.Work">Performance in the test</sys:String>
+    <sys:String x:Key="Undervolt.State.On">“{0}” is on the graphics card right now.</sys:String>
+    <sys:String x:Key="Undervolt.State.Lost">“{0}” is not on. It goes away when the PC restarts or the driver changes.</sys:String>
+    <sys:String x:Key="Undervolt.Again">Put it back</sys:String>
     <sys:String x:Key="Undervolt.Intro">Measures your card under load and finds the lowest voltage it holds without losing speed: less heat, less noise and steadier MHz. Every chip is different, so it tests yours. Takes 8 to 20 minutes.</sys:String>
     <sys:String x:Key="Undervolt.Confirm">I'm going to run the card flat out for 8 to 20 minutes and lower its voltage little by little. It starts with factory core, memory and curve, and no held clocks.&#10;&#10;Save your work and close your games: when voltage runs short, the screen may flicker or the PC may restart. If it restarts, the card goes back to its factory values and OpTicX will not try that voltage again.&#10;&#10;It never asks for more voltage or more MHz than the card already used. If you stop it, unplug the PC or it gets too hot, everything goes back to how it was.</sys:String>
     <sys:String x:Key="Undervolt.Phase.Warm">1 of 4 · Warming the card up at factory values… Don't use the PC meanwhile.</sys:String>

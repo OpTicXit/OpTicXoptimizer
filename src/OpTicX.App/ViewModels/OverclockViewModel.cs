@@ -37,6 +37,7 @@ namespace OpTicX.App.ViewModels
             public List<KeyValuePair<string, MacmApplyResult>> Crashes = new List<KeyValuePair<string, MacmApplyResult>>();
             public List<string> Reset = new List<string>(); // GPUs whose test ended because a restart put Afterburner back at factory
             public List<DisplayInfo> Displays = new List<DisplayInfo>();
+            public Dictionary<string, int[]> DriverCurves = new Dictionary<string, int[]>(); // what the driver adds to each point, for cards with a saved curve
             public string Exe; public MacmSnapshot Snap; public StartupApply Startup; public bool Battery; public MacmApplyResult? Interrupted;
         }
 
@@ -297,6 +298,7 @@ namespace OpTicX.App.ViewModels
             s.Crashes = new List<KeyValuePair<string, MacmApplyResult>>();
             s.Reset = new List<string>();
             s.Startup = StartupApply.Unknown;
+            s.DriverCurves = new Dictionary<string, int[]>();
             // Read never throws: an access error comes back as Incompatible, so CPU and RAM still show.
             s.Snap = ctx.Macm?.Read() ?? new MacmSnapshot { State = MacmState.NotRunning };
             if (s.Snap.State != MacmState.Ready || ctx.GpuStepper == null) return;
@@ -314,6 +316,8 @@ namespace OpTicX.App.ViewModels
             s.Snap = ctx.Macm.Read(); // crash handling and reverts may have changed the values
             s.Startup = ReadStartup(s.Exe);
             ReadLocks(s.Snap);
+            s.DriverCurves = ctx.DriverCurve == null || ctx.GpuPresets == null ? new Dictionary<string, int[]>()
+                : s.Snap.Gpus.Where(g => ctx.GpuPresets.For(g.GpuId).Any(p => p.Curve != null)).GroupBy(g => g.GpuId).ToDictionary(g => g.Key, g => Try(() => ctx.DriverCurve.Offsets(g.Key), null));
             ctx.GpuStepper.SettleCurves(s.Snap, reread, id => id == lockRangeOf ? lockRange?.CoreMax * 1000 : null);
         }
 

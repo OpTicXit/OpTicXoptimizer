@@ -73,13 +73,14 @@ public class PowerViewModelTests : IDisposable
         public OpTicX.Engine.Overclock.HardwareInfo Read() => Info;
     }
 
-    PowerViewModel Vm(OperationRunner r = null, OpTicX.Engine.Overclock.IHardwareSource hw = null, OpTicX.Engine.Analysis.ThermalState? cpu = null)
+    PowerViewModel Vm(OperationRunner r = null, OpTicX.Engine.Overclock.IHardwareSource hw = null, OpTicX.Engine.Analysis.ThermalState? cpu = null, bool laptop = false)
     {
         var ctx = new CliContext
         {
             Engine = new TweakEngine(backup, t => new IChange[0], t => true, log.Add, () => false),
-            Registry = reg, Commands = cmd, Log = log.Add, Hardware = hw,
+            Registry = reg, Commands = cmd, Log = log.Add, Hardware = hw, BrakeFile = Path.Combine(dir, "brake.txt"),
         };
+        if (laptop) ctx.System = new OpTicX.Engine.SystemAccess.SystemInfo(26100, true, new List<string>());
         if (cpu.HasValue) ctx.UseAnalysis(new OpTicX.Engine.Analysis.PcAnalysis { Cpu = cpu.Value });
         return new PowerViewModel(reader, PowerNotes.Load(notesFile), ctx, r ?? runner, loc);
     }
@@ -472,6 +473,29 @@ public class PowerViewModelTests : IDisposable
             Assert.True(backup.TryGet(Scope.Machine, key, out _));
             Assert.Equal(key, PowerBackupKeys.ChangeFor(key, cmd, reg).Key);
         }
+    }
+
+    [Theory]
+    [InlineData(true, "5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b1", 1, "Power.Heat.Brake", true)]
+    [InlineData(true, "5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b3", 1, "Power.Heat.BrakeCool", false)] // OpTicX Equilibrio already
+    [InlineData(true, "381b4222-f694-41f0-9685-ff5bb260df2e", 1, "Power.Heat.BrakeCool", false)]
+    [InlineData(true, "5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b1", 40, null, false)] // long ago
+    [InlineData(false, "5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b1", 1, null, false)] // a desktop
+    public void ALaptopThatHeldItsCardBack_IsOfferedTheCoolerPlan(bool laptop, string scheme, int days, string text, bool offers)
+    {
+        foreach (var i in reader.Items) i.Scheme = scheme;
+        OpTicX.Engine.SystemAccess.BrakeFile.Write(Path.Combine(dir, "brake.txt"), new OpTicX.Engine.SystemAccess.BrakeEpisode { At = DateTime.Now.AddDays(-days), Seconds = 73, CpuC = 99 });
+        var v = Vm(laptop: laptop);
+        Assert.Equal(text, v.HeatText); Assert.Equal(text != null, v.HasHeat); Assert.Equal(offers, v.HeatOffersPlan);
+    }
+
+    [Fact]
+    public void AHotLaptop_IsOfferedTheCoolerPlan_AndACoolOneIsNot()
+    {
+        foreach (var i in reader.Items) i.Scheme = "5f1d6b3e-7c3a-4a51-9e5d-0f71c1a7e0b1";
+        var v = Vm(cpu: OpTicX.Engine.Analysis.ThermalState.Hot, laptop: true); Assert.Equal("Power.Heat.Hot", v.HeatText); Assert.True(v.HeatOffersPlan);
+        v.ApplyRecommended.Execute("equilibrio"); Assert.True(v.ShowRecommendConfirm); Assert.DoesNotContain(cmd.Calls, c => c.Value.StartsWith("/set")); // shown first, nothing written
+        Assert.False(Vm(cpu: OpTicX.Engine.Analysis.ThermalState.Cold, laptop: true).HasHeat); Assert.False(Vm(laptop: true).HasHeat);
     }
 
     [Theory]

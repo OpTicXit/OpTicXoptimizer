@@ -725,6 +725,13 @@
     <sys:String x:Key="Power.SkipHot">bleibt unverändert, weil der Prozessor heiß wird oder nicht gemessen werden konnte; so hält er den Turbo besser</sys:String>
     <sys:String x:Key="Power.OnBattery">im Akkubetrieb</sys:String>
     <sys:String x:Key="Power.Active">In Gebrauch</sys:String>
+    <sys:String x:Key="Power.Heat.Title">Dein Laptop wird zu heiß</sys:String>
+    <sys:String x:Key="Power.Heat.Brake">Der Laptop hat die Grafikkarte beim Spielen gebremst ({0}). Meist liegt es an der Hitze oder am Netzteil, nicht an der Karte. Mit „OpTicX Equilibrio“ ruht der Prozessor, wenn er kann, und lässt der Karte mehr Kühlung. Es hilft auch, die FPS zu begrenzen, den Laptop hinten anzuheben und die Lüfter zu reinigen.</sys:String>
+    <sys:String x:Key="Power.Heat.BrakeCool">Der Laptop hat die Grafikkarte beim Spielen gebremst ({0}). Meist liegt es an der Hitze oder am Netzteil, nicht an der Karte. Du nutzt schon einen kühleren Plan: Begrenze die FPS, hebe den Laptop hinten an und reinige die Lüfter. Bleibt sie gebremst, zieh das Netzteil ab und steck es wieder ein.</sys:String>
+    <sys:String x:Key="Power.Heat.Hot">Bei der letzten Analyse wurde der Prozessor zu heiß. In einem Laptop teilt er sich die Lüfter mit der Grafikkarte. Mit „OpTicX Equilibrio“ ruht er, wenn er kann, und beide bleiben kühler.</sys:String>
+    <sys:String x:Key="Power.Heat.See">OpTicX Equilibrio ansehen</sys:String>
+    <sys:String x:Key="Brake.Title">Dein Laptop bremst die Grafikkarte</sys:String>
+    <sys:String x:Key="Brake.Notice">Deshalb sinken die FPS. Meist liegt es an der Hitze oder am Netzteil. Unter Energie steht, was hilft.</sys:String>
     <sys:String x:Key="Power.CompareTitle">Vergleich im Netzbetrieb</sys:String>
     <sys:String x:Key="Power.Col.Setting">Einstellung</sys:String>
     <sys:String x:Key="Power.Col.Now">Jetzt</sys:String>
@@ -1063,6 +1070,7 @@
     <sys:String x:Key="Home.Review.Open">Ansehen</sys:String>
     <sys:String x:Key="Home.Review.CpuHot">Der Prozessor liegt seit 30 Sekunden bei 90 °C oder mehr (jetzt {0} °C).</sys:String>
     <sys:String x:Key="Home.Review.GpuHot">Die Grafikkarte liegt seit 30 Sekunden bei 85 °C oder mehr (jetzt {0} °C).</sys:String>
+    <sys:String x:Key="Home.Review.Brake">Der Laptop hat die Grafikkarte beim Spielen gebremst ({0}). Meist liegt es an der Hitze oder am Netzteil.</sys:String>
     <sys:String x:Key="Home.Review.Disk">Datenträger {0} hat weniger als 10 % frei.</sys:String>
     <sys:String x:Key="Home.Review.Ram">Der RAM läuft unter seiner Nenngeschwindigkeit.</sys:String>
     <sys:String x:Key="Home.Review.RamChannel">Die RAM-Module stecken im selben Kanal. Stecke sie laut Mainboard-Handbuch um.</sys:String>
@@ -1078,9 +1086,10 @@
     <sys:String x:Key="News.Open">Auf GitHub ansehen</sys:String>
     <sys:String x:Key="News.Never">Nicht mehr anzeigen</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.21</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Updates beim ersten Klick|Eine gerade erschienene Version wird mit einem Klick gefunden, und das Menü zeigt, wenn gesucht wird.
-improved|Deine Optionen bleiben|Geprüft: Ein Update ändert nur das Programm. Optionen und Einstellungen bleiben, wie du sie gelassen hast.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.22</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">new|Hinweis, wenn der Laptop die Karte bremst|Wenn die FPS einbrechen, weil dein Laptop die Grafikkarte bremst, sagt OpTicX es dir und was hilft.
+new|Ein Plan für heiße Laptops|Energie empfiehlt „OpTicX Equilibrio“, wenn dein Laptop zu heiß wird.
+improved|Ist das Undervolting noch aktiv?|Overclock liest die echte Kurve der Karte, sagt es dir und stellt sie wieder her.</sys:String>
     <sys:String x:Key="News.Tag.new">NEU</sys:String>
     <sys:String x:Key="News.Tag.improved">VERBESSERT</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
@@ -2227,6 +2236,9 @@ improved|Deine Optionen bleiben|Geprüft: Ein Update ändert nur das Programm. O
     <sys:String x:Key="Undervolt.Before">Werkseinstellung</sys:String>
     <sys:String x:Key="Undervolt.After">Mit Undervolting</sys:String>
     <sys:String x:Key="Undervolt.Work">Leistung im Test</sys:String>
+    <sys:String x:Key="Undervolt.State.On">„{0}“ ist gerade auf der Grafikkarte aktiv.</sys:String>
+    <sys:String x:Key="Undervolt.State.Lost">„{0}“ ist nicht aktiv. Es geht beim Neustart des PCs oder beim Treiberwechsel verloren.</sys:String>
+    <sys:String x:Key="Undervolt.Again">Wieder aktivieren</sys:String>
     <sys:String x:Key="Undervolt.Intro">Misst deine Karte unter Last und sucht die niedrigste Spannung, die sie ohne Tempoverlust hält: weniger Wärme, weniger Lärm und gleichmäßigere MHz. Jeder Chip ist anders, deshalb wird deiner getestet. Dauert 8 bis 20 Minuten.</sys:String>
     <sys:String x:Key="Undervolt.Confirm">Ich laste die Karte 8 bis 20 Minuten voll aus und senke ihre Spannung Schritt für Schritt. Start mit Kern, Speicher und Kurve ab Werk und ohne festen Takt.&#10;&#10;Speichere deine Arbeit und schließe Spiele: Fehlt Spannung, kann der Bildschirm flackern oder der PC neu starten. Dann läuft die Karte wieder mit Werkswerten und OpTicX versucht diese Spannung nicht noch einmal.&#10;&#10;Es fordert nie mehr Spannung oder mehr MHz, als die Karte schon genutzt hat. Wenn du abbrichst, den Netzstecker ziehst oder sie zu heiß wird, ist alles wieder wie vorher.</sys:String>
     <sys:String x:Key="Undervolt.Phase.Warm">1 von 4 · Karte wird mit Werkswerten aufgewärmt… Nutze den PC solange nicht.</sys:String>

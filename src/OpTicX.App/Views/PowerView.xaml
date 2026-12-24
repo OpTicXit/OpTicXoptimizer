@@ -245,6 +245,17 @@
                     </StackPanel>
                 </DockPanel>
             </Border>
+            <!-- A laptop that gets too hot, or that held its graphics card back during a game. -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="16" Background="{StaticResource WarnBackgroundBrush}" Visibility="{Binding HasHeat, Converter={StaticResource B2V}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" Style="{StaticResource PrimaryButton}" Content="{DynamicResource Power.Heat.See}"
+                            Command="{Binding ApplyRecommended}" CommandParameter="equilibrio" Visibility="{Binding HeatOffersPlan, Converter={StaticResource B2V}}" AutomationProperties.Name="{DynamicResource Power.Heat.See}"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource CardTitle}" Text="{DynamicResource Power.Heat.Title}"/>
+                        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding HeatText}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
             <ItemsControl ItemsSource="{Binding Options}" IsTabStop="False" Margin="0,0,-12,0">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>

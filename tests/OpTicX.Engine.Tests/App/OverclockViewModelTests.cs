@@ -99,6 +99,7 @@ public class OverclockViewModelTests : IDisposable
         };
         ctx.GpuStepper = new GpuStepper(ctx.Macm, events, Path.Combine(dir, "overclock-state.yml"), log.Add, () => DateTime.UtcNow, d => Directory.CreateDirectory(d));
         ctx.GpuPresets = new GpuPresets(Path.Combine(dir, "presets.yml"), log.Add, null); ctx.GpuFan = new GpuFanCurve(ctx.Macm, _ => gpuTemp, Path.Combine(dir, "fan.txt"), log.Add, null);
+        ctx.DriverCurve = driver;
         ctx.GpuLocks = new GpuLocks(clocks, Path.Combine(dir, "locks.txt"), () => DateTime.UtcNow.AddHours(-1), log.Add, null);
         loc.Resource = k => k == "Overclock.YourPc" ? "PC: {0}" : k == "Overclock.Cores" ? "{0} cores" : k == "Overclock.Ram.Module" ? "{0} module {1}"
             : k == "Overclock.RestoreFailed" || k == "Overclock.RevertNotApplied" || k == "Overclock.CrashNotReverted" ? k + " {0}" : k;
@@ -118,6 +119,8 @@ public class OverclockViewModelTests : IDisposable
         public string SetPower(string id, int w) => Did("power " + w);
     }
     readonly FakeClocks clocks = new FakeClocks();
+    class FakeDriver : OpTicX.Engine.SystemAccess.IGpuCurveReader { public Func<int[]> Now = () => null; public int Reads; public int[] Offsets(string id) { Reads++; return Now(); } }
+    readonly FakeDriver driver = new FakeDriver();
     TaskCompletionSource<int> window = new TaskCompletionSource<int>();
     double? gpuTemp = 60;
 
@@ -192,6 +195,19 @@ public class OverclockViewModelTests : IDisposable
         Assert.Equal(new[] { "GpuLive.Core", "GpuLive.Voltage", "GpuLive.Temp", "GpuLive.Power", "Undervolt.Work", "GpuLive.Held" }, vm.UndervoltRows.Select(r => r.Name)); Assert.All(vm.UndervoltRows, r => Assert.NotEqual("", r.After));
         var p = Assert.Single(vm.Presets); Assert.Equal("Undervolt", p.Name); vm.RestoreFactory.Execute(null); Assert.False(Card().CurveOn);
         p.Apply.Execute(null); vm.KeepTune.Execute(null); Assert.True(Card().CurveOn); // one click after a restart
+    }
+
+    [Fact]
+    public async Task Undervolt_SaysWhetherItIsStillOn_AndPutsItBack()
+    {
+        var vm = TuneVm(); Assert.False(vm.HasUndervoltState); Assert.Equal(0, driver.Reads); // nothing saved: the driver is not even asked
+        var chip = new FakeSilicon(view); vm.OpenBench = _ => chip; vm.UndervoltSample = chip.Sample; vm.UndervoltSleep = _ => { };
+        driver.Now = () => Card().Curve.Select(p => p.OffsetKhz).ToArray();
+        vm.UndervoltStart.Execute(null); await vm.Undervolt; Assert.Equal("Undervolt.State.On", vm.UndervoltState); Assert.False(vm.IsUndervoltLost); Assert.False(vm.UndervoltAgain.CanExecute(null));
+        vm.RestoreFactory.Execute(null); Assert.Equal("Undervolt.State.Lost", vm.UndervoltState); Assert.Equal("Undervolt.Intro", vm.UndervoltText); Assert.False(vm.HasUndervoltRows); Assert.True(vm.UndervoltAgain.CanExecute(null));
+        vm.UndervoltAgain.Execute(null); vm.KeepTune.Execute(null); Assert.True(Card().CurveOn); Assert.Equal("Undervolt.State.On", vm.UndervoltState);
+        driver.Now = () => Enumerable.Repeat(45000, 127).ToArray(); vm.Refresh.Execute(null); Assert.False(vm.HasUndervoltState); // a curve of the user's own
+        driver.Now = () => null; vm.Refresh.Execute(null); Assert.False(vm.HasUndervoltState);
     }
 
     [Theory, InlineData(false, false, "Undervolt.Intro"), InlineData(true, true, "Tune.Battery")]

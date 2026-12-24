@@ -69,6 +69,28 @@ namespace OpTicX.App.ViewModels
                 : string.Format(loc.Text("Undervolt.Done"), (r.Khz / 1000).ToString(n), Mv(r.FromUv), Mv(r.ToUv)) + " " + loc.Text(saved ? "Undervolt.Saved" : "Presets.Full");
         }
 
+        // ---- is a saved curve still on? It goes with every restart.
+        string undervoltState; GpuPreset lostUndervolt;
+        RelayCommand undervoltAgain;
+        /// <summary>Null = the driver does not say, or there is nothing saved to compare with.</summary>
+        public string UndervoltState { get => undervoltState; private set { if (Set(ref undervoltState, value)) Raise(nameof(HasUndervoltState)); } }
+        public bool HasUndervoltState => undervoltState != null;
+        public bool IsUndervoltLost => lostUndervolt != null;
+        public ICommand UndervoltAgain => undervoltAgain ?? (undervoltAgain = new RelayCommand(_ => { var p = lostUndervolt; if (p != null) { var __ = ApplyPresetAsync(p); } }, _ => lostUndervolt != null && testing == null && !runner.IsBusy));
+
+        void RenderUndervoltState(MacmGpu g)
+        {
+            int[] now = null;
+            if (g != null) scan?.DriverCurves.TryGetValue(g.GpuId, out now);
+            var saved = now == null || ctx.GpuPresets == null ? new List<GpuPreset>() : ctx.GpuPresets.For(g.GpuId).Where(p => UndervoltCheck.IsOn(now, p.Curve) != null).ToList();
+            var on = saved.FirstOrDefault(p => UndervoltCheck.IsOn(now, p.Curve) == true);
+            // A curve that is none of the saved ones is the user's own business.
+            lostUndervolt = on != null || !UndervoltCheck.Factory(now) ? null : saved.FirstOrDefault(p => p.Name == UndervoltPreset) ?? saved.FirstOrDefault();
+            UndervoltState = on != null ? string.Format(loc.Text("Undervolt.State.On"), on.Name) : lostUndervolt != null ? string.Format(loc.Text("Undervolt.State.Lost"), lostUndervolt.Name) : null;
+            if (lostUndervolt != null && !undervolting) { UndervoltText = null; UndervoltRows = new UndervoltRow[0]; } // the last result says it is on
+            Raise(nameof(IsUndervoltLost)); undervoltAgain?.RaiseCanExecuteChanged();
+        }
+
         static string Mv(int uv) => Math.Round(uv / 1000.0).ToString("0", CultureInfo.CurrentCulture);
 
         List<UndervoltRow> Compare(UndervoltResult r)

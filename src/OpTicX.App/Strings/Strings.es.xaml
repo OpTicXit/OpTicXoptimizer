@@ -730,6 +730,13 @@
     <sys:String x:Key="Power.SkipHot">se deja como está porque el procesador se calienta o no se ha podido medir; así mantiene mejor el turbo</sys:String>
     <sys:String x:Key="Power.OnBattery">con batería</sys:String>
     <sys:String x:Key="Power.Active">En uso</sys:String>
+    <sys:String x:Key="Power.Heat.Title">Tu portátil se calienta demasiado</sys:String>
+    <sys:String x:Key="Power.Heat.Brake">El portátil frenó la gráfica mientras jugabas ({0}). Suele ser por calor o por el cargador, no por la gráfica. Con «OpTicX Equilibrio» el procesador descansa cuando puede y deja más aire a la gráfica. También ayuda limitar los FPS, levantar el portátil por detrás y limpiar los ventiladores.</sys:String>
+    <sys:String x:Key="Power.Heat.BrakeCool">El portátil frenó la gráfica mientras jugabas ({0}). Suele ser por calor o por el cargador, no por la gráfica. Ya usas un plan que calienta menos: limita los FPS, levanta el portátil por detrás y limpia los ventiladores. Si sigue frenada, desenchufa el cargador y vuelve a enchufarlo.</sys:String>
+    <sys:String x:Key="Power.Heat.Hot">En el último análisis el procesador se calentó demasiado. En un portátil comparte los ventiladores con la gráfica. Con «OpTicX Equilibrio» descansa cuando puede, así que los dos trabajan más frescos.</sys:String>
+    <sys:String x:Key="Power.Heat.See">Ver OpTicX Equilibrio</sys:String>
+    <sys:String x:Key="Brake.Title">Tu portátil está frenando la gráfica</sys:String>
+    <sys:String x:Key="Brake.Notice">Por eso bajan los FPS. Suele ser por calor o por el cargador. En Energía te explico qué hacer.</sys:String>
     <sys:String x:Key="Power.CompareTitle">Comparación con el PC enchufado</sys:String>
     <sys:String x:Key="Power.Col.Setting">Ajuste</sys:String>
     <sys:String x:Key="Power.Col.Now">Ahora</sys:String>
@@ -1068,6 +1075,7 @@
     <sys:String x:Key="Home.Review.Open">Ver</sys:String>
     <sys:String x:Key="Home.Review.CpuHot">El procesador lleva 30 segundos a 90 °C o más (ahora {0} °C).</sys:String>
     <sys:String x:Key="Home.Review.GpuHot">La gráfica lleva 30 segundos a 85 °C o más (ahora {0} °C).</sys:String>
+    <sys:String x:Key="Home.Review.Brake">El portátil frenó la gráfica mientras jugabas ({0}). Suele ser por calor o por el cargador.</sys:String>
     <sys:String x:Key="Home.Review.Disk">Al disco {0} le queda menos del 10 % libre.</sys:String>
     <sys:String x:Key="Home.Review.Ram">La RAM funciona por debajo de su velocidad.</sys:String>
     <sys:String x:Key="Home.Review.RamChannel">Los módulos de RAM están en el mismo canal. Cámbialos de ranura según el manual de la placa.</sys:String>
@@ -1084,9 +1092,10 @@
     <sys:String x:Key="News.Never">No volver a mostrar</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.21</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Buscar actualizaciones a la primera|Una versión recién publicada sale con un solo clic, y el menú dice cuándo está buscando.
-improved|Tus opciones se conservan|Comprobado: al actualizar solo cambia el programa. Tus opciones y ajustes siguen como los dejaste.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.22</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">new|Aviso si el portátil frena la gráfica|Si los FPS se hunden porque tu portátil frena la gráfica, OpTicX te avisa y te dice qué hacer.
+new|Plan para portátiles calientes|Energía recomienda «OpTicX Equilibrio» cuando tu portátil se calienta demasiado.
+improved|¿Sigue puesto el undervolt?|Overclock lee la curva real de la gráfica, te lo dice y lo vuelve a poner.</sys:String>
     <sys:String x:Key="News.Tag.new">NUEVO</sys:String>
     <sys:String x:Key="News.Tag.improved">MEJORA</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
@@ -2233,6 +2242,9 @@ improved|Tus opciones se conservan|Comprobado: al actualizar solo cambia el prog
     <sys:String x:Key="Undervolt.Before">De fábrica</sys:String>
     <sys:String x:Key="Undervolt.After">Con undervolt</sys:String>
     <sys:String x:Key="Undervolt.Work">Rendimiento en la prueba</sys:String>
+    <sys:String x:Key="Undervolt.State.On">«{0}» está puesto ahora mismo en la gráfica.</sys:String>
+    <sys:String x:Key="Undervolt.State.Lost">«{0}» no está puesto. Se quita al reiniciar el PC o al cambiar el driver.</sys:String>
+    <sys:String x:Key="Undervolt.Again">Volver a ponerlo</sys:String>
     <sys:String x:Key="Undervolt.Intro">Mide tu gráfica con carga y busca el voltaje más bajo que aguanta sin perder velocidad: menos calor, menos ruido y MHz más regulares. Cada chip es distinto, así que lo prueba en el tuyo. Tarda entre 8 y 20 minutos.</sys:String>
     <sys:String x:Key="Undervolt.Confirm">Voy a poner la gráfica al máximo entre 8 y 20 minutos y a bajarle el voltaje poco a poco. Empieza con el núcleo, la memoria y la curva de fábrica y sin relojes fijos.&#10;&#10;Guarda tu trabajo y cierra los juegos: al faltar voltaje, la pantalla puede parpadear o el PC reiniciarse. Si se reinicia, la gráfica vuelve a sus valores de fábrica y OpTicX no repite ese voltaje.&#10;&#10;Nunca pide más voltaje ni más MHz de los que ya usaba. Si paras, se desenchufa o se calienta demasiado, todo vuelve a como estaba.</sys:String>
     <sys:String x:Key="Undervolt.Phase.Warm">1 de 4 · Calentando la gráfica con valores de fábrica… No uses el PC mientras tanto.</sys:String>

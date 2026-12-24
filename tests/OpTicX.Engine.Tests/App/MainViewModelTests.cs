@@ -12,6 +12,21 @@ public class MainViewModelTests
 {
     static Localizer Loc() => new Localizer(Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName(), "language.txt"), new CultureInfo("en-US"));
 
+    [Theory, InlineData(true, true), InlineData(false, false)]
+    public void ALaptopHoldingTheCardBack_IsToldAndKept(bool laptop, bool listens)
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName()); Directory.CreateDirectory(dir);
+        var ctx = MainWindowSmokeTests.FakeCtx(dir); ctx.System = new OpTicX.Engine.SystemAccess.SystemInfo(26100, laptop, new List<string> { "nvidia" });
+        System.Threading.SynchronizationContext.SetSynchronizationContext(null); // the notice comes at once, not posted
+        ulong ns = 0; var now = System.DateTime.Now; ctx.BrakeFile = Path.Combine(dir, "brake.txt");
+        ctx.Brake = new OpTicX.Engine.SystemAccess.BrakeWatch(() => true, () => false, () => ns, null, () => now);
+        var vm = new MainViewModel(() => ctx, Loc()); var said = new List<string>(); vm.Notice += (t, x) => said.Add(t + "|" + x);
+        for (var i = 0; i < 4; i++) { ctx.Brake.Tick(); now = now.AddSeconds(5); ns += 5_000_000_000; }
+        Assert.Equal(listens ? 1 : 0, said.Count); Assert.Equal(listens, File.Exists(ctx.BrakeFile));
+        if (listens) Assert.Equal(15, OpTicX.Engine.SystemAccess.BrakeFile.Read(ctx.BrakeFile).Seconds);
+        vm.EndLive();
+    }
+
     static MainViewModel ImportantUpdateVm(string profile, string marker, List<string> calls)
     {
         var dir = Path.Combine(Path.GetTempPath(), "opticx-" + Path.GetRandomFileName());

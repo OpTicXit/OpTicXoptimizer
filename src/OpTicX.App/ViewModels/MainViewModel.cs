@@ -66,6 +66,7 @@ namespace OpTicX.App.ViewModels
             LoadErrors = errors;
             IsLoaded = errors.Count == 0;
             if (IsLoaded) EndLive(); // left over from a crash or a power cut
+            if (IsLoaded && Context.Brake != null && HasNvidia && Context.System.IsLaptop) StartBrakeWatch();
             if (IsLoaded && Context.GpuFan != null) fanTimer = new System.Threading.Timer(_ => { try { Context.GpuFan.Tick(); } catch (Exception e) { Context.Log?.Invoke("error | fan curve | " + e.Message); } }, null, 5000, 3000);
             Navigate = new RelayCommand(p => CurrentPage = (Page)p, p => IsLoaded);
             Search = new RelayCommand(_ => { Catalog.Search = SearchText; Catalog.Filter = CatalogFilter.All; CurrentPage = Page.Catalog; }, _ => IsLoaded);
@@ -315,12 +316,46 @@ namespace OpTicX.App.ViewModels
             catch { return 0; }
         }
 
+        // The laptop holding the card back is noticed while the app is open, also in the tray: that is where it is during a game.
+        System.Threading.Timer brakeTimer;
+        /// <summary>Title and text of a notice for whoever is not looking at the window.</summary>
+        public event Action<string, string> Notice;
+
+        void StartBrakeWatch()
+        {
+            var ui = System.Threading.SynchronizationContext.Current;
+            void Keep(OpTicX.Engine.SystemAccess.BrakeEpisode e)
+            {
+                try { OpTicX.Engine.SystemAccess.SecureDataDirectory.Ensure(System.IO.Path.GetDirectoryName(Context.BrakeFile)); OpTicX.Engine.SystemAccess.BrakeFile.Write(Context.BrakeFile, e); }
+                catch (Exception x) { Context.Log?.Invoke("error | gpu brake | " + x.Message); }
+            }
+            Context.Brake.Grew += Keep;
+            Context.Brake.Braked += e =>
+            {
+                Keep(e); Context.Log?.Invoke("gpu brake | the computer held the card back | " + e.Write());
+                void Tell() => Notice?.Invoke(Localizer.Text("Brake.Title"), Localizer.Text("Brake.Notice"));
+                if (ui != null) ui.Post(_ => Tell(), null); else Tell();
+            };
+            brakeTimer = new System.Threading.Timer(_ => { try { Context.Brake.Tick(); } catch (Exception x) { Context.Log?.Invoke("error | gpu brake | " + x.Message); } }, null, 10000, OpTicX.Engine.SystemAccess.BrakeWatch.PeriodSeconds * 1000);
+        }
+
+        /// <summary>The notice, inside the window.</summary>
+        public void Say(string text) => Toast?.Invoke(text);
+        public void ShowPower() { if (IsLoaded) CurrentPage = Page.Power; }
+
+        /// <summary>When, how long and how hot, alike in every language.</summary>
+        public static string Describe(OpTicX.Engine.SystemAccess.BrakeEpisode e) => string.Join(" · ", new[]
+        {
+            e.At.ToString("g"), Math.Round(e.Seconds) + " s", e.CpuC == null ? null : "CPU " + Math.Round(e.CpuC.Value) + " °C", e.GpuC == null ? null : "GPU " + Math.Round(e.GpuC.Value) + " °C",
+        }.Where(x => x != null));
+
         // The user's fan curve is followed while the app is open, also in the tray.
         System.Threading.Timer fanTimer;
         /// <summary>Live mode lasts as long as the app is open: nobody would watch for OBS closing afterwards.</summary>
         public void EndLive()
         {
             overclock?.EndDisplayTest();
+            brakeTimer?.Dispose(); brakeTimer = null;
             if (fanTimer != null) { fanTimer.Dispose(); fanTimer = null; try { Context.GpuFan.Pause(); } catch (Exception e) { Context.Log?.Invoke("error | fan curve | " + e.Message); } }
             if (runner.IsBusy) return; // the next start puts it back
             try { Context?.Live?.End(); } catch (Exception e) { Context.Log?.Invoke("error | live | " + e.Message); }
@@ -529,6 +564,8 @@ namespace OpTicX.App.ViewModels
                         if (g.Narrow) list.Add(new ReviewFact("Pcie", g.Name + ": x" + g.Width + " / x" + g.MaxWidth, null));
             }
             catch (Exception) { }
+            var braked = OpTicX.Engine.SystemAccess.BrakeFile.Read(Context.BrakeFile);
+            if (braked != null && DateTime.Now - braked.At < TimeSpan.FromDays(1)) list.Insert(0, new ReviewFact("Brake", Describe(braked), Page.Power));
             if (Context.Registry != null && OpTicX.Engine.Tools.TestMode.On(Context.Registry)) list.Add(new ReviewFact("TestMode", "", null));
             if (Context.Registry != null && OpTicX.Engine.Tools.PendingRestart.Any(Context.Registry)) list.Add(new ReviewFact("Restart", "", null));
             return list;

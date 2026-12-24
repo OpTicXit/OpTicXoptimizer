@@ -725,6 +725,13 @@
     <sys:String x:Key="Power.SkipHot">laissé tel quel, car le processeur chauffe ou n’a pas pu être mesuré ; il garde ainsi mieux le turbo</sys:String>
     <sys:String x:Key="Power.OnBattery">sur batterie</sys:String>
     <sys:String x:Key="Power.Active">Utilisé</sys:String>
+    <sys:String x:Key="Power.Heat.Title">Votre portable chauffe trop</sys:String>
+    <sys:String x:Key="Power.Heat.Brake">Le portable a freiné la carte graphique pendant que vous jouiez ({0}). C'est en général la chaleur ou le chargeur, pas la carte. Avec « OpTicX Equilibrio », le processeur se repose quand il peut et laisse plus d'air à la carte. Limiter les FPS, surélever l'arrière du portable et nettoyer les ventilateurs aide aussi.</sys:String>
+    <sys:String x:Key="Power.Heat.BrakeCool">Le portable a freiné la carte graphique pendant que vous jouiez ({0}). C'est en général la chaleur ou le chargeur, pas la carte. Vous utilisez déjà un mode qui chauffe moins : limitez les FPS, surélevez l'arrière du portable et nettoyez les ventilateurs. Si elle reste freinée, débranchez le chargeur et rebranchez-le.</sys:String>
+    <sys:String x:Key="Power.Heat.Hot">Lors de la dernière analyse, le processeur a trop chauffé. Dans un portable, il partage les ventilateurs avec la carte graphique. Avec « OpTicX Equilibrio », il se repose quand il peut et les deux restent plus frais.</sys:String>
+    <sys:String x:Key="Power.Heat.See">Voir OpTicX Equilibrio</sys:String>
+    <sys:String x:Key="Brake.Title">Votre portable freine la carte graphique</sys:String>
+    <sys:String x:Key="Brake.Notice">C'est pour cela que les FPS baissent. C'est en général la chaleur ou le chargeur. La page Énergie explique quoi faire.</sys:String>
     <sys:String x:Key="Power.CompareTitle">Comparaison sur secteur</sys:String>
     <sys:String x:Key="Power.Col.Setting">Réglage</sys:String>
     <sys:String x:Key="Power.Col.Now">Actuel</sys:String>
@@ -1063,6 +1070,7 @@
     <sys:String x:Key="Home.Review.Open">Voir</sys:String>
     <sys:String x:Key="Home.Review.CpuHot">Le processeur est à 90 °C ou plus depuis 30 secondes (actuellement {0} °C).</sys:String>
     <sys:String x:Key="Home.Review.GpuHot">La carte graphique est à 85 °C ou plus depuis 30 secondes (actuellement {0} °C).</sys:String>
+    <sys:String x:Key="Home.Review.Brake">Le portable a freiné la carte graphique pendant que vous jouiez ({0}). C'est en général la chaleur ou le chargeur.</sys:String>
     <sys:String x:Key="Home.Review.Disk">Le disque {0} a moins de 10 % d'espace libre.</sys:String>
     <sys:String x:Key="Home.Review.Ram">La RAM tourne sous sa vitesse nominale.</sys:String>
     <sys:String x:Key="Home.Review.RamChannel">Les barrettes de RAM sont sur le même canal. Changez-les d'emplacement selon le manuel de la carte mère.</sys:String>
@@ -1078,9 +1086,10 @@
     <sys:String x:Key="News.Open">Voir sur GitHub</sys:String>
     <sys:String x:Key="News.Never">Ne plus afficher</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.21</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Mises à jour dès le premier clic|Une version qui vient de sortir apparaît en un clic, et le menu indique quand il cherche.
-improved|Vos options sont conservées|Vérifié : une mise à jour ne change que le programme. Vos options et réglages restent tels que vous les avez laissés.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.22</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">new|Avis si le portable freine la carte|Si les FPS s'effondrent parce que votre portable freine la carte graphique, OpTicX vous prévient et dit quoi faire.
+new|Un mode pour les portables chauds|Énergie recommande « OpTicX Equilibrio » quand votre portable chauffe trop.
+improved|L'undervolt est-il toujours actif ?|Overclock lit la vraie courbe de la carte, vous le dit et la remet.</sys:String>
     <sys:String x:Key="News.Tag.new">NOUVEAU</sys:String>
     <sys:String x:Key="News.Tag.improved">AMÉLIORÉ</sys:String>
     <sys:String x:Key="News.Tag.hardware">MATÉRIEL</sys:String>
@@ -2227,6 +2236,9 @@ improved|Vos options sont conservées|Vérifié : une mise à jour ne change que
     <sys:String x:Key="Undervolt.Before">D'usine</sys:String>
     <sys:String x:Key="Undervolt.After">Avec undervolt</sys:String>
     <sys:String x:Key="Undervolt.Work">Performances au test</sys:String>
+    <sys:String x:Key="Undervolt.State.On">« {0} » est actif en ce moment sur la carte graphique.</sys:String>
+    <sys:String x:Key="Undervolt.State.Lost">« {0} » n'est pas actif. Il disparaît au redémarrage du PC ou au changement de pilote.</sys:String>
+    <sys:String x:Key="Undervolt.Again">Le remettre</sys:String>
     <sys:String x:Key="Undervolt.Intro">Mesure votre carte en charge et cherche la tension la plus basse qu'elle supporte sans perdre de vitesse : moins de chaleur, moins de bruit et des MHz plus réguliers. Chaque puce est différente, le test se fait donc sur la vôtre. Compter 8 à 20 minutes.</sys:String>
     <sys:String x:Key="Undervolt.Confirm">Je vais pousser la carte à fond pendant 8 à 20 minutes et baisser sa tension peu à peu. Départ avec le cœur, la mémoire et la courbe d'usine, sans fréquences fixes.&#10;&#10;Enregistrez votre travail et fermez vos jeux : si la tension manque, l'écran peut clignoter ou le PC redémarrer. S'il redémarre, la carte revient à ses valeurs d'usine et OpTicX ne réessaie pas cette tension.&#10;&#10;Il ne demande jamais plus de tension ni plus de MHz que la carte n'en utilisait. Si vous arrêtez, débranchez le PC ou si elle chauffe trop, tout revient comme avant.</sys:String>
     <sys:String x:Key="Undervolt.Phase.Warm">1 sur 4 · Mise en température aux valeurs d'usine… N'utilisez pas le PC en attendant.</sys:String>

@@ -725,6 +725,13 @@
     <sys:String x:Key="Power.SkipHot">fica como está porque o processador esquenta ou não foi possível medi-lo; assim mantém melhor o turbo</sys:String>
     <sys:String x:Key="Power.OnBattery">na bateria</sys:String>
     <sys:String x:Key="Power.Active">Em uso</sys:String>
+    <sys:String x:Key="Power.Heat.Title">O teu portátil aquece demasiado</sys:String>
+    <sys:String x:Key="Power.Heat.Brake">O portátil travou a placa gráfica enquanto jogavas ({0}). Costuma ser calor ou o carregador, não a placa. Com «OpTicX Equilibrio» o processador descansa quando pode e deixa mais ar para a placa. Também ajuda limitar os FPS, levantar a parte de trás do portátil e limpar as ventoinhas.</sys:String>
+    <sys:String x:Key="Power.Heat.BrakeCool">O portátil travou a placa gráfica enquanto jogavas ({0}). Costuma ser calor ou o carregador, não a placa. Já usas um plano que aquece menos: limita os FPS, levanta a parte de trás do portátil e limpa as ventoinhas. Se continuar travada, desliga o carregador e volta a ligá-lo.</sys:String>
+    <sys:String x:Key="Power.Heat.Hot">Na última análise o processador aqueceu demasiado. Num portátil partilha as ventoinhas com a placa gráfica. Com «OpTicX Equilibrio» descansa quando pode, e os dois trabalham mais frescos.</sys:String>
+    <sys:String x:Key="Power.Heat.See">Ver OpTicX Equilibrio</sys:String>
+    <sys:String x:Key="Brake.Title">O teu portátil está a travar a placa gráfica</sys:String>
+    <sys:String x:Key="Brake.Notice">É por isso que os FPS baixam. Costuma ser calor ou o carregador. Em Energia explico o que fazer.</sys:String>
     <sys:String x:Key="Power.CompareTitle">Comparação com o PC na tomada</sys:String>
     <sys:String x:Key="Power.Col.Setting">Ajuste</sys:String>
     <sys:String x:Key="Power.Col.Now">Agora</sys:String>
@@ -1063,6 +1070,7 @@
     <sys:String x:Key="Home.Review.Open">Ver</sys:String>
     <sys:String x:Key="Home.Review.CpuHot">O processador está a 90 °C ou mais há 30 segundos (agora {0} °C).</sys:String>
     <sys:String x:Key="Home.Review.GpuHot">A placa de vídeo está a 85 °C ou mais há 30 segundos (agora {0} °C).</sys:String>
+    <sys:String x:Key="Home.Review.Brake">O portátil travou a placa gráfica enquanto jogavas ({0}). Costuma ser calor ou o carregador.</sys:String>
     <sys:String x:Key="Home.Review.Disk">O disco {0} tem menos de 10% livre.</sys:String>
     <sys:String x:Key="Home.Review.Ram">A RAM roda abaixo da velocidade nominal.</sys:String>
     <sys:String x:Key="Home.Review.RamChannel">Os módulos de RAM estão no mesmo canal. Troque-os de slot conforme o manual da placa.</sys:String>
@@ -1078,9 +1086,10 @@
     <sys:String x:Key="News.Open">Ver no GitHub</sys:String>
     <sys:String x:Key="News.Never">Não mostrar de novo</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.21</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Atualizações no primeiro clique|Uma versão recém-publicada aparece com um só clique, e o menu avisa quando está procurando.
-improved|Suas opções são mantidas|Verificado: a atualização só troca o programa. Suas opções e ajustes ficam como você deixou.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.22</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">new|Aviso se o portátil travar a placa|Se os FPS caírem porque o teu portátil trava a placa gráfica, o OpTicX avisa-te e diz o que fazer.
+new|Plano para portáteis quentes|Energia recomenda «OpTicX Equilibrio» quando o teu portátil aquece demasiado.
+improved|O undervolt continua ativo?|Overclock lê a curva real da placa, diz-te e volta a pô-la.</sys:String>
     <sys:String x:Key="News.Tag.new">NOVO</sys:String>
     <sys:String x:Key="News.Tag.improved">MELHORADO</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
@@ -2227,6 +2236,9 @@ improved|Suas opções são mantidas|Verificado: a atualização só troca o pro
     <sys:String x:Key="Undervolt.Before">De fábrica</sys:String>
     <sys:String x:Key="Undervolt.After">Com undervolt</sys:String>
     <sys:String x:Key="Undervolt.Work">Desempenho no teste</sys:String>
+    <sys:String x:Key="Undervolt.State.On">«{0}» está ativo agora mesmo na placa gráfica.</sys:String>
+    <sys:String x:Key="Undervolt.State.Lost">«{0}» não está ativo. Perde-se ao reiniciar o PC ou ao mudar o driver.</sys:String>
+    <sys:String x:Key="Undervolt.Again">Voltar a pôr</sys:String>
     <sys:String x:Key="Undervolt.Intro">Mede sua placa com carga e busca a menor tensão que ela aguenta sem perder velocidade: menos calor, menos barulho e MHz mais regulares. Cada chip é diferente, então o teste é feito no seu. Leva de 8 a 20 minutos.</sys:String>
     <sys:String x:Key="Undervolt.Confirm">Vou colocar a placa no máximo por 8 a 20 minutos e baixar a tensão aos poucos. Começa com o núcleo, a memória e a curva de fábrica e sem clocks fixos.&#10;&#10;Salve seu trabalho e feche os jogos: se faltar tensão, a tela pode piscar ou o PC reiniciar. Se reiniciar, a placa volta aos valores de fábrica e o OpTicX não repete essa tensão.&#10;&#10;Nunca pede mais tensão nem mais MHz do que a placa já usava. Se você parar, tirar da tomada ou esquentar demais, tudo volta a como estava.</sys:String>
     <sys:String x:Key="Undervolt.Phase.Warm">1 de 4 · Aquecendo a placa com valores de fábrica… Não use o PC enquanto isso.</sys:String>

@@ -184,6 +184,11 @@ namespace OpTicX.App
                         var updates = vm.Updates;
                         _ = System.Threading.Tasks.Task.Delay(3000).ContinueWith(_ => updates.CheckAsync(true), System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
                     }
+                    vm.Notice += (title, text) =>
+                    {
+                        if (tray?.Visible != true) vm.Say(text);
+                        else if (options.Toasts) tray.Say(title, text, vm.ShowPower);
+                    };
                     void Hide()
                     {
                         if (tray == null) tray = new TrayIcon(T, Show, Quit);

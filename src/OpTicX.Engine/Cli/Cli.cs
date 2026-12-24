@@ -45,7 +45,10 @@ namespace OpTicX.Engine.Engine
         public global::OpTicX.Engine.Hardware.BiosContent BiosContent;
         public MacmClient Macm;
         public GpuStepper GpuStepper;
-        public GpuPresets GpuPresets; public GpuFanCurve GpuFan; public GpuLocks GpuLocks;
+        public GpuPresets GpuPresets; public GpuFanCurve GpuFan; public GpuLocks GpuLocks; public IGpuCurveReader DriverCurve;
+        /// <summary>Notices the laptop holding the card back while playing. Null in tests; does nothing until something ticks it.</summary>
+        public BrakeWatch Brake;
+        public string BrakeFile;
         public OpTicX.Engine.Tools.IServiceList Services;
         public OpTicX.Engine.Tools.IStartupItems Startup;
         public System.Collections.Generic.IReadOnlyList<OpTicX.Engine.Tools.CleanArea> CleanAreas;
@@ -242,6 +245,10 @@ namespace OpTicX.Engine.Engine
             GpuPresets = new GpuPresets(Path.Combine(DataDir, "gpu-presets.yml"), Log, SecureDataDirectory.Ensure);
             GpuFan = new GpuFanCurve(Macm, i => AfterburnerMonitoring.Gpu(AfterburnerMonitoring.TryRead(), i, AfterburnerMonitoring.GpuTemperature), Path.Combine(DataDir, "gpu-fan.txt"), Log, SecureDataDirectory.Ensure);
             GpuLocks = new GpuLocks(new NvidiaClocks(), Path.Combine(DataDir, "gpu-locks.txt"), () => DateTime.UtcNow - TimeSpan.FromMilliseconds(TickCount64()), Log, SecureDataDirectory.Ensure);
+            DriverCurve = new NvidiaCurve();
+            var brake = new NvidiaBrake(); WindowsSensors own = null; // its own reader, gone as soon as the game is
+            Brake = new BrakeWatch(PlayState.FullScreen, PlayState.OnBattery, brake.Read, () => (own ?? (own = new WindowsSensors())).Read(), null, () => { brake.Rest(); own?.Dispose(); own = null; });
+            BrakeFile = Path.Combine(DataDir, "gpu-brake.txt");
             RamTargetFile = Path.Combine(DataDir, "ram-target.txt");
             return this;
         }
