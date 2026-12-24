@@ -1057,8 +1057,11 @@
     <sys:String x:Key="News.Never">Do not show again</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.15</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Defender turns off fully|The option «Turn off Microsoft Defender completely» gave an error and did not apply. It works now.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.16</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">new|New Defender page|See Microsoft Defender's real state (active, passive or another antivirus) and lower its resource use with official, reversible settings. You can exclude trusted folders, with warnings.
+new|15 new tweaks|More taskbar, privacy, network and app options, ready to turn on.
+hardware|GPU and latency|Reversible graphics-card power limit and Frame Latency measurement.
+bios|BIOS check|The app checks whether a BIOS update is available for your board.</sys:String>
     <sys:String x:Key="News.Tag.new">NEW</sys:String>
     <sys:String x:Key="News.Tag.improved">IMPROVED</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

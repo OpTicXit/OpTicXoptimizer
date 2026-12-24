@@ -1051,8 +1051,11 @@
     <sys:String x:Key="News.Open">Auf GitHub ansehen</sys:String>
     <sys:String x:Key="News.Never">Nicht mehr anzeigen</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.15</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Defender geht ganz aus|Die Option «Microsoft Defender vollständig deaktivieren» brachte einen Fehler und wurde nicht angewendet. Jetzt behoben.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.16</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">new|Neue Defender-Seite|Sieh den echten Zustand von Microsoft Defender (aktiv, passiv oder anderes Antivirus) und senke seinen Verbrauch mit offiziellen, umkehrbaren Einstellungen. Vertrauenswürdige Ordner kannst du ausnehmen, mit Hinweisen.
+new|15 neue Optimierungen|Mehr Optionen für Taskleiste, Datenschutz, Netzwerk und Apps, bereit zum Aktivieren.
+hardware|GPU und Latenz|Umkehrbares Leistungslimit der Grafikkarte und Frame-Latency-Messung.
+bios|BIOS-Hinweis|Die App prüft, ob ein BIOS-Update für dein Board verfügbar ist.</sys:String>
     <sys:String x:Key="News.Tag.new">NEU</sys:String>
     <sys:String x:Key="News.Tag.improved">VERBESSERT</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>
