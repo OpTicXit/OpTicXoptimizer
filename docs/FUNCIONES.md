@@ -2,7 +2,7 @@
 
 Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve para buscar qué optimizaciones faltan.
 
-- **Estado:** código del 25/12/2026 (v0.9.25).
+- **Estado:** código del 25/12/2026 (v0.9.26).
 - **Origen:** las tablas de los apartados 4 a 10 salen del catálogo, las notas y el código, no de memoria. Las cifras y los apartados 3 y 4 se regeneran con `OpTicX.Build.exe --docs`; el resto se revisa a mano.
 - **Para buscar ideas:** ve directo al [apartado 13](#13-qué-falta-ideas-para-añadir) y comprueba antes el [apartado 12](#12-lo-que-opticx-no-hace-a-propósito).
 
@@ -4557,7 +4557,7 @@ Primero calcula y luego borra lo marcado. No toca Descargas, documentos ni datos
 | `--revert-all` | Deshace Hz USB, energía, catálogo, gráfica por juego, OBS como administrador, ajustes de OBS, interrupciones, servicios y fondo |
 | `--boot-guard` | Corrección del arranque |
 | `--fan-guard <pid>` | Interno: espera a que la app se cierre y devuelve el ventilador de la gráfica a automático |
-| `--self-update <carpeta> --wait <pid>` | Termina una actualización |
+| `--self-update <carpeta> --wait <pid>` | Termina una actualización. Con `--wait -1`, la que cortó un apagón |
 | `--macm-probe [--write]` | Prueba la conexión con Afterburner |
 
 ### Actualizaciones
@@ -4565,6 +4565,7 @@ Primero calcula y luego borra lo marcado. No toca Descargas, documentos ni datos
 - Consulta la última versión en GitHub y comprueba la firma y la huella del archivo antes de instalar.
 - Pregunta primero a la página de GitHub, que muestra una versión nueva en cuanto se publica; la API, que puede tardar un minuto, queda de reserva.
 - Cualquier versión pasa directamente a la última. Solo se cambia la carpeta del programa: tus opciones, perfiles y copias están en otras carpetas y no se tocan.
+- Si se va la luz mientras se cambian los archivos, la tarea programada «OpTicXoptimizer update» termina la actualización al volver a encender el PC (al iniciar sesión, si usas el ZIP). Solo existe mientras dura el cambio.
 - Una actualización importante vuelve a aplicar lo que tenías activado y reinicia el PC.
 
 ### Qué guarda en el PC

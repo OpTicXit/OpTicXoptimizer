@@ -11,6 +11,7 @@ namespace OpTicX.Engine.Update
     {
         public const string AfterUpdateArg = "--after-update";
         public const string FailedArg = "--update-failed";
+        public const int AfterCut = -1; // --wait: started by the task, there is no app to wait for
         public const int WaitMs = 60000, StepMs = 500, Tries = 10;
 
         readonly string _installDir;
@@ -21,17 +22,24 @@ namespace OpTicX.Engine.Update
         readonly Action<int> _sleep;
         readonly Action<string> _log;
         readonly Func<bool> _callerOpen; // the app that asked for the update
+        readonly Action<bool, string> _resume; // on: at the next start of Windows, Run again with this staging
+        bool _broken; // the app cannot be opened as it is now
         readonly bool _inPlace;          // a copy unpacked from the ZIP: its folder may hold the user's own files
 
-        public SelfUpdate(string installDir, string updatesRoot, Action<string> install, Func<bool> appRunning, Action<string, string> launch, Action<int> sleep, Action<string> log = null, Func<bool> callerOpen = null, bool inPlace = false)
+        public SelfUpdate(string installDir, string updatesRoot, Action<string> install, Func<bool> appRunning, Action<string, string> launch, Action<int> sleep, Action<string> log = null, Func<bool> callerOpen = null, bool inPlace = false, Action<bool, string> resume = null)
         {
+            _resume = resume ?? ((_, __) => { });
             _callerOpen = callerOpen ?? (() => true); _inPlace = inPlace;
             _installDir = Norm(installDir);
             _updatesRoot = Path.GetFullPath(updatesRoot).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
             _install = install; _appRunning = appRunning; _launch = launch; _sleep = sleep; _log = log ?? (_ => { });
         }
 
-        string Exe => Path.Combine(_installDir, "OpTicXoptimizer.exe");
+        /// <summary>Before every change on the disk, with the file about to be written: tests look at what a power cut there would leave.</summary>
+        public Action<string> Step { get; set; } = _ => { };
+
+        const string ExeName = "OpTicXoptimizer.exe";
+        string Exe => Path.Combine(_installDir, ExeName);
         string Old => _installDir + ".old";
 
         void Log(string m) { try { _log(m); } catch { } }
@@ -76,45 +84,80 @@ namespace OpTicX.Engine.Update
                 }
                 _sleep(StepMs);
             }
-            if (_inPlace) return RunInPlace(stagingFull);
-            // Nothing installed (an older version started from the ZIP does not say where it is): this is the first install.
-            var had = Directory.Exists(_installDir);
-            if (had && !Retry(() => { if (Directory.Exists(Old)) Directory.Delete(Old, true); Directory.Move(_installDir, Old); }, "rename"))
-            {
-                if (!Directory.Exists(_installDir)) Retry(() => Directory.Move(Old, _installDir), "restore");
-                Launch(FailedArg);
-                return 2;
-            }
+            if (_inPlace && !File.Exists(Exe)) { Log("self-update | no app in " + _installDir); Resume(false, stagingFull); return 2; }
+            // A task left by a cut, and meanwhile the user installed something newer by hand.
+            if (VersionOf(Exe).CompareTo(VersionOf(Path.Combine(stagingFull, ExeName))) > 0) { Log("self-update | a newer version is installed"); Resume(false, stagingFull); return 2; }
+
+            // From here to the end a power cut is finished by the task at the next start, so what it needs must be on the disk first.
+            Resume(true, stagingFull);
+            _broken = false;
+            var result = _inPlace ? RunInPlace(stagingFull) : Swap(stagingFull);
+            if (result == 0) Log("self-update | ok");
+            Launch(result == 0 ? AfterUpdateArg : FailedArg);
+            if (!_broken) Resume(false, stagingFull);
+            // The version folder also holds the running runner; what cannot go now the new app removes on its first start (UpdateInstaller.CleanOld).
+            if (result == 0) try { Directory.Delete(Path.GetDirectoryName(stagingFull), true); } catch { }
+            return result;
+        }
+
+        void Resume(bool on, string staging)
+        {
             try
             {
-                _install(stagingFull);
+                if (on) { FlushAll(staging); FlushAll(Path.Combine(Path.GetDirectoryName(staging), "runner")); }
+                _resume(on, staging);
+            }
+            catch (Exception e) { Log("self-update | " + (on ? "no" : "still a") + " task to finish after a cut | " + e.Message); }
+            Step(null);
+        }
+
+        // The new version is written whole beside the old one; two renames put it in place.
+        int Swap(string staging)
+        {
+            var fresh = _installDir + ".new";
+            void Drop() { if (Directory.Exists(fresh)) Retry(() => Directory.Delete(fresh, true), "delete new"); }
+            if (!Retry(() =>
+                {
+                    if (Directory.Exists(fresh)) Directory.Delete(fresh, true);
+                    foreach (var f in Files(staging, "*")) Copy(staging, fresh, f);
+                    FlushAll(fresh);
+                }, "prepare")) { Drop(); return 2; }
+            // Nothing installed (an older version started from the ZIP does not say where it is): this is the first install.
+            var had = Directory.Exists(_installDir);
+            if (had && !Retry(() => { if (Directory.Exists(Old)) Directory.Delete(Old, true); Step(null); Directory.Move(_installDir, Old); }, "rename"))
+            {
+                if (!Directory.Exists(_installDir)) Retry(() => Directory.Move(Old, _installDir), "restore");
+                _broken = !File.Exists(Exe);
+                Drop();
+                return 2;
+            }
+            Step(null);
+            try
+            {
+                if (!Retry(() => Directory.Move(fresh, _installDir), "swap")) throw new IOException("the new version could not be put in place");
+                Flush(Exe); // the renames too, before the old version goes
+                Step(null);
+                _install(_installDir);
             }
             catch (Exception e)
             {
                 Log("self-update | failed, restoring | " + e.Message);
                 if (Directory.Exists(_installDir)) Retry(() => Directory.Delete(_installDir, true), "delete partial");
                 if (had) Retry(() => Directory.Move(Old, _installDir), "restore");
-                Launch(FailedArg);
+                _broken = had && !File.Exists(Exe); // still in .old: the task puts it back
+                Drop();
                 return 1;
             }
+            Step(null);
             try { Directory.Delete(Old, true); } catch { }
-            return Done(stagingFull);
-        }
-
-        int Done(string stagingFull)
-        {
-            Log("self-update | ok");
-            // The version folder also holds the running runner; what cannot go now the new app removes on its first start (UpdateInstaller.CleanOld).
-            try { Directory.Delete(Path.GetDirectoryName(stagingFull), true); } catch { }
-            Launch(AfterUpdateArg);
             return 0;
         }
 
         // Only the files that come in the update are touched. The folder may be Downloads itself, so it is never moved or deleted.
         int RunInPlace(string staging)
         {
-            if (!File.Exists(Exe)) { Log("self-update | no app in " + _installDir); return 2; }
             var before = Path.Combine(Path.GetDirectoryName(staging), "previous");
+            var complete = before + ".ok";
             string[] fresh, had, stale;
             try
             {
@@ -122,21 +165,47 @@ namespace OpTicX.Engine.Update
                 // An option that is no longer in the catalog must not stay behind.
                 stale = new[] { "catalog", "catalog-notes" }.Where(d => Directory.Exists(Path.Combine(_installDir, d)))
                     .SelectMany(d => Files(Path.Combine(_installDir, d), "*.yml").Select(f => Path.Combine(d, f))).Except(fresh, StringComparer.OrdinalIgnoreCase).ToArray();
-                had = fresh.Where(f => File.Exists(Path.Combine(_installDir, f))).Concat(stale).ToArray();
-                if (Directory.Exists(before)) Directory.Delete(before, true);
-                foreach (var f in had) Copy(_installDir, before, f);
+                // Already there after a cut: the folder is then a mix of both versions, and only this copy is the old one.
+                if (!File.Exists(complete))
+                {
+                    if (Directory.Exists(before)) Directory.Delete(before, true);
+                    foreach (var f in fresh.Where(f => File.Exists(Path.Combine(_installDir, f))).Concat(stale)) Copy(_installDir, before, f);
+                    FlushAll(before);
+                    File.WriteAllText(complete, "ok"); Flush(complete);
+                }
+                had = Files(before, "*");
             }
-            catch (Exception e) { Log("self-update | nothing changed | " + e.Message); Launch(FailedArg); return 2; }
-            if (Retry(() => { foreach (var f in fresh) Copy(staging, _installDir, f); foreach (var f in stale) File.Delete(Path.Combine(_installDir, f)); }, "copy")) return Done(staging);
-            Retry(() => { foreach (var f in had) Copy(before, _installDir, f); foreach (var f in fresh.Except(had)) File.Delete(Path.Combine(_installDir, f)); }, "restore");
-            Launch(FailedArg);
+            catch (Exception e) { Log("self-update | nothing changed | " + e.Message); return 2; }
+            if (Retry(() =>
+                {
+                    foreach (var f in fresh) Copy(staging, _installDir, f);
+                    foreach (var f in stale) { Step(null); File.Delete(Path.Combine(_installDir, f)); }
+                    foreach (var f in fresh) Flush(Path.Combine(_installDir, f));
+                }, "copy")) return 0;
+            _broken = !Retry(() =>
+                {
+                    foreach (var f in had) { Copy(before, _installDir, f); Flush(Path.Combine(_installDir, f)); }
+                    foreach (var f in fresh.Except(had, StringComparer.OrdinalIgnoreCase).Select(f => Path.Combine(_installDir, f)).Where(File.Exists)) File.Delete(f);
+                }, "restore");
             return 1;
         }
 
+        // Windows keeps what was just written in memory for a while: after a cut, a copied file could be there but empty.
+        static void Flush(string file) { using (var s = new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete)) s.Flush(true); }
+        static void FlushAll(string dir) { if (Directory.Exists(dir)) foreach (var f in Directory.GetFiles(dir, "*", SearchOption.AllDirectories)) Flush(f); }
+
+        static Version VersionOf(string exe)
+        {
+            // 0.0 when it is missing or cut in half: anything is better.
+            try { var v = FileVersionInfo.GetVersionInfo(exe); return new Version(v.FileMajorPart, v.FileMinorPart, v.FileBuildPart, v.FilePrivatePart); }
+            catch (FileNotFoundException) { return new Version(0, 0, 0, 0); }
+        }
+
         static string[] Files(string dir, string pattern) => Directory.GetFiles(dir, pattern, SearchOption.AllDirectories).Select(f => f.Substring(dir.Length).TrimStart('\\', '/')).ToArray();
-        static void Copy(string from, string to, string file)
+        void Copy(string from, string to, string file)
         {
             var target = Path.Combine(to, file);
+            Step(target);
             Directory.CreateDirectory(Path.GetDirectoryName(target));
             File.Copy(Path.Combine(from, file), target, true);
         }
@@ -159,8 +228,20 @@ namespace OpTicX.Engine.Update
                 () => Process.GetProcessesByName("OpTicXoptimizer").Any(p => Running(p) && Here(p))
                     || Process.GetProcessesByName("OpTicX.Cli").Any(p => p.Id != self && Running(p) && Here(p))
                     || Alive(waitPid),
-                (exe, arg) => Process.Start(new ProcessStartInfo(exe, arg) { UseShellExecute = true })?.Dispose(),
-                ms => System.Threading.Thread.Sleep(ms), log, () => Alive(waitPid), !installed);
+                (exe, arg) =>
+                {
+                    using (var me = System.Security.Principal.WindowsIdentity.GetCurrent()) if (me.IsSystem) return; // finishing after a cut, before anyone signs in
+                    Process.Start(new ProcessStartInfo(exe, arg) { UseShellExecute = true })?.Dispose();
+                },
+                ms => System.Threading.Thread.Sleep(ms), log, () => waitPid == AfterCut || Alive(waitPid), !installed,
+                (on, staging) =>
+                {
+                    if (!on) { StartupTask.Remove(StartupTask.UpdateName); return; }
+                    var runner = System.Reflection.Assembly.GetEntryAssembly().Location;
+                    // The task has administrator rights: only for the copy in the admin-only folder.
+                    if (!runner.StartsWith(UpdateInstaller.DefaultUpdatesRoot + "\\", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("not running from the updates folder");
+                    StartupTask.FinishUpdate(runner, "--self-update \"" + staging + "\" --wait " + AfterCut + " --dir \"" + Path.Combine(dir, ".") + "\"", installed);
+                });
         }
 
         static string Norm(string dir)

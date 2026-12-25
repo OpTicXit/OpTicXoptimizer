@@ -140,15 +140,9 @@ namespace OpTicX.Engine.Tests
         SelfUpdate Make(Action<string> install, Func<bool> running = null) =>
             new SelfUpdate(Install, Path.Combine(_dir, "updates"), install, running ?? (() => false), (exe, arg) => _launched.Add(arg), ms => _slept += ms);
 
-        static void Copy(string from, string to)
-        {
-            Directory.CreateDirectory(to);
-            foreach (var f in Directory.GetFiles(from)) File.Copy(f, Path.Combine(to, Path.GetFileName(f)), true);
-        }
-
         [Fact] public void Success_SwapsAndRelaunchesNew()
         {
-            Assert.Equal(0, Make(s => Copy(s, Install)).Run(Staging));
+            Assert.Equal(0, Make(s => { }).Run(Staging));
             Assert.Equal("new", Content);
             Assert.False(Directory.Exists(Install + ".old"));
             Assert.False(Directory.Exists(Path.Combine(_dir, "updates", "0.3.0")));
@@ -228,7 +222,7 @@ namespace OpTicX.Engine.Tests
         [Fact] public void NothingInstalled_IsAFirstInstall()
         {
             Directory.Delete(Install, true);
-            Assert.Equal(0, Make(s => Copy(s, Install)).Run(Staging));
+            Assert.Equal(0, Make(s => { }).Run(Staging));
             Assert.Equal("new", Content);
             Assert.Equal(new[] { SelfUpdate.AfterUpdateArg }, _launched);
         }
@@ -259,6 +253,85 @@ namespace OpTicX.Engine.Tests
             Assert.False(File.Exists(Path.Combine(Install, "added.dll")));
             Assert.Equal("mine", File.ReadAllText(Path.Combine(Install, "foto.jpg")));
             Assert.Equal(new[] { SelfUpdate.FailedArg }, _launched);
+        }
+
+        // The disk as a power cut would leave it, taken before every single change an update makes.
+        class Cut { public bool Task; public Dictionary<string, string> Files; }
+        static Dictionary<string, string> Disk(string dir) => Directory.GetFiles(dir, "*", SearchOption.AllDirectories).ToDictionary(f => f.Substring(dir.Length + 1), f => File.ReadAllText(f), StringComparer.OrdinalIgnoreCase);
+        static void Put(string dir, IEnumerable<KeyValuePair<string, string>> files) { foreach (var f in files) { var p = Path.Combine(dir, f.Key); Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllText(p, f.Value); } }
+
+        [Theory, InlineData(false, false), InlineData(true, false), InlineData(false, true), InlineData(true, true)]
+        public void Power_cut_at_any_moment_ends_with_a_whole_app(bool zip, bool installFails)
+        {
+            var mine = new Dictionary<string, string> { ["foto.jpg"] = "mine" };
+            var before = new Dictionary<string, string> { ["OpTicXoptimizer.exe"] = "old", ["OpTicX.Engine.dll"] = "old", [@"catalog\a.yml"] = "old", [@"catalog\gone.yml"] = "old" };
+            var after = new Dictionary<string, string> { ["OpTicXoptimizer.exe"] = "new", ["OpTicX.Engine.dll"] = "new", [@"catalog\a.yml"] = "new", ["added.dll"] = "new" };
+            Put(Install, before); if (zip) Put(Install, mine);
+            Put(Staging, after); Put(Path.Combine(_dir, "updates", "0.3.0", "runner"), new Dictionary<string, string> { ["OpTicX.Cli.exe"] = "new" });
+            if (installFails && zip) Directory.CreateDirectory(Path.Combine(Install, "added.dll")); // a folder where a file must go
+
+            var task = false; var cuts = new List<Cut>();
+            SelfUpdate New(bool fails)
+            {
+                var u = new SelfUpdate(Install, Path.Combine(_dir, "updates"), s => { if (fails) throw new IOException("disk"); }, () => false, (exe, arg) => _launched.Add(arg), ms => { }, null, null, zip, (on, _) => task = on);
+                u.Step = writing =>
+                {
+                    var c = new Cut { Task = task, Files = Disk(_dir) };
+                    if (writing != null) c.Files[writing.Substring(_dir.Length + 1)] = "ha"; // the file it was on: half written
+                    cuts.Add(c);
+                };
+                return u;
+            }
+            Assert.Equal(installFails ? 1 : 0, New(installFails).Run(Staging));
+            Assert.False(task);
+            Assert.True(cuts.Count >= 8, cuts.Count.ToString());
+
+            string Only(Dictionary<string, string> d) => string.Join("\n", d.OrderBy(x => x.Key, StringComparer.OrdinalIgnoreCase).Select(x => x.Key + "=" + x.Value));
+            string Has() => Directory.Exists(Install) ? Only(Disk(Install)) : "";
+            string old = Only(zip ? before.Concat(mine).ToDictionary(x => x.Key, x => x.Value) : before), fresh = Only(zip ? after.Concat(mine).ToDictionary(x => x.Key, x => x.Value) : after);
+            var finished = 0;
+            for (var i = 0; i < cuts.Count; i++)
+            {
+                Directory.Delete(_dir, true); Put(_dir, cuts[i].Files); task = cuts[i].Task;
+                if (!task) { Assert.True(Has() == old || Has() == fresh, "cut " + i + " of " + cuts.Count + ": " + Has()); continue; } // nothing will finish it
+                var steps = cuts.Count; Assert.Equal(0, New(false).Run(Staging)); // the next start; the power may go again there: its own steps are looked at too
+                if (steps > 90) cuts.RemoveRange(steps, cuts.Count - steps);
+                Assert.True(Has() == fresh, "cut " + i + " of " + steps + ": " + Has()); Assert.False(task); finished++;
+            }
+            Assert.True(finished > 5);
+        }
+
+        [Fact] public void Cannot_put_the_old_one_back_now_the_task_does_it_at_the_next_start()
+        {
+            var task = false; FileStream held = null;
+            SelfUpdate New(Action<string> install) => new SelfUpdate(Install, Path.Combine(_dir, "updates"), install, () => false, (exe, arg) => _launched.Add(arg), ms => { }, null, null, false, (on, _) => task = on);
+            Assert.Equal(1, New(s => { held = File.Create(Path.Combine(Install, "locked")); File.Delete(Path.Combine(Install, "OpTicXoptimizer.exe")); throw new IOException("disk"); }).Run(Staging));
+            Assert.True(task); held.Dispose();
+            Assert.Equal(0, New(s => { }).Run(Staging));
+            Assert.Equal("new", Content); Assert.False(task);
+        }
+
+        // The user installed a newer one by hand before the task had its turn.
+        [Fact] public void After_a_cut_a_newer_version_is_left_alone()
+        {
+            File.Copy(typeof(object).Assembly.Location, Path.Combine(Install, "OpTicXoptimizer.exe"), true); // any file with a higher version than ours
+            File.Copy(typeof(SelfUpdate).Assembly.Location, Path.Combine(Staging, "OpTicXoptimizer.exe"), true);
+            var size = new FileInfo(Path.Combine(Install, "OpTicXoptimizer.exe")).Length; var task = true;
+            Assert.Equal(2, new SelfUpdate(Install, Path.Combine(_dir, "updates"), s => { }, () => false, (exe, arg) => _launched.Add(arg), ms => { }, null, null, false, (on, _) => task = on).Run(Staging));
+            Assert.False(task); Assert.Empty(_launched); Assert.Equal(size, new FileInfo(Path.Combine(Install, "OpTicXoptimizer.exe")).Length);
+        }
+
+        [Fact] public void The_task_carries_the_whole_command_and_who_runs_it()
+        {
+            System.Xml.Linq.XNamespace n = "http://schemas.microsoft.com/windows/2004/02/mit/task"; var args = "--self-update \"C:\\a & b\\staging\" --wait " + SelfUpdate.AfterCut + " --dir \"C:\\x\\.\"";
+            foreach (var sid in new[] { null, "S-1-5-21-1" })
+            {
+                var x = System.Xml.Linq.XDocument.Parse(OpTicX.Engine.Install.StartupTask.UpdateXml(@"C:\a & b\r.exe", args, sid));
+                Assert.Equal(args, x.Descendants(n + "Arguments").Single().Value);
+                Assert.Equal(sid ?? "S-1-5-18", x.Descendants(n + "Principal").Single().Element(n + "UserId").Value);
+                Assert.Equal(sid == null ? 1 : 0, x.Descendants(n + "BootTrigger").Count());
+            }
+            Assert.True(OpTicX.Engine.Engine.Cli.ValidateArgs(new[] { "--self-update", @"C:\x", "--wait", SelfUpdate.AfterCut.ToString(), "--dir", @"C:\y\." }));
         }
 
         [Fact] public void StagingOutsideUpdatesFolder_Refused()
@@ -314,7 +387,7 @@ namespace OpTicX.Engine.Tests
         [Fact] public void AppClosesWhileWaiting_Proceeds()
         {
             var calls = 0;
-            Assert.Equal(0, Make(s => Copy(s, Install), () => ++calls < 3).Run(Staging));
+            Assert.Equal(0, Make(s => { }, () => ++calls < 3).Run(Staging));
             Assert.Equal("new", Content);
         }
     }

@@ -1093,10 +1093,8 @@
     <sys:String x:Key="News.Never">Do not show again</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.25</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Updates without surprises|The ZIP version updates in its own folder without touching your files, and a copy open in another folder no longer stops it.
-improved|Fan always safe|If the app is closed by force with the curve on, the graphics card fan goes back to automatic.
-improved|Tells you about another account|If Windows opens OpTicX as another administrator, it says who personal settings will go to.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.26</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Ready for power cuts|If the PC turns off halfway through an update, OpTicX finishes it by itself when you turn it back on.</sys:String>
     <sys:String x:Key="News.Tag.new">NEW</sys:String>
     <sys:String x:Key="News.Tag.improved">IMPROVED</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

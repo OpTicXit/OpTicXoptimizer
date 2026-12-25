@@ -1087,10 +1087,8 @@
     <sys:String x:Key="News.Open">Voir sur GitHub</sys:String>
     <sys:String x:Key="News.Never">Ne plus afficher</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.25</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Mises à jour sans surprise|La version ZIP se met à jour dans son dossier sans toucher à vos fichiers, et une copie ouverte dans un autre dossier ne la bloque plus.
-improved|Ventilateur toujours protégé|Si l'application est fermée de force avec la courbe active, le ventilateur de la carte graphique repasse en automatique.
-improved|Prévient si le compte est différent|Si Windows ouvre OpTicX avec un autre administrateur, l'application indique à qui iront les réglages personnels.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.26</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Prêt pour les coupures de courant|Si le PC s'éteint en pleine mise à jour, OpTicX la termine tout seul au redémarrage.</sys:String>
     <sys:String x:Key="News.Tag.new">NOUVEAU</sys:String>
     <sys:String x:Key="News.Tag.improved">AMÉLIORÉ</sys:String>
     <sys:String x:Key="News.Tag.hardware">MATÉRIEL</sys:String>

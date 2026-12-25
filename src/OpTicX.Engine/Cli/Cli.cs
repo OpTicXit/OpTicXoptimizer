@@ -314,7 +314,13 @@ namespace OpTicX.Engine.Engine
             {
                 var log = new FileLog(CliContext.DefaultLogFile, SecureDataDirectory.Ensure).Write;
                 var installDir = a.Count == 6 ? a[5] : null; // where the app runs from; null = Program Files
-                return OpTicX.Engine.Update.SelfUpdate.CreateDefault(int.Parse(a[3]), log, installDir).Run(a[1]);
+                // Someone may sign in while an update is under way, and that starts the task that finishes a cut one: only one at a time.
+                try
+                {
+                    using (new FileStream(Path.Combine(OpTicX.Engine.Update.UpdateInstaller.DefaultUpdatesRoot, "lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose))
+                        return OpTicX.Engine.Update.SelfUpdate.CreateDefault(int.Parse(a[3]), log, installDir).Run(a[1]);
+                }
+                catch (IOException e) { log("self-update | another one is at work | " + e.Message); return 2; }
             }
             var profile = Value(a, "--profile");
 

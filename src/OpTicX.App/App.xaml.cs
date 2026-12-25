@@ -443,7 +443,7 @@ namespace OpTicX.App
                 () =>
                 {
                     CloseOtherWindow();
-                    try { StartupTask.Remove(); StartupTask.Remove(StartupTask.ReadyName); StartupTask.Remove(StartupTask.ConfirmName); StartupTask.Remove(StartupTask.KeepName); new OpTicX.Engine.Tools.DesktopMenu(new OpTicX.Engine.SystemAccess.WindowsRegistry(), "").Set(false); } catch (Exception ex) { log("error | uninstall | " + ex.Message); }
+                    try { StartupTask.Remove(); StartupTask.Remove(StartupTask.ReadyName); StartupTask.Remove(StartupTask.ConfirmName); StartupTask.Remove(StartupTask.KeepName); StartupTask.Remove(StartupTask.UpdateName); new OpTicX.Engine.Tools.DesktopMenu(new OpTicX.Engine.SystemAccess.WindowsRegistry(), "").Set(false); } catch (Exception ex) { log("error | uninstall | " + ex.Message); }
                     try { Installer.CreateDefault().Uninstall(); }
                     catch (Exception ex) { log("error | uninstall | " + ex); throw; }
                 },
