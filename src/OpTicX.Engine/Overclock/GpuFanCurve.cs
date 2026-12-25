@@ -34,6 +34,8 @@ namespace OpTicX.Engine.Overclock
         public string GpuId { get; private set; }
         public IReadOnlyList<FanPoint> Points { get; private set; } = Factory;
         public bool Running => GpuId != null;
+        /// <summary>Called once, before the fan is first held: starts what gives it back if the app is ended by force (--fan-guard).</summary>
+        public Action Guard { get; set; }
         /// <summary>Stopped on its own because the temperature could not be read or the fan could not be set.</summary>
         public bool Failed { get; private set; }
 
@@ -79,6 +81,8 @@ namespace OpTicX.Engine.Overclock
                 if (t > reached || t < reached - Drop) reached = (int)Math.Round(t.Value);
                 var want = Math.Max(g.Fan.Min, Math.Min(g.Fan.Max, Speed(Points, reached)));
                 if (set >= 0 && !g.FanAuto && Math.Abs(want - set) < Step && !(want == 100 && set != 100)) return;
+                var guard = Guard; Guard = null;
+                try { guard?.Invoke(); } catch (Exception e) { log("fan curve | no guard | " + e.Message); }
                 var r = macm.Apply(g.Index, new GpuSettings { Fan = want }, TimeSpan.FromSeconds(3), g.GpuId, true);
                 if (r == MacmApplyResult.Applied) set = want;
                 else if (r != MacmApplyResult.Busy && ++blind >= MaxBlind) GiveUp(r.ToString());

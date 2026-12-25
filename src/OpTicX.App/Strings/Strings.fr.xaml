@@ -72,6 +72,7 @@
     <sys:String x:Key="Settings.Build">Build de Windows</sys:String>
     <sys:String x:Key="Settings.DataFolder">Dossier de données</sys:String>
     <sys:String x:Key="Settings.UserFolder">Dossier utilisateur</sys:String>
+    <sys:String x:Key="App.OtherAccount">OpTicX a été ouvert avec le compte « {0} », qui n'est pas le vôtre. Les réglages du PC fonctionnent normalement, mais les réglages personnels (fond d'écran, barre des tâches, démarrage avec Windows) iront à ce compte. Pour qu'ils s'appliquent au vôtre, votre compte doit être administrateur.</sys:String>
     <sys:String x:Key="App.UnexpectedError">Une erreur inattendue s'est produite. Elle a été enregistrée dans le journal ; l'application reste ouverte.</sys:String>
     <sys:String x:Key="Cat.Search">Rechercher</sys:String>
     <sys:String x:Key="Cat.FilterAll">Toutes</sys:String>
@@ -1086,10 +1087,10 @@
     <sys:String x:Key="News.Open">Voir sur GitHub</sys:String>
     <sys:String x:Key="News.Never">Ne plus afficher</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.24</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Lecteurs d'écran et commande vocale|Les interrupteurs appliquent bien l'option et toutes les lignes des listes sont accessibles.
-improved|Profils .nip mieux lus|Un fichier abîmé ou en cours de téléchargement ne cache plus les autres.
-improved|Mieux protégé|OpTicX charge les bibliothèques Windows uniquement depuis le dossier Windows.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.25</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Mises à jour sans surprise|La version ZIP se met à jour dans son dossier sans toucher à vos fichiers, et une copie ouverte dans un autre dossier ne la bloque plus.
+improved|Ventilateur toujours protégé|Si l'application est fermée de force avec la courbe active, le ventilateur de la carte graphique repasse en automatique.
+improved|Prévient si le compte est différent|Si Windows ouvre OpTicX avec un autre administrateur, l'application indique à qui iront les réglages personnels.</sys:String>
     <sys:String x:Key="News.Tag.new">NOUVEAU</sys:String>
     <sys:String x:Key="News.Tag.improved">AMÉLIORÉ</sys:String>
     <sys:String x:Key="News.Tag.hardware">MATÉRIEL</sys:String>

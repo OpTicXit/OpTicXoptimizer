@@ -179,6 +179,27 @@ public class NetworkChangeTests
         Assert.Empty(_run.Calls);
     }
 
+    // It had no servers before OpTicX: undoing takes them away again instead of failing.
+    [Fact] public void Dns_ApplyThenRevert_FixedIpWithoutServers_ClearsThem()
+    {
+        Iface("{A}", fixedIps: new[] { "10.0.0.2" }, name: "Ethernet");
+        _reg.SetValue(Root + "{A}", "EnableDHCP", 0, RegistryValueKind.DWord);
+        var e = Engine();
+        e.Apply(Dns("1.1.1.1", "1.0.0.1"));
+        e.Revert(Dns("1.1.1.1", "1.0.0.1"));
+        Assert.Equal("interface ipv4 set dnsservers name=\"Ethernet\" source=static address=none validate=no", _run.Calls.Last().Value);
+    }
+
+    // The user's own servers on a fixed IP: Windows' defaults would leave the PC without internet.
+    [Fact] public void Dns_Defaults_FixedIp_LeaveTheServersAlone()
+    {
+        Iface("{A}", fixedIps: new[] { "10.0.0.2" }, name: "Ethernet");
+        _reg.SetValue(Root + "{A}", "EnableDHCP", 0, RegistryValueKind.DWord);
+        _reg.SetValue(Root + "{A}", "NameServer", "1.1.1.1,1.0.0.1", RegistryValueKind.String);
+        Assert.Throws<InvalidOperationException>(() => Engine().RestoreDefaults(Dns("1.1.1.1", "1.0.0.1")));
+        Assert.Equal("1.1.1.1,1.0.0.1", _reg.GetValue(Root + "{A}", "NameServer"));
+    }
+
     [Fact] public void Dns_SecondNetshCallFails_KeepsTheOriginalBackup()
     {
         Iface("{A}", dhcp: "10.0.0.2", name: "Ethernet");

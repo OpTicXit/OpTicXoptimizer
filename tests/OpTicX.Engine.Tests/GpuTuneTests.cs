@@ -89,6 +89,28 @@ namespace OpTicX.Engine.Tests
             Assert.True(fan.Failed); Assert.False(fan.Running); Assert.True(Card.FanAuto);
         }
 
+        // The app ended by force: nobody paused the curve, and the fan was held at its last speed.
+        [Fact]
+        public void The_fan_goes_back_to_the_card_when_the_app_is_ended_by_force()
+        {
+            var file = Path.Combine(dir, "guard.txt"); var guards = 0; double? t = 60;
+            var fan = new GpuFanCurve(macm, _ => t, file, null, null) { Guard = () => guards++ };
+            Assert.Equal(0, guards);
+            fan.Start(Card.GpuId); t = 80; fan.Tick();
+            Assert.Equal(1, guards); Assert.False(Card.FanAuto);
+            OpTicX.Engine.Engine.Cli.GiveFanBack(macm, file, _ => { });
+            Assert.True(Card.FanAuto);
+            Assert.True(new GpuFanCurve(macm, _ => t, file, null, null).Running); // still on for the next time
+            Assert.True(OpTicX.Engine.Engine.Cli.ValidateArgs(new[] { "--fan-guard", "12" })); Assert.False(OpTicX.Engine.Engine.Cli.ValidateArgs(new[] { "--fan-guard" }));
+        }
+
+        [Fact]
+        public void A_guard_that_does_not_start_leaves_the_curve_working()
+        {
+            var fan = new GpuFanCurve(macm, _ => 60, Path.Combine(dir, "g2.txt"), null, null) { Guard = () => throw new IOException("blocked") };
+            Assert.True(fan.Start(Card.GpuId)); Assert.Equal(45, Card.Fan.Value);
+        }
+
         [Fact]
         public void Presets_are_kept_per_card_up_to_ten()
         {

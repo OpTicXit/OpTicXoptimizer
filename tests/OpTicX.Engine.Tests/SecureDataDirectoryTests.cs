@@ -9,6 +9,17 @@ using Xunit;
 namespace OpTicX.Engine.Tests
 {
     // Never touches %ProgramData%: only in-memory ACLs and folders under %TEMP%.
+    public class SessionAccountTests
+    {
+        static readonly SecurityIdentifier A = new SecurityIdentifier("S-1-5-21-1-2-3-1001"), B = new SecurityIdentifier("S-1-5-21-1-2-3-1002");
+        [Fact] public void Tells_only_when_it_is_surely_another_account()
+        {
+            Assert.Equal("Admin", SessionAccount.Other(A, B, @"PC\Admin"));
+            Assert.Null(SessionAccount.Other(A, A, @"PC\Admin"));
+            Assert.Null(SessionAccount.Other(null, B, @"PC\Admin"));
+        }
+    }
+
     public class SecureDataDirectoryTests : IDisposable
     {
         static readonly SecurityIdentifier Sys = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
@@ -151,6 +162,15 @@ namespace OpTicX.Engine.Tests
             Directory.CreateDirectory(Path.Combine(_dir, "untrusted-20260101000000"));
             SecureDataDirectory.QuarantineUntrusted(_dir, elevated: true, isTrusted: _ => false);
             Assert.Equal(new[] { "untrusted-20260101000000" }, Directory.GetDirectories(_dir).Select(Path.GetFileName));
+        }
+
+        // Another part of the app was saving: its temporary file goes while the folder is looked at.
+        [Fact] public void Quarantine_FileGoneMeanwhile_IsNotAnError()
+        {
+            Directory.CreateDirectory(_dir);
+            File.WriteAllText(Path.Combine(_dir, "gpu.txt.new"), "x");
+            SecureDataDirectory.QuarantineUntrusted(_dir, elevated: true, isTrusted: f => { File.Delete(f); File.GetAccessControl(f); return true; });
+            Assert.Empty(Directory.GetFileSystemEntries(_dir));
         }
 
         [Fact] public void Quarantine_Junction_IsUntrustedEvenIfAclLooksFine()

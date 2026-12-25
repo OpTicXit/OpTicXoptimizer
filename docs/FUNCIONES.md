@@ -2,7 +2,7 @@
 
 Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve para buscar qué optimizaciones faltan.
 
-- **Estado:** código del 24/12/2026 (v0.9.24).
+- **Estado:** código del 25/12/2026 (v0.9.25).
 - **Origen:** las tablas de los apartados 4 a 10 salen del catálogo, las notas y el código, no de memoria. Las cifras y los apartados 3 y 4 se regeneran con `OpTicX.Build.exe --docs`; el resto se revisa a mano.
 - **Para buscar ideas:** ve directo al [apartado 13](#13-qué-falta-ideas-para-añadir) y comprueba antes el [apartado 12](#12-lo-que-opticx-no-hace-a-propósito).
 
@@ -4556,6 +4556,7 @@ Primero calcula y luego borra lo marcado. No toca Descargas, documentos ni datos
 | `--detect` | Estado de cada opción. Solo lee |
 | `--revert-all` | Deshace Hz USB, energía, catálogo, gráfica por juego, OBS como administrador, ajustes de OBS, interrupciones, servicios y fondo |
 | `--boot-guard` | Corrección del arranque |
+| `--fan-guard <pid>` | Interno: espera a que la app se cierre y devuelve el ventilador de la gráfica a automático |
 | `--self-update <carpeta> --wait <pid>` | Termina una actualización |
 | `--macm-probe [--write]` | Prueba la conexión con Afterburner |
 

@@ -79,6 +79,11 @@ namespace OpTicX.Engine.Install
                     }
                     catch (Exception e) when (e is InvalidOperationException || e is System.ComponentModel.Win32Exception) { } // already gone or not ours to read
                 }
+            // Its fan guard ends right after it, once the fan is back to automatic.
+            foreach (var p in Process.GetProcessesByName("OpTicX.Cli"))
+                using (p)
+                    try { if (p.Id != Process.GetCurrentProcess().Id && p.MainModule.FileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) p.WaitForExit(10000); }
+                    catch (Exception e) when (e is InvalidOperationException || e is System.ComponentModel.Win32Exception) { }
         }
 
         // Retries for about two minutes: the app (and its final message box) may keep its exe locked until the user closes it.

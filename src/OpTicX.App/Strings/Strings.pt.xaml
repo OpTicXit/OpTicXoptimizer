@@ -72,6 +72,7 @@
     <sys:String x:Key="Settings.Build">Compilação do Windows</sys:String>
     <sys:String x:Key="Settings.DataFolder">Pasta de dados</sys:String>
     <sys:String x:Key="Settings.UserFolder">Pasta do usuário</sys:String>
+    <sys:String x:Key="App.OtherAccount">O OpTicX foi aberto com a conta “{0}”, que não é a sua. Os ajustes do PC funcionam normalmente, mas os pessoais (papel de parede, barra de tarefas, início com o Windows) vão para essa conta. Para que cheguem à sua, a sua conta precisa ser administradora.</sys:String>
     <sys:String x:Key="App.UnexpectedError">Ocorreu um erro inesperado. Foi salvo no registro; o aplicativo continua aberto.</sys:String>
     <sys:String x:Key="Cat.Search">Pesquisar</sys:String>
     <sys:String x:Key="Cat.FilterAll">Todas</sys:String>
@@ -1086,10 +1087,10 @@
     <sys:String x:Key="News.Open">Ver no GitHub</sys:String>
     <sys:String x:Key="News.Never">Não mostrar de novo</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.24</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Leitores de ecrã e controlo por voz|Os interruptores já aplicam a opção e chega-se a todas as linhas das listas.
-improved|Perfis .nip mais bem lidos|Um ficheiro danificado ou a meio da transferência já não esconde os outros.
-improved|Mais protegido|O OpTicX carrega as bibliotecas do Windows só a partir da pasta do Windows.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.25</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Atualizar sem surpresas|A versão ZIP atualiza-se na sua pasta sem tocar nos seus ficheiros, e uma cópia aberta noutra pasta já não o impede.
+improved|Ventoinha sempre a salvo|Se a app for fechada à força com a curva ativa, a ventoinha da placa gráfica volta ao automático.
+improved|Avisa se a conta for outra|Se o Windows abrir o OpTicX com outro administrador, diz para quem irão os ajustes pessoais.</sys:String>
     <sys:String x:Key="News.Tag.new">NOVO</sys:String>
     <sys:String x:Key="News.Tag.improved">MELHORADO</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

@@ -49,6 +49,7 @@ namespace OpTicX.Engine.SystemAccess
         static extern bool CloseHandle(IntPtr handle);
 
         const uint PROCESS_QUERY_INFORMATION = 0x0400;
+        const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000; // granted more widely than full QUERY_INFORMATION; enough for OpenProcessToken
         const uint TOKEN_DUPLICATE = 0x0002;
         const uint TOKEN_QUERY = 0x0008;
         const uint TOKEN_ASSIGN_PRIMARY = 0x0001;
@@ -125,7 +126,9 @@ namespace OpTicX.Engine.SystemAccess
                 try { Privilege.Enable("SeDebugPrivilege"); }
                 catch (System.ComponentModel.Win32Exception ex)
                 { throw new InvalidOperationException("TrustedInstallerRunner: cannot enable SeDebugPrivilege (need admin) — " + ex.Message, ex); }
-                proc = OpenProcess(PROCESS_QUERY_INFORMATION, false, pid);
+                // Limited-information access is enough to open the token and is granted where full QUERY_INFORMATION is denied.
+                proc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+                if (proc == IntPtr.Zero) proc = OpenProcess(PROCESS_QUERY_INFORMATION, false, pid);
                 if (proc == IntPtr.Zero) Throw("cannot open the TrustedInstaller process (pid " + pid + ")");
                 if (!OpenProcessToken(proc, TOKEN_DUPLICATE | TOKEN_QUERY, out procToken))
                     Throw("cannot open the TrustedInstaller process token");

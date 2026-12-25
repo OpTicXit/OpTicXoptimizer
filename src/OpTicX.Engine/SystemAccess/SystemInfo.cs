@@ -66,15 +66,27 @@ namespace OpTicX.Engine.SystemAccess
             try { hybrid = CpuTopology.Read().Select(c => c.Efficiency).Distinct().Count() > 1; }
             catch (Exception) { } // only tells which cards to read
 
-            bool laptop;
-            using (var s = new ManagementObjectSearcher("SELECT * FROM Win32_Battery"))
-            using (var r = s.Get()) laptop = r.Count > 0;
+            var laptop = DetectLaptop();
 
             var reg = new WindowsRegistry();
             var vendors = GpuVendorsNow();
             var disk = OpTicX.Engine.Tools.Disks.SystemKind();
             return new SystemInfo(build, laptop, vendors, () => ReadTamperOn(reg), ReadTotalRam()) { Revision = revision, CpuName = cpu, HybridCpu = hybrid, SystemDisk = disk, SystemOnHdd = disk == "hdd", Needs = OpTicX.Engine.Tools.ServiceNeeds.Detect(reg, laptop) };
         }
+
+        // Whether this PC has a system battery, i.e. a laptop. GetSystemPowerStatus needs no WMI, so it works
+        // even where WMI is broken or disabled; Win32_Battery is only a fallback when the API cannot tell.
+        static bool DetectLaptop()
+        {
+            try { if (GetSystemPowerStatus(out var p) && p.BatteryFlag != 255 /* unknown */) return p.BatteryFlag != 128 /* no system battery */; }
+            catch (Exception) { }
+            try { using (var s = new ManagementObjectSearcher("SELECT * FROM Win32_Battery")) using (var r = s.Get()) return r.Count > 0; }
+            catch (Exception) { return false; }
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct SystemPowerStatus { public byte ACLineStatus, BatteryFlag, BatteryLifePercent, SystemStatusFlag; public int BatteryLifeTime, BatteryFullLifeTime; }
+        [DllImport("kernel32.dll", SetLastError = true)] static extern bool GetSystemPowerStatus(out SystemPowerStatus status);
 
         // Direct3D answers at once; WMI takes over a second the first time, and the app waits for this. WMI only when Direct3D names no card.
         static List<string> GpuVendorsNow()
@@ -83,9 +95,13 @@ namespace OpTicX.Engine.SystemAccess
             try { vendors.AddRange(OpTicX.Engine.Hardware.GpuCards.Vendors()); }
             catch (Exception) { } // no Direct3D here
             if (vendors.Count == 0)
-                using (var s = new ManagementObjectSearcher("SELECT Name FROM Win32_VideoController"))
-                using (var r = s.Get())
-                    vendors.AddRange(r.Cast<ManagementBaseObject>().Select(o => VendorOf(o["Name"] as string)).Where(v => v != null).Distinct());
+                try
+                {
+                    using (var s = new ManagementObjectSearcher("SELECT Name FROM Win32_VideoController"))
+                    using (var r = s.Get())
+                        vendors.AddRange(r.Cast<ManagementBaseObject>().Select(o => VendorOf(o["Name"] as string)).Where(v => v != null).Distinct());
+                }
+                catch (Exception) { } // WMI broken or off: Direct3D already tried, so carry on with no vendor
             return vendors;
         }
 

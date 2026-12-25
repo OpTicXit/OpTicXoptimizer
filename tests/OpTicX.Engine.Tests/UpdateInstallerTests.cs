@@ -218,6 +218,49 @@ namespace OpTicX.Engine.Tests
             Assert.Empty(_launched); // the old app is still open: no second instance
         }
 
+        [Fact] public void AnotherCopyOpen_GivesTheAppBack()
+        {
+            Assert.Equal(2, new SelfUpdate(Install, Path.Combine(_dir, "updates"), s => { }, () => true, (exe, arg) => _launched.Add(arg), ms => _slept += ms, null, () => false).Run(Staging));
+            Assert.Equal(new[] { SelfUpdate.FailedArg }, _launched);
+            Assert.Equal("old", Content);
+        }
+
+        [Fact] public void NothingInstalled_IsAFirstInstall()
+        {
+            Directory.Delete(Install, true);
+            Assert.Equal(0, Make(s => Copy(s, Install)).Run(Staging));
+            Assert.Equal("new", Content);
+            Assert.Equal(new[] { SelfUpdate.AfterUpdateArg }, _launched);
+        }
+
+        SelfUpdate Zip() => new SelfUpdate(Install, Path.Combine(_dir, "updates"), s => throw new InvalidOperationException("not installed"), () => false, (exe, arg) => _launched.Add(arg), ms => _slept += ms, null, null, true);
+
+        // Unpacked straight into Downloads: everything else in the folder is the user's.
+        [Fact] public void Zip_UpdatesOnlyItsOwnFiles()
+        {
+            void Put(string dir, string file, string text) { var f = Path.Combine(dir, file); Directory.CreateDirectory(Path.GetDirectoryName(f)); File.WriteAllText(f, text); }
+            Put(Install, "foto.jpg", "mine"); Put(Install, @"viaje\nota.txt", "mine"); Put(Install, @"catalog\gone.yml", "x"); Put(Install, @"catalog\mine.txt", "mine"); Put(Install, @"catalog\a.yml", "1"); Put(Staging, @"catalog\a.yml", "2");
+            Assert.Equal(0, Zip().Run(Staging));
+            Assert.Equal("new", Content);
+            Assert.Equal("2", File.ReadAllText(Path.Combine(Install, "catalog", "a.yml")));
+            Assert.False(File.Exists(Path.Combine(Install, "catalog", "gone.yml")));
+            foreach (var f in new[] { "foto.jpg", @"viaje\nota.txt", @"catalog\mine.txt" }) Assert.Equal("mine", File.ReadAllText(Path.Combine(Install, f)));
+            Assert.False(Directory.Exists(Install + ".old"));
+            Assert.Equal(new[] { SelfUpdate.AfterUpdateArg }, _launched);
+        }
+
+        [Fact] public void Zip_CopyFails_PutsTheOldFilesBack()
+        {
+            File.WriteAllText(Path.Combine(Install, "foto.jpg"), "mine");
+            File.WriteAllText(Path.Combine(Staging, "added.dll"), "new"); File.WriteAllText(Path.Combine(Staging, "z.dll"), "new");
+            Directory.CreateDirectory(Path.Combine(Install, "z.dll")); // a folder where a file must go: the copy stops halfway
+            Assert.Equal(1, Zip().Run(Staging));
+            Assert.Equal("old", Content);
+            Assert.False(File.Exists(Path.Combine(Install, "added.dll")));
+            Assert.Equal("mine", File.ReadAllText(Path.Combine(Install, "foto.jpg")));
+            Assert.Equal(new[] { SelfUpdate.FailedArg }, _launched);
+        }
+
         [Fact] public void StagingOutsideUpdatesFolder_Refused()
         {
             var other = Path.Combine(_dir, "elsewhere", "staging");
@@ -262,6 +305,8 @@ namespace OpTicX.Engine.Tests
         [Fact] public void CliArgs_SelfUpdate()
         {
             Assert.True(OpTicX.Engine.Engine.Cli.ValidateArgs(new[] { "--self-update", @"C:\x", "--wait", "12" }));
+            Assert.True(OpTicX.Engine.Engine.Cli.ValidateArgs(new[] { "--self-update", @"C:\x", "--wait", "12", "--dir", @"C:\y" }));
+            Assert.False(OpTicX.Engine.Engine.Cli.ValidateArgs(new[] { "--self-update", @"C:\x", "--wait", "12", "--dir" }));
             Assert.False(OpTicX.Engine.Engine.Cli.ValidateArgs(new[] { "--self-update", @"C:\x" }));
             Assert.False(OpTicX.Engine.Engine.Cli.ValidateArgs(new[] { "--self-update", @"C:\x", "--wait", "abc" }));
         }

@@ -83,6 +83,7 @@ namespace OpTicX.App
                 var c = await context;
                 var confirm = StartupTask.Confirm(System.Reflection.Assembly.GetExecutingAssembly().Location);
                 if (confirm.Available) c.OpenAtNextSignIn = () => confirm.Set(true);
+                if (c.GpuFan != null) c.GpuFan.Guard = StartFanGuard;
                 try { c.Live?.End(); } catch (Exception ex) { LogError("live", ex); } // left over from a crash: put back before reading
                 return c;
             });
@@ -171,6 +172,7 @@ namespace OpTicX.App
                         if (shown) { _ = vm.Updates.CheckAgainAsync(TimeSpan.FromMinutes(30)); return; }
                         shown = true; // the first time only, also when it started hidden: these talk to the user
                         if (await vm.RunImportantUpdateAsync()) return; // Windows restarts in a few seconds
+                        _ = Dispatcher.BeginInvoke(new Action(() => TellOtherAccount(w)), System.Windows.Threading.DispatcherPriority.ApplicationIdle); // after the intro goes: it is always on top and would hide it
                         vm.TellKept(kept);
                         KeepAtSignIn(options.KeepOptions);
                         vm.OnStartupArgs(e.Args);
@@ -391,10 +393,31 @@ namespace OpTicX.App
 
         // Runs the new version's CLI from the admin-only updates folder (never %TEMP%: the elevated runner
         // must not load DLLs a normal user could plant), then closes the app so the folder can be swapped.
+        // Waits for this app to end and gives the fan back to the card, also when it is ended by force.
+        static void StartFanGuard()
+        {
+            using (var me = System.Diagnostics.Process.GetCurrentProcess())
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "OpTicX.Cli.exe"), "--fan-guard " + me.Id)
+                    { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Environment.SystemDirectory })?.Dispose();
+        }
+
+        /// <summary>Opened with another account's password: said once, because what is personal goes to that account.</summary>
+        void TellOtherAccount(Window owner)
+        {
+            var other = OpTicX.Engine.SystemAccess.SessionAccount.Other();
+            if (other == null) return;
+            var told = Path.Combine(Path.GetDirectoryName(AppOptions.DefaultFile), "other-account.txt");
+            if (File.Exists(told)) return;
+            MessageBox.Show(owner, string.Format(T("App.OtherAccount"), other), "OpTicXoptimizer", MessageBoxButton.OK, MessageBoxImage.Information);
+            try { Directory.CreateDirectory(Path.GetDirectoryName(told)); File.WriteAllText(told, ""); } catch (Exception ex) { LogError("account", ex); }
+        }
+
         void StartSelfUpdate(string staging)
         {
             var exe = OpTicX.Engine.Update.UpdateInstaller.PrepareRunner(staging);
-            var args = "--self-update \"" + staging + "\" --wait " + System.Diagnostics.Process.GetCurrentProcess().Id;
+            // Tell the runner the folder this app runs from, so a portable ZIP copy updates in place instead of Program Files.
+            var here = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "."); // a final \ would swallow the closing quote
+            var args = "--self-update \"" + staging + "\" --wait " + System.Diagnostics.Process.GetCurrentProcess().Id + " --dir \"" + here + "\"";
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, args)
             {
                 UseShellExecute = false,

@@ -72,6 +72,7 @@
     <sys:String x:Key="Settings.Build">Windows-Build</sys:String>
     <sys:String x:Key="Settings.DataFolder">Datenordner</sys:String>
     <sys:String x:Key="Settings.UserFolder">Benutzerordner</sys:String>
+    <sys:String x:Key="App.OtherAccount">OpTicX wurde mit dem Konto „{0}“ geöffnet, das nicht deines ist. Einstellungen für den ganzen PC funktionieren wie gewohnt, persönliche (Hintergrundbild, Taskleiste, Start mit Windows) landen aber in diesem Konto. Damit sie für dich gelten, muss dein Konto Administrator sein.</sys:String>
     <sys:String x:Key="App.UnexpectedError">Ein unerwarteter Fehler ist aufgetreten. Er wurde im Protokoll gespeichert; die App bleibt geöffnet.</sys:String>
     <sys:String x:Key="Cat.Search">Suchen</sys:String>
     <sys:String x:Key="Cat.FilterAll">Alle</sys:String>
@@ -1086,10 +1087,10 @@
     <sys:String x:Key="News.Open">Auf GitHub ansehen</sys:String>
     <sys:String x:Key="News.Never">Nicht mehr anzeigen</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.24</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Screenreader und Sprachsteuerung|Schalter wenden die Option jetzt an, und jede Zeile der Listen ist erreichbar.
-improved|.nip-Profile besser gelesen|Eine beschädigte oder halb geladene Datei verdeckt die anderen nicht mehr.
-improved|Besser geschützt|OpTicX lädt Windows-Bibliotheken nur noch aus dem Windows-Ordner.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.25</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Updates ohne Überraschungen|Die ZIP-Version aktualisiert sich in ihrem Ordner, ohne deine Dateien anzufassen, und eine in einem anderen Ordner geöffnete Kopie verhindert es nicht mehr.
+improved|Lüfter immer sicher|Wird die App bei aktiver Kurve gewaltsam beendet, läuft der Lüfter der Grafikkarte wieder automatisch.
+improved|Hinweis bei anderem Konto|Öffnet Windows OpTicX mit einem anderen Administrator, siehst du, bei wem persönliche Einstellungen landen.</sys:String>
     <sys:String x:Key="News.Tag.new">NEU</sys:String>
     <sys:String x:Key="News.Tag.improved">VERBESSERT</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

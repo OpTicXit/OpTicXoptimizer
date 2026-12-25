@@ -70,6 +70,7 @@
     <sys:String x:Key="Settings.Build">Compilación de Windows</sys:String>
     <sys:String x:Key="Settings.DataFolder">Carpeta de datos</sys:String>
     <sys:String x:Key="Settings.UserFolder">Carpeta de usuario</sys:String>
+    <sys:String x:Key="App.OtherAccount">OpTicX se ha abierto con la cuenta «{0}», que no es la tuya. Los ajustes del PC funcionan igual, pero los personales (fondo de pantalla, barra de tareas, inicio con Windows) se aplicarán a esa cuenta. Para que lleguen a la tuya, tu cuenta tiene que ser administradora.</sys:String>
     <sys:String x:Key="App.UnexpectedError">Ha ocurrido un error inesperado. Se ha guardado en el registro; la app sigue abierta.</sys:String>
     <sys:String x:Key="Cat.Search">Buscar</sys:String>
     <sys:String x:Key="Cat.FilterAll">Todas</sys:String>
@@ -1092,10 +1093,10 @@
     <sys:String x:Key="News.Never">No volver a mostrar</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.24</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Lectores de pantalla y control por voz|Los interruptores ya aplican la opción y se llega a todas las filas de las listas.
-improved|Perfiles .nip mejor leídos|Un archivo dañado o a medio descargar ya no esconde los demás.
-improved|Más protegido|OpTicX carga las librerías de Windows solo desde la carpeta de Windows.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.25</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Actualizar sin sorpresas|La versión del ZIP se actualiza en su carpeta, sin tocar tus archivos, y una copia abierta en otra carpeta ya no lo impide.
+improved|Ventilador siempre a salvo|Si la app se cierra de golpe con la curva activa, el ventilador de la gráfica vuelve a automático.
+improved|Avisa si usas otra cuenta|Si Windows abre OpTicX con otro administrador, te dice a quién irán los ajustes personales.</sys:String>
     <sys:String x:Key="News.Tag.new">NUEVO</sys:String>
     <sys:String x:Key="News.Tag.improved">MEJORA</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

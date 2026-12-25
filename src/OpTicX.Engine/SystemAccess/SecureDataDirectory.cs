@@ -127,8 +127,13 @@ namespace OpTicX.Engine.SystemAccess
             foreach (var entry in Directory.GetFileSystemEntries(dir))
             {
                 if (Path.GetFileName(entry).StartsWith(QuarantinePrefix, StringComparison.OrdinalIgnoreCase)) continue;
-                var isLink = (File.GetAttributes(entry) & FileAttributes.ReparsePoint) != 0;
-                if (!isLink && isTrusted(entry)) continue;
+                // Another part of the app may be saving: its temporary file can go between the listing and here.
+                try
+                {
+                    var isLink = (File.GetAttributes(entry) & FileAttributes.ReparsePoint) != 0;
+                    if (!isLink && isTrusted(entry)) continue;
+                }
+                catch (Exception e) when (e is FileNotFoundException || e is DirectoryNotFoundException) { continue; }
                 if (!elevated)
                     throw new UnauthorizedAccessException(entry + " was not created by OpTicXoptimizer as administrator; run as administrator to move it aside.");
                 if (quarantine == null)

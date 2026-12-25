@@ -18,7 +18,8 @@ namespace OpTicX.Engine.SystemAccess
 
         public static void Enable(string name)
         {
-            if (!OpenProcessToken(GetCurrentProcess(), 0x20 /* ADJUST_PRIVILEGES */, out var token)) throw new Win32Exception();
+            // Both rights, as in Microsoft's own sample. Not proven to be behind the "access denied" some PCs give in defender-remove.
+            if (!OpenProcessToken(GetCurrentProcess(), 0x20 /* ADJUST_PRIVILEGES */ | 0x08 /* QUERY */, out var token)) throw new Win32Exception();
             try
             {
                 var p = new TokenPrivileges { Count = 1, Attributes = 2 /* enabled */ };

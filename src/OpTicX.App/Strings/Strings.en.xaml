@@ -70,6 +70,7 @@
     <sys:String x:Key="Settings.Build">Windows build</sys:String>
     <sys:String x:Key="Settings.DataFolder">Data folder</sys:String>
     <sys:String x:Key="Settings.UserFolder">User folder</sys:String>
+    <sys:String x:Key="App.OtherAccount">OpTicX was opened with the account “{0}”, which is not yours. Settings for the whole PC work as usual, but personal ones (wallpaper, taskbar, start with Windows) will go to that account. For them to reach yours, your account has to be an administrator.</sys:String>
     <sys:String x:Key="App.UnexpectedError">An unexpected error occurred. It was saved to the log; the app stays open.</sys:String>
     <sys:String x:Key="Cat.Search">Search</sys:String>
     <sys:String x:Key="Cat.FilterAll">All</sys:String>
@@ -1092,10 +1093,10 @@
     <sys:String x:Key="News.Never">Do not show again</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.24</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Screen readers and voice control|Switches now apply the option, and every row in the lists can be reached.
-improved|.nip profiles read better|A damaged or half-downloaded file no longer hides the others.
-improved|Better protected|OpTicX loads Windows libraries only from the Windows folder.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.25</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Updates without surprises|The ZIP version updates in its own folder without touching your files, and a copy open in another folder no longer stops it.
+improved|Fan always safe|If the app is closed by force with the curve on, the graphics card fan goes back to automatic.
+improved|Tells you about another account|If Windows opens OpTicX as another administrator, it says who personal settings will go to.</sys:String>
     <sys:String x:Key="News.Tag.new">NEW</sys:String>
     <sys:String x:Key="News.Tag.improved">IMPROVED</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

@@ -231,6 +231,8 @@ namespace OpTicX.Engine.Engine
             return null;
         }
 
+        public static string FanFile => Path.Combine(DataDir, "gpu-fan.txt");
+
         // Overclock screen pieces. Needs Log already set.
         public CliContext WithOverclock(string notesDir)
         {
@@ -243,7 +245,7 @@ namespace OpTicX.Engine.Engine
             Macm = new MacmClient(() => MappedMacmView.TryOpen(), Log);
             GpuStepper = new GpuStepper(Macm, new EventLogStability(Log), Path.Combine(DataDir, "overclock-state.yml"), Log, () => DateTime.UtcNow) { Thermal = () => Analysis?.Gpu ?? OpTicX.Engine.Analysis.ThermalState.NoData };
             GpuPresets = new GpuPresets(Path.Combine(DataDir, "gpu-presets.yml"), Log, SecureDataDirectory.Ensure);
-            GpuFan = new GpuFanCurve(Macm, i => AfterburnerMonitoring.Gpu(AfterburnerMonitoring.TryRead(), i, AfterburnerMonitoring.GpuTemperature), Path.Combine(DataDir, "gpu-fan.txt"), Log, SecureDataDirectory.Ensure);
+            GpuFan = new GpuFanCurve(Macm, i => AfterburnerMonitoring.Gpu(AfterburnerMonitoring.TryRead(), i, AfterburnerMonitoring.GpuTemperature), FanFile, Log, SecureDataDirectory.Ensure);
             GpuLocks = new GpuLocks(new NvidiaClocks(), Path.Combine(DataDir, "gpu-locks.txt"), () => DateTime.UtcNow - TimeSpan.FromMilliseconds(TickCount64()), Log, SecureDataDirectory.Ensure);
             DriverCurve = new NvidiaCurve();
             var brake = new NvidiaBrake(); WindowsSensors own = null; // its own reader, gone as soon as the game is
@@ -258,7 +260,7 @@ namespace OpTicX.Engine.Engine
 
     public static class Cli
     {
-        const string Usage = "Usage: --install | --begin | --prepare --profile <p> | --apply-group <group> --profile <p> | --finish [--lang es|en] | --detect | --revert-all | --macm-probe [--write] | --want-wallpaper | --boot-guard | --self-update <staging> --wait <pid>   [--catalog <dir>]" + "\r\n"
+        const string Usage = "Usage: --install | --begin | --prepare --profile <p> | --apply-group <group> --profile <p> | --finish [--lang es|en] | --detect | --revert-all | --macm-probe [--write] | --want-wallpaper | --boot-guard | --self-update <staging> --wait <pid> [--dir <folder>] | --fan-guard <pid>   [--catalog <dir>]" + "\r\n"
             + "Exit codes: 0 ok, 1 some tweaks failed, 2 usage error, 3 invalid catalog or unexpected error";
 
         // Pure argument check (no catalog, no WMI): true when the command line is well formed.
@@ -281,7 +283,10 @@ namespace OpTicX.Engine.Engine
                 case "--detect":
                 case "--revert-all": return true;
                 case "--boot-guard": return a.Count == 1;
-                case "--self-update": return a.Count == 4 && a[2] == "--wait" && int.TryParse(a[3], out _);
+                case "--self-update": // --self-update <staging> --wait <pid> [--dir <installDir>]
+                    return (a.Count == 4 || (a.Count == 6 && a[4] == "--dir" && !a[5].StartsWith("--")))
+                        && !a[1].StartsWith("--") && a[2] == "--wait" && int.TryParse(a[3], out _);
+                case "--fan-guard": return a.Count == 2 && int.TryParse(a[1], out _);
                 case "--macm-probe": return a.Count == 1 || (a.Count == 2 && a[1] == "--write");
                 default: return false;
             }
@@ -295,13 +300,21 @@ namespace OpTicX.Engine.Engine
             if (a[0] == "--macm-probe")
                 return MacmProbe(new MacmClient(() => MappedMacmView.TryOpen(), ctx?.Log ?? new FileLog(CliContext.DefaultLogFile, SecureDataDirectory.Ensure).Write),
                     a.Contains("--write"), output);
+            if (a[0] == "--fan-guard")
+            {
+                try { using (var app = global::System.Diagnostics.Process.GetProcessById(int.Parse(a[1]))) app.WaitForExit(); }
+                catch (ArgumentException) { } // already gone
+                GiveFanBack(new MacmClient(() => MappedMacmView.TryOpen(), null), CliContext.FanFile, new FileLog(CliContext.DefaultLogFile, SecureDataDirectory.Ensure).Write);
+                return 0;
+            }
             // Also before the catalog check: the guard must always run and does not depend on it.
             if (a[0] == "--boot-guard") return BootGuardRun(ctx, output);
             // Runs from a temp copy with no catalog next to it.
             if (a[0] == "--self-update")
             {
                 var log = new FileLog(CliContext.DefaultLogFile, SecureDataDirectory.Ensure).Write;
-                return OpTicX.Engine.Update.SelfUpdate.CreateDefault(int.Parse(a[3]), log).Run(a[1]);
+                var installDir = a.Count == 6 ? a[5] : null; // where the app runs from; null = Program Files
+                return OpTicX.Engine.Update.SelfUpdate.CreateDefault(int.Parse(a[3]), log, installDir).Run(a[1]);
             }
             var profile = Value(a, "--profile");
 
@@ -501,6 +514,9 @@ namespace OpTicX.Engine.Engine
             }
             catch (Exception e) { ctx.Log?.Invoke("welcome | " + e.Message); }
         }
+
+        // The app is gone. Closed as usual the fan is already automatic and nothing is written; an app that opens again takes it back by itself.
+        public static void GiveFanBack(MacmClient macm, string fanFile, Action<string> log) => new GpuFanCurve(macm, _ => null, fanFile, log, null).Pause();
 
         static int BootGuardRun(CliContext ctx, TextWriter output)
         {
