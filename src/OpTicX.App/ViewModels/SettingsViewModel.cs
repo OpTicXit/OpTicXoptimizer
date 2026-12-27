@@ -64,6 +64,24 @@ namespace OpTicX.App.ViewModels
                 startupOn = null; Raise(nameof(StartWithWindows)); // what Windows says now, not what was asked
             }
         }
+        bool? autoUpdateOn;
+        /// <summary>Only the installed app (admin-only folder) can register the SYSTEM task.</summary>
+        public bool CanAutoUpdate => CanStartWithWindows;
+        /// <summary>The app updates itself once a day without being opened. On by default once installed.</summary>
+        public bool AutoUpdate
+        {
+            get
+            {
+                if (autoUpdateOn == null) try { autoUpdateOn = OpTicX.Engine.Install.StartupTask.AutoUpdateOn(); } catch (Exception e) { log?.Invoke("error | autoupdate | " + e.Message); autoUpdateOn = false; }
+                return autoUpdateOn.Value;
+            }
+            set
+            {
+                try { OpTicX.Engine.Install.StartupTask.SetAutoUpdate(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location), "OpTicX.Cli.exe"), value); }
+                catch (Exception e) { log?.Invoke("error | autoupdate | " + e.Message); tell?.Invoke("Settings.AutoUpdateFailed"); }
+                autoUpdateOn = null; Raise(nameof(AutoUpdate)); // what Windows says now, not what was asked
+            }
+        }
         /// <summary>Set by the app: adds or takes away the start with Windows that puts options back.</summary>
         public Action<bool> KeepChanged { get; set; }
         public bool KeepOptions { get => Options.KeepOptions; set { Options.KeepOptions = value; Raise(nameof(KeepOptions)); KeepChanged?.Invoke(value); } }

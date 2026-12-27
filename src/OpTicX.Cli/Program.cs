@@ -14,7 +14,7 @@ namespace OpTicX.Cli
                 return OpTicX.Engine.Engine.Cli.Run(args, null, Console.Out); // no catalog needed
             try
             {
-                if (args[0] == "--self-update" || args[0] == "--fan-guard")
+                if (args[0] == "--self-update" || args[0] == "--fan-guard" || args[0] == "--auto-update")
                     return OpTicX.Engine.Engine.Cli.Run(args, null, Console.Out); // no catalog next to the temp copy, or none needed
                 if (args.Length == 1 && args[0] == "--boot-guard")
                     return OpTicX.Engine.Engine.Cli.Run(args, CliContext.ForBootGuard(), Console.Out); // no catalog needed

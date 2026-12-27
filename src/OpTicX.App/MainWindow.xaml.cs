@@ -38,6 +38,7 @@ namespace OpTicX.App
             {
                 if (e.Key == System.Windows.Input.Key.Escape && DataContext is ViewModels.MainViewModel g && g.Guide.IsOpen) { g.Guide.Skip.Execute(null); e.Handled = true; }
                 else if (e.Key == Key.Escape && Model?.Details != null) { Model.CloseDetails.Execute(null); e.Handled = true; }
+                else if (e.Key == Key.Escape && Model?.ShowUpdateBanner == true && !Model.News.IsOpen) { Model.HideUpdateBanner.Execute(null); e.Handled = true; }
                 if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control) { SearchBox.Focus(); SearchBox.SelectAll(); e.Handled = true; }
             };
             // The state dot breathes only while the window is in front: nothing to draw behind a game.

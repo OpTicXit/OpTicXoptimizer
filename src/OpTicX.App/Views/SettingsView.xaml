@@ -160,6 +160,14 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
+                    <DockPanel Margin="0,14,0,0">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center" Margin="16,0,0,0" IsChecked="{Binding AutoUpdate}" IsEnabled="{Binding CanAutoUpdate}"
+                                  AutomationProperties.Name="{DynamicResource Settings.AutoUpdate}"/>
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource Settings.AutoUpdate}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{DynamicResource Settings.AutoUpdate.Info}" Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" Margin="0,12,0,0">

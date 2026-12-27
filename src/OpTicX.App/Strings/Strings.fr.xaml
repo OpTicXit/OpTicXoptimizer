@@ -526,6 +526,9 @@
     <sys:String x:Key="Update.CheckFailed">Vérification impossible. Vérifiez votre connexion internet.</sys:String>
     <sys:String x:Key="Update.Available">Une nouvelle version d'OpTicX est disponible ({0}).</sys:String>
     <sys:String x:Key="Update.Later">Pas maintenant</sys:String>
+    <sys:String x:Key="Update.Title">Mise à jour disponible</sys:String>
+    <sys:String x:Key="Update.Ready">Appuyez sur Installer pour être à jour.</sys:String>
+    <sys:String x:Key="News.Header">NOUVEAUTÉS</sys:String>
     <sys:String x:Key="Reapply.Running">Application de la mise à jour importante à votre profil {0}…</sys:String>
     <sys:String x:Key="Reapply.Added">Votre profil {0} a {1} nouveaux réglages : application, puis le PC redémarre dans quelques secondes…</sys:String>
     <sys:String x:Key="Reapply.Restart">OpTicX a appliqué une mise à jour importante. Le PC redémarre dans quelques secondes.</sys:String>
@@ -1087,9 +1090,10 @@
     <sys:String x:Key="News.Open">Voir sur GitHub</sys:String>
     <sys:String x:Key="News.Never">Ne plus afficher</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.27</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Température et utilisation réelles|L'utilisation du processeur n'est plus gonflée, et une valeur fixe de la carte mère n'est plus affichée comme sa température.
-improved|Vos préférences à l'abri|Si le courant est coupé pendant qu'OpTicX enregistre le thème, la langue ou la courbe du ventilateur, rien ne reste à moitié enregistré.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.28</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">new|Il se met à jour tout seul|OpTicX se tient à jour tout seul, même si vous ne l'ouvrez pas. Vous pouvez le désactiver dans les Réglages.
+improved|Désactiver Defender fonctionne|L'option «Désactiver complètement Microsoft Defender» du catalogue s'applique désormais correctement.
+improved|Des avis plus beaux|L'avis de nouvelle version s'affiche au centre de l'écran et la fenêtre des nouveautés est plus jolie.</sys:String>
     <sys:String x:Key="News.Tag.new">NOUVEAU</sys:String>
     <sys:String x:Key="News.Tag.improved">AMÉLIORÉ</sys:String>
     <sys:String x:Key="News.Tag.hardware">MATÉRIEL</sys:String>
@@ -1851,6 +1855,9 @@ improved|Vos préférences à l'abri|Si le courant est coupé pendant qu'OpTicX 
     <sys:String x:Key="Settings.WithWindows">Ouvrir OpTicX à la connexion</sys:String>
     <sys:String x:Key="Settings.WithWindows.Info">Il démarre masqué, près de l'horloge, sans demander l'autorisation à chaque fois. Les réglages déjà appliqués n'en ont pas besoin : ils restent actifs avec OpTicX fermé.</sys:String>
     <sys:String x:Key="Settings.WithWindows.No">Fonctionne seulement avec OpTicX installé dans Program Files. Cette copie s'exécute depuis un autre dossier.</sys:String>
+    <sys:String x:Key="Settings.AutoUpdate">Mettre à jour l'application toute seule</sys:String>
+    <sys:String x:Key="Settings.AutoUpdate.Info">Une fois par jour, elle cherche une nouvelle version et l'installe, même sans ouvrir l'application. Si elle est ouverte, ou s'il faut redémarrer le PC, elle vous prévient et vous décidez.</sys:String>
+    <sys:String x:Key="Settings.AutoUpdateFailed">Windows n'a pas permis de changer la mise à jour automatique. Rien n'a été changé.</sys:String>
     <sys:String x:Key="Settings.StartupFailed">Windows n'a pas permis de changer le démarrage de l'appli. Rien n'a été changé.</sys:String>
     <sys:String x:Key="Settings.CloseToTray">Rester près de l'horloge à la fermeture</sys:String>
     <sys:String x:Key="Settings.CloseToTray.Info">Le X masque la fenêtre au lieu de fermer OpTicX. Pour le fermer complètement, faites un clic droit sur son icône et choisissez 'Quitter'. Utile avec le mode Direct.</sys:String>

@@ -107,6 +107,14 @@ namespace OpTicX.Engine.Engine
             EnsureDataDir = SecureDataDirectory.Ensure,
         };
 
+        /// <summary>The daily update: only which profile is in use and what it had.</summary>
+        public static CliContext ForAutoUpdate() => new CliContext
+        {
+            ProfileFile = Path.Combine(DataDir, "profile.txt"),
+            ProfileSeenFile = Path.Combine(DataDir, "profile-seen.txt"),
+            ReapplyFile = DefaultReapplyFile,
+        };
+
         public static CliContext CreateDefault(string catalogDir)
         {
             var dir = DataDir;
@@ -286,6 +294,7 @@ namespace OpTicX.Engine.Engine
                 case "--self-update": // --self-update <staging> --wait <pid> [--dir <installDir>]
                     return (a.Count == 4 || (a.Count == 6 && a[4] == "--dir" && !a[5].StartsWith("--")))
                         && !a[1].StartsWith("--") && a[2] == "--wait" && int.TryParse(a[3], out _);
+                case "--auto-update": return a.Count == 1;
                 case "--fan-guard": return a.Count == 2 && int.TryParse(a[1], out _);
                 case "--macm-probe": return a.Count == 1 || (a.Count == 2 && a[1] == "--write");
                 default: return false;
@@ -322,6 +331,33 @@ namespace OpTicX.Engine.Engine
                 }
                 catch (IOException e) { log("self-update | another one is at work | " + e.Message); return 2; }
             }
+            // Started by the daily task, as SYSTEM. No catalog needed.
+            if (a[0] == "--auto-update")
+            {
+                var log = new FileLog(CliContext.DefaultLogFile, SecureDataDirectory.Ensure).Write;
+                var c = CliContext.ForAutoUpdate();
+                var keys = OpTicX.Engine.Update.UpdateSignature.EmbeddedPublicKeys();
+                var src = new OpTicX.Engine.Update.GitHubUpdateSource();
+                return OpTicX.Engine.Update.AutoUpdate.Run(
+                    () => new OpTicX.Engine.Update.UpdateChecker(src, typeof(OpTicX.Engine.Update.UpdateChecker).Assembly.GetName().Version, keys,
+                        since => ProfileReapply.IsDue(c.ProfileFile, c.ReapplyFile, since)).Check(),
+                    () => { var open = global::System.Diagnostics.Process.GetProcessesByName("OpTicXoptimizer"); foreach (var x in open) x.Dispose(); return open.Length > 0; },
+                    u => new OpTicX.Engine.Update.UpdateInstaller(src, OpTicX.Engine.Update.UpdateInstaller.DefaultUpdatesRoot, keys, SecureDataDirectory.Ensure).Stage(u),
+                    staging =>
+                    {
+                        var used = File.Exists(c.ProfileFile) ? File.ReadAllText(c.ProfileFile).Trim() : "";
+                        return CatalogValidator.KnownProfiles.Contains(used)
+                            && ProfileSeen.Added(c.ProfileSeenFile, CatalogLoader.LoadFromDirectory(Path.Combine(staging, "catalog")), used)?.Count > 0;
+                    },
+                    staging =>
+                    {
+                        var runnerExe = OpTicX.Engine.Update.UpdateInstaller.PrepareRunner(staging);
+                        var here = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "."); // a final \ would swallow the closing quote
+                        global::System.Diagnostics.Process.Start(new global::System.Diagnostics.ProcessStartInfo(runnerExe,
+                            "--self-update \"" + staging + "\" --wait " + OpTicX.Engine.Update.SelfUpdate.AfterCut + " --dir \"" + here + "\"")
+                            { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(runnerExe) })?.Dispose();
+                    }, log);
+            }
             var profile = Value(a, "--profile");
 
             var errors = ctx.Catalog == null || ctx.Catalog.Tweaks.Count == 0
@@ -338,6 +374,9 @@ namespace OpTicX.Engine.Engine
                 case "--install":
                     try { ctx.Installer.Install(AppDomain.CurrentDomain.BaseDirectory); }
                     catch (Exception e) { Report(ctx, output, "ERROR: " + e.Message); return 1; }
+                    // Installed → it keeps itself up to date on its own, even if never opened. Best effort: this must not fail the install.
+                    try { OpTicX.Engine.Install.StartupTask.EnsureAutoUpdate(Path.Combine(ctx.Installer.TargetDir, "OpTicX.Cli.exe")); }
+                    catch (Exception e) { Report(ctx, output, "warning: auto-update task not set: " + e.Message); }
                     return 0;
                 case "--begin":
                     try { if (File.Exists(ctx.SessionFile)) File.Delete(ctx.SessionFile); }

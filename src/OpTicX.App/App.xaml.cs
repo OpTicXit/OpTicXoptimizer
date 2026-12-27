@@ -175,6 +175,7 @@ namespace OpTicX.App
                         _ = Dispatcher.BeginInvoke(new Action(() => TellOtherAccount(w)), System.Windows.Threading.DispatcherPriority.ApplicationIdle); // after the intro goes: it is always on top and would hide it
                         vm.TellKept(kept);
                         KeepAtSignIn(options.KeepOptions);
+                        UpdateByItself();
                         vm.OnStartupArgs(e.Args);
                         if (await vm.ConfirmProfileAsync() || e.Args.Contains(StartupTask.ConfirmArg))
                             _ = System.Threading.Tasks.Task.Run(() => { try { StartupTask.Remove(StartupTask.ConfirmName); } catch (Exception ex) { LogError("confirm", ex); } }); // once
@@ -304,6 +305,13 @@ namespace OpTicX.App
         {
             try { var t = StartupTask.Keep(System.Reflection.Assembly.GetExecutingAssembly().Location); if (t.IsOn != on && (t.Available || !on)) t.Set(on); }
             catch (Exception ex) { LogError("keep", ex); }
+        });
+
+        // Also here, not only when installing: who comes from a version without it gets it too.
+        static void UpdateByItself() => System.Threading.Tasks.Task.Run(() =>
+        {
+            try { StartupTask.EnsureAutoUpdate(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "OpTicX.Cli.exe")); }
+            catch (Exception ex) { LogError("autoupdate", ex); }
         });
 
         static void LogError(string kind, object error)
@@ -443,7 +451,7 @@ namespace OpTicX.App
                 () =>
                 {
                     CloseOtherWindow();
-                    try { StartupTask.Remove(); StartupTask.Remove(StartupTask.ReadyName); StartupTask.Remove(StartupTask.ConfirmName); StartupTask.Remove(StartupTask.KeepName); StartupTask.Remove(StartupTask.UpdateName); new OpTicX.Engine.Tools.DesktopMenu(new OpTicX.Engine.SystemAccess.WindowsRegistry(), "").Set(false); } catch (Exception ex) { log("error | uninstall | " + ex.Message); }
+                    try { StartupTask.Remove(); StartupTask.Remove(StartupTask.ReadyName); StartupTask.Remove(StartupTask.ConfirmName); StartupTask.Remove(StartupTask.KeepName); StartupTask.Remove(StartupTask.UpdateName); StartupTask.Remove(StartupTask.AutoUpdateName); new OpTicX.Engine.Tools.DesktopMenu(new OpTicX.Engine.SystemAccess.WindowsRegistry(), "").Set(false); } catch (Exception ex) { log("error | uninstall | " + ex.Message); }
                     try { Installer.CreateDefault().Uninstall(); }
                     catch (Exception ex) { log("error | uninstall | " + ex); throw; }
                 },

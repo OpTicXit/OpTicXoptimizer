@@ -90,6 +90,13 @@ namespace OpTicX.Engine.Tests
             Assert.False(Cli.ValidateArgs(new[] { "--boot-guard", "--profile", "x" }));
         }
 
+        [Fact] public void AutoUpdate_ValidateArgs()
+        {
+            Assert.True(Cli.ValidateArgs(new[] { "--auto-update" }));
+            Assert.False(Cli.ValidateArgs(new[] { "--auto-update", "x" }));
+            Assert.False(Cli.ValidateArgs(new[] { "--auto-update", "--profile", "x" }));
+        }
+
         private int Run(out string output, params string[] args)
         {
             var w = new StringWriter();

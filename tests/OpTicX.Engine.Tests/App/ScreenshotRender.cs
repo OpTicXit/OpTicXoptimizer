@@ -168,6 +168,13 @@ public class ScreenshotRender
                 ask.WindowStartupLocation = System.Windows.WindowStartupLocation.Manual; ask.Left = -20000; ask.Top = 0; ask.ShowActivated = false; ask.Show(); Wait(500); Save(ask, "dialogo");
                 vm.Navigate.Execute(Page.Settings); Wait(900); foreach (var sv in Descend<System.Windows.Controls.ScrollViewer>(w)) if (sv.ActualWidth > 700) sv.ScrollToVerticalOffset(300); Shot("ajustes-paletas");
                 typeof(NewsViewModel).GetProperty("IsOpen").SetValue(vm.News, true); Wait(700); Shot("novedades");
+                typeof(NewsViewModel).GetProperty("IsOpen").SetValue(vm.News, false);
+                foreach (var need in new[] { OpTicX.Engine.Update.RestartNeed.No, OpTicX.Engine.Update.RestartNeed.Yes })
+                {
+                    typeof(UpdateViewModel).GetProperty("Available").SetValue(vm.Updates, new OpTicX.Engine.Update.AvailableUpdate { Version = new System.Version(9, 9, 9), Restart = need }); Wait(700);
+                    Shot(need == OpTicX.Engine.Update.RestartNeed.No ? "actualizar" : "actualizar-reinicio");
+                }
+                vm.HideUpdateBanner.Execute(null);
             }
             // What the window costs when the processor draws it: standing still in front, and while a page scrolls.
             if (System.Environment.GetEnvironmentVariable("OPTICX_SCREENSHOTS_PART") == "cost")
