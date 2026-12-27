@@ -76,7 +76,7 @@ namespace OpTicX.Engine.SystemAccess
 
         // Whether this PC has a system battery, i.e. a laptop. GetSystemPowerStatus needs no WMI, so it works
         // even where WMI is broken or disabled; Win32_Battery is only a fallback when the API cannot tell.
-        static bool DetectLaptop()
+        internal static bool DetectLaptop()
         {
             try { if (GetSystemPowerStatus(out var p) && p.BatteryFlag != 255 /* unknown */) return p.BatteryFlag != 128 /* no system battery */; }
             catch (Exception) { }

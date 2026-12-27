@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Windows.Input;
 using OpTicX.App.Infrastructure;
+using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.App.ViewModels
 {
@@ -44,7 +45,7 @@ namespace OpTicX.App.ViewModels
         void Finish(string text)
         {
             IsOpen = false;
-            try { Directory.CreateDirectory(Path.GetDirectoryName(marker)); File.WriteAllText(marker, text); }
+            try { Directory.CreateDirectory(Path.GetDirectoryName(marker)); SafeFile.WriteText(marker, text); }
             catch (Exception e) { log?.Invoke("news | " + e.Message); } // a missing marker only means it shows again
         }
     }

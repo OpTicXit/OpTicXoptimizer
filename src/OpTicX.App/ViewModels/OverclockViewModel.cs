@@ -139,7 +139,7 @@ namespace OpTicX.App.ViewModels
                 if (ctx.RamTargetFile != null)
                 {
                     (ctx.EnsureDataDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(ctx.RamTargetFile));
-                    File.WriteAllText(ctx.RamTargetFile, scan.Ram.ConfiguredMts.ToString(Inv));
+                    SafeFile.WriteText(ctx.RamTargetFile, scan.Ram.ConfiguredMts.ToString(Inv));
                 }
             }
             catch (Exception e) { ctx.Log?.Invoke("error | ram target | " + e.Message); }

@@ -374,9 +374,9 @@ namespace OpTicX.Engine.Engine
                     try
                     {
                         (ctx.EnsureDataDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(ctx.ProfileFile));
-                        File.WriteAllText(ctx.ProfileFile, profile);
+                        SafeFile.WriteText(ctx.ProfileFile, profile);
                         (ctx.EnsureDataDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(ctx.SessionFile));
-                        File.WriteAllText(ctx.SessionFile, profile);
+                        SafeFile.WriteText(ctx.SessionFile, profile);
                     }
                     catch (Exception e) { Report(ctx, output, "ERROR: " + e.Message); return 1; }
                     return 0;

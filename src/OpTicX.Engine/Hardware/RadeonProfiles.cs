@@ -163,8 +163,7 @@ namespace OpTicX.Engine.Hardware
             var all = saved.ToList();
             if (all.Count == 0 && mode == "") { Forget(); return; }
             ensureDir(Path.GetDirectoryName(file));
-            File.WriteAllLines(file + ".new", new[] { Head + "\t" + mode }.Concat(all.Select(s => string.Format(CultureInfo.InvariantCulture, "{0}\t{1}\t{2}", s.Key, s.Value.Before, s.Value.Applied))));
-            if (File.Exists(file)) File.Replace(file + ".new", file, null); else File.Move(file + ".new", file);
+            SafeFile.WriteLines(file, new[] { Head + "\t" + mode }.Concat(all.Select(s => string.Format(CultureInfo.InvariantCulture, "{0}\t{1}\t{2}", s.Key, s.Value.Before, s.Value.Applied))));
             Mode = mode; Changed = 0;
         }
     }

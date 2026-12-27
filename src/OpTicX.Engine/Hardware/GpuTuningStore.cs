@@ -91,8 +91,7 @@ namespace OpTicX.Engine.Hardware
         void Save(int before, int applied)
         {
             ensureDir(Path.GetDirectoryName(file));
-            File.WriteAllLines(file + ".new", new[] { Head + "\t" + driver.Vendor, string.Format(CultureInfo.InvariantCulture, "{0}\t{1}", before, applied) });
-            if (File.Exists(file)) File.Replace(file + ".new", file, null); else File.Move(file + ".new", file);
+            SafeFile.WriteLines(file, new[] { Head + "\t" + driver.Vendor, string.Format(CultureInfo.InvariantCulture, "{0}\t{1}", before, applied) });
             Applied = applied; Changed = false;
         }
     }

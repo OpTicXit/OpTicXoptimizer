@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using OpTicX.Engine.Engine;
+using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.Engine.Install
 {
@@ -34,7 +35,7 @@ namespace OpTicX.Engine.Install
         public static void MarkDone(string markerFile, Version current, Action<string> ensureDir = null)
         {
             (ensureDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(markerFile));
-            File.WriteAllText(markerFile, current.ToString(3));
+            SafeFile.WriteText(markerFile, current.ToString(3));
         }
 
         // Never throws. The marker is written before the restart so a failure can never cause a restart loop.

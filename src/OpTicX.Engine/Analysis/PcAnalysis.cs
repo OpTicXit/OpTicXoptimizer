@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
 using OpTicX.Engine.Overclock;
+using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.Engine.Analysis
 {
@@ -62,7 +63,7 @@ namespace OpTicX.Engine.Analysis
         public void Save(PcAnalysis a)
         {
             _ensureDir(Path.GetDirectoryName(_file));
-            using (var m = new MemoryStream()) { Json.WriteObject(m, a); File.WriteAllBytes(_file, m.ToArray()); }
+            SafeFile.Write(_file, s => Json.WriteObject(s, a));
         }
 
         // hardwareId null = hardware could not be read: the result is not trusted. Never throws.

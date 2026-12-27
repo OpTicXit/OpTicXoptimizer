@@ -414,7 +414,7 @@
     <sys:String x:Key="Overclock.Display.Reverted">Non confirmé : l'écran est revenu à {0} Hz.</sys:String>
     <sys:String x:Key="Overclock.Display.Failed">Impossible de changer la fréquence : {0}</sys:String>
     <sys:String x:Key="Live.Waiting">Lecture des capteurs…</sys:String>
-    <sys:String x:Key="Live.NoCpuTemp">température non disponible sur ce PC (Windows ne la publie pas sans pilote de la carte mère)</sys:String>
+    <sys:String x:Key="Live.NoCpuTemp">température non disponible : ni Windows ni la carte mère ne la donnent correctement sur ce PC. Ouvrez MSI Afterburner et elle s'affichera ici</sys:String>
     <sys:String x:Key="Live.NoGpuSensors">Carte graphique : capteurs non disponibles (NVIDIA et AMD avec leur pilote uniquement)</sys:String>
     <sys:String x:Key="Live.NoDiskSensors">Disques : température non disponible sur ce PC</sys:String>
     <sys:String x:Key="Live.Hotspot">point chaud</sys:String>
@@ -1087,8 +1087,9 @@
     <sys:String x:Key="News.Open">Voir sur GitHub</sys:String>
     <sys:String x:Key="News.Never">Ne plus afficher</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.26</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Prêt pour les coupures de courant|Si le PC s'éteint en pleine mise à jour, OpTicX la termine tout seul au redémarrage.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.27</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Température et utilisation réelles|L'utilisation du processeur n'est plus gonflée, et une valeur fixe de la carte mère n'est plus affichée comme sa température.
+improved|Vos préférences à l'abri|Si le courant est coupé pendant qu'OpTicX enregistre le thème, la langue ou la courbe du ventilateur, rien ne reste à moitié enregistré.</sys:String>
     <sys:String x:Key="News.Tag.new">NOUVEAU</sys:String>
     <sys:String x:Key="News.Tag.improved">AMÉLIORÉ</sys:String>
     <sys:String x:Key="News.Tag.hardware">MATÉRIEL</sys:String>

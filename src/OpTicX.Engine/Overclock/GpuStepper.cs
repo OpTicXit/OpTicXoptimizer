@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using OpTicX.Engine.Overclock.Macm;
 using OpTicX.Engine.SystemAccess;
 using YamlDotNet.Serialization;
@@ -98,26 +97,17 @@ namespace OpTicX.Engine.Overclock
             return _states;
         }
 
-        // Temp file in the same folder, flushed to disk, then swapped in (like BackupStore): a power cut never leaves half a state file.
+        // A power cut never leaves half a state file.
         void Save()
         {
-            var tmp = _file + ".tmp";
             try
             {
                 _ensureDir(Path.GetDirectoryName(_file));
                 var yaml = new SerializerBuilder().WithNamingConvention(HyphenatedNamingConvention.Instance).Build().Serialize(Load());
-                using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
-                {
-                    var bytes = new UTF8Encoding(false).GetBytes(yaml);
-                    fs.Write(bytes, 0, bytes.Length);
-                    fs.Flush(true);
-                }
-                if (File.Exists(_file)) File.Replace(tmp, _file, null);
-                else File.Move(tmp, _file);
+                SafeFile.WriteText(_file, yaml);
             }
             catch (Exception ex)
             {
-                try { File.Delete(tmp); } catch { }
                 Log("overclock | state file not saved | " + ex.Message);
             }
         }

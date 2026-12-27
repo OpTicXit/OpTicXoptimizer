@@ -96,7 +96,7 @@ namespace OpTicX.App.ViewModels
         {
             if (r.Done) done.Add(r.Id); else done.Remove(r.Id);
             if (doneFile == null) return;
-            try { Directory.CreateDirectory(Path.GetDirectoryName(doneFile)); File.WriteAllLines(doneFile, done); } catch (Exception e) { toast?.Invoke(e.Message); }
+            try { Directory.CreateDirectory(Path.GetDirectoryName(doneFile)); SafeFile.WriteLines(doneFile, done); } catch (Exception e) { toast?.Invoke(e.Message); }
         }
 
         public RelayCommand RebootToFirmware { get; }

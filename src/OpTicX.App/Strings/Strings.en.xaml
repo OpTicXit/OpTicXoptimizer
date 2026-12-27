@@ -419,7 +419,7 @@
     <sys:String x:Key="Overclock.Display.Reverted">Not confirmed: the display went back to {0} Hz.</sys:String>
     <sys:String x:Key="Overclock.Display.Failed">The refresh rate couldn't be changed: {0}</sys:String>
     <sys:String x:Key="Live.Waiting">Reading sensors…</sys:String>
-    <sys:String x:Key="Live.NoCpuTemp">temperature not available on this PC (Windows doesn't publish it without a motherboard driver)</sys:String>
+    <sys:String x:Key="Live.NoCpuTemp">temperature not available: neither Windows nor the motherboard gives it properly on this PC. Open MSI Afterburner and it will show here</sys:String>
     <sys:String x:Key="Live.NoGpuSensors">Graphics: sensors not available (NVIDIA and AMD with their driver only)</sys:String>
     <sys:String x:Key="Live.NoDiskSensors">Disks: temperature not available on this PC</sys:String>
     <sys:String x:Key="Live.Hotspot">hotspot</sys:String>
@@ -1093,8 +1093,9 @@
     <sys:String x:Key="News.Never">Do not show again</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.26</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Ready for power cuts|If the PC turns off halfway through an update, OpTicX finishes it by itself when you turn it back on.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.27</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Real temperature and usage|Processor usage no longer reads too high, and a fixed motherboard value is no longer shown as its temperature.
+improved|Your preferences are safe|If the power goes while OpTicX is saving the theme, the language or the fan curve, they are no longer left half saved.</sys:String>
     <sys:String x:Key="News.Tag.new">NEW</sys:String>
     <sys:String x:Key="News.Tag.improved">IMPROVED</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

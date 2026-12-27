@@ -131,14 +131,15 @@ namespace OpTicX.App.ViewModels
                 else { m.Big = ""; m.Unit = ""; m.Caption = t("Home.Meter.NoData"); }
                 return m;
             }
-            var gs = l?.Sensors?.Gpus?.FirstOrDefault();
+            // The card with a fan: with an integrated one as well, that one could come first and it is not the one in use.
+            var gs = l?.Sensors?.Gpus?.OrderByDescending(g => g.FanPercent.HasValue || g.FanRpm.HasValue).ThenByDescending(g => g.TempC.HasValue).FirstOrDefault();
             double? ram = l?.AvailableRam == null || totalRam <= 0 ? (double?)null : Clamp(1 - (double)l.AvailableRam.Value / totalRam) * 100;
             double? disk = c == null || c.TotalBytes <= 0 ? (double?)null : 100.0 * (c.TotalBytes - c.FreeBytes) / c.TotalBytes;
             return new List<Meter>
             {
                 M("CPU", hw?.Cpu?.Name, l?.Sensors?.CpuTempC, l?.Cpu, "Home.Meter.Use", l?.Sensors?.CpuTempFromBoard == true),
                 // The name of the card whose temperature is shown, not the first one listed (often the integrated one).
-                M("GPU", gs?.TempC != null && !string.IsNullOrWhiteSpace(gs.Name) ? gs.Name : hw?.Gpus?.FirstOrDefault(g => !string.IsNullOrEmpty(g.Name))?.Name ?? gs?.Name, gs?.TempC, l?.Gpu, "Home.Meter.Use"),
+                M("GPU", gs?.TempC != null && !string.IsNullOrWhiteSpace(gs.Name) ? gs.Name : hw?.Gpus?.FirstOrDefault(g => !string.IsNullOrEmpty(g.Name))?.Name ?? gs?.Name, gs?.TempC, l?.Gpu ?? gs?.LoadPercent, "Home.Meter.Use"),
                 M("RAM", hw == null || hw.TotalRamBytes <= 0 ? null : Gb(hw.TotalRamBytes), null, ram, "Home.Meter.Use"),
                 M(t("Home.Meter.Disk"), c == null ? null : "C: · " + Gb(c.TotalBytes), null, disk, "Home.Meter.Used"),
             };

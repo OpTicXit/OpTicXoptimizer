@@ -32,11 +32,37 @@ namespace OpTicX.Engine.SystemAccess
         public List<DiskSensors> Disks = new List<DiskSensors>();
     }
 
+    /// <summary>
+    /// The board's thermal zones. Many desktop boards publish one that is not a sensor: the same number for ever, whatever the processor does.
+    /// Without a battery a zone counts only once it has moved.
+    /// </summary>
+    public class BoardZones
+    {
+        readonly bool _laptop;
+        readonly Dictionary<string, double> _first = new Dictionary<string, double>();
+        readonly HashSet<string> _real = new HashSet<string>();
+        public BoardZones(bool laptop) { _laptop = laptop; }
+
+        /// <summary>The hottest zone that can be believed, in °C.</summary>
+        public double? Hottest(IEnumerable<KeyValuePair<string, double>> zones)
+        {
+            double? best = null;
+            foreach (var z in zones)
+            {
+                if (!(z.Value > 5 && z.Value < 125)) continue;
+                if (!_first.TryGetValue(z.Key, out var first)) _first[z.Key] = first = z.Value;
+                if (Math.Abs(z.Value - first) >= 0.9) _real.Add(z.Key); // they move in whole degrees
+                if ((_laptop || _real.Contains(z.Key)) && !(best >= z.Value)) best = Math.Round(z.Value, 1);
+            }
+            return best;
+        }
+    }
+
     public interface ISensorReader { SensorSnapshot Read(); }
 
     /// <summary>
     /// Read-only sensors from what Windows and the graphics drivers already ship: no extra driver, nothing written.
-    /// CPU clock (performance counter), CPU temperature (ACPI thermal zones, often only on laptops),
+    /// CPU clock (performance counter), CPU temperature (Afterburner, the AMD driver on a Ryzen with graphics, or ACPI thermal zones, often only on laptops),
     /// NVIDIA (nvml.dll from the driver), AMD (atiadlxx.dll from the driver), disks (Windows storage WMI, every 30 s).
     /// A missing source stays null; each one fails on its own.
     /// </summary>
@@ -53,6 +79,7 @@ namespace OpTicX.Engine.SystemAccess
         byte[] _mahm;
         bool _precise = true;
         Adl _adl; bool _adlTried;
+        readonly BoardZones _believable = new BoardZones(SystemInfo.DetectLaptop());
 
         public SensorSnapshot Read()
         {
@@ -62,11 +89,12 @@ namespace OpTicX.Engine.SystemAccess
                 _mahm = AfterburnerMonitoring.TryRead(_mahm);
                 s.Afterburner = _mahm;
                 s.CpuTempC = AfterburnerMonitoring.CpuTemp(_mahm);
-                if (s.CpuTempC == null) { s.CpuTempC = CpuTemp(); s.CpuTempFromBoard = s.CpuTempC != null; }
                 if (!_nvmlTried) { _nvmlTried = true; _nvml = Nvml.TryOpen(); }
                 if (_nvml != null) try { s.Gpus.AddRange(_nvml.Read()); } catch { _nvml.Dispose(); _nvml = null; }
                 if (!_adlTried) { _adlTried = true; _adl = Adl.TryOpen(); }
                 if (_adl != null) try { s.Gpus.AddRange(_adl.Read()); } catch { _adl.Dispose(); _adl = null; }
+                if (s.CpuTempC == null) s.CpuTempC = _adl?.CpuTempC;
+                if (s.CpuTempC == null) { s.CpuTempC = CpuTemp(); s.CpuTempFromBoard = s.CpuTempC != null; }
                 if (DateTime.UtcNow - _disksAt >= DiskEvery) { _disksAt = DateTime.UtcNow; _disks = ReadDisks(); }
                 s.Disks.AddRange(_disks);
                 return s;
@@ -105,17 +133,11 @@ namespace OpTicX.Engine.SystemAccess
                 }
                 catch { _zonesFailed = DateTime.UtcNow; return null; }
             }
-            double? best = null;
+            var now = new List<KeyValuePair<string, double>>();
             foreach (var z in _zones)
-            {
-                try
-                {
-                    var c = z.NextValue() / (_precise ? 10 : 1) - 273.15; // kelvin
-                    if (c > 5 && c < 125 && (best == null || c > best)) best = Math.Round(c, 1);
-                }
+                try { now.Add(new KeyValuePair<string, double>(z.InstanceName, z.NextValue() / (_precise ? 10 : 1) - 273.15)); } // kelvin
                 catch { }
-            }
-            return best;
+            return _believable.Hottest(now);
         }
 
         static List<DiskSensors> ReadDisks()
@@ -224,13 +246,13 @@ namespace OpTicX.Engine.SystemAccess
             public void Dispose() { try { nvmlShutdown(); } catch { } }
         }
 
-        /// <summary>AMD Display Library, shipped with every AMD driver. Reads the PM log sensors (RDNA and newer).</summary>
+        /// <summary>AMD Display Library, shipped with every AMD driver. Reads the PM log sensors (RDNA and newer), or Overdrive 5 on the cards before.</summary>
         sealed class Adl : IDisposable
         {
             delegate IntPtr Alloc(int size);
             static readonly Alloc AllocKeep = s => Marshal.AllocCoTaskMem(s); // ADL keeps this pointer: never collected
             // ADLSensorType indexes from the ADL SDK (adl_defines.h).
-            const int GfxClk = 1, MemClk = 2, TempEdge = 8, FanRpm = 14, FanPct = 15, Activity = 19, AsicPower = 23, Hotspot = 27;
+            const int GfxClk = 1, MemClk = 2, TempEdge = 8, FanRpm = 14, FanPct = 15, Activity = 19, AsicPower = 23, Hotspot = 27, TempGfx = 28, TempCpu = 32;
 
             [StructLayout(LayoutKind.Sequential)] struct Sensor { public int Supported, Value; }
             [StructLayout(LayoutKind.Sequential)]
@@ -255,6 +277,14 @@ namespace OpTicX.Engine.SystemAccess
             [DllImport("atiadlxx.dll")] static extern int ADL2_Adapter_NumberOfAdapters_Get(IntPtr ctx, out int n);
             [DllImport("atiadlxx.dll")] static extern int ADL2_Adapter_AdapterInfo_Get(IntPtr ctx, IntPtr info, int size);
             [DllImport("atiadlxx.dll")] static extern int ADL2_New_QueryPMLogData_Get(IntPtr ctx, int adapter, ref PmLog log);
+
+            [StructLayout(LayoutKind.Sequential)] struct Od5Temperature { public int Size, MilliC; }
+            [StructLayout(LayoutKind.Sequential)] struct Od5Activity { public int Size, Engine10Khz, Memory10Khz, Vddc, Percent, Level, BusSpeed, BusLanes, MaxBusLanes, Reserved; }
+            [DllImport("atiadlxx.dll")] static extern int ADL2_Overdrive5_Temperature_Get(IntPtr ctx, int adapter, int controller, ref Od5Temperature t);
+            [DllImport("atiadlxx.dll")] static extern int ADL2_Overdrive5_CurrentActivity_Get(IntPtr ctx, int adapter, ref Od5Activity a);
+
+            /// <summary>A Ryzen with graphics: the driver also reads the processor.</summary>
+            public double? CpuTempC { get; private set; }
 
             readonly IntPtr ctx;
             readonly List<KeyValuePair<int, string>> adapters = new List<KeyValuePair<int, string>>();
@@ -290,17 +320,41 @@ namespace OpTicX.Engine.SystemAccess
 
             public IEnumerable<GpuSensors> Read()
             {
+                CpuTempC = null;
                 foreach (var a in adapters)
                 {
                     var log = new PmLog { Size = Marshal.SizeOf(typeof(PmLog)), Sensors = new Sensor[256] };
-                    if (ADL2_New_QueryPMLogData_Get(ctx, a.Key, ref log) != 0) continue; // older or integrated GPUs: no PM log
+                    if (ADL2_New_QueryPMLogData_Get(ctx, a.Key, ref log) != 0) { var old = Older(a.Key, a.Value); if (old != null) yield return old; continue; }
                     double? V(int k) => log.Sensors[k].Supported != 0 ? log.Sensors[k].Value : (double?)null;
+                    CpuTempC = CpuTempC ?? Degrees(V(TempCpu));
                     yield return new GpuSensors
                     {
-                        Name = a.Value?.Trim(), TempC = V(TempEdge), HotspotC = V(Hotspot), FanRpm = V(FanRpm), FanPercent = V(FanPct),
+                        Name = a.Value?.Trim(), TempC = Degrees(V(TempEdge)) ?? Degrees(V(TempGfx)), HotspotC = V(Hotspot), FanRpm = V(FanRpm), FanPercent = V(FanPct),
                         PowerW = V(AsicPower), CoreMhz = V(GfxClk), MemMhz = V(MemClk), LoadPercent = V(Activity),
                     };
                 }
+            }
+
+            static double? Degrees(double? v) => v > 0 && v < 125 ? v : null;
+
+            /// <summary>Cards before RDNA and most integrated ones. Null = the driver tells nothing.</summary>
+            GpuSensors Older(int adapter, string name)
+            {
+                try
+                {
+                    var t = new Od5Temperature { Size = Marshal.SizeOf(typeof(Od5Temperature)) };
+                    var hasT = ADL2_Overdrive5_Temperature_Get(ctx, adapter, 0, ref t) == 0;
+                    var u = new Od5Activity { Size = Marshal.SizeOf(typeof(Od5Activity)) };
+                    var hasU = ADL2_Overdrive5_CurrentActivity_Get(ctx, adapter, ref u) == 0;
+                    if (!hasT && !hasU) return null;
+                    double? Mhz(int v) => hasU && v > 0 ? Math.Round(v / 100.0) : (double?)null;
+                    return new GpuSensors
+                    {
+                        Name = name?.Trim(), TempC = hasT ? Degrees(t.MilliC / 1000.0) : null, CoreMhz = Mhz(u.Engine10Khz), MemMhz = Mhz(u.Memory10Khz),
+                        LoadPercent = hasU ? Math.Max(0, Math.Min(100, u.Percent)) : (double?)null,
+                    };
+                }
+                catch (EntryPointNotFoundException) { return null; }
             }
 
             public void Dispose() { try { ADL2_Main_Control_Destroy(ctx); } catch { } }

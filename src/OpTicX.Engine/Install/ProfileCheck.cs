@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Engine;
+using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.Engine.Install
 {
@@ -27,7 +28,7 @@ namespace OpTicX.Engine.Install
             var file = FileOf(ctx);
             if (file == null || string.IsNullOrEmpty(profile)) return;
             (ctx.EnsureDataDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(file));
-            File.WriteAllLines(file, new[] { profile }.Concat(ids));
+            SafeFile.WriteLines(file, new[] { profile }.Concat(ids));
         }
 
         static DateTime Boot() => DateTime.UtcNow - TimeSpan.FromSeconds(Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency);

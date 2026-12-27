@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using OpTicX.Engine.Catalog;
 using YamlDotNet.Serialization;
+using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.Engine.Install
 {
@@ -50,7 +51,7 @@ namespace OpTicX.Engine.Install
         public static void Save(string file, Catalog.Catalog catalog, Action<string> ensureDir = null)
         {
             (ensureDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(file));
-            File.WriteAllLines(file, CatalogValidator.KnownProfiles.Select(p => p + "=" + Hash(catalog, p) + "|" + string.Join(",", Members(catalog, p).Select(t => t.Id))));
+            SafeFile.WriteLines(file, CatalogValidator.KnownProfiles.Select(p => p + "=" + Hash(catalog, p) + "|" + string.Join(",", Members(catalog, p).Select(t => t.Id))));
         }
     }
 }

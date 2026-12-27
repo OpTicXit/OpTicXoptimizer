@@ -11,6 +11,7 @@ using OpTicX.App.Infrastructure;
 using OpTicX.App.Profiles;
 using OpTicX.Engine.Engine;
 using OpTicX.Engine.Install;
+using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.App.ViewModels
 {
@@ -197,7 +198,7 @@ namespace OpTicX.App.ViewModels
                 try
                 {
                     (ctx.EnsureDataDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(ctx.ProfileFile));
-                    File.WriteAllText(ctx.ProfileFile, Profile);
+                    SafeFile.WriteText(ctx.ProfileFile, Profile);
                 }
                 catch (Exception e) { res.Errors.Add("profile: " + e.Message); }
                 // Every profile apply keeps the boot menu, WinRE and the Recovery page usable (as the playbook does).

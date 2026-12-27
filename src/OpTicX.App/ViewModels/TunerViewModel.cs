@@ -11,6 +11,7 @@ using OpTicX.Engine.Catalog;
 using OpTicX.Engine.Changes;
 using OpTicX.Engine.Engine;
 using OpTicX.Engine.Power;
+using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.App.ViewModels
 {
@@ -150,7 +151,7 @@ namespace OpTicX.App.ViewModels
         {
             if (ctx.TunedFile == null) return;
             ctx.EnsureDataDir?.Invoke(Path.GetDirectoryName(ctx.TunedFile));
-            File.WriteAllLines(ctx.TunedFile, lines);
+            SafeFile.WriteLines(ctx.TunedFile, lines);
         }
 
         public static IReadOnlyDictionary<string, uint> Tuned(CliContext ctx)

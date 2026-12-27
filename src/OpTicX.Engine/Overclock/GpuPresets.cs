@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
+using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.Engine.Overclock
 {
@@ -55,8 +56,7 @@ namespace OpTicX.Engine.Overclock
         void Write()
         {
             ensureDir(Path.GetDirectoryName(file));
-            File.WriteAllText(file + ".new", new SerializerBuilder().WithNamingConvention(HyphenatedNamingConvention.Instance).Build().Serialize(All));
-            if (File.Exists(file)) File.Replace(file + ".new", file, null); else File.Move(file + ".new", file);
+            SafeFile.WriteText(file, new SerializerBuilder().WithNamingConvention(HyphenatedNamingConvention.Instance).Build().Serialize(All));
         }
     }
 }

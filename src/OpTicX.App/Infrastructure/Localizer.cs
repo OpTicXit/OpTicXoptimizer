@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using OpTicX.Engine.Catalog;
+using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.App.Infrastructure
 {
@@ -63,7 +64,7 @@ namespace OpTicX.App.Infrastructure
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(settingsFile));
-                File.WriteAllText(settingsFile, language);
+                SafeFile.WriteText(settingsFile, language);
             }
             catch (IOException) { } // the choice still applies for this session
             catch (UnauthorizedAccessException) { }

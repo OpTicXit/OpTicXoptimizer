@@ -13,30 +13,28 @@ namespace OpTicX.Engine.SystemAccess
         private static readonly TimeSpan GpuRescan = TimeSpan.FromSeconds(10);
 
         private readonly object _gate = new object();
-        private PerformanceCounter _cpu;
-        private DateTime _cpuFailed = DateTime.MinValue;
+        private ulong _idle, _total;
         private readonly Dictionary<string, PerformanceCounter> _gpu = new Dictionary<string, PerformanceCounter>();
         private DateTime _gpuScanned = DateTime.MinValue;
         private DateTime _gpuFailed = DateTime.MinValue;
 
+        /// <summary>
+        /// The time the processor was busy since the last call, like Afterburner and today's Task Manager. "% Processor Utility" also counts how far it is
+        /// over its base clock: on a processor that boosts high it said 46 with 26 in use, and 100 long before it was full. Null the first time.
+        /// </summary>
         public double? CpuPercent()
         {
             lock (_gate)
             {
-                if (_cpu == null)
-                {
-                    if (DateTime.UtcNow - _cpuFailed < Retry) return null;
-                    try { _cpu = Create("Processor Information", "% Processor Utility", "_Total"); }
-                    catch
-                    {
-                        try { _cpu = Create("Processor", "% Processor Time", "_Total"); }
-                        catch { _cpuFailed = DateTime.UtcNow; return null; }
-                    }
-                }
-                try { return Clamp(_cpu.NextValue()); }
-                catch { _cpu.Dispose(); _cpu = null; _cpuFailed = DateTime.UtcNow; return null; }
+                if (!GetSystemTimes(out var idle, out var kernel, out var user)) return null;
+                var total = kernel + user; // the kernel time already has the idle time in it
+                var busy = _total == 0 ? null : Busy(idle - _idle, total - _total);
+                _idle = idle; _total = total;
+                return busy;
             }
         }
+
+        public static double? Busy(ulong idle, ulong total) => total == 0 || idle > total ? (double?)null : 100.0 * (total - idle) / total;
 
         public double? GpuPercent()
         {
@@ -86,16 +84,10 @@ namespace OpTicX.Engine.SystemAccess
             return engines.Count == 0 ? 0 : Math.Min(100, Math.Max(0, engines.Values.Max()));
         }
 
-        private static double? Clamp(float v)
-        {
-            return float.IsNaN(v) || float.IsInfinity(v) ? (double?)null : Math.Min(100, Math.Max(0, v));
-        }
-
         public void Dispose()
         {
             lock (_gate)
             {
-                if (_cpu != null) { _cpu.Dispose(); _cpu = null; }
                 foreach (var c in _gpu.Values) c.Dispose();
                 _gpu.Clear();
                 _gpuScanned = DateTime.MinValue;
@@ -134,6 +126,10 @@ namespace OpTicX.Engine.SystemAccess
             c.NextValue(); // first read is always 0; prime it
             return c;
         }
+
+        [DllImport("kernel32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetSystemTimes(out ulong idle, out ulong kernel, out ulong user);
 
         [StructLayout(LayoutKind.Sequential)]
         private struct MEMORYSTATUSEX

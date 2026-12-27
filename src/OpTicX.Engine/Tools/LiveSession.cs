@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using OpTicX.Engine.Engine;
+using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.Engine.Tools
 {
@@ -34,7 +35,7 @@ namespace OpTicX.Engine.Tools
             var failed = new List<string>();
             if (Active) return failed;
             (ctx.EnsureDataDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(file));
-            File.WriteAllLines(file, new[] { stream ? "stream" : "record" });
+            SafeFile.WriteLines(file, new[] { stream ? "stream" : "record" });
             foreach (var id in On.Concat(stream ? OnStream : new string[0]).Concat(Off))
             {
                 var t = Tweak(id);
@@ -46,7 +47,7 @@ namespace OpTicX.Engine.Tools
                     if (ctx.Engine.Detect(t) != (on ? TweakState.NotApplied : TweakState.Applied)) continue;
                     if (on && OpTicX.Engine.Changes.PowerSchemeChange.LeavesUsersPlan(t, ctx.Commands)) continue;
                     if (on && t.Exclusive != null && ctx.Catalog.Tweaks.Any(o => o.Id != id && o.Exclusive == t.Exclusive && ctx.Engine.Detect(o) != TweakState.NotApplied && ctx.Engine.Detect(o) != TweakState.NotCompatible)) continue;
-                    File.AppendAllLines(file, new[] { (on ? "+" : "-") + id });
+                    SafeFile.WriteLines(file, Lines().Concat(new[] { (on ? "+" : "-") + id }));
                     if (on) ctx.Engine.Apply(t); else ctx.Engine.Revert(t);
                 }
                 catch (Exception e) { failed.Add(id); ctx.Log?.Invoke("error | live | " + id + " | " + e.Message); }
@@ -71,7 +72,7 @@ namespace OpTicX.Engine.Tools
                 catch (Exception e) { failed.Add((c.Value ? "+" : "-") + c.Key); ctx.Log?.Invoke("error | live | " + c.Key + " | " + e.Message); }
             }
             if (failed.Count == 0) File.Delete(file);
-            else File.WriteAllLines(file, new[] { Lines().First() }.Concat(failed));
+            else SafeFile.WriteLines(file, new[] { Lines().First() }.Concat(failed));
             return failed.Select(f => f.Substring(1)).ToList();
         }
 

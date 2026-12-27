@@ -167,7 +167,7 @@ namespace OpTicX.Engine.Tools
             EnsureDir?.Invoke(Path.GetDirectoryName(FilePath));
             string D(double v) => v.ToString("R", CultureInfo.InvariantCulture);
             string Line(string side, FrameRun r) => string.Join("|", side, r.At.ToString("o", CultureInfo.InvariantCulture), D(r.Fps), D(r.Low), D(r.Jitter), D(r.Low01), D(r.FrameMs), D(r.P95), D(r.P99));
-            File.WriteAllLines(FilePath, new[] { test.Game }.Concat(test.Before.Select(r => Line("before", r))).Concat(test.After.Select(r => Line("after", r))));
+            SafeFile.WriteLines(FilePath, new[] { test.Game }.Concat(test.Before.Select(r => Line("before", r))).Concat(test.After.Select(r => Line("after", r))));
         }
 
         [DllImport("user32")] static extern IntPtr GetForegroundWindow();

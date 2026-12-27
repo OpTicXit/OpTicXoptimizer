@@ -162,23 +162,8 @@ namespace OpTicX.Engine.Backup
         private void Save(string path, Dictionary<string, string> entries)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
-            var tmp = path + ".tmp";
-            try
-            {
-                using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
-                {
-                    Serializer.WriteObject(fs, new Document { FormatVersion = FormatVersion, Entries = entries });
-                    fs.Flush(true);
-                }
-                if (File.Exists(path)) File.Replace(tmp, path, null);
-                else File.Move(tmp, path);
-                lock (_known) _known.Remove(path); // our own change is seen even within the clock's last tick
-            }
-            catch
-            {
-                try { File.Delete(tmp); } catch { }
-                throw;
-            }
+            SafeFile.Write(path, s => Serializer.WriteObject(s, new Document { FormatVersion = FormatVersion, Entries = entries }));
+            lock (_known) _known.Remove(path); // our own change is seen even within the clock's last tick
         }
     }
 }

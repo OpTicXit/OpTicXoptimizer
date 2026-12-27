@@ -75,7 +75,7 @@ namespace OpTicX.Engine.Tools
         {
             if (ctx.ServicePresetFile == null) return;
             (ctx.EnsureDataDir ?? (d => Directory.CreateDirectory(d)))(Path.GetDirectoryName(ctx.ServicePresetFile));
-            File.WriteAllLines(ctx.ServicePresetFile, names);
+            SafeFile.WriteLines(ctx.ServicePresetFile, names);
         }
 
         /// <summary>Turns off what is still on. One failure does not stop the rest; returns the names that failed.</summary>

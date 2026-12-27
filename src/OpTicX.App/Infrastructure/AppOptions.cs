@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows;
+using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.App.Infrastructure
 {
@@ -54,7 +55,7 @@ namespace OpTicX.App.Infrastructure
         {
             if (value == null) values.Remove(key); else values[key] = value;
             if (file == null) return;
-            try { Directory.CreateDirectory(Path.GetDirectoryName(file)); File.WriteAllLines(file, values.Select(p => p.Key + "=" + p.Value)); }
+            try { Directory.CreateDirectory(Path.GetDirectoryName(file)); SafeFile.WriteLines(file, values.Select(p => p.Key + "=" + p.Value)); }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { } // it still holds until the app closes
         }
 

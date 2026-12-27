@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using OpTicX.Engine.Overclock.Macm;
+using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.Engine.Overclock
 {
@@ -26,6 +27,7 @@ namespace OpTicX.Engine.Overclock
         readonly string file;
         readonly Action<string> log, ensureDir;
         int blind, set = -1, reached;
+        bool unsaved;
 
         public GpuFanCurve(MacmClient macm, Func<int, double?> temp, string file, Action<string> log, Action<string> ensureDir)
         { this.macm = macm; this.temp = temp; this.file = file; this.log = log ?? (_ => { }); this.ensureDir = ensureDir ?? (d => Directory.CreateDirectory(d)); Load(); }
@@ -56,7 +58,8 @@ namespace OpTicX.Engine.Overclock
             return p[p.Count - 1].Percent;
         }
 
-        public void SetPoints(IEnumerable<FanPoint> p) { lock (gate) { Points = Clean(p); set = -1; Save(); } }
+        /// <summary>Called for every pixel a point is dragged, so the next Tick (or Pause) writes it to the disk.</summary>
+        public void SetPoints(IEnumerable<FanPoint> p) { lock (gate) { Points = Clean(p); set = -1; unsaved = true; } }
 
         public bool Start(string gpuId)
         {
@@ -70,6 +73,7 @@ namespace OpTicX.Engine.Overclock
         {
             lock (gate)
             {
+                if (unsaved) Save();
                 if (GpuId == null) return;
                 var s = macm.Read();
                 var g = s.State == MacmState.Ready ? s.Gpus.FirstOrDefault(x => x.GpuId == GpuId) : null;
@@ -95,7 +99,7 @@ namespace OpTicX.Engine.Overclock
         public void Stop() { lock (gate) { var id = GpuId; GpuId = null; set = -1; Save(); Auto(id); } }
 
         /// <summary>OpTicX is closing: the fan goes back to the card, and the curve goes on the next time.</summary>
-        public void Pause() { lock (gate) { Auto(GpuId); set = -1; } }
+        public void Pause() { lock (gate) { if (unsaved) Save(); Auto(GpuId); set = -1; } }
 
         void Auto(string id)
         {
@@ -120,7 +124,8 @@ namespace OpTicX.Engine.Overclock
 
         void Save()
         {
-            try { ensureDir(Path.GetDirectoryName(file)); File.WriteAllLines(file, new[] { GpuId ?? "" }.Concat(Points.Select(p => p.Temp.ToString(Inv) + "\t" + p.Percent.ToString(Inv)))); }
+            unsaved = false;
+            try { ensureDir(Path.GetDirectoryName(file)); SafeFile.WriteLines(file, new[] { GpuId ?? "" }.Concat(Points.Select(p => p.Temp.ToString(Inv) + "\t" + p.Percent.ToString(Inv)))); }
             catch (Exception e) { log("fan curve | file not saved | " + e.Message); }
         }
     }

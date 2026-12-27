@@ -414,7 +414,7 @@
     <sys:String x:Key="Overclock.Display.Reverted">Não confirmado: a tela voltou para {0} Hz.</sys:String>
     <sys:String x:Key="Overclock.Display.Failed">Não foi possível mudar a taxa de atualização: {0}</sys:String>
     <sys:String x:Key="Live.Waiting">Lendo sensores…</sys:String>
-    <sys:String x:Key="Live.NoCpuTemp">temperatura não disponível neste PC (o Windows não a publica sem um driver da placa-mãe)</sys:String>
+    <sys:String x:Key="Live.NoCpuTemp">temperatura não disponível: nem o Windows nem a placa-mãe a dão bem neste PC. Abra o MSI Afterburner e aparecerá aqui</sys:String>
     <sys:String x:Key="Live.NoGpuSensors">Placa de vídeo: sensores não disponíveis (só NVIDIA e AMD com seu driver)</sys:String>
     <sys:String x:Key="Live.NoDiskSensors">Discos: temperatura não disponível neste PC</sys:String>
     <sys:String x:Key="Live.Hotspot">ponto quente</sys:String>
@@ -1087,8 +1087,9 @@
     <sys:String x:Key="News.Open">Ver no GitHub</sys:String>
     <sys:String x:Key="News.Never">Não mostrar de novo</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.26</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|À prova de cortes de luz|Se o PC se desligar a meio de uma atualização, o OpTicX termina-a sozinho quando o voltar a ligar.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.27</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Temperatura e uso reais|O uso do processador já não aparece inflacionado, e um valor fixo da placa-mãe já não é mostrado como a sua temperatura.
+improved|As suas preferências a salvo|Se faltar a luz enquanto o OpTicX guarda o tema, o idioma ou a curva da ventoinha, já não ficam a meio.</sys:String>
     <sys:String x:Key="News.Tag.new">NOVO</sys:String>
     <sys:String x:Key="News.Tag.improved">MELHORADO</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

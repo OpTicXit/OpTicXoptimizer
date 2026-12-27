@@ -17,13 +17,14 @@ namespace OpTicX.Engine.SystemAccess
         public const uint GpuTemperature = 0, MemoryTemperature = 2, FanTachometer = 0x11, GpuVoltage = 0x40;
         const uint CpuTemperature = 0x80; // MONITORING_SOURCE_ID_CPU_TEMPERATURE
 
-        /// <summary>CPU temperature in °C, or null when the block has none (Afterburner closed, source off, old layout).</summary>
+        /// <summary>CPU temperature in °C (the hottest one: there can be one per core, and some without a reading), or null when the block has none (Afterburner closed, source off, old layout).</summary>
         public static double? CpuTemp(byte[] b)
         {
             if (b == null || b.Length < 32 || BitConverter.ToUInt32(b, 0) != Signature) return null;
             uint version = BitConverter.ToUInt32(b, 4);
             int header = BitConverter.ToInt32(b, 8), count = BitConverter.ToInt32(b, 12), size = BitConverter.ToInt32(b, 16);
             if (header < 20 || count <= 0 || count > 512 || size < DataAt + 4) return null;
+            double? hottest = null;
             for (var i = 0; i < count; i++)
             {
                 var at = header + i * size;
@@ -33,9 +34,9 @@ namespace OpTicX.Engine.SystemAccess
                     : Encoding.ASCII.GetString(b, at, NameLen).Split('\0')[0] == "CPU temperature";
                 if (!cpu) continue;
                 var v = BitConverter.ToSingle(b, at + DataAt);
-                return v > 5 && v < 125 ? Math.Round(v, 1) : (double?)null; // FLT_MAX = no reading
+                if (v > 5 && v < 125 && !(hottest >= v)) hottest = Math.Round(v, 1); // FLT_MAX = no reading
             }
-            return null;
+            return hottest;
         }
 
         /// <summary>One reading of one card (its place in Afterburner's list), or null.</summary>

@@ -419,7 +419,7 @@
     <sys:String x:Key="Overclock.Display.Reverted">No se confirmó: la pantalla volvió a {0} Hz.</sys:String>
     <sys:String x:Key="Overclock.Display.Failed">No se pudo cambiar la frecuencia: {0}</sys:String>
     <sys:String x:Key="Live.Waiting">Leyendo sensores…</sys:String>
-    <sys:String x:Key="Live.NoCpuTemp">temperatura no disponible en este equipo (Windows no la publica sin un driver de la placa)</sys:String>
+    <sys:String x:Key="Live.NoCpuTemp">temperatura no disponible: ni Windows ni la placa la dan bien en este PC. Abre MSI Afterburner y aparecerá aquí</sys:String>
     <sys:String x:Key="Live.NoGpuSensors">Gráfica: sensores no disponibles (solo NVIDIA y AMD con su driver instalado)</sys:String>
     <sys:String x:Key="Live.NoDiskSensors">Discos: temperatura no disponible en este equipo</sys:String>
     <sys:String x:Key="Live.Hotspot">punto caliente</sys:String>
@@ -1093,8 +1093,9 @@
     <sys:String x:Key="News.Never">No volver a mostrar</sys:String>
     <!-- One change per line: tag|title|text. Tags: new, improved, hardware, bios. -->
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.26</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|A prueba de cortes de luz|Si el PC se apaga a mitad de una actualización, OpTicX la termina solo al volver a encenderlo.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.27</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Temperatura y uso, de verdad|El uso del procesador ya no sale inflado, y no se muestra una temperatura fija de la placa como si fuera la suya.
+improved|Tus preferencias, a salvo|Si se va la luz mientras OpTicX guarda el tema, el idioma o la curva del ventilador, ya no se quedan a medias.</sys:String>
     <sys:String x:Key="News.Tag.new">NUEVO</sys:String>
     <sys:String x:Key="News.Tag.improved">MEJORA</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

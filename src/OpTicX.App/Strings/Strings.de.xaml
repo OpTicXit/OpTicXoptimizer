@@ -414,7 +414,7 @@
     <sys:String x:Key="Overclock.Display.Reverted">Nicht bestätigt: Der Bildschirm ist zu {0} Hz zurückgekehrt.</sys:String>
     <sys:String x:Key="Overclock.Display.Failed">Die Bildwiederholrate konnte nicht geändert werden: {0}</sys:String>
     <sys:String x:Key="Live.Waiting">Sensoren werden gelesen…</sys:String>
-    <sys:String x:Key="Live.NoCpuTemp">Temperatur auf diesem PC nicht verfügbar (Windows veröffentlicht sie ohne Mainboard-Treiber nicht)</sys:String>
+    <sys:String x:Key="Live.NoCpuTemp">Temperatur nicht verfügbar: Weder Windows noch das Mainboard liefern sie auf diesem PC richtig. Öffne MSI Afterburner, dann erscheint sie hier</sys:String>
     <sys:String x:Key="Live.NoGpuSensors">Grafik: Sensoren nicht verfügbar (nur NVIDIA und AMD mit ihrem Treiber)</sys:String>
     <sys:String x:Key="Live.NoDiskSensors">Datenträger: Temperatur auf diesem PC nicht verfügbar</sys:String>
     <sys:String x:Key="Live.Hotspot">Hotspot</sys:String>
@@ -1087,8 +1087,9 @@
     <sys:String x:Key="News.Open">Auf GitHub ansehen</sys:String>
     <sys:String x:Key="News.Never">Nicht mehr anzeigen</sys:String>
     <!-- Version these lines describe; a test fails until they are rewritten for each release. -->
-    <sys:String x:Key="News.ForVersion">0.9.26</sys:String>
-    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Sicher bei Stromausfall|Geht der PC mitten in einem Update aus, schließt OpTicX es beim nächsten Einschalten von selbst ab.</sys:String>
+    <sys:String x:Key="News.ForVersion">0.9.27</sys:String>
+    <sys:String x:Key="News.Lines" xml:space="preserve">improved|Echte Temperatur und Auslastung|Die Prozessorauslastung ist nicht mehr zu hoch, und ein fester Mainboard-Wert gilt nicht mehr als seine Temperatur.
+improved|Deine Einstellungen sind sicher|Fällt der Strom aus, während OpTicX Design, Sprache oder Lüfterkurve speichert, bleiben sie nicht mehr halb gespeichert.</sys:String>
     <sys:String x:Key="News.Tag.new">NEU</sys:String>
     <sys:String x:Key="News.Tag.improved">VERBESSERT</sys:String>
     <sys:String x:Key="News.Tag.hardware">HARDWARE</sys:String>

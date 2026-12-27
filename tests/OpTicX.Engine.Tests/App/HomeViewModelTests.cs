@@ -54,6 +54,17 @@ public class HomeViewModelTests : AppRowsFixture
     }
 
     [Fact]
+    public void GpuMeter_ShowsTheCardWithAFan_AndTheDriversUseWhenWindowsHasNone()
+    {
+        var s = new LiveSample { Sensors = new SensorSnapshot() };
+        s.Sensors.Gpus.Add(new GpuSensors { Name = "Integrated", TempC = 40, LoadPercent = 1 });
+        s.Sensors.Gpus.Add(new GpuSensors { Name = "RX", TempC = 70, LoadPercent = 90, FanRpm = 1500 });
+        var m = HomeViewModel.BuildMeters(s, null, 0, null, k => k)[1];
+        Assert.Equal("RX", m.Model); Assert.Equal("90", m.Big); Assert.Equal("Home.Meter.Use · 70 °C", m.Caption);
+        s.Gpu = 55; Assert.Equal("55", HomeViewModel.BuildMeters(s, null, 0, null, k => k)[1].Big);
+    }
+
+    [Fact]
     public async Task Gauge_ExcludesNotCompatible()
     {
         incompatible.Add("d");

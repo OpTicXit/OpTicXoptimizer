@@ -286,8 +286,7 @@ namespace OpTicX.Engine.Hardware
         void Save(string card, string mode, IEnumerable<KeyValuePair<string, Saved>> saved)
         {
             ensureDir(Path.GetDirectoryName(file));
-            File.WriteAllLines(file + ".new", new[] { card + "\t" + mode }.Concat(saved.Select(s => s.Key + "\t" + s.Value.Before + "\t" + s.Value.Applied)));
-            if (File.Exists(file)) File.Replace(file + ".new", file, null); else File.Move(file + ".new", file);
+            SafeFile.WriteLines(file, new[] { card + "\t" + mode }.Concat(saved.Select(s => s.Key + "\t" + s.Value.Before + "\t" + s.Value.Applied)));
             CardId = card; Mode = mode; Changed = Yours = 0;
         }
     }

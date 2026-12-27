@@ -2,7 +2,7 @@
 
 Inventario de lo que hace OpTicX, qué modifica y qué valores escribe. Sirve para buscar qué optimizaciones faltan.
 
-- **Estado:** código del 25/12/2026 (v0.9.26).
+- **Estado:** código del 27/12/2026 (v0.9.27).
 - **Origen:** las tablas de los apartados 4 a 10 salen del catálogo, las notas y el código, no de memoria. Las cifras y los apartados 3 y 4 se regeneran con `OpTicX.Build.exe --docs`; el resto se revisa a mano.
 - **Para buscar ideas:** ve directo al [apartado 13](#13-qué-falta-ideas-para-añadir) y comprueba antes el [apartado 12](#12-lo-que-opticx-no-hace-a-propósito).
 
@@ -4316,8 +4316,8 @@ También avisa en los servicios de fabricantes de portátiles (ventiladores, tec
 ### Monitor en vivo
 
 - Una lectura por segundo y gráficas de los últimos 5 minutos.
-- CPU: uso, frecuencia y temperatura si Windows la da. Gráfica: uso, temperatura, punto caliente, frecuencias, consumo, ventilador y memoria. Discos: temperatura y desgaste.
-- Fuentes: contadores de Windows, NVML (NVIDIA), ADL (AMD) y el almacenamiento de Windows. Sin driver propio.
+- CPU: uso, frecuencia y temperatura. El uso es el tiempo ocupado, como en Afterburner. La temperatura sale de MSI Afterburner si está abierto, del driver de AMD en los procesadores con gráfica integrada, o de la placa (aproximada); en un PC de sobremesa, el valor de la placa solo cuenta si cambia. Gráfica: uso, temperatura, punto caliente, frecuencias, consumo, ventilador y memoria. Discos: temperatura y desgaste.
+- Fuentes: contadores de Windows, NVML (NVIDIA), ADL (AMD), MSI Afterburner y el almacenamiento de Windows. Sin driver propio.
 - **Modifica:** nada.
 
 ### Análisis del PC
@@ -4571,6 +4571,8 @@ Primero calcula y luego borra lo marcado. No toca Descargas, documentos ni datos
 ### Qué guarda en el PC
 
 En `C:\ProgramData\OpTicXoptimizer`: valores originales, perfil, registro, actividad, análisis, estado del overclock, servicios cambiados por un conjunto y copias de drivers. Los originales de cada usuario y la copia de su fondo van en `%LOCALAPPDATA%\OpTicXoptimizer`. No envía nada: solo se conecta para buscar actualizaciones, hacer ping e instalar programas cuando lo pides.
+
+Cada archivo se guarda entero en una copia aparte y luego sustituye al anterior: un corte de luz deja el de antes o el nuevo, no uno a medias.
 
 ## 12. Lo que OpTicX no hace, a propósito
 

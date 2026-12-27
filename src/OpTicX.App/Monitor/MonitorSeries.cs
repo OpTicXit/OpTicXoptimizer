@@ -73,7 +73,7 @@ namespace OpTicX.App.Monitor
                 f.Gpus.Add(new GpuMetrics
                 {
                     Name = name,
-                    Load = Make(g.Select(x => x?.LoadPercent), "%", 100),
+                    Load = Make(g.Select((x, i) => x?.LoadPercent ?? (names.Count == 1 ? h[i].Gpu : null)), "%", 100), // Windows' own figure when the driver gives none
                     Temp = Make(g.Select(x => x?.TempC), "°C", 100),
                     Hotspot = Make(g.Select(x => x?.HotspotC), "°C", 100),
                     Core = Make(g.Select(x => x?.CoreMhz), "MHz", null),

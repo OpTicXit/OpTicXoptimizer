@@ -166,7 +166,7 @@ namespace OpTicX.App.ViewModels
         void MarkSeen(Page p)
         {
             if (!NewPages.Contains(p) || !seen.Add(p)) return;
-            try { if (SeenFile != null) { System.IO.Directory.CreateDirectory(userDir); System.IO.File.WriteAllLines(SeenFile, seen.Select(x => x.ToString())); } }
+            try { if (SeenFile != null) { System.IO.Directory.CreateDirectory(userDir); SafeFile.WriteLines(SeenFile, seen.Select(x => x.ToString())); } }
             catch (Exception e) { Context?.Log?.Invoke("pages | " + e.Message); }
         }
 

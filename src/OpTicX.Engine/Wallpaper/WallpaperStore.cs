@@ -61,7 +61,7 @@ namespace OpTicX.Engine.Wallpaper
                 var s = ReadSettings();
                 s["keep-wallpaper"] = value ? "1" : "0";
                 Directory.CreateDirectory(_userDir);
-                File.WriteAllLines(SettingsFile, s.Select(kv => kv.Key + "=" + kv.Value));
+                SafeFile.WriteLines(SettingsFile, s.Select(kv => kv.Key + "=" + kv.Value));
             }
         }
 
@@ -144,8 +144,11 @@ namespace OpTicX.Engine.Wallpaper
             foreach (var n in new[] { "WallPaper", "WallpaperStyle", "TileWallpaper" })
                 lines.Add(n + "=" + (_reg.GetValue(DesktopKey, n) as string ?? ""));
             // The original file can be deleted later; Windows keeps its own copy of the image in use.
-            if (_transcoded != null && File.Exists(_transcoded)) File.Copy(_transcoded, BackupImage, true);
-            File.WriteAllLines(BackupFile, lines);
+            if (_transcoded != null && File.Exists(_transcoded)) SafeFile.Write(BackupImage, s =>
+            {
+                using (var image = new FileStream(_transcoded, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) image.CopyTo(s);
+            });
+            SafeFile.WriteLines(BackupFile, lines);
             _log("wallpaper | previous saved");
         }
 

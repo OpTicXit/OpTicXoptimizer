@@ -12,6 +12,7 @@ namespace OpTicX.Engine.Analysis
     public class AnalysisRecorder
     {
         public const int IdleSeconds = 30, LoadSeconds = 60, PlaySeconds = 300;
+        const int CpuInUse = 20; // % of its time while playing: a game rarely fills every core
         const int Window = 10; // a temperature counts only when it holds for 10 samples
         readonly List<LiveSample> _idle = new List<LiveSample>(), _load = new List<LiveSample>();
         // Per GPU name: temperatures while that GPU was really working, and the lowest one seen.
@@ -36,7 +37,7 @@ namespace OpTicX.Engine.Analysis
             if (cpuC.HasValue && !(cpuC >= _cpuMin)) _cpuMin = cpuC;
             foreach (var g in gpus) if (!(g.TempC >= _gpuMin)) _gpuMin = g.TempC;
 
-            var busyCpu = s.Cpu >= (Mode == AnalysisMode.Short ? 60 : 30);
+            var busyCpu = s.Cpu >= (Mode == AnalysisMode.Short ? 60 : CpuInUse);
             var busyGpu = false;
             var wasLoading = Mode == AnalysisMode.Play || Loading;
             if (wasLoading)
@@ -65,7 +66,7 @@ namespace OpTicX.Engine.Analysis
             if (Stop != AnalysisStop.Finished && Stop != AnalysisStop.CpuTooHot && Stop != AnalysisStop.GpuTooHot) return null;
             var a = new PcAnalysis { AtUtc = nowUtc, Mode = Mode, Stop = Stop, Hardware = hardwareId };
             a.CpuIdleC = _cpuMin; a.GpuIdleC = _gpuMin;
-            a.CpuLoadC = Sustained(_load.Where(s => s.Sensors?.CpuTempC != null && s.Cpu >= 30).Select(s => s.Sensors.CpuTempC.Value).ToList());
+            a.CpuLoadC = Sustained(_load.Where(s => s.Sensors?.CpuTempC != null && s.Cpu >= CpuInUse).Select(s => s.Sensors.CpuTempC.Value).ToList());
             a.GpuLoadC = _gpuLoad.Values.Select(Sustained).Max();
             if (Mode == AnalysisMode.Short && _load.Count >= 3 * Window)
             {

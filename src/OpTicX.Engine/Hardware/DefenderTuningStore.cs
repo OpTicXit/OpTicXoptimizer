@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using OpTicX.Engine.SystemAccess;
 
 namespace OpTicX.Engine.Hardware
 {
@@ -228,8 +229,7 @@ namespace OpTicX.Engine.Hardware
                 if (p.DisableCatchupFullScan.HasValue) lines.Add("catchf\t" + p.DisableCatchupFullScan.Value);
             }
             foreach (var e in s.AddedExclusions) lines.Add("excl\t" + e);
-            File.WriteAllLines(file + ".new", lines);
-            if (File.Exists(file)) File.Replace(file + ".new", file, null); else File.Move(file + ".new", file);
+            SafeFile.WriteLines(file, lines);
         }
 
         void Store(State s) { if (s.Prefs == null && s.AddedExclusions.Count == 0) Forget(); else Save(s); }
